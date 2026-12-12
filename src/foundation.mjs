@@ -52,6 +52,7 @@ export function createFoundation({id=()=>randomUUID()}={}) {
   if(memberships.has(k))throw new Error('Membership already exists');
   memberships.set(k,{role,propertyId:p.id});log(actor,p,'staff.granted');
  }
+ function getPropertyRole(actor,propertyId){const p=authorize(actor,propertyId,'hotel:read');return membership(actor,p.orgId).role}
  function getHotel(actor,propertyId){return structuredClone(authorize(actor,propertyId,'hotel:read'))}
  function updateHotel(actor,propertyId,input){const p=authorize(actor,propertyId,'hotel:write');p.dna=createHotelDNA(input);log(actor,p,'hotel.updated');return structuredClone(p)}
  function saveDraft(actor,propertyId,spec,expectedVersion=0){
@@ -80,5 +81,5 @@ export function createFoundation({id=()=>randomUUID()}={}) {
  }
  function getSimulatedPublication(actor,propertyId){authorize(actor,propertyId,'site:edit');return structuredClone(publications.get(propertyId)??null)}
  function getAudit(actor,propertyId){authorize(actor,propertyId,'staff:manage');return structuredClone(audit.filter(e=>e.propertyId===propertyId))}
- return Object.freeze({bootstrap,grant,getHotel,updateHotel,saveDraft,getDraft,listVersions,restoreDraft,simulatePublish,getSimulatedPublication,getAudit});
+ return Object.freeze({bootstrap,grant,getPropertyRole,getHotel,updateHotel,saveDraft,getDraft,listVersions,restoreDraft,simulatePublish,getSimulatedPublication,getAudit});
 }
