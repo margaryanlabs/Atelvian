@@ -1,7 +1,7 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {findPublicHotel} from './hotels.mjs';
-import {renderLanding,renderHotel} from './render.mjs';
+import {renderLanding,renderHotel,renderWorkspaceDemo} from './render.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
 export function createServer() {
  return http.createServer((req,res)=>{
@@ -9,11 +9,13 @@ export function createServer() {
   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'");
   res.setHeader('X-Robots-Tag','noindex, nofollow');
   res.setHeader('Cache-Control','no-store');
+  res.setHeader('Referrer-Policy','no-referrer');
   const send=(status,type,body)=>{res.writeHead(status,{'Content-Type':type});res.end(body)};
   if(req.method!=='GET') return send(405,'text/plain; charset=utf-8','Method not allowed');
   const path=(req.url??'/').split('?')[0];
   if(path==='/health')return send(200,'application/json','{"status":"ok","mode":"development-preview"}');
   if(path==='/styles.css')return send(200,'text/css; charset=utf-8',css);
+  if(path==='/workspace-demo')return send(200,'text/html; charset=utf-8',renderWorkspaceDemo());
   if(path==='/')return send(200,'text/html; charset=utf-8',renderLanding());
   const match=/^\/demo\/([a-z0-9-]+)$/.exec(path);
   if(match){const hotel=findPublicHotel(match[1]);if(hotel)return send(200,'text/html; charset=utf-8',renderHotel(hotel));}

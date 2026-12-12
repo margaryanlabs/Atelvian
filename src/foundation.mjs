@@ -55,7 +55,7 @@ export function createFoundation({id=()=>randomUUID()}={}) {
  function updateHotel(actor,propertyId,input){const p=authorize(actor,propertyId,'hotel:write');p.dna=createHotelDNA(input);log(actor,p,'hotel.updated');return structuredClone(p)}
  function saveDraft(actor,propertyId,spec,expectedVersion=0){
   const p=authorize(actor,propertyId,'site:edit');
-  if(!spec||!['signature','metropolitan'].includes(spec.collection)||!Array.isArray(spec.pages)||spec.pages.length<1||spec.pages.length>30)throw new TypeError('Invalid SiteSpec');
+  if(!spec||!['signature','metropolitan','heritage'].includes(spec.collection)||!Array.isArray(spec.pages)||spec.pages.length<1||spec.pages.length>30)throw new TypeError('Invalid SiteSpec');
   const seen=new Set();
   const pages=spec.pages.map(page=>{const slug=field(page.slug,'page slug',64);if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||seen.has(slug))throw new TypeError('Invalid or duplicate slug');seen.add(slug);return {slug,title:field(page.title,'page title'),body:field(page.body,'page body',5000)}});
   const previous=drafts.get(p.id);if((previous?.version??0)!==expectedVersion)throw new Error('Version conflict');
