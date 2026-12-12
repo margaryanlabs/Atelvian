@@ -1,0 +1,5 @@
+# Cycle 002 — Hotel Foundation
+Node reference contract: Hotel DNA validation, organizations, property-scoped staff grants, role checks, version-conflict detection, allowlisted draft schema and scoped audit.
+No HTTP endpoint accepts actor IDs; actor objects are trusted-server inputs only. Real authentication/session verification is not implemented. Memory resets on restart. No production use.
+SQL is a portable PostgreSQL migration draft, NOT applied. Private schema, composite foreign keys prevent cross-property room type links, RLS forced and deny-by-default. No client grants. Next migration must bind authenticated identity and implement tested per-role policies; do not enable client API access until then. Supabase adapter and real Postgres test fixture pending.
+Onboarding: trusted actor -> bootstrap organization + hotel DNA -> staff grants -> draft spec -> preview. Publishing and owner workspace not yet wired. SiteSpec v2 is a domain draft contract, not yet integrated into cycle 001 public renderer.
