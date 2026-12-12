@@ -1,0 +1,32 @@
+-- Disposable database only, after 001-004; fixture rolls back.
+begin;
+create role atl_cycle012_test nologin nobypassrls;
+grant usage on schema atl_private to atl_cycle012_test;
+grant select on atl_private.memberships,atl_private.properties,atl_private.rooms,atl_private.reservations,atl_private.room_nights,atl_private.stays,atl_private.cash_receipts,atl_private.service_tasks to atl_cycle012_test;
+grant update on atl_private.reservations,atl_private.rooms to atl_cycle012_test;
+grant insert on atl_private.cash_receipts,atl_private.stays,atl_private.room_nights to atl_cycle012_test;
+grant execute on function atl_private.actor_id(),atl_private.has_role(uuid,uuid,text[]),atl_private.confirm_reservation(uuid,uuid,integer),atl_private.record_cash(uuid,uuid,integer,text,bigint),atl_private.check_in_reserved_room(uuid,uuid,uuid,integer,timestamptz) to atl_cycle012_test;
+insert into atl_private.organizations(id,name) values('10000000-0000-0000-0000-000000000001','A');
+insert into atl_private.properties(id,org_id,name,city,country,currency,timezone,locale,room_count) values('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','A','Test','GE','GEL','UTC','en',1);
+insert into atl_private.memberships(org_id,user_id,role) values('10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','owner');
+insert into atl_private.room_types(id,org_id,property_id,name,capacity) values('40000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','Double',2);
+insert into atl_private.rooms(id,org_id,property_id,room_type_id,label,readiness) values('50000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','204','ready');
+insert into atl_private.reservations(id,org_id,property_id,room_type_id,arrival,departure,guests,currency,total,quote) values('60000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001',(now() at time zone 'UTC')::date,(now() at time zone 'UTC')::date+1,2,'GEL',20000,'{}');
+set local role atl_cycle012_test;
+select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
+do $$ declare p uuid:='20000000-0000-0000-0000-000000000001'; b uuid:='60000000-0000-0000-0000-000000000001'; rm uuid; s uuid; j jsonb; blocked boolean:=false; begin
+ rm:=atl_private.confirm_reservation(p,b,1);
+ j:=atl_private.record_cash(p,b,2,'receipt-1',5000);
+ if (j->>'paid')::bigint<>5000 then raise exception 'cash mismatch'; end if;
+ j:=atl_private.record_cash(p,b,2,'receipt-1',5000);
+ if (j->>'paid')::bigint<>5000 or not (j->>'replayed')::boolean then raise exception 'receipt replay failed'; end if;
+ begin perform atl_private.record_cash(p,b,3,'receipt-2',16000); exception when raise_exception then if sqlerrm<>'payment conflict' then raise; end if; blocked:=true; end;
+ if not blocked then raise exception 'overpayment accepted'; end if;
+ s:=atl_private.check_in_reserved_room(p,b,rm,1,((now() at time zone 'UTC')::date+1)::timestamp at time zone 'UTC');
+ if s is null or (select readiness from atl_private.rooms where id=rm)<>'occupied' then raise exception 'checkin failed'; end if;
+ blocked:=false;
+ begin perform atl_private.check_in_reserved_room(p,b,rm,2,((now() at time zone 'UTC')::date+1)::timestamp at time zone 'UTC'); exception when raise_exception then if sqlerrm<>'booking conflict' then raise; end if; blocked:=true; end;
+ if not blocked then raise exception 'duplicate checkin accepted'; end if;
+end $$;
+reset role;
+rollback;
