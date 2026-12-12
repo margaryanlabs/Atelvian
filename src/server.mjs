@@ -1,11 +1,12 @@
 import {renderGuestDemo,renderBookingDemo} from './experience.mjs';
 import http from 'node:http';
+import {handleInternalAPI} from './internal-api.mjs';
 import {readFile} from 'node:fs/promises';
 import {findPublicHotel} from './hotels.mjs';
 import {renderLanding,renderHotel,renderWorkspaceDemo} from './render.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
-export function createServer() {
+export function createServer({application=null}={}) {
  return http.createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
@@ -13,6 +14,7 @@ export function createServer() {
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   const send=(status,type,body)=>{res.writeHead(status,{'Content-Type':type});res.end(body)};
+  if((req.url??'/')==='/internal/action')return void handleInternalAPI(req,res,application);
   if(req.method!=='GET') return send(405,'text/plain; charset=utf-8','Method not allowed');
   const path=(req.url??'/').split('?')[0];
   if(path==='/health')return send(200,'application/json','{"status":"ok","mode":"development-preview"}');
