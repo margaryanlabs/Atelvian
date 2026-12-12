@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {hotels,findPublicHotel,validateSiteSpec} from '../src/hotels.mjs';
+import {renderHotel,renderLanding,escapeHtml} from '../src/render.mjs';
+import {createServer} from '../src/server.mjs';
+test('two independent reference properties',()=>{assert.notEqual(hotels[0].id,hotels[1].id);assert.equal(findPublicHotel('metro-residence').id,'demo-metro');assert.equal(findPublicHotel('unknown'),null)});
+test('reject invalid site configuration',()=>{assert.throws(()=>validateSiteSpec({...hotels[0],style:'arbitrary'}));assert.throws(()=>validateSiteSpec({...hotels[0],slug:'../other'}));assert.throws(()=>validateSiteSpec({...hotels[0],rooms:[null]}))});
+test('escape untrusted text',()=>{assert.equal(escapeHtml('<script>'),'&lt;script&gt;');assert.ok(!renderHotel({...hotels[0],name:'<script>alert(1)</script>'}).includes('<script>'))});
+test('renderer separates public fixtures',()=>{assert.match(renderHotel(hotels[0]),/Ivory House/);assert.doesNotMatch(renderHotel(hotels[0]),/Metro Residence/);assert.match(renderHotel(hotels[1]),/class="metropolitan"/);assert.match(renderLanding(),/Fictional hotels/)});
+test('HTTP preview, no indexing, missing and mutation routes',async()=>{const s=createServer();await new Promise(resolve=>s.listen(0,'127.0.0.1',resolve));try{const base='http://127.0.0.1:'+s.address().port;const page=await fetch(base+'/demo/ivory-house');assert.equal(page.status,200);assert.equal(page.headers.get('x-robots-tag'),'noindex, nofollow');assert.match(await page.text(),/Ivory House/);assert.equal((await fetch(base+'/demo/missing')).status,404);assert.equal((await fetch(base+'/',{method:'POST'})).status,405);assert.equal((await fetch(base+'/health')).status,200)}finally{await new Promise(resolve=>s.close(resolve))}});

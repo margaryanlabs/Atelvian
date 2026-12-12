@@ -1,0 +1,2 @@
+# Engineering rules
+Read docs/MASTER_PLAN.md and original baseline before changes. Preserve IDs and report evidence per cycle. Never modify SOMI, real guest records, production or paid resources without separate authorization. Keep all tenant-scoped access server-authorized; public pages only show explicitly approved facts. No fabricated bookings, metrics or integration status. Run tests and record exact results. No secrets in Git. Do not mark mocked features live.
