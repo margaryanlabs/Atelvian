@@ -79,6 +79,8 @@ export function createOperations({foundation,id=randomUUID,now=Date.now,token=()
   if(!active.includes(t.status))invalid('Task already closed');
   t.status='cancelled';t.version++;t.updatedAt=now();record(p,'task.cancelled',t.id,actor.userId);return copy(t)
  }
+ // Verified capability resolver for trusted server modules; never expose as a public endpoint.
+ function resolveStay(raw){const s=guest(raw);return {id:s.id,propertyId:s.propertyId,endsAt:s.endsAt}}
  function guestView(raw){
   const s=guest(raw),r=room(s.propertyId,s.roomId);
   return {room:{label:r.label,dnd:r.dnd,version:r.version},requests:[...tasks.values()].filter(t=>t.stayId===s.id).map(t=>({id:t.id,kind:t.kind,status:t.status,version:t.version,updatedAt:t.updatedAt,rating:t.rating}))}
@@ -102,5 +104,5 @@ export function createOperations({foundation,id=randomUUID,now=Date.now,token=()
   return {rooms:management.includes(rr)?[...rooms.values()].filter(r=>r.propertyId===p).map(copy):[],tasks:visible.map(copy)}
  }
  function timeline(actor,p){staff(actor,p,management);return events.filter(x=>x.propertyId===p).map(copy)}
- return Object.freeze({registerRoom,inspectRoom,checkIn,issueAccess,setDND,request,assign,advance,cancel,guestView,rate,checkOut,staffView,timeline})
+ return Object.freeze({registerRoom,inspectRoom,checkIn,issueAccess,setDND,request,assign,advance,cancel,guestView,rate,checkOut,staffView,timeline,resolveStay})
 }
