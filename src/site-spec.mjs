@@ -1,0 +1,26 @@
+const collections=['signature','metropolitan','heritage'];
+const layouts=['editorial','immersive','gallery'];
+const text=(x,n,max)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw new TypeError('Invalid '+n);return x.trim()};
+export function normalizeSiteSpec(spec){
+ if(!spec||!collections.includes(spec.collection)||!Array.isArray(spec.pages)||!spec.pages.length||spec.pages.length>30)throw new TypeError('Invalid SiteSpec');
+ const seen=new Set();
+ const pages=spec.pages.map(p=>{
+  if(!p||typeof p!=='object')throw new TypeError('Invalid page');
+  const slug=text(p.slug,'slug',64);if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||seen.has(slug))throw new TypeError('Invalid or duplicate slug');seen.add(slug);
+  const layout=p.layout??'editorial';if(!layouts.includes(layout))throw new TypeError('Invalid layout');
+  const title=text(p.title,'title',160),body=text(p.body,'body',5000);
+  return {slug,title,body,layout};
+ });
+ return {schemaVersion:2,collection:spec.collection,pages};
+}
+export function inspectSite(spec){
+ const s=normalizeSiteSpec(spec);const findings=[];
+ for(const route of ['home','rooms','contact'])if(!s.pages.some(p=>p.slug===route))findings.push({severity:'blocker',code:'missing_'+route});
+ for(const page of s.pages)if(/will be supplied|require owner approval|placeholder/i.test(page.body))findings.push({severity:'blocker',code:'unverified_content',page:page.slug});
+ return {ready:!findings.some(f=>f.severity==='blocker'),findings};
+}
+export function applyPageEdit(spec,slug,patch){
+ const s=normalizeSiteSpec(spec);if(!s.pages.some(p=>p.slug===slug))throw new Error('Page not found');
+ if(!patch||Object.keys(patch).some(k=>!['title','body','layout'].includes(k)))throw new TypeError('Unsupported edit');
+ return normalizeSiteSpec({...s,pages:s.pages.map(p=>p.slug===slug?{...p,...patch}:p)});
+}

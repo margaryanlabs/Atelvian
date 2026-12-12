@@ -2,11 +2,12 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {findPublicHotel} from './hotels.mjs';
 import {renderLanding,renderHotel,renderWorkspaceDemo} from './render.mjs';
+import {renderComposerDemo} from './site-preview.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
 export function createServer() {
  return http.createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
-  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('X-Robots-Tag','noindex, nofollow');
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
@@ -15,6 +16,7 @@ export function createServer() {
   const path=(req.url??'/').split('?')[0];
   if(path==='/health')return send(200,'application/json','{"status":"ok","mode":"development-preview"}');
   if(path==='/styles.css')return send(200,'text/css; charset=utf-8',css);
+  if(path==='/composer-demo')return send(200,'text/html; charset=utf-8',renderComposerDemo((req.url??'').split('?').slice(1).join('?')));
   if(path==='/workspace-demo')return send(200,'text/html; charset=utf-8',renderWorkspaceDemo());
   if(path==='/')return send(200,'text/html; charset=utf-8',renderLanding());
   const match=/^\/demo\/([a-z0-9-]+)$/.exec(path);

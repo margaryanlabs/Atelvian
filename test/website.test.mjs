@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createFoundation} from '../src/foundation.mjs';
+import {normalizeSiteSpec,inspectSite,applyPageEdit} from '../src/site-spec.mjs';
+import {renderSpecFragment,renderComposerDemo} from '../src/site-preview.mjs';
+const actor={userId:'owner'},manager={userId:'manager'},other={userId:'outsider'};
+const dna={name:'Test',city:'Tbilisi',country:'GE',currency:'GEL',timezone:'Asia/Tbilisi',locale:'en',roomCount:10};
+const spec={collection:'signature',pages:['home','rooms','contact'].map(slug=>({slug,title:slug,body:'Sample content',layout:'editorial'}))};
+function setup(){const f=createFoundation(),p=f.bootstrap(actor,'Test',dna).property;return {f,p}}
+test('safe spec edits and layouts',()=>{assert.throws(()=>applyPageEdit(spec,'home',{script:'bad'}));assert.throws(()=>applyPageEdit(spec,'home',{layout:'unknown'}));assert.equal(applyPageEdit(spec,'home',{layout:'gallery'}).pages[0].layout,'gallery');assert.equal(spec.pages[0].layout,'editorial')});
+test('inspector blocks missing routes and placeholder text',()=>{assert.equal(inspectSite({...spec,pages:spec.pages.slice(0,1)}).ready,false);assert.equal(inspectSite(applyPageEdit(spec,'home',{body:'Details will be supplied'})).ready,false);assert.equal(inspectSite(spec).ready,true)});
+test('history immutable, restore creates next version',()=>{const {f,p}=setup();f.saveDraft(actor,p.id,spec);f.saveDraft(actor,p.id,applyPageEdit(spec,'home',{title:'New'}),1);const h=f.listVersions(actor,p.id);h[0].pages[0].title='mutated';assert.equal(f.restoreDraft(actor,p.id,1,2).pages[0].title,'home');assert.equal(f.getDraft(actor,p.id).version,3);assert.throws(()=>f.restoreDraft(actor,p.id,1,2));assert.throws(()=>f.listVersions(other,p.id))});
+test('publish simulation owner only, exact version and explicit confirmation',()=>{const {f,p}=setup();f.grant(actor,p.id,'manager','manager');f.saveDraft(actor,p.id,spec);assert.throws(()=>f.simulatePublish(manager,p.id,1,{confirm:true}));assert.throws(()=>f.simulatePublish(actor,p.id,1));assert.throws(()=>f.simulatePublish(actor,p.id,2,{confirm:true}));const a=f.simulatePublish(actor,p.id,1,{confirm:true});assert.equal(a.state,'simulated_publication');f.saveDraft(actor,p.id,applyPageEdit(spec,'home',{title:'New'}),1);assert.equal(f.getSimulatedPublication(actor,p.id).pages[0].title,'home');assert.throws(()=>f.getSimulatedPublication(other,p.id))});
+test('publication blocker enforced',()=>{const {f,p}=setup();f.saveDraft(actor,p.id,{...spec,pages:spec.pages.slice(0,1)});assert.throws(()=>f.simulatePublish(actor,p.id,1,{confirm:true}),/Inspector/);assert.equal(f.getSimulatedPublication(actor,p.id),null)});
+test('render escapes text and rejects invalid routes',()=>{const s=applyPageEdit(spec,'home',{title:'<script>alert(1)</script>'});const h=renderSpecFragment(s,'home');assert.ok(!h.includes('<script>'));assert.match(h,/&lt;script&gt;/);assert.throws(()=>renderSpecFragment(s,'unknown'));assert.match(renderComposerDemo('collection=heritage&page=rooms&layout=gallery&title=Sample'),/heritage layout-gallery/)});

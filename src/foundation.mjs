@@ -1,3 +1,4 @@
+import {normalizeSiteSpec,inspectSite} from './site-spec.mjs';
 import {randomUUID} from 'node:crypto';
 const roles = Object.freeze({
  owner:['hotel:read','hotel:write','staff:manage','site:edit','site:publish','ops:read','ops:write'],
@@ -26,7 +27,7 @@ export function createHotelDNA(input) {
 // In-memory contract reference only. Actor must come from a trusted server auth
 // adapter; never accept a client-supplied actor. Not wired to public HTTP.
 export function createFoundation({id=()=>randomUUID()}={}) {
- const orgs=new Map(), properties=new Map(), memberships=new Map(), drafts=new Map(), audit=[];
+ const orgs=new Map(), properties=new Map(), memberships=new Map(), drafts=new Map(), histories=new Map(), publications=new Map(), audit=[];
  const key=(o,u)=>JSON.stringify([o,u]);
  function membership(actor,orgId){if(!actor||typeof actor.userId!=='string'||!actor.userId)deny();return memberships.get(key(orgId,actor.userId))}
  function authorize(actor,propertyId,permission) {
@@ -55,14 +56,29 @@ export function createFoundation({id=()=>randomUUID()}={}) {
  function updateHotel(actor,propertyId,input){const p=authorize(actor,propertyId,'hotel:write');p.dna=createHotelDNA(input);log(actor,p,'hotel.updated');return structuredClone(p)}
  function saveDraft(actor,propertyId,spec,expectedVersion=0){
   const p=authorize(actor,propertyId,'site:edit');
-  if(!spec||!['signature','metropolitan','heritage'].includes(spec.collection)||!Array.isArray(spec.pages)||spec.pages.length<1||spec.pages.length>30)throw new TypeError('Invalid SiteSpec');
-  const seen=new Set();
-  const pages=spec.pages.map(page=>{const slug=field(page.slug,'page slug',64);if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||seen.has(slug))throw new TypeError('Invalid or duplicate slug');seen.add(slug);return {slug,title:field(page.title,'page title'),body:field(page.body,'page body',5000)}});
+  const normalized=normalizeSiteSpec(spec);
   const previous=drafts.get(p.id);if((previous?.version??0)!==expectedVersion)throw new Error('Version conflict');
-  const next={propertyId:p.id,version:expectedVersion+1,schemaVersion:2,collection:spec.collection,pages,state:'draft'};
-  drafts.set(p.id,next);log(actor,p,'site.draft_saved');return structuredClone(next);
+  const next={...normalized,propertyId:p.id,version:expectedVersion+1,state:'draft'};
+  drafts.set(p.id,next);const history=histories.get(p.id)??[];history.push(structuredClone(next));histories.set(p.id,history);
+  log(actor,p,'site.draft_saved');return structuredClone(next);
  }
  function getDraft(actor,propertyId){authorize(actor,propertyId,'site:edit');return structuredClone(drafts.get(propertyId)??null)}
+ function listVersions(actor,propertyId){authorize(actor,propertyId,'site:edit');return structuredClone(histories.get(propertyId)??[])}
+ function restoreDraft(actor,propertyId,version,expectedVersion){
+  authorize(actor,propertyId,'site:edit');const previous=(histories.get(propertyId)??[]).find(v=>v.version===version);if(!previous)throw new Error('Version not found');return saveDraft(actor,propertyId,previous,expectedVersion);
+ }
+ // Local release simulation only. Production needs independently verified ownership,
+ // data approval, durable transactions, domain checks and actual publication routing.
+ function simulatePublish(actor,propertyId,version,{confirm=false}={}){
+  const p=authorize(actor,propertyId,'site:publish');
+  const draft=drafts.get(p.id);if(!draft||draft.version!==version)throw new Error('Version conflict');
+  if(confirm!==true)throw new Error('Explicit confirmation required');
+  if(!inspectSite(draft).ready)throw new Error('Inspector blocked release');
+  const previous=publications.get(p.id)??null;
+  const snapshot={...structuredClone(draft),state:'simulated_publication',previousVersion:previous?.version??null};
+  publications.set(p.id,snapshot);log(actor,p,'site.simulated_publish');return structuredClone(snapshot);
+ }
+ function getSimulatedPublication(actor,propertyId){authorize(actor,propertyId,'site:edit');return structuredClone(publications.get(propertyId)??null)}
  function getAudit(actor,propertyId){authorize(actor,propertyId,'staff:manage');return structuredClone(audit.filter(e=>e.propertyId===propertyId))}
- return Object.freeze({bootstrap,grant,getHotel,updateHotel,saveDraft,getDraft,getAudit});
+ return Object.freeze({bootstrap,grant,getHotel,updateHotel,saveDraft,getDraft,listVersions,restoreDraft,simulatePublish,getSimulatedPublication,getAudit});
 }
