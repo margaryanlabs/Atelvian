@@ -1,4 +1,4 @@
-const collections=['signature','metropolitan','heritage'];
+import {collectionIds as collections} from './collections.mjs';
 const layouts=['editorial','immersive','gallery'];
 const text=(x,n,max)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw new TypeError('Invalid '+n);return x.trim()};
 export function normalizeSiteSpec(spec){

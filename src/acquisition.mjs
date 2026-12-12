@@ -1,6 +1,6 @@
 import {randomBytes,randomUUID,createHash} from 'node:crypto';
 import {createHotelDNA} from './foundation.mjs';
-const collections=['signature','metropolitan','heritage'];
+import {collectionIds as collections} from './collections.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const copy=structuredClone;
 const deny=()=>{throw new Error('Access denied')};

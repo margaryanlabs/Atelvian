@@ -1,3 +1,4 @@
+import {renderGuestDemo,renderBookingDemo} from './experience.mjs';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {findPublicHotel} from './hotels.mjs';
@@ -18,7 +19,10 @@ export function createServer() {
   if(path==='/styles.css')return send(200,'text/css; charset=utf-8',css);
   if(path==='/composer-demo')return send(200,'text/html; charset=utf-8',renderComposerDemo((req.url??'').split('?').slice(1).join('?')));
   if(path==='/workspace-demo')return send(200,'text/html; charset=utf-8',renderWorkspaceDemo());
-  if(path==='/')return send(200,'text/html; charset=utf-8',renderLanding());
+  const query=(req.url??'').split('?').slice(1).join('?');
+  if(path==='/guest-demo')return send(200,'text/html; charset=utf-8',renderGuestDemo(query));
+  if(path==='/booking-demo')return send(200,'text/html; charset=utf-8',renderBookingDemo(query));
+  if(path==='/')return send(200,'text/html; charset=utf-8',renderLanding(query));
   const match=/^\/demo\/([a-z0-9-]+)$/.exec(path);
   if(match){const hotel=findPublicHotel(match[1]);if(hotel)return send(200,'text/html; charset=utf-8',renderHotel(hotel));}
   return send(404,'text/plain; charset=utf-8','Not found');

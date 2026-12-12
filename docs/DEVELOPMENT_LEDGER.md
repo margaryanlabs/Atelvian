@@ -1,13 +1,14 @@
-# Current development ledger — Cycle 004
-Original full requirements preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No full package accepted.
+# Current development ledger — Cycle 005
+Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
-| ATL-00 ARK | IN_PROGRESS | historical provenance; fresh SOMI backup and reuse audit pending |
-| ATL-01 GENESIS | IN_PROGRESS | independent Node runtime, Docker, draft PR #1 |
-| G01/G02/G09 | IN_PROGRESS | 3 reference themes, 3 layout variants, initial landing and demo workspace; 20 scenes and design acceptance outstanding |
-| G03/G04/G05 | IN_PROGRESS | memory role checks and 7-table PostgreSQL draft; real auth and DB policies/testing pending |
-| G06/G08/G11/G21 | IN_PROGRESS | normalized SiteSpec, immutable memory history, restore, structural inspector, simulated release, stateless interactive composer; actual publish and domain routing absent |
-| G18/G23 / ATL-07–09 | IN_PROGRESS | owner overview, founder lead registry, hashed expiring preview capability, claim approval and onboarding in memory; no durable flow |
-| QA | BLOCKED | Cycle 003 push run 49011251340 startup_failure; 22 test cases authored; no full execution evidence |
+| ARK ATL-00 | IN_PROGRESS | historical provenance; fresh SOMI backup and reuse audit pending |
+| GENESIS ATL-01 | IN_PROGRESS | independent runtime and Docker, draft PR #1 |
+| G01/G02/G09 | IN_PROGRESS | all 20 landing sections implemented as initial SSR scenes, six reference collections, 3 layouts; photography, full variants and visual acceptance pending |
+| G03/G04/G05 | IN_PROGRESS | in-memory roles, seven-table SQL draft; auth and live DB policy testing pending |
+| G06/G08/G11/G21 | IN_PROGRESS | SiteSpec, history, restore, simulated publish, inspector, composer; actual publish absent |
+| G13/G14/G17 | IN_PROGRESS | synthetic reservation and guest status demo only; no operational engine |
+| G18/G23 / ATL-07–09 | IN_PROGRESS | owner/founder read-only demo; in-memory lead, preview and claim workflow |
+| QA | BLOCKED | Cycle 004 run 49012423954 startup_failure; 9/9 adapted V8 smoke checks in Cycle 004; 27 test cases now authored, full Node suite pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
-No live activation, no SOMI writes, no paid resources. Actual release requires trusted identity, transactionality, actual fact verification, tenant/DB tests and visual acceptance.
+No live activation, SOMI changes or paid resources. No production claims.
