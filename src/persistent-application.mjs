@@ -22,11 +22,16 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'booking.cash':(a,p,i)=>ops.cash(a,p,i.bookingId,i.version,i),
   'stay.checkin':(a,p,i)=>ops.checkIn(a,p,i.bookingId,i.roomId,i.version,i.endsAt),
   'stay.checkout':(a,p,i)=>ops.checkOut(a,p,i.bookingId,i.version),
+  'task.assign':(a,p,i)=>ops.assignTask(a,p,i),
+  'task.advance':(a,p,i)=>ops.advanceTask(a,p,i),
+  'task.list':(a,p)=>ops.listTasks(a,p),
   'stay.access':(a,p,i)=>vault.issueGuest(a,p,i.stayId),
   'stay.access_revoke':(a,p,i)=>vault.revokeGuest(a,p,i.stayId)
  };
+ const guestActions={'guest.view':'view','guest.request':'request','guest.dnd':'dnd','guest.rate':'rate'};
  async function execute(raw,{action,propertyId,input={}}={}){
-  if(typeof action!=='string'||!Object.hasOwn(actions,action)||!input||typeof input!=='object'||Array.isArray(input))throw Error('Access denied');
+  if(typeof action!=='string'||(!Object.hasOwn(actions,action)&&!Object.hasOwn(guestActions,action))||!input||typeof input!=='object'||Array.isArray(input))throw Error('Access denied');
+  if(Object.hasOwn(guestActions,action))return await vault.guestAction(raw,guestActions[action],input);
   const actor=await vault.resolveStaff(raw);
   return await actions[action](actor,propertyId,input)
  }

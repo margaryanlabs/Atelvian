@@ -38,5 +38,13 @@ export function createIdentityVault(pool){
   if(!r)deny();return {stayId:id(r.stayId),propertyId:id(r.propertyId),expiresAt:new Date(r.expiresAt).getTime()}
  }
  function revokeGuest(actor,p,s){return call('SELECT atl_private.vault_revoke_guest($1::uuid,$2::uuid) AS result',[id(p),id(s)],id(actor?.userId))}
- return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,issueGuest,resolveGuest,revokeGuest})
+ function guestAction(raw,action,input={}){
+  const h=digest(raw);let payload={};
+  if(action==='request'){if(!['cleaning','towels','maintenance'].includes(input.kind))deny();payload={kind:input.kind}}
+  else if(action==='dnd'){if(typeof input.enabled!=='boolean'||!Number.isSafeInteger(input.version)||input.version<1||input.version>2147483647)deny();payload={enabled:input.enabled,version:input.version}}
+  else if(action==='rate'){if(!Number.isInteger(input.rating)||input.rating<1||input.rating>5||!Number.isSafeInteger(input.version)||input.version<1||input.version>2147483647)deny();payload={taskId:id(input.taskId),rating:input.rating,version:input.version}}
+  else if(action!=='view')deny();
+  return call('SELECT atl_private.flow_guest($1::text,$2::text,$3::jsonb) AS result',[h,action,JSON.stringify(payload)])
+ }
+ return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,issueGuest,resolveGuest,revokeGuest,guestAction})
 }

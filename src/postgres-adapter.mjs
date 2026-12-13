@@ -46,5 +46,8 @@ export function createPostgresAdapter(pool,{selectRole=false}={}){
   return scalar(a,'SELECT atl_private.continuum_request($1::uuid,$2::uuid,$3::date,$4::date,$5::integer,$6::text,$7::text) AS result',[requireId(p),requireId(i.typeId),arrival,departure,bounded(i.guests,1,20),label(i.requestKey,120),channel])
  }
  function list(a,p){return scalar(a,'SELECT atl_private.continuum_list($1::uuid) AS result',[requireId(p)])}
- return Object.freeze({confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list})
+ function assignTask(a,p,i){return scalar(a,'SELECT atl_private.flow_assign($1::uuid,$2::uuid,$3::uuid,$4::integer) AS result',[requireId(p),requireId(i.taskId),requireId(i.workerId),version(i.version)])}
+ function advanceTask(a,p,i){if(!['accepted','in_progress','completed'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.flow_advance($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.taskId),version(i.version),i.status])}
+ function listTasks(a,p){return scalar(a,'SELECT atl_private.flow_staff_list($1::uuid) AS result',[requireId(p)])}
+ return Object.freeze({confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks})
 }
