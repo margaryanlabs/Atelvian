@@ -50,5 +50,17 @@ export function createIdentityVault(pool){
   const h=digest(raw);if(!['checkin','checkout','breakfast','wifi_help','parking','reception','amenities','policies'].includes(input.topic)||!['en','ru','ka','hy'].includes(input.locale))deny();
   return call('SELECT atl_private.synapse_guest_fact($1::text,$2::text,$3::text) AS result',[h,input.topic,input.locale])
  }
- return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,issueGuest,resolveGuest,revokeGuest,guestAction,guestFact})
+ function guestCommerce(raw,action,input={}){
+  const h=digest(raw);let payload={};
+  if(action==='order'){
+   if(typeof input.requestKey!=='string'||!input.requestKey.trim()||input.requestKey.trim().length>120||!Number.isInteger(input.quantity)||input.quantity<1||input.quantity>10||!Number.isSafeInteger(input.version)||input.version<1||input.version>2147483647||Object.keys(input).some(k=>!['requestKey','quantity','version','serviceId'].includes(k)))deny();
+   payload={serviceId:id(input.serviceId),requestKey:input.requestKey.trim(),quantity:input.quantity,version:input.version}
+  }else if(action==='memory_grant'){if(input.confirm!==true)deny();payload={confirm:true}}
+  else if(action==='memory_write'){
+   const allowed={pillow:['soft','firm','no_preference'],housekeepingWindow:['morning','afternoon','no_preference'],language:['en','ru','ka','hy']};
+   if(!Object.hasOwn(allowed,input.key)||!allowed[input.key].includes(input.value))deny();payload={key:input.key,value:input.value}
+  }else if(!['catalog','orders','memory_read','memory_revoke'].includes(action))deny();
+  return call('SELECT atl_private.aurora_guest($1::text,$2::text,$3::jsonb) AS result',[h,action,JSON.stringify(payload)])
+ }
+ return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,issueGuest,resolveGuest,revokeGuest,guestAction,guestFact,guestCommerce})
 }

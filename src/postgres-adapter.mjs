@@ -53,5 +53,9 @@ export function createPostgresAdapter(pool,{selectRole=false}={}){
  function factDecide(a,p,i){if(!['approved','revoked'].includes(i.decision))throw Error('Invalid decision');return scalar(a,'SELECT atl_private.synapse_fact_decide($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.factId),version(i.version),i.decision])}
  function facts(a,p){return scalar(a,'SELECT atl_private.synapse_facts($1::uuid) AS result',[requireId(p)])}
  function pulse(a,p){return scalar(a,'SELECT atl_private.synapse_pulse($1::uuid) AS result',[requireId(p)])}
- return Object.freeze({confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks,factDraft,factDecide,facts,pulse})
+ function addService(a,p,i){if(!['dining','transfer','wellness','late_checkout','other'].includes(i.category))throw Error('Invalid category');return scalar(a,'SELECT atl_private.aurora_service($1::uuid,$2::text,$3::text,$4::bigint) AS result',[requireId(p),label(i.name,100),i.category,bounded(i.unitPrice,0,100000000)])}
+ function serviceActive(a,p,i){if(typeof i.active!=='boolean')throw Error('Invalid active flag');return scalar(a,'SELECT atl_private.aurora_active($1::uuid,$2::uuid,$3::integer,$4::boolean) AS result',[requireId(p),requireId(i.serviceId),version(i.version),i.active])}
+ function orderTransition(a,p,i){if(!['accepted','declined','fulfilled','cancelled'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.aurora_transition($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.orderId),version(i.version),i.status])}
+ function commerceReport(a,p){return scalar(a,'SELECT atl_private.aurora_report($1::uuid) AS result',[requireId(p)])}
+ return Object.freeze({confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks,factDraft,factDecide,facts,pulse,addService,serviceActive,orderTransition,commerceReport})
 }

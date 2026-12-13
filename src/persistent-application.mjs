@@ -29,12 +29,18 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'knowledge.decide':(a,p,i)=>ops.factDecide(a,p,i),
   'knowledge.list':(a,p)=>ops.facts(a,p),
   'pulse.snapshot':(a,p)=>ops.pulse(a,p),
+  'commerce.service':(a,p,i)=>ops.addService(a,p,i),
+  'commerce.active':(a,p,i)=>ops.serviceActive(a,p,i),
+  'commerce.transition':(a,p,i)=>ops.orderTransition(a,p,i),
+  'commerce.report':(a,p)=>ops.commerceReport(a,p),
   'stay.access':(a,p,i)=>vault.issueGuest(a,p,i.stayId),
   'stay.access_revoke':(a,p,i)=>vault.revokeGuest(a,p,i.stayId)
  };
  const guestActions={'guest.view':'view','guest.request':'request','guest.dnd':'dnd','guest.rate':'rate'};
+ const commerceActions={'guest.catalog':'catalog','guest.order':'order','guest.orders':'orders','guest.memory_grant':'memory_grant','guest.memory_write':'memory_write','guest.memory_read':'memory_read','guest.memory_revoke':'memory_revoke'};
  async function execute(raw,{action,propertyId,input={}}={}){
-  if(typeof action!=='string'||(!Object.hasOwn(actions,action)&&!Object.hasOwn(guestActions,action)&&action!=='guest.fact')||!input||typeof input!=='object'||Array.isArray(input))throw Error('Access denied');
+  if(typeof action!=='string'||(!Object.hasOwn(actions,action)&&!Object.hasOwn(guestActions,action)&&action!=='guest.fact'&&!Object.hasOwn(commerceActions,action))||!input||typeof input!=='object'||Array.isArray(input))throw Error('Access denied');
+  if(Object.hasOwn(commerceActions,action))return await vault.guestCommerce(raw,commerceActions[action],input);
   if(action==='guest.fact')return await vault.guestFact(raw,input);
   if(Object.hasOwn(guestActions,action))return await vault.guestAction(raw,guestActions[action],input);
   const actor=await vault.resolveStaff(raw);
