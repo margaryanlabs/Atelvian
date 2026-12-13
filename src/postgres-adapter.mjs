@@ -35,7 +35,7 @@ export function createPostgresAdapter(pool,{selectRole=false}={}){
  function checkOut(actor,p,b,v){return scalar(actor,'SELECT atl_private.check_out_reserved_room($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(b),version(v)])}
  const label=(x,max)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw Error('Invalid text');return x.trim()};
  const bounded=(x,min,max)=>{if(!Number.isSafeInteger(x)||x<min||x>max)throw Error('Invalid number');return x};
- const date=x=>{if(typeof x!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(x)||!Number.isFinite(Date.parse(x))||new Date(x).toISOString().slice(0,10)!==x)throw Error('Invalid date');return x};
+ const date=x=>{if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x)||!Number.isFinite(Date.parse(x))||new Date(x).toISOString().slice(0,10)!==x)throw Error('Invalid date');return x};
  function addType(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_type($1::uuid,$2::text,$3::integer,$4::bigint) AS result',[requireId(p),label(i.name,100),bounded(i.capacity,1,20),bounded(i.baseRate,0,100000000)])}
  function addRoom(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_room($1::uuid,$2::uuid,$3::text) AS result',[requireId(p),requireId(i.typeId),label(i.label,80)])}
  function inspect(a,p,i){return scalar(a,'SELECT atl_private.continuum_inspect($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(i.roomId),version(i.version)])}
