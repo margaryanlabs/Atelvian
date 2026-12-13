@@ -34,6 +34,7 @@ export function createOperations({foundation,id=randomUUID,now=Date.now,token=()
   const s={id:id(),propertyId:p,roomId:r,endsAt:now()+durationMs,state:'active'};
   stays.set(s.id,s);x.stayId=s.id;x.readiness='occupied';x.dnd=false;x.version++;record(p,'stay.checked_in',s.id,actor.userId);return copy(s)
  }
+ function getStayForStaff(actor,p,stayId){staff(actor,p,management);const s=stays.get(stayId);if(!s||s.propertyId!==p||s.state!=='active'||now()>=s.endsAt)deny();return {id:s.id,endsAt:s.endsAt}}
  function issueAccess(actor,p,stayId){
   staff(actor,p,management);const s=stays.get(stayId);if(!s||s.propertyId!==p||s.state!=='active'||now()>=s.endsAt)deny();
   const raw=token();if(typeof raw!=='string'||!/^[A-Za-z0-9_-]{32,128}$/.test(raw))invalid('Invalid token');const k=hash(raw);if(access.has(k))invalid('Token collision');
@@ -104,5 +105,5 @@ export function createOperations({foundation,id=randomUUID,now=Date.now,token=()
   return {rooms:management.includes(rr)?[...rooms.values()].filter(r=>r.propertyId===p).map(copy):[],tasks:visible.map(copy)}
  }
  function timeline(actor,p){staff(actor,p,management);return events.filter(x=>x.propertyId===p).map(copy)}
- return Object.freeze({registerRoom,inspectRoom,checkIn,issueAccess,setDND,request,assign,advance,cancel,guestView,rate,checkOut,staffView,timeline,resolveStay})
+ return Object.freeze({registerRoom,inspectRoom,checkIn,issueAccess,setDND,request,assign,advance,cancel,guestView,rate,checkOut,staffView,timeline,resolveStay,getStayForStaff})
 }

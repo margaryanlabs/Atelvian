@@ -1,5 +1,6 @@
 import {renderGuestDemo,renderBookingDemo} from './experience.mjs';
 import http from 'node:http';
+import {renderGuestEntry,physicalSpecimen} from './physical-entry.mjs';
 import {brandAsset,renderBrandStudio} from './brand-studio.mjs';
 import {handleInternalAPI} from './internal-api.mjs';
 import {readFile} from 'node:fs/promises';
@@ -21,6 +22,8 @@ export function createServer({application=null,imperial=null}={}) {
   const path=(req.url??'/').split('?')[0];
   if(path==='/health')return send(200,'application/json','{"status":"ok","mode":"development-preview"}');
   if(path==='/styles.css')return send(200,'text/css; charset=utf-8',css);
+  if(path==='/guest-entry')return send(200,'text/html; charset=utf-8',renderGuestEntry());
+  if(path==='/brand-assets/local-entry-qr.svg'){const a=physicalSpecimen();res.setHeader('Content-Disposition','attachment; filename="'+a.filename+'"');return send(200,'image/svg+xml; charset=utf-8',a.svg)}
   if(path==='/brand-demo')return send(200,'text/html; charset=utf-8',renderBrandStudio((req.url??'').split('?').slice(1).join('?')));
   const asset=/^\/brand-assets\/([a-z-]+)\/([a-z-]+)\.svg$/.exec(path);
   if(asset){try{const a=brandAsset(asset[1],asset[2]);res.setHeader('Content-Disposition','attachment; filename="'+a.filename+'"');return send(200,'image/svg+xml; charset=utf-8',a.svg)}catch{return send(404,'text/plain; charset=utf-8','Not found')}}

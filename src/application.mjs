@@ -11,6 +11,7 @@ import {createHotelMemory} from './hotel-memory.mjs';
 import {createAcquisition} from './acquisition.mjs';
 import {createSessions} from './sessions.mjs';
 import {completeOnboarding} from './onboarding.mjs';
+import {createGuestPairing} from './guest-pairing.mjs';
 import {createEntitlements} from './entitlements.mjs';
 import {revenueSummary} from './revenue.mjs';
 const deny=()=>{throw Error('Access denied')};
@@ -18,6 +19,7 @@ const dayInZone=(ms,timezone)=>{const parts=Object.fromEntries(new Intl.DateTime
 // Single-process composition root. Trusted session issuance only; no production identity.
 export function createApplication({now=Date.now,founderIds=[],commercialMode=false}={}){
  const foundation=createFoundation(),operations=createOperations({foundation,now}),reservations=createReservations({foundation,now}),commerce=createCommerce({foundation,operations,now}),knowledge=createKnowledge({foundation,operations,now}),router=createAIRouter(),architect=createArchitect({foundation,now}),concierge=createConcierge({operations,knowledge,router,now}),growth=createGrowth({foundation,now}),memory=createHotelMemory({operations,now}),acquisition=createAcquisition({foundation,founderIds,now}),sessions=createSessions({now});
+ const pairing=createGuestPairing({operations,now});
  const entitlements=createEntitlements({foundation,founderIds,now});
  const roomTypes=new Map(),bookingStays=new Map();
  // Gate new commercial activity only. Existing stays, cash, and task completion
@@ -74,6 +76,7 @@ export function createApplication({now=Date.now,founderIds=[],commercialMode=fal
   'stay.checkin':checkIn,
   'stay.checkout':checkOut,
   'stay.access':(a,p,i)=>operations.issueAccess(a,p,i.stayId),
+  'stay.pairing_issue':(a,p,i)=>pairing.issue(a,p,i.stayId),
   'task.assign':(a,p,i)=>operations.assign(a,p,i.taskId,i.workerId,i.version),
   'task.advance':(a,p,i)=>operations.advance(a,p,i.taskId,i.status,i.version),
   'task.list':(a,p)=>operations.staffView(a,p),
@@ -112,5 +115,5 @@ export function createApplication({now=Date.now,founderIds=[],commercialMode=fal
   const a=sessions.resolve(raw);if(commercialMode&&Object.hasOwn(gated,action))entitlements.requireFeature(a,propertyId,gated[action]);return (await staffActions[action](a,propertyId,input))??null
  }
  // Issuance is an in-process trust boundary, never exposed through execute().
- return Object.freeze({execute,issueVerifiedActor:sessions.issueVerifiedActor,revokeSession:sessions.revoke})
+ return Object.freeze({execute,issueVerifiedActor:sessions.issueVerifiedActor,revokeSession:sessions.revoke,redeemGuestPairing:pairing.redeem})
 }
