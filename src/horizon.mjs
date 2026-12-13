@@ -14,7 +14,7 @@ export function createHorizon({foundation,now=Date.now,id=randomUUID,challenge=(
  const domains=new Map(),profiles=new Map(),approvals=new Map();
  function auth(a,p,roles=['owner','manager']){if(!roles.includes(foundation.getPropertyRole(a,p)))deny()}
  function domain(p,d){const r=domains.get(d);if(!r||r.propertyId!==p)deny();return r}
- function requestDomain(a,p,value){auth(a,p,['owner']);const host=normalizeDomain(value);if([...domains.values()].some(r=>r.host===host&&r.state!=='revoked'))throw Error('Domain already claimed');
+ function requestDomain(a,p,value){auth(a,p,['owner']);const host=normalizeDomain(value);if([...domains.values()].some(r=>r.host===host&&(r.state==='reference_verified'||(r.state==='pending'&&now()<r.expiresAt))))throw Error('Domain already claimed');
   const proof=challenge();if(typeof proof!=='string'||! /^[a-z0-9]{32,128}$/.test(proof))throw Error('Invalid challenge');
   const r={id:id(),propertyId:p,host,txtName:'_atelvian.'+host,txtValue:'atelvian='+proof,state:'pending',version:1,expiresAt:now()+86400000,verifiedAt:null};
   domains.set(r.id,r);return copy(r)
@@ -31,11 +31,11 @@ export function createHorizon({foundation,now=Date.now,id=randomUUID,challenge=(
  }
  function approve(a,p,{draftVersion,domainId,profileVersion,confirm}){auth(a,p,['owner']);const draft=foundation.getDraft(a,p),r=domain(p,domainId),profile=profiles.get(p);
   if(confirm!==true||!draft||draft.version!==draftVersion||r.state!=='reference_verified'||!profile||profile.version!==profileVersion||auditSEO(draft).findings.some(f=>f.severity==='blocker'))throw Error('Release gate blocked');
-  const record={draftVersion,domainId,domainVersion:r.version,profileVersion,approvedAt:now()};approvals.set(p,record);return copy(record)
+  const record={draftVersion,domainId,domainVersion:r.version,profileVersion,dnaSnapshot:JSON.stringify(foundation.getHotel(a,p).dna),approvedAt:now()};approvals.set(p,record);return copy(record)
  }
  function report(a,p){auth(a,p);const draft=foundation.getDraft(a,p),profile=profiles.get(p),approval=approvals.get(p),domainRecord=approval?domains.get(approval.domainId):null;
   const audit=draft?auditSEO(draft):null;
-  const eligible=!!(draft&&profile&&approval&&domainRecord&&domainRecord.state==='reference_verified'&&domainRecord.version===approval.domainVersion&&draft.version===approval.draftVersion&&profile.version===approval.profileVersion&&!audit.findings.some(f=>f.severity==='blocker'));
+  const eligible=!!(draft&&profile&&approval&&domainRecord&&domainRecord.state==='reference_verified'&&domainRecord.version===approval.domainVersion&&draft.version===approval.draftVersion&&profile.version===approval.profileVersion&&approval.dnaSnapshot===JSON.stringify(foundation.getHotel(a,p).dna)&&!audit.findings.some(f=>f.severity==='blocker'));
   let referenceArtifacts=null;
   if(eligible){const dna=foundation.getHotel(a,p).dna,origin='https://'+domainRecord.host;
    const search=buildSearchArtifacts(draft,{verifiedOrigin:origin,published:true,approved:true});

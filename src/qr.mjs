@@ -7,7 +7,7 @@ export function qrMatrix(value){
  put(0,Math.min(4,440-bits.length));while(bits.length%8)bits.push(0);
  const data=[];for(let i=0;i<bits.length;i+=8)data.push(bits.slice(i,i+8).reduce((n,b)=>n*2+b,0));
  for(let i=0;data.length<55;i++)data.push(i%2?17:236);
- const mul=(a,b)=>{let r=0;while(b){if(b&1)r^=a;b>>>=1;if(a&256)a^=285}return r};
+ const mul=(a,b)=>{let r=0;while(b){if(b&1)r^=a;b>>>=1;a<<=1;if(a&256)a^=285}return r};
  let gen=[1],root=1;for(let i=0;i<15;i++){const next=Array(gen.length+1).fill(0);gen.forEach((g,j)=>{next[j]^=g;next[j+1]^=mul(g,root)});gen=next;root=mul(root,2)}
  const rem=[...data,...Array(15).fill(0)];for(let i=0;i<data.length;i++){const factor=rem[i];for(let j=0;j<gen.length;j++)rem[i+j]^=mul(gen[j],factor)}
  const code=[...data,...rem.slice(55)],n=29,m=Array.from({length:n},()=>Array(n).fill(null));
