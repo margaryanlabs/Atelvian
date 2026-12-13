@@ -1,0 +1,28 @@
+// Explicit persistent composition. No memory fallback, no public login.
+// Only migrated operations are exposed. Separate trusted pools required.
+import {createIdentityVault} from './identity-vault.mjs';
+import {createFoundationBridge} from './foundation-bridge.mjs';
+import {createPostgresAdapter} from './postgres-adapter.mjs';
+export function createPersistentApplication({identityPool,foundationPool,operationsPool}={}){
+ if(!identityPool||!foundationPool||!operationsPool||new Set([identityPool,foundationPool,operationsPool]).size!==3)throw Error('Separate trusted pools required');
+ const vault=createIdentityVault(identityPool),foundation=createFoundationBridge(foundationPool),ops=createPostgresAdapter(operationsPool);
+ const actions={
+  'hotel.onboard':(a,p,i)=>foundation.onboard(a,i),
+  'hotel.get':(a,p)=>foundation.hotel(a,p),
+  'site.get':(a,p)=>foundation.draft(a,p),
+  'site.save':(a,p,i)=>foundation.save(a,p,i.version,i.spec),
+  'booking.confirm':(a,p,i)=>ops.confirm(a,p,i.bookingId,i.version),
+  'booking.cancel':(a,p,i)=>ops.cancel(a,p,i.bookingId,i.version),
+  'booking.cash':(a,p,i)=>ops.cash(a,p,i.bookingId,i.version,i),
+  'stay.checkin':(a,p,i)=>ops.checkIn(a,p,i.bookingId,i.roomId,i.version,i.endsAt),
+  'stay.checkout':(a,p,i)=>ops.checkOut(a,p,i.bookingId,i.version),
+  'stay.access':(a,p,i)=>vault.issueGuest(a,p,i.stayId),
+  'stay.access_revoke':(a,p,i)=>vault.revokeGuest(a,p,i.stayId)
+ };
+ async function execute(raw,{action,propertyId,input={}}={}){
+  if(typeof action!=='string'||!Object.hasOwn(actions,action)||!input||typeof input!=='object'||Array.isArray(input))throw Error('Access denied');
+  const actor=await vault.resolveStaff(raw);
+  return await actions[action](actor,propertyId,input)
+ }
+ return Object.freeze({execute,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
+}

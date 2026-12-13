@@ -1,0 +1,23 @@
+import {createHash} from 'node:crypto';
+import {reviewOnboarding} from './onboarding.mjs';
+import {normalizeSiteSpec} from './site-spec.mjs';
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const id=x=>{if(typeof x!=='string'||!uuid.test(x))throw Error('Access denied');return x};
+const version=x=>{if(!Number.isInteger(x)||x<0||x>=2147483647)throw Error('Invalid version');return x};
+export function createFoundationBridge(pool){
+ if(!pool||typeof pool.connect!=='function')throw Error('Foundation pool required');
+ async function call(actor,sql,args){
+  const u=id(actor?.userId),c=await pool.connect();let begun=false,committing=false,discard=false;
+  try{await c.query('BEGIN');begun=true;await c.query('SET LOCAL ROLE atl_foundation_executor');await c.query("SELECT set_config('atelvian.actor_id', $1, true)",[u]);const r=await c.query(sql,args);const value=r.rows[0]?.result;if(value==null)throw Error('Access denied');committing=true;await c.query('COMMIT');return value}
+  catch(e){if(committing||!begun)discard=true;if(begun)try{await c.query('ROLLBACK')}catch{discard=true}throw e}finally{c.release(discard)}
+ }
+ function onboard(actor,input){
+  if(input?.confirmDraft!==true||typeof input.requestKey!=='string'||!input.requestKey.trim()||input.requestKey.trim().length>120)throw Error('Explicit confirmation and request key required');
+  const {dna,spec}=reviewOnboarding(input),site=normalizeSiteSpec(spec),fp=createHash('sha256').update(JSON.stringify({dna,site})).digest('hex');
+  return call(actor,'SELECT atl_private.bridge_onboard($1::text,$2::text,$3::jsonb,$4::jsonb) AS result',[input.requestKey.trim(),fp,JSON.stringify(dna),JSON.stringify(site)])
+ }
+ function hotel(actor,p){return call(actor,'SELECT atl_private.bridge_hotel($1::uuid) AS result',[id(p)])}
+ function draft(actor,p){return call(actor,'SELECT atl_private.bridge_draft($1::uuid) AS result',[id(p)])}
+ function save(actor,p,v,spec){return call(actor,'SELECT atl_private.bridge_save_draft($1::uuid,$2::integer,$3::jsonb) AS result',[id(p),version(v),JSON.stringify(normalizeSiteSpec(spec))])}
+ return Object.freeze({onboard,hotel,draft,save})
+}
