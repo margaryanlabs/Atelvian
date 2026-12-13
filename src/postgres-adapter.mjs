@@ -49,5 +49,9 @@ export function createPostgresAdapter(pool,{selectRole=false}={}){
  function assignTask(a,p,i){return scalar(a,'SELECT atl_private.flow_assign($1::uuid,$2::uuid,$3::uuid,$4::integer) AS result',[requireId(p),requireId(i.taskId),requireId(i.workerId),version(i.version)])}
  function advanceTask(a,p,i){if(!['accepted','in_progress','completed'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.flow_advance($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.taskId),version(i.version),i.status])}
  function listTasks(a,p){return scalar(a,'SELECT atl_private.flow_staff_list($1::uuid) AS result',[requireId(p)])}
- return Object.freeze({confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks})
+ function factDraft(a,p,i){if(!['checkin','checkout','breakfast','wifi_help','parking','reception','amenities','policies'].includes(i.topic)||!['en','ru','ka','hy'].includes(i.locale))throw Error('Invalid fact');return scalar(a,'SELECT atl_private.synapse_fact_draft($1::uuid,$2::text,$3::text,$4::text,$5::text) AS result',[requireId(p),i.topic,i.locale,label(i.text,2000),label(i.sourceRef,500)])}
+ function factDecide(a,p,i){if(!['approved','revoked'].includes(i.decision))throw Error('Invalid decision');return scalar(a,'SELECT atl_private.synapse_fact_decide($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.factId),version(i.version),i.decision])}
+ function facts(a,p){return scalar(a,'SELECT atl_private.synapse_facts($1::uuid) AS result',[requireId(p)])}
+ function pulse(a,p){return scalar(a,'SELECT atl_private.synapse_pulse($1::uuid) AS result',[requireId(p)])}
+ return Object.freeze({confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks,factDraft,factDecide,facts,pulse})
 }

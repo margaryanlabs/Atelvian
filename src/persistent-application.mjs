@@ -25,12 +25,17 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'task.assign':(a,p,i)=>ops.assignTask(a,p,i),
   'task.advance':(a,p,i)=>ops.advanceTask(a,p,i),
   'task.list':(a,p)=>ops.listTasks(a,p),
+  'knowledge.draft':(a,p,i)=>ops.factDraft(a,p,i),
+  'knowledge.decide':(a,p,i)=>ops.factDecide(a,p,i),
+  'knowledge.list':(a,p)=>ops.facts(a,p),
+  'pulse.snapshot':(a,p)=>ops.pulse(a,p),
   'stay.access':(a,p,i)=>vault.issueGuest(a,p,i.stayId),
   'stay.access_revoke':(a,p,i)=>vault.revokeGuest(a,p,i.stayId)
  };
  const guestActions={'guest.view':'view','guest.request':'request','guest.dnd':'dnd','guest.rate':'rate'};
  async function execute(raw,{action,propertyId,input={}}={}){
-  if(typeof action!=='string'||(!Object.hasOwn(actions,action)&&!Object.hasOwn(guestActions,action))||!input||typeof input!=='object'||Array.isArray(input))throw Error('Access denied');
+  if(typeof action!=='string'||(!Object.hasOwn(actions,action)&&!Object.hasOwn(guestActions,action)&&action!=='guest.fact')||!input||typeof input!=='object'||Array.isArray(input))throw Error('Access denied');
+  if(action==='guest.fact')return await vault.guestFact(raw,input);
   if(Object.hasOwn(guestActions,action))return await vault.guestAction(raw,guestActions[action],input);
   const actor=await vault.resolveStaff(raw);
   return await actions[action](actor,propertyId,input)

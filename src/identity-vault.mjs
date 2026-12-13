@@ -46,5 +46,9 @@ export function createIdentityVault(pool){
   else if(action!=='view')deny();
   return call('SELECT atl_private.flow_guest($1::text,$2::text,$3::jsonb) AS result',[h,action,JSON.stringify(payload)])
  }
- return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,issueGuest,resolveGuest,revokeGuest,guestAction})
+ function guestFact(raw,input={}){
+  const h=digest(raw);if(!['checkin','checkout','breakfast','wifi_help','parking','reception','amenities','policies'].includes(input.topic)||!['en','ru','ka','hy'].includes(input.locale))deny();
+  return call('SELECT atl_private.synapse_guest_fact($1::text,$2::text,$3::text) AS result',[h,input.topic,input.locale])
+ }
+ return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,issueGuest,resolveGuest,revokeGuest,guestAction,guestFact})
 }
