@@ -2,12 +2,20 @@
 // Only migrated operations are exposed. Separate trusted pools required.
 import {createIdentityVault} from './identity-vault.mjs';
 import {createFoundationBridge} from './foundation-bridge.mjs';
+import {createCommercialBridge} from './commercial-bridge.mjs';
 import {createPostgresAdapter} from './postgres-adapter.mjs';
-export function createPersistentApplication({identityPool,foundationPool,operationsPool}={}){
+export function createPersistentApplication({identityPool,foundationPool,operationsPool,commercialPool=null,commercialMode=false}={}){
  if(!identityPool||!foundationPool||!operationsPool||new Set([identityPool,foundationPool,operationsPool]).size!==3)throw Error('Separate trusted pools required');
- const vault=createIdentityVault(identityPool),foundation=createFoundationBridge(foundationPool),ops=createPostgresAdapter(operationsPool,{selectRole:true});
+ if(commercialPool&&[identityPool,foundationPool,operationsPool].includes(commercialPool))throw Error('Separate commercial pool required');
+ if(commercialMode&&!commercialPool)throw Error('Commercial pool required');
+ const commercial=commercialPool?createCommercialBridge(commercialPool):null;
+ const vault=createIdentityVault(identityPool),foundation=createFoundationBridge(foundationPool),ops=createPostgresAdapter(operationsPool,{selectRole:true,commercialMode});
  const actions={
   'hotel.onboard':(a,p,i)=>foundation.onboard(a,i),
+  'billing.enroll':(a,p)=>foundation.enroll(a,p),
+  'billing.get':(a,p)=>foundation.billing(a,p),
+  'founder.entitlement':(a,p,i)=>{if(!commercial)throw Error('Commercial pool required');return commercial.assign(a,p,i)},
+  'founder.entitlement_audit':(a,p)=>{if(!commercial)throw Error('Commercial pool required');return commercial.audit(a,p)},
   'hotel.get':(a,p)=>foundation.hotel(a,p),
   'site.get':(a,p)=>foundation.draft(a,p),
   'site.save':(a,p,i)=>foundation.save(a,p,i.version,i.spec),

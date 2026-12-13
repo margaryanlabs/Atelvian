@@ -2,7 +2,7 @@
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const requireId=x=>{if(typeof x!=='string'||!uuid.test(x))throw Error('Invalid UUID');return x};
 const version=x=>{if(!Number.isSafeInteger(x)||x<1||x>2147483647)throw Error('Invalid version');return x};
-export function createPostgresAdapter(pool,{selectRole=false}={}){
+export function createPostgresAdapter(pool,{selectRole=false,commercialMode=false}={}){
  if(!pool||typeof pool.connect!=='function')throw Error('Pool required');
  async function transaction(actor,fn){
   const userId=requireId(actor?.userId);
@@ -19,8 +19,8 @@ export function createPostgresAdapter(pool,{selectRole=false}={}){
    throw e;
   }finally{client.release(discard)}
  }
- async function scalar(actor,sql,params){
-  return transaction(actor,async c=>{const r=await c.query(sql,params);return r.rows[0]?.result??null})
+ async function scalar(actor,sql,params,feature=null){
+  return transaction(actor,async c=>{if(commercialMode&&feature){const gate=await c.query('SELECT atl_private.meridian_require($1::uuid,$2::text) AS result',[params[0],feature]);if(gate.rows[0]?.result!==true)throw Error('Entitlement required')}const r=await c.query(sql,params);return r.rows[0]?.result??null})
  }
  function confirm(actor,p,b,v){return scalar(actor,'SELECT atl_private.confirm_reservation($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(b),version(v)])}
  function cancel(actor,p,b,v){return scalar(actor,'SELECT atl_private.cancel_unpaid_reservation($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(b),version(v)])}
@@ -36,14 +36,14 @@ export function createPostgresAdapter(pool,{selectRole=false}={}){
  const label=(x,max)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw Error('Invalid text');return x.trim()};
  const bounded=(x,min,max)=>{if(!Number.isSafeInteger(x)||x<min||x>max)throw Error('Invalid number');return x};
  const date=x=>{if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x)||!Number.isFinite(Date.parse(x))||new Date(x).toISOString().slice(0,10)!==x)throw Error('Invalid date');return x};
- function addType(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_type($1::uuid,$2::text,$3::integer,$4::bigint) AS result',[requireId(p),label(i.name,100),bounded(i.capacity,1,20),bounded(i.baseRate,0,100000000)])}
- function addRoom(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_room($1::uuid,$2::uuid,$3::text) AS result',[requireId(p),requireId(i.typeId),label(i.label,80)])}
+ function addType(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_type($1::uuid,$2::text,$3::integer,$4::bigint) AS result',[requireId(p),label(i.name,100),bounded(i.capacity,1,20),bounded(i.baseRate,0,100000000)],'reservations')}
+ function addRoom(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_room($1::uuid,$2::uuid,$3::text) AS result',[requireId(p),requireId(i.typeId),label(i.label,80)],'operations')}
  function inspect(a,p,i){return scalar(a,'SELECT atl_private.continuum_inspect($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(i.roomId),version(i.version)])}
- function setRate(a,p,i){return scalar(a,'SELECT atl_private.continuum_set_rate($1::uuid,$2::uuid,$3::date,$4::bigint) AS result',[requireId(p),requireId(i.typeId),date(i.date),bounded(i.amount,0,100000000)])}
+ function setRate(a,p,i){return scalar(a,'SELECT atl_private.continuum_set_rate($1::uuid,$2::uuid,$3::date,$4::bigint) AS result',[requireId(p),requireId(i.typeId),date(i.date),bounded(i.amount,0,100000000)],'reservations')}
  function request(a,p,i){
   const arrival=date(i.arrival),departure=date(i.departure),n=(Date.parse(departure)-Date.parse(arrival))/86400000,channel=i.channel??'unknown';
   if(n<1||n>90||!['direct_website','direct_phone','walk_in','ota','other','unknown'].includes(channel)||Object.keys(i).some(k=>!['typeId','arrival','departure','guests','requestKey','channel'].includes(k)))throw Error('Invalid request');
-  return scalar(a,'SELECT atl_private.continuum_request($1::uuid,$2::uuid,$3::date,$4::date,$5::integer,$6::text,$7::text) AS result',[requireId(p),requireId(i.typeId),arrival,departure,bounded(i.guests,1,20),label(i.requestKey,120),channel])
+  return scalar(a,'SELECT atl_private.continuum_request($1::uuid,$2::uuid,$3::date,$4::date,$5::integer,$6::text,$7::text) AS result',[requireId(p),requireId(i.typeId),arrival,departure,bounded(i.guests,1,20),label(i.requestKey,120),channel],'reservations')
  }
  function list(a,p){return scalar(a,'SELECT atl_private.continuum_list($1::uuid) AS result',[requireId(p)])}
  function assignTask(a,p,i){return scalar(a,'SELECT atl_private.flow_assign($1::uuid,$2::uuid,$3::uuid,$4::integer) AS result',[requireId(p),requireId(i.taskId),requireId(i.workerId),version(i.version)])}
@@ -53,7 +53,7 @@ export function createPostgresAdapter(pool,{selectRole=false}={}){
  function factDecide(a,p,i){if(!['approved','revoked'].includes(i.decision))throw Error('Invalid decision');return scalar(a,'SELECT atl_private.synapse_fact_decide($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.factId),version(i.version),i.decision])}
  function facts(a,p){return scalar(a,'SELECT atl_private.synapse_facts($1::uuid) AS result',[requireId(p)])}
  function pulse(a,p){return scalar(a,'SELECT atl_private.synapse_pulse($1::uuid) AS result',[requireId(p)])}
- function addService(a,p,i){if(!['dining','transfer','wellness','late_checkout','other'].includes(i.category))throw Error('Invalid category');return scalar(a,'SELECT atl_private.aurora_service($1::uuid,$2::text,$3::text,$4::bigint) AS result',[requireId(p),label(i.name,100),i.category,bounded(i.unitPrice,0,100000000)])}
+ function addService(a,p,i){if(!['dining','transfer','wellness','late_checkout','other'].includes(i.category))throw Error('Invalid category');return scalar(a,'SELECT atl_private.aurora_service($1::uuid,$2::text,$3::text,$4::bigint) AS result',[requireId(p),label(i.name,100),i.category,bounded(i.unitPrice,0,100000000)],'commerce')}
  function serviceActive(a,p,i){if(typeof i.active!=='boolean')throw Error('Invalid active flag');return scalar(a,'SELECT atl_private.aurora_active($1::uuid,$2::uuid,$3::integer,$4::boolean) AS result',[requireId(p),requireId(i.serviceId),version(i.version),i.active])}
  function orderTransition(a,p,i){if(!['accepted','declined','fulfilled','cancelled'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.aurora_transition($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.orderId),version(i.version),i.status])}
  function commerceReport(a,p){return scalar(a,'SELECT atl_private.aurora_report($1::uuid) AS result',[requireId(p)])}
