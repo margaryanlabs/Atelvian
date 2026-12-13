@@ -16,7 +16,7 @@ export function stayNights(arrival,departure){
 const money=x=>{if(!Number.isSafeInteger(x)||x<0||x>100000000)reject('Invalid amount');return x};
 const text=(x,max=100)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)reject('Invalid text');return x.trim()};
 export function createReservations({foundation,id=randomUUID,now=Date.now}){
- const configs=new Map(),types=new Map(),rates=new Map(),bookings=new Map(),receipts=new Map(),extras=new Map(),events=[];
+ const configs=new Map(),types=new Map(),rates=new Map(),bookings=new Map(),receipts=new Map(),requests=new Map(),extras=new Map(),events=[];
  function auth(actor,p,roles){if(!roles.includes(foundation.getPropertyRole(actor,p)))reject('Access denied')}
  function config(p){return configs.get(p)??{mode:'direct_inquiry',enabled:false}}
  function type(p,t){const x=types.get(t);if(!x||x.propertyId!==p)reject('Access denied');return x}
@@ -55,26 +55,32 @@ export function createReservations({foundation,id=randomUUID,now=Date.now}){
  function staffQuote(actor,p,input){auth(actor,p,staffRoles);return quote(p,input)}
  function createInquiry(actor,p,input){
   auth(actor,p,staffRoles);if(!config(p).enabled)reject('Booking mode not active');
-  const q=quote(p,input),channel=input.channel??'unknown';if(!bookingChannels.includes(channel))reject('Invalid booking channel');const b={...q,channel,id:id(),propertyId:p,status:'requested',paymentMethod:'cash_at_property',paid:0,paymentStatus:q.total===0?'not_required':'unpaid',version:1};
-  delete b.available;bookings.set(b.id,b);emit(p,b.id,'requested',actor);return copy(b)
+  const channel=input.channel??'unknown';if(!bookingChannels.includes(channel))reject('Invalid booking channel');
+  const requestKey=input.requestKey===undefined?null:JSON.stringify([p,text(input.requestKey,120)]);
+  const fingerprint=JSON.stringify([input.typeId,input.arrival,input.departure,input.guests,input.extraIds??[],channel]);
+  if(requestKey&&requests.has(requestKey)){const old=requests.get(requestKey);if(old.fingerprint!==fingerprint)reject('Request identity conflict');return copy(booking(p,old.bookingId))}
+  const q=quote(p,input);if(q.currency!==foundation.getHotel(actor,p).dna.currency)reject('Currency reconciliation required');const b={...q,channel,id:id(),propertyId:p,status:'requested',paymentMethod:'cash_at_property',paid:0,paymentStatus:q.total===0?'not_required':'unpaid',version:1};
+  delete b.available;bookings.set(b.id,b);if(requestKey)requests.set(requestKey,{fingerprint,bookingId:b.id});emit(p,b.id,'requested',actor);return copy(b)
  }
  function confirm(actor,p,bId,v){
   auth(actor,p,staffRoles);const b=booking(p,bId);version(b,v);
   if(b.status!=='requested'||!config(p).enabled)reject('Cannot confirm');
   // Synchronous single-process check + write; database transaction required in production.
+  if(b.currency!==foundation.getHotel(actor,p).dna.currency)reject('Currency reconciliation required');
   if(!quote(p,b,b.id).available)reject('Inventory conflict');
   b.status='confirmed';b.version++;emit(p,b.id,'confirmed',actor);return copy(b)
  }
  function amend(actor,p,bId,v,input){
   auth(actor,p,staffRoles);const b=booking(p,bId);version(b,v);
   if(!['requested','confirmed'].includes(b.status)||b.paid!==0||!config(p).enabled)reject('Cannot amend; resolve payments first');
-  const q=quote(p,{...b,...input},b.id);if(b.status==='confirmed'&&!q.available)reject('Inventory conflict');
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['typeId','arrival','departure','guests','extraIds'].includes(k)))reject('Invalid amendment fields');
+  const q=quote(p,{...b,...input},b.id);if(q.currency!==b.currency||q.currency!==foundation.getHotel(actor,p).dna.currency)reject('Currency reconciliation required');if(b.status==='confirmed'&&!q.available)reject('Inventory conflict');
   const {available,...snapshot}=q;Object.assign(b,snapshot,{paymentStatus:q.total===0?'not_required':'unpaid',version:b.version+1});emit(p,b.id,'amended',actor);return copy(b)
  }
  function recordCash(actor,p,bId,v,{amount,receiptId}){
   auth(actor,p,staffRoles);const b=booking(p,bId);const key=JSON.stringify([p,text(receiptId,120)]);
   if(receipts.has(key)){const old=receipts.get(key);if(old.bookingId!==bId||old.amount!==amount)reject('Receipt conflict');return copy(b)}
-  version(b,v);money(amount);if(b.status!=='confirmed'||amount===0||b.paid+amount>b.total)reject('Invalid cash amount');
+  version(b,v);if(b.currency!==foundation.getHotel(actor,p).dna.currency)reject('Currency reconciliation required');money(amount);if(b.status!=='confirmed'||amount===0||b.paid+amount>b.total)reject('Invalid cash amount');
   b.paid+=amount;b.paymentStatus=b.paid===b.total?'paid':'partial';b.version++;receipts.set(key,{bookingId:bId,amount});emit(p,b.id,'cash_recorded',actor);return copy(b)
  }
  function cancel(actor,p,bId,v){

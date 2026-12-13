@@ -41,6 +41,10 @@ export function createOperations({foundation,id=randomUUID,now=Date.now,token=()
   for(const a of access.values())if(a.stayId===stayId)a.revoked=true;
   access.set(k,{stayId,revoked:false});record(p,'stay.access_issued',stayId,actor.userId);return {token:raw,expiresAt:s.endsAt}
  }
+ function revokeAccess(actor,p,stayId){
+  getStayForStaff(actor,p,stayId);for(const a of access.values())if(a.stayId===stayId)a.revoked=true;
+  record(p,'stay.access_revoked',stayId,actor.userId);return {revoked:true}
+ }
  function guest(raw){
   if(typeof raw!=='string'||!/^[A-Za-z0-9_-]{32,128}$/.test(raw))deny();
   const a=access.get(hash(raw));const s=a&&!a.revoked?stays.get(a.stayId):null;
@@ -63,6 +67,12 @@ export function createOperations({foundation,id=randomUUID,now=Date.now,token=()
   if(t.status!=='requested')invalid('Cannot assign');
   if(typeof workerId!=='string'||role({userId:workerId},p)!==departments[t.kind])deny();
   t.assignedTo=workerId;t.status='assigned';t.version++;t.updatedAt=now();t.assignedAt=t.updatedAt;record(p,'task.assigned',t.id,actor.userId);return copy(t)
+ }
+ function reassign(actor,p,tId,workerId,v,confirm){
+  staff(actor,p,management);const t=task(p,tId);checkVersion(t,v);
+  if(confirm!==true||!['assigned','accepted'].includes(t.status)||t.assignedTo===workerId)invalid('Explicit reassignment required before work starts');
+  if(typeof workerId!=='string'||role({userId:workerId},p)!==departments[t.kind])deny();
+  t.assignedTo=workerId;t.status='assigned';t.version++;t.updatedAt=now();t.assignedAt=t.updatedAt;delete t.acceptedAt;record(p,'task.reassigned',t.id,actor.userId);return copy(t)
  }
  function advance(actor,p,tId,next,v){
   const t=task(p,tId),r=room(p,t.roomId);staff(actor,p,[departments[t.kind]]);
@@ -105,5 +115,5 @@ export function createOperations({foundation,id=randomUUID,now=Date.now,token=()
   return {rooms:management.includes(rr)?[...rooms.values()].filter(r=>r.propertyId===p).map(copy):[],tasks:visible.map(copy)}
  }
  function timeline(actor,p){staff(actor,p,management);return events.filter(x=>x.propertyId===p).map(copy)}
- return Object.freeze({registerRoom,inspectRoom,checkIn,issueAccess,setDND,request,assign,advance,cancel,guestView,rate,checkOut,staffView,timeline,resolveStay,getStayForStaff})
+ return Object.freeze({registerRoom,inspectRoom,checkIn,issueAccess,revokeAccess,setDND,request,assign,reassign,advance,cancel,guestView,rate,checkOut,staffView,timeline,resolveStay,getStayForStaff})
 }

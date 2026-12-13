@@ -52,7 +52,7 @@ export function createApplication({now=Date.now,founderIds=[],commercialMode=fal
  }
  function checkOut(a,p,input){
   const link=bookingStays.get(input.bookingId);if(!link||link.propertyId!==p||link.state!=='active')deny();
-  const r=operations.checkOut(a,p,link.stayId,input.version);link.state='checked_out';return r
+  const r=operations.checkOut(a,p,link.stayId,input.version);pairing.invalidateStay(link.stayId);link.state='checked_out';return r
  }
  function mutableBooking(p,id){const link=bookingStays.get(id);if(link&&link.propertyId===p)throw Error('Stay already started; use reception workflow')}
  const staffActions={
@@ -63,6 +63,7 @@ export function createApplication({now=Date.now,founderIds=[],commercialMode=fal
   'founder.entitlement_audit':(a,p)=>entitlements.audit(a,p),
   'hotel.get':(a,p)=>foundation.getHotel(a,p),
   'staff.grant':(a,p,i)=>foundation.grant(a,p,i.userId,i.role),
+  'staff.revoke':(a,p,i)=>foundation.revokeStaff(a,p,i.userId),
   'site.get':(a,p)=>foundation.getDraft(a,p),
   'site.save':(a,p,i)=>foundation.saveDraft(a,p,i.spec,i.version),
   'site.propose':(a,p,i)=>architect.propose(a,p,i),
@@ -82,9 +83,11 @@ export function createApplication({now=Date.now,founderIds=[],commercialMode=fal
   'room.inspect':(a,p,i)=>operations.inspectRoom(a,p,i.roomId,i.version),
   'stay.checkin':checkIn,
   'stay.checkout':checkOut,
-  'stay.access':(a,p,i)=>operations.issueAccess(a,p,i.stayId),
+  'stay.access':(a,p,i)=>{const result=operations.issueAccess(a,p,i.stayId);pairing.invalidateStay(i.stayId);return result},
+  'stay.access_revoke':(a,p,i)=>{const result=operations.revokeAccess(a,p,i.stayId);pairing.invalidateStay(i.stayId);return result},
   'stay.pairing_issue':(a,p,i)=>pairing.issue(a,p,i.stayId),
   'task.assign':(a,p,i)=>operations.assign(a,p,i.taskId,i.workerId,i.version),
+  'task.reassign':(a,p,i)=>operations.reassign(a,p,i.taskId,i.workerId,i.version,i.confirm),
   'task.advance':(a,p,i)=>operations.advance(a,p,i.taskId,i.status,i.version),
   'task.list':(a,p)=>operations.staffView(a,p),
   'nexus.configure':(a,p,i)=>nexus.configure(a,p,i),

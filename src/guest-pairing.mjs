@@ -14,6 +14,7 @@ export function createGuestPairing({operations,now=Date.now,code=()=>randomBytes
   const expiresAt=Math.min(now()+300000,s.endsAt);
   pending.set(key,{actor:{userId:actor.userId},propertyId:p,stayId,expiresAt});return {code:raw,expiresAt}
  }
+ function invalidateStay(stayId){for(const [k,v] of pending)if(v.stayId===stayId)pending.delete(k)}
  function redeem(raw){
   if(typeof raw!=='string'||!/^[A-Za-z0-9_-]{22}$/.test(raw))deny();
   purge();const key=hash(raw),v=pending.get(key);if(!v)deny();
@@ -21,5 +22,5 @@ export function createGuestPairing({operations,now=Date.now,code=()=>randomBytes
   // Recheck staff role and active stay, rotate prior capability only on redemption.
   return operations.issueAccess(v.actor,v.propertyId,v.stayId)
  }
- return Object.freeze({issue,redeem,purge})
+ return Object.freeze({issue,redeem,purge,invalidateStay})
 }
