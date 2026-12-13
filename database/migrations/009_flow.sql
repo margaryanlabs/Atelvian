@@ -36,7 +36,7 @@ begin
  perform atl_private.flow_lock_room(x.room_id,p);
  select * into x from atl_private.service_tasks where id=t and property_id=p for update;
  if not found then raise exception 'access denied'; end if;
- if x.version is distinct from expected or x.status not in ('requested','assigned','accepted') then raise exception 'task conflict'; end if;
+ if x.version is distinct from expected or x.status<>'requested' then raise exception 'task conflict'; end if;
  update atl_private.service_tasks set assigned_to=w,status='assigned',assigned_at=clock_timestamp(),updated_at=clock_timestamp(),version=version+1 where id=t returning * into x;
  return to_jsonb(x);
 end $$;
