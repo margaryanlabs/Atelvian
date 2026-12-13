@@ -1,4 +1,4 @@
-# Current development ledger — Cycle 022
+# Current development ledger — Cycle 023
 Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
@@ -11,7 +11,7 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | G14/G15/G16/G17 | IN_PROGRESS | service domain, stay capability, Concierge and schema; isolated local workspace wired to memory core; local QR specimen and pairing domain; no live guest gateway/realtime/production UI |
 | G18/G23 | IN_PROGRESS | owner/founder isolated interactive local lab; guarded memory claim lifecycle; manual founder entitlement assignment |
 | G19/G24/G26/G28 | IN_PROGRESS | SEO/GEO, ledger report, commerce, preferences/knowledge; partial schema |
-| G21 QA | BLOCKED | Cycle 019 run 49049624013 startup_failure, zero jobs; native QR comparison 5/5 after correction; full native suite not run; 103 Node tests authored, three SQL fixtures unexecuted |
+| G21 QA | BLOCKED | Cycle 019 run 49049624013 startup_failure, zero jobs; native QR comparison 5/5 after correction; full native suite not run; 108 Node tests authored, four SQL fixtures unexecuted |
 | Activation | IN_PROGRESS | composition root, opt-in internal endpoint; partial injected PostgreSQL transaction adapter; not wired into application |
 | G20/G29 | IN_PROGRESS | proposed plan policy, opt-in commercial gating, four-language core vocabulary; no billing provider or complete localization |
 | Imperial | IN_PROGRESS | local-only five-view interactive SSR lab, per-browser scenario, CSRF and allowlist; native HTTP and visual QA pending |
@@ -23,5 +23,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | GUARDIAN | IN_PROGRESS | QR arithmetic fixed and native independent vectors verified; domain expiry and approval DNA guards; local release command; production gate closed |
 | GUARDIAN II | IN_PROGRESS | bounded sessions, property staff revocation, task handoff, guest capability revoke/pairing invalidation, booking idempotency and currency guard; no durable auth or transactions |
 | TITANIUM II | IN_PROGRESS | migration 005 checkout and reservation integrity, adapter checkout, 3 SQL fixtures; database not executed, runtime still memory |
+| VAULT | IN_PROGRESS | migration 006 dedicated NOLOGIN identity group, hashed staff/guest tokens, rotation and revoke, isolated adapter and fixture; no upstream identity or runtime wiring |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.

@@ -1,0 +1,33 @@
+-- Privileged disposable fixture only. Role created by 006; no login credentials.
+begin;
+insert into atl_private.organizations(id,name) values('10000000-0000-0000-0000-000000000001','A');
+insert into atl_private.properties(id,org_id,name,city,country,currency,timezone,locale,room_count) values('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','A','Test','GE','GEL','UTC','en',1);
+insert into atl_private.memberships(org_id,user_id,role) values('10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','owner');
+insert into atl_private.room_types(id,org_id,property_id,name,capacity) values('40000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','Double',2);
+insert into atl_private.rooms(id,org_id,property_id,room_type_id,label,readiness) values('50000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','204','occupied');
+insert into atl_private.reservations(id,org_id,property_id,room_type_id,arrival,departure,guests,currency,total,quote,status) values('60000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001',current_date,current_date+1,2,'GEL',20000,'{}','confirmed');
+insert into atl_private.stays(id,org_id,property_id,room_id,reservation_id,ends_at) values('70000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000001','60000000-0000-0000-0000-000000000001',now()+interval '1 hour');
+set local role atl_identity_executor;
+select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
+do $$ declare u uuid:='30000000-0000-0000-0000-000000000001';p uuid:='20000000-0000-0000-0000-000000000001';s uuid:='70000000-0000-0000-0000-000000000001';blocked boolean:=false; begin
+ perform atl_private.vault_issue_staff(u,repeat('a',64),60);
+ if atl_private.vault_resolve_staff(repeat('a',64)) is distinct from u then raise exception 'staff resolve failed'; end if;
+ perform atl_private.vault_revoke_staff(repeat('a',64));
+ if atl_private.vault_resolve_staff(repeat('a',64)) is not null then raise exception 'staff revoke failed'; end if;
+ perform atl_private.vault_issue_guest(p,s,repeat('b',64));
+ perform atl_private.vault_issue_guest(p,s,repeat('c',64));
+ if atl_private.vault_resolve_guest(repeat('b',64)) is not null or atl_private.vault_resolve_guest(repeat('c',64)) is null then raise exception 'rotation failed'; end if;
+ perform set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000002',true);
+ begin perform atl_private.vault_revoke_guest(p,s); exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; blocked:=true; end;
+ if not blocked then raise exception 'foreign actor revoked guest'; end if;
+ perform set_config('atelvian.actor_id',u::text,true);
+ perform atl_private.vault_revoke_guest(p,s);
+ if atl_private.vault_resolve_guest(repeat('c',64)) is not null then raise exception 'guest revoke failed'; end if;
+ perform atl_private.vault_issue_guest(p,s,repeat('d',64));
+end $$;
+reset role;
+update atl_private.stays set state='checked_out',checked_out_at=now() where id='70000000-0000-0000-0000-000000000001';
+set local role atl_identity_executor;
+do $$ begin if atl_private.vault_resolve_guest(repeat('d',64)) is not null then raise exception 'closed stay token accepted'; end if; end $$;
+reset role;
+rollback;

@@ -1,0 +1,42 @@
+import {randomBytes,createHash} from 'node:crypto';
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const deny=()=>{throw Error('Access denied')};
+const id=x=>{if(typeof x!=='string'||!uuid.test(x))deny();return x};
+const digest=x=>{if(typeof x!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(x))deny();return createHash('sha256').update(x).digest('hex')};
+// Separate pool authenticated as the trusted identity executor. Upstream identity
+// verification is REQUIRED before issueVerifiedActor. Never expose this object.
+export function createIdentityVault(pool){
+ if(!pool||typeof pool.connect!=='function')throw Error('Identity pool required');
+ async function call(sql,args,actor=null){
+  const c=await pool.connect();let discard=false,committing=false;
+  try{
+   await c.query('BEGIN');
+   await c.query('SET LOCAL ROLE atl_identity_executor');
+   await c.query("SELECT set_config('atelvian.actor_id', $1, true)",[actor===null?'':id(actor)]);
+   const r=await c.query(sql,args);committing=true;await c.query('COMMIT');return r.rows[0]?.result??null
+  }catch(e){if(committing)discard=true;try{await c.query('ROLLBACK')}catch{discard=true}throw e}
+  finally{c.release(discard)}
+ }
+ async function issueVerifiedActor(actor,ttlSeconds=3600){
+  const u=id(actor?.userId);if(!Number.isInteger(ttlSeconds)||ttlSeconds<1||ttlSeconds>86400)deny();
+  const token=randomBytes(32).toString('base64url');
+  const expiry=await call('SELECT atl_private.vault_issue_staff($1::uuid,$2::text,$3::integer) AS result',[u,digest(token),ttlSeconds]);
+  if(!expiry)deny();return {token,expiresAt:new Date(expiry).getTime()}
+ }
+ async function resolveStaff(token){
+  const u=await call('SELECT atl_private.vault_resolve_staff($1::text) AS result',[digest(token)]);
+  return {userId:id(u)}
+ }
+ function revokeStaff(token){return call('SELECT atl_private.vault_revoke_staff($1::text) AS result',[digest(token)])}
+ async function issueGuest(actor,p,s){
+  const u=id(actor?.userId),property=id(p),stay=id(s),token=randomBytes(32).toString('base64url');
+  const expiry=await call('SELECT atl_private.vault_issue_guest($1::uuid,$2::uuid,$3::text) AS result',[property,stay,digest(token)],u);
+  if(!expiry)deny();return {token,expiresAt:new Date(expiry).getTime()}
+ }
+ async function resolveGuest(token){
+  const r=await call('SELECT atl_private.vault_resolve_guest($1::text) AS result',[digest(token)]);
+  if(!r)deny();return {stayId:id(r.stayId),propertyId:id(r.propertyId),expiresAt:new Date(r.expiresAt).getTime()}
+ }
+ function revokeGuest(actor,p,s){return call('SELECT atl_private.vault_revoke_guest($1::uuid,$2::uuid) AS result',[id(p),id(s)],id(actor?.userId))}
+ return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,issueGuest,resolveGuest,revokeGuest})
+}
