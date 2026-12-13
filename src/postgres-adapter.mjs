@@ -30,5 +30,6 @@ export function createPostgresAdapter(pool){
   if(!Number.isSafeInteger(endsAt)||!Number.isFinite(new Date(endsAt).getTime()))throw Error('Invalid checkout');
   return scalar(actor,'SELECT atl_private.check_in_reserved_room($1::uuid,$2::uuid,$3::uuid,$4::integer,$5::timestamptz) AS result',[requireId(p),requireId(b),requireId(room),version(v),new Date(endsAt).toISOString()])
  }
- return Object.freeze({confirm,cancel,cash,checkIn})
+ function checkOut(actor,p,b,v){return scalar(actor,'SELECT atl_private.check_out_reserved_room($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(b),version(v)])}
+ return Object.freeze({confirm,cancel,cash,checkIn,checkOut})
 }

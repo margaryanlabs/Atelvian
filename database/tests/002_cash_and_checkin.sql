@@ -2,10 +2,10 @@
 begin;
 create role atl_cycle012_test nologin nobypassrls;
 grant usage on schema atl_private to atl_cycle012_test;
-grant select on atl_private.memberships,atl_private.properties,atl_private.rooms,atl_private.reservations,atl_private.room_nights,atl_private.stays,atl_private.cash_receipts,atl_private.service_tasks to atl_cycle012_test;
-grant update on atl_private.reservations,atl_private.rooms to atl_cycle012_test;
-grant insert on atl_private.cash_receipts,atl_private.stays,atl_private.room_nights to atl_cycle012_test;
-grant execute on function atl_private.actor_id(),atl_private.has_role(uuid,uuid,text[]),atl_private.confirm_reservation(uuid,uuid,integer),atl_private.record_cash(uuid,uuid,integer,text,bigint),atl_private.check_in_reserved_room(uuid,uuid,uuid,integer,timestamptz) to atl_cycle012_test;
+grant select on atl_private.memberships,atl_private.properties,atl_private.room_types,atl_private.rooms,atl_private.reservations,atl_private.room_nights,atl_private.stays,atl_private.cash_receipts,atl_private.service_tasks to atl_cycle012_test;
+grant update on atl_private.reservations,atl_private.rooms,atl_private.stays,atl_private.service_tasks to atl_cycle012_test;
+grant insert on atl_private.cash_receipts,atl_private.stays,atl_private.room_nights,atl_private.service_tasks to atl_cycle012_test;
+grant execute on function atl_private.actor_id(),atl_private.has_role(uuid,uuid,text[]),atl_private.confirm_reservation(uuid,uuid,integer),atl_private.record_cash(uuid,uuid,integer,text,bigint),atl_private.check_in_reserved_room(uuid,uuid,uuid,integer,timestamptz),atl_private.check_out_reserved_room(uuid,uuid,integer) to atl_cycle012_test;
 insert into atl_private.organizations(id,name) values('10000000-0000-0000-0000-000000000001','A');
 insert into atl_private.properties(id,org_id,name,city,country,currency,timezone,locale,room_count) values('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','A','Test','GE','GEL','UTC','en',1);
 insert into atl_private.memberships(org_id,user_id,role) values('10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','owner');
@@ -27,6 +27,9 @@ do $$ declare p uuid:='20000000-0000-0000-0000-000000000001'; b uuid:='60000000-
  blocked:=false;
  begin perform atl_private.check_in_reserved_room(p,b,rm,2,((now() at time zone 'UTC')::date+1)::timestamp at time zone 'UTC'); exception when raise_exception then if sqlerrm<>'booking conflict' then raise; end if; blocked:=true; end;
  if not blocked then raise exception 'duplicate checkin accepted'; end if;
+ blocked:=false;
+ begin perform atl_private.check_out_reserved_room(p,b,2); exception when raise_exception then if sqlerrm<>'early checkout requires reconciliation' then raise; end if; blocked:=true; end;
+ if not blocked then raise exception 'early checkout accepted'; end if;
 end $$;
 reset role;
 rollback;

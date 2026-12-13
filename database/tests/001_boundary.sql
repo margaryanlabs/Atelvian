@@ -3,7 +3,7 @@
 begin;
 create role atl_cycle011_test nologin nobypassrls;
 grant usage on schema atl_private to atl_cycle011_test;
-grant select on atl_private.memberships,atl_private.properties,atl_private.rooms,atl_private.reservations,atl_private.room_nights,atl_private.stays to atl_cycle011_test;
+grant select on atl_private.memberships,atl_private.properties,atl_private.room_types,atl_private.rooms,atl_private.reservations,atl_private.room_nights,atl_private.stays to atl_cycle011_test;
 grant update on atl_private.reservations to atl_cycle011_test;
 grant insert,delete on atl_private.room_nights to atl_cycle011_test;
 grant execute on function atl_private.actor_id(),atl_private.has_role(uuid,uuid,text[]),atl_private.confirm_reservation(uuid,uuid,integer),atl_private.cancel_unpaid_reservation(uuid,uuid,integer) to atl_cycle011_test;
