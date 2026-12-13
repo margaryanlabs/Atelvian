@@ -6,7 +6,7 @@ import {findPublicHotel} from './hotels.mjs';
 import {renderLanding,renderHotel,renderWorkspaceDemo} from './render.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
-export function createServer({application=null}={}) {
+export function createServer({application=null,imperial=null}={}) {
  return http.createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
@@ -14,6 +14,7 @@ export function createServer({application=null}={}) {
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   const send=(status,type,body)=>{res.writeHead(status,{'Content-Type':type});res.end(body)};
+  if(/^\/imperial(?:\/action)?(?:\?|$)/.test(req.url??''))return imperial?void imperial(req,res).catch(()=>{if(!res.headersSent)send(500,'text/plain; charset=utf-8','Demo unavailable');else res.end()}):send(404,'text/plain; charset=utf-8','Not found');
   if((req.url??'/')==='/internal/action')return void handleInternalAPI(req,res,application);
   if(req.method!=='GET') return send(405,'text/plain; charset=utf-8','Method not allowed');
   const path=(req.url??'/').split('?')[0];
