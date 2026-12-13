@@ -5,12 +5,18 @@ import {createFoundationBridge} from './foundation-bridge.mjs';
 import {createPostgresAdapter} from './postgres-adapter.mjs';
 export function createPersistentApplication({identityPool,foundationPool,operationsPool}={}){
  if(!identityPool||!foundationPool||!operationsPool||new Set([identityPool,foundationPool,operationsPool]).size!==3)throw Error('Separate trusted pools required');
- const vault=createIdentityVault(identityPool),foundation=createFoundationBridge(foundationPool),ops=createPostgresAdapter(operationsPool);
+ const vault=createIdentityVault(identityPool),foundation=createFoundationBridge(foundationPool),ops=createPostgresAdapter(operationsPool,{selectRole:true});
  const actions={
   'hotel.onboard':(a,p,i)=>foundation.onboard(a,i),
   'hotel.get':(a,p)=>foundation.hotel(a,p),
   'site.get':(a,p)=>foundation.draft(a,p),
   'site.save':(a,p,i)=>foundation.save(a,p,i.version,i.spec),
+  'booking.type':(a,p,i)=>ops.addType(a,p,i),
+  'room.register':(a,p,i)=>ops.addRoom(a,p,i),
+  'room.inspect':(a,p,i)=>ops.inspect(a,p,i),
+  'booking.rate':(a,p,i)=>ops.setRate(a,p,i),
+  'booking.request':(a,p,i)=>ops.request(a,p,i),
+  'booking.list':(a,p)=>ops.list(a,p),
   'booking.confirm':(a,p,i)=>ops.confirm(a,p,i.bookingId,i.version),
   'booking.cancel':(a,p,i)=>ops.cancel(a,p,i.bookingId,i.version),
   'booking.cash':(a,p,i)=>ops.cash(a,p,i.bookingId,i.version,i),
