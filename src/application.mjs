@@ -1,4 +1,5 @@
 import {createFoundation} from './foundation.mjs';
+import {createNexus} from './nexus.mjs';
 import {createPulse} from './pulse.mjs';
 import {createOperations} from './operations.mjs';
 import {createReservations} from './reservations.mjs';
@@ -18,8 +19,9 @@ import {revenueSummary} from './revenue.mjs';
 const deny=()=>{throw Error('Access denied')};
 const dayInZone=(ms,timezone)=>{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ms).map(p=>[p.type,p.value]));return parts.year+'-'+parts.month+'-'+parts.day};
 // Single-process composition root. Trusted session issuance only; no production identity.
-export function createApplication({now=Date.now,founderIds=[],commercialMode=false}={}){
+export function createApplication({now=Date.now,founderIds=[],commercialMode=false,pmsAdapters=[]}={}){
  const foundation=createFoundation(),operations=createOperations({foundation,now}),reservations=createReservations({foundation,now}),commerce=createCommerce({foundation,operations,now}),knowledge=createKnowledge({foundation,operations,now}),router=createAIRouter(),architect=createArchitect({foundation,now}),concierge=createConcierge({operations,knowledge,router,now}),growth=createGrowth({foundation,now}),memory=createHotelMemory({operations,now}),acquisition=createAcquisition({foundation,founderIds,now}),sessions=createSessions({now});
+ const nexus=createNexus({foundation,reservations,adapters:pmsAdapters,now});
  const pulse=createPulse({foundation,operations,now});
  const pairing=createGuestPairing({operations,now});
  const entitlements=createEntitlements({foundation,founderIds,now});
@@ -82,6 +84,13 @@ export function createApplication({now=Date.now,founderIds=[],commercialMode=fal
   'task.assign':(a,p,i)=>operations.assign(a,p,i.taskId,i.workerId,i.version),
   'task.advance':(a,p,i)=>operations.advance(a,p,i.taskId,i.status,i.version),
   'task.list':(a,p)=>operations.staffView(a,p),
+  'nexus.configure':(a,p,i)=>nexus.configure(a,p,i),
+  'nexus.enable_reference':(a,p,i)=>nexus.enableReference(a,p,i.connectionId,i.version),
+  'nexus.disable':(a,p,i)=>nexus.disable(a,p,i.connectionId,i.version),
+  'nexus.map':(a,p,i)=>nexus.mapRoom(a,p,i.connectionId,i),
+  'nexus.list':(a,p)=>nexus.list(a,p),
+  'nexus.report':(a,p,i)=>nexus.report(a,p,i.connectionId),
+  'nexus.availability':(a,p,i)=>nexus.availability(a,p,i.connectionId,i),
   'pulse.snapshot':(a,p)=>pulse.snapshot(a,p),
   'pulse.configure':(a,p,i)=>pulse.configure(a,p,i),
   'pulse.read':(a,p,i)=>pulse.markRead(a,p,i.noticeId),
@@ -120,5 +129,5 @@ export function createApplication({now=Date.now,founderIds=[],commercialMode=fal
   const a=sessions.resolve(raw);if(commercialMode&&Object.hasOwn(gated,action))entitlements.requireFeature(a,propertyId,gated[action]);return (await staffActions[action](a,propertyId,input))??null
  }
  // Issuance is an in-process trust boundary, never exposed through execute().
- return Object.freeze({execute,issueVerifiedActor:sessions.issueVerifiedActor,revokeSession:sessions.revoke,redeemGuestPairing:pairing.redeem})
+ return Object.freeze({execute,issueVerifiedActor:sessions.issueVerifiedActor,revokeSession:sessions.revoke,redeemGuestPairing:pairing.redeem,ingestPmsReference:nexus.ingest})
 }

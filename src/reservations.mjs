@@ -50,6 +50,7 @@ export function createReservations({foundation,id=randomUUID,now=Date.now}){
   const total=nightly.reduce((s,n)=>s+n.amount,0)+selected.reduce((s,x)=>s+x.unitPrice,0);
   return {typeId,arrival,departure,guests,extraIds:[...extraIds],nightly,extras:selected,total,currency:t.currency,available:config(p).enabled&&available}
  }
+ function getType(actor,p,tId){auth(actor,p,staffRoles);return copy(type(p,tId))}
  function staffQuote(actor,p,input){auth(actor,p,staffRoles);return quote(p,input)}
  function createInquiry(actor,p,input){
   auth(actor,p,staffRoles);if(!config(p).enabled)reject('Booking mode not active');
@@ -85,5 +86,5 @@ export function createReservations({foundation,id=randomUUID,now=Date.now}){
  }
  function ledger(actor,p){auth(actor,p,[...staffRoles,'accountant']);return [...bookings.values()].filter(b=>b.propertyId===p).map(copy)}
  function history(actor,p){auth(actor,p,managerRoles);return events.filter(e=>e.propertyId===p).map(copy)}
- return Object.freeze({configure,addType,setRate,addExtra,staffQuote,createInquiry,confirm,amend,recordCash,cancel,calendar,ledger,history})
+ return Object.freeze({configure,getType,addType,setRate,addExtra,staffQuote,createInquiry,confirm,amend,recordCash,cancel,calendar,ledger,history})
 }
