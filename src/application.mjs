@@ -1,4 +1,6 @@
 import {createFoundation} from './foundation.mjs';
+import {createHorizon} from './horizon.mjs';
+import {distributionSummary} from './distribution.mjs';
 import {createNexus} from './nexus.mjs';
 import {createPulse} from './pulse.mjs';
 import {createOperations} from './operations.mjs';
@@ -19,8 +21,9 @@ import {revenueSummary} from './revenue.mjs';
 const deny=()=>{throw Error('Access denied')};
 const dayInZone=(ms,timezone)=>{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ms).map(p=>[p.type,p.value]));return parts.year+'-'+parts.month+'-'+parts.day};
 // Single-process composition root. Trusted session issuance only; no production identity.
-export function createApplication({now=Date.now,founderIds=[],commercialMode=false,pmsAdapters=[]}={}){
+export function createApplication({now=Date.now,founderIds=[],commercialMode=false,pmsAdapters=[],verifyDNS=null}={}){
  const foundation=createFoundation(),operations=createOperations({foundation,now}),reservations=createReservations({foundation,now}),commerce=createCommerce({foundation,operations,now}),knowledge=createKnowledge({foundation,operations,now}),router=createAIRouter(),architect=createArchitect({foundation,now}),concierge=createConcierge({operations,knowledge,router,now}),growth=createGrowth({foundation,now}),memory=createHotelMemory({operations,now}),acquisition=createAcquisition({foundation,founderIds,now}),sessions=createSessions({now});
+ const horizon=createHorizon({foundation,now,verifyDNS});
  const nexus=createNexus({foundation,reservations,adapters:pmsAdapters,now});
  const pulse=createPulse({foundation,operations,now});
  const pairing=createGuestPairing({operations,now});
@@ -101,6 +104,13 @@ export function createApplication({now=Date.now,founderIds=[],commercialMode=fal
   'commerce.orders':(a,p)=>commerce.staffOrders(a,p),
   'growth.observe':(a,p,i)=>growth.recordObservation(a,p,i),
   'growth.report':(a,p)=>growth.report(a,p),
+  'horizon.report':(a,p)=>horizon.report(a,p),
+  'horizon.domain_request':(a,p,i)=>horizon.requestDomain(a,p,i.domain),
+  'horizon.domain_verify':(a,p,i)=>horizon.verifyDomain(a,p,i.domainId,i.version),
+  'horizon.domain_revoke':(a,p,i)=>horizon.revokeDomain(a,p,i.domainId,i.version),
+  'horizon.profile':(a,p,i)=>horizon.saveProfile(a,p,i),
+  'horizon.approve':(a,p,i)=>horizon.approve(a,p,i),
+  'distribution.summary':(a,p,i)=>distributionSummary({foundation,reservations},a,p,i),
   'revenue.summary':(a,p)=>revenueSummary({reservations,foundation},a,p),
   'founder.lead':(a,p,i)=>acquisition.addLead(a,i),
   'founder.list':a=>acquisition.list(a),

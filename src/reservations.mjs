@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import {bookingChannels} from './distribution.mjs';
 // Reference domain only: trusted staff actors; no payment processing or public routes.
 // Monetary values are integer minor units in the hotel's currency.
 const copy=x=>structuredClone(x);
@@ -54,7 +55,7 @@ export function createReservations({foundation,id=randomUUID,now=Date.now}){
  function staffQuote(actor,p,input){auth(actor,p,staffRoles);return quote(p,input)}
  function createInquiry(actor,p,input){
   auth(actor,p,staffRoles);if(!config(p).enabled)reject('Booking mode not active');
-  const q=quote(p,input);const b={...q,id:id(),propertyId:p,status:'requested',paymentMethod:'cash_at_property',paid:0,paymentStatus:q.total===0?'not_required':'unpaid',version:1};
+  const q=quote(p,input),channel=input.channel??'unknown';if(!bookingChannels.includes(channel))reject('Invalid booking channel');const b={...q,channel,id:id(),propertyId:p,status:'requested',paymentMethod:'cash_at_property',paid:0,paymentStatus:q.total===0?'not_required':'unpaid',version:1};
   delete b.available;bookings.set(b.id,b);emit(p,b.id,'requested',actor);return copy(b)
  }
  function confirm(actor,p,bId,v){
