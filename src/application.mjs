@@ -11,13 +11,18 @@ import {createHotelMemory} from './hotel-memory.mjs';
 import {createAcquisition} from './acquisition.mjs';
 import {createSessions} from './sessions.mjs';
 import {completeOnboarding} from './onboarding.mjs';
+import {createEntitlements} from './entitlements.mjs';
 import {revenueSummary} from './revenue.mjs';
 const deny=()=>{throw Error('Access denied')};
 const dayInZone=(ms,timezone)=>{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ms).map(p=>[p.type,p.value]));return parts.year+'-'+parts.month+'-'+parts.day};
 // Single-process composition root. Trusted session issuance only; no production identity.
-export function createApplication({now=Date.now,founderIds=[]}={}){
+export function createApplication({now=Date.now,founderIds=[],commercialMode=false}={}){
  const foundation=createFoundation(),operations=createOperations({foundation,now}),reservations=createReservations({foundation,now}),commerce=createCommerce({foundation,operations,now}),knowledge=createKnowledge({foundation,operations,now}),router=createAIRouter(),architect=createArchitect({foundation,now}),concierge=createConcierge({operations,knowledge,router,now}),growth=createGrowth({foundation,now}),memory=createHotelMemory({operations,now}),acquisition=createAcquisition({foundation,founderIds,now}),sessions=createSessions({now});
+ const entitlements=createEntitlements({foundation,founderIds,now});
  const roomTypes=new Map(),bookingStays=new Map();
+ // Gate new commercial activity only. Existing stays, cash, and task completion
+ // must remain accessible to authorized staff even after expiration.
+ const gated={'site.release_simulation':'website','booking.configure':'reservations','booking.type':'reservations','booking.request':'reservations','room.register':'operations','commerce.service':'commerce','growth.observe':'growth'};
  function registerRoom(a,p,input){
   const t=reservations.calendar(a,p,input.typeId,input.date,input.nextDate)[0];
   const existing=[...roomTypes.values()].filter(x=>x.propertyId===p&&x.typeId===input.typeId).length;
@@ -42,7 +47,11 @@ export function createApplication({now=Date.now,founderIds=[]}={}){
  }
  function mutableBooking(p,id){const link=bookingStays.get(id);if(link&&link.propertyId===p)throw Error('Stay already started; use reception workflow')}
  const staffActions={
-  'hotel.onboard':(a,p,i)=>completeOnboarding(foundation,a,i),
+  'hotel.onboard':(a,p,i)=>{const result=completeOnboarding(foundation,a,i);entitlements.registerProperty(a,result.property.id);return result},
+  'billing.enroll':(a,p)=>entitlements.registerProperty(a,p),
+  'billing.get':(a,p)=>entitlements.get(a,p),
+  'founder.entitlement':(a,p,i)=>entitlements.assign(a,p,i),
+  'founder.entitlement_audit':(a,p)=>entitlements.audit(a,p),
   'hotel.get':(a,p)=>foundation.getHotel(a,p),
   'staff.grant':(a,p,i)=>foundation.grant(a,p,i.userId,i.role),
   'site.get':(a,p)=>foundation.getDraft(a,p),
@@ -100,7 +109,7 @@ export function createApplication({now=Date.now,founderIds=[]}={}){
   if(typeof action!=='string'||!input||typeof input!=='object'||Array.isArray(input))deny();
   if(Object.hasOwn(guestActions,action)){operations.resolveStay(raw);return (await guestActions[action](raw,input))??null}
   if(!Object.hasOwn(staffActions,action))deny();
-  const a=sessions.resolve(raw);return (await staffActions[action](a,propertyId,input))??null
+  const a=sessions.resolve(raw);if(commercialMode&&Object.hasOwn(gated,action))entitlements.requireFeature(a,propertyId,gated[action]);return (await staffActions[action](a,propertyId,input))??null
  }
  // Issuance is an in-process trust boundary, never exposed through execute().
  return Object.freeze({execute,issueVerifiedActor:sessions.issueVerifiedActor,revokeSession:sessions.revoke})
