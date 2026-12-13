@@ -1,5 +1,6 @@
 import {renderGuestDemo,renderBookingDemo} from './experience.mjs';
 import http from 'node:http';
+import {brandAsset,renderBrandStudio} from './brand-studio.mjs';
 import {handleInternalAPI} from './internal-api.mjs';
 import {readFile} from 'node:fs/promises';
 import {findPublicHotel} from './hotels.mjs';
@@ -20,6 +21,9 @@ export function createServer({application=null,imperial=null}={}) {
   const path=(req.url??'/').split('?')[0];
   if(path==='/health')return send(200,'application/json','{"status":"ok","mode":"development-preview"}');
   if(path==='/styles.css')return send(200,'text/css; charset=utf-8',css);
+  if(path==='/brand-demo')return send(200,'text/html; charset=utf-8',renderBrandStudio((req.url??'').split('?').slice(1).join('?')));
+  const asset=/^\/brand-assets\/([a-z-]+)\/([a-z-]+)\.svg$/.exec(path);
+  if(asset){try{const a=brandAsset(asset[1],asset[2]);res.setHeader('Content-Disposition','attachment; filename="'+a.filename+'"');return send(200,'image/svg+xml; charset=utf-8',a.svg)}catch{return send(404,'text/plain; charset=utf-8','Not found')}}
   if(path==='/composer-demo')return send(200,'text/html; charset=utf-8',renderComposerDemo((req.url??'').split('?').slice(1).join('?')));
   if(path==='/workspace-demo')return send(200,'text/html; charset=utf-8',renderWorkspaceDemo());
   const query=(req.url??'').split('?').slice(1).join('?');
@@ -27,7 +31,7 @@ export function createServer({application=null,imperial=null}={}) {
   if(path==='/booking-demo')return send(200,'text/html; charset=utf-8',renderBookingDemo(query));
   if(path==='/')return send(200,'text/html; charset=utf-8',renderLanding(query));
   const match=/^\/demo\/([a-z0-9-]+)$/.exec(path);
-  if(match){const hotel=findPublicHotel(match[1]);if(hotel)return send(200,'text/html; charset=utf-8',renderHotel(hotel));}
+  if(match){const hotel=findPublicHotel(match[1]);if(hotel)return send(200,'text/html; charset=utf-8',renderHotel(hotel,query));}
   return send(404,'text/plain; charset=utf-8','Not found');
  });
 }
