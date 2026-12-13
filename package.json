@@ -10,6 +10,7 @@
     "start": "node src/server.mjs",
     "test": "node --test",
     "demo": "node src/demo-server.mjs",
-    "verify:release": "node scripts/verify-release.mjs"
+    "verify:release": "node scripts/verify-release.mjs",
+    "test:gateway": "node --test test/convergence.test.mjs"
   }
 }

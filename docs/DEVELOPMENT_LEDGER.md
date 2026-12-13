@@ -1,4 +1,4 @@
-# Current development ledger — Cycle 029
+# Current development ledger — Cycle 030
 Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
@@ -11,7 +11,7 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | G14/G15/G16/G17 | IN_PROGRESS | service domain, stay capability, Concierge and schema; isolated local workspace wired to memory core; local QR specimen and pairing domain; no live guest gateway/realtime/production UI |
 | G18/G23 | IN_PROGRESS | owner/founder isolated interactive local lab; guarded memory claim lifecycle; manual founder entitlement assignment |
 | G19/G24/G26/G28 | IN_PROGRESS | SEO/GEO, ledger report, commerce, preferences/knowledge; partial schema |
-| G21 QA | BLOCKED | Cycle 019 run 49049624013 startup_failure, zero jobs; native QR comparison 5/5 after correction; full native suite not run; 130 Node tests authored, ten SQL fixtures unexecuted |
+| G21 QA | BLOCKED | Cycle 019 run 49049624013 startup_failure, zero jobs; native QR comparison 5/5 after correction; full native suite not run; 135 Node tests authored, ten SQL fixtures unexecuted |
 | Activation | IN_PROGRESS | composition root, opt-in internal endpoint; separate persistent dispatcher with identity/foundation/operations adapters; not mounted in production |
 | G20/G29 | IN_PROGRESS | proposed plan policy, opt-in commercial gating, four-language core vocabulary; no billing provider or complete localization |
 | Imperial | IN_PROGRESS | local-only five-view interactive SSR lab, per-browser scenario, CSRF and allowlist; native HTTP and visual QA pending |
@@ -30,5 +30,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | SYNAPSE | IN_PROGRESS | migration 010 approved fact lifecycle, token-scoped exact-locale answers with evidence, full visible-task PULSE aggregate; no persistent outbox/AI/SQL acceptance |
 | AURORA | IN_PROGRESS | migration 011 persistent catalog/order lifecycle, currency-grouped service value, consent/revoke and checkout preference purge; no actual payment or SQL acceptance |
 | MERIDIAN | IN_PROGRESS | migration 012 manual entitlements and audit, founder executor, opt-in transactional gates for new activity; no billing provider or SQL acceptance |
+| CONVERGENCE | IN_PROGRESS | local persistent HTTP gateway, five native HTTP fixture tests, guarded disposable database runner; full integration/SQL/UI acceptance remains blocked |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.
