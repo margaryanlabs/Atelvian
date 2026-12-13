@@ -1,0 +1,2 @@
+# QR acceptance gate
+Local specimen is fixed to http://127.0.0.1:3000/guest-entry. Independent Python qrcode version 3-L, mask 0, byte-mode reference matrix is embedded in physical-entry.mjs. Native local implementation matched the reference; a subsequent adapted remote harness returned a conflicting matrix. Exact repository-native execution remains required. The export fails closed (HTTP 503) if its computed matrix does not match the independent fixture. No production QR or print acceptance is claimed. Maintenance cannot be assigned to demo housekeeping from the UI.
