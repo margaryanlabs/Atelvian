@@ -7,7 +7,7 @@ const demoTime=Date.parse('2027-01-01T08:00:00Z');
 const tabs=['owner','staff','guest','founder','growth'];
 const locales=['en','ru','ka','hy'];
 export async function createImperialScenario(){
- const app=createApplication({now:()=>demoTime,founderIds:['demo-founder']});
+ let clock=demoTime;const app=createApplication({now:()=>clock,founderIds:['demo-founder']});
  const owner=app.issueVerifiedActor({userId:'demo-owner'}).token,worker=app.issueVerifiedActor({userId:'demo-worker'}).token,founder=app.issueVerifiedActor({userId:'demo-founder'}).token;
  const call=(token,action,propertyId,input={})=>app.execute(token,{action,propertyId,input});
  const dna={name:'Ivory House',city:'Tbilisi',country:'GE',currency:'GEL',timezone:'Asia/Tbilisi',locale:'en',roomCount:12};
@@ -27,8 +27,8 @@ export async function createImperialScenario(){
  await f('founder.lead',{dna:{...dna,name:'Heritage Court'},collection:'heritage',sourceNote:'Fictional reference property'});
  const csrf=random();let proposal=null,lastAnswer='';
  async function snapshot(tab){
-  if(tab==='owner')return {hotel:await o('hotel.get'),draft:await o('site.get'),rooms:await o('task.list'),bookings:await o('booking.list'),revenue:await o('revenue.summary')};
-  if(tab==='staff')return await w('task.list');
+  if(tab==='owner')return {hotel:await o('hotel.get'),draft:await o('site.get'),rooms:await o('task.list'),bookings:await o('booking.list'),revenue:await o('revenue.summary'),pulse:await o('pulse.snapshot')};
+  if(tab==='staff')return {...await w('task.list'),pulse:await w('pulse.snapshot')};
   if(tab==='guest')return {view:await g('guest.view'),proposal,lastAnswer};
   if(tab==='founder')return {leads:await f('founder.list')};
   if(tab==='growth')return {report:await o('growth.report'),revenue:await o('revenue.summary')};
@@ -41,6 +41,8 @@ export async function createImperialScenario(){
   if(tab==='guest'&&action==='dnd'){await g('guest.dnd',{enabled:input.enabled==='true',version:Number(input.version)});return}
   if(tab==='guest'&&action==='rate'){await g('guest.rate',{taskId:input.id,rating:Number(input.rating),version:Number(input.version)});return}
   if(tab==='guest'&&action==='breakfast'){const r=await g('guest.ask',{message:'breakfast'});lastAnswer=r.answer??'Information unavailable';return}
+  if(tab==='owner'&&action==='advance_demo_clock'){clock+=15*60000;return}
+  if(['owner','staff'].includes(tab)&&action==='read_notice'){await (tab==='owner'?o:w)('pulse.read',{noticeId:input.id});return}
   if(tab==='owner'&&action==='assign'){await o('task.assign',{taskId:input.id,workerId:'demo-worker',version:Number(input.version)});return}
   if(tab==='staff'&&action==='advance'){await w('task.advance',{taskId:input.id,status:input.status,version:Number(input.version)});return}
   if(tab==='owner'&&action==='edit_title'){
@@ -63,6 +65,7 @@ export function renderImperial({tab='owner',locale='en',data,csrf,error=false}){
  if(!tabs.includes(tab)||!locales.includes(locale))throw Error('Unknown view');
  const button=(a,label,fields,extra)=>form(csrf,tab,locale,a,label,fields,extra);
  const tasks=rows=>rows.length?rows.map(t=>'<article class="imp-line"><div><strong>'+esc(t.kind)+'</strong><small>'+esc(state(locale,t.status))+'</small></div>'+ (tab==='owner'&&t.status==='requested'&&t.kind!=='maintenance'?button('assign','Assign housekeeping',{id:t.id,version:t.version}):tab==='staff'&&['assigned','accepted','in_progress'].includes(t.status)?button('advance',({assigned:'Accept',accepted:'Start',in_progress:'Complete'})[t.status],{id:t.id,version:t.version,status:({assigned:'accepted',accepted:'in_progress',in_progress:'completed'})[t.status]}):tab==='guest'&&t.status==='completed'&&t.rating===null?button('rate','Submit rating',{id:t.id,version:t.version},'<label>Service rating<select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>'):'')+'</article>').join(''):'<p class="imp-muted">No requests yet.</p>';
+ const inbox=p=>p?'<section class="imp-pulse"><p class="imp-kicker">PULSE · '+esc(p.scope)+'</p><h2>Service intelligence</h2><div class="imp-pulse-stats"><span>Open <strong>'+p.summary.open+'</strong></span><span>Overdue <strong>'+p.summary.overdue+'</strong></span><span>Unread <strong>'+p.unread+'</strong></span></div><p>Mean completion: '+esc(p.summary.meanCompletionMinutes??'Not measured')+(p.summary.meanCompletionMinutes===null?'':' min')+' · Ratings: '+p.summary.ratingCount+'</p>'+p.inbox.map(n=>'<article class="imp-line"><div><strong>'+esc(n.kind)+'</strong><small>'+esc(n.type.replaceAll('_',' '))+'</small></div>'+(n.read?'<small>Read</small>':button('read_notice','Mark read',{id:n.id}))+'</article>').join('')+(tab==='owner'?button('advance_demo_clock','Advance demo clock 15 min'):'')+'<p class="imp-muted">Derived inbox · refresh to update · synthetic clock</p></section>':'';
  const metric=(label,value)=>'<article class="imp-metric"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></article>';
  let body='';
  if(tab==='owner'){
@@ -73,6 +76,7 @@ export function renderImperial({tab='owner',locale='en',data,csrf,error=false}){
  if(tab==='guest')body='<section class="imp-guest"><p class="imp-kicker">YOUR STAY · '+esc(data.view.room.label)+'</p><h2>Make yourself at home.</h2><div class="imp-actions">'+button('ask_cleaning','Request cleaning')+button('ask_towels','Request towels')+button('ask_maintenance','Report maintenance')+button('breakfast','Breakfast information')+'</div><p role="status">'+esc(data.lastAnswer)+'</p>'+(data.proposal?button('confirm_cleaning','Confirm service request'):'')+button('dnd',data.view.room.dnd?'Turn off Do not disturb':'Turn on Do not disturb',{enabled:!data.view.room.dnd,version:data.view.room.version})+'<h2>Service tracker</h2>'+tasks(data.view.requests)+'</section>';
  if(tab==='founder')body='<section><p class="imp-kicker">ACQUISITION</p><h2>Private concept pipeline</h2>'+data.leads.map(l=>'<article class="imp-line"><div><strong>'+esc(l.dna.name)+'</strong><small>'+esc(l.status)+'</small></div>'+(l.status==='identified'?button('preview','Prepare private preview',{id:l.id}):'')+'</article>').join('')+'<p class="imp-muted">No outreach sent. Preview capability remains on the server.</p></section>';
  if(tab==='growth')body='<div class="imp-metrics">'+metric('Confirmed booking value',money(data.revenue.confirmedBookingValue))+metric('Manual sample size',data.report.rows.length)+metric('Live search ranking','Not connected')+'</div><section><p class="imp-kicker">EVIDENCE LAB</p><h2>Search & discovery</h2><p>Manual synthetic observations only. No live search measurement.</p>'+button('observe','Record synthetic observation')+'</section>';
+ if(['owner','staff'].includes(tab))body+=inbox(data.pulse);
  const nav=tabs.map(t=>'<a '+(t===tab?'aria-current="page" ':'')+'href="/imperial?tab='+t+'&amp;locale='+locale+'">'+esc(translate(locale,t==='growth'?'owner':t))+(t==='growth'?' / Growth':'')+'</a>').join('');
  return '<!doctype html><html lang="'+locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ATELVIAN · Imperial</title><link rel="stylesheet" href="/styles.css"></head><body class="imperial"><aside class="imp-sidebar"><a class="imp-brand" href="/">ATELVIAN <small>IMPERIAL / LAB</small></a><nav>'+nav+'</nav><div class="imp-langs">'+locales.map(l=>'<a href="/imperial?tab='+tab+'&amp;locale='+l+'">'+l.toUpperCase()+'</a>').join('')+'</div></aside><main class="imp-main"><div class="imp-top"><p class="imp-kicker">ISOLATED SYNTHETIC WORKSPACE</p><span>IVORY HOUSE · DEMO</span></div><h1>'+esc(tab==='growth'?'Growth Intelligence':translate(locale,tab))+'</h1><p class="imp-muted">Local reference scenario. Switching roles is part of the simulation; no real hotel, payment or message.</p>'+(error?'<p role="alert" class="imp-error">Action rejected. Refresh and check the current state.</p>':'')+body+'<footer>MARKARIAN TECHNOLOGIES · ATELVIAN LAB</footer></main></body></html>'
 }

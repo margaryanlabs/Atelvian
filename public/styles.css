@@ -20,3 +20,6 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 
 /* Guest mobile reference */
 .guest-entry{background:#f5f1e8;color:#101917;min-height:100vh}.guest-entry main{max-width:640px;margin:auto;padding:clamp(24px,8vw,80px)}.guest-entry h1{font:clamp(42px,9vw,72px)/1.04 Georgia,serif}.guest-entry p{line-height:1.7}.imperial .imp-guest .imp-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.imperial .imp-guest .imp-actions form{margin:0}.imperial .imp-guest button{min-height:48px}.imperial .imp-guest .imp-actions button{width:100%;height:100%;text-align:left}.imperial .imp-guest select{padding:10px;min-height:44px}@media(max-width:360px){.imperial .imp-guest .imp-actions{grid-template-columns:1fr}}
+
+/* PULSE operational inbox */
+.imperial .imp-pulse{margin-top:24px}.imperial .imp-pulse-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.imperial .imp-pulse-stats span{padding:12px;background:#f5f1e8;color:#234338;font-size:12px}.imperial .imp-pulse-stats strong{display:block;font:26px Georgia,serif;margin-top:4px}.imperial .imp-pulse .imp-line small{margin-bottom:0}

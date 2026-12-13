@@ -1,4 +1,5 @@
 import {createFoundation} from './foundation.mjs';
+import {createPulse} from './pulse.mjs';
 import {createOperations} from './operations.mjs';
 import {createReservations} from './reservations.mjs';
 import {createCommerce} from './commerce.mjs';
@@ -19,6 +20,7 @@ const dayInZone=(ms,timezone)=>{const parts=Object.fromEntries(new Intl.DateTime
 // Single-process composition root. Trusted session issuance only; no production identity.
 export function createApplication({now=Date.now,founderIds=[],commercialMode=false}={}){
  const foundation=createFoundation(),operations=createOperations({foundation,now}),reservations=createReservations({foundation,now}),commerce=createCommerce({foundation,operations,now}),knowledge=createKnowledge({foundation,operations,now}),router=createAIRouter(),architect=createArchitect({foundation,now}),concierge=createConcierge({operations,knowledge,router,now}),growth=createGrowth({foundation,now}),memory=createHotelMemory({operations,now}),acquisition=createAcquisition({foundation,founderIds,now}),sessions=createSessions({now});
+ const pulse=createPulse({foundation,operations,now});
  const pairing=createGuestPairing({operations,now});
  const entitlements=createEntitlements({foundation,founderIds,now});
  const roomTypes=new Map(),bookingStays=new Map();
@@ -80,6 +82,9 @@ export function createApplication({now=Date.now,founderIds=[],commercialMode=fal
   'task.assign':(a,p,i)=>operations.assign(a,p,i.taskId,i.workerId,i.version),
   'task.advance':(a,p,i)=>operations.advance(a,p,i.taskId,i.status,i.version),
   'task.list':(a,p)=>operations.staffView(a,p),
+  'pulse.snapshot':(a,p)=>pulse.snapshot(a,p),
+  'pulse.configure':(a,p,i)=>pulse.configure(a,p,i),
+  'pulse.read':(a,p,i)=>pulse.markRead(a,p,i.noticeId),
   'knowledge.draft':(a,p,i)=>knowledge.draft(a,p,i),
   'knowledge.decide':(a,p,i)=>knowledge.decide(a,p,i.factId,i.version,i.decision),
   'commerce.service':(a,p,i)=>commerce.addService(a,p,i),

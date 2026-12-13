@@ -62,7 +62,7 @@ export function createOperations({foundation,id=randomUUID,now=Date.now,token=()
   staff(actor,p,management);const t=task(p,tId);checkVersion(t,v);
   if(t.status!=='requested')invalid('Cannot assign');
   if(typeof workerId!=='string'||role({userId:workerId},p)!==departments[t.kind])deny();
-  t.assignedTo=workerId;t.status='assigned';t.version++;t.updatedAt=now();record(p,'task.assigned',t.id,actor.userId);return copy(t)
+  t.assignedTo=workerId;t.status='assigned';t.version++;t.updatedAt=now();t.assignedAt=t.updatedAt;record(p,'task.assigned',t.id,actor.userId);return copy(t)
  }
  function advance(actor,p,tId,next,v){
   const t=task(p,tId),r=room(p,t.roomId);staff(actor,p,[departments[t.kind]]);
@@ -71,7 +71,7 @@ export function createOperations({foundation,id=randomUUID,now=Date.now,token=()
   if(allowed[t.status]!==next)invalid('Invalid transition');
   if(next==='in_progress'&&r.dnd)invalid('DND active');
   if(t.stayId&&r.stayId!==t.stayId)invalid('Stay no longer active');
-  t.status=next;t.version++;t.updatedAt=now();
+  t.status=next;t.version++;t.updatedAt=now();if(next==='accepted')t.acceptedAt=t.updatedAt;if(next==='in_progress')t.startedAt=t.updatedAt;if(next==='completed')t.completedAt=t.updatedAt;
   if(next==='completed'&&t.kind==='cleaning'&&!r.stayId){r.readiness='inspection_required';r.version++}
   record(p,'task.'+next,t.id,actor.userId);return copy(t)
  }
@@ -94,7 +94,7 @@ export function createOperations({foundation,id=randomUUID,now=Date.now,token=()
  function checkOut(actor,p,stayId,v){
   staff(actor,p,management);const s=stays.get(stayId);if(!s||s.propertyId!==p||s.state!=='active')deny();const r=room(p,s.roomId);checkVersion(r,v);
   if([...tasks.values()].some(t=>t.roomId===r.id&&t.status==='in_progress'))invalid('Resolve active service first');
-  for(const t of tasks.values())if(t.stayId===s.id&&active.includes(t.status)){t.status='cancelled';t.version++;t.updatedAt=now();record(p,'task.cancelled',t.id,actor.userId)}
+  for(const t of tasks.values())if(t.stayId===s.id&&active.includes(t.status)){if(t.kind==='maintenance'){t.stayId=null;t.version++;t.updatedAt=now();record(p,'task.carried_to_vacant_room',t.id,actor.userId)}else{t.status='cancelled';t.version++;t.updatedAt=now();record(p,'task.cancelled',t.id,actor.userId)}}
   s.state='checked_out';for(const a of access.values())if(a.stayId===s.id)a.revoked=true;
   r.stayId=null;r.dnd=false;r.readiness='dirty';r.version++;record(p,'stay.checked_out',s.id,actor.userId);
   newTask(p,r,null,'cleaning',actor.userId);return copy(r)
