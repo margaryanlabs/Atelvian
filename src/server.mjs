@@ -9,10 +9,12 @@ import {brandAsset,renderBrandStudio} from './brand-studio.mjs';
 import {handleInternalAPI} from './internal-api.mjs';
 import {readFile} from 'node:fs/promises';
 import {findPublicHotel} from './hotels.mjs';
-import {renderLanding,renderHotel,renderWorkspaceDemo} from './render.mjs';
+import {renderLanding,renderHotel} from './render.mjs';
+import {createOwnerExperience} from './owner-experience.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
 export function createServer({application=null,imperial=null,leadIntake=null}={}) {
+ const ownerExperience=createOwnerExperience();
  return http.createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
@@ -33,7 +35,7 @@ export function createServer({application=null,imperial=null,leadIntake=null}={}
   const asset=/^\/brand-assets\/([a-z-]+)\/([a-z-]+)\.svg$/.exec(path);
   if(asset){try{const a=brandAsset(asset[1],asset[2]);res.setHeader('Content-Disposition','attachment; filename="'+a.filename+'"');return send(200,'image/svg+xml; charset=utf-8',a.svg)}catch{return send(404,'text/plain; charset=utf-8','Not found')}}
   if(path==='/composer-demo')return send(200,'text/html; charset=utf-8',renderComposerDemo((req.url??'').split('?').slice(1).join('?')));
-  if(path==='/workspace-demo')return send(200,'text/html; charset=utf-8',renderWorkspaceDemo());
+  if(path==='/workspace-demo')return void ownerExperience.page((req.url??'').split('?').slice(1).join('?')).then(result=>send(result.status,'text/html; charset=utf-8',result.html));
   const query=(req.url??'').split('?').slice(1).join('?');
   if(path==='/welcome')return send(200,'text/html; charset=utf-8',renderWelcome(query));
   if(path==='/request-demo')return send(200,'text/html; charset=utf-8',renderRequestPage({enabled:!!leadIntake,token:randomUUID()}));
