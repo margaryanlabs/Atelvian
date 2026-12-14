@@ -1,6 +1,7 @@
 import {renderBookingDemo} from './experience.mjs';
 import {activationClosed} from './private-studio.mjs';
 import {unityClosed} from './unity-workspace.mjs';
+import {identityClosed} from './account-access.mjs';
 import {guestExperiencePage} from './guest-experience-adapter.mjs';
 import {staffExperiencePage} from './staff-experience-adapter.mjs';
 import {renderGrowthExperience} from './growth-experience.mjs';
@@ -18,7 +19,7 @@ import {renderLanding,renderHotel} from './render.mjs';
 import {createOwnerExperience} from './owner-experience.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
-export function createServer({application=null,imperial=null,leadIntake=null,privateStudio=null,unity=null}={}) {
+export function createServer({application=null,imperial=null,leadIntake=null,privateStudio=null,unity=null,account=null}={}) {
  const ownerExperience=createOwnerExperience();
  return http.createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
@@ -27,6 +28,7 @@ export function createServer({application=null,imperial=null,leadIntake=null,pri
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   const send=(status,type,body)=>{res.writeHead(status,{'Content-Type':type});res.end(body)};
+  if(/^\/account(?:\/|\?|$)/.test(req.url??''))return account?void account(req,res).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',identityClosed());else res.destroy()}):send(503,'text/html; charset=utf-8',identityClosed());
   if(/^\/imperial(?:\/action)?(?:\?|$)/.test(req.url??''))return imperial?void imperial(req,res).catch(()=>{if(!res.headersSent)send(500,'text/plain; charset=utf-8','Demo unavailable');else res.end()}):send(404,'text/plain; charset=utf-8','Not found');
   if(/^\/(?:team(?:\/|\?|$)|stay(?:\?|$))/.test(req.url??''))return unity?void unity(req,res).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',unityClosed());else res.destroy()}):send(503,'text/html; charset=utf-8',unityClosed());
   if(/^\/studio(?:\/|\?|$)/.test(req.url??''))return privateStudio?void privateStudio(req,res).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',activationClosed());else res.destroy()}):send(503,'text/html; charset=utf-8',activationClosed());
