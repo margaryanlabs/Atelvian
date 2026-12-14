@@ -1,4 +1,4 @@
-# Current development ledger — Cycle 030
+# Current development ledger — Cycle 031
 Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
@@ -31,5 +31,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | AURORA | IN_PROGRESS | migration 011 persistent catalog/order lifecycle, currency-grouped service value, consent/revoke and checkout preference purge; no actual payment or SQL acceptance |
 | MERIDIAN | IN_PROGRESS | migration 012 manual entitlements and audit, founder executor, opt-in transactional gates for new activity; no billing provider or SQL acceptance |
 | CONVERGENCE | IN_PROGRESS | local persistent HTTP gateway, five native HTTP fixture tests, guarded disposable database runner; full integration/SQL/UI acceptance remains blocked |
+| GRAND ARRIVAL | IN_PROGRESS | commercial flagship L01–L20, pricing and experience routes; isolated render checks passed, native/browser acceptance pending; real registration and lead intake not enabled |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.
