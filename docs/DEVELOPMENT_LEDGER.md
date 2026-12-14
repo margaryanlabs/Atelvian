@@ -1,4 +1,4 @@
-# Current development ledger — Cycle 033
+# Current development ledger — Cycle 034
 Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
@@ -34,5 +34,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | GRAND ARRIVAL | IN_PROGRESS | commercial flagship L01–L20, pricing and experience routes; isolated render checks passed, native/browser acceptance pending; real registration and lead intake not enabled |
 | GRAND ARRIVAL II | IN_PROGRESS | Living Hotel and Premium Reserve preview; isolated assertions passed with query adapter, native/browser acceptance pending |
 | WELCOME EXPERIENCE | IN_PROGRESS | six-step concept journey and gated lead-intake contract; no auth, durable store or live CRM; isolated checks passed, native/browser acceptance pending |
+| ARCHITECT IMPERIAL | IN_PROGRESS | two-pane guided creative workspace, 12 collections and 14 pages, before/after and mobile preview; deterministic SiteSpec edits; authenticated persistence/AI/browser acceptance pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.

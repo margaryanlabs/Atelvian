@@ -1,0 +1,43 @@
+// Controlled, stateless creative studio. Real customer writes remain behind authenticated core.
+import {collections,collectionIds} from './collections.mjs';
+import {pageCatalog,designProfile} from './design-engine.mjs';
+import {normalizeSiteSpec,applyPageEdit,inspectSite} from './site-spec.mjs';
+const e=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const layouts=['editorial','immersive','gallery'];
+const samplePages=pageCatalog.map(p=>({slug:p.slug,title:p.slug==='home'?'A quieter way to arrive.':p.title,body:p.slug==='home'?'Discover a more considered way to stay. A fictional hotel design concept.':p.slug==='rooms'?'Discover your own space. Room details and availability will be supplied by the hotel.':'Content requires owner approval before publication.',layout:p.slug==='home'?'immersive':p.slug==='rooms'?'gallery':'editorial'}));
+const commands=Object.freeze([
+ Object.freeze({id:'editorial',label:'Make it editorial',description:'A refined balance of story and architecture.'}),
+ Object.freeze({id:'immersive',label:'Make it immersive',description:'Let the architecture take centre stage.'}),
+ Object.freeze({id:'gallery',label:'Make it a gallery',description:'Give the visual collection more space.'})
+]);
+export function studioState(query=''){
+ const q=new URLSearchParams(query);
+ const collection=collectionIds.includes(q.get('collection'))?q.get('collection'):'signature';
+ const slug=pageCatalog.some(p=>p.slug===q.get('page'))?q.get('page'):'home';
+ const base=normalizeSiteSpec({collection,pages:samplePages}),active=base.pages.find(p=>p.slug===slug);
+ const direction=commands.find(c=>c.id===q.get('direction'));
+ const layout=direction?.id??(layouts.includes(q.get('layout'))?q.get('layout'):active.layout);
+ const raw=q.get('title'),title=raw&&raw.trim()&&raw.trim().length<=160?raw.trim():active.title;
+ const draft=applyPageEdit(base,slug,{title,layout});
+ const device=q.get('device')==='mobile'?'mobile':'desktop',view=q.get('view')==='compare'?'compare':'preview';
+ return {base,draft,slug,collection,layout,title,device,view,direction:direction?.id??null,inspection:inspectSite(draft),changed:title!==active.title||layout!==active.layout};
+}
+const options=(values,selected)=>values.map(([id,label])=>'<option value="'+e(id)+'"'+(id===selected?' selected':'')+'>'+e(label)+'</option>').join('');
+const href=(s,patch={})=>'/composer-demo?'+new URLSearchParams({...{collection:s.collection,page:s.slug,layout:s.layout,title:s.title,device:s.device,view:s.view},...patch}).toString();
+const link=(url,label,cls='ga-link',current=false)=>'<a class="'+cls+'" href="'+e(url)+'"'+(current?' aria-current="true"':'')+'>'+e(label)+'</a>';
+function frame(spec,slug,device,label){
+ const page=spec.pages.find(p=>p.slug===slug),c=collections.find(c=>c.id===spec.collection);
+ const profile=designProfile(c.id,page.layout);
+ // Whitelisted collection/layout/device classes; no untrusted style or HTML.
+ return '<article class="studio-device studio-'+device+'"><div class="studio-browser"><span>'+e(label)+'</span><span>ivory-house / '+e(slug)+'</span></div><div class="studio-hotel '+e(c.id)+'"><div class="studio-hotel-head"><strong>IVORY HOUSE</strong><span>STAY · DISCOVER</span></div><div class="studio-composition '+e(c.id)+' layout-'+e(profile.variant)+'"><div class="studio-copy"><p class="ga-index">'+e(c.name)+' COLLECTION</p><h2>'+e(page.title)+'</h2><p>'+e(page.body)+'</p></div><div class="architectural-study '+e(c.id)+'" aria-hidden="true"><span></span><span></span><span></span></div></div><div class="studio-hotel-foot">A fictional hospitality concept · Private preview</div></div></article>';
+}
+export function renderArchitectStudio(query=''){
+ const s=studioState(query),c=collections.find(x=>x.id===s.collection);
+ const tools='<div class="studio-tools"><p class="ga-kicker">CREATIVE DIRECTION</p><h2>Imagine a different stay.</h2><p>Choose a direction and explore how it changes your website.</p><div class="studio-suggestions">'+commands.map(cmd=>'<a href="'+e(href(s,{direction:cmd.id}))+'"><strong>'+e(cmd.label)+'</strong><span>'+e(cmd.description)+'</span></a>').join('')+'</div><form method="get" action="/composer-demo" class="studio-form"><label>Collection<select name="collection">'+options(collections.map(x=>[x.id,x.name]),s.collection)+'</select></label><label>Page<select name="page">'+options(pageCatalog.map(p=>[p.slug,p.title]),s.slug)+'</select></label><label>Composition<select name="layout">'+options(layouts.map(x=>[x,x[0].toUpperCase()+x.slice(1)]),s.layout)+'</select></label><label>Sample heading<input name="title" maxlength="160" value="'+e(s.title)+'"></label><input type="hidden" name="device" value="'+s.device+'"><input type="hidden" name="view" value="'+s.view+'"><button class="ga-button">Preview changes ↗</button></form><p class="studio-note">Use fictional sample text only. Changes are not saved to an account.</p></div>';
+ const pages='<nav class="studio-pages" aria-label="Preview pages">'+pageCatalog.map(p=>link(href(s,{page:p.slug,title:'',layout:s.base.pages.find(x=>x.slug===p.slug).layout}),p.title,'studio-tab',p.slug===s.slug)).join('')+'</nav>';
+ const toolbar='<div class="studio-toolbar"><div><p class="ga-index">'+e(c.name)+' / '+e(s.slug)+'</p><strong>Website preview</strong></div><nav aria-label="Preview device">'+['desktop','mobile'].map(d=>link(href(s,{device:d}),d==='desktop'?'Desktop':'Mobile','studio-tab',s.device===d)).join('')+'</nav><nav aria-label="Preview mode">'+['preview','compare'].map(v=>link(href(s,{view:v}),v==='preview'?'Preview':'Compare','studio-tab',s.view===v)).join('')+'</nav></div>';
+ const preview=s.view==='compare'?'<div class="studio-compare">'+frame(s.base,s.slug,s.device,'Original concept')+frame(s.draft,s.slug,s.device,'Current concept')+'</div>':frame(s.draft,s.slug,s.device,'Current concept');
+ const status='<div class="studio-status" role="status"><div><strong>'+(s.changed?'Changes ready to review':'Your creative canvas')+'</strong><p>'+(s.changed?'Compare this draft with the original concept.':'Choose a design direction or edit a sample heading.')+'</p></div>'+link(href(s,{title:'',layout:s.base.pages.find(p=>p.slug===s.slug).layout}),'Reset page')+'</div>';
+ const readiness='<section class="studio-readiness"><h2>From concept to a real hotel.</h2><p>Before publication, confirm your hotel information, room details, booking settings and domain. This sample remains unpublished.</p>'+link('/request-demo','Request a personal presentation','ga-button ga-secondary')+' '+link('/pricing','Explore membership')+'</section>';
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Architect · Website Studio | ATELVIAN</title><link rel="stylesheet" href="/styles.css"></head><body class="grand-arrival architect-studio"><header class="ga-header"><a class="ga-wordmark" href="/">ATELVIAN<span>ARCHITECT STUDIO</span></a><nav aria-label="Studio navigation">'+link('/welcome','Your concept')+link('/experience','Explore platform')+'</nav></header><main><section class="studio-shell"><div class="studio-heading"><p class="ga-kicker">YOUR CREATIVE WORKSPACE</p><h1>Design your digital hotel.</h1><p>Choose, refine and compare. Guided design controls in a private concept preview; live AI and publishing are not connected.</p></div><div class="studio-workspace">'+tools+'<div class="studio-canvas">'+toolbar+pages+status+preview+'</div></div>'+readiness+'</section></main><footer class="ga-footer">ATELVIAN · A Markarian Technologies company.</footer></body></html>';
+}
