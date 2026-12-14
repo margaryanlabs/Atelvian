@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {welcomeState,renderWelcome,renderRequestPage} from '../src/welcome-experience.mjs';
+import {createLeadIntake,validateLead} from '../src/lead-intake.mjs';
+import {createServer} from '../src/server.mjs';
+const q='intent=create&kind=boutique&size=medium&goal=bookings&collection=signature';
+const lead={requestId:'12345678-1234-4123-8123-123456789abc',name:' Test ',hotel:'Ivory House',email:'X@EXAMPLE.COM',size:'medium',goal:'bookings',consent:'yes'};
+test('welcome validates choices and transfers selected collection',()=>{assert.equal(welcomeState(q).step,'review');assert.equal(welcomeState(q.replace('signature','bad')).step,'collection');assert.match(renderWelcome(q),/Professional · \$49\/month/);assert.match(renderWelcome(q),/\/composer-demo\?collection=signature/);assert.doesNotMatch(renderWelcome('intent=%3Cscript%3E'),/<script>/)});
+test('lead intake rejects invalid and unapproved dependencies',async()=>{assert.equal(validateLead(lead).email,'x@example.com');assert.throws(()=>validateLead({...lead,consent:'no'}));assert.throws(()=>validateLead({...lead,extra:'x'}));assert.throws(()=>createLeadIntake({}));const intake=createLeadIntake({origin:'https://example.test',privacyApproved:true,privacyPage:()=>'<p>Fixture</p>',allowRequest:()=>true,store:{save:async()=>({persisted:false})}});await assert.rejects(intake.save(lead));assert.doesNotMatch(renderRequestPage(),/name="email"/)});
+test('HTTP default never accepts personal data',async()=>{const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));try{const base='http://127.0.0.1:'+s.address().port;const a=await fetch(base+'/welcome?'+q);assert.equal(a.status,200);assert.equal(a.headers.get('x-robots-tag'),'noindex, nofollow');const b=await fetch(base+'/request-demo');assert.doesNotMatch(await b.text(),/name="email"/);assert.equal((await fetch(base+'/request-demo',{method:'POST',body:'name=Sample'})).status,503)}finally{await new Promise(r=>s.close(r))}});

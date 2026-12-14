@@ -1,6 +1,9 @@
 import {renderGuestDemo,renderBookingDemo} from './experience.mjs';
 import {renderCommercialPage} from './commercial-experience.mjs';
 import http from 'node:http';
+import {randomUUID} from 'node:crypto';
+import {renderWelcome,renderRequestPage,renderRequestPrivacy} from './welcome-experience.mjs';
+import {handleLeadRequest} from './lead-intake.mjs';
 import {renderGuestEntry,physicalSpecimen} from './physical-entry.mjs';
 import {brandAsset,renderBrandStudio} from './brand-studio.mjs';
 import {handleInternalAPI} from './internal-api.mjs';
@@ -9,7 +12,7 @@ import {findPublicHotel} from './hotels.mjs';
 import {renderLanding,renderHotel,renderWorkspaceDemo} from './render.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
-export function createServer({application=null,imperial=null}={}) {
+export function createServer({application=null,imperial=null,leadIntake=null}={}) {
  return http.createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
@@ -19,6 +22,7 @@ export function createServer({application=null,imperial=null}={}) {
   const send=(status,type,body)=>{res.writeHead(status,{'Content-Type':type});res.end(body)};
   if(/^\/imperial(?:\/action)?(?:\?|$)/.test(req.url??''))return imperial?void imperial(req,res).catch(()=>{if(!res.headersSent)send(500,'text/plain; charset=utf-8','Demo unavailable');else res.end()}):send(404,'text/plain; charset=utf-8','Not found');
   if((req.url??'/')==='/internal/action')return void handleInternalAPI(req,res,application);
+  if(req.url==='/request-demo'&&req.method==='POST')return void handleLeadRequest(req,res,leadIntake).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',renderRequestPage());else res.end()});
   if(req.method!=='GET') return send(405,'text/plain; charset=utf-8','Method not allowed');
   const path=(req.url??'/').split('?')[0];
   if(path==='/health')return send(200,'application/json','{"status":"ok","mode":"development-preview"}');
@@ -31,6 +35,9 @@ export function createServer({application=null,imperial=null}={}) {
   if(path==='/composer-demo')return send(200,'text/html; charset=utf-8',renderComposerDemo((req.url??'').split('?').slice(1).join('?')));
   if(path==='/workspace-demo')return send(200,'text/html; charset=utf-8',renderWorkspaceDemo());
   const query=(req.url??'').split('?').slice(1).join('?');
+  if(path==='/welcome')return send(200,'text/html; charset=utf-8',renderWelcome(query));
+  if(path==='/request-demo')return send(200,'text/html; charset=utf-8',renderRequestPage({enabled:!!leadIntake,token:randomUUID()}));
+  if(path==='/request-privacy')return send(200,'text/html; charset=utf-8',leadIntake?leadIntake.privacyPage():renderRequestPrivacy());
   if(path==='/guest-demo')return send(200,'text/html; charset=utf-8',renderGuestDemo(query));
   if(path==='/booking-demo')return send(200,'text/html; charset=utf-8',renderBookingDemo(query));
   if(path==='/pricing'||path==='/experience')return send(200,'text/html; charset=utf-8',renderCommercialPage(path,query));
