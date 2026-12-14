@@ -1,5 +1,6 @@
 import {renderBookingDemo} from './experience.mjs';
 import {guestExperiencePage} from './guest-experience-adapter.mjs';
+import {staffExperiencePage} from './staff-experience-adapter.mjs';
 import {renderCommercialPage} from './commercial-experience.mjs';
 import http from 'node:http';
 import {randomUUID} from 'node:crypto';
@@ -41,6 +42,7 @@ export function createServer({application=null,imperial=null,leadIntake=null}={}
   if(path==='/welcome')return send(200,'text/html; charset=utf-8',renderWelcome(query));
   if(path==='/request-demo')return send(200,'text/html; charset=utf-8',renderRequestPage({enabled:!!leadIntake,token:randomUUID()}));
   if(path==='/request-privacy')return send(200,'text/html; charset=utf-8',leadIntake?leadIntake.privacyPage():renderRequestPrivacy());
+  if(path==='/staff-demo'){const result=staffExperiencePage(query);return send(result.status,'text/html; charset=utf-8',result.html)}
   if(path==='/guest-demo')return void guestExperiencePage(query).then(result=>send(result.status,'text/html; charset=utf-8',result.html));
   if(path==='/booking-demo')return send(200,'text/html; charset=utf-8',renderBookingDemo(query));
   if(path==='/pricing'||path==='/experience')return send(200,'text/html; charset=utf-8',renderCommercialPage(path,query));

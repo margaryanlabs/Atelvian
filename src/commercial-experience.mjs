@@ -14,6 +14,7 @@ const experiences=[
  ['03','Guest Intelligence','Experience room service requests and their progress.','/guest-demo','Explore a stay'],
  ['04','Hotel Command','Discover the owner workspace and its setup journey.','/workspace-demo','Explore Command'],
  ['05','Brand Studio','Discover printable identity and room materials.','/brand-demo','Explore the collection'],
+ ['07','Staff Workspace','Explore role-focused service and reception workspaces.','/staff-demo','Meet the team'],
  ['06','Design Collections','Explore a fictional hotel and its visual character.','/demo/ivory-house','Visit Ivory House']
 ];
 const tiles=items=>'<div class="ga-experiences">'+items.map(([num,title,copy,url,cta])=>'<article><span class="ga-index">'+num+'</span><h3>'+esc(title)+'</h3><p>'+esc(copy)+'</p>'+link(url,cta)+'</article>').join('')+'</div>';
@@ -44,7 +45,7 @@ export function renderCommercialFlagship(query,collections,renderROI){
  scene('l10','PHYSICAL COLLECTION','Every detail belongs.','<div class="ga-physical"><article><span>IVORY HOUSE</span><h3>Welcome.</h3><p>Guest information card</p></article><article><span>ATELVIAN COLLECTION</span><h3>204</h3><p>Room plaque study</p></article></div><p>Explore vector print specimens. Live guest QR and NFC activation require verification.</p>'+link('/brand-demo','Discover physical materials')),
  scene('l11','BRAND STUDIO','An identity beyond the website.','<p class="ga-intro">Bring the hotel’s visual character into its digital and physical materials.</p>'+link('/brand-demo','Explore the studio','ga-button')),
  scene('l12','HOTEL COMMAND','Know what matters today.','<p class="ga-intro">Bring the hotel’s setup, reservations and service attention into one owner experience.</p>'+link('/workspace-demo','Explore the owner concept','ga-button'),'ga-dark'),
- scene('l13','LIVING OPERATIONS','From request to room ready.',''+renderLivingHotel(query,'/')+flow(['Guest asks','Team receives','Service begins','Room ready','Guest informed'])+link('/guest-demo','Try the service sequence')),
+ scene('l13','LIVING OPERATIONS','From request to room ready.',''+renderLivingHotel(query,'/')+flow(['Guest asks','Team receives','Service begins','Room ready','Guest informed'])+link('/guest-demo','Try the service sequence')+' '+link('/staff-demo','Explore staff workspace')),
  scene('l14','COMMERCE','Create more reasons to enjoy the stay.','<div class="ga-experiences"><article><h3>Dining</h3><p>Digital menus and room-service requests.</p></article><article><h3>Transfer</h3><p>Hotel-arranged transport.</p></article><article><h3>Experiences</h3><p>Additional services and special offers.</p></article></div><p class="ga-note">Planned commerce capabilities; no live orders or charges in this preview.</p>'),
  scene('l15','GROWTH INTELLIGENCE','Be discovered. Be chosen.','<p class="ga-intro">Technical SEO, local hotel facts, direct booking analytics and evidence-based AI discovery.</p><div class="ga-experiences"><article><h3>Search</h3><p>Crawlable pages, structured content and search readiness.</p></article><article><h3>AI Discovery</h3><p>Clear, verified hotel information for the next generation of search.</p></article><article><h3>PROMPTENCE</h3><p>Planned professional SEO/GEO integration, subject to separate activation.</p></article></div><p class="ga-note">No guaranteed rankings, citations or measured live traffic in this concept.</p>','ga-dark'),
  scene('l16','THE ECONOMICS','What could direct booking change?',renderROI(query)),
@@ -57,6 +58,6 @@ export function renderCommercialFlagship(query,collections,renderROI){
 }
 export function renderCommercialPage(path,query=''){
  if(path==='/pricing')return shell('ATELVIAN — Membership',scene('membership','MEMBERSHIP','Invest in your own digital hotel.','<p class="ga-intro">Explore the proposed membership before activation becomes available.</p>'+priceCards()));
- if(path==='/experience')return shell('ATELVIAN — Product Experience',scene('experience','THE EXPERIENCE','Discover what your hotel could become.','<p class="ga-intro">Explore six connected product experiences with fictional hotel data. No live bookings, payments or service requests.</p>'+renderLivingHotel(query)+tiles(experiences)));
+ if(path==='/experience')return shell('ATELVIAN — Product Experience',scene('experience','THE EXPERIENCE','Discover what your hotel could become.','<p class="ga-intro">Explore seven connected product experiences with fictional hotel data. No live bookings, payments or service requests.</p>'+renderLivingHotel(query)+tiles(experiences)));
  return null;
 }
