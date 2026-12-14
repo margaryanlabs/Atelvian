@@ -16,10 +16,11 @@ export function createFoundationBridge(pool){
   const {dna,spec}=reviewOnboarding(input),site=normalizeSiteSpec(spec),fp=createHash('sha256').update(JSON.stringify({dna,site})).digest('hex');
   return call(actor,'SELECT atl_private.bridge_onboard($1::text,$2::text,$3::jsonb,$4::jsonb) AS result',[input.requestKey.trim(),fp,JSON.stringify(dna),JSON.stringify(site)])
  }
+ function projects(actor){return call(actor,'SELECT atl_private.bridge_projects() AS result',[])}
  function hotel(actor,p){return call(actor,'SELECT atl_private.bridge_hotel($1::uuid) AS result',[id(p)])}
  function draft(actor,p){return call(actor,'SELECT atl_private.bridge_draft($1::uuid) AS result',[id(p)])}
  function save(actor,p,v,spec){return call(actor,'SELECT atl_private.bridge_save_draft($1::uuid,$2::integer,$3::jsonb) AS result',[id(p),version(v),JSON.stringify(normalizeSiteSpec(spec))])}
  function enroll(actor,p){return call(actor,'SELECT atl_private.meridian_enroll($1::uuid) AS result',[id(p)])}
  function billing(actor,p){return call(actor,'SELECT atl_private.meridian_get($1::uuid) AS result',[id(p)])}
- return Object.freeze({onboard,hotel,draft,save,enroll,billing})
+ return Object.freeze({onboard,projects,hotel,draft,save,enroll,billing})
 }

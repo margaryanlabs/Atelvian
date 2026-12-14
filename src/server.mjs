@@ -1,4 +1,5 @@
 import {renderBookingDemo} from './experience.mjs';
+import {activationClosed} from './private-studio.mjs';
 import {guestExperiencePage} from './guest-experience-adapter.mjs';
 import {staffExperiencePage} from './staff-experience-adapter.mjs';
 import {renderGrowthExperience} from './growth-experience.mjs';
@@ -16,7 +17,7 @@ import {renderLanding,renderHotel} from './render.mjs';
 import {createOwnerExperience} from './owner-experience.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
-export function createServer({application=null,imperial=null,leadIntake=null}={}) {
+export function createServer({application=null,imperial=null,leadIntake=null,privateStudio=null}={}) {
  const ownerExperience=createOwnerExperience();
  return http.createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
@@ -26,6 +27,7 @@ export function createServer({application=null,imperial=null,leadIntake=null}={}
   res.setHeader('Referrer-Policy','no-referrer');
   const send=(status,type,body)=>{res.writeHead(status,{'Content-Type':type});res.end(body)};
   if(/^\/imperial(?:\/action)?(?:\?|$)/.test(req.url??''))return imperial?void imperial(req,res).catch(()=>{if(!res.headersSent)send(500,'text/plain; charset=utf-8','Demo unavailable');else res.end()}):send(404,'text/plain; charset=utf-8','Not found');
+  if(/^\/studio(?:\/|\?|$)/.test(req.url??''))return privateStudio?void privateStudio(req,res).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',activationClosed());else res.destroy()}):send(503,'text/html; charset=utf-8',activationClosed());
   if((req.url??'/')==='/internal/action')return void handleInternalAPI(req,res,application);
   if(req.url==='/request-demo'&&req.method==='POST')return void handleLeadRequest(req,res,leadIntake).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',renderRequestPage());else res.end()});
   if(req.method!=='GET') return send(405,'text/plain; charset=utf-8','Method not allowed');

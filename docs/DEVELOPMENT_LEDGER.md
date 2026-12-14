@@ -1,4 +1,4 @@
-# Current development ledger — Cycle 039
+# Current development ledger — Cycle 040
 Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
@@ -40,5 +40,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | INTELLIGENT TEAM | IN_PROGRESS | five role-specific sample workspaces, scoped task replay and DND, reception/manager projections; restaurant read-only; native and live integration pending |
 | GROWTH INTELLIGENCE | IN_PROGRESS | five-view growth preview, six readiness checks, reference distribution and scoped Fusion observation contract; live data/transport/native acceptance pending |
 | FOUNDER SOVEREIGN | IN_PROGRESS | local concept pipeline and migration 013 durable intake candidate, founder-only projection/versioned audit; SQL/native/production acceptance and privacy retention pending |
+| COMMERCIAL ACTIVATION I | IN_PROGRESS | protected private studio candidate, migration 014 project list, persistent onboarding and versioned editor wiring; upstream identity and SQL/native acceptance pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.
