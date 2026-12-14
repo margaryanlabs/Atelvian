@@ -1,4 +1,4 @@
-# Current development ledger — Cycle 044
+# Current development ledger — Cycle 045
 Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
@@ -45,5 +45,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | IDENTITY & ACCESS I | IN_PROGRESS | opt-in account routes, verified provider exchange, encrypted cookie adapter and persistent browser composition; native/provider/identity acceptance, invitations and one-time guest pairing pending |
 | SOVEREIGN INFRASTRUCTURE | IN_PROGRESS | staging config, partial role/function/RLS preflight, launcher with locked driver gate, global staging rate guard migration 016; network/lock/native/SQL/edge/provider acceptance pending |
 | RELEASE VERIFICATION I | IN_PROGRESS | 5 targeted native Node tests passed with verified source blobs; HTTP failure boundary and release smoke/CI gates added; full repo/SQL/browser/provider and CI runner acceptance blocked |
+| DEEP VERIFICATION I | IN_PROGRESS | targeted native suite 10/10; 41/41 migration declarations match staging preflight; identity transaction cleanup hardened; full checkout, actual SQL/RLS, browser, CI and provider acceptance pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.

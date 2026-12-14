@@ -8,13 +8,13 @@ const digest=x=>{if(typeof x!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(x))deny();r
 export function createIdentityVault(pool){
  if(!pool||typeof pool.connect!=='function')throw Error('Identity pool required');
  async function call(sql,args,actor=null){
-  const c=await pool.connect();let discard=false,committing=false;
+  const c=await pool.connect();let begun=false,discard=false,committing=false;
   try{
-   await c.query('BEGIN');
+   await c.query('BEGIN');begun=true;
    await c.query('SET LOCAL ROLE atl_identity_executor');
    await c.query("SELECT set_config('atelvian.actor_id', $1, true)",[actor===null?'':id(actor)]);
    const r=await c.query(sql,args);committing=true;await c.query('COMMIT');return r.rows[0]?.result??null
-  }catch(e){if(committing)discard=true;try{await c.query('ROLLBACK')}catch{discard=true}throw e}
+  }catch(e){if(committing||!begun)discard=true;if(begun)try{await c.query('ROLLBACK')}catch{discard=true}throw e}
   finally{c.release(discard)}
  }
  async function issueVerifiedActor(actor,ttlSeconds=3600){
