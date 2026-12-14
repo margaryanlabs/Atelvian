@@ -1,6 +1,7 @@
 import {randomBytes} from 'node:crypto';
 import {createApplication} from './application.mjs';
 import {translate} from './locale.mjs';
+import {renderFounderSovereign} from './founder-sovereign.mjs';
 const random=()=>randomBytes(32).toString('base64url');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const demoTime=Date.parse('2027-01-01T08:00:00Z');
@@ -74,7 +75,7 @@ export function renderImperial({tab='owner',locale='en',data,csrf,error=false}){
  }
  if(tab==='staff')body='<section><p class="imp-kicker">HOUSEKEEPING</p><h2>Your assigned work</h2>'+tasks(data.tasks)+'</section>';
  if(tab==='guest')body='<section class="imp-guest"><p class="imp-kicker">YOUR STAY · '+esc(data.view.room.label)+'</p><h2>Make yourself at home.</h2><div class="imp-actions">'+button('ask_cleaning','Request cleaning')+button('ask_towels','Request towels')+button('ask_maintenance','Report maintenance')+button('breakfast','Breakfast information')+'</div><p role="status">'+esc(data.lastAnswer)+'</p>'+(data.proposal?button('confirm_cleaning','Confirm service request'):'')+button('dnd',data.view.room.dnd?'Turn off Do not disturb':'Turn on Do not disturb',{enabled:!data.view.room.dnd,version:data.view.room.version})+'<h2>Service tracker</h2>'+tasks(data.view.requests)+'</section>';
- if(tab==='founder')body='<section><p class="imp-kicker">ACQUISITION</p><h2>Private concept pipeline</h2>'+data.leads.map(l=>'<article class="imp-line"><div><strong>'+esc(l.dna.name)+'</strong><small>'+esc(l.status)+'</small></div>'+(l.status==='identified'?button('preview','Prepare private preview',{id:l.id}):'')+'</article>').join('')+'<p class="imp-muted">No outreach sent. Preview capability remains on the server.</p></section>';
+ if(tab==='founder')body=renderFounderSovereign(data.leads,l=>button('preview','Prepare private preview',{id:l.id}));
  if(tab==='growth')body='<div class="imp-metrics">'+metric('Confirmed booking value',money(data.revenue.confirmedBookingValue))+metric('Manual sample size',data.report.rows.length)+metric('Live search ranking','Not connected')+'</div><section><p class="imp-kicker">EVIDENCE LAB</p><h2>Search & discovery</h2><p>Manual synthetic observations only. No live search measurement.</p>'+button('observe','Record synthetic observation')+'</section>';
  if(['owner','staff'].includes(tab))body+=inbox(data.pulse);
  const nav=tabs.map(t=>'<a '+(t===tab?'aria-current="page" ':'')+'href="/imperial?tab='+t+'&amp;locale='+locale+'">'+esc(translate(locale,t==='growth'?'owner':t))+(t==='growth'?' / Growth':'')+'</a>').join('');

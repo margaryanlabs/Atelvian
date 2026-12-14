@@ -13,5 +13,7 @@ export function createCommercialBridge(pool){
   return call(a,'SELECT atl_private.meridian_assign($1::uuid,$2::integer,$3::text,$4::text,$5::timestamptz,$6::text) AS result',[id(p),i.expectedVersion,i.plan,i.state,new Date(i.expiresAt).toISOString(),i.evidenceRef.trim()])
  }
  function audit(a,p){return call(a,'SELECT atl_private.meridian_audit($1::uuid) AS result',[id(p)])}
- return Object.freeze({assign,audit})
+ function presentations(a){return call(a,'SELECT atl_private.sovereign_list() AS result',[])}
+ function transitionPresentation(a,p,i){if(!Number.isInteger(i.version)||i.version<1||i.version>=2147483647||!['qualified','presentation_ready','contacted','closed','withdrawn'].includes(i.state))throw Error('Invalid presentation transition');return call(a,'SELECT atl_private.sovereign_transition($1::uuid,$2::integer,$3::text) AS result',[id(p),i.version,i.state])}
+ return Object.freeze({assign,audit,presentations,transitionPresentation})
 }

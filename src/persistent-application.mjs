@@ -16,6 +16,8 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'billing.get':(a,p)=>foundation.billing(a,p),
   'founder.entitlement':(a,p,i)=>{if(!commercial)throw Error('Commercial pool required');return commercial.assign(a,p,i)},
   'founder.entitlement_audit':(a,p)=>{if(!commercial)throw Error('Commercial pool required');return commercial.audit(a,p)},
+  'founder.presentations':a=>{if(!commercial)throw Error('Commercial pool required');return commercial.presentations(a)},
+  'founder.presentation_transition':(a,p,i)=>{if(!commercial)throw Error('Commercial pool required');return commercial.transitionPresentation(a,p,i)},
   'hotel.get':(a,p)=>foundation.hotel(a,p),
   'site.get':(a,p)=>foundation.draft(a,p),
   'site.save':(a,p,i)=>foundation.save(a,p,i.version,i.spec),
