@@ -19,7 +19,8 @@ import {renderLanding,renderHotel} from './render.mjs';
 import {createOwnerExperience} from './owner-experience.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
-export function createServer({application=null,imperial=null,leadIntake=null,privateStudio=null,unity=null,account=null}={}) {
+export function createServer({application=null,imperial=null,leadIntake=null,privateStudio=null,unity=null,account=null,runtimeMode='development-preview'}={}) {
+ if(!['development-preview','isolated-staging'].includes(runtimeMode))throw Error('Unsupported runtime mode');
  const ownerExperience=createOwnerExperience();
  return http.createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
@@ -36,7 +37,7 @@ export function createServer({application=null,imperial=null,leadIntake=null,pri
   if(req.url==='/request-demo'&&req.method==='POST')return void handleLeadRequest(req,res,leadIntake).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',renderRequestPage());else res.end()});
   if(req.method!=='GET') return send(405,'text/plain; charset=utf-8','Method not allowed');
   const path=(req.url??'/').split('?')[0];
-  if(path==='/health')return send(200,'application/json','{"status":"ok","mode":"development-preview"}');
+  if(path==='/health')return send(200,'application/json',JSON.stringify({status:'ok',mode:runtimeMode,...(runtimeMode==='isolated-staging'?{productionReady:false}: {})}));
   if(path==='/styles.css')return send(200,'text/css; charset=utf-8',css);
   if(path==='/guest-entry')return send(200,'text/html; charset=utf-8',renderGuestEntry());
   if(path==='/brand-assets/local-entry-qr.svg'){try{const a=physicalSpecimen();res.setHeader('Content-Disposition','attachment; filename="'+a.filename+'"');return send(200,'image/svg+xml; charset=utf-8',a.svg)}catch{return send(503,'text/plain; charset=utf-8','QR verification unavailable')}}

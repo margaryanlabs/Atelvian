@@ -1,4 +1,4 @@
-# Current development ledger — Cycle 042
+# Current development ledger — Cycle 043
 Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
@@ -43,5 +43,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | COMMERCIAL ACTIVATION I | IN_PROGRESS | protected private studio candidate, migration 014 project list, persistent onboarding and versioned editor wiring; upstream identity and SQL/native acceptance pending |
 | UNITY | IN_PROGRESS | opt-in shared persistent task browser routes, scoped team projection migration 015; mock handler checks; upstream session, SQL/native/browser verification pending |
 | IDENTITY & ACCESS I | IN_PROGRESS | opt-in account routes, verified provider exchange, encrypted cookie adapter and persistent browser composition; native/provider/identity acceptance, invitations and one-time guest pairing pending |
+| SOVEREIGN INFRASTRUCTURE | IN_PROGRESS | staging config, partial role/function/RLS preflight, launcher with locked driver gate, global staging rate guard migration 016; network/lock/native/SQL/edge/provider acceptance pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.

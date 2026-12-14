@@ -11,6 +11,8 @@
     "test": "node --test",
     "demo": "node src/demo-server.mjs",
     "verify:release": "node scripts/verify-release.mjs",
-    "test:gateway": "node --test test/convergence.test.mjs"
+    "test:gateway": "node --test test/convergence.test.mjs",
+    "start:staging": "node scripts/start-staging.mjs",
+    "test:staging": "node --test test/staging-runtime.test.mjs"
   }
 }
