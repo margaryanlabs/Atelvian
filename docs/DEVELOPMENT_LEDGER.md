@@ -1,4 +1,4 @@
-# Current development ledger — Cycle 037
+# Current development ledger — Cycle 038
 Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
@@ -38,5 +38,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | OWNER COMMAND | IN_PROGRESS | nine-view public read-only owner experience from independent synthetic application scenario; fixture renderer checks passed; native integration and authenticated persistent workspace pending |
 | ART OF THE STAY | IN_PROGRESS | five guest views, isolated reference service replay, DND/rating/approved facts/catalogue; native and live integration pending |
 | INTELLIGENT TEAM | IN_PROGRESS | five role-specific sample workspaces, scoped task replay and DND, reception/manager projections; restaurant read-only; native and live integration pending |
+| GROWTH INTELLIGENCE | IN_PROGRESS | five-view growth preview, six readiness checks, reference distribution and scoped Fusion observation contract; live data/transport/native acceptance pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.
