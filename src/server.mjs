@@ -33,7 +33,7 @@ export function createServer({application=null,imperial=null}={}) {
   const query=(req.url??'').split('?').slice(1).join('?');
   if(path==='/guest-demo')return send(200,'text/html; charset=utf-8',renderGuestDemo(query));
   if(path==='/booking-demo')return send(200,'text/html; charset=utf-8',renderBookingDemo(query));
-  if(path==='/pricing'||path==='/experience')return send(200,'text/html; charset=utf-8',renderCommercialPage(path));
+  if(path==='/pricing'||path==='/experience')return send(200,'text/html; charset=utf-8',renderCommercialPage(path,query));
   if(path==='/')return send(200,'text/html; charset=utf-8',renderLanding(query));
   const match=/^\/demo\/([a-z0-9-]+)$/.exec(path);
   if(match){const hotel=findPublicHotel(match[1]);if(hotel)return send(200,'text/html; charset=utf-8',renderHotel(hotel,query));}

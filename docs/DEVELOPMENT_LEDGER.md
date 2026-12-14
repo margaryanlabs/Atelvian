@@ -1,4 +1,4 @@
-# Current development ledger — Cycle 031
+# Current development ledger — Cycle 032
 Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
@@ -32,5 +32,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | MERIDIAN | IN_PROGRESS | migration 012 manual entitlements and audit, founder executor, opt-in transactional gates for new activity; no billing provider or SQL acceptance |
 | CONVERGENCE | IN_PROGRESS | local persistent HTTP gateway, five native HTTP fixture tests, guarded disposable database runner; full integration/SQL/UI acceptance remains blocked |
 | GRAND ARRIVAL | IN_PROGRESS | commercial flagship L01–L20, pricing and experience routes; isolated render checks passed, native/browser acceptance pending; real registration and lead intake not enabled |
+| GRAND ARRIVAL II | IN_PROGRESS | Living Hotel and Premium Reserve preview; isolated assertions passed with query adapter, native/browser acceptance pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.

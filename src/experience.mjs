@@ -1,5 +1,6 @@
 import {collections} from './collections.mjs';
 import {renderCommercialFlagship} from './commercial-experience.mjs';
+import {renderReserveExperience} from './reserve-experience.mjs';
 const e=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const a=(url,label)=>'<a class="text-link" href="'+e(url)+'">'+e(label)+' <span aria-hidden="true">↗</span></a>';
 const scene=(id,kicker,heading,body,cls='')=>'<section id="'+id+'" class="scene '+cls+'"><p class="eyebrow">'+id.toUpperCase()+' / '+kicker+'</p><h2>'+heading+'</h2>'+body+'</section>';
@@ -31,7 +32,4 @@ export function bookingScenario(query=''){
  const guests=Number(q.get('guests')??2);const valid=validDate(arrival)&&validDate(departure)&&departure>arrival&&Number.isInteger(guests)&&guests>=1&&guests<=6;
  return {arrival,departure,guests,valid,submitted:q.has('arrival')};
 }
-export function renderBookingDemo(query=''){
- const r=bookingScenario(query);
- return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Direct Reserve demo</title><link rel="stylesheet" href="/styles.css"></head><body><header><a href="/" class="wordmark">ATELVIAN</a><span>SIMULATION</span></header><main><section class="guest-demo"><p class="eyebrow">DIRECT RESERVE / FICTIONAL PROPERTY</p><h1>Plan a stay.</h1><p>No availability or payment provider is connected. Do not enter personal details.</p><form method="get" action="/booking-demo"><label>Arrival<input name="arrival" type="date" required value="'+e(r.arrival)+'"></label><label>Departure<input name="departure" type="date" required value="'+e(r.departure)+'"></label><label>Guests<input name="guests" type="number" min="1" max="6" required value="'+e(Number.isFinite(r.guests)?r.guests:2)+'"></label><button class="cta">Review inquiry scenario</button></form>'+(r.submitted?'<p role="status">'+(r.valid?'Dates accepted for demonstration. No inquiry was sent, no room is reserved and no price is confirmed.':'Choose valid dates in order and 1–6 guests.')+'</p>':'')+'</section></main></body></html>';
-}
+export function renderBookingDemo(query=''){ return renderReserveExperience(query); }
