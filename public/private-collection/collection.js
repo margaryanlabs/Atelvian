@@ -144,6 +144,22 @@ if(scenes.length) {
     scroll.hidden=i!==0;
     for(const link of all('.language a')) link.hash=scenes[i].id;
   }
+  select(Math.max(0,scenes.findIndex(scene=>'#'+scene.id===location.hash)));
+  const transport=get('.transport');
+  const compact=matchMedia('(max-width: 1100px) and (pointer: coarse)');
+  let lastY=Math.max(0,window.scrollY), accumulated=0, framePending=false;
+  function updateTransport(){
+    framePending=false;
+    const y=Math.max(0,window.scrollY),delta=y-lastY;lastY=y;
+    if(!compact.matches || y<100 || get('dialog[open]') || transport.matches(':focus-within')){transport.classList.remove('imperial-transport-hidden');accumulated=0;return;}
+    accumulated=Math.sign(delta)===Math.sign(accumulated)?accumulated+delta:delta;
+    if(accumulated>40){transport.classList.add('imperial-transport-hidden');accumulated=0;}
+    if(accumulated< -20){transport.classList.remove('imperial-transport-hidden');accumulated=0;}
+  }
+  window.addEventListener('scroll',()=>{if(!framePending){framePending=true;requestAnimationFrame(updateTransport)}},{passive:true});
+  window.addEventListener('resize',updateTransport,{passive:true});
+  transport.addEventListener('focusin',()=>transport.classList.remove('imperial-transport-hidden'));
+  window.addEventListener('hashchange',()=>transport.classList.remove('imperial-transport-hidden'));
   const reveal=new IntersectionObserver(entries=>{
     for(const entry of entries) if(entry.isIntersecting){
       entry.target.classList.remove('waiting');
@@ -159,7 +175,7 @@ if(scenes.length) {
   },{rootMargin:'-48% 0px -48% 0px'});
   scenes.forEach(scene=>observer.observe(scene));
   document.addEventListener('keydown',event=>{
-    if(get('dialog[open]') || event.target.closest('input,select,textarea') ||
+    if(get('dialog[open]') || event.target.closest('input,select,textarea,button,a,summary,[contenteditable]') ||
       event.metaKey || event.altKey || event.ctrlKey) return;
     if(event.key==='ArrowRight') next.click();
     if(event.key==='ArrowLeft') prev.click();
