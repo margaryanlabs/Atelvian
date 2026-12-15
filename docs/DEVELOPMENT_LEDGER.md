@@ -1,0 +1,72 @@
+# Current development ledger — Cycle 054
+Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
+| Scope | State | Evidence |
+|---|---|---|
+| ARK ATL-00 | IN_PROGRESS | historical provenance; fresh SOMI backup/reuse audit pending |
+| GENESIS ATL-01 | IN_PROGRESS | independent runtime, Docker, draft PR #1 |
+| G01/G02/G09 | IN_PROGRESS | 20 SSR scenes, 12 reference collections, three composition modes, 14 page concepts; visual acceptance pending |
+| G03/G04/G05 | IN_PROGRESS | 24-table SQL draft, scoped FKs, candidate RLS and trusted runtime context; no database applied, no real auth |
+| G06/G07/G08/G11 | IN_PROGRESS | SiteSpec/history/restore, simulated publish, inspector, composer, Architect approvals, native router |
+| G13/G25/G27 | IN_PROGRESS | memory reservations + candidate SQL room/night allocation, confirm/cancel/cash/check-in/check-out; NEXUS reference adapter registry and reconciliation; no live PMS |
+| G14/G15/G16/G17 | IN_PROGRESS | service domain, stay capability, Concierge and schema; isolated local workspace wired to memory core; local QR specimen and pairing domain; no live guest gateway/realtime/production UI |
+| G18/G23 | IN_PROGRESS | owner/founder isolated interactive local lab; guarded memory claim lifecycle; manual founder entitlement assignment |
+| G19/G24/G26/G28 | IN_PROGRESS | SEO/GEO, ledger report, commerce, preferences/knowledge; partial schema |
+| G21 QA | BLOCKED | Cycle 019 run 49049624013 startup_failure, zero jobs; native QR comparison 5/5 after correction; full native suite not run; 135 Node tests authored, ten SQL fixtures unexecuted |
+| Activation | IN_PROGRESS | composition root, opt-in internal endpoint; separate persistent dispatcher with identity/foundation/operations adapters; not mounted in production |
+| G20/G29 | IN_PROGRESS | proposed plan policy, opt-in commercial gating, four-language core vocabulary; no billing provider or complete localization |
+| Imperial | IN_PROGRESS | local-only five-view interactive SSR lab, per-browser scenario, CSRF and allowlist; native HTTP and visual QA pending |
+| G10 | IN_PROGRESS | 36 A5 SVG specimens, Brand Studio downloads; local QR encoder/specimen; verified public origin, NFC and print QA pending |
+| Guest entry | IN_PROGRESS | short ASCII QR generator with independent fixture gate, one-time stay pairing reference, expanded mobile guest lab; PWA/gateway pending |
+| PULSE ATL-20/24/36 | IN_PROGRESS | derived scoped inbox/read markers, SLA metrics, completion timestamps, maintenance carryover and demo controls; no durable delivery or real-time transport |
+| NEXUS ATL-31 | IN_PROGRESS | reference connection registry, signed-event boundary, idempotency, sequence guard, mapping and conflict report; no provider activation |
+| HORIZON ATL-14/28/29 | IN_PROGRESS | reference domain challenge/release gate, Hotel structured data, date-filtered staff-attributed booking channel report; no DNS/TLS/publication or live analytics |
+| GUARDIAN | IN_PROGRESS | QR arithmetic fixed and native independent vectors verified; domain expiry and approval DNA guards; local release command; production gate closed |
+| GUARDIAN II | IN_PROGRESS | bounded sessions, property staff revocation, task handoff, guest capability revoke/pairing invalidation, booking idempotency and currency guard; no durable auth or transactions |
+| TITANIUM II | IN_PROGRESS | migration 005 checkout and reservation integrity, adapter checkout, 3 SQL fixtures; database not executed, runtime still memory |
+| VAULT | IN_PROGRESS | migration 006 dedicated NOLOGIN identity group, hashed staff/guest tokens, rotation and revoke, isolated adapter and fixture; no upstream identity or runtime wiring |
+| BRIDGE | IN_PROGRESS | migration 007, transactional onboarding and immutable draft versions, separate persistent dispatcher without memory fallback; SQL and operational grants pending |
+| CONTINUUM | IN_PROGRESS | migration 008 operations executor, physical inventory, rates, request replay, persistent dispatcher actions; no SQL acceptance or task/UI integration |
+| FLOW | IN_PROGRESS | migration 009 staff task assignment/advance/list and token-scoped guest view/request/DND/rating, adapter wiring; SQL acceptance and UI pending |
+| SYNAPSE | IN_PROGRESS | migration 010 approved fact lifecycle, token-scoped exact-locale answers with evidence, full visible-task PULSE aggregate; no persistent outbox/AI/SQL acceptance |
+| AURORA | IN_PROGRESS | migration 011 persistent catalog/order lifecycle, currency-grouped service value, consent/revoke and checkout preference purge; no actual payment or SQL acceptance |
+| MERIDIAN | IN_PROGRESS | migration 012 manual entitlements and audit, founder executor, opt-in transactional gates for new activity; no billing provider or SQL acceptance |
+| CONVERGENCE | IN_PROGRESS | local persistent HTTP gateway, five native HTTP fixture tests, guarded disposable database runner; full integration/SQL/UI acceptance remains blocked |
+| GRAND ARRIVAL | IN_PROGRESS | commercial flagship L01–L20, pricing and experience routes; isolated render checks passed, native/browser acceptance pending; real registration and lead intake not enabled |
+| GRAND ARRIVAL II | IN_PROGRESS | Living Hotel and Premium Reserve preview; isolated assertions passed with query adapter, native/browser acceptance pending |
+| WELCOME EXPERIENCE | IN_PROGRESS | six-step concept journey and gated lead-intake contract; no auth, durable store or live CRM; isolated checks passed, native/browser acceptance pending |
+| ARCHITECT IMPERIAL | IN_PROGRESS | two-pane guided creative workspace, 12 collections and 14 pages, before/after and mobile preview; deterministic SiteSpec edits; authenticated persistence/AI/browser acceptance pending |
+| OWNER COMMAND | IN_PROGRESS | nine-view public read-only owner experience from independent synthetic application scenario; fixture renderer checks passed; native integration and authenticated persistent workspace pending |
+| ART OF THE STAY | IN_PROGRESS | five guest views, isolated reference service replay, DND/rating/approved facts/catalogue; native and live integration pending |
+| INTELLIGENT TEAM | IN_PROGRESS | five role-specific sample workspaces, scoped task replay and DND, reception/manager projections; restaurant read-only; native and live integration pending |
+| GROWTH INTELLIGENCE | IN_PROGRESS | five-view growth preview, six readiness checks, reference distribution and scoped Fusion observation contract; live data/transport/native acceptance pending |
+| FOUNDER SOVEREIGN | IN_PROGRESS | local concept pipeline and migration 013 durable intake candidate, founder-only projection/versioned audit; SQL/native/production acceptance and privacy retention pending |
+| COMMERCIAL ACTIVATION I | IN_PROGRESS | protected private studio candidate, migration 014 project list, persistent onboarding and versioned editor wiring; upstream identity and SQL/native acceptance pending |
+| UNITY | IN_PROGRESS | opt-in shared persistent task browser routes, scoped team projection migration 015; mock handler checks; upstream session, SQL/native/browser verification pending |
+| IDENTITY & ACCESS I | IN_PROGRESS | opt-in account routes, verified provider exchange, encrypted cookie adapter and persistent browser composition; native/provider/identity acceptance, invitations and one-time guest pairing pending |
+| SOVEREIGN INFRASTRUCTURE | IN_PROGRESS | staging config, partial role/function/RLS preflight, launcher with locked driver gate, global staging rate guard migration 016; network/lock/native/SQL/edge/provider acceptance pending |
+| RELEASE VERIFICATION I | IN_PROGRESS | 5 targeted native Node tests passed with verified source blobs; HTTP failure boundary and release smoke/CI gates added; full repo/SQL/browser/provider and CI runner acceptance blocked |
+| DEEP VERIFICATION I | IN_PROGRESS | targeted native suite 10/10; 41/41 migration declarations match staging preflight; identity transaction cleanup hardened; full checkout, actual SQL/RLS, browser, CI and provider acceptance pending |
+| INTEGRITY I | IN_PROGRESS | migration 017 null-safe reservation/cash/check-in version guards; five negative SQL fixture scenarios authored; existing targeted Node suite 10/10 rerun; SQL and concurrent verification pending |
+| GUARDIAN | IN_PROGRESS | migration 018 active-stay RLS scope, checkout token revocation and stay lock alignment; SQL fixtures authored and release NO-GO register; real SQL/concurrency/CI/privacy/provider/browser acceptance pending |
+| ACTIVATION READINESS | BLOCKED | isolated local Docker verifier authored; targeted native tests 13/13; CI BuildFailed zero jobs, full source checkout and Docker/PostgreSQL unavailable; independent full acceptance requires source archive or working runner |
+| FULL BUILD & INTEGRATION | BLOCKED | corrected fatal lexical error in unapplied 009_flow migration; added source guard and 3 native tests; targeted local tests 16/16; full checkout and actual SQL execution remain blocked |
+| RENAISSANCE GRAND ARRIVAL | IN_PROGRESS | photo-based flagship hero, responsive header and Create/Operate/Grow paths; 20 scenes and 12 collection links retained; browser QA pending |
+| COLLECTIONS ROYALE | IN_PROGRESS | 12 collection profiles and redesigned concept pages, six credited editorial reference images, reservation visuals; original routes preserved, browser/native acceptance and unique photo sets pending |
+| LIVING INTELLIGENCE | IN_PROGRESS | six flagship scenes rebuilt, native disclosure controls, real studio and fixture growth projections, existing guest/owner routes retained; native and visual acceptance pending |
+| PRIVATE WORLD | IN_PROGRESS | editorial onboarding/account/private draft, selected collection handoff through sealed authentication flow; real identity/database/browser acceptance pending |
+| COMMAND REBORN | IN_PROGRESS | shared workspace visuals and status projections, owner navigation, Architect/guest photos, staff/Unity progress, Growth meter, founder empty states; browser and persistent acceptance pending |
+| SOVEREIGN ACTIVATION | BLOCKED | new ATELVIAN Supabase project not visible; project-ref binding guard and mandatory Docker native release gate added; actual PostgreSQL/provider/lock/edge acceptance pending |
+| HOSTED SCHEMA ACTIVATION II | IN_PROGRESS | ATELVIAN Supabase 18/18 applied, 27/27 FORCE RLS, 41/41 staging signatures + grants, zero security advisor lints; SQL runtime fixtures/concurrency/restore, drivers and private runtime still pending |
+| HOSTED ROLLBACK VERIFICATION | IN_PROGRESS | 11/14 SQL fixtures passed on empty hosted database with rollback; 3 blocked by tool, zero residual records/grants; public project ref and URL saved in Render; runtime remains disabled |
+| LOCKED RUNTIME DRIVERS | IN_PROGRESS | recovered npm-generated lock, pinned dependencies, offline driver smoke and audit gates, opt-in staging image; deployment verification and live runtime pending |
+| RUNTIME BUILD REPAIR | IN_PROGRESS | fix unprivileged npm ci workspace ownership after observed EACCES; release checks retained |
+| PRIVATE ACTIVATION GATE | IN_PROGRESS | external staging now requires independent SHA256 access digest + edge approval; HTTP boundary native tests authored; actual staging service, TLS/edge, credential provisioning and OAuth acceptance pending |
+| PRIVATE SERVICE BOOTSTRAP | IN_PROGRESS | dedicated staging Dockerfile and locked default entry, no DB/provider access; explicit activation guard and tests; deploy verification pending |
+| HOSTED CONNECTIVITY | IN_PROGRESS | both services live; locked health and /studio 503 verified externally; project-bound read-only Auth/TCP startup probe and tests added; actual network evidence and credentials pending |
+| RENAISSANCE 2.0 / L01–L03 | TESTED | cinematic split arrival, linked sample devices, comparison and native Architect canvas controls; build and browser QA pending |
+| RENAISSANCE 2.0 / L04–L07 | TESTED | native website page/device switching, collection scroll library, validated reservation entry and reused direct economics; build and browser QA pending |
+| RENAISSANCE 2.0 / L08–L11 | TESTED | native guest navigation, paired guided service stages, real vector assets and brand previews; build and browser QA pending |
+| RENAISSANCE 2.0 / L12–L16 | TESTED | actual isolated command/operations/commerce fixture projections, search and AI evidence demonstration, economic model; build and browser QA pending |
+| RENAISSANCE 2.0 / L17–L20 | IN_PROGRESS | engine selectors, concept stories, Professional-first membership, finale and FAQ; build and browser QA pending |
+| Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
+No live activation, SOMI changes or paid resources. Production gate unchanged.

@@ -1,0 +1,10 @@
+// Small shared vocabulary for workspaces; not a full translated application.
+export const supportedLocales=Object.freeze(['en','ru','ka','hy']);
+const strings=Object.freeze({
+ en:Object.freeze({owner:'Owner Command',guest:'My stay',staff:'Staff Workspace',founder:'Founder Studio',preview:'Private preview',requested:'Requested',assigned:'Assigned',accepted:'Accepted',in_progress:'In progress',completed:'Completed',cancelled:'Cancelled',ready:'Ready',dirty:'Cleaning required',inspection_required:'Inspection required',occupied:'Occupied'}),
+ ru:Object.freeze({owner:'Кабинет владельца',guest:'Моё проживание',staff:'Кабинет персонала',founder:'Кабинет основателя',preview:'Закрытый предпросмотр',requested:'Запрошено',assigned:'Назначено',accepted:'Принято',in_progress:'В процессе',completed:'Выполнено',cancelled:'Отменено',ready:'Готов',dirty:'Требуется уборка',inspection_required:'Требуется проверка',occupied:'Занят'}),
+ ka:Object.freeze({owner:'მფლობელის პანელი',guest:'ჩემი ვიზიტი',staff:'პერსონალის პანელი',founder:'დამფუძნებლის პანელი',preview:'პირადი გადახედვა',requested:'მოთხოვნილია',assigned:'დანიშნულია',accepted:'მიღებულია',in_progress:'მიმდინარეობს',completed:'დასრულებულია',cancelled:'გაუქმებულია',ready:'მზადაა',dirty:'დასუფთავებაა საჭირო',inspection_required:'შემოწმებაა საჭირო',occupied:'დაკავებულია'}),
+ hy:Object.freeze({owner:'Սեփականատիրոջ վահանակ',guest:'Իմ կեցությունը',staff:'Անձնակազմի վահանակ',founder:'Հիմնադրի վահանակ',preview:'Մասնավոր նախադիտում',requested:'Հարցված է',assigned:'Նշանակված է',accepted:'Ընդունված է',in_progress:'Ընթացքի մեջ է',completed:'Ավարտված է',cancelled:'Չեղարկված է',ready:'Պատրաստ է',dirty:'Մաքրում է պահանջվում',inspection_required:'Ստուգում է պահանջվում',occupied:'Զբաղված է'})
+});
+export function translate(locale,key){const lang=supportedLocales.includes(locale)?locale:'en';if(!Object.hasOwn(strings.en,key))throw Error('Unknown translation key');return strings[lang][key]??strings.en[key]}
+export function localeKeys(){return Object.keys(strings.en)}

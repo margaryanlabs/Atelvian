@@ -1,0 +1,18 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createUnity,teamAction,stayAction,renderTeam,renderStay} from '../src/unity-workspace.mjs';
+import {createServer} from '../src/server.mjs';
+const p='10000000-0000-4000-8000-000000000001',tid='10000000-0000-4000-8000-000000000002',worker='10000000-0000-4000-8000-000000000003',staff='a'.repeat(43),guest='b'.repeat(43),csrf='c'.repeat(43);
+test('fixed actions and separate role projection',()=>{assert.equal(teamAction({action:'advance',taskId:tid,version:'2',status:'accepted'}).action,'task.advance');assert.throws(()=>teamAction({action:'advance',taskId:tid,version:'2',status:'paid'}));assert.throws(()=>stayAction({action:'assign',taskId:tid}));assert.equal(stayAction({action:'dnd',version:'1',enabled:'yes'}).input.enabled,true);const data={propertyId:p,name:'Hotel',scope:'assigned_tasks',workers:[],tasks:[{id:tid,kind:'cleaning',room:'204',status:'assigned',version:2,assignedToMe:true}]};assert.match(renderTeam(data,csrf),/Accept task/);assert.doesNotMatch(renderTeam(data,csrf),/Assign service/);assert.doesNotMatch(renderStay({room:{label:'204',dnd:true,version:1},requests:[]},csrf),/name="kind" value="cleaning"/)});
+test('HTTP shared workspace candidate with independent session resolvers',async t=>{
+ const calls=[];let handler;const s=createServer({unity:(req,res)=>handler(req,res)});await new Promise(r=>s.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>s.close(r)));const url='http://127.0.0.1:'+s.address().port,origin='https://127.0.0.1:'+s.address().port;
+ let status='requested',version=1;const application={mode:'persistent_candidate',async execute(raw,x){calls.push([raw,x]);if(x.action==='guest.view')return {room:{label:'204',dnd:false,version:1},requests:[{id:tid,kind:'cleaning',status,version,rating:null}]};if(x.action==='task.workspace')return {propertyId:p,name:'Hotel',scope:'property',workers:[{id:worker,role:'housekeeping'}],tasks:[{id:tid,kind:'cleaning',status,version,room:'204'}]};if(x.action==='task.assign'){status='assigned';version++;return {id:tid,status,version}}throw Error('Access denied')}};
+ handler=createUnity({application,origin,resolveStaffSession:async()=>({raw:staff,csrf}),resolveGuestSession:async()=>({raw:guest,csrf})});
+ const post=(path,fields,from=origin)=>fetch(url+path,{method:'POST',redirect:'manual',headers:{Origin:from},body:new URLSearchParams(fields)});
+ assert.match(await (await fetch(url+'/team/'+p)).text(),/Assign service/);
+ assert.equal((await post('/team/'+p,{csrf:'wrong',action:'assign',taskId:tid,version:'1',workerId:worker})).status,403);
+ assert.equal((await post('/team/'+p,{csrf,action:'assign',taskId:tid,version:'1',workerId:worker})).status,303);
+ assert.match(await (await fetch(url+'/stay')).text(),/Assigned/);
+ assert.equal(calls.at(-1)[0],guest);assert.equal(calls.at(-1)[1].propertyId,null);
+ assert.equal((await post('/stay',{csrf,action:'assign',taskId:tid,version:'2'})).status,409);
+ assert.equal((await post('/stay',{csrf,action:'dnd',version:'1',enabled:'yes'},'https://wrong.example')).status,403);
+});

@@ -1,0 +1,3 @@
+# Cycle 004 — Website Intelligence
+Validated SiteSpec v2 with three layouts and collections, plain text only, safe edits, immutable in-memory history and restore-as-new-version, structural Inspector, owner-only simulated release with exact-version confirmation. No internet publication, no domain routing, no persistent storage, no actual ownership verification. Structural checks are not proof of factual accuracy, legal compliance or production readiness.
+Interactive /composer-demo is synthetic and stateless, supports collection/page/layout/heading. GET parameters must not contain private content. Real Visual Composer needs authenticated writes, durable drafts, media, live preview and actual visual acceptance. No new external dependencies.

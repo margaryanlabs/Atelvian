@@ -1,0 +1,63 @@
+// Explicit persistent composition. No memory fallback, no public login.
+// Only migrated operations are exposed. Separate trusted pools required.
+import {createIdentityVault} from './identity-vault.mjs';
+import {createFoundationBridge} from './foundation-bridge.mjs';
+import {createCommercialBridge} from './commercial-bridge.mjs';
+import {createPostgresAdapter} from './postgres-adapter.mjs';
+export function createPersistentApplication({identityPool,foundationPool,operationsPool,commercialPool=null,commercialMode=false}={}){
+ if(!identityPool||!foundationPool||!operationsPool||new Set([identityPool,foundationPool,operationsPool]).size!==3)throw Error('Separate trusted pools required');
+ if(commercialPool&&[identityPool,foundationPool,operationsPool].includes(commercialPool))throw Error('Separate commercial pool required');
+ if(commercialMode&&!commercialPool)throw Error('Commercial pool required');
+ const commercial=commercialPool?createCommercialBridge(commercialPool):null;
+ const vault=createIdentityVault(identityPool),foundation=createFoundationBridge(foundationPool),ops=createPostgresAdapter(operationsPool,{selectRole:true,commercialMode});
+ const actions={
+  'hotel.onboard':(a,p,i)=>foundation.onboard(a,i),
+  'billing.enroll':(a,p)=>foundation.enroll(a,p),
+  'billing.get':(a,p)=>foundation.billing(a,p),
+  'founder.entitlement':(a,p,i)=>{if(!commercial)throw Error('Commercial pool required');return commercial.assign(a,p,i)},
+  'founder.entitlement_audit':(a,p)=>{if(!commercial)throw Error('Commercial pool required');return commercial.audit(a,p)},
+  'founder.presentations':a=>{if(!commercial)throw Error('Commercial pool required');return commercial.presentations(a)},
+  'founder.presentation_transition':(a,p,i)=>{if(!commercial)throw Error('Commercial pool required');return commercial.transitionPresentation(a,p,i)},
+  'hotel.team_properties':a=>foundation.teamProperties(a),
+  'hotel.projects':a=>foundation.projects(a),
+  'hotel.get':(a,p)=>foundation.hotel(a,p),
+  'site.get':(a,p)=>foundation.draft(a,p),
+  'site.save':(a,p,i)=>foundation.save(a,p,i.version,i.spec),
+  'booking.type':(a,p,i)=>ops.addType(a,p,i),
+  'room.register':(a,p,i)=>ops.addRoom(a,p,i),
+  'room.inspect':(a,p,i)=>ops.inspect(a,p,i),
+  'booking.rate':(a,p,i)=>ops.setRate(a,p,i),
+  'booking.request':(a,p,i)=>ops.request(a,p,i),
+  'booking.list':(a,p)=>ops.list(a,p),
+  'booking.confirm':(a,p,i)=>ops.confirm(a,p,i.bookingId,i.version),
+  'booking.cancel':(a,p,i)=>ops.cancel(a,p,i.bookingId,i.version),
+  'booking.cash':(a,p,i)=>ops.cash(a,p,i.bookingId,i.version,i),
+  'stay.checkin':(a,p,i)=>ops.checkIn(a,p,i.bookingId,i.roomId,i.version,i.endsAt),
+  'stay.checkout':(a,p,i)=>ops.checkOut(a,p,i.bookingId,i.version),
+  'task.assign':(a,p,i)=>ops.assignTask(a,p,i),
+  'task.advance':(a,p,i)=>ops.advanceTask(a,p,i),
+  'task.workspace':(a,p)=>ops.teamWorkspace(a,p),
+  'task.list':(a,p)=>ops.listTasks(a,p),
+  'knowledge.draft':(a,p,i)=>ops.factDraft(a,p,i),
+  'knowledge.decide':(a,p,i)=>ops.factDecide(a,p,i),
+  'knowledge.list':(a,p)=>ops.facts(a,p),
+  'pulse.snapshot':(a,p)=>ops.pulse(a,p),
+  'commerce.service':(a,p,i)=>ops.addService(a,p,i),
+  'commerce.active':(a,p,i)=>ops.serviceActive(a,p,i),
+  'commerce.transition':(a,p,i)=>ops.orderTransition(a,p,i),
+  'commerce.report':(a,p)=>ops.commerceReport(a,p),
+  'stay.access':(a,p,i)=>vault.issueGuest(a,p,i.stayId),
+  'stay.access_revoke':(a,p,i)=>vault.revokeGuest(a,p,i.stayId)
+ };
+ const guestActions={'guest.view':'view','guest.request':'request','guest.dnd':'dnd','guest.rate':'rate'};
+ const commerceActions={'guest.catalog':'catalog','guest.order':'order','guest.orders':'orders','guest.memory_grant':'memory_grant','guest.memory_write':'memory_write','guest.memory_read':'memory_read','guest.memory_revoke':'memory_revoke'};
+ async function execute(raw,{action,propertyId,input={}}={}){
+  if(typeof action!=='string'||(!Object.hasOwn(actions,action)&&!Object.hasOwn(guestActions,action)&&action!=='guest.fact'&&!Object.hasOwn(commerceActions,action))||!input||typeof input!=='object'||Array.isArray(input))throw Error('Access denied');
+  if(Object.hasOwn(commerceActions,action))return await vault.guestCommerce(raw,commerceActions[action],input);
+  if(action==='guest.fact')return await vault.guestFact(raw,input);
+  if(Object.hasOwn(guestActions,action))return await vault.guestAction(raw,guestActions[action],input);
+  const actor=await vault.resolveStaff(raw);
+  return await actions[action](actor,propertyId,input)
+ }
+ return Object.freeze({execute,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
+}
