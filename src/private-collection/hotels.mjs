@@ -8,7 +8,7 @@ import {designProfile} from '../design-engine.mjs';
 import {buildGrowthPassport} from '../growth-passport.mjs';
 import sample from './preview.json' with {type:'json'};
 
-export const designs = ['signature','heritage','metropolitan','coastal'].map(id => ({
+export const designs = ['signature','heritage','metropolitan','coastal','imperial','mediterranean','alpine','nordic','urban-loft','wellness','desert','avant-garde'].map(id => ({
   ...designProfile(id), name: collections.find(c => c.id === id).name
 }));
 export const validSlug = s => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) &&
