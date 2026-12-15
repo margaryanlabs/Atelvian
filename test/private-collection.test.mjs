@@ -275,3 +275,29 @@ test('Imperial website preview, revenue inputs, growth evidence and atelier pres
     assert.match(growth.body,/imperial-growth-measure/);
   }
 });
+
+test('Imperial guest and owner workspaces retain the localized session controls and private proposal',async t=>{
+  const request=await serve(t,createServer());
+  for(const lang of ['en','ru']){
+    const landing=await request('/preview?lang='+lang);
+    assert.equal(landing.status,200);
+    assert.match(landing.body,/class="imperial-ecosystem"/);
+    assert.match(landing.body,/class="imperial-finale"/);
+    const guest=await request('/preview/guest?lang='+lang,landing.cookie);
+    assert.equal(guest.status,200);
+    assert.match(guest.body,/class="imperial-guest-app"/);
+    assert.match(guest.body,/class="paper imperial-concierge-chat"/);
+    assert.match(guest.body,/name="question" value="towels"/);
+    assert.match(guest.body,/id="stay-guide"/);
+    assert.ok(field(guest.body,'csrf'));
+    const owner=await request('/preview/owner?lang='+lang,landing.cookie);
+    assert.equal(owner.status,200);
+    assert.match(owner.body,/class="imperial-office-dashboard"/);
+    for(const id of ['overview','inquiries','requests','model']) assert.ok(owner.body.includes('id="'+id+'"'));
+    const invitation=await request('/preview/invitation?lang='+lang,landing.cookie);
+    assert.equal(invitation.status,200);
+    assert.match(invitation.body,/class="paper proposal-card imperial-proposal"/);
+    assert.match(invitation.body,/name="collection"/);
+    assert.match(invitation.body,lang==='en'?/No paid commitment/:/Без финансовых обязательств/);
+  }
+});
