@@ -849,3 +849,88 @@ html:has(.presentation){scroll-snap-type:none;scroll-padding-top:var(--top)}
  .imperial-guest{grid-template-columns:minmax(0,1fr)}
  .imperial-guest .guest-qr{max-width:220px;justify-self:center}
 }
+
+/* IMPERIAL 03 — editorial arrival, coordinated operations and private office. */
+.presentation .arrival:after{background:linear-gradient(90deg,#071411c9 0%,#07141170 40%,#07141110 78%),linear-gradient(0deg,#06110fe0,transparent 45%,transparent 77%,#07141175)}
+.presentation .arrival .frame{position:relative;display:flex;align-items:center;justify-content:space-between;gap:30px;min-height:100svh;padding-block:calc(var(--top) + 34px) calc(var(--bottom) + 34px)}
+.presentation .imperial-arrival{max-width:min(850px,78%);width:auto}
+.presentation .imperial-arrival h1{font-size:clamp(88px,10vw,174px);line-height:.95;letter-spacing:-.05em;margin-block:24px}
+.presentation .imperial-arrival h1.long-name{font-size:clamp(64px,7vw,120px);overflow-wrap:anywhere}
+.imperial-hero-rule{width:76px;height:1px;background:#c7ac7c;margin:25px 0 20px}
+.presentation .imperial-arrival .hero-promise{font:400 clamp(25px,3vw,46px)/1.12 var(--serif);max-width:22ch;color:#fff;margin:0}
+.imperial-hero-detail{font-size:clamp(12px,1.2vw,16px);color:#e4dfd5;margin:14px 0 0;line-height:1.7}
+.imperial-cover-note{flex:none;align-self:flex-end;max-width:180px;text-align:right;color:#f3e6d0;padding-bottom:16px;display:grid;gap:12px;font-size:10px;letter-spacing:.12em}
+.imperial-cover-note small{font-size:11px;letter-spacing:0;color:#f5ede2;line-height:1.5}
+.imperial-cover-line{height:1px;background:#c7ac7c;width:100%}
+.imperial-operations{min-width:0;padding:clamp(15px,2.5vw,29px);background:#111e19e8;border:1px solid #c7ac7c59;border-radius:18px;box-shadow:0 28px 80px #0004;color:#f5efe3}
+.imperial-ops-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;color:#d9c29b;font-size:10px;letter-spacing:.1em;margin-bottom:17px}
+.imperial-ops-head small{font-size:10px;letter-spacing:0;color:#b8c6bd}
+.imperial-operations .tab-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border:0;padding:5px;background:#24352c;border-radius:9px}
+.imperial-operations .tab-bar button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;min-height:52px;padding:8px;border:1px solid transparent;border-radius:6px;color:#d4dfd6;font-size:11px;overflow-wrap:anywhere;text-align:left;line-height:1.3}
+.imperial-operations .tab-bar button small{color:#c5ae85;font-size:9px}
+.imperial-operations .tab-bar button[aria-pressed=true]{background:#e9dcc1;color:#163026;border-color:#e9dcc1}
+.imperial-operations .tab-bar button[aria-pressed=true] small{color:#6c5936}
+.imperial-operations .tab-bar button:focus-visible{outline:2px solid #e9dcc1;outline-offset:2px}
+.imperial-ops-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:22px 0 17px}
+.imperial-ops-progress span{height:3px;border-radius:3px;background:#536458}
+.imperial-ops-progress span.done{background:#d0b37e}
+.imperial-ops-devices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.imperial-ops-device{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:215px;background:#fbf8f0;color:#21392e;border-radius:10px;padding:14px;text-decoration:none;border:1px solid #d8c9ab}
+.imperial-ops-role{display:flex;align-items:center;gap:6px;border-bottom:1px solid #e3dccd;padding-bottom:12px;margin-bottom:12px;width:100%;font-size:11px;overflow-wrap:anywhere}
+.imperial-ops-role .icon{width:17px;height:17px;flex:none}
+.imperial-ops-device>small{font-size:10px;color:#64736a}
+.imperial-ops-device h3{font:400 clamp(22px,2.2vw,34px)/1.1 var(--serif);margin:10px 0 14px;overflow-wrap:anywhere}
+.imperial-ops-state{display:flex;align-items:center;gap:5px;font-size:10px;color:#38604c;margin-top:auto}
+.imperial-ops-state i{display:block;width:7px;height:7px;border-radius:50%;background:#548b6a;flex:none}
+.imperial-ops-link{display:flex;align-items:center;gap:6px;padding-top:12px;margin-top:10px;border-top:1px solid #e3dccd;font-size:10px;width:100%}
+.imperial-ops-link .icon{width:13px;height:13px;flex:none}
+.imperial-ops-caption{font-size:13px;line-height:1.65;color:#f3e9d6;margin:17px 0 10px}
+.imperial-ops-note{display:block;font-size:11px;line-height:1.6;color:#b8c6bd}
+.imperial-owner{padding:clamp(20px,3.5vw,40px);background:#10251e;color:#f5f0e6;border:1px solid #c7ac7c85;border-radius:18px;box-shadow:0 26px 70px #14282024;min-width:0}
+.imperial-owner-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid #c7ac7c46;padding-bottom:20px}
+.imperial-owner-head h3{font:400 clamp(29px,3vw,44px)/1.05 var(--serif);margin:12px 0 0}
+.imperial-owner-head .eyebrow{color:#e2c99c;font-size:9px;letter-spacing:.13em}
+.imperial-owner-tag{font-size:10px;line-height:1.5;padding:6px 9px;border:1px solid #c7ac7c70;border-radius:30px;color:#e7d2ae;flex:none;max-width:36%}
+.imperial-owner-revenue{padding:24px 0 18px}
+.imperial-owner small{color:#bdcbc0;font-size:11px;line-height:1.5}
+.imperial-owner-revenue .figure{color:#f1d9ad;font-size:clamp(44px,5vw,84px);margin:7px 0 0}
+.imperial-owner-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.imperial-owner-metrics>div{padding:16px;border:1px solid #9db0a137;border-radius:10px;background:#20392e}
+.imperial-owner-metrics strong{display:block;font:400 38px/1.1 var(--serif);color:#f6ebd9;margin-top:7px}
+.imperial-owner-channel{padding:18px 0}
+.imperial-owner-channel .row{border:0;gap:8px;font-size:13px;padding:6px 0}
+.imperial-owner-channel .direct-share{background:#43574b;height:9px;border-radius:6px;overflow:hidden;margin:12px 0}
+.imperial-owner-channel .direct-share::-webkit-progress-bar{background:#43574b}
+.imperial-owner-channel .direct-share::-webkit-progress-value{background:#d7b984;border-radius:6px}
+.imperial-owner-channel .direct-share::-moz-progress-bar{background:#d7b984;border-radius:6px}
+.imperial-channel-legend{display:flex;gap:16px;flex-wrap:wrap;color:#becac0;font-size:10px}
+.imperial-channel-legend span{display:flex;align-items:center;gap:6px}
+.imperial-channel-legend i{width:8px;height:8px;border-radius:2px;background:#d7b984}
+.imperial-channel-legend span+span i{background:#64796c}
+.imperial-office-links{border-top:1px solid #c7ac7c46;padding:14px 0;display:flex;gap:15px;flex-wrap:wrap}
+.imperial-office-links .text-link{font-size:12px;color:#f2e6cc}
+.imperial-owner-disclaimer{display:block}
+@media(max-width:1100px){.presentation .imperial-arrival{max-width:100%}.imperial-cover-note{display:none}}
+@media(max-width:740px){
+ .presentation .arrival .frame{min-height:100svh;align-items:center;padding-block:calc(var(--top) + 24px) calc(var(--bottom) + 24px)}
+ .presentation .imperial-arrival h1{font-size:clamp(54px,15vw,100px)}
+ .presentation .imperial-arrival h1.long-name{font-size:clamp(44px,12vw,70px)}
+ .presentation .imperial-arrival .hero-promise{font-size:clamp(25px,6.5vw,36px)}
+ .imperial-hero-rule{margin:18px 0 14px}
+ .imperial-hero-detail{font-size:12px}
+ .imperial-ops-devices{grid-template-columns:minmax(0,1fr)}
+ .imperial-ops-device{min-height:0;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px}
+ .imperial-ops-role{grid-column:1/-1;margin:0;padding-bottom:7px}
+ .imperial-ops-device h3{grid-column:1/-1;margin:3px 0;font-size:26px}
+ .imperial-ops-link{margin:0;padding:0;border:0;justify-content:flex-end;width:auto}
+ .imperial-operations .tab-bar button{font-size:10px;padding:6px 4px}
+ .imperial-owner-head h3{font-size:30px}
+ .imperial-owner-metrics>div{padding:12px}
+ .imperial-owner-revenue .figure{font-size:clamp(42px,12vw,62px)}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .presentation .imperial-arrival h1,.presentation .imperial-arrival h1.long-name{font-size:clamp(38px,12vh,65px);margin:8px 0}
+ .presentation .imperial-arrival .hero-promise{font-size:24px}
+ .imperial-hero-rule{margin:8px 0}
+ .imperial-hero-detail{margin:6px 0 0}
+}
