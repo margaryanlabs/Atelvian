@@ -56,7 +56,7 @@ begin
  perform atl_private.flow_lock_room(x.room_id,p);
  select * into x from atl_private.service_tasks where id=t and property_id=p for update;
  if not found or x.assigned_to is distinct from atl_private.actor_id() then raise exception 'access denied'; end if;
- if x.version is distinct from expected or next_status is distinct from case x.status when 'assigned' then 'accepted' when 'accepted' then 'in_progress' when 'in_progress' then 'completed' else null end or next_status is null then raise exception 'task conflict'; end if;
+ if x.version is distinct from expected or next_status is distinct from (case x.status when 'assigned' then 'accepted' when 'accepted' then 'in_progress' when 'in_progress' then 'completed' else null end) or next_status is null then raise exception 'task conflict'; end if;
  -- Workers are not granted stay reads. A trigger below verifies current stay/DND
  -- through the narrowly privileged guard role while the room is locked.
  if next_status='completed' and x.kind='cleaning' and x.stay_id is null then
