@@ -93,7 +93,7 @@ revoke create on schema atl_private from atl_flow_guard;
 revoke all on function atl_private.flow_task_guard() from public;
 create trigger flow_task_guard before insert or update on atl_private.service_tasks for each row execute function atl_private.flow_task_guard();
 create function atl_private.flow_lock_room(r uuid,p uuid) returns void
-language plpgsql security definer set search_path=pg_catalog,atl_private as $
+language plpgsql security definer set search_path=pg_catalog,atl_private as $$
 begin
  perform 1 from atl_private.rooms rm where rm.id=r and rm.property_id=p and (
  exists(select 1 from atl_private.memberships m where m.org_id=rm.org_id and m.user_id=atl_private.actor_id() and (m.role='owner' and m.property_id is null or m.role in ('manager','reception') and m.property_id=p))
@@ -101,7 +101,7 @@ begin
  or exists(select 1 from atl_private.stays s join atl_private.stay_access a on a.stay_id=s.id where s.room_id=r and s.state='active' and s.ends_at>clock_timestamp() and a.token_hash=current_setting('atelvian.guest_hash',true) and a.revoked_at is null and a.expires_at>clock_timestamp())
  ) for update;
  if not found then raise exception 'room conflict'; end if;
-end $;
+end $$;
 grant create on schema atl_private to atl_flow_guard;
 alter function atl_private.flow_lock_room(uuid,uuid) owner to atl_flow_guard;
 revoke create on schema atl_private from atl_flow_guard;

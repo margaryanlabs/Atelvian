@@ -1,4 +1,4 @@
-# Current development ledger — Cycle 048
+# Current development ledger — Cycle 049
 Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.md. No package fully accepted.
 | Scope | State | Evidence |
 |---|---|---|
@@ -49,5 +49,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | INTEGRITY I | IN_PROGRESS | migration 017 null-safe reservation/cash/check-in version guards; five negative SQL fixture scenarios authored; existing targeted Node suite 10/10 rerun; SQL and concurrent verification pending |
 | GUARDIAN | IN_PROGRESS | migration 018 active-stay RLS scope, checkout token revocation and stay lock alignment; SQL fixtures authored and release NO-GO register; real SQL/concurrency/CI/privacy/provider/browser acceptance pending |
 | ACTIVATION READINESS | BLOCKED | isolated local Docker verifier authored; targeted native tests 13/13; CI BuildFailed zero jobs, full source checkout and Docker/PostgreSQL unavailable; independent full acceptance requires source archive or working runner |
+| FULL BUILD & INTEGRATION | BLOCKED | corrected fatal lexical error in unapplied 009_flow migration; added source guard and 3 native tests; targeted local tests 16/16; full checkout and actual SQL execution remain blocked |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.

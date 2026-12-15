@@ -15,6 +15,7 @@
     "start:staging": "node scripts/start-staging.mjs",
     "test:staging": "node --test test/staging-runtime.test.mjs",
     "test:release-smoke": "node --test test/release-smoke.test.mjs",
-    "verify:db:isolated": "node scripts/verify-isolated-db.mjs"
+    "verify:db:isolated": "node scripts/verify-isolated-db.mjs",
+    "verify:sql:source": "node scripts/sql-source-check.mjs"
   }
 }

@@ -1,5 +1,6 @@
 // Fresh local Docker cluster only. No host mounts, network, published ports or pulls.
 import {spawnSync} from 'node:child_process';
+import {checkSqlSource} from './sql-source-check.mjs';
 import {readFileSync,readdirSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -21,6 +22,7 @@ export async function verifyIsolatedDB({env=process.env,run=docker,list=entries,
  if(!/^sha256:[0-9a-f]{64}$/.test(imageId))throw Error('Reviewed local postgres:16 image required');
  const migrations=list('database/migrations'),fixtures=list('database/tests');
  if(!migrations.length||!fixtures.length)throw Error('Migration and fixture files required');
+ for(const path of [...migrations,...fixtures])checkSqlSource(read(path),path);
  log('Local image: '+imageId);
  let id;
  try{

@@ -12,6 +12,8 @@ function run(args,label,timeout){
  if(r.status!==0||r.error||r.signal){console.error('FAILED: '+label);process.exit(1)}
 }
 for(const path of paths)run(['--check',path],'syntax '+relative(root,path),15000);
+const {verifySqlSources}=await import('./sql-source-check.mjs');
+console.log('SQL delimiter guard passed for '+verifySqlSources()+' source files.');
 const {verifyLocalQR}=await import('../src/physical-entry.mjs');
 if(!verifyLocalQR())throw Error('QR reference mismatch');
 console.log('Syntax passed for '+paths.length+' modules; local QR reference matched.');
