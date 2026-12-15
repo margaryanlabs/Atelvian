@@ -745,3 +745,63 @@ html:has(.presentation){scroll-snap-type:none;scroll-padding-top:var(--top)}
  .discovery-experience .tab-bar button{font-size:11px}
  .discovery-experience .tab-bar .icon{width:14px}
 }
+
+/* IMPERIAL 01 — Discovery Lab, with locally rendered and explicitly simulated surfaces. */
+.imperial-discovery{gap:14px;min-width:0}
+.imperial-discovery-intro{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#e2cda8;font-size:11px;letter-spacing:.12em;flex-wrap:wrap}
+.imperial-discovery-intro small{color:inherit;font-size:11px;letter-spacing:0}
+.inside .imperial-discovery-intro{color:#395648}
+.imperial-discovery .imperial-search{background:#fdfdfb;color:#25312a;border:1px solid #c5b18d;border-radius:18px;padding:clamp(16px,3vw,32px);box-shadow:0 26px 80px #0003}
+.imperial-discovery .tab-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px;background:#edece7;border:0;border-radius:10px}
+.imperial-discovery .tab-bar button{min-width:0;min-height:44px;padding:7px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-size:clamp(10px,1vw,13px);border:1px solid transparent;border-radius:7px;color:#46534c}
+.imperial-discovery .tab-bar button[aria-pressed=true]{background:#fff;border:1px solid #d7d4cb;color:#132d24;box-shadow:0 2px 6px #15281c12}
+.imperial-discovery .tab-bar button:focus-visible{outline:2px solid #826841;outline-offset:2px}
+.imperial-search article{min-height:265px;padding:22px 0 14px;min-width:0}
+.imperial-search .imperial-mast{align-items:center;flex-wrap:wrap;gap:8px}
+.imperial-search .imperial-mast>span{font:500 clamp(23px,2.6vw,34px)/1.1 var(--sans);letter-spacing:-.035em}
+.imperial-search .imperial-mast small{border:1px solid #d9dcd5;padding:5px 8px;border-radius:30px;color:#46564c;font-size:10px}
+.imperial-search .google-word{display:inline-flex;letter-spacing:-.06em}
+.google-word b{font-weight:500}
+.google-word b:nth-child(1),.google-word b:nth-child(4){color:#4285f4}
+.google-word b:nth-child(2),.google-word b:nth-child(6){color:#ea4335}
+.google-word b:nth-child(3){color:#b78000}
+.google-word b:nth-child(5){color:#188038}
+.imperial-search .query-line{border-radius:24px;background:#fff;border-color:#d9ded7;min-height:46px;overflow-wrap:anywhere;box-shadow:0 2px 6px #00000008}
+.imperial-search-nav{display:flex;gap:18px;align-items:center;border-bottom:1px solid #e3e6e0;margin-top:14px;font-size:12px;color:#53615b}
+.imperial-search-nav>*{padding:8px 0}
+.imperial-search-nav strong{border-bottom:2px solid #1b57b1;color:#174ea6}
+.imperial-search .result-layout{gap:14px}
+.imperial-search .result-layout h3{font:500 clamp(19px,2vw,27px)/1.25 var(--sans);color:#174ea6;overflow-wrap:anywhere;margin:9px 0}
+.imperial-search .result-layout p,.imperial-answer p{font:500 14px/1.65 var(--sans);margin:10px 0}
+.imperial-search .result-layout img{border-radius:10px;height:clamp(84px,11vw,138px)}
+.imperial-answer{padding:16px 0 0}
+.imperial-answer.overview{background:#edf2fc;border:1px solid #e0e7f5;border-radius:14px;padding:16px;margin-top:16px}
+.imperial-answer-label{font-size:13px;font-weight:500;color:#254c6a}
+.imperial-source{display:flex;align-items:flex-start;gap:10px;border:1px solid #d9e1da;background:#fff;border-radius:10px;padding:12px;margin-top:14px;overflow-wrap:anywhere}
+.imperial-source .icon{width:18px;flex:none;color:#446753}
+.imperial-source div{min-width:0}
+.imperial-source strong,.imperial-source small{display:block;font-size:12px;line-height:1.5}
+.imperial-source small{font-size:11px;margin-top:4px}
+.imperial-prompt{margin-left:auto;max-width:90%;border-radius:18px 18px 3px 18px;padding:14px;background:#eeefec;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.imperial-local-photo{position:relative;overflow:hidden;border-radius:10px}
+.imperial-local-photo img{height:clamp(110px,14vw,180px);width:100%;object-fit:cover}
+.imperial-local-photo span{position:absolute;left:12px;bottom:12px;background:#fdfdfb;color:#26382e;padding:8px 12px;border-radius:20px;font-size:12px;display:flex;align-items:center;gap:5px}
+.imperial-local-details h3{font:500 22px/1.3 var(--sans);margin:14px 0 4px}
+.imperial-local-details p{margin:4px 0;font-size:14px}
+.imperial-evidence-note{display:flex;align-items:flex-start;gap:8px;border-top:1px solid #dedfd9;padding-top:12px}
+.imperial-evidence-note .icon{width:15px;flex:none;color:#506b5d}
+.imperial-evidence-note small{font-size:11px;line-height:1.5}
+.imperial-discovery .discovery-path span{background:transparent;border:1px solid #c3aa8050;min-height:68px;padding:10px 12px}
+.inside .imperial-discovery .discovery-path span{background:#20382f}
+.presentation #discovery .frame{gap:clamp(24px,4vw,60px)}
+@media(max-width:740px){
+ .imperial-discovery .tab-bar{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .imperial-discovery .tab-bar button{font-size:12px}
+ .imperial-search article{min-height:0;padding-top:18px}
+ .imperial-search .imperial-mast>span{font-size:25px}
+ .imperial-search .result-layout{grid-template-columns:minmax(0,1fr) 70px}
+ .imperial-discovery .discovery-path span{padding:9px 7px;min-height:62px}
+ .imperial-discovery .discovery-path small{font-size:8px}
+ .imperial-search .imperial-mast small{font-size:9px}
+ .presentation #discovery .frame{padding-block:66px}
+}
