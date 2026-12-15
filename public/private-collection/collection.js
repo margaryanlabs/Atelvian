@@ -24,8 +24,8 @@ document.addEventListener('click',event=>{
   if (!event.target.closest('.language')) get('.language')?.removeAttribute('open');
 });
 for (const group of all('[data-tabs]')) {
-  const buttons=group.querySelectorAll('button');
-  const panels=group.querySelectorAll('article');
+  const buttons=group.querySelectorAll('.tab-bar button');
+  const panels=group.querySelectorAll(':scope > article');
   buttons.forEach((tab,i)=>tab.addEventListener('click',()=>{
     buttons.forEach((button,j)=>{
       button.setAttribute('aria-pressed',String(i===j));
