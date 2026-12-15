@@ -1,0 +1,226 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer as http} from 'node:http';
+import {once} from 'node:events';
+import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createServer} from '../src/server.mjs';
+import {protectRequest} from '../src/request-boundary.mjs';
+import {createCollection} from '../src/private-collection/http.mjs';
+import {hotel,issue,access,acceptOnce,preview,passport,designs} from '../src/private-collection/hotels.mjs';
+import {createScenario,economics} from '../src/private-collection/scenario.mjs';
+import {chapters} from '../src/private-collection/chapters.mjs';
+import sample from '../src/private-collection/preview.json' with {type:'json'};
+
+const base='/private-collection';
+const clock=()=>Date.parse('2026-07-30T22:30Z');
+const form=fields=>new URLSearchParams(fields);
+const field=(body,name)=>body.match(new RegExp(`name="${name}" value="([^"]+)"`))?.[1];
+async function serve(t,server) {
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(()=>server.close());
+  const origin='http://127.0.0.1:'+server.address().port;
+  return async(path='',cookie='',data=null,site='same-origin')=>{
+    const response=await fetch(origin+base+path,{redirect:'manual',
+      headers:{cookie,'sec-fetch-site':site},...(data?{method:'POST',body:form(data)}:{})});
+    return {status:response.status,body:await response.text(),headers:response.headers,
+      cookie:response.headers.get('set-cookie')?.split(';')[0]};
+  };
+}
+async function privateFixture(t) {
+  const root=await mkdtemp(join(tmpdir(),'pc-test-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const dir=join(root,'hidden');
+  await mkdir(join(dir,'media'),{recursive:true});
+  const profile=join(dir,'profile.json');
+  await writeFile(profile,JSON.stringify({...sample,name:'Hidden Test Lodge',photos:{...sample.photos,hero:'exclusive'}}));
+  await writeFile(join(dir,'media','exclusive.webp'),'private fixture');
+  let time=clock();
+  const key=await issue(dir,60000,time);
+  const request=await serve(t,http(protectRequest(createCollection({root,now:()=>time}))));
+  return {request,key,dir,profile,expire:()=>{time+=60000}};
+}
+
+test('collection routes are isolated from staging, the main page and other prefixes', async t=>{
+  const request=await serve(t,createServer());
+  const r=await request();
+  assert.equal(r.status,200);
+  assert.match(r.headers.get('cache-control'),/no-store/);
+  assert.match(r.headers.get('content-security-policy'),/script-src 'self'/);
+  assert.match(r.headers.get('x-robots-tag'),/noindex/);
+  assert.equal((r.body.match(/class="scene /g)||[]).length,15);
+  for(const [id] of chapters) assert.ok(r.body.includes('id="'+id+'"'));
+  assert.doesNotMatch(r.body,/https?:\/\/(?!www.w3.org)|\/internal\/|\/studio/);
+  for(const part of ['','/website','/guest','/owner','/growth','/invitation']) {
+    const page=await request('/preview'+part+'?lang=ru',r.cookie);
+    assert.equal(page.status,200);
+    assert.match(page.body,/<html lang="ru"/);
+  }
+  for(const bad of ['-other','/assets/preview.json','/preview/extra','/preview/media/access.json','/preview/constructor','/preview/media/missing.webp','/assets/collection.js/foo']) {
+    assert.equal((await request(bad)).status,404);
+  }
+  const staged=await serve(t,createServer({runtimeMode:'isolated-staging'}));
+  assert.equal((await staged('/preview')).status,404);
+});
+
+test('a hotel is built from data, supports four designs and fails on unsafe or inconsistent values',async t=>{
+  const original=structuredClone(sample);
+  const h=hotel({...sample,name:'Maison du Lac',languages:['ru'],rooms:[sample.rooms[1]],services:[]});
+  assert.equal(h.locale,'ru');
+  assert.equal(h.roomCount,8);
+  assert.equal(passport(h,'ru','coastal').checks.find(c=>c.id==='publication').ready,false);
+  assert.deepEqual(original,sample);
+  for(const change of [{photos:{...h.photos,hero:'../config'}},{brand:{...h.brand,accent:'#fff;display:none'}},
+    {rooms:[]},{languages:['xx']},{timezone:'Mars/Sea'},{rooms:[{...h.rooms[0],night:-1}]}]) {
+    assert.throws(()=>hotel({...h,...change}));
+  }
+  const request=await serve(t,createServer());
+  for (const {collection} of designs) {
+    const r=await request('/preview/website?design='+collection);
+    assert.match(r.body,new RegExp('theme-'+collection));
+    assert.match(r.body,/id="reserve"/);
+    assert.match(r.body,/Suite Bellagio/);
+  }
+});
+
+test('dates, prices, add-ons and idempotent requests stay in one viewer’s demo',()=>{
+  const a=createScenario(preview,clock),b=createScenario(preview,clock);
+  const input={room:0,arrival:'2026-08-02',departure:'2026-08-04',guests:2,extra:1};
+  const r=a.quote(form(input),true);
+  assert.equal(r.total,140000);
+  for(const change of [{room:100},{arrival:'2026-07-30'},{arrival:'2026-08-04'},{departure:'2026-11-30'},
+    {guests:4},{extra:9},{guests:0}]) assert.throws(()=>a.quote(form({...input,...change}),true));
+  a.quote(form(input),true);
+  assert.equal(a.view().inquiries.length,1);
+  assert.equal(b.view().inquiries.length,0);
+  assert.equal(a.view().revenue.confirmedCount,7);
+  const m=economics({...preview,offer:{monthly:65}},form({shift:0}));
+  assert.equal(m.net,-65);
+});
+
+test('local concierge and staff share only the same synthetic stay',async()=>{
+  const a=createScenario(preview,clock),b=createScenario(preview,clock);
+  assert.equal((await a.ask('завтрак','ru')).answer,sample.facts.breakfast.ru);
+  assert.equal((await a.ask('unlisted','en')).kind,'handoff');
+  const answer=await a.ask('towels','en');
+  assert.equal(a.view().tasks.length,0);
+  assert.throws(()=>b.request(answer.proposalId));
+  a.request(answer.proposalId);
+  assert.throws(()=>a.request(answer.proposalId));
+  const task=a.view().tasks[0];
+  for(const [index,status] of ['assigned','accepted','in_progress','completed'].entries()){
+    a.advance(task.id,index+1);
+    assert.equal(a.view().guest.requests[0].status,status);
+  }
+  assert.equal(b.view().tasks.length,0);
+  assert.throws(()=>a.advance(task.id,1));
+});
+
+test('private routes and media require a key, scoped session and unexpired access file',async t=>{
+  const {request,key,expire}=await privateFixture(t);
+  for(const path of ['','/owner','/guest','/website','/growth','/invitation','/media/exclusive.webp','/receipt']){
+    const r=await request('/hidden'+path+'?key='+key);
+    assert.ok([401,403].includes(r.status));
+    assert.doesNotMatch(r.body,/Hidden Test Lodge|private fixture/);
+    assert.ok(!r.body.includes(key));
+  }
+  assert.equal((await request('/hidden','',{key},'cross-site')).status,403);
+  assert.equal((await request('/hidden','',{key:'invalid'})).status,403);
+  const login=await request('/hidden','',{key});
+  assert.equal(login.status,303);
+  assert.match(login.headers.get('set-cookie'),/Path=\/private-collection\/hidden; Max-Age=60; HttpOnly; SameSite=Strict; Secure/);
+  assert.ok(!login.cookie.includes(key));
+  assert.match((await request('/hidden/owner',login.cookie)).body,/Hidden Test Lodge/);
+  assert.equal((await request('/hidden/media/exclusive.webp',login.cookie)).body,'private fixture');
+  assert.equal((await request('/preview/media/exclusive.webp',login.cookie)).status,404);
+  assert.equal((await request('/another/owner',login.cookie)).status,401);
+  expire();
+  assert.equal((await request('/hidden/website',login.cookie)).status,401);
+  assert.equal((await request('/hidden/media/exclusive.webp',login.cookie)).status,403);
+  assert.equal((await request('/hidden','',{key})).status,403);
+});
+
+test('rotation, logout and changed proposal invalidate previous sessions, private text is escaped',async t=>{
+  const {request,key,dir,profile}=await privateFixture(t);
+  const first=await request('/hidden','',{key});
+  const newKey=await issue(dir,60000,clock());
+  assert.equal((await request('/hidden',first.cookie)).status,401);
+  assert.equal((await request('/hidden','',{key})).status,403);
+  const second=await request('/hidden','',{key:newKey});
+  await writeFile(profile,JSON.stringify({...sample,name:'Test <script>alert(1)</script>'}));
+  assert.equal((await request('/hidden',second.cookie)).status,401);
+  const {cookie}=await request('/hidden','',{key:await issue(dir,60000,clock())});
+  const result=await request('/hidden',cookie);
+  assert.match(result.body,/&lt;script&gt;/);
+  assert.doesNotMatch(result.body,/<script>alert/);
+  await request('/hidden/action',cookie,{op:'exit',csrf:field(result.body,'csrf')});
+  assert.equal((await request('/hidden',cookie)).status,401);
+});
+
+test('invitation requires review, consent, version and CSRF, persists without PII and resists replay',async t=>{
+  const {request,dir,key}=await privateFixture(t);
+  const {cookie}=await request('/hidden','',{key});
+  const page=await request('/hidden/invitation',cookie);
+  const csrf=field(page.body,'csrf');
+  const send=values=>request('/hidden/action',cookie,{csrf,...values});
+  const prepare={op:'prepare',collection:'heritage',goal:'service',meeting:'video'};
+  assert.equal((await send({...prepare,csrf:'bad'})).status,403);
+  assert.equal((await send({...prepare,goal:'invalid'})).status,422);
+  assert.equal((await send({op:'accept',consent:'on'})).status,422);
+  const res=await send(prepare);
+  assert.equal(res.status,303);
+  const review=await request(res.headers.get('location').slice(base.length),cookie);
+  const nonce=field(review.body,'nonce');
+  assert.ok(nonce);
+  assert.equal((await send({op:'accept',nonce})).status,422);
+  assert.equal((await send({op:'accept',nonce:'old',consent:'on'})).status,422);
+  const values={op:'accept',consent:'on',nonce,price:'0',email:'ignored@example.invalid'};
+  assert.equal((await send(values)).status,303);
+  const data=await request('/hidden/receipt',cookie);
+  assert.equal(JSON.parse(data.body).monthly,49);
+  assert.equal(JSON.parse(data.body).design,'heritage');
+  assert.doesNotMatch(data.body,/ignored|nonce|csrf/);
+  assert.ok(!data.body.includes(key));
+  await send(values);
+  const other=await request('/hidden','',{key});
+  assert.equal((await request('/hidden/receipt',other.cookie)).body,data.body);
+  const pass=await access(dir,clock());
+  assert.deepEqual(await acceptOnce(pass,{reference:'replay'}),JSON.parse(data.body));
+  assert.ok(!(await readFile(join(dir,'access.json'),'utf8')).includes(key));
+});
+
+test('a full public session pool cannot prevent a private invitation from opening',async t=>{
+  const {dir,key}=await privateFixture(t);
+  const request=await serve(t,http(protectRequest(createCollection({root:join(dir,'..'),max:1,now:clock}))));
+  assert.equal((await request()).status,200);
+  assert.equal((await request()).status,503);
+  const login=await request('/hidden','',{key});
+  assert.equal(login.status,303);
+  assert.equal((await request('/hidden/guest',login.cookie)).status,200);
+});
+
+test('booking HTTP review and actions require the same viewer and explicit consent',async t=>{
+  const request=await serve(t,createServer());
+  const query='?view=quote&arrival=2080-03-05&departure=2080-03-07&guests=2&room=0&extra=1';
+  const a=await request('/preview/website'+query), b=await request('/preview/owner');
+  assert.match(a.body,/id="review"/);
+  const submit={op:'inquiry',csrf:field(a.body,'csrf'),arrival:'2080-03-05',departure:'2080-03-07',guests:2,room:0,extra:1};
+  assert.equal((await request('/preview/action',b.cookie,submit)).status,403);
+  assert.equal((await request('/preview/action',a.cookie,submit,'cross-site')).status,403);
+  assert.equal((await request('/preview/action',a.cookie,submit)).status,422);
+  const result=await request('/preview/action',a.cookie,{...submit,consent:'on'});
+  assert.equal(result.status,303);
+  assert.match(result.headers.get('location'),/view=sent#reserve$/);
+  assert.match((await request('/preview/owner',a.cookie)).body,/2080-03-05/);
+  assert.doesNotMatch((await request('/preview/owner',b.cookie)).body,/2080-03-05/);
+});
+
+test('QR entry accepts only a short configured HTTPS origin and targets the public demonstration',()=>{
+  const profile=hotel({...sample,qrOrigin:'https://example.org'});
+  assert.equal(profile.qrEntry,'https://example.org/private-collection/preview/guest');
+  for(const origin of ['http://example.org','https://example.org?k=x','https://not-a-short-example.org']) {
+    assert.throws(()=>hotel({...sample,qrOrigin:origin}));
+  }
+});

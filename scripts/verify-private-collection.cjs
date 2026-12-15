@@ -1,0 +1,139 @@
+/* Optional browser QA. Uses an installed Playwright and an ephemeral loopback server. */
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+const {once}=require('node:events');
+const {execFileSync}=require('node:child_process');
+const {readFileSync}=require('node:fs');
+const {createServer:tlsServer}=require('node:https');
+const {mkdtemp,copyFile,mkdir,rm}=require('node:fs/promises');
+const {tmpdir}=require('node:os');
+const {join}=require('node:path');
+
+async function audit(browser,origin,code) {
+  const root=origin+'/private-collection';
+  const errors=[];
+  const page=await browser.newPage({ignoreHTTPSErrors:true,reducedMotion:'reduce',viewport:{width:1440,height:900}});
+  await page.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+  page.setDefaultTimeout(12000);
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',req=>{if (!req.url().startsWith(origin+'/private-collection')) errors.push(req.url())});
+  page.on('response',r=>{if(r.status()>=400 && !(r.url()===root+'/qa' && r.status()===401)) errors.push(r.url()+' '+r.status())});
+  async function shot(name) {
+    if(process.env.PC_SHOTS) await page.screenshot({path:join(process.env.PC_SHOTS,name+'.png')});
+  }
+  async function verify() {
+    await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()}));
+    });
+    const overflow=await page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3,.cta,button,select,input,.row,.sample,.paper,.start')]
+      .filter(el=>el.offsetWidth && (el.getBoundingClientRect().right>innerWidth+1 || el.getBoundingClientRect().left< -1))
+      .map(el=>el.outerHTML.slice(0,100)));
+    assert.deepEqual(overflow,[],page.url()+' width '+page.viewportSize().width+' '+JSON.stringify(overflow));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
+  const click=selector=>page.locator(selector).first().click();
+  async function submit(selector) {
+    await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),click(selector)]);
+  }
+  await page.goto(root);
+  await verify();
+  assert.equal(await page.locator('.scene').count(),15);
+  await shot('desktop');
+  await click('.start .cta');
+  await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='02');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='03');
+  await click('.counter');
+  await click('#chapters a[href="#discovery"]');
+  await click('.search button:last-child');
+  assert.ok(await page.locator('.search article:last-of-type').isVisible());
+  await click('.counter');
+  await click('#chapters a[href="#revenue"]');
+  const old=await page.locator('[data-savings]').textContent();
+  await page.locator('[data-shift]').press('ArrowRight');
+  assert.notEqual(await page.locator('[data-savings]').textContent(),old);
+  await click('.counter');
+  await click('#chapters a[href="#booking"]');
+  await submit('.booking button');
+  await page.locator('#review').waitFor();
+  await page.locator('#review input[type=checkbox]').check();
+  await submit('#review button');
+  await page.locator('.notice').waitFor();
+  await submit('.notice a');
+  assert.match(await page.locator('#inquiries').innerText(),/Suite Bellagio/);
+  await submit('.mast a[href*="/guest?"]');
+  await submit('.quick button[value="breakfast"]');
+  assert.match(await page.locator('.answer').innerText(),/7:30/);
+  await submit('.quick button[value="towels"]');
+  await submit('.answer button');
+  await submit('#requests a');
+  for(let i=0;i<4;i++) await submit('#requests button');
+  await submit('#requests a');
+  assert.match(await page.locator('#requests').innerText(),/Completed/);
+  console.log('Browser: chapters, SEO/GEO, calculator, booking → owner, guest → staff → guest');
+  for(const [width,height] of [[1440,900],[768,1024],[390,844],[320,620],[884,400]]) {
+    await page.setViewportSize({width,height});
+    for(const suffix of ['','?lang=ru','/website?design=signature','/website?design=heritage','/website?design=metropolitan&lang=ru',
+      '/website?design=coastal','/guest?lang=ru','/owner?lang=ru','/growth?lang=ru','/invitation?lang=ru']) {
+      await page.goto(root+'/preview'+suffix);
+      await verify();
+      if(width===390||width===1440) await shot(width+'-'+suffix.replace(/[^a-z]/gi,''));
+    }
+    console.log('Browser: 10 layouts at '+width+'×'+height);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(root+'/preview');
+  await click('.menu-toggle');
+  await submit('#menu .invitation-link');
+  await page.locator('select[name=collection]').selectOption('coastal');
+  await submit('.letter button');
+  await page.locator('.letter input[type=checkbox]').check();
+  await submit('.letter button');
+  assert.match(await page.locator('.letter [role=status]').innerText(),/Coastal/);
+  await page.reload();
+  assert.match(await page.locator('.letter [role=status]').innerText(),/Demo complete/);
+  await page.goto(root+'/qa#key='+code,{waitUntil:'commit'});
+  await page.locator('.arrival').waitFor();
+  assert.equal(page.url(),root+'/qa');
+  await click('.menu-toggle');
+  await submit('#menu .invitation-link');
+  await submit('.letter button');
+  await page.locator('.letter input[type=checkbox]').check();
+  await submit('.letter button');
+  assert.match(await page.locator('.letter [role=status]').innerText(),/Invitation accepted/);
+  await submit('.colophon button');
+  await page.locator('[data-unlock]').waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('Browser: mobile demo + private fragment redemption, acceptance and logout. No external requests or page errors.');
+}
+
+async function main(){
+  const root=await mkdtemp(join(tmpdir(),'pc-browser-'));
+  const dir=join(root,'qa');
+  const {issue}=await import('../src/private-collection/hotels.mjs');
+  const {createServer}=await import('../src/server.mjs');
+  process.env.ATELVIAN_COLLECTION_DIR=root;
+  let browser,server;
+  try {
+    // WebKit requires TLS for secure cookies even on 127.0.0.1.
+    const key=join(root,'key.pem'),cert=join(root,'cert.pem');
+    execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost',
+      '-addext','subjectAltName=IP:127.0.0.1','-keyout',key,'-out',cert],{stdio:'ignore'});
+    server=tlsServer({key:readFileSync(key),cert:readFileSync(cert)},createServer().listeners('request')[0]);
+    await mkdir(dir);
+    await copyFile(join(__dirname,'../src/private-collection/preview.json'),join(dir,'profile.json'));
+    const code=await issue(dir);
+    server.listen(0,'127.0.0.1');
+    await once(server,'listening');
+    browser=process.env.PC_ENGINE==='webkit'
+      ?await webkit.launch({executablePath:process.env.PC_WEBKIT})
+      :await chromium.launch({executablePath:process.env.PC_CHROMIUM});
+    await audit(browser,'https://127.0.0.1:'+server.address().port,code);
+  } finally {
+    await browser?.close();
+    server?.close();
+    await rm(root,{recursive:true,force:true});
+  }
+}
+main().catch(err=>{console.error(err);process.exitCode=1});
