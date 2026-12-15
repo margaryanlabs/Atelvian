@@ -1136,3 +1136,92 @@ html:has(.presentation){scroll-snap-type:none;scroll-padding-top:var(--top)}
  .presentation .imperial-finale h2{font-size:clamp(48px,12vw,74px)}
  .imperial-finale-signature{font-size:9px}
 }
+
+/* IMPERIAL 06 — Twelve visual directions. Reuse only approved property imagery. */
+.imperial-atelier{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.imperial-atelier .sample{min-height:280px;height:clamp(280px,30vw,470px)}
+.imperial-atelier .sample:after{background:linear-gradient(180deg,#07110f80,transparent 30%,#07110fe8)}
+.imperial-atelier .sample[aria-current]{outline-offset:3px}
+.imperial-atelier .sample.imperial{border:2px solid #bd9a62}
+.imperial-atelier .sample.mediterranean{border-radius:110px 110px 3px 3px}
+.imperial-atelier .sample.alpine{border-bottom:6px solid #b7a182}
+.imperial-atelier .sample.nordic strong,.imperial-atelier .sample.urban-loft strong,.imperial-atelier .sample.avant-garde strong{font-family:var(--sans);letter-spacing:-.05em;font-size:clamp(22px,2.4vw,44px)}
+.imperial-atelier .sample.wellness{border-radius:90px 12px 90px 12px}
+.imperial-atelier .sample.desert{border-radius:130px 130px 0 0}
+.imperial-atelier .sample.avant-garde{border:3px solid #b8cb3e}
+.theme-imperial .hotel-hero{grid-template-columns:1fr;place-items:center;min-height:75svh;color:#fff;text-align:center;background:#261a23}
+.theme-imperial .hotel-hero>.cover{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover}
+.theme-imperial .hotel-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#261a2350,#261a23c0)}
+.imperial-hotel-crest{position:relative;margin:24px;padding:clamp(18px,3vw,44px);border:1px solid #bd9a62b0;max-width:88%;display:grid;justify-items:center}
+.imperial-hotel-crest .hotel-heading{padding:25px}
+.imperial-hotel-crest .hotel-heading h1{margin:18px 0 30px}
+.imperial-hotel-crest .cta,.imperial-hotel-crest .eyebrow{margin-inline:auto;justify-content:center}
+.theme-imperial .hotel .rooms img{border:1px solid var(--hotel-metal);padding:5px}
+.theme-mediterranean .hotel-hero{grid-template-columns:minmax(0,56fr) minmax(0,44fr);padding:clamp(16px,4vw,65px);gap:24px}
+.hotel-triptych{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}
+.hotel-triptych img{width:100%;height:clamp(100px,13vw,220px);object-fit:cover;border-radius:90px 90px 0 0}
+.hotel-triptych img.cover{grid-column:1/-1;height:clamp(190px,28vw,460px);border-radius:45% 45% 0 0}
+.theme-mediterranean .hotel-heading{padding:20px}
+.theme-mediterranean .rooms img{border-radius:45% 45% 0 0}
+.theme-alpine .hotel-hero{grid-template-columns:minmax(0,60fr) minmax(0,40fr);gap:0}
+.hotel-aside-image{position:relative;min-width:0}
+.hotel-aside-image img.cover{height:clamp(300px,65svh,700px);width:100%;object-fit:cover}
+.hotel-aside-image>span{position:absolute;bottom:18px;left:18px;padding:9px 12px;background:#23332c;color:white;font-size:11px}
+.theme-alpine .hotel-heading{padding:clamp(25px,4vw,70px)}
+.theme-alpine .hotel-story{text-align:left;border-left:8px solid var(--hotel-primary)}
+.theme-alpine .hotel-story p{margin:0}
+.theme-nordic .hotel :is(h1,h2,h3,.hotel-brand){font-family:var(--sans);font-weight:500;letter-spacing:-.055em}
+.theme-nordic .hotel-hero{gap:4vw;padding:5vw;grid-template-columns:1fr 1fr}
+.theme-nordic .hotel-heading{padding:0}
+.theme-nordic .hotel-heading h1{font-size:clamp(44px,5.5vw,100px)}
+.hotel-nordic-image{margin:0;min-width:0}
+.hotel-nordic-image img.cover{height:clamp(260px,45vw,620px);width:100%;object-fit:cover}
+.theme-nordic .hotel-story p{font:500 clamp(23px,2.8vw,42px)/1.3 var(--sans)}
+.theme-urban-loft .hotel-hero{grid-template-columns:1fr 1fr;gap:20px;padding:3vw}
+.hotel-loft-heading{background:var(--hotel-ink);color:var(--hotel-paper);padding:clamp(20px,4vw,55px);min-width:0}
+.hotel-loft-heading .hotel-heading{padding:0}
+.hotel-loft-heading h1{font:500 clamp(44px,6vw,100px)/.98 var(--sans);letter-spacing:-.06em}
+.hotel-loft-heading>small{display:block;border-top:1px solid #b7794d;padding-top:15px;margin-top:24px}
+.hotel-loft-image{display:grid;grid-template-columns:1fr;gap:10px}
+.hotel-loft-image img.cover{height:clamp(190px,31vw,490px);width:100%;object-fit:cover}
+.hotel-loft-image img:not(.cover){height:clamp(90px,13vw,190px);width:70%;margin-left:auto;object-fit:cover}
+.theme-urban-loft .hotel :is(.rooms,.experiences) h3{font-family:var(--sans);letter-spacing:-.04em}
+.theme-wellness .hotel-hero{grid-template-columns:1fr 1fr;gap:3vw;padding:4vw}
+.hotel-wellness-image{margin:0;min-width:0}
+.hotel-wellness-image img.cover{width:100%;height:clamp(300px,49vw,650px);object-fit:cover;border-radius:50% 50% 8px 8px}
+.theme-wellness .hotel-heading{padding:3vw}
+.theme-wellness .hotel-story{background:#e2e7d7}
+.theme-wellness .rooms img{border-radius:75px 8px 75px 8px}
+.theme-desert .hotel-hero{grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:20px;padding:5vw}
+.hotel-desert-image img.cover{width:100%;height:clamp(280px,49vw,650px);object-fit:cover;border-radius:48% 48% 0 0}
+.theme-desert .hotel-heading{padding:20px}
+.theme-desert .hotel-story{border-block:1px solid var(--hotel-metal)}
+.theme-desert .rooms img{border-radius:100px 100px 0 0}
+.theme-avant-garde .hotel-hero{grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:16px;padding:3vw;background:#17171c;color:#f1f0ed}
+.hotel-avant-heading{min-width:0;border-left:6px solid #b8cb3e}
+.hotel-avant-heading .hotel-heading{padding:20px}
+.hotel-avant-heading h1{font:500 clamp(40px,5.6vw,100px)/.98 var(--sans);letter-spacing:-.07em}
+.hotel-avant-image{display:grid;grid-template-columns:3fr 2fr;align-items:end;gap:10px;min-width:0}
+.hotel-avant-image img.cover{width:100%;height:clamp(240px,43vw,620px);object-fit:cover}
+.hotel-avant-image img:not(.cover){width:100%;height:clamp(150px,30vw,440px);object-fit:cover}
+.theme-avant-garde .hotel .rooms h2,.theme-avant-garde .hotel .rooms h3{font-family:var(--sans);letter-spacing:-.06em}
+.theme-avant-garde .hotel-story{text-align:left;border-left:8px solid #b8cb3e}
+.theme-avant-garde .hotel-story p{margin:0}
+@media(max-width:1100px){.imperial-atelier{grid-template-columns:repeat(3,minmax(0,1fr))}.imperial-atelier .sample{height:clamp(260px,40vw,420px)}}
+@media(max-width:740px){
+ .imperial-atelier{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .imperial-atelier .sample{height:260px;min-height:260px;padding:12px}
+ .imperial-atelier .sample strong{font-size:clamp(23px,6vw,34px)}
+ .imperial-atelier .sample.mediterranean,.imperial-atelier .sample.desert{border-radius:55px 55px 0 0}
+ .imperial-atelier .sample.wellness{border-radius:42px 8px 42px 8px}
+ .theme-imperial .hotel-hero{min-height:65svh}
+ .imperial-hotel-crest{margin:15px;padding:12px}
+ .imperial-hotel-crest .hotel-heading{padding:12px}
+ .theme-mediterranean .hotel-hero,.theme-alpine .hotel-hero,.theme-nordic .hotel-hero,.theme-urban-loft .hotel-hero,.theme-wellness .hotel-hero,.theme-desert .hotel-hero,.theme-avant-garde .hotel-hero{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px}
+ .hotel-aside-image img.cover,.hotel-wellness-image img.cover,.hotel-desert-image img.cover,.hotel-nordic-image img.cover{height:clamp(220px,42svh,370px)}
+ .hotel-avant-image img.cover{height:260px}
+ .hotel-avant-image img:not(.cover){height:190px}
+ .theme-alpine .hotel-heading,.theme-mediterranean .hotel-heading,.theme-wellness .hotel-heading,.theme-desert .hotel-heading{padding:14px 0}
+ .hotel-heading h1{overflow-wrap:anywhere}
+}
+@media(max-width:360px){.imperial-atelier{grid-template-columns:minmax(0,1fr)}}
