@@ -106,6 +106,7 @@ export function shell(c,body,chapters='') {
   const header=`<a class="skip" href="#content">${t('Skip navigation','К содержанию')}</a>
     <header class="mast ${page?'inset':''}"><a class="brand" href="${url()}">${brand}</a>
     <nav>${nav}</nav><div class="tools">${languages}${invite}
+    ${page?'':`<button data-show="chapters" class="imperial-chapter-shortcut" aria-label="${t('Chapters','Главы')}">${icon('grid')}</button>`}
     <button data-show="menu" class="menu-toggle" aria-label="${t('Menu','Меню')}">${icon('menu')}</button></div></header>
     <dialog id="menu" aria-label="${t('Menu','Меню')}">${close}<nav>${nav}${invite}${exit}</nav></dialog>`;
   const footer=page?`<footer class="colophon">${action(url(),t('Presentation','Презентация'),'left','text-link reverse')}
