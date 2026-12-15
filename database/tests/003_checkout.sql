@@ -19,9 +19,9 @@ insert into atl_private.stay_access(token_hash,org_id,property_id,stay_id,expire
  values(repeat('e',64),'10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','70000000-0000-0000-0000-000000000001',now()+interval '1 hour');
 set local role atl_identity_executor;
 select set_config('atelvian.guest_hash',repeat('e',64),true);
-do $ begin
+do $$ begin
  if atl_private.flow_guest_scope('70000000-0000-0000-0000-000000000001') then raise exception 'elapsed stay scope accepted'; end if;
-end $;
+end $$;
 reset role;
 set local role atl_cycle022_test;
 select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
@@ -38,7 +38,7 @@ do $$ declare j jsonb; blocked boolean:=false; begin
  if not exists(select 1 from atl_private.service_tasks where kind='cleaning' and stay_id is null and status='requested') then raise exception 'turnaround missing'; end if;
 end $$;
 reset role;
-do $ begin
+do $$ begin
  if not exists(select 1 from atl_private.stay_access where token_hash=repeat('e',64) and revoked_at is not null) then raise exception 'checkout did not revoke capability'; end if;
-end $;
+end $$;
 rollback;
