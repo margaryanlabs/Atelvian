@@ -63,9 +63,10 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | PRIVATE ACTIVATION GATE | IN_PROGRESS | external staging now requires independent SHA256 access digest + edge approval; HTTP boundary native tests authored; actual staging service, TLS/edge, credential provisioning and OAuth acceptance pending |
 | PRIVATE SERVICE BOOTSTRAP | IN_PROGRESS | dedicated staging Dockerfile and locked default entry, no DB/provider access; explicit activation guard and tests; deploy verification pending |
 | HOSTED CONNECTIVITY | IN_PROGRESS | both services live; locked health and /studio 503 verified externally; project-bound read-only Auth/TCP startup probe and tests added; actual network evidence and credentials pending |
-| RENAISSANCE 2.0 / L01–L03 | IN_PROGRESS | cinematic split arrival, linked sample devices, comparison and native Architect canvas controls; build and browser QA pending |
-| RENAISSANCE 2.0 / L04–L07 | IN_PROGRESS | native website page/device switching, collection scroll library, validated reservation entry and reused direct economics; build and browser QA pending |
-| RENAISSANCE 2.0 / L08–L11 | IN_PROGRESS | native guest navigation, paired guided service stages, real vector assets and brand previews; build and browser QA pending |
-| RENAISSANCE 2.0 / L12–L16 | IN_PROGRESS | actual isolated command/operations/commerce fixture projections, search and AI evidence demonstration, economic model; build and browser QA pending |
+| RENAISSANCE 2.0 / L01–L03 | TESTED | cinematic split arrival, linked sample devices, comparison and native Architect canvas controls; build and browser QA pending |
+| RENAISSANCE 2.0 / L04–L07 | TESTED | native website page/device switching, collection scroll library, validated reservation entry and reused direct economics; build and browser QA pending |
+| RENAISSANCE 2.0 / L08–L11 | TESTED | native guest navigation, paired guided service stages, real vector assets and brand previews; build and browser QA pending |
+| RENAISSANCE 2.0 / L12–L16 | TESTED | actual isolated command/operations/commerce fixture projections, search and AI evidence demonstration, economic model; build and browser QA pending |
+| RENAISSANCE 2.0 / L17–L20 | IN_PROGRESS | engine selectors, concept stories, Professional-first membership, finale and FAQ; build and browser QA pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.

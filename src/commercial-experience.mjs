@@ -1,5 +1,6 @@
 // Grand Arrival: public-facing, isolated product preview. No customer writes.
 import {renderLivingHotel} from './living-hotel.mjs';
+import {renderIntelligenceCore,renderHotelStories,renderMembershipShowcase,renderFinale} from './renaissance-finale.mjs';
 import {renderCommandShowcase,renderOperationsShowcase,renderCommerceShowcase,renderGrowthShowcase} from './renaissance-command.mjs';
 import {renderGuestShowcase,renderConciergeShowcase,renderPhysicalShowcase,renderBrandShowcase} from './renaissance-guest.mjs';
 import {renderArrival,renderTransformation,renderTransformationComparison} from './grand-arrival.mjs';
@@ -55,10 +56,10 @@ export function renderCommercialFlagship(query,collections,renderROI){
  scene('l14','COMMERCE','Beyond the room.',renderCommerceShowcase(),'r2-commerce-scene'),
  scene('l15','GROWTH INTELLIGENCE','Be discovered. Be chosen. Be booked directly.','<p class="ga-intro">SEO, AI discovery and direct business, with evidence behind every observation.</p>'+renderGrowthShowcase(),'r2-growth-scene'),
  scene('l16','THE ECONOMICS','Clarity behind every decision.','<p class="ga-intro">Explore the economics of your own property under explicit assumptions. This is a model, not a profit forecast.</p>'+renderROI(query,'l16'),'ga-dark r2-economics-scene'),
- scene('l17','ONE CONNECTED HOTEL','One platform. Many possibilities.',''+flow(['Create','Operate','Grow'])+'<p>Explore the product experiences available in this private preview.</p>'+link('/experience','Explore the platform','ga-button')),
- scene('l18','HOSPITALITY STORIES','Every hotel has a story.','<p class="ga-intro">Explore our fictional design references. Real client stories will appear only with permission and verified results.</p>'+link('/demo/heritage-court','Visit Heritage Court')),
- scene('l19','MEMBERSHIP','A simple path to your digital hotel.',priceCards()),
- scene('l20','THE FUTURE','Create your hotel. Delight your guests. Own your future.','<p class="ga-intro">Start with a private design concept, explore the experience and discover what your hotel could become.</p>'+link('/welcome','Begin your concept','ga-button')+' '+link('/request-demo','Request a presentation','ga-button ga-secondary')+'<details><summary>Can I connect my existing PMS?</summary><p>Provider integration is planned; live connection and availability require verification.</p></details><details><summary>Can I publish or take payments today?</summary><p>Not through this preview. Account activation, publication and payment services are not enabled.</p></details>','ga-dark')
+ scene('l17','THE INTELLIGENCE CORE','Everything connected.','<p class="ga-intro">Explore the systems that connect a hotel’s digital identity, guest experience and daily work.</p>'+renderIntelligenceCore(),'ga-dark r2-core-scene'),
+ scene('l18','HOSPITALITY STORIES','Independent hotels. Extraordinary possibilities.',renderHotelStories(),'r2-stories-scene'),
+ scene('l19','MEMBERSHIP','A considered investment in your hotel.',renderMembershipShowcase(plans,priceCards),'r2-membership-scene'),
+ scene('l20','THE FUTURE','Create your hotel. Delight your guests. Own your future.',renderFinale(),'r2-finale-scene')
  ];
  return shell('ATELVIAN — The Intelligence of Hospitality',sections.join(''));
 }
