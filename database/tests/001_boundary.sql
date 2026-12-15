@@ -21,7 +21,17 @@ do $$ begin if (select count(*) from atl_private.properties)<>0 then raise excep
 select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
 do $$ declare blocked boolean:=false; begin
  if (select count(*) from atl_private.properties)<>1 then raise exception 'tenant isolation failure'; end if;
+ begin
+  perform atl_private.confirm_reservation('20000000-0000-0000-0000-000000000001','60000000-0000-0000-0000-000000000001',null);
+ exception when raise_exception then if sqlerrm<>'version or state conflict' then raise; end if; blocked:=true; end;
+ if not blocked or (select count(*) from atl_private.room_nights)<>0 or not exists(select 1 from atl_private.reservations where id='60000000-0000-0000-0000-000000000001' and status='requested' and version=1) then raise exception 'null confirmation mutated state'; end if;
+ blocked:=false;
  perform atl_private.confirm_reservation('20000000-0000-0000-0000-000000000001','60000000-0000-0000-0000-000000000001',1);
+ begin
+  perform atl_private.cancel_unpaid_reservation('20000000-0000-0000-0000-000000000001','60000000-0000-0000-0000-000000000001',null);
+ exception when raise_exception then if sqlerrm<>'cannot cancel' then raise; end if; blocked:=true; end;
+ if not blocked or (select count(*) from atl_private.room_nights)<>2 or not exists(select 1 from atl_private.reservations where id='60000000-0000-0000-0000-000000000001' and status='confirmed' and version=2) then raise exception 'null cancellation mutated state'; end if;
+ blocked:=false;
  if (select count(*) from atl_private.room_nights)<>2 then raise exception 'night count mismatch'; end if;
  begin
   perform atl_private.confirm_reservation('20000000-0000-0000-0000-000000000001','60000000-0000-0000-0000-000000000002',1);
