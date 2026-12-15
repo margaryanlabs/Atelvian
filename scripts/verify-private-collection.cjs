@@ -46,8 +46,20 @@ async function audit(browser,origin,code) {
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='03');
   await click('.counter');
   await click('#chapters a[href="#discovery"]');
-  await click('.search button:last-child');
-  assert.ok(await page.locator('.search article:last-of-type').isVisible());
+  for(let i=0;i<5;i++){
+    await page.locator('.imperial-search .tab-bar button').nth(i).click();
+    assert.ok(await page.locator('.imperial-search article').nth(i).isVisible());
+    assert.equal(await page.locator('.imperial-search article:visible').count(),1);
+  }
+  await click('.counter');
+  await click('#chapters a[href="#invisible"]');
+  for(let i=0;i<4;i++){
+    await page.locator('.imperial-operations .tab-bar button').nth(i).click();
+    const panel=page.locator('.imperial-operations article').nth(i);
+    assert.ok(await panel.isVisible());
+    assert.equal(await panel.locator('.imperial-ops-device').count(),3);
+    assert.equal(await page.locator('.imperial-operations article:visible').count(),1);
+  }
   await click('.counter');
   await click('#chapters a[href="#revenue"]');
   const old=await page.locator('[data-savings]').textContent();
