@@ -324,3 +324,111 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 @media(max-width:960px){.r2-arrival .r2-arrival-copy{padding:clamp(1.2rem,3vw,2.6rem)}.r2-arrival-stage{min-height:470px}.r2-arrival .r2-arrival-copy h1{font-size:clamp(2.5rem,5.5vw,4rem)}.r2-studio-grid{grid-template-columns:minmax(200px,.7fr) minmax(0,1.3fr)}}
 @media(max-width:760px){.grand-arrival main>.r2-arrival{grid-template-columns:1fr;grid-template-rows:auto auto auto}.r2-arrival .r2-arrival-copy{grid-column:1;grid-row:1;padding:2rem 1.2rem 1.5rem}.r2-arrival .r2-arrival-copy h1{font-size:clamp(2.8rem,10vw,4.8rem)}.r2-arrival-stage{grid-column:1;grid-row:2;min-height:0;aspect-ratio:5/4;margin:0 .9rem 1rem}.r2-arrival-band{grid-column:1;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 .5rem}.r2-arrival-band>a{padding:.8rem .5rem;gap:.3rem}.r2-arrival-band>a strong{font-size:clamp(.85rem,3.6vw,1.2rem)}.r2-arrival-band>a small{font-size:.58rem;letter-spacing:.04em}.r2-stage-label{font-size:.55rem;top:.6rem;left:.6rem;right:.6rem}.r2-site{bottom:10%;border-width:3px}.r2-phone{border-width:4px;border-radius:12px;bottom:7%}.r2-phone-head{font-size:.43rem;padding:.35rem}.r2-phone-content{padding:.4rem;gap:.22rem}.r2-phone-content>span{font-size:.52rem;padding:.2rem 0}.r2-architect{top:14%;right:5%;padding:.55rem}.r2-architect p{font-size:1rem;margin:.3rem 0}.r2-architect small,.r2-architect span{font-size:.54rem}.r2-comparison{grid-template-columns:1fr}.r2-studio-grid{grid-template-columns:1fr}.r2-studio-selection{border-left:0;border-top:1px solid #C9BBA6;padding:.8rem}.r2-canvas-hero>.royale-photo{min-height:230px}.r2-canvas-metropolitan .r2-canvas-hero{grid-template-columns:1fr}.r2-canvas-metropolitan .r2-canvas-hero>.royale-photo{aspect-ratio:16/9}.r2-canvas-metropolitan .r2-canvas-title{grid-column:1;grid-row:2}.r2-canvas-footer{padding:.65rem}.r2-arrival .ren-image figcaption{font-size:.52rem}.r2-device .royale-photo figcaption{font-size:.47rem}}
 @media(prefers-reduced-motion:reduce){.r2-device,.r2-canvas-panel{animation:none!important;transition:none!important}}
+
+
+/* RENAISSANCE 2.0 L04–L07 */
+.grand-arrival main>.r2-website-scene{background:#F7F3EB}
+.r2-web-showcase{margin:2rem 0;border:1px solid #C9BBA6;background:#ECE5D8;box-shadow:0 18px 45px #171A1910}
+.r2-web-controls{position:relative;min-width:0;border:0;margin:0;padding:1rem}
+.r2-web-controls legend{padding:.3rem .55rem;font-size:.72rem;color:#52615B;font-weight:600}
+.r2-web-controls>input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.r2-web-toolbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.r2-web-tabs{display:flex;gap:.25rem;flex-wrap:wrap}
+.r2-web-tabs label{cursor:pointer;display:flex;align-items:center;min-height:44px;padding:.5rem .9rem;border:1px solid #C9BBA6;background:#FFFDF8;font-size:.8rem;color:#16342D}
+#r2-web-home:checked~.r2-web-toolbar label[for="r2-web-home"]{background:#16342D;color:#FFFDF8;border-color:#16342D}#r2-web-home:focus-visible~.r2-web-toolbar label[for="r2-web-home"]{outline:3px solid #946B37;outline-offset:2px}
+#r2-web-rooms:checked~.r2-web-toolbar label[for="r2-web-rooms"]{background:#16342D;color:#FFFDF8;border-color:#16342D}#r2-web-rooms:focus-visible~.r2-web-toolbar label[for="r2-web-rooms"]{outline:3px solid #946B37;outline-offset:2px}
+#r2-web-restaurant:checked~.r2-web-toolbar label[for="r2-web-restaurant"]{background:#16342D;color:#FFFDF8;border-color:#16342D}#r2-web-restaurant:focus-visible~.r2-web-toolbar label[for="r2-web-restaurant"]{outline:3px solid #946B37;outline-offset:2px}
+#r2-web-experiences:checked~.r2-web-toolbar label[for="r2-web-experiences"]{background:#16342D;color:#FFFDF8;border-color:#16342D}#r2-web-experiences:focus-visible~.r2-web-toolbar label[for="r2-web-experiences"]{outline:3px solid #946B37;outline-offset:2px}
+#r2-web-desktop:checked~.r2-web-toolbar label[for="r2-web-desktop"]{background:#16342D;color:#FFFDF8;border-color:#16342D}#r2-web-desktop:focus-visible~.r2-web-toolbar label[for="r2-web-desktop"]{outline:3px solid #946B37;outline-offset:2px}
+#r2-web-mobile:checked~.r2-web-toolbar label[for="r2-web-mobile"]{background:#16342D;color:#FFFDF8;border-color:#16342D}#r2-web-mobile:focus-visible~.r2-web-toolbar label[for="r2-web-mobile"]{outline:3px solid #946B37;outline-offset:2px}
+.r2-web-viewport{display:grid;justify-items:center;min-width:0;background:#D8D0C2;padding:clamp(.5rem,2vw,1.5rem)}
+.r2-web-browser{width:100%;max-width:1120px;min-width:0;border:6px solid #171A19;border-radius:12px;overflow:hidden;background:#FFFDF8}
+#r2-web-mobile:checked~.r2-web-viewport .r2-web-browser{max-width:340px;border-width:9px;border-radius:26px}
+.r2-web-brand{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:1rem;background:#FFFDF8;color:#16342D;font-size:.8rem;letter-spacing:.1em}
+.r2-web-reserve{letter-spacing:0;font-size:.78rem}
+.r2-web-page{display:none;position:relative;min-width:0}
+#r2-web-home:checked~.r2-web-viewport .r2-web-home{display:block}
+#r2-web-rooms:checked~.r2-web-viewport .r2-web-rooms{display:block}
+#r2-web-restaurant:checked~.r2-web-viewport .r2-web-restaurant{display:block}
+#r2-web-experiences:checked~.r2-web-viewport .r2-web-experiences{display:block}
+.r2-web-page>.royale-photo{aspect-ratio:16/8;min-height:240px}
+.r2-web-story{background:#16342D;color:#FFFDF8;padding:clamp(1.2rem,3vw,2.8rem)}
+.r2-web-story h3{font-size:clamp(2rem,4.2vw,4rem);margin:.4em 0}
+.r2-web-story small{font-size:.65rem;letter-spacing:.14em}
+.r2-web-story p{max-width:45ch}
+.r2-web-story .ga-button{background:#FFFDF8;border-color:#FFFDF8;color:#16342D}
+#r2-web-mobile:checked~.r2-web-viewport .royale-photo{aspect-ratio:4/5;min-height:0}
+#r2-web-mobile:checked~.r2-web-viewport .r2-web-story{padding:1rem}
+#r2-web-mobile:checked~.r2-web-viewport h3{font-size:2rem}
+.r2-showcase-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:0 1rem 1rem;color:#52615B;font-size:.8rem}
+.grand-arrival main>.r2-worlds-scene{background:#FFFDF8}
+.r2-world-intro{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.75rem;color:#52615B;border-top:1px solid #C9BBA6;padding-top:1rem;margin-top:2rem}
+.r2-world-gallery{display:flex;gap:1.4rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1.5rem;scrollbar-color:#B49A70 #ECE5D8;margin:1rem 0}
+.r2-world-gallery:focus-visible{outline:3px solid #946B37}
+.r2-world{flex:0 0 clamp(250px,34vw,430px);min-width:0;scroll-snap-align:start;border-bottom:1px solid #C9BBA6;padding-bottom:1rem}
+.r2-world .ga-collection{border:0}
+.r2-world .royale-cover .royale-photo{aspect-ratio:4/5}
+.r2-world .ga-collection>div:last-child{padding-bottom:.6rem}
+.r2-world-materials{color:#52615B;font-size:.8rem}
+.r2-world-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+.r2-swatch{font: .64rem Arial,sans-serif;border:1px solid #C9BBA6;padding:.6rem .2rem;text-align:center}
+
+.r2-reserve-stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);margin:2rem 0;min-width:0;background:#FFFDF8;border:1px solid #C9BBA6}
+.r2-reserve-editorial{background:#16342D;color:#FFFDF8}
+.r2-reserve-editorial .royale-photo{aspect-ratio:16/11}
+.r2-reserve-editorial>div{padding:clamp(1.2rem,3vw,2.6rem)}
+.r2-reserve-editorial small{font-size:.65rem;letter-spacing:.12em}
+.r2-reserve-editorial h3,.r2-reserve-panel h3{font-size:clamp(2rem,4vw,3.5rem)}
+.r2-reserve-panel{padding:clamp(1.2rem,3vw,2.6rem);align-self:center;min-width:0}
+.r2-reserve-form{display:grid;gap:1rem}
+.r2-reserve-form label{display:grid;gap:.35rem;font-size:.82rem;font-weight:600;color:#16342D;min-width:0}
+.r2-reserve-form input,.r2-reserve-form select{width:100%;min-width:0;max-width:100%;min-height:48px;padding:.7rem;border:1px solid #C9BBA6;background:#F7F3EB;color:#171A19;font:16px Arial,sans-serif;border-radius:4px}
+.r2-reserve-form button{cursor:pointer;background:#16342D;border-color:#16342D;border-radius:4px}
+.r2-reserve-steps{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0;gap:.5rem;margin:1.6rem 0}
+.r2-reserve-steps li{border-top:2px solid #C9BBA6;padding:.5rem 0;font-size:.75rem;color:#52615B}
+.r2-reserve-steps li:first-child{border-color:#16342D;font-weight:600}
+.grand-arrival main>.r2-independence-scene{background:#0F241F}
+.r2-independence-scene .roi-grid{margin-top:2rem;gap:1.5rem}
+.r2-independence-scene .roi-form{color:#FFFDF8}
+.r2-independence-scene .roi-form input{background:#FFFDF8;color:#171A19;border-color:#C9BBA6}
+.r2-independence-scene .roi-result{background:#FFFDF8;color:#16342D}
+.r2-independence-scene .roi-result p{color:#52615B}
+.r2-independence-scene .roi-form button{background:#C8A978;color:#171A19}
+@media(max-width:760px){.r2-web-controls{padding:.65rem}.r2-web-tabs label{padding:.4rem .65rem;font-size:.75rem}.r2-web-browser{border-width:4px}.r2-web-page>.royale-photo{aspect-ratio:4/3;min-height:0}.r2-web-story h3{font-size:2rem}.r2-world{flex-basis:82%;max-width:365px}.r2-reserve-stage{grid-template-columns:1fr}.r2-reserve-editorial .royale-photo{aspect-ratio:16/10}.r2-reserve-panel{padding:1.2rem}.r2-web-brand{padding:.65rem;font-size:.7rem}}
+
+.r2-world-signature .r2-swatch-paper{background:#f5f1e8;color:#171A19}
+.r2-world-signature .r2-swatch-ink{background:#101917;color:#FFFDF8}
+.r2-world-signature .r2-swatch-accent{background:#c9ad7f;color:#171A19}
+.r2-world-metropolitan .r2-swatch-paper{background:#e8ebeb;color:#171A19}
+.r2-world-metropolitan .r2-swatch-ink{background:#17202a;color:#FFFDF8}
+.r2-world-metropolitan .r2-swatch-accent{background:#c3a47e;color:#171A19}
+.r2-world-heritage .r2-swatch-paper{background:#e7ded0;color:#171A19}
+.r2-world-heritage .r2-swatch-ink{background:#392e27;color:#FFFDF8}
+.r2-world-heritage .r2-swatch-accent{background:#8c7661;color:#FFFDF8}
+.r2-world-mediterranean .r2-swatch-paper{background:#f5e9d9;color:#171A19}
+.r2-world-mediterranean .r2-swatch-ink{background:#42342a;color:#FFFDF8}
+.r2-world-mediterranean .r2-swatch-accent{background:#d5aa7b;color:#171A19}
+.r2-world-alpine .r2-swatch-paper{background:#e6e9e3;color:#171A19}
+.r2-world-alpine .r2-swatch-ink{background:#23332c;color:#FFFDF8}
+.r2-world-alpine .r2-swatch-accent{background:#b7a182;color:#171A19}
+.r2-world-nordic .r2-swatch-paper{background:#f4f3ef;color:#171A19}
+.r2-world-nordic .r2-swatch-ink{background:#263238;color:#FFFDF8}
+.r2-world-nordic .r2-swatch-accent{background:#a8aca3;color:#171A19}
+.r2-world-imperial .r2-swatch-paper{background:#f0e8dc;color:#171A19}
+.r2-world-imperial .r2-swatch-ink{background:#261a23;color:#FFFDF8}
+.r2-world-imperial .r2-swatch-accent{background:#bd9a62;color:#171A19}
+.r2-world-coastal .r2-swatch-paper{background:#edf4f1;color:#171A19}
+.r2-world-coastal .r2-swatch-ink{background:#173c49;color:#FFFDF8}
+.r2-world-coastal .r2-swatch-accent{background:#c5b392;color:#171A19}
+.r2-world-urban-loft .r2-swatch-paper{background:#e1ddd6;color:#171A19}
+.r2-world-urban-loft .r2-swatch-ink{background:#242323;color:#FFFDF8}
+.r2-world-urban-loft .r2-swatch-accent{background:#b7794d;color:#FFFDF8}
+.r2-world-wellness .r2-swatch-paper{background:#edf0e2;color:#171A19}
+.r2-world-wellness .r2-swatch-ink{background:#263a2a;color:#FFFDF8}
+.r2-world-wellness .r2-swatch-accent{background:#c3b888;color:#171A19}
+.r2-world-desert .r2-swatch-paper{background:#f3dfc8;color:#171A19}
+.r2-world-desert .r2-swatch-ink{background:#503321;color:#FFFDF8}
+.r2-world-desert .r2-swatch-accent{background:#c9915d;color:#171A19}
+.r2-world-avant-garde .r2-swatch-paper{background:#f1f0ed;color:#171A19}
+.r2-world-avant-garde .r2-swatch-ink{background:#17171c;color:#FFFDF8}
+.r2-world-avant-garde .r2-swatch-accent{background:#b8cb3e;color:#171A19}
