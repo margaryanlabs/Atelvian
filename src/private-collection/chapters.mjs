@@ -161,7 +161,16 @@ export function presentation(c) {
   split(t('Already <i>at home.</i>','Уже <i>как дома.</i>'),
     t('When is breakfast? Can I have fresh towels? Open the guest view to try the concierge and follow a request.',
       'Когда завтрак? Можно свежие полотенца? Спросите консьержа и проследите за выполнением заявки.'),
-    `<div class="guest-stage"><a href="${url('guest')}" class="phone">${photo('dining')}<div>${logo}<h3>${c.status('guest')}</h3><small>${t('Room','Номер')} ${guest.room.label}</small><div class="guest-shortcuts">${[t('Wi-Fi','Wi-Fi'),t('Housekeeping','Уборка'),t('Concierge','Консьерж'),t('My stay','Мой визит')].map(v=>`<span>${v}</span>`).join('')}</div><p>${copy(h.facts.breakfast)}</p></div></a><div class="guest-qr">${logo}<strong>${e(h.name)}</strong>${qrSvg(h.qrEntry).replace('<svg ','<svg width="120" height="120" ')}<small>${h.qrOrigin?t('Scan demo','Сканируйте демо'):t('QR specimen','Макет QR')}</small></div></div>`,
+    `<div class="guest-stage imperial-guest"><div class="imperial-phone-shell">
+      <a href="${url('guest')}" class="phone imperial-phone">
+        <div class="imperial-phone-top"><span>${e(h.name)}</span><span>${icon('globe')}</span></div>
+        <figure>${photo('dining')}<figcaption><small>${t('YOUR PRIVATE RETREAT','ВАШ ЛИЧНЫЙ ОТДЫХ')}</small><h3>${c.status('guest')}</h3></figcaption></figure>
+        <div class="imperial-phone-content"><div class="imperial-room"><span>${t('Your stay','Ваше пребывание')}</span><strong>${t('Room','Номер')} ${e(guest.room.label)}</strong></div>
+        <div class="imperial-concierge"><span>✧ ATELVIAN CONCIERGE</span><p>${t('How may we make your stay exceptional?','Как сделать ваш отдых особенным?')}</p></div>
+        <div class="guest-shortcuts">${[[t('Wi-Fi','Wi-Fi'),'globe'],[t('Housekeeping','Уборка'),'check'],[t('Concierge','Консьерж'),'mail'],[t('My stay','Мой визит'),'arrow']].map(([v,k])=>`<span>${icon(k)}${v}</span>`).join('')}</div>
+        <p class="imperial-breakfast">${copy(h.facts.breakfast)}</p>
+        <span class="imperial-enter">${t('Open guest experience','Открыть кабинет гостя')} ${icon('arrow')}</span></div>
+      </a></div><div class="guest-qr"><span class="eyebrow">${t('A seamless arrival','Простое подключение')}</span>${logo}<strong>${e(h.name)}</strong>${qrSvg(h.qrEntry).replace('<svg ','<svg width="120" height="120" ')}<small>${h.qrOrigin?t('Scan demo','Сканируйте демо'):t('QR specimen','Макет QR')}</small><p>${t('No app download required','Без установки приложения')}</p></div></div>`,
     action(url('guest'),t('Enter as a guest','Войти как гость'),'up'),'flip','interior');
 
   split(t('One request. <i>One hotel.</i>','Один запрос. <i>Вся гостиница.</i>'),
