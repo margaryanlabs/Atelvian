@@ -1,13 +1,15 @@
 import {randomBytes} from 'node:crypto';
+import {selectedCollection,collectionFromQuery,collectionPath} from './private-world.mjs';
+import {royalePhoto,royaleDirection} from './collections-royale.mjs';
 const token=()=>randomBytes(32).toString('base64url');
 const cap=/^[A-Za-z0-9_-]{43}$/;
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const form=(action,csrf,label,body='')=>'<form method="post" action="/account/'+action+'"><input type="hidden" name="csrf" value="'+e(csrf)+'">'+body+'<button class="ga-button" type="submit">'+e(label)+'</button></form>';
-const shell=(title,body)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+e(title)+' · ATELVIAN</title><link rel="stylesheet" href="/styles.css"></head><body class="grand-arrival identity-workspace"><header class="activation-header"><a class="ga-wordmark" href="/">ATELVIAN<span>YOUR DIGITAL HOTEL</span></a></header><main><section class="identity-shell"><p class="ga-kicker">PRIVATE ACCESS</p><h1>'+e(title)+'</h1>'+body+'</section></main><footer>ATELVIAN · Markarian Technologies</footer></body></html>';
-export function identityClosed(){return shell('Your private workspace.','<p>Account access is not enabled in this environment.</p><a class="ga-link" href="/welcome">Explore a concept ↗</a>')}
-function login(csrf,register=false){
+const shell=(title,body,collection=null)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+e(title)+' · ATELVIAN</title><link rel="stylesheet" href="/styles.css"></head><body class="grand-arrival identity-workspace"><header class="activation-header"><a class="ga-wordmark" href="/">ATELVIAN<span>YOUR DIGITAL HOTEL</span></a></header><main class="identity-world"><aside class="identity-editorial">'+royalePhoto(royaleDirection(selectedCollection(collection)??'signature').hero,{width:1000,eager:true})+'<div><p class="ga-kicker">YOUR HOTEL. YOUR FUTURE.</p><h2>A world of your own.</h2><p>Design a private hotel concept, refine your website and connect your team.</p></div></aside><section class="identity-shell"><p class="ga-kicker">PRIVATE ACCESS</p><h1>'+e(title)+'</h1>'+body+'</section></main><footer>ATELVIAN · Markarian Technologies</footer></body></html>';
+export function identityClosed(collection=null){return shell('Your private workspace.','<p>Account access is not enabled in this environment. You can still explore a design concept without sharing personal details.</p><a class="ga-button" href="'+e(collectionPath('/welcome',collection))+'">Continue exploring ↗</a>',collection)}
+function login(csrf,register=false,collection=null){
  const action=register?'register':'login';
- return shell(register?'Create your account.':'Welcome back.', '<p>Access your private hotel projects and team workspaces.</p>'+form('google',csrf,'Continue with Google')+'<div class="identity-separator">or continue with email</div>'+form(action,csrf,register?'Create account':'Sign in','<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="'+(register?'new-password':'current-password')+'"></label>')+'<p><a class="ga-link" href="/account/'+(register?'login':'register')+'">'+(register?'Already registered? Sign in':'New to ATELVIAN? Create an account')+'</a></p>');
+ return shell(register?'Create your account.':'Welcome back.', '<p>Access your private hotel projects and team workspaces.</p>'+(collection?'<p class="identity-selection">Selected design: '+e(collection)+'</p>':'')+form('google',csrf,'Continue with Google')+'<div class="identity-separator">or continue with email</div>'+form(action,csrf,register?'Create account':'Sign in','<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="'+(register?'new-password':'current-password')+'"></label>')+'<p><a class="ga-link" href="'+e(collectionPath(register?'/account/login':'/account/register',collection))+'">'+(register?'Already registered? Sign in':'New to ATELVIAN? Create an account')+'</a></p>',collection);
 }
 export function createAccountHandler({application,provider,cookies,origin,allowAttempt,now=Date.now}={}){
  if(application?.mode!=='persistent_candidate'||typeof application.issueVerifiedActor!=='function'||typeof application.revokeSession!=='function'||typeof application.resolveGuest!=='function'||!['password','google','exchange'].every(k=>typeof provider?.[k]==='function')||typeof cookies?.set!=='function'||typeof allowAttempt!=='function')throw Error('Identity dependencies required');
@@ -18,11 +20,11 @@ export function createAccountHandler({application,provider,cookies,origin,allowA
   const fail=(status=403,clear=[])=>send(status,shell('Access unavailable.','<p>Return to sign in and try again. If you are a hotel guest, contact reception.</p><a class="ga-link" href="/account/login">Sign in ↗</a>'),clear);
   if(req.headers.host!==u.host||req.headers['sec-fetch-site']==='cross-site'&&req.method!=='GET')return fail();
   const parsed=new URL(req.url,origin),path=parsed.pathname;
-  async function establish(actor){
+  async function establish(actor,collection=null){
    const old=cookies.resolveStaffSession(req);if(old)await application.revokeSession(old.raw);
    const result=await application.issueVerifiedActor(actor,900);
    if(!cap.test(result?.token??'')||!Number.isSafeInteger(result.expiresAt)||result.expiresAt<=now())throw Error('Session unavailable');
-   return redirect('/studio',[cookies.set('staff',{raw:result.token,csrf:token()},Math.min(result.expiresAt,now()+900000)),cookies.clear('flow'),cookies.clear('form')]);
+   return redirect(collectionPath('/studio',collection),[cookies.set('staff',{raw:result.token,csrf:token()},Math.min(result.expiresAt,now()+900000)),cookies.clear('flow'),cookies.clear('form')]);
   }
   if(req.method==='GET'){
    try{
@@ -30,13 +32,13 @@ export function createAccountHandler({application,provider,cookies,origin,allowA
      const state=cookies.read(req,'flow'),codes=parsed.searchParams.getAll('code');
      if(!state||codes.length!==1||parsed.searchParams.has('error'))return fail(403,[cookies.clear('flow')]);
      if(await allowAttempt(req,'callback')!==true)return fail(429,[cookies.clear('flow')]);
-     return await establish((await provider.exchange(codes[0],state)).actor);
+     return await establish((await provider.exchange(codes[0],state)).actor,selectedCollection(state.collection));
     }
     if(['/account/login','/account/register','/account/guest','/account/logout'].includes(path)){
-     const csrf=token(),cookie=cookies.set('form',{csrf},now()+600000);
+     const collection=collectionFromQuery(parsed.searchParams),csrf=token(),cookie=cookies.set('form',{csrf,collection},now()+600000);
      if(path==='/account/guest')return send(200,shell('Welcome to your stay.','<p>Enter the private access code provided by reception. A permanent room QR does not contain your stay credential.</p>'+form('guest',csrf,'Open my stay','<label>Private access code<input name="code" required maxlength="43" autocomplete="off" spellcheck="false"></label>')),[cookie]);
      if(path==='/account/logout')return send(200,shell('Sign out.','<p>Close access to this account on this device.</p>'+form('logout',csrf,'Sign out')),[cookie]);
-     return send(200,login(csrf,path.endsWith('register')),[cookie]);
+     return send(200,login(csrf,path.endsWith('register'),collection),[cookie]);
     }
     return fail(404);
    }catch{return fail(403,[cookies.clear('flow')])}
@@ -51,6 +53,7 @@ export function createAccountHandler({application,provider,cookies,origin,allowA
    const f=Object.fromEntries(q),challenge=cookies.read(req,'form');
    if(!challenge||!cap.test(f.csrf??'')||f.csrf!==challenge.csrf)return fail();
    if(await allowAttempt(req,path.slice(9))!==true)return fail(429);
+   const collection=selectedCollection(challenge.collection);
    if(path==='/account/logout'){
     const s=cookies.resolveStaffSession(req);if(s)await application.revokeSession(s.raw);
     // Guest sign-out clears this browser cookie only; reception can revoke the stay capability.
@@ -64,13 +67,13 @@ export function createAccountHandler({application,provider,cookies,origin,allowA
    }
    if(path==='/account/google'){
     const g=await provider.google();
-    return redirect(g.url,[cookies.set('flow',g.flow,now()+600000),cookies.clear('form')]);
+    return redirect(g.url,[cookies.set('flow',{...g.flow,collection},now()+600000),cookies.clear('form')]);
    }
    const email=typeof f.email==='string'?f.email.trim().toLowerCase():'';
    if(email.length>254||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof f.password!=='string'||f.password.length<8||f.password.length>128)return fail(400);
    const r=await provider.password(email,f.password,path==='/account/register');
-   if(r.pending)return send(200,shell('Check your email.','<p>If registration is available, follow the verification link on this device, then sign in. No hotel has been created yet.</p><a class="ga-link" href="/account/login">Return to sign in ↗</a>'),[cookies.set('flow',r.flow,now()+600000),cookies.clear('form')]);
-   return await establish(r.actor);
+   if(r.pending)return send(200,shell('Check your email.','<p>If registration is available, follow the verification link on this device, then sign in. No hotel has been created yet.</p><a class="ga-link" href="'+e(collectionPath('/account/login',collection))+'">Return to sign in ↗</a>',collection),[cookies.set('flow',{...r.flow,collection},now()+600000),cookies.clear('form')]);
+   return await establish(r.actor,collection);
   }catch{return fail(403,[cookies.clear('flow')])}
  };
 }

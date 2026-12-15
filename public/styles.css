@@ -194,3 +194,18 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 @media(max-width:760px){.li-architect-grid,.li-guest-grid,.li-command-grid{grid-template-columns:1fr}.li-choices{border-left:0;border-top:1px solid #d7cdbc}.li-command-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:1rem}.li-command-side small,.li-command-side strong{grid-column:1/-1}.li-command-side strong{margin-bottom:.2rem}.li-growth-summary{grid-template-columns:1fr}.li-guest-grid{gap:1.2rem}.li-feature-heading{max-width:none}.li-window-head{padding:.8rem}.li-command-modules{gap:.5rem}.li-command-modules article{padding:.8rem}}
 @media(max-width:365px){.li-command-modules{grid-template-columns:1fr}.li-window-head>span{font-size:.62rem}.li-phone{padding:7px}.li-phone-screen{border-radius:24px}}
 @media(prefers-reduced-motion:reduce){.li-disclosure[open] .li-reveal{animation:none}.li-disclosure summary span{transition:none}}
+
+
+/* PRIVATE WORLD 053 — account entry and editorial draft */
+.identity-workspace .identity-world{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);min-height:calc(100svh - 160px);max-width:1450px;margin:auto;align-items:stretch}
+.identity-editorial{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:580px;background:#234338;color:#f5f1e8;overflow:hidden}
+.identity-editorial>.royale-photo{position:absolute;inset:0;height:100%;width:100%;aspect-ratio:auto;z-index:-2}
+.identity-editorial:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#171a19f0 0%,#171a1980 43%,transparent 78%);z-index:-1;pointer-events:none}
+.identity-editorial>div{padding:clamp(1.5rem,5vw,4rem);padding-bottom:4rem;max-width:620px}
+.identity-editorial .ga-kicker{color:#d5be98}.identity-editorial h2{font:400 clamp(2.6rem,5vw,5.6rem)/1.02 Georgia,serif;margin:.3em 0}.identity-editorial p{max-width:38ch}
+.identity-workspace .identity-world>.identity-shell{width:100%;max-width:560px;margin:auto;padding:clamp(1.4rem,4vw,3rem);border:0;background:transparent}
+.identity-selection{background:#e9e4d8;border-left:3px solid #234338;padding:.8rem 1rem;margin:1rem 0;color:#234338!important;font-size:.82rem;overflow-wrap:anywhere}
+.identity-world .identity-shell input{border-radius:3px}.identity-world .identity-shell .ga-button{background:#234338;color:#fffaf2;text-align:center}.identity-world .identity-shell .ga-button:hover{background:#35594a}
+.welcome-collections>a>.royale-photo,.welcome-concept>.royale-photo{aspect-ratio:16/10}.welcome-collections>a>.royale-photo figcaption,.welcome-concept>.royale-photo figcaption{font-size:.65rem}
+.activation-preview>.royale-photo{margin:1rem 0;aspect-ratio:16/10}.activation-card .identity-selection{grid-column:1/-1}
+@media(max-width:760px){.identity-workspace .identity-world{grid-template-columns:1fr;min-height:0}.identity-editorial{min-height:280px}.identity-editorial>div{padding:1.2rem 1.2rem 2.8rem}.identity-editorial h2{font-size:2.6rem}.identity-editorial p:not(.ga-kicker){font-size:.85rem}.identity-workspace .identity-world>.identity-shell{padding:1.5rem 1.2rem 2.5rem}.identity-world .identity-shell h1{font-size:clamp(2.4rem,9vw,3.5rem)}}
