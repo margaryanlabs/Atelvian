@@ -5,6 +5,12 @@ alter table atl_private.service_tasks add column started_at timestamptz;
 alter table atl_private.service_tasks add column completed_at timestamptz;
 -- Small privileged lookup role: only the fixed function exposes a boolean.
 create role atl_staff_directory nologin noinherit nobypassrls;
+-- PostgreSQL 16+ managed migration administrator needs temporary ownership-transfer privileges.
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('grant %I to %I with inherit true, set true granted by %I','atl_staff_directory',current_user,current_user);
+ end if;
+end $$;
 grant usage,create on schema atl_private to atl_staff_directory;
 grant select on atl_private.memberships to atl_staff_directory;
 grant execute on function atl_private.actor_id() to atl_staff_directory;
@@ -65,6 +71,12 @@ end $$;
 -- Explicit synchronization shared with checkout, inspection and guest requests.
 -- Narrow guard role is only used by trigger; no client access.
 create role atl_flow_guard nologin noinherit nobypassrls;
+-- PostgreSQL 16+ managed migration administrator needs temporary ownership-transfer privileges.
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('grant %I to %I with inherit true, set true granted by %I','atl_flow_guard',current_user,current_user);
+ end if;
+end $$;
 grant usage,create on schema atl_private to atl_flow_guard;
 grant select on atl_private.rooms,atl_private.stays,atl_private.memberships,atl_private.stay_access,atl_private.service_tasks to atl_flow_guard;
 grant execute on function atl_private.actor_id() to atl_flow_guard;
@@ -171,4 +183,14 @@ begin
 end $$;
 revoke all on function atl_private.flow_guest(text,text,jsonb) from public;
 grant execute on function atl_private.flow_guest(text,text,jsonb) to atl_identity_executor;
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('revoke %I from %I granted by %I','atl_staff_directory',current_user,current_user);
+ end if;
+end $$;
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('revoke %I from %I granted by %I','atl_flow_guard',current_user,current_user);
+ end if;
+end $$;
 commit;
