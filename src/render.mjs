@@ -1,4 +1,5 @@
 import {renderFlagship} from './experience.mjs';
+import {renderRoyaleHotel} from './collections-royale.mjs';
 import {conceptPages,designProfile} from './design-engine.mjs';
 import {validateSiteSpec} from './hotels.mjs';
 export function escapeHtml(value) {
@@ -13,9 +14,7 @@ export function renderHotel(spec,query='') {
   const h=validateSiteSpec(spec);
   const q=new URLSearchParams(query),pages=conceptPages(h),current=pages.find(p=>p.slug===q.get('page'))??pages[0];
   const variant=['editorial','immersive','gallery'].includes(q.get('variant'))?q.get('variant'):'editorial';designProfile(h.style,variant);
-  const nav='<nav class="hotel-pages" aria-label="Concept pages">'+pages.map(p=>'<a href="/demo/'+e(h.slug)+'?page='+e(p.slug)+'&amp;variant='+variant+'"'+(p.slug===current.slug?' aria-current="page"':'')+'>'+e(p.slug)+'</a>').join('')+'</nav>';
-  const controls='<nav class="hotel-variants" aria-label="Composition">'+['editorial','immersive','gallery'].map(v=>'<a href="/demo/'+e(h.slug)+'?page='+e(current.slug)+'&amp;variant='+v+'"'+(v===variant?' aria-current="page"':'')+'>'+v+'</a>').join('')+'</nav>';
-  return page(h.name+' — Concept preview','<header><a href="/" class="wordmark">ATELVIAN / CONCEPT</a><span>FICTIONAL HOTEL</span></header><main class="hotel-design variant-'+variant+'">'+nav+controls+'<section class="hotel-hero"><p class="eyebrow">'+e(h.city)+'</p><h1>'+e(current.title)+'</h1><p class="lead">'+e(current.body)+'</p><div class="architecture" aria-hidden="true"><div></div></div></section><section><p class="eyebrow">ACCOMMODATION</p><h2>Find your space.</h2><div class="pillars">'+h.rooms.map(r=>'<article><h3>'+e(r.name)+'</h3><p>'+e(r.description)+'</p></article>').join('')+'</div><p>Design preview only. No real reservations or payments.</p></section></main><footer>ATELVIAN · Synthetic reference property</footer>',h.style);
+  return page(h.name+' — Concept preview',renderRoyaleHotel(h,{pages,current,variant}),h.style);
 }
 
 export function renderWorkspaceDemo(){

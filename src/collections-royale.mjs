@@ -1,0 +1,45 @@
+// Editorial references, not photos of the fictional hotel or its sellable rooms.
+const sources=Object.freeze({
+ stone:['1767617577939-690ed39cd160','Timiciuc Andrei','open-doors-reveal-a-sunny-courtyard-with-stone-buildings-2Q3vHA5tcew'],
+ lounge:['1621293954908-907159247fc8','Frames For Your Heart','modern-hotel-lobby-with-designer-furniture-and-wood-walls-zSG-kd-L6vw'],
+ sea:['1776876648949-63ccabf63b10','Natacha Missakian','elegant-hotel-room-with-a-view-of-the-sea-3gdMevwmb1U'],
+ mountain:['1766852287368-01975b8ad3d9','Shalev Cohen','modern-hotel-building-nestled-in-a-mountain-landscape-J92PMp8R124'],
+ suite:['1776763018821-8feeaeeee0a5','Antonio Araujo','a-well-lit-hotel-room-with-seating-and-a-desk-xQbmc2FnK3Y'],
+ abstract:['1772010005112-95fb9c49231f','Ricardo Gomez Angel','modern-architecture-with-dramatic-lighting-and-sharp-angles-5Zh-yLUu98Y']
+});
+const directions=Object.freeze({
+ signature:['lounge','suite','The art of quiet arrivals.','Natural textures · Warm light','split'],
+ metropolitan:['abstract','suite','A city in a different rhythm.','Precise lines · Urban character','offset'],
+ heritage:['stone','suite','A story worth staying in.','Stone · Craft · Memory','center'],
+ mediterranean:['stone','sea','Days filled with light.','Sunlit courtyards · Natural stone','split'],
+ alpine:['mountain','suite','Closer to the quiet.','Mountain setting · Timber tones','wide'],
+ nordic:['lounge','suite','Less, but considered.','Clean lines · Functional calm','offset'],
+ imperial:['suite','sea','An arrival to remember.','Formal elegance · Rich textures','center'],
+ coastal:['sea','stone','Where the sea slows time.','Blue horizons · Airy details','wide'],
+ 'urban-loft':['abstract','lounge','Stay outside the ordinary.','Industrial form · Warm contrast','offset'],
+ wellness:['lounge','stone','Return to yourself.','Restful space · Natural materials','split'],
+ desert:['stone','suite','Silence has a landscape.','Earth tones · Sculptural form','wide'],
+ 'avant-garde':['abstract','lounge','A stay like no other.','Sculptural forms · Bold contrasts','offset']
+});
+const e=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function royaleDirection(id){if(!Object.hasOwn(directions,id))throw Error('Unknown collection');const [hero,interior,headline,materials,composition]=directions[id];return {hero,interior,headline,materials,composition}}
+export function royalePhoto(key,{width=1000,eager=false,credit=true}={}){
+ if(!Object.hasOwn(sources,key))throw Error('Unknown editorial asset');
+ const [id,author,slug]=sources[key],url=w=>'https://images.unsplash.com/photo-'+id+'?auto=format&fit=crop&w='+w+'&q=80';
+ return '<figure class="royale-photo"><img src="'+e(url(width))+'" srcset="'+e(url(480))+' 480w, '+e(url(1000))+' 1000w, '+e(url(1600))+' 1600w" sizes="'+(eager?'(max-width: 760px) 100vw, 65vw':'(max-width: 760px) 100vw, 40vw')+'" width="1000" height="750" alt="" '+(eager?'fetchpriority="high"':'loading="lazy"')+' decoding="async" referrerpolicy="no-referrer">'+(credit?'<figcaption>Editorial inspiration · <a href="https://unsplash.com/photos/'+e(slug)+'" rel="noopener noreferrer">'+e(author)+' / Unsplash</a></figcaption>':'<figcaption>Editorial inspiration · '+e(author)+' / Unsplash</figcaption>')+'</figure>';
+}
+export function royaleCollectionCard(c,i){
+ const d=royaleDirection(c.id);
+ return '<a href="/demo/'+e(c.slug)+'" class="ga-collection"><div class="royale-cover">'+royalePhoto(d.hero,{width:800,credit:false})+'</div><div><span class="ga-index">'+String(i+1).padStart(2,'0')+' / '+e(c.name)+'</span><h3>'+e(c.hotel)+'</h3><p>'+e(c.description)+'</p><span class="ga-link">Explore concept ↗</span></div></a>';
+}
+export function renderRoyaleHotel(h,{pages,current,variant}){
+ const d=royaleDirection(h.style),url=slug=>'/demo/'+e(h.slug)+'?page='+e(slug)+'&amp;variant='+variant;
+ const nav='<nav class="royale-nav" aria-label="Hotel pages">'+pages.filter(p=>['home','rooms','gallery','restaurant','experiences','contact'].includes(p.slug)).map(p=>'<a href="'+url(p.slug)+'"'+(p.slug===current.slug?' aria-current="page"':'')+'>'+e(p.slug==='home'?'Home':p.title)+'</a>').join('')+'</nav>';
+ const all='<details class="royale-all"><summary>All 14 pages</summary><nav aria-label="All concept pages">'+pages.map(p=>'<a href="'+url(p.slug)+'"'+(p.slug===current.slug?' aria-current="page"':'')+'>'+e(p.title)+'</a>').join('')+'</nav></details>';
+ const variants='<nav class="royale-variants" aria-label="Composition">'+['editorial','immersive','gallery'].map(v=>'<a href="/demo/'+e(h.slug)+'?page='+e(current.slug)+'&amp;variant='+v+'"'+(v===variant?' aria-current="page"':'')+'>'+v+'</a>').join('')+'</nav>';
+ const home=current.slug==='home', roomPage=current.slug==='rooms', gallery=current.slug==='gallery';
+ const copy='<div class="royale-copy"><p class="eyebrow">'+e(h.city)+' · FICTIONAL CONCEPT</p><h1>'+e(home?d.headline:current.title)+'</h1><p class="royale-lead">'+e(home?h.tagline:roomPage?'Discover the accommodation concept. Images are editorial references, not actual rooms.':gallery?'Explore the visual direction of this fictional property.':current.body)+'</p><div class="royale-actions"><a class="royale-button" href="'+url(home?'rooms':'home')+'">'+(home?'Explore rooms':'Return to hotel')+' ↗</a><a href="/booking-demo" class="royale-text-link">Try sample booking ↗</a></div></div>';
+ const hero='<section class="royale-hero royale-'+d.composition+'">'+copy+royalePhoto(roomPage?d.interior:d.hero,{width:1600,eager:true})+'</section>';
+ const rooms='<section class="royale-rooms"><p class="eyebrow">THE ACCOMMODATION CONCEPT</p><h2>Find your space.</h2><div class="royale-room-grid">'+h.rooms.map((r,i)=>'<article>'+royalePhoto(i%2===0?d.interior:'suite',{width:1000})+'<div><h3>'+e(r.name)+'</h3><p>'+e(r.description)+'</p><a class="royale-text-link" href="/booking-demo">Explore sample booking ↗</a></div></article>').join('')+'</div></section>';
+ return '<header class="royale-header"><a href="'+url('home')+'" class="royale-brand">'+e(h.name)+'</a>'+nav+'<a class="royale-text-link" href="/#l05">All collections ↗</a></header><main class="royale-hotel variant-'+variant+'"><div class="royale-controls"><span>DESIGN CONCEPT · '+e(d.materials)+'</span>'+variants+all+'</div>'+hero+(home||roomPage?rooms:gallery?'<section class="royale-rooms"><h2>The visual language.</h2><div class="royale-room-grid">'+royalePhoto(d.hero)+royalePhoto(d.interior)+'</div></section>':'')+'<section class="royale-end"><p class="eyebrow">A CONCEPT BY ATELVIAN</p><h2>Make it yours.</h2><p>Fictional hotel, editorial inspiration only. No real reservations or payments. The sample booking opens the Ivory House demonstration, not this property’s live availability.</p><a href="/welcome" class="royale-button">Create your own hotel concept ↗</a></section></main><footer class="royale-footer"><a href="/">ATELVIAN</a><span>Synthetic reference property · No live transactions</span></footer>';
+}

@@ -1,4 +1,5 @@
 // Fictional reservation experience; never writes bookings or collects personal information.
+import {royalePhoto} from './collections-royale.mjs';
 const e=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rooms=Object.freeze([
  Object.freeze({id:'courtyard',name:'Courtyard Room',rate:8900,capacity:2,area:'28 m²',description:'A quiet retreat with a courtyard outlook.'}),
@@ -17,7 +18,7 @@ export function reservePreview(query=''){
  return {arrival,departure,guests,nights,submitted,valid,eligible,selected,stage:!valid?'dates':selected?'review':'rooms',total:selected?selected.rate*nights:null,invalidSelection:valid&&q.has('room')&&!selected};
 }
 const url=(s,r)=>'/booking-demo?'+new URLSearchParams({arrival:s.arrival,departure:s.departure,guests:String(s.guests),...(r?{room:r}:{})}).toString();
-const art=r=>'<div class="reserve-art reserve-'+r.id+'" aria-hidden="true"><div class="reserve-window"></div><div class="reserve-bed"></div><div class="reserve-table"></div></div>';
+const art=r=>royalePhoto(r.id==='terrace'?'sea':'suite',{width:1000});
 export function renderReserveExperience(query=''){
  const s=reservePreview(query),step=['dates','rooms','review'].indexOf(s.stage);
  const form='<form class="reserve-search" action="/booking-demo" method="get"><label>Check-in<input type="date" name="arrival" required value="'+e(validDate(s.arrival)?s.arrival:'')+'"></label><label>Check-out<input type="date" name="departure" required value="'+e(validDate(s.departure)?s.departure:'')+'"></label><label>Guests<select name="guests">'+[1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(s.guests===n?' selected':'')+'>'+n+' guest'+(n===1?'':'s')+'</option>').join('')+'</select></label><button class="ga-button">Explore rooms ↗</button></form>';
