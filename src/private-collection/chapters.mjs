@@ -41,13 +41,13 @@ export function offerCard(c) {
 
 export function discovery(c) {
   const {t,h:{discovery:d},copy}=c;
-  return `<div class="paper search" data-tabs>
+  return `<div class="discovery-experience"><div class="discovery-path"><span><small>01 · DISCOVER</small>${t('Search & AI','Поиск и ИИ')}</span><span><small>02 · EXPLORE</small>${t('Official website','Официальный сайт')}</span><span><small>03 · RESERVE</small>${t('Direct request','Прямая заявка')}</span></div><div class="paper search" data-tabs>
     <div class="tab-bar"><button aria-pressed="true">${icon('search')} SEO</button><button aria-pressed="false">✧ GEO</button></div>
     <article><small>${t('Search result preview','Пример в поисковой выдаче')}</small>
     <h3>${copy(d.title)}</h3><p>${copy(d.description)}</p></article>
     <article hidden><small>${t('Example AI answer','Пример ответа ИИ')}</small>
     <h3>${copy(d.query)}</h3><p>${copy(d.answer)}</p><small>${copy(d.source)}</small></article>
-    <small>${t('Concept only. No ranking or citation data.','Макет без данных о позициях и цитировании.')}</small></div>`;
+    <small>${t('Concept only. No ranking or citation data.','Макет без данных о позициях и цитировании.')}</small></div><div class="discovery-foundation"><span>Technical SEO</span><span>Local discovery</span><span>Structured data</span><span>GEO</span></div></div>`;
 }
 
 export function bookingFields(c,room=0,params=new URLSearchParams()) {
@@ -100,7 +100,7 @@ export function presentation(c) {
   }
   const hero=`<div class="arrival-copy"><p class="eyebrow ruled">${t('A private presentation for','Персональная презентация для')}</p>
     <h1 class="${h.name.length>19?'long-name':''}">${title(h.name)}</h1>
-    <p class="location">${icon('pin')}${copy(h.location)}</p>
+    <p class="location">${icon('pin')}${copy(h.location)}</p><p class="hero-promise">${t('Beautiful hospitality. Intelligent growth.','Красота гостеприимства. Интеллектуальный рост.')}</p>
     <div class="start">${action('#identity',t('Begin the journey','Начать путешествие'))}${chapterButton}</div></div>`;
   scene('arrival',hero,'hero');
 
@@ -111,13 +111,12 @@ export function presentation(c) {
   split(t('The first <i>impression.</i>','Первое <i>впечатление.</i>'),
     t('Before a guest steps inside, they meet your hotel online. Walk through the rooms, the experiences and the path to a stay.',
       'Знакомство начинается задолго до заселения. Пройдите путь гостя от первой фотографии до выбора номера.'),
-    `<a class="mini-site" href="${url('website')}"><div>••• <span>${e(h.name)}</span>${icon('up')}</div>
-      <figure>${photo('hero')}<figcaption>${copy(h.brand.headline)}</figcaption></figure></a>`,
+    `<div class="device-stage"><a class="mini-site" href="${url('website')}"><div>••• <span>${e(h.name)}</span>${icon('up')}</div><figure>${photo('hero')}<figcaption>${copy(h.brand.headline)}</figcaption></figure><div class="site-preview-bottom">${t('Rooms & suites','Номера')} <span>${t('Book direct','Бронировать напрямую')}</span></div></a><a class="device-mobile" href="${url('website')}" aria-label="${t('Open mobile website','Открыть мобильный сайт')}">${photo('hero')}<strong>${e(h.name)}</strong><small>${t('Explore rooms','Посмотреть номера')}</small></a></div>`,
     action(url('website'),t('Visit the website','Открыть сайт'),'up'),'flip');
 
-  split(t('How guests <i>find you.</i>','Как вас <i>находят.</i>'),
-    t('Compare a search listing with an answer to a traveller’s question. Both start with the same hotel facts.',
-      'Сравните поисковую выдачу с ответом на вопрос путешественника. Оба примера используют данные отеля.'),
+  split(t('Be found. <i>Be booked.</i>','Быть найденным. <i>Быть выбранным.</i>'),
+    t('SEO and GEO make reliable hotel information discoverable. An optimized direct channel helps turn discovery into a reservation request. Explore both illustrative search experiences.',
+      'SEO и GEO помогают сделать достоверную информацию об отеле доступной. Собственный сайт помогает превратить поиск в прямую заявку. Изучите оба демонстрационных сценария.'),
     discovery(c),action(url('growth'),t('Inspect the sources','Изучить источники')),'','journey');
 
   split(t('A direct <i>request.</i>','Напрямую <i>в отель.</i>'),
@@ -132,37 +131,35 @@ export function presentation(c) {
       'Перенесите часть продаж с агрегаторов на сайт. Посмотрите, как изменится расчётная экономия на комиссии.'),
     `<div class="paper projection"><small>${t('Monthly fees saved, less subscription','Экономия в месяц за вычетом подписки')}</small>
       <output class="figure" data-savings>${money(model.net)}</output>
-      <label>${t('Agency sales shifted','Доля переноса')} <output>${model.shift}%</output>
-      <input type="range" value="${model.shift}" min="0" max="100" data-shift="${model.saving*100/model.shift}" data-cost="${h.offer.monthly}" data-currency="${h.currency}"></label>
-      <small>${t('Illustration','Модель')} · ${h.roomCount} × ${money(model.adr)} · ${model.occupancy}% ${t('occupancy','загрузка')} · ${model.otaShare}% OTA · ${model.commission}% ${t('fee','комиссия')}</small></div>`,
+      <div class="revenue-annual"><small>${t('First-year difference after setup','Разница за первый год после внедрения')}</small><strong data-year>${money(model.net*12-h.offer.setup)}</strong></div><label>${t('Agency sales shifted','Доля переноса')} <output>${model.shift}%</output>
+      <input type="range" value="${model.shift}" min="0" max="100" data-shift="${model.saving*100/model.shift}" data-cost="${h.offer.monthly}" data-setup="${h.offer.setup}" data-currency="${h.currency}"></label>
+      <small>${t('Illustration','Модель')} · ${h.roomCount} × ${money(model.adr)} · ${model.occupancy}% ${t('occupancy','загрузка')} · ${model.otaShare}% OTA · ${model.commission}% ${t('fee','комиссия')}</small><small class="model-note">${t('Scenario, not a forecast. Marketing and payment costs excluded.','Сценарий, не прогноз. Без затрат на маркетинг и платежи.')}</small></div>`,
     action(url('owner',{},'model'),t('Change assumptions','Изменить расчёт')),'numbers');
 
   split(t('Already <i>at home.</i>','Уже <i>как дома.</i>'),
     t('When is breakfast? Can I have fresh towels? Open the guest view to try the concierge and follow a request.',
       'Когда завтрак? Можно свежие полотенца? Спросите консьержа и проследите за выполнением заявки.'),
-    `<a href="${url('guest')}" class="phone">${photo('dining')}<div>${logo}<h3>${c.status('guest')}</h3>
-      <small>${t('Room','Номер')} ${guest.room.label}</small><p>${copy(h.facts.breakfast)}</p></div></a>`,
+    `<div class="guest-stage"><a href="${url('guest')}" class="phone">${photo('dining')}<div>${logo}<h3>${c.status('guest')}</h3><small>${t('Room','Номер')} ${guest.room.label}</small><div class="guest-shortcuts">${[t('Wi-Fi','Wi-Fi'),t('Housekeeping','Уборка'),t('Concierge','Консьерж'),t('My stay','Мой визит')].map(v=>`<span>${v}</span>`).join('')}</div><p>${copy(h.facts.breakfast)}</p></div></a><div class="guest-qr">${logo}<strong>${e(h.name)}</strong>${qrSvg(h.qrEntry)}<small>${h.qrOrigin?t('Scan demo','Сканируйте демо'):t('QR specimen','Макет QR')}</small></div></div>`,
     action(url('guest'),t('Enter as a guest','Войти как гость'),'up'),'flip','interior');
 
-  split(t('One quiet <i>gesture.</i>','Один <i>жест.</i>'),
-    t('A room card leads to guest services. Reception verifies the stay separately. Try the digital entry here.',
-      'Карточка в номере ведёт к услугам отеля. Проживание отдельно подтверждает администратор. Откройте пример цифрового входа.'),
-    `<div class="key-card">${logo}<strong>${e(h.name)}</strong>${qrSvg(h.qrEntry)}
-    <small>${h.qrOrigin?t('Public demo','Открытый пример'):t('QR specimen · public demo path','Макет QR · путь к демоверсии')}</small></div>`,
-    action(url('guest'),t('Simulate a scan','Имитировать сканирование')),'','welcome');
+  split(t('One request. <i>One hotel.</i>','Один запрос. <i>Вся гостиница.</i>'),
+    t('Open the guest demo and send a request. Switch to operations to assign it, then return to the guest view to see the status in the same session.',
+      'Отправьте запрос в гостевом демо. Перейдите в управление, назначьте заявку и вернитесь в гостевой интерфейс, чтобы увидеть статус в той же сессии.'),
+    `<div class="handoff-stage">${[['01',t('Guest','Гость'),t('Request service','Запрос услуги'),url('guest')],['02',t('Reception','Ресепшен'),t('Assign request','Назначить заявку'),url('owner',{},'requests')],['03',t('Housekeeping','Уборка'),t('Complete task','Завершить задачу'),url('owner',{},'requests')],['04',t('Guest','Гость'),t('Track status','Проверить статус'),url('guest',{},'requests')]].map(([n,label,note,href])=>`<a href="${href}"><small>${n}</small><div><h3>${label}</h3><p>${note}</p></div>${icon('up')}</a>`).join('')}</div>`,
+    action(url('guest'),t('Start guest request','Создать запрос гостя')),'','welcome');
 
   split(t('The view from <i>your side.</i>','С точки зрения <i>владельца.</i>'),
     t('Follow guest requests behind the scenes and see which channels brought business this week.',
       'Посмотрите, как команда обрабатывает заявки и какие каналы привели гостей за неделю.'),
     `<div class="paper"><span class="eyebrow">${t('Sample week','Пример недели')}</span>
     <strong class="figure">${money(revenue.confirmedBookingValue/100)}</strong><small>${t('Booking value','Сумма броней')}</small>
-    <div class="row"><span>${t('Direct share','Доля прямых броней')}</span>${Math.round(channels.directShare*100)}%</div>
+    <div class="row"><span>${t('Direct share','Доля прямых броней')}</span>${Math.round(channels.directShare*100)}%</div><progress class="direct-share" max="100" value="${Math.round(channels.directShare*100)}" aria-label="${t('Sample direct booking share','Демонстрационная доля прямых броней')}"></progress>
     <div class="row"><span>${t('Service requests','Запросы гостей')}</span>${guest.requests.length}</div></div>`,
     action(url('owner'),t('Explore operations','Взгляд изнутри'),'up'),'flip numbers');
 
   split(t('Ready to <i>be seen?</i>','Готовы <i>к открытию?</i>'),
-    t('Check what a public launch would require. This private presentation stays out of search results.',
-      'Проверим, что потребуется для публикации сайта. Эта презентация закрыта для индексации.'),
+    t('See the readiness of your future website, then explore how search visibility, traffic sources and direct booking conversion could be measured after activation. The private demo is not indexed.',
+      'Проверьте готовность будущего сайта и узнайте, как после подключения можно измерять видимость, источники трафика и конверсию прямых бронирований. Приватное демо не индексируется.'),
     growthChecks(c),action(url('growth'),t('Open observatory','Открыть обзор')),'','exterior');
 
   scene('atelier',`<div class="section-heading"><span class="eyebrow ruled">11 &nbsp; ${t('Design Atelier','Дизайн-ателье')}</span>
@@ -196,7 +193,7 @@ export function presentation(c) {
   scene('finale',`<div>${mark}<p class="eyebrow">${e(h.name)} &nbsp; × &nbsp; ATELVIAN</p>
     <h2>${t('An invitation <i>to begin.</i>','Приглашение <i>к началу.</i>')}</h2>
     ${action(url('invitation'),t('Open invitation','Открыть приглашение'),'mail')}
-    <small>${publicDemo?t('Fictional preview · No commitment','Демонстрация без обязательств'):t('Private · No commitment','Конфиденциально · Без обязательств')}</small></div>`,'hero');
+    <small>${publicDemo?t('Fictional preview · No commitment','Демонстрация без обязательств'):t('Private · No commitment','Конфиденциально · Без обязательств')}</small></div>`,'exterior');
 
   const list=`<dialog id="chapters" aria-label="${index}"><button data-close class="circle" aria-label="${t('Close','Закрыть')}">${icon('close')}</button>
     <h2>${index}</h2><nav>${chapters.map(([id,en,ru],i)=>`<a href="#${id}"><small>${pad(i+1)}</small>${t(en,ru)}</a>`).join('')}</nav>
