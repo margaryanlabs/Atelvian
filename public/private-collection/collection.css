@@ -1225,3 +1225,47 @@ html:has(.presentation){scroll-snap-type:none;scroll-padding-top:var(--top)}
  .hotel-heading h1{overflow-wrap:anywhere}
 }
 @media(max-width:360px){.imperial-atelier{grid-template-columns:minmax(0,1fr)}}
+
+/* IMPERIAL 07 — touch navigation and compact/fold layouts. */
+.presentation .transport{transition:transform .24s ease,background-color .25s,opacity .24s}
+.presentation .transport.imperial-transport-hidden{transform:translateY(calc(100% + 4px));opacity:0}
+.presentation .transport:focus-within{transform:none;opacity:1}
+.presentation .counter [data-caption]{min-width:0}
+.presentation .scene{scroll-margin-top:var(--top)}
+@media(min-width:741px) and (max-width:1100px) and (min-height:500px){
+ .presentation .scene.split .frame,.presentation .scene.split.flip .frame{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px}
+ .presentation .scene.split.flip .frame{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+ .presentation .scene.split.flip .copy{order:2}
+ .presentation .scene.split.flip .exhibit{order:1}
+ .presentation .scene.split .exhibit{width:100%;min-width:0}
+ .presentation .copy h2{font-size:clamp(38px,5.2vw,62px)}
+ .presentation .copy p{font-size:14px}
+ .imperial-ops-devices{grid-template-columns:minmax(0,1fr)}
+ .imperial-ops-device{min-height:0}
+ .imperial-ops-device h3{font-size:26px}
+ .imperial-guest{grid-template-columns:minmax(0,1fr)}
+ .imperial-guest .guest-qr{max-width:140px;justify-self:center}
+ .imperial-discovery .tab-bar{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:740px){
+ .presentation .mast{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ .presentation .transport{padding-inline:12px}
+ .presentation .counter{gap:8px}
+ .presentation .counter [data-caption]{display:none}
+ .presentation .counter progress{width:clamp(35px,13vw,75px)}
+ .presentation .paging{gap:8px}
+ .presentation .paging .circle{min-width:44px;min-height:44px}
+ .presentation .sound{margin-right:0}
+ .presentation .sound>span:last-child{display:none}
+ .presentation .scene:not(.arrival):not(.finale)>.frame{padding-block:64px}
+ .presentation .scene .copy p{line-height:1.65}
+ .presentation .scene .exhibit{min-width:0}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .presentation .arrival .frame{min-height:100svh;padding-block:calc(var(--top) + 8px) calc(var(--bottom) + 8px)}
+ .presentation .arrival-copy .start{margin-top:12px}
+ .presentation .arrival-copy .hero-promise{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+ .presentation .transport,.presentation .scene .frame{transition:none!important}
+}
