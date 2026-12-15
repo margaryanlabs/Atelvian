@@ -120,10 +120,15 @@ export function presentation(c) {
     scene('split '+style,`<div class="copy"><span class="eyebrow ruled">${pad(scenes.length+1)} &nbsp; ${t(en,ru)}</span>
       <h2>${heading}</h2><p>${text}</p>${cta}</div><div class="exhibit">${content}</div>`,bg);
   }
-  const hero=`<div class="arrival-copy"><p class="eyebrow ruled">${t('A private presentation for','Персональная презентация для')}</p>
+  const hero=`<div class="arrival-copy imperial-arrival">
+    <p class="eyebrow ruled">${t('A private presentation for','Персональная презентация для')}</p>
     <h1 class="${h.name.length>19?'long-name':''}">${title(h.name)}</h1>
-    <p class="location">${icon('pin')}${copy(h.location)}</p><p class="hero-promise">${t('Beautiful hospitality. Intelligent growth.','Красота гостеприимства. Интеллектуальный рост.')}</p>
-    <div class="start">${action('#identity',t('Begin the journey','Начать путешествие'))}${chapterButton}</div></div>`;
+    <p class="location">${icon('pin')}${copy(h.location)}</p>
+    <div class="imperial-hero-rule"></div>
+    <p class="hero-promise">${t('Exceptional hospitality deserves exceptional technology.','Исключительное гостеприимство заслуживает исключительных технологий.')}</p>
+    <p class="imperial-hero-detail">${t('Your identity. Your guests. Your independence.','Ваш характер. Ваши гости. Ваша независимость.')}</p>
+    <div class="start">${action('#identity',t('Begin the journey','Начать путешествие'))}${chapterButton}</div>
+    </div><aside class="imperial-cover-note"><span>ATELVIAN / PRIVATE EDITION</span><small>${publicDemo?t('Fictional hotel concept','Концепт вымышленного отеля'):t('Prepared for your property','Подготовлено для вашего отеля')}</small><div class="imperial-cover-line"></div><span>01 / ${pad(chapters.length)}</span></aside>`;
   scene('arrival',hero,'hero');
 
   split(t('Let the world <i>discover you.</i>','Пусть мир <i>узнает о вас.</i>'),copy(h.brand.story),
@@ -176,16 +181,29 @@ export function presentation(c) {
   split(t('One request. <i>One hotel.</i>','Один запрос. <i>Вся гостиница.</i>'),
     t('Open the guest demo and send a request. Switch to operations to assign it, then return to the guest view to see the status in the same session.',
       'Отправьте запрос в гостевом демо. Перейдите в управление, назначьте заявку и вернитесь в гостевой интерфейс, чтобы увидеть статус в той же сессии.'),
-    `<div class="handoff-stage">${[['01',t('Guest','Гость'),t('Request service','Запрос услуги'),url('guest')],['02',t('Reception','Ресепшен'),t('Assign request','Назначить заявку'),url('owner',{},'requests')],['03',t('Housekeeping','Уборка'),t('Complete task','Завершить задачу'),url('owner',{},'requests')],['04',t('Guest','Гость'),t('Track status','Проверить статус'),url('guest',{},'requests')]].map(([n,label,note,href])=>`<a href="${href}"><small>${n}</small><div><h3>${label}</h3><p>${note}</p></div>${icon('up')}</a>`).join('')}</div>`,
+    `<div class="imperial-operations" data-tabs>
+      <div class="imperial-ops-head"><span>ATELVIAN / SERVICE ORCHESTRATION</span><small>${t('Interactive simulation','Интерактивная симуляция')}</small></div>
+      <div class="tab-bar" role="group" aria-label="${t('Service journey','Путь запроса')}">${[t('Requested','Запрос'),t('Assigned','Назначен'),t('Cleaning','Уборка'),t('Ready','Готов')].map((label,i)=>`<button type="button" aria-pressed="${i===0}"><small>${pad(i+1)}</small>${label}</button>`).join('')}</div>
+      ${[
+        [t('Cleaning requested','Уборка запрошена'),t('New request','Новая заявка'),t('Awaiting assignment','Ожидает назначения')],
+        [t('Request confirmed','Запрос подтверждён'),t('Assigned to team','Передано службе уборки'),t('Task received','Задача получена')],
+        [t('Your room is being cleaned','Ваш номер убирают'),t('Service in progress','Услуга выполняется'),t('Cleaning in progress','Идёт уборка')],
+        [t('Your room is ready','Ваш номер готов'),t('Request completed','Заявка выполнена'),t('Room ready','Номер готов')]
+      ].map((state,i)=>`<article${i?' hidden':''}><div class="imperial-ops-progress" aria-hidden="true">${Array.from({length:4},(_,j)=>`<span class="${j<=i?'done':''}"></span>`).join('')}</div>
+      <div class="imperial-ops-devices">${[[t('Guest','Гость'),'globe',url('guest',{},'requests')],[t('Reception','Ресепшен'),'grid',url('owner',{},'requests')],[t('Housekeeping','Уборка'),'check',url('owner',{},'requests')]].map(([role,glyph,href],j)=>`<a class="imperial-ops-device" href="${href}"><div class="imperial-ops-role">${icon(glyph)}<span>${role}</span></div><small>${t('Room','Номер')} ${e(guest.room.label)}</small><h3>${state[j]}</h3><span class="imperial-ops-state"><i></i>${i===3?t('Complete','Готово'):t('Step','Этап')+' '+pad(i+1)}</span><span class="imperial-ops-link">${t('Open demo','Открыть демо')} ${icon('up')}</span></a>`).join('')}</div>
+      <p class="imperial-ops-caption">${[t('A guest asks for cleaning from their phone.','Гость запрашивает уборку со смартфона.'),t('Reception assigns the request to the team.','Ресепшен назначает заявку сотруднику.'),t('The team updates progress; the guest can follow it.','Команда обновляет статус, а гость видит ход уборки.'),t('The team marks the task complete.','Команда отмечает задачу выполненной.')][i]}</p></article>`).join('')}
+      <small class="imperial-ops-note">${t('Illustration only. Open the guest and owner demos to change actual session state.','Иллюстрация. Откройте демо гостя и владельца, чтобы изменить состояние текущей сессии.')}</small></div>`,
     action(url('guest'),t('Start guest request','Создать запрос гостя')),'','welcome');
 
   split(t('The view from <i>your side.</i>','С точки зрения <i>владельца.</i>'),
     t('Follow guest requests behind the scenes and see which channels brought business this week.',
       'Посмотрите, как команда обрабатывает заявки и какие каналы привели гостей за неделю.'),
-    `<div class="paper"><span class="eyebrow">${t('Sample week','Пример недели')}</span>
-    <strong class="figure">${money(revenue.confirmedBookingValue/100)}</strong><small>${t('Booking value','Сумма броней')}</small>
-    <div class="row"><span>${t('Direct share','Доля прямых броней')}</span>${Math.round(channels.directShare*100)}%</div><progress class="direct-share" max="100" value="${Math.round(channels.directShare*100)}" aria-label="${t('Sample direct booking share','Демонстрационная доля прямых броней')}"></progress>
-    <div class="row"><span>${t('Service requests','Запросы гостей')}</span>${guest.requests.length}</div></div>`,
+    `<div class="imperial-owner"><div class="imperial-owner-head"><div><span class="eyebrow">ATELVIAN / PRIVATE OFFICE</span><h3>${t('Your hotel, at a glance.','Ваш отель — в одном взгляде.')}</h3></div><span class="imperial-owner-tag">${t('Sample week','Пример недели')}</span></div>
+    <div class="imperial-owner-revenue"><small>${t('Confirmed booking value','Сумма подтверждённых броней')}</small><strong class="figure">${money(revenue.confirmedBookingValue/100)}</strong></div>
+    <div class="imperial-owner-metrics"><div><small>${t('Confirmed bookings','Подтверждённые брони')}</small><strong>${revenue.confirmedCount}</strong></div><div><small>${t('Service requests','Запросы гостей')}</small><strong>${guest.requests.length}</strong></div></div>
+    <div class="imperial-owner-channel"><div class="row"><span>${t('Direct booking share','Доля прямых броней')}</span><strong>${Math.round(channels.directShare*100)}%</strong></div><progress class="direct-share" max="100" value="${Math.round(channels.directShare*100)}" aria-label="${t('Sample direct booking share','Демонстрационная доля прямых броней')}"></progress><div class="imperial-channel-legend"><span><i></i>${t('Direct','Прямые')}</span><span><i></i>${t('Other channels','Другие каналы')}</span></div></div>
+    <div class="imperial-office-links">${action(url('owner',{},'requests'),t('Service desk','Запросы гостей'),'up','text-link')}${action(url('growth'),t('Growth observatory','Обсерватория роста'),'up','text-link')}</div>
+    <small class="imperial-owner-disclaimer">${t('Synthetic session data · No live hotel records','Синтетические данные сессии · Не реальные данные гостиницы')}</small></div>`,
     action(url('owner'),t('Explore operations','Взгляд изнутри'),'up'),'flip numbers');
 
   split(t('Ready to <i>be seen?</i>','Готовы <i>к открытию?</i>'),
