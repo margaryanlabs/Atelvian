@@ -42,6 +42,7 @@ async function audit(browser,origin,code) {
   await shot('desktop');
   await click('.start .cta');
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='02');
+  await page.evaluate(()=>document.activeElement?.blur());
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='03');
   for(let i=0;i<4;i++){
@@ -100,15 +101,15 @@ async function audit(browser,origin,code) {
   await submit('#requests a');
   assert.match(await page.locator('#requests').innerText(),/Completed/);
   console.log('Browser: chapters, SEO/GEO, calculator, booking → owner, guest → staff → guest');
-  for(const [width,height] of [[1440,900],[768,1024],[390,844],[320,620],[884,400]]) {
+  for(const [width,height] of [[1440,900],[829,690],[768,1024],[390,844],[320,620],[884,400]]) {
     await page.setViewportSize({width,height});
     for(const suffix of ['','?lang=ru','/website?design=signature','/website?design=heritage','/website?design=metropolitan&lang=ru',
-      '/website?design=coastal','/guest?lang=ru','/owner?lang=ru','/growth?lang=ru','/invitation?lang=ru']) {
+      '/website?design=coastal',...['imperial','mediterranean','alpine','nordic','urban-loft','wellness','desert','avant-garde'].map(id=>'/website?design='+id+'&lang=ru'),'/guest?lang=ru','/owner?lang=ru','/growth?lang=ru','/invitation?lang=ru']) {
       await page.goto(root+'/preview'+suffix);
       await verify();
       if(width===390||width===1440) await shot(width+'-'+suffix.replace(/[^a-z]/gi,''));
     }
-    console.log('Browser: 10 layouts at '+width+'×'+height);
+    console.log('Browser: 18 layouts at '+width+'×'+height);
   }
   await page.setViewportSize({width:390,height:844});
   await page.goto(root+'/preview');
