@@ -51,7 +51,8 @@ export function context({h,slug,page,q,session,now}) {
   const photo=(key,alt='',cls='',eager=false)=>{
     const name=Object.hasOwn(h.photos,key)?h.photos[key]:key;
     const src=path+'/media/';
-    const responsive=name===h.photos.hero?' srcset="'+src+h.photos.compact+'.webp 1024w, '+src+name+'.webp 1672w" sizes="100vw"':'';
+    const sizes=cls==='atelier-photo'?'(max-width: 360px) 90vw, (max-width: 740px) 45vw, (max-width: 1100px) 30vw, 24vw':cls==='backdrop'||eager?'100vw':'(max-width: 740px) 90vw, 55vw';
+    const responsive=name===h.photos.hero&&h.photos.compact!==name?' srcset="'+src+h.photos.compact+'.webp 1024w, '+src+name+'.webp 1672w" sizes="'+sizes+'"':'';
     return '<img class="'+cls+'" src="'+src+name+'.webp"'+responsive+' alt="'+e(alt)+'" decoding="async" '+
       (eager?'fetchpriority="high"':'loading="lazy"')+'>';
   };
