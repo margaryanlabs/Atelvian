@@ -65,7 +65,7 @@ test('collection routes are isolated from staging, the main page and other prefi
   assert.equal((await staged('/preview')).status,404);
 });
 
-test('a hotel is built from data, supports four designs and fails on unsafe or inconsistent values',async t=>{
+test('a hotel is built from data, supports twelve designs and fails on unsafe or inconsistent values',async t=>{
   const original=structuredClone(sample);
   const h=hotel({...sample,name:'Maison du Lac',languages:['ru'],rooms:[sample.rooms[1]],services:[]});
   assert.equal(h.locale,'ru');
@@ -77,10 +77,14 @@ test('a hotel is built from data, supports four designs and fails on unsafe or i
     assert.throws(()=>hotel({...h,...change}));
   }
   const request=await serve(t,createServer());
+  assert.equal(designs.length,12);
+  assert.equal(new Set(designs.map(d=>d.collection)).size,12);
   for (const {collection} of designs) {
     const r=await request('/preview/website?design='+collection);
     assert.match(r.body,new RegExp('theme-'+collection));
     assert.match(r.body,/id="reserve"/);
+    assert.doesNotMatch(r.body,/undefined\.webp|>undefined</);
+    assert.equal(r.status,200);
     assert.match(r.body,/Suite Bellagio/);
   }
 });
