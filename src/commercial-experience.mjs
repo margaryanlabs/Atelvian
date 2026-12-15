@@ -1,5 +1,6 @@
 // Grand Arrival: public-facing, isolated product preview. No customer writes.
 import {renderLivingHotel} from './living-hotel.mjs';
+import {renderCommandShowcase,renderOperationsShowcase,renderCommerceShowcase,renderGrowthShowcase} from './renaissance-command.mjs';
 import {renderGuestShowcase,renderConciergeShowcase,renderPhysicalShowcase,renderBrandShowcase} from './renaissance-guest.mjs';
 import {renderArrival,renderTransformation,renderTransformationComparison} from './grand-arrival.mjs';
 import {renderWebsiteShowcase,renderWorlds,renderReserveShowcase} from './renaissance-worlds.mjs';
@@ -49,11 +50,11 @@ export function renderCommercialFlagship(query,collections,renderROI){
  scene('l09','CONCIERGE','Hospitality that listens.','<p class="ga-intro">Follow a guest request from conversation to service completion. See both sides of the experience.</p>'+renderConciergeShowcase(),'r2-concierge-scene'),
  scene('l10','PHYSICAL COLLECTION','Intelligence, beautifully placed.',renderPhysicalShowcase(),'r2-physical-scene'),
  scene('l11','BRAND STUDIO','A world with your signature.','<p class="ga-intro">One considered identity, from website to the smallest detail of the stay.</p>'+renderBrandShowcase(),'r2-brand-scene'),
- scene('l12','HOTEL COMMAND','Know what matters today.','<p class="ga-intro">Bring the hotel’s setup, reservations and service attention into one owner experience.</p>'+renderLivingCommand(),'ga-dark'),
- scene('l13','LIVING OPERATIONS','From request to room ready.',''+renderLivingHotel(query,'/')+flow(['Guest asks','Team receives','Service begins','Room ready','Guest informed'])+link('/guest-demo','Try the service sequence')+' '+link('/staff-demo','Explore staff workspace')),
- scene('l14','COMMERCE','Create more reasons to enjoy the stay.','<div class="ga-experiences"><article><h3>Dining</h3><p>Digital menus and room-service requests.</p></article><article><h3>Transfer</h3><p>Hotel-arranged transport.</p></article><article><h3>Experiences</h3><p>Additional services and special offers.</p></article></div><p class="ga-note">Planned commerce capabilities; no live orders or charges in this preview.</p>'),
- scene('l15','GROWTH INTELLIGENCE','Be discovered. Be chosen.','<p class="ga-intro">Technical SEO, local hotel facts, direct booking analytics and evidence-based AI discovery.</p>'+renderLivingGrowth(),'ga-dark'),
- scene('l16','THE ECONOMICS','What could direct booking change?',renderROI(query)),
+ scene('l12','HOTEL COMMAND','Know what matters today.','<p class="ga-intro">A considered command centre for the entire hotel. Explore a reference workspace.</p>'+renderCommandShowcase(),'r2-command-scene'),
+ scene('l13','LIVING OPERATIONS','Every room. Every moment. In harmony.',renderOperationsShowcase(),'ga-dark r2-operations-scene'),
+ scene('l14','COMMERCE','Beyond the room.',renderCommerceShowcase(),'r2-commerce-scene'),
+ scene('l15','GROWTH INTELLIGENCE','Be discovered. Be chosen. Be booked directly.','<p class="ga-intro">SEO, AI discovery and direct business, with evidence behind every observation.</p>'+renderGrowthShowcase(),'r2-growth-scene'),
+ scene('l16','THE ECONOMICS','Clarity behind every decision.','<p class="ga-intro">Explore the economics of your own property under explicit assumptions. This is a model, not a profit forecast.</p>'+renderROI(query,'l16'),'ga-dark r2-economics-scene'),
  scene('l17','ONE CONNECTED HOTEL','One platform. Many possibilities.',''+flow(['Create','Operate','Grow'])+'<p>Explore the product experiences available in this private preview.</p>'+link('/experience','Explore the platform','ga-button')),
  scene('l18','HOSPITALITY STORIES','Every hotel has a story.','<p class="ga-intro">Explore our fictional design references. Real client stories will appear only with permission and verified results.</p>'+link('/demo/heritage-court','Visit Heritage Court')),
  scene('l19','MEMBERSHIP','A simple path to your digital hotel.',priceCards()),
