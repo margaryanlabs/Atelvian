@@ -668,3 +668,80 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:2px 0 
  .guest-qr{padding:14px 6px}
  .handoff-stage a{padding:12px}
 }
+
+
+/* Renaissance R2: touch-first layout, editorial hierarchy and stable exhibit sizing. */
+html:has(.presentation){scroll-snap-type:none;scroll-padding-top:var(--top)}
+.presentation .scene{scroll-snap-align:none}
+.presentation .scene:not(.arrival):not(.finale){min-height:auto}
+.presentation .scene:not(.arrival):not(.finale)>.frame{padding-block:clamp(120px,11vw,175px)}
+.presentation .scene:not(.arrival).waiting .frame{opacity:1;transform:none}
+.presentation .waiting .exhibit,.presentation .waiting .sample{transform:none}
+.presentation .guest-qr>svg{width:min(100%,120px);height:auto;max-height:120px;aspect-ratio:1;flex:none}
+.presentation .guest-qr{max-width:180px}
+.presentation .discovery-path{gap:10px}
+.presentation .discovery-path span{position:relative;padding:20px 14px;min-height:96px;display:flex;flex-direction:column;justify-content:center}
+.search-mast{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:16px}
+.search-mast span{font:400 27px/1 var(--serif);color:#20382f}
+.search-mast small{font-size:10px;text-align:right}
+.query-line{padding:12px 14px;display:flex;align-items:center;gap:9px;border:1px solid #d9d2c5;background:#fcfbf8;border-radius:5px;font-size:13px;line-height:1.5}
+.query-line .icon{width:17px}
+.result-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,25%);gap:16px;align-items:start;margin-top:18px}
+.result-layout h3{font-size:clamp(25px,2.8vw,42px);line-height:1.1;margin:7px 0;color:#20382f}
+.result-layout p{font-size:14px;margin:10px 0}
+.result-layout img{height:clamp(85px,12vw,160px);border-radius:4px}
+.source-line{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid #d9d2c5;font-size:13px}
+.discovery-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-top:16px}
+.discovery-actions .cta{min-height:44px;padding:11px 15px;font-size:12px;gap:10px;margin:0}
+.discovery-actions .text-link{font-size:12px}
+.discovery-experience .tab-bar{gap:clamp(8px,2vw,24px)}
+.discovery-experience .tab-bar button{min-width:0;flex:1;font-size:13px;white-space:nowrap}
+.discovery-experience .search{padding:clamp(20px,3vw,38px)}
+.discovery-experience .search article{padding-top:18px}
+.presentation #discovery .frame{grid-template-columns:minmax(0,35fr) minmax(0,65fr)}
+.presentation #website .copy h2,.presentation #guest .copy h2{max-width:11ch}
+.presentation #identity .print>div{background:#fcfbf8;border:1px solid #d9d2c5;box-shadow:0 12px 40px #25262214}
+.presentation #growth .readiness{border-top:3px solid #20382f}
+.presentation .arrival-copy{width:auto;max-width:100%}
+.presentation .arrival .frame{padding-bottom:calc(var(--bottom) + 32px)}
+.presentation #atelier .section-heading{max-width:850px;margin-bottom:38px}
+.presentation .transport{height:76px}
+.presentation.reading .transport{background:#111513f5}
+.presentation #invitation .frame{min-height:80svh;display:grid;place-items:center}
+@media(min-width:741px) and (max-width:1100px){
+ .presentation .scene:not(.arrival):not(.finale)>.frame{padding-block:calc(var(--top) + 35px) calc(var(--bottom) + 40px)}
+ .presentation #discovery .frame{grid-template-columns:minmax(0,1fr)}
+ .presentation .scene.split .frame,.presentation .scene.split.flip .frame{grid-template-columns:minmax(0,1fr)}
+ .presentation .scene.split .copy{order:0}
+ .presentation .scene.split .exhibit{max-width:780px;margin-inline:auto}
+ .presentation .copy h2{font-size:clamp(52px,8vw,82px)}
+ .presentation .copy p{max-width:60ch}
+ .presentation .guest-stage .phone{width:min(62%,300px)}
+}
+@media(max-width:740px){
+ .presentation .mast{min-height:68px}
+ .presentation .transport{height:64px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .presentation .scene:not(.arrival):not(.finale)>.frame{padding-block:88px}
+ .presentation #discovery .frame{grid-template-columns:minmax(0,1fr)}
+ .presentation .scene.split .frame,.presentation .scene.split.flip .frame{grid-template-columns:minmax(0,1fr)}
+ .presentation .copy h2{font-size:clamp(40px,10vw,64px);line-height:1.02}
+ .presentation .arrival h1{font-size:clamp(58px,15vw,110px);line-height:.98;max-width:100%}
+ .presentation .arrival h1.long-name{font-size:clamp(48px,12vw,78px)}
+ .presentation .arrival-copy .start{flex-wrap:wrap;gap:12px}
+ .presentation .scene .frame{width:90%}
+ .presentation .discovery-path span{min-height:76px;padding:10px 8px}
+ .presentation .discovery-path small{font-size:8px}
+ .search-mast span{font-size:23px}
+ .result-layout{gap:10px}
+ .discovery-actions .cta{width:100%;justify-content:space-between}
+ .presentation .guest-qr>svg{max-width:96px;max-height:96px}
+ .presentation .guest-qr{max-width:125px}
+ .presentation #guest .phone{max-width:245px}
+ .presentation .copy>.cta{max-width:100%}
+}
+@media(max-width:380px){
+ .presentation .discovery-path{gap:4px}
+ .discovery-experience .search{padding:15px}
+ .discovery-experience .tab-bar button{font-size:11px}
+ .discovery-experience .tab-bar .icon{width:14px}
+}
