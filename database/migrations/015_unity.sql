@@ -8,6 +8,12 @@ language sql stable security definer set search_path=pg_catalog,atl_private as $
  and exists(select 1 from atl_private.memberships a where a.org_id=o and a.user_id=atl_private.actor_id() and ((a.role='owner' and a.property_id is null) or (a.role in ('manager','reception') and a.property_id=p)))
 $$;
 grant create on schema atl_private to atl_staff_directory;
+-- Temporary managed-PostgreSQL migration administrator membership only.
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('grant %I to %I with inherit true, set true granted by %I','atl_staff_directory',current_user,current_user);
+ end if;
+end $$;
 alter function atl_private.unity_workers(uuid,uuid) owner to atl_staff_directory;
 revoke create on schema atl_private from atl_staff_directory;
 revoke all on function atl_private.unity_workers(uuid,uuid) from public;
@@ -38,4 +44,9 @@ language sql stable security invoker set search_path=pg_catalog,atl_private as $
 $$;
 revoke all on function atl_private.unity_properties() from public;
 grant execute on function atl_private.unity_properties() to atl_foundation_executor;
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('revoke %I from %I granted by %I','atl_staff_directory',current_user,current_user);
+ end if;
+end $$;
 commit;

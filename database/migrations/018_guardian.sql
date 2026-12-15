@@ -24,6 +24,12 @@ begin
  return new;
 end $$;
 grant create on schema atl_private to atl_retention_executor;
+-- Temporary managed-PostgreSQL migration administrator membership only.
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('grant %I to %I with inherit true, set true granted by %I','atl_retention_executor',current_user,current_user);
+ end if;
+end $$;
 alter function atl_private.guardian_checkout_revoke() owner to atl_retention_executor;
 revoke create on schema atl_private from atl_retention_executor;
 revoke all on function atl_private.guardian_checkout_revoke() from public;
@@ -57,5 +63,10 @@ begin
  values(r.org_id,p,rm.id,'cleaning') returning id into turnaround;
  -- Checkout trigger revokes all surviving stay capabilities in this transaction.
  return jsonb_build_object('bookingId',b,'stayId',s.id,'roomId',rm.id,'roomVersion',rm.version,'turnaroundTaskId',turnaround,'outstanding',r.total-r.paid);
+end $$;
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('revoke %I from %I granted by %I','atl_retention_executor',current_user,current_user);
+ end if;
 end $$;
 commit;

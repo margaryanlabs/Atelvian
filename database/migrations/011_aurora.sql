@@ -120,6 +120,12 @@ end $$;
 -- Checkout retention: delete preferences in the same transaction as state change.
 -- No cross-stay memory and no background retention job.
 create role atl_retention_executor nologin noinherit nobypassrls;
+-- Temporary managed-PostgreSQL migration administrator membership only.
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('grant %I to %I with inherit true, set true granted by %I','atl_retention_executor',current_user,current_user);
+ end if;
+end $$;
 grant usage,create on schema atl_private to atl_retention_executor;
 grant select(stay_id),delete on atl_private.stay_preferences to atl_retention_executor;
 create policy aurora_retention_read on atl_private.stay_preferences for select to atl_retention_executor using(true);
@@ -137,4 +143,9 @@ create trigger aurora_checkout_purge after update of state on atl_private.stays 
 revoke all on function atl_private.aurora_service(uuid,text,text,bigint),atl_private.aurora_active(uuid,uuid,integer,boolean),atl_private.aurora_transition(uuid,uuid,integer,text),atl_private.aurora_report(uuid),atl_private.aurora_guest(text,text,jsonb) from public;
 grant execute on function atl_private.aurora_service(uuid,text,text,bigint),atl_private.aurora_active(uuid,uuid,integer,boolean),atl_private.aurora_transition(uuid,uuid,integer,text),atl_private.aurora_report(uuid) to atl_operations_executor;
 grant execute on function atl_private.aurora_guest(text,text,jsonb) to atl_identity_executor;
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('revoke %I from %I granted by %I','atl_retention_executor',current_user,current_user);
+ end if;
+end $$;
 commit;

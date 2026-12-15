@@ -2,6 +2,12 @@
 begin;
 create role atl_intake_executor nologin noinherit nobypassrls;
 create role atl_intake_writer nologin noinherit nobypassrls;
+-- Temporary managed-PostgreSQL migration administrator membership only.
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('grant %I to %I with inherit true, set true granted by %I','atl_intake_writer',current_user,current_user);
+ end if;
+end $$;
 grant usage on schema atl_private to atl_intake_executor,atl_intake_writer;
 create table atl_private.presentation_requests(
  request_id uuid primary key,
@@ -78,4 +84,9 @@ begin
 end $$;
 revoke all on function atl_private.sovereign_list(),atl_private.sovereign_transition(uuid,integer,text) from public;
 grant execute on function atl_private.sovereign_list(),atl_private.sovereign_transition(uuid,integer,text) to atl_commercial_executor;
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('revoke %I from %I granted by %I','atl_intake_writer',current_user,current_user);
+ end if;
+end $$;
 commit;
