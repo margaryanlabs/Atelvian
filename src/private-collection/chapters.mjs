@@ -40,7 +40,7 @@ export function designSelector(c,active=false) {
   return `<div class="directions imperial-atelier">${designs.map(({collection,name},i)=>{
     const [image,en,ru,descriptionEn,descriptionRu]=directions[collection];
     return `<a class="sample ${collection}" href="${url('website',{design:collection})}" ${design===collection&&active?'aria-current="true"':''}>
-    ${photo(image)}<span>${pad(i+1)} ${icon('up')}</span>
+    ${photo(image,'','atelier-photo')}<span>${pad(i+1)} ${icon('up')}</span>
     <div><small>ATELVIAN / ${t(en,ru)}</small><strong>${name}</strong><small class="atelier-description">${t(descriptionEn,descriptionRu)}</small><span class="atelier-open">${t('Explore design','Изучить дизайн')} ${icon('arrow')}</span></div></a>`;}).join('')}</div>`;
 }
 
@@ -238,7 +238,7 @@ export function presentation(c) {
     growthChecks(c),action(url('growth'),t('Open observatory','Открыть обзор')),'','exterior');
 
   scene('atelier',`<div class="section-heading"><span class="eyebrow ruled">11 &nbsp; ${t('Design Atelier','Дизайн-ателье')}</span>
-    <h2>${t('One address, <i>twelve expressions.</i>','Один отель, <i>четыре стиля.</i>')}</h2></div>
+    <h2>${t('One address, <i>twelve expressions.</i>','Один отель, <i>двенадцать стилей.</i>')}</h2></div>
     ${designSelector(c)}`);
 
   split(t('Each request, <i>connected.</i>','Одна заявка, <i>вся команда.</i>'),
