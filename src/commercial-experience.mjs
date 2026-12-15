@@ -1,5 +1,6 @@
 // Grand Arrival: public-facing, isolated product preview. No customer writes.
 import {renderLivingHotel} from './living-hotel.mjs';
+import {renderGuestShowcase,renderConciergeShowcase,renderPhysicalShowcase,renderBrandShowcase} from './renaissance-guest.mjs';
 import {renderArrival,renderTransformation,renderTransformationComparison} from './grand-arrival.mjs';
 import {renderWebsiteShowcase,renderWorlds,renderReserveShowcase} from './renaissance-worlds.mjs';
 import {renderLivingArchitect,renderLivingWebsite,renderLivingGuest,renderLivingConcierge,renderLivingCommand,renderLivingGrowth} from './landing-intelligence.mjs';
@@ -44,10 +45,10 @@ export function renderCommercialFlagship(query,collections,renderROI){
  scene('l05','THE COLLECTIONS','Twelve worlds. One unmistakable identity.','<p class="ga-intro">Twelve architectural directions. Explore individual concept properties and find a direction for yours.</p>'+gallery,'r2-worlds-scene'),
  scene('l06','PREMIUM RESERVE','Make direct booking a beautiful experience.',renderReserveShowcase(),'r2-reserve-scene'),
  scene('l07','DIRECT INDEPENDENCE','Your guests. Your relationship. Your revenue.','<div class="ga-stat"><strong>0%</strong><p>Target ATELVIAN commission on direct reservations. Subscription model; external payment or provider costs may apply.</p></div>'+renderROI(query,'l07'),'ga-dark r2-independence-scene'),
- scene('l08','GUEST INTELLIGENCE','A more personal stay.',renderLivingGuest()),
- scene('l09','CONCIERGE','Care that begins with a conversation.','<div class="ga-split"><div><p class="ga-intro">The planned concierge brings approved hotel knowledge and service requests into one experience.</p>'+link('/guest-demo','Try guest service','ga-button')+'</div>'+renderLivingConcierge()+'</div>'),
- scene('l10','PHYSICAL COLLECTION','Every detail belongs.','<div class="ga-physical"><article><span>IVORY HOUSE</span><h3>Welcome.</h3><p>Guest information card</p></article><article><span>ATELVIAN COLLECTION</span><h3>204</h3><p>Room plaque study</p></article></div><p>Explore vector print specimens. Live guest QR and NFC activation require verification.</p>'+link('/brand-demo','Discover physical materials')),
- scene('l11','BRAND STUDIO','An identity beyond the website.','<p class="ga-intro">Bring the hotel’s visual character into its digital and physical materials.</p>'+link('/brand-demo','Explore the studio','ga-button')),
+ scene('l08','GUEST INTELLIGENCE','A more personal stay.',renderGuestShowcase(),'r2-guest-scene'),
+ scene('l09','CONCIERGE','Hospitality that listens.','<p class="ga-intro">Follow a guest request from conversation to service completion. See both sides of the experience.</p>'+renderConciergeShowcase(),'r2-concierge-scene'),
+ scene('l10','PHYSICAL COLLECTION','Intelligence, beautifully placed.',renderPhysicalShowcase(),'r2-physical-scene'),
+ scene('l11','BRAND STUDIO','A world with your signature.','<p class="ga-intro">One considered identity, from website to the smallest detail of the stay.</p>'+renderBrandShowcase(),'r2-brand-scene'),
  scene('l12','HOTEL COMMAND','Know what matters today.','<p class="ga-intro">Bring the hotel’s setup, reservations and service attention into one owner experience.</p>'+renderLivingCommand(),'ga-dark'),
  scene('l13','LIVING OPERATIONS','From request to room ready.',''+renderLivingHotel(query,'/')+flow(['Guest asks','Team receives','Service begins','Room ready','Guest informed'])+link('/guest-demo','Try the service sequence')+' '+link('/staff-demo','Explore staff workspace')),
  scene('l14','COMMERCE','Create more reasons to enjoy the stay.','<div class="ga-experiences"><article><h3>Dining</h3><p>Digital menus and room-service requests.</p></article><article><h3>Transfer</h3><p>Hotel-arranged transport.</p></article><article><h3>Experiences</h3><p>Additional services and special offers.</p></article></div><p class="ga-note">Planned commerce capabilities; no live orders or charges in this preview.</p>'),

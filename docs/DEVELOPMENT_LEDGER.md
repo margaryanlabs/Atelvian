@@ -65,5 +65,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | HOSTED CONNECTIVITY | IN_PROGRESS | both services live; locked health and /studio 503 verified externally; project-bound read-only Auth/TCP startup probe and tests added; actual network evidence and credentials pending |
 | RENAISSANCE 2.0 / L01–L03 | IN_PROGRESS | cinematic split arrival, linked sample devices, comparison and native Architect canvas controls; build and browser QA pending |
 | RENAISSANCE 2.0 / L04–L07 | IN_PROGRESS | native website page/device switching, collection scroll library, validated reservation entry and reused direct economics; build and browser QA pending |
+| RENAISSANCE 2.0 / L08–L11 | IN_PROGRESS | native guest navigation, paired guided service stages, real vector assets and brand previews; build and browser QA pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.
