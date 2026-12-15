@@ -51,8 +51,27 @@ for (const form of all('form.booking')) {
   syncDates();
 }
 get('.review>a')?.addEventListener('click',()=>{get('#edit').open=true});
+const imperialROI=get('[data-imperial-roi]');
+if(imperialROI) {
+  const fields=Object.fromEntries([...imperialROI.querySelectorAll('[data-roi-field]')].map(el=>[el.dataset.roiField,el]));
+  const money=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:imperialROI.dataset.currency});
+  const val=key=>{const el=fields[key],n=Number(el.value);return Number.isFinite(n)?Math.min(Number(el.max),Math.max(Number(el.min),n)):0};
+  const update=()=>{
+    const adr=val('adr'),occupancy=val('occupancy'),otaShare=val('otaShare'),commission=val('commission'),shift=val('shift');
+    const net=Number(imperialROI.dataset.rooms)*30*adr*occupancy/100*otaShare/100*shift/100*commission/100-Number(imperialROI.dataset.cost);
+    imperialROI.querySelector('[data-savings]').value=money.format(net);
+    imperialROI.querySelector('[data-year]').textContent=money.format(net*12-Number(imperialROI.dataset.setup));
+    fields.shift.previousElementSibling.value=shift+'%';
+    const before=100-otaShare,after=before+otaShare*shift/100;
+    imperialROI.querySelector('[data-direct-before]').textContent=before.toFixed(1)+'%';
+    imperialROI.querySelector('[data-direct-after]').textContent=after.toFixed(1)+'%';
+    imperialROI.querySelector('[data-direct-progress]').value=after;
+  };
+  for(const el of Object.values(fields)){el.addEventListener('input',update);el.addEventListener('change',()=>{el.value=val(el.dataset.roiField);update()})}
+  update();
+}
 const shift=get('[data-shift]');
-if(shift) {
+if(shift && !imperialROI) {
   const money=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:shift.dataset.currency});
   shift.addEventListener('input',()=>{
     shift.previousElementSibling.value=shift.value+'%';
