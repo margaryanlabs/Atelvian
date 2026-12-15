@@ -33,11 +33,13 @@ export function designSelector(c,active=false) {
 }
 
 export function offerCard(c) {
-  const {h:{offer},copy,t,money}=c;
-  return `<div class="paper proposal-card"><span class="eyebrow">${e(offer.plan)} · ATELVIAN</span>
-    <div class="pair"><div><small>${t('Implementation','Внедрение')}</small><strong>${money(offer.setup)}</strong></div>
-    <div><small>${t('Per month','В месяц')}</small><strong>${money(offer.monthly)}</strong></div></div>
-    <p>${copy(offer.scope)}</p><small>${copy(offer.terms)}</small></div>`;
+  const {h:{offer,name},copy,t,money}=c;
+  return `<div class="paper proposal-card imperial-proposal"><div class="imperial-proposal-head"><span class="eyebrow">ATELVIAN / PRIVATE PROPOSAL</span><h3>${e(offer.plan)}</h3><small>${t('Prepared for','Подготовлено для')} ${e(name)}</small></div>
+    <div class="pair"><div><small>${t('Implementation','Внедрение')}</small><strong>${money(offer.setup)}</strong><small>${t('One-time','Разово')}</small></div>
+    <div><small>${t('Per month','В месяц')}</small><strong>${money(offer.monthly)}</strong><small>${t('Subscription','Подписка')}</small></div></div>
+    <div class="imperial-proposal-scope"><span class="eyebrow">${t('Proposed scope','Предлагаемый объём работ')}</span><p>${copy(offer.scope)}</p></div>
+    <div class="imperial-proposal-terms"><span class="eyebrow">${t('Terms','Условия')}</span><small>${copy(offer.terms)}</small></div>
+    <div class="imperial-proposal-foot">${icon('lock')}<small>${t('Private discussion · No paid commitment','Персональное обсуждение · Без финансовых обязательств')}</small></div></div>`;
 }
 
 export function discovery(c) {
