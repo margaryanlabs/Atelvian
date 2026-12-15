@@ -255,3 +255,23 @@ test('Imperial cover, service journey and owner overview preserve the demo bound
     assert.match(r.body,lang==='en'?/Illustration only. Open the guest and owner demos/:/Иллюстрация. Откройте демо гостя и владельца/);
   }
 });
+
+test('Imperial website preview, revenue inputs, growth evidence and atelier preserve existing routes',async t=>{
+  const request=await serve(t,createServer());
+  for(const lang of ['en','ru']){
+    const r=await request('/preview?lang='+lang);
+    assert.equal(r.status,200);
+    const website=r.body.match(/<div class="imperial-website" data-tabs>[\s\S]*?<div class="imperial-website-footer">/)?.[0];
+    assert.ok(website);
+    assert.equal((website.match(/<article(?: hidden)?>/g)||[]).length,4);
+    assert.match(r.body,/class="imperial-reservation"/);
+    for(const key of ['adr','occupancy','otaShare','commission','shift'])assert.match(r.body,new RegExp('data-roi-field="'+key+'"'));
+    assert.match(r.body,/data-direct-after/);
+    assert.match(r.body,/class="imperial-growth paper readiness"/);
+    assert.match(r.body,lang==='en'?/Not connected/:/Не подключено/);
+    for(const design of designs)assert.match(r.body,new RegExp('class="sample '+design.collection+'"'));
+    const growth=await request('/preview/growth?lang='+lang,r.cookie);
+    assert.equal(growth.status,200);
+    assert.match(growth.body,/imperial-growth-measure/);
+  }
+});
