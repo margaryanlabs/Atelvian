@@ -60,5 +60,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | HOSTED ROLLBACK VERIFICATION | IN_PROGRESS | 11/14 SQL fixtures passed on empty hosted database with rollback; 3 blocked by tool, zero residual records/grants; public project ref and URL saved in Render; runtime remains disabled |
 | LOCKED RUNTIME DRIVERS | IN_PROGRESS | recovered npm-generated lock, pinned dependencies, offline driver smoke and audit gates, opt-in staging image; deployment verification and live runtime pending |
 | RUNTIME BUILD REPAIR | IN_PROGRESS | fix unprivileged npm ci workspace ownership after observed EACCES; release checks retained |
+| PRIVATE ACTIVATION GATE | IN_PROGRESS | external staging now requires independent SHA256 access digest + edge approval; HTTP boundary native tests authored; actual staging service, TLS/edge, credential provisioning and OAuth acceptance pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.

@@ -1,3 +1,4 @@
+import {protectStagingServer} from './private-stage-gate.mjs';
 import {stagingConfig,poolRoles} from './staging-config.mjs';
 export const stagingSignatures=Object.freeze({
  identity:Object.freeze(['vault_issue_staff(uuid,text,integer)','vault_resolve_staff(text)','vault_revoke_staff(text)','vault_issue_guest(uuid,uuid,text)','vault_resolve_guest(text)','vault_revoke_guest(uuid,uuid)','flow_guest(text,text,jsonb)','synapse_guest_fact(text,text,text)','aurora_guest(text,text,jsonb)']),
@@ -37,6 +38,7 @@ export async function prepareStaging({env,Pool,createClient,compose}={}){
  try{
   for(const [kind,p] of Object.entries(cfg.pools)){pools[kind]=new Pool(p.options);pools[kind].on('error',()=>{ /* provider errors are not printed with credentials */ });await verifyStagingPool(pools[kind],kind,p.login)}
   const server=compose({pools:{identityPool:pools.identity,foundationPool:pools.foundation,operationsPool:pools.operations,commercialMode:false},createClient,supabaseUrl:cfg.supabaseUrl,publishableKey:cfg.publishableKey,origin:cfg.origin,sessionKey:cfg.sessionKey,allowAttempt:createStagingRateGuard(pools.rate),runtimeMode:'isolated-staging'});
+  if(cfg.stageAccessDigest)protectStagingServer(server,{origin:cfg.origin,digest:cfg.stageAccessDigest});
   return {server,port:cfg.port,bind:cfg.bind,closePools};
  }catch(e){await closePools();throw e}
 }

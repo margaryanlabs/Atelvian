@@ -16,6 +16,8 @@ export function stagingConfig(env){
  const port=Number(env.PORT??3000);if(!Number.isInteger(port)||port<1||port>65535)invalid('PORT');
  const bind=env.ATELVIAN_BIND??'127.0.0.1';if(!['127.0.0.1','0.0.0.0'].includes(bind))invalid('ATELVIAN_BIND');
  if(bind==='0.0.0.0'&&env.ATELVIAN_PRIVATE_EDGE!=='YES')throw Error('Private authenticated edge required');
+ const stageAccessDigest=env.ATELVIAN_STAGE_ACCESS_SHA256??'';
+ if((bind==='0.0.0.0'||stageAccessDigest)&&!/^[a-f0-9]{64}$/.test(stageAccessDigest))throw Error('Private staging access digest required');
  const pools={},endpoints=new Set(),users=new Set();
  for(const [kind,role] of Object.entries(poolRoles)){
   const k='ATELVIAN_DB_'+kind.toUpperCase()+'_URL';let u;
@@ -31,5 +33,5 @@ export function stagingConfig(env){
   pools[kind]={role,login,options:{connectionString:env[k],ssl:{ca,rejectUnauthorized:true},max:2,connectionTimeoutMillis:5000,idleTimeoutMillis:10000,statement_timeout:10000,application_name:'atelvian-staging-'+kind}};
  }
  if(endpoints.size!==1||users.size!==4)throw Error('Four distinct logins on one isolated database endpoint required');
- return {origin,supabaseUrl,projectRef,publishableKey,sessionKey,port,bind,pools};
+ return {origin,supabaseUrl,projectRef,publishableKey,sessionKey,port,bind,pools,stageAccessDigest};
 }

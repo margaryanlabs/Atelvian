@@ -45,3 +45,10 @@ test('hosted Auth and every database login are pinned to one explicit project',(
   {ATELVIAN_DB_RATE_URL:pooled.ATELVIAN_DB_RATE_URL.replace('pooler.supabase.com','pooler.supabase.com.example')}
  ])assert.throws(()=>stagingConfig({...pooled,...patch}));
 });
+
+test('non-loopback staging requires independent access digest, not just edge flag',()=>{
+ const external={...env,ATELVIAN_BIND:'0.0.0.0',ATELVIAN_PRIVATE_EDGE:'YES'};
+ assert.throws(()=>stagingConfig(external),/access digest required/);
+ assert.throws(()=>stagingConfig({...external,ATELVIAN_STAGE_ACCESS_SHA256:'fixture'}));
+ assert.equal(stagingConfig({...external,ATELVIAN_STAGE_ACCESS_SHA256:'a'.repeat(64)}).stageAccessDigest,'a'.repeat(64));
+});
