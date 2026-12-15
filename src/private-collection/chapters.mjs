@@ -23,13 +23,25 @@ export const chapters=[
 
 export function designSelector(c,active=false) {
   const {t,url,design,photo}=c;
-  const notes=[t('Warm editorial','Тёплая классика'),t('Formal symmetry','Симметрия'),
-    t('Graphic grid','Строгая сетка'),t('Open horizons','Свобода линий')];
-  const descriptors=[t('Quiet luxury · Natural textures','Тихая роскошь · Натуральные фактуры'),t('Classical proportions · Timeless detail','Классические пропорции · Детали'),t('Bold typography · Architectural rhythm','Выразительная типографика · Ритм'),t('Light spaces · A sense of escape','Светлые пространства · Свобода')];
-  return `<div class="directions imperial-atelier">${designs.map(({collection,name},i)=>`
-    <a class="sample ${collection}" href="${url('website',{design:collection})}" ${design===collection&&active?'aria-current="true"':''}>
-    ${photo(['hero','interior','journey','exterior'][i])}<span>${pad(i+1)} ${icon('up')}</span>
-    <div><small>ATELVIAN / ${notes[i]}</small><strong>${name}</strong><small class="atelier-description">${descriptors[i]}</small><span class="atelier-open">${t('Explore design','Изучить дизайн')} ${icon('arrow')}</span></div></a>`).join('')}</div>`;
+  const directions={
+    signature:['hero','Warm editorial','Тёплая классика','Quiet luxury · Natural textures','Тихая роскошь · Натуральные фактуры'],
+    heritage:['interior','Formal symmetry','Симметрия','Classical proportions · Timeless detail','Классические пропорции · Детали'],
+    metropolitan:['journey','Graphic grid','Строгая сетка','Bold typography · Architectural rhythm','Выразительная типографика · Ритм'],
+    coastal:['exterior','Open horizons','Свобода линий','Light spaces · A sense of escape','Светлые пространства · Свобода'],
+    imperial:['hero','Grand arrival','Торжественное прибытие','Deep tones · Formal elegance','Глубокие тона · Элегантность'],
+    mediterranean:['dining','Sunlit living','Солнечная жизнь','Warm earth · Open courtyards','Тёплые оттенки · Простор'],
+    alpine:['journey','Mountain retreat','Горное уединение','Timber tones · Natural calm','Древесные тона · Природный покой'],
+    nordic:['interior','Considered simplicity','Осмысленная простота','Clear grids · Calm neutrals','Чёткая сетка · Спокойные тона'],
+    'urban-loft':['interior','Industrial rhythm','Индустриальный ритм','Structural lines · Warm metal','Чёткие линии · Тёплый металл'],
+    wellness:['exterior','Restorative spaces','Пространство отдыха','Botanical tones · Gentle rhythm','Природные тона · Мягкий ритм'],
+    desert:['journey','Sculptural silence','Скульптурная тишина','Warm earth · Expansive space','Тёплая земля · Простор'],
+    'avant-garde':['dining','Artful contrast','Художественный контраст','Asymmetry · Expressive geometry','Асимметрия · Выразительная геометрия']
+  };
+  return `<div class="directions imperial-atelier">${designs.map(({collection,name},i)=>{
+    const [image,en,ru,descriptionEn,descriptionRu]=directions[collection];
+    return `<a class="sample ${collection}" href="${url('website',{design:collection})}" ${design===collection&&active?'aria-current="true"':''}>
+    ${photo(image)}<span>${pad(i+1)} ${icon('up')}</span>
+    <div><small>ATELVIAN / ${t(en,ru)}</small><strong>${name}</strong><small class="atelier-description">${t(descriptionEn,descriptionRu)}</small><span class="atelier-open">${t('Explore design','Изучить дизайн')} ${icon('arrow')}</span></div></a>`;}).join('')}</div>`;
 }
 
 export function offerCard(c) {
@@ -226,7 +238,7 @@ export function presentation(c) {
     growthChecks(c),action(url('growth'),t('Open observatory','Открыть обзор')),'','exterior');
 
   scene('atelier',`<div class="section-heading"><span class="eyebrow ruled">11 &nbsp; ${t('Design Atelier','Дизайн-ателье')}</span>
-    <h2>${t('One address, <i>four expressions.</i>','Один отель, <i>четыре стиля.</i>')}</h2></div>
+    <h2>${t('One address, <i>twelve expressions.</i>','Один отель, <i>четыре стиля.</i>')}</h2></div>
     ${designSelector(c)}`);
 
   split(t('Each request, <i>connected.</i>','Одна заявка, <i>вся команда.</i>'),
