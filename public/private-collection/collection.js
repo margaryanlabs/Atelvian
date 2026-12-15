@@ -56,7 +56,10 @@ if(shift) {
   const money=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:shift.dataset.currency});
   shift.addEventListener('input',()=>{
     shift.previousElementSibling.value=shift.value+'%';
-    get('[data-savings]').value=money.format(Number(shift.dataset.shift)*shift.value/100-shift.dataset.cost);
+    const net=Number(shift.dataset.shift)*Number(shift.value)/100-Number(shift.dataset.cost);
+    get('[data-savings]').value=money.format(net);
+    const annual=get('[data-year]');
+    if(annual) annual.textContent=money.format(net*12-Number(shift.dataset.setup||0));
   });
 }
 
