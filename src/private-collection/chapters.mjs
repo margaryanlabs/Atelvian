@@ -40,14 +40,18 @@ export function offerCard(c) {
 }
 
 export function discovery(c) {
-  const {t,h:{discovery:d},copy}=c;
-  return `<div class="discovery-experience"><div class="discovery-path"><span><small>01 · DISCOVER</small>${t('Search & AI','Поиск и ИИ')}</span><span><small>02 · EXPLORE</small>${t('Official website','Официальный сайт')}</span><span><small>03 · RESERVE</small>${t('Direct request','Прямая заявка')}</span></div><div class="paper search" data-tabs>
-    <div class="tab-bar"><button aria-pressed="true">${icon('search')} SEO</button><button aria-pressed="false">✧ GEO</button></div>
-    <article><small>${t('Search result preview','Пример в поисковой выдаче')}</small>
-    <h3>${copy(d.title)}</h3><p>${copy(d.description)}</p></article>
-    <article hidden><small>${t('Example AI answer','Пример ответа ИИ')}</small>
-    <h3>${copy(d.query)}</h3><p>${copy(d.answer)}</p><small>${copy(d.source)}</small></article>
-    <small>${t('Concept only. No ranking or citation data.','Макет без данных о позициях и цитировании.')}</small></div><div class="discovery-foundation"><span>Technical SEO</span><span>Local discovery</span><span>Structured data</span><span>GEO</span></div></div>`;
+  const {t,h,copy,url,photo}=c;const d=h.discovery;
+  return `<div class="discovery-experience">
+  <div class="discovery-path"><span><small>01 · DISCOVER</small>${t('Search & AI','Поиск и ИИ')}</span><span><small>02 · EXPLORE</small>${t('Official website','Официальный сайт')}</span><span><small>03 · RESERVE</small>${t('Direct request','Прямая заявка')}</span></div>
+  <div class="paper search" data-tabs>
+  <div class="tab-bar"><button type="button" aria-pressed="true">${icon('search')} SEO</button><button type="button" aria-pressed="false">✧ GEO</button><button type="button" aria-pressed="false">${icon('pin')} Local</button></div>
+  <article><div class="search-mast"><span>Google Search</span><small>${t('Illustrative result','Пример выдачи')}</small></div><div class="query-line">${icon('search')}${t('Find a hotel in','Найти отель в')} ${e(h.city)}</div>
+  <div class="result-layout"><div><small>${t('Official website · concept','Официальный сайт · концепт')}</small><h3>${copy(d.title)}</h3><p>${copy(d.description)}</p></div>${photo('hero')}</div></article>
+  <article hidden><div class="search-mast"><span>AI Discovery</span><small>${t('Illustrative answer','Пример ответа')}</small></div><div class="query-line">✧ ${copy(d.query)}</div><p>${copy(d.answer)}</p><div class="source-line">${icon('globe')} ${copy(d.source)}</div></article>
+  <article hidden><div class="search-mast"><span>Local Discovery</span><small>${t('Hotel profile concept','Концепт профиля')}</small></div><div class="result-layout"><div><h3>${e(h.name)}</h3><p>${copy(h.location)}</p><small>${t('Consistent location, room and contact information','Согласованные сведения о местоположении, номерах и контактах')}</small></div>${photo('exterior')}</div></article>
+  <small>${t('Illustration only. No ranking, referral or citation data.','Иллюстрация. Без фактических данных о позициях, переходах и цитировании.')}</small>
+  <div class="discovery-actions">${action(url('website'),t('Open official website concept','Открыть концепт сайта'),'up')}${action(url('website',{},'reserve'),t('Try direct booking','Попробовать бронирование'),'arrow','text-link')}</div>
+  </div><div class="discovery-foundation"><span>Technical SEO</span><span>Local discovery</span><span>Structured data</span><span>GEO</span></div></div>`;
 }
 
 export function bookingFields(c,room=0,params=new URLSearchParams()) {
@@ -104,7 +108,7 @@ export function presentation(c) {
     <div class="start">${action('#identity',t('Begin the journey','Начать путешествие'))}${chapterButton}</div></div>`;
   scene('arrival',hero,'hero');
 
-  split(t('The character of <i>a place.</i>','Характер <i>места.</i>'),copy(h.brand.story),
+  split(t('Let the world <i>discover you.</i>','Пусть мир <i>узнает о вас.</i>'),copy(h.brand.story),
     `<div class="print">${photo('exterior',h.city)}<div>${logo}<span>${e(h.name)}</span></div></div>`,
     `<small>${publicDemo?t('Fictional concept · Original illustrations','Вымышленная гостиница · Авторские иллюстрации'):t('Private design study','Персональная концепция дизайна')} · ${h.roomCount} ${t('rooms','номеров')}</small>`,'portrait');
 
@@ -139,7 +143,7 @@ export function presentation(c) {
   split(t('Already <i>at home.</i>','Уже <i>как дома.</i>'),
     t('When is breakfast? Can I have fresh towels? Open the guest view to try the concierge and follow a request.',
       'Когда завтрак? Можно свежие полотенца? Спросите консьержа и проследите за выполнением заявки.'),
-    `<div class="guest-stage"><a href="${url('guest')}" class="phone">${photo('dining')}<div>${logo}<h3>${c.status('guest')}</h3><small>${t('Room','Номер')} ${guest.room.label}</small><div class="guest-shortcuts">${[t('Wi-Fi','Wi-Fi'),t('Housekeeping','Уборка'),t('Concierge','Консьерж'),t('My stay','Мой визит')].map(v=>`<span>${v}</span>`).join('')}</div><p>${copy(h.facts.breakfast)}</p></div></a><div class="guest-qr">${logo}<strong>${e(h.name)}</strong>${qrSvg(h.qrEntry)}<small>${h.qrOrigin?t('Scan demo','Сканируйте демо'):t('QR specimen','Макет QR')}</small></div></div>`,
+    `<div class="guest-stage"><a href="${url('guest')}" class="phone">${photo('dining')}<div>${logo}<h3>${c.status('guest')}</h3><small>${t('Room','Номер')} ${guest.room.label}</small><div class="guest-shortcuts">${[t('Wi-Fi','Wi-Fi'),t('Housekeeping','Уборка'),t('Concierge','Консьерж'),t('My stay','Мой визит')].map(v=>`<span>${v}</span>`).join('')}</div><p>${copy(h.facts.breakfast)}</p></div></a><div class="guest-qr">${logo}<strong>${e(h.name)}</strong>${qrSvg(h.qrEntry).replace('<svg ','<svg width="120" height="120" ')}<small>${h.qrOrigin?t('Scan demo','Сканируйте демо'):t('QR specimen','Макет QR')}</small></div></div>`,
     action(url('guest'),t('Enter as a guest','Войти как гость'),'up'),'flip','interior');
 
   split(t('One request. <i>One hotel.</i>','Один запрос. <i>Вся гостиница.</i>'),
