@@ -26,12 +26,24 @@ document.addEventListener('click',event=>{
 for (const group of all('[data-tabs]')) {
   const buttons=group.querySelectorAll('.tab-bar button');
   const panels=group.querySelectorAll(':scope > article');
-  buttons.forEach((tab,i)=>tab.addEventListener('click',()=>{
+  if(!buttons.length || buttons.length!==panels.length) continue;
+  function activate(i,focus=false){
     buttons.forEach((button,j)=>{
       button.setAttribute('aria-pressed',String(i===j));
       panels[j].hidden=i!==j;
     });
-  }));
+    if(focus) buttons[i].focus();
+  }
+  buttons.forEach((tab,i)=>{
+    tab.addEventListener('click',()=>activate(i));
+    tab.addEventListener('keydown',event=>{
+      const next=event.key==='ArrowRight'?(i+1)%buttons.length:event.key==='ArrowLeft'?(i+buttons.length-1)%buttons.length:event.key==='Home'?0:event.key==='End'?buttons.length-1:-1;
+      if(next<0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      activate(next,true);
+    });
+  });
 }
 
 for (const form of all('form.booking')) {
@@ -127,7 +139,8 @@ for(const link of all('.language a')) {
 
 const scenes=all('.scene');
 if(scenes.length) {
-  soundscape(get('.sound'));
+  const sound=get('.sound');
+  if(sound) soundscape(sound);
   const progress=get('.counter progress');
   const next=get('[data-next]'),prev=get('[data-prev]');
   const scroll=get('.scroll');
@@ -163,15 +176,16 @@ if(scenes.length) {
   const reveal=new IntersectionObserver(entries=>{
     for(const entry of entries) if(entry.isIntersecting){
       entry.target.classList.remove('waiting');
+      entry.target.classList.add('imperial-revealed');
       reveal.unobserve(entry.target);
     }
   },{rootMargin:'0px 0px -8% 0px'});
   for(const scene of scenes.slice(1)){
-    scene.classList.add('waiting');
     reveal.observe(scene);
   }
   const observer=new IntersectionObserver(entries=>{
-    for(const entry of entries) if(entry.isIntersecting) select(scenes.indexOf(entry.target));
+    const active=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+    if(active) select(scenes.indexOf(active.target));
   },{rootMargin:'-48% 0px -48% 0px'});
   scenes.forEach(scene=>observer.observe(scene));
   document.addEventListener('keydown',event=>{
