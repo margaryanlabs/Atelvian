@@ -805,3 +805,47 @@ html:has(.presentation){scroll-snap-type:none;scroll-padding-top:var(--top)}
  .imperial-search .imperial-mast small{font-size:9px}
  .presentation #discovery .frame{padding-block:66px}
 }
+
+/* IMPERIAL 02 — a hotel-branded guest interface rather than a generic phone mockup. */
+.imperial-guest{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,29%);align-items:center;gap:clamp(14px,3vw,40px);max-width:650px;margin-inline:auto}
+.imperial-phone-shell{min-width:0;position:relative;display:flex;justify-content:center}
+.imperial-guest .imperial-phone{display:block;width:min(100%,345px);max-width:none;border:6px solid #142820;border-radius:34px;background:#fcfaf5;color:#25362d;overflow:hidden;text-decoration:none;box-shadow:0 25px 65px #18352c35;transition:transform .35s}
+.imperial-guest .imperial-phone:hover{transform:translateY(-4px)}
+.imperial-phone .imperial-phone-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#fcfaf5;text-align:left;font-size:10px;letter-spacing:.1em;min-height:42px}
+.imperial-phone-top .icon{width:16px;height:16px}
+.imperial-phone figure{position:relative;margin:0;isolation:isolate}
+.imperial-phone figure img{display:block;width:100%;height:clamp(130px,14vw,190px);object-fit:cover}
+.imperial-phone figure:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 10%,#071c17c9);z-index:0}
+.imperial-phone figcaption{position:absolute;inset:auto 14px 15px;z-index:1;color:white;text-align:left}
+.imperial-phone figcaption small{color:#f6e8d5;font-size:9px;letter-spacing:.12em}
+.imperial-phone figcaption h3{font:400 clamp(28px,3vw,39px)/1 var(--serif);margin:7px 0 0;overflow-wrap:anywhere}
+.imperial-phone .imperial-phone-content{text-align:left;padding:13px 14px 17px}
+.imperial-room{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:11px;color:#52625a;padding:2px 0 12px}
+.imperial-room strong{font-size:12px;color:#183a2d}
+.imperial-concierge{padding:13px;background:#17372c;color:#fbf7ec;border-radius:10px}
+.imperial-concierge>span{font-size:9px;letter-spacing:.1em;color:#e4cc9f}
+.imperial-concierge p{font-size:13px;line-height:1.45;margin:7px 0 0;color:inherit}
+.imperial-phone .guest-shortcuts{gap:7px;margin-top:10px}
+.imperial-phone .guest-shortcuts span{display:flex;min-width:0;flex-direction:column;gap:6px;align-items:flex-start;padding:11px 9px;border:1px solid #e2ded2;background:#f4f1e9;border-radius:8px;color:#254436;font-size:11px;overflow-wrap:anywhere}
+.imperial-phone .guest-shortcuts .icon{width:17px;height:17px}
+.imperial-phone .imperial-breakfast{font-size:11px;line-height:1.45;margin:11px 0;color:#52625a}
+.imperial-enter{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid #dfd9cc;padding-top:10px;font-size:11px;color:#1c4836}
+.imperial-enter .icon{width:14px;height:14px;flex:none}
+.imperial-guest .guest-qr{width:100%;max-width:none;position:relative;box-shadow:0 12px 38px #1428201e;padding:18px 10px;border-radius:8px}
+.imperial-guest .guest-qr .eyebrow{display:block;font-size:8px;letter-spacing:.1em;margin-bottom:10px;color:#826841}
+.imperial-guest .guest-qr p{font-size:10px;line-height:1.5;color:#52625a;margin:10px 0 0}
+@media(max-width:740px){
+ .presentation #guest .imperial-guest .imperial-phone{max-width:330px;width:100%}
+ .imperial-guest{grid-template-columns:minmax(0,1fr) minmax(82px,29%);gap:10px}
+ .imperial-guest .imperial-phone{border-width:4px;border-radius:26px}
+ .imperial-phone .imperial-phone-top{padding:10px;letter-spacing:.02em}
+ .imperial-phone .imperial-phone-content{padding:10px}
+ .imperial-phone figcaption{inset:auto 10px 12px}
+ .imperial-phone figcaption h3{font-size:27px}
+ .imperial-guest .guest-qr{max-width:125px;padding:12px 7px}
+ .imperial-guest .guest-qr strong{font-size:17px;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ .imperial-guest{grid-template-columns:minmax(0,1fr)}
+ .imperial-guest .guest-qr{max-width:220px;justify-self:center}
+}
