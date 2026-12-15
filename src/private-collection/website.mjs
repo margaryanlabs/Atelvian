@@ -52,7 +52,15 @@ function hotelHero(c) {
     signature:()=>heading+cover,
     heritage:()=>cover+`<div class="crest">${logo}${heading}</div>`,
     metropolitan:()=>heading+`<div class="diptych">${photo('journey',name,'cover',true)}${photo('interior')}</div>`,
-    coastal:()=>`<figure>${photo('exterior',name,'cover',true)}</figure>`+heading
+    coastal:()=>`<figure>${photo('exterior',name,'cover',true)}</figure>`+heading,
+    imperial:()=>cover+`<div class="imperial-hotel-crest">${logo}${heading}</div>`,
+    mediterranean:()=>`<div class="hotel-triptych">${photo('exterior',name,'cover',true)}${photo('dining')}${photo('interior')}</div>`+heading,
+    alpine:()=>`<div class="hotel-aside-image">${photo('journey',name,'cover',true)}<span>${copy(h.location)}</span></div>`+heading,
+    nordic:()=>heading+`<figure class="hotel-nordic-image">${photo('interior',name,'cover',true)}</figure>`,
+    'urban-loft':()=>`<div class="hotel-loft-heading">${heading}<small>01 / ${t('The stay','Проживание')}</small></div>`+`<div class="hotel-loft-image">${photo('interior',name,'cover',true)}${photo('journey')}</div>`,
+    wellness:()=>`<figure class="hotel-wellness-image">${photo('exterior',name,'cover',true)}</figure>`+heading,
+    desert:()=>`<div class="hotel-desert-image">${photo('journey',name,'cover',true)}</div>`+heading,
+    'avant-garde':()=>`<div class="hotel-avant-heading">${heading}</div><div class="hotel-avant-image">${photo('interior',name,'cover',true)}${photo('dining')}</div>`
   };
   return `${nav}<section class="hotel-hero">${layouts[design]()}</section>`;
 }
