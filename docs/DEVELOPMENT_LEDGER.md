@@ -58,5 +58,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | SOVEREIGN ACTIVATION | BLOCKED | new ATELVIAN Supabase project not visible; project-ref binding guard and mandatory Docker native release gate added; actual PostgreSQL/provider/lock/edge acceptance pending |
 | HOSTED SCHEMA ACTIVATION II | IN_PROGRESS | ATELVIAN Supabase 18/18 applied, 27/27 FORCE RLS, 41/41 staging signatures + grants, zero security advisor lints; SQL runtime fixtures/concurrency/restore, drivers and private runtime still pending |
 | HOSTED ROLLBACK VERIFICATION | IN_PROGRESS | 11/14 SQL fixtures passed on empty hosted database with rollback; 3 blocked by tool, zero residual records/grants; public project ref and URL saved in Render; runtime remains disabled |
+| LOCKED RUNTIME DRIVERS | IN_PROGRESS | recovered npm-generated lock, pinned dependencies, offline driver smoke and audit gates, opt-in staging image; deployment verification and live runtime pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.
