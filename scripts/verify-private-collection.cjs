@@ -57,6 +57,11 @@ async function audit(browser,origin,code) {
     assert.ok(await page.locator('.imperial-search article').nth(i).isVisible());
     assert.equal(await page.locator('.imperial-search article:visible').count(),1);
   }
+  const lastDiscovery=page.locator('.imperial-search .tab-bar button').last();
+  await lastDiscovery.press('ArrowRight');
+  assert.ok(await page.locator('.imperial-search article').first().isVisible());
+  await page.locator('.imperial-search .tab-bar button').first().press('End');
+  assert.ok(await page.locator('.imperial-search article').last().isVisible());
   await click('.counter');
   await click('#chapters a[href="#invisible"]');
   for(let i=0;i<4;i++){
@@ -113,6 +118,10 @@ async function audit(browser,origin,code) {
   }
   await page.setViewportSize({width:390,height:844});
   await page.goto(root+'/preview');
+  await page.locator('.imperial-chapter-shortcut').click();
+  assert.ok(await page.locator('#chapters').isVisible());
+  await page.locator('#chapters a[href="#arrival"]').click();
+  assert.equal(await page.locator('#chapters').isVisible(),false);
   await click('.menu-toggle');
   await submit('#menu .invitation-link');
   await page.locator('select[name=collection]').selectOption('coastal');
