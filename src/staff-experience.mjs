@@ -1,3 +1,4 @@
+import {serviceProgress} from './command-reborn.mjs';
 // Role-focused, fictional staff experience; not a login or role-switch for real data.
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roles=[['reception','Reception','A warm welcome.'],['housekeeping','Housekeeping','Every detail matters.'],['maintenance','Maintenance','Care for every space.'],['restaurant','Dining team','Service with intention.'],['manager','Manager','A hotel in harmony.']];
@@ -14,7 +15,7 @@ const link=(u,t,cls='ga-button')=>'<a class="'+cls+'" href="'+e(u)+'">'+e(t)+' <
 const metric=(t,v)=>'<article class="team-metric"><small>'+e(t)+'</small><strong>'+e(v)+'</strong></article>';
 const panel=(t,b)=>'<section class="team-panel"><h2>'+e(t)+'</h2>'+b+'</section>';
 const status=x=>'<span class="team-status">'+e(label(x))+'</span>';
-const taskCard=(t,s)=>'<article class="team-task"><div><p class="ga-index">ROOM '+e(t.room)+'</p><h3>'+e(service[t.kind]??'Service request')+'</h3>'+status(t.status)+'</div><p>'+(t.dnd?'Privacy mode is active. Do not enter.':'Follow your hotel’s service procedure.')+'</p>'+((s.role==='housekeeping'||s.role==='maintenance')&&t.status!=='completed'&&!(t.dnd&&t.status==='accepted')?link(href(s,{step:s.step+1}),({assigned:'Preview acceptance',accepted:'Preview start',in_progress:'Preview completion'})[t.status]??'Preview update'):'')+'</article>';
+const taskCard=(t,s)=>'<article class="team-task"><div><p class="ga-index">ROOM '+e(t.room)+'</p><h3>'+e(service[t.kind]??'Service request')+'</h3>'+status(t.status)+'</div>'+serviceProgress(t.status)+'<p>'+(t.dnd?'Privacy mode is active. Do not enter.':'Follow your hotel’s service procedure.')+'</p>'+((s.role==='housekeeping'||s.role==='maintenance')&&t.status!=='completed'&&!(t.dnd&&t.status==='accepted')?link(href(s,{step:s.step+1}),({assigned:'Preview acceptance',accepted:'Preview start',in_progress:'Preview completion'})[t.status]??'Preview update'):'')+'</article>';
 export function renderStaffExperience(s,d){
  const current=roles.find(x=>x[0]===s.role),nav='<nav class="team-nav" aria-label="Explore staff roles">'+roles.map(([id,name])=>'<a href="'+e(href(s,{role:id,step:0,dnd:false}))+'"'+(id===s.role?' aria-current="page"':'')+'>'+e(name)+'</a>').join('')+'</nav>';
  let body='';
