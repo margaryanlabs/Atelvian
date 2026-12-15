@@ -1,6 +1,6 @@
 // Grand Arrival: public-facing, isolated product preview. No customer writes.
 import {renderLivingHotel} from './living-hotel.mjs';
-import {renderArrival,renderTransformation} from './grand-arrival.mjs';
+import {renderArrival,renderTransformation,renderTransformationComparison} from './grand-arrival.mjs';
 import {royaleCollectionCard} from './collections-royale.mjs';
 import {renderLivingArchitect,renderLivingWebsite,renderLivingGuest,renderLivingConcierge,renderLivingCommand,renderLivingGrowth} from './landing-intelligence.mjs';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -38,8 +38,8 @@ export function renderCommercialFlagship(query,collections,renderROI){
  const hero=renderArrival({fallback:architecture(),link});
  const sections=[
  hero,
- scene('l02','THE TRANSFORMATION','One idea. An entire world.','<p class="ga-intro">From the first impression online to the last moment of a stay: a single hotel identity connects every experience.</p>'+renderTransformation()+flow(['Hotel identity','Website & brand','Direct bookings','Guest experience','Hotel operations','Business growth'])),
- scene('l03','ARCHITECT','Imagine your hotel differently.','<p class="ga-intro">Choose a design direction, shape your story and explore changes before publication.</p>'+renderLivingArchitect(),'ga-dark'),
+ scene('l02','THE TRANSFORMATION','One idea. An entire world.','<p class="ga-intro">From the first impression online to the last moment of a stay: a single hotel identity connects every experience.</p>'+renderTransformationComparison()+renderTransformation()+flow(['Hotel identity','Website & brand','Direct bookings','Guest experience','Hotel operations','Business growth'])),
+ scene('l03','ARCHITECT','Imagine it. Describe it. Make it yours.','<p class="ga-intro">Meet your guided design environment. Explore three directions, then continue into the studio.</p>'+renderLivingArchitect(),'r2-architect-scene'),
  scene('l04','PREMIUM WEBSITES','A destination before arrival.','<div class="ga-split">'+renderLivingWebsite()+'<div><p class="ga-intro">Your own brand, your own digital presence, your own guest relationship.</p>'+link('/demo/ivory-house','Visit a concept hotel','ga-button')+'</div></div>'),
  scene('l05','THE COLLECTIONS','Every property has its own character.','<p class="ga-intro">Twelve architectural directions. Explore individual concept properties, not one universal template.</p>'+gallery),
  scene('l06','PREMIUM RESERVE','Make direct booking a beautiful experience.','<div class="ga-split"><div><p class="ga-intro">A clear journey from dates and room selection to reservation review. Your guests stay connected to your hotel.</p>'+link('/booking-demo','Try a reservation scenario','ga-button')+'</div><div class="ga-reserve"><span class="ga-index">IVORY HOUSE / RESERVE</span><h3>Find your perfect stay.</h3><div class="ga-reserve-fields"><span>Arrival<br><strong>Choose dates</strong></span><span>Departure<br><strong>Choose dates</strong></span></div>'+link('/booking-demo','Explore reservation','ga-button')+'<p class="ga-note">Fictional property. No live availability or payment.</p></div></div>'),
