@@ -62,5 +62,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | RUNTIME BUILD REPAIR | IN_PROGRESS | fix unprivileged npm ci workspace ownership after observed EACCES; release checks retained |
 | PRIVATE ACTIVATION GATE | IN_PROGRESS | external staging now requires independent SHA256 access digest + edge approval; HTTP boundary native tests authored; actual staging service, TLS/edge, credential provisioning and OAuth acceptance pending |
 | PRIVATE SERVICE BOOTSTRAP | IN_PROGRESS | dedicated staging Dockerfile and locked default entry, no DB/provider access; explicit activation guard and tests; deploy verification pending |
+| HOSTED CONNECTIVITY | IN_PROGRESS | both services live; locked health and /studio 503 verified externally; project-bound read-only Auth/TCP startup probe and tests added; actual network evidence and credentials pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.
