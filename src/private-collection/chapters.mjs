@@ -25,10 +25,11 @@ export function designSelector(c,active=false) {
   const {t,url,design,photo}=c;
   const notes=[t('Warm editorial','Тёплая классика'),t('Formal symmetry','Симметрия'),
     t('Graphic grid','Строгая сетка'),t('Open horizons','Свобода линий')];
-  return `<div class="directions">${designs.map(({collection,name},i)=>`
+  const descriptors=[t('Quiet luxury · Natural textures','Тихая роскошь · Натуральные фактуры'),t('Classical proportions · Timeless detail','Классические пропорции · Детали'),t('Bold typography · Architectural rhythm','Выразительная типографика · Ритм'),t('Light spaces · A sense of escape','Светлые пространства · Свобода')];
+  return `<div class="directions imperial-atelier">${designs.map(({collection,name},i)=>`
     <a class="sample ${collection}" href="${url('website',{design:collection})}" ${design===collection&&active?'aria-current="true"':''}>
     ${photo(['hero','interior','journey','exterior'][i])}<span>${pad(i+1)} ${icon('up')}</span>
-    <div><strong>${name}</strong><small>${notes[i]}</small></div></a>`).join('')}</div>`;
+    <div><small>ATELVIAN / ${notes[i]}</small><strong>${name}</strong><small class="atelier-description">${descriptors[i]}</small><span class="atelier-open">${t('Explore design','Изучить дизайн')} ${icon('arrow')}</span></div></a>`).join('')}</div>`;
 }
 
 export function offerCard(c) {
@@ -87,13 +88,19 @@ export function bookingFields(c,room=0,params=new URLSearchParams()) {
 }
 
 export function growthChecks(c) {
-  const {h,lang,design,t}=c;
+  const {h,lang,design,t,url}=c;
   const audit=passport(h,lang,design);
   const names=['Основные страницы','Согласование контента','Профиль отеля','Подтверждение домена','Доступ поисковиков','Система бронирования'];
-  return `<div class="paper readiness"><div class="row"><span class="eyebrow">${t('Readiness','Готовность')}</span>
-    <strong>${audit.readyCount} / ${audit.totalChecks}</strong></div>
-    ${audit.checks.map((s,i)=>`<div class="row"><span>${t(s.title,names[i])}</span>
-    ${s.ready?icon('check'):`<small>${t('Pending','В ожидании')}</small>`}</div>`).join('')}</div>`;
+  const {channels}=c.session.scenario.view();
+  const pct=Math.round(audit.readyCount*100/audit.totalChecks);
+  return `<div class="imperial-growth paper readiness">
+    <div class="imperial-growth-head"><div><span class="eyebrow">ATELVIAN / GROWTH OBSERVATORY</span><h3>${t('Discovery readiness','Готовность к поиску')}</h3></div><div class="imperial-growth-score"><strong>${audit.readyCount}/${audit.totalChecks}</strong><small>${t('Checks passed','Проверок пройдено')}</small></div></div>
+    <progress max="100" value="${pct}" aria-label="${t('Launch readiness','Готовность к запуску')}"></progress>
+    <div class="imperial-growth-checks">${audit.checks.map((check,i)=>`<div class="row"><span>${t(check.title,names[i])}</span><span class="imperial-check ${check.ready?'ready':''}">${check.ready?icon('check'):'○'} ${check.ready?t('Ready','Готово'):t('Pending','Ожидает')}</span></div>`).join('')}</div>
+    <div class="imperial-growth-measure"><span class="eyebrow">${t('Live measurement','Реальные измерения')}</span><div class="imperial-growth-metrics">${[t('Search impressions','Показы в поиске'),t('AI citations','Цитирование ИИ'),t('Website traffic','Посещения сайта')].map(name=>`<div><small>${name}</small><strong>—</strong><small>${t('Not connected','Не подключено')}</small></div>`).join('')}</div></div>
+    <div class="imperial-growth-channel"><small>${t('Sample booking channels · Fictional data','Пример каналов · Условные данные')}</small><strong>${Math.round(channels.directShare*100)}% <small>${t('direct','напрямую')}</small></strong><progress max="100" value="${Math.round(channels.directShare*100)}" aria-label="${t('Sample direct share','Пример доли прямых броней')}"></progress></div>
+    <small class="imperial-growth-note">${t('Readiness is not a search ranking. Private previews are not indexed.','Готовность не равна позициям в поиске. Закрытые демо не индексируются.')}</small>
+  </div>`;
 }
 function title(name) {
   const words=name.trim().split(/\s+/);
@@ -138,7 +145,9 @@ export function presentation(c) {
   split(t('The first <i>impression.</i>','Первое <i>впечатление.</i>'),
     t('Before a guest steps inside, they meet your hotel online. Walk through the rooms, the experiences and the path to a stay.',
       'Знакомство начинается задолго до заселения. Пройдите путь гостя от первой фотографии до выбора номера.'),
-    `<div class="device-stage"><a class="mini-site" href="${url('website')}"><div>••• <span>${e(h.name)}</span>${icon('up')}</div><figure>${photo('hero')}<figcaption>${copy(h.brand.headline)}</figcaption></figure><div class="site-preview-bottom">${t('Rooms & suites','Номера')} <span>${t('Book direct','Бронировать напрямую')}</span></div></a><a class="device-mobile" href="${url('website')}" aria-label="${t('Open mobile website','Открыть мобильный сайт')}">${photo('hero')}<strong>${e(h.name)}</strong><small>${t('Explore rooms','Посмотреть номера')}</small></a></div>`,
+    `<div class="imperial-website" data-tabs><div class="imperial-browser-top"><span>● ● ●</span><small>${e(h.name)} / ${t('Website concept','Концепт сайта')}</small>${icon('globe')}</div><div class="tab-bar" role="group" aria-label="${t('Website preview','Предпросмотр сайта')}">${[t('Arrival','Главная'),t('Rooms','Номера'),t('Experiences','Впечатления'),t('Reservation','Бронирование')].map((name,i)=>`<button type="button" aria-pressed="${i===0}">${name}</button>`).join('')}</div>
+    ${[['hero',copy(h.brand.headline),copy(h.brand.story),''],[h.rooms[0].photo,e(h.rooms[0].name),copy(h.rooms[0].description),'rooms'],['dining',t('A stay to remember','Отдых, который запомнится'),copy(h.facts.breakfast),h.services.length?'experiences':'location'],['interior',t('Your next escape','Ваше следующее путешествие'),t('Choose your dates and send a direct request.','Выберите даты и отправьте прямую заявку.'),'reserve']].map(([image,headline,detail,anchor],i)=>`<article${i?' hidden':''}><figure>${photo(image)}<figcaption><span>${e(h.name)}</span><h3>${headline}</h3></figcaption></figure><div class="imperial-website-body"><p>${detail}</p>${action(url('website',{},anchor),t('Explore','Открыть'),'up','text-link')}</div></article>`).join('')}
+    <div class="imperial-website-footer"><span>ATELVIAN / ${t('Interactive preview','Интерактивный просмотр')}</span><small>${t('Open full website to interact','Откройте полноценный сайт для действий')}</small></div></div>`,
     action(url('website'),t('Visit the website','Открыть сайт'),'up'),'flip');
 
   split(t('Be found. <i>Be booked.</i>','Быть найденным. <i>Быть выбранным.</i>'),
@@ -148,19 +157,22 @@ export function presentation(c) {
 
   split(t('A direct <i>request.</i>','Напрямую <i>в отель.</i>'),
     t('Choose a room and dates to build a sample stay. The hotel makes the final decision.','Выберите даты и номер. Решение по заявке принимает отель.'),
-    `<form class="paper booking" method="get" action="${c.path}/website#reserve">${c.params}<input type="hidden" name="view" value="quote">
-    <span class="eyebrow">${t('Sample stay','Пример проживания')}</span>${bookingFields(c)}
-    ${submit(t('Review stay','Посмотреть расчёт'))}</form>`,
+    `<div class="imperial-reservation"><div class="imperial-reservation-photo">${photo(h.rooms[0].photo)}<div><span class="eyebrow">${t('DIRECT RESERVATIONS','ПРЯМЫЕ ЗАЯВКИ')}</span><h3>${e(h.name)}</h3></div></div><form class="paper booking" method="get" action="${c.path}/website#reserve">${c.params}<input type="hidden" name="view" value="quote">
+    <div class="imperial-booking-head"><span class="eyebrow">${t('Sample stay','Пример проживания')}</span><small>${t('No real availability','Без реального наличия')}</small></div>${bookingFields(c)}
+    ${submit(t('Review stay','Посмотреть расчёт'))}<small>${t('No payment · Request only','Без оплаты · Только заявка')}</small></form></div>`,
     `<small>${t('Demo only · No payment or real reservation','Демонстрация без оплаты и реальной брони')}</small>`,'flip','suite');
 
   split(t('The value of <i>direct.</i>','Ценность прямых <i>заявок.</i>'),
     t('Move a share of agency sales to your website. See how the estimated monthly commission changes.',
       'Перенесите часть продаж с агрегаторов на сайт. Посмотрите, как изменится расчётная экономия на комиссии.'),
-    `<div class="paper projection"><small>${t('Monthly fees saved, less subscription','Экономия в месяц за вычетом подписки')}</small>
-      <output class="figure" data-savings>${money(model.net)}</output>
-      <div class="revenue-annual"><small>${t('First-year difference after setup','Разница за первый год после внедрения')}</small><strong data-year>${money(model.net*12-h.offer.setup)}</strong></div><label>${t('Agency sales shifted','Доля переноса')} <output>${model.shift}%</output>
-      <input type="range" value="${model.shift}" min="0" max="100" data-shift="${model.saving*100/model.shift}" data-cost="${h.offer.monthly}" data-setup="${h.offer.setup}" data-currency="${h.currency}"></label>
-      <small>${t('Illustration','Модель')} · ${h.roomCount} × ${money(model.adr)} · ${model.occupancy}% ${t('occupancy','загрузка')} · ${model.otaShare}% OTA · ${model.commission}% ${t('fee','комиссия')}</small><small class="model-note">${t('Scenario, not a forecast. Marketing and payment costs excluded.','Сценарий, не прогноз. Без затрат на маркетинг и платежи.')}</small></div>`,
+    `<div class="paper projection imperial-roi" data-imperial-roi data-rooms="${h.roomCount}" data-cost="${h.offer.monthly}" data-setup="${h.offer.setup}" data-currency="${h.currency}">
+      <span class="eyebrow">ATELVIAN / DIRECT REVENUE SIMULATOR</span><small>${t('Estimated monthly saving, less subscription','Расчётная экономия в месяц за вычетом подписки')}</small>
+      <output class="figure" data-savings aria-live="polite">${money(model.net)}</output>
+      <div class="revenue-annual"><small>${t('First-year difference after setup','Разница за первый год после внедрения')}</small><strong data-year>${money(model.net*12-h.offer.setup)}</strong></div>
+      <div class="imperial-roi-fields">${[['adr',t('Nightly rate','Цена ночи'),model.adr,0,100000],['occupancy',t('Occupancy %','Загрузка %'),model.occupancy,0,100],['otaShare',t('OTA share %','Доля OTA %'),model.otaShare,0,100],['commission',t('OTA fee %','Комиссия OTA %'),model.commission,0,100]].map(([key,label,value,min,max])=>`<label>${label}<input type="number" data-roi-field="${key}" value="${value}" min="${min}" max="${max}" step="any"></label>`).join('')}</div>
+      <label>${t('Agency sales shifted','Доля переноса')} <output>${model.shift}%</output><input type="range" value="${model.shift}" min="0" max="100" data-shift data-roi-field="shift"></label>
+      <div class="imperial-roi-share"><small>${t('Direct booking share','Доля прямых бронирований')}</small><div><strong data-direct-before>${100-model.otaShare}%</strong><span>→</span><strong data-direct-after>${(100-model.otaShare+model.otaShare*model.shift/100).toFixed(1)}%</strong></div><progress data-direct-progress max="100" value="${100-model.otaShare+model.otaShare*model.shift/100}" aria-label="${t('Modeled direct share','Расчётная доля прямых броней')}"></progress></div>
+      <small>${h.roomCount} ${t('rooms · 30-day model','номеров · модель на 30 дней')}</small><small class="model-note">${t('Scenario, not a forecast. Unchanged occupancy and rate. Excludes marketing, taxes and payment costs.','Сценарий, не прогноз. Загрузка и цена неизменны. Без маркетинга, налогов и платёжных затрат.')}</small></div>`,
     action(url('owner',{},'model'),t('Change assumptions','Изменить расчёт')),'numbers');
 
   split(t('Already <i>at home.</i>','Уже <i>как дома.</i>'),
