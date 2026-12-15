@@ -1,0 +1,2 @@
+# Sovereign Connection — build repair
+2026-12-15. Render dep-dcgbbmrtqb8s73ajlnt0 at 9c7b009eb4d444a17586ccce31af6a50d6cd2cfd: native tests 206/206 passed, npm ci failed EACCES mkdir /app/node_modules. Root-owned WORKDIR /app was not writable by node despite COPY --chown on children. Fix: change ownership of /app in verification stage before USER node. Keep npm lifecycle scripts disabled, lock hash, dependency smoke and audit gates; preserve non-root final preview and staging images. No database or credential changes. New deployment outcome pending.

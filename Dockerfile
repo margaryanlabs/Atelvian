@@ -8,6 +8,8 @@ COPY --chown=node:node test ./test
 COPY --chown=node:node scripts ./scripts
 COPY --chown=node:node database ./database
 COPY --chown=node:node docs ./docs
+# Allow unprivileged npm ci to create node_modules; runtime stays non-root.
+RUN chown node:node /app
 USER node
 RUN npm run verify:release
 RUN npm ci --ignore-scripts --no-audit --no-fund --omit=dev --registry=https://registry.npmjs.org --fetch-retries=0 --fetch-timeout=20000
