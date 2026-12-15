@@ -934,3 +934,99 @@ html:has(.presentation){scroll-snap-type:none;scroll-padding-top:var(--top)}
  .imperial-hero-rule{margin:8px 0}
  .imperial-hero-detail{margin:6px 0 0}
 }
+
+/* IMPERIAL 04 — living website, reservations, direct revenue and growth. */
+.imperial-website{min-width:0;background:#f8f6ef;color:#263b32;border:1px solid #b5b4a6;border-radius:16px;overflow:hidden;box-shadow:0 24px 72px #13251f2b}
+.imperial-browser-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:#182e25;color:#e9e1cd;font-size:10px}
+.imperial-browser-top small{font-size:10px;color:#e9e1cd;text-align:center;overflow-wrap:anywhere}
+.imperial-browser-top .icon{width:15px;height:15px;flex:none}
+.imperial-website .tab-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;background:#eae6db;border:0}
+.imperial-website .tab-bar button{min-width:0;min-height:44px;padding:6px 3px;border:1px solid transparent;border-radius:6px;font-size:11px;overflow-wrap:anywhere;line-height:1.3}
+.imperial-website .tab-bar button[aria-pressed=true]{background:#fff;border:1px solid #d4ccba;color:#17392c}
+.imperial-website .tab-bar button:focus-visible{outline:2px solid #8c7448;outline-offset:1px}
+.imperial-website figure{position:relative;margin:0;isolation:isolate;overflow:hidden}
+.imperial-website figure img{width:100%;height:clamp(210px,27vw,430px);object-fit:cover;display:block}
+.imperial-website figure:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071a15bb,transparent 85%);z-index:0}
+.imperial-website figcaption{position:absolute;inset:auto 22px 22px;color:white;z-index:1}
+.imperial-website figcaption span{font-size:10px;letter-spacing:.14em}
+.imperial-website figcaption h3{font:400 clamp(31px,4vw,60px)/1.05 var(--serif);margin:8px 0 0;overflow-wrap:anywhere}
+.imperial-website-body{padding:18px 20px;display:grid;gap:12px;align-items:start;min-height:115px}
+.imperial-website-body p{font-size:13px;line-height:1.65;margin:0}
+.imperial-website-body .text-link{font-size:12px;justify-self:start}
+.imperial-website-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #ddd6c8;padding:12px 18px;font-size:9px;letter-spacing:.08em;color:#59695e}
+.imperial-website-footer small{font-size:10px;letter-spacing:0}
+.imperial-reservation{background:#f8f6f0;border:1px solid #c3b69d;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px #20362b20;min-width:0}
+.imperial-reservation-photo{position:relative;isolation:isolate}
+.imperial-reservation-photo img{width:100%;height:clamp(160px,18vw,260px);object-fit:cover;display:block}
+.imperial-reservation-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071a15c9,transparent 95%);z-index:0}
+.imperial-reservation-photo>div{position:absolute;inset:auto 22px 17px;color:#fff;z-index:1}
+.imperial-reservation-photo h3{font:400 clamp(30px,4vw,48px)/1 var(--serif);margin:8px 0 0}
+.presentation #booking .imperial-reservation .booking{border:0;box-shadow:none;background:transparent;padding:clamp(18px,3vw,32px)}
+.imperial-booking-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.imperial-booking-head small{font-size:10px}
+.imperial-reservation .booking>small:last-child{display:block;margin-top:10px;text-align:center}
+.imperial-reservation .booking .cta{width:100%;justify-content:space-between}
+.imperial-roi .eyebrow{display:block;color:#dfc59b;margin-bottom:12px;font-size:10px;letter-spacing:.12em}
+.imperial-roi-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.imperial-roi-fields label{font-size:11px;min-width:0;color:#d7d8ce}
+.imperial-roi-fields input{width:100%;min-width:0;margin-top:6px;border:1px solid #c7ac7c60;border-radius:6px;background:#25332b;color:#f5eee0;min-height:44px;padding:8px 10px;font-size:16px}
+.imperial-roi-share{border-top:1px solid #c7ac7c55;margin:18px 0;padding:15px 0 0}
+.imperial-roi-share>div{display:flex;align-items:center;gap:12px;margin:8px 0}
+.imperial-roi-share strong{font:400 30px/1 var(--serif);color:#e9d6ae}
+.imperial-roi-share strong:last-child{color:#f6edda}
+.imperial-roi-share progress,.imperial-growth progress{display:block;width:100%;height:7px;border:0;appearance:none;border-radius:8px;overflow:hidden}
+.imperial-roi-share progress{background:#405147}
+.imperial-roi-share progress::-webkit-progress-bar{background:#405147}
+.imperial-roi-share progress::-webkit-progress-value{background:#d7ba86}
+.imperial-roi-share progress::-moz-progress-bar{background:#d7ba86}
+.imperial-growth.paper{padding:clamp(18px,3vw,34px);border-radius:14px;min-width:0}
+.imperial-growth-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.imperial-growth-head h3{font:400 clamp(28px,3vw,42px)/1.05 var(--serif);margin:9px 0 0;color:#203a2f}
+.imperial-growth-head .eyebrow{font-size:9px;letter-spacing:.09em}
+.imperial-growth-score{text-align:right;flex:none;max-width:38%}
+.imperial-growth-score strong{display:block;font:400 40px/1 var(--serif);color:#203a2f}
+.imperial-growth-score small{font-size:10px}
+.imperial-growth progress{background:#e2ded3}
+.imperial-growth progress::-webkit-progress-bar{background:#e2ded3}
+.imperial-growth progress::-webkit-progress-value{background:#416b56}
+.imperial-growth progress::-moz-progress-bar{background:#416b56}
+.imperial-growth-checks{margin:10px 0}
+.imperial-growth-checks .row{gap:8px;font-size:12px;align-items:center;padding:10px 0}
+.imperial-check{font-size:10px;color:#70664f;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.imperial-check.ready{color:#2e6b48}
+.imperial-check .icon{width:14px;height:14px}
+.imperial-growth-measure{padding:14px 0}
+.imperial-growth-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.imperial-growth-metrics>div{background:#f0eee7;border:1px solid #dfdbcf;border-radius:7px;padding:10px;min-width:0;overflow-wrap:anywhere}
+.imperial-growth-metrics strong{font:400 28px/1.2 var(--serif);display:block;margin:5px 0}
+.imperial-growth-metrics small{font-size:10px;line-height:1.4}
+.imperial-growth-channel{border-top:1px solid #ddd7c9;padding:14px 0}
+.imperial-growth-channel strong{display:block;font:400 31px/1.2 var(--serif);margin:6px 0 10px;color:#203a2f}
+.imperial-growth-note{display:block;font-size:11px;line-height:1.5}
+.imperial-atelier .sample{isolation:isolate;text-decoration:none;min-width:0}
+.imperial-atelier .sample>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.imperial-atelier .sample>div small:first-child{font-size:9px;letter-spacing:.08em;color:#eee3d1}
+.imperial-atelier .sample strong{line-height:.98;overflow-wrap:anywhere}
+.imperial-atelier .atelier-description{font-size:10px;line-height:1.4;color:#f2ebdc;letter-spacing:0}
+.imperial-atelier .atelier-open{display:flex;align-items:center;gap:6px;font-size:10px;color:#f1e8d4;margin-top:8px;letter-spacing:0}
+.imperial-atelier .atelier-open .icon{width:13px;height:13px}
+.presentation #atelier .imperial-atelier .sample{min-height:clamp(245px,29vw,460px)}
+@media(max-width:740px){
+ .imperial-website figcaption{inset:auto 14px 16px}
+ .imperial-website figcaption h3{font-size:33px}
+ .imperial-website figure img{height:235px}
+ .imperial-website-body{padding:14px;min-height:0}
+ .imperial-website .tab-bar button{font-size:10px}
+ .imperial-growth-head h3{font-size:30px}
+ .imperial-growth-metrics>div{padding:7px}
+ .imperial-growth-metrics small{font-size:9px}
+ .presentation #atelier .imperial-atelier .sample{min-height:235px;height:auto}
+ .imperial-atelier .sample strong{font-size:clamp(26px,6vw,40px)}
+ .imperial-atelier .atelier-description{font-size:10px}
+}
+@media(max-width:380px){
+ .imperial-growth-metrics{grid-template-columns:minmax(0,1fr)}
+ .imperial-growth-metrics>div{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center}
+ .imperial-growth-metrics>div small:last-child{grid-column:1/-1}
+ .imperial-growth-metrics strong{margin:0}
+}
