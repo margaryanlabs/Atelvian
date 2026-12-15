@@ -1269,3 +1269,60 @@ html:has(.presentation){scroll-snap-type:none;scroll-padding-top:var(--top)}
 @media(prefers-reduced-motion:reduce){
  .presentation .transport,.presentation .scene .frame{transition:none!important}
 }
+
+/* IMPERIAL 08 — final visual polish and resilient interaction. */
+.imperial-chapter-shortcut{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:1px solid #ffffff42;border-radius:50%;color:#f6eddf}
+.imperial-chapter-shortcut:hover{background:#f4f0e7;color:#13251d}
+.presentation .scene{scroll-margin-top:0}
+.presentation .scene .frame{min-width:0}
+.presentation .scene .copy p{line-height:1.75}
+.presentation .scene .copy .cta{max-width:100%;gap:12px}
+.presentation .scene .copy .cta .icon{flex:none}
+.presentation .imperial-arrival h1{text-shadow:0 3px 24px #06110f65}
+.presentation .imperial-arrival .hero-promise{text-wrap:balance}
+.presentation .imperial-finale h2{text-shadow:0 3px 30px #06110f70}
+.presentation .imperial-finale .cta{max-width:100%}
+.presentation .imperial-atelier .sample{outline-offset:2px}
+.presentation .imperial-atelier .sample:focus-visible{outline:2px solid #826841;outline-offset:3px}
+.presentation .imperial-atelier .sample>div{position:relative;z-index:1}
+.imperial-atelier .sample .atelier-open{min-height:30px}
+.imperial-roi-fields input:focus-visible,.imperial-concierge-chat .ask input:focus-visible{outline:2px solid #ad8b55;outline-offset:2px}
+.imperial-operations .tab-bar button:focus-visible,.imperial-website .tab-bar button:focus-visible,.imperial-discovery .tab-bar button:focus-visible{outline-offset:1px}
+.imperial-office-chart .chart>div{min-width:0}
+.imperial-office-chart .chart span{overflow-wrap:anywhere}
+.imperial-guest-app .work,.imperial-owner-app .work{padding-bottom:clamp(32px,6vw,85px)}
+@media(min-width:1101px){
+ .presentation #identity .frame{gap:clamp(45px,8vw,110px)}
+ .presentation #website .frame,.presentation #owner .frame{gap:clamp(36px,6vw,90px)}
+ .presentation #growth .frame{grid-template-columns:minmax(0,36fr) minmax(0,64fr)}
+ .presentation #atelier .frame{width:min(92%,1600px)}
+}
+@media(max-width:1100px){
+ .presentation .imperial-chapter-shortcut{display:flex}
+ .presentation .tools{gap:clamp(7px,1.5vw,18px)}
+}
+@media(max-width:740px){
+ .presentation .brand{gap:8px}
+ .presentation .brand .mark{width:31px;height:32px}
+ .presentation .brand span{font-size:20px;letter-spacing:.1em}
+ .presentation .brand small{font-size:6px;letter-spacing:.13em}
+ .presentation .imperial-chapter-shortcut{min-width:40px;min-height:44px;border:0;border-radius:0}
+ .presentation .menu-toggle{min-width:36px;min-height:44px}
+ .presentation .language summary{gap:4px}
+ .presentation .tools{gap:5px}
+ .presentation .scene:not(.arrival):not(.finale)>.frame{padding-block:clamp(56px,10vw,84px)}
+ .presentation .scene .copy h2{margin-bottom:18px}
+ .presentation .scene .copy>.cta{margin-top:22px}
+ .presentation .imperial-finale .cta{gap:12px}
+ .imperial-app-nav a{min-width:0}
+}
+@media(max-width:360px){
+ .presentation .brand .mark{width:25px;height:28px}
+ .presentation .brand span{font-size:18px}
+ .presentation .language .icon:first-child{display:none}
+ .presentation .tools{gap:2px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .presentation .scene.imperial-revealed:not(.arrival) .exhibit{animation:imperial-exhibit-in .65s var(--ease) both}
+ @keyframes imperial-exhibit-in{from{transform:translateY(14px)}to{transform:translateY(0)}}
+}
