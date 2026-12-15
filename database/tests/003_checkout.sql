@@ -14,6 +14,15 @@ insert into atl_private.rooms(id,org_id,property_id,room_type_id,label,readiness
 insert into atl_private.reservations(id,org_id,property_id,room_type_id,arrival,departure,guests,currency,total,quote,status,version) values('60000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001',(now() at time zone 'UTC')::date-1,(now() at time zone 'UTC')::date,2,'GEL',20000,'{}','confirmed',2);
 insert into atl_private.stays(id,org_id,property_id,room_id,reservation_id,ends_at,checked_in_at,dnd) values('70000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000001','60000000-0000-0000-0000-000000000001',now()-interval '1 hour',now()-interval '1 day',true);
 insert into atl_private.service_tasks(org_id,property_id,room_id,stay_id,kind) select '10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000001','70000000-0000-0000-0000-000000000001',k from unnest(array['maintenance','towels']) k;
+-- Simulate a stale-but-unrevoked capability for the elapsed stay.
+insert into atl_private.stay_access(token_hash,org_id,property_id,stay_id,expires_at)
+ values(repeat('e',64),'10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','70000000-0000-0000-0000-000000000001',now()+interval '1 hour');
+set local role atl_identity_executor;
+select set_config('atelvian.guest_hash',repeat('e',64),true);
+do $ begin
+ if atl_private.flow_guest_scope('70000000-0000-0000-0000-000000000001') then raise exception 'elapsed stay scope accepted'; end if;
+end $;
+reset role;
 set local role atl_cycle022_test;
 select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
 do $$ declare j jsonb; blocked boolean:=false; begin
@@ -29,4 +38,7 @@ do $$ declare j jsonb; blocked boolean:=false; begin
  if not exists(select 1 from atl_private.service_tasks where kind='cleaning' and stay_id is null and status='requested') then raise exception 'turnaround missing'; end if;
 end $$;
 reset role;
+do $ begin
+ if not exists(select 1 from atl_private.stay_access where token_hash=repeat('e',64) and revoked_at is not null) then raise exception 'checkout did not revoke capability'; end if;
+end $;
 rollback;

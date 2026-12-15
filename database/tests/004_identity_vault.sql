@@ -24,10 +24,17 @@ do $$ declare u uuid:='30000000-0000-0000-0000-000000000001';p uuid:='20000000-0
  perform atl_private.vault_revoke_guest(p,s);
  if atl_private.vault_resolve_guest(repeat('c',64)) is not null then raise exception 'guest revoke failed'; end if;
  perform atl_private.vault_issue_guest(p,s,repeat('d',64));
+ perform set_config('atelvian.guest_hash',repeat('d',64),true);
+ if not atl_private.flow_guest_scope(s) or atl_private.flow_guest_scope('70000000-0000-0000-0000-000000000099') then raise exception 'active stay scope mismatch'; end if;
 end $$;
 reset role;
 update atl_private.stays set state='checked_out',checked_out_at=now() where id='70000000-0000-0000-0000-000000000001';
 set local role atl_identity_executor;
-do $$ begin if atl_private.vault_resolve_guest(repeat('d',64)) is not null then raise exception 'closed stay token accepted'; end if; end $$;
+do $ declare blocked boolean:=false; begin
+ if atl_private.vault_resolve_guest(repeat('d',64)) is not null or atl_private.flow_guest_scope('70000000-0000-0000-0000-000000000001') then raise exception 'closed stay token accepted'; end if;
+ if not exists(select 1 from atl_private.stay_access where token_hash=repeat('d',64) and revoked_at is not null) then raise exception 'closed stay capability not revoked'; end if;
+ begin perform atl_private.flow_guest(repeat('d',64),'view','{}'); exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; blocked:=true; end;
+ if not blocked then raise exception 'closed stay view accepted'; end if;
+end $;
 reset role;
 rollback;
