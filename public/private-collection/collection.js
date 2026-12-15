@@ -1,0 +1,148 @@
+'use strict';
+
+const get = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const unlock = get('[data-unlock]');
+if (location.hash.startsWith('#key=')) {
+  const code = location.hash.slice(5);
+  history.replaceState(null, '', location.pathname);
+  if (unlock && /^[A-Za-z0-9_-]{43}$/.test(code)) {
+    unlock.elements.key.value=code;
+    unlock.requestSubmit();
+  }
+}
+
+for (const opener of all('[data-show]')) {
+  opener.addEventListener('click',()=>document.getElementById(opener.dataset.show).showModal());
+}
+for (const dialog of all('dialog')) {
+  dialog.addEventListener('click',event=>{
+    if (event.target===dialog || event.target.closest('[data-close],a')) dialog.close();
+  });
+}
+document.addEventListener('click',event=>{
+  if (!event.target.closest('.language')) get('.language')?.removeAttribute('open');
+});
+for (const group of all('[data-tabs]')) {
+  const buttons=group.querySelectorAll('button');
+  const panels=group.querySelectorAll('article');
+  buttons.forEach((tab,i)=>tab.addEventListener('click',()=>{
+    buttons.forEach((button,j)=>{
+      button.setAttribute('aria-pressed',String(i===j));
+      panels[j].hidden=i!==j;
+    });
+  }));
+}
+
+for (const form of all('form.booking')) {
+  const {room,guests,arrival,departure}=form.elements;
+  room.addEventListener('change',()=>{
+    guests.max=room.selectedOptions[0].dataset.capacity;
+    if (Number(guests.value)>Number(guests.max)) guests.value=guests.max;
+  });
+  function syncDates(){
+    if(!arrival.valueAsDate) return;
+    const offset=n=>new Date(arrival.valueAsNumber+n*86400000).toISOString().slice(0,10);
+    departure.min=offset(1);
+    departure.max=offset(90);
+    if(departure.value<=arrival.value || departure.value>departure.max) departure.value=offset(2);
+  }
+  arrival.addEventListener('change',syncDates);
+  syncDates();
+}
+get('.review>a')?.addEventListener('click',()=>{get('#edit').open=true});
+const shift=get('[data-shift]');
+if(shift) {
+  const money=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:shift.dataset.currency});
+  shift.addEventListener('input',()=>{
+    shift.previousElementSibling.value=shift.value+'%';
+    const net=Number(shift.dataset.shift)*Number(shift.value)/100-Number(shift.dataset.cost);
+    get('[data-savings]').value=money.format(net);
+    const annual=get('[data-year]');
+    if(annual) annual.textContent=money.format(net*12-Number(shift.dataset.setup||0));
+  });
+}
+
+// Soft, locally synthesized notes. Audio starts only on a deliberate press.
+function soundscape(button) {
+  const Engine=window.AudioContext||window.webkitAudioContext;
+  if(!Engine) {button.hidden=true;return}
+  let audio,timer,step=0;
+  const notes=[146.83,220,329.63,369.99,196,293.66,440,246.94];
+  function play() {
+    const start=audio.currentTime;
+    const envelope=audio.createGain();
+    const tone=audio.createOscillator();
+    tone.frequency.value=notes[step++%notes.length];
+    envelope.gain.setValueAtTime(0,start);
+    envelope.gain.linearRampToValueAtTime(.038,start+1.6);
+    envelope.gain.exponentialRampToValueAtTime(.0001,start+7);
+    tone.connect(envelope).connect(audio.destination);
+    tone.start(start);
+    tone.stop(start+7.1);
+  }
+  function set(on) {
+    if(on) {
+      audio=new Engine();
+      audio.resume();
+      play();
+      timer=setInterval(play,2250);
+    } else {
+      clearInterval(timer);
+      audio?.close();
+      audio=null;
+    }
+    button.setAttribute('aria-pressed',String(on));
+    button.lastElementChild.textContent=on?button.dataset.on:button.dataset.off;
+  }
+  button.addEventListener('click',()=>set(!audio));
+  window.addEventListener('pagehide',()=>set(false));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) set(false)});
+}
+
+for(const link of all('.language a')) {
+  link.addEventListener('click',()=>{
+    if(!get('.scene') && document.getElementById(location.hash.slice(1))) link.hash=location.hash;
+  });
+}
+
+const scenes=all('.scene');
+if(scenes.length) {
+  soundscape(get('.sound'));
+  const progress=get('.counter progress');
+  const next=get('[data-next]'),prev=get('[data-prev]');
+  const scroll=get('.scroll');
+  let current=-1;
+  function select(i) {
+    if(current===i) return;
+    current=i;
+    document.body.classList.toggle('reading',i>0);
+    progress.value=i+1;
+    get('[data-current]').textContent=String(i+1).padStart(2,'0');
+    get('[data-caption]').textContent=scenes[i].dataset.label;
+    next.hash=scroll.hash=scenes[(i+1)%scenes.length].id;
+    prev.hash=scenes[(i+scenes.length-1)%scenes.length].id;
+    scroll.hidden=i!==0;
+    for(const link of all('.language a')) link.hash=scenes[i].id;
+  }
+  const reveal=new IntersectionObserver(entries=>{
+    for(const entry of entries) if(entry.isIntersecting){
+      entry.target.classList.remove('waiting');
+      reveal.unobserve(entry.target);
+    }
+  },{rootMargin:'0px 0px -8% 0px'});
+  for(const scene of scenes.slice(1)){
+    scene.classList.add('waiting');
+    reveal.observe(scene);
+  }
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries) if(entry.isIntersecting) select(scenes.indexOf(entry.target));
+  },{rootMargin:'-48% 0px -48% 0px'});
+  scenes.forEach(scene=>observer.observe(scene));
+  document.addEventListener('keydown',event=>{
+    if(get('dialog[open]') || event.target.closest('input,select,textarea') ||
+      event.metaKey || event.altKey || event.ctrlKey) return;
+    if(event.key==='ArrowRight') next.click();
+    if(event.key==='ArrowLeft') prev.click();
+  });
+}

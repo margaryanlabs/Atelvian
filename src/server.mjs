@@ -20,10 +20,12 @@ import {findPublicHotel} from './hotels.mjs';
 import {renderLanding,renderHotel} from './render.mjs';
 import {createOwnerExperience} from './owner-experience.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
+import {createCollection} from './private-collection/http.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
 export function createServer({application=null,imperial=null,leadIntake=null,privateStudio=null,unity=null,account=null,runtimeMode='development-preview'}={}) {
  if(!['development-preview','isolated-staging'].includes(runtimeMode))throw Error('Unsupported runtime mode');
  const ownerExperience=createOwnerExperience();
+ const collection=runtimeMode==='development-preview'?createCollection():null;
  return http.createServer(protectRequest(async (req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self' https://images.unsplash.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
@@ -31,6 +33,7 @@ export function createServer({application=null,imperial=null,leadIntake=null,pri
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   const send=(status,type,body)=>{res.writeHead(status,{'Content-Type':type});res.end(body)};
+  if(collection && /^\/private-collection(?:\/|\?|$)/.test(req.url??''))return collection(req,res);
   if(/^\/account(?:\/|\?|$)/.test(req.url??''))return account?await account(req,res).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',identityClosed());else res.destroy()}):send(503,'text/html; charset=utf-8',identityClosed(collectionFromQuery(new URLSearchParams((req.url??'').split('?').slice(1).join('?')))));
   if(/^\/imperial(?:\/action)?(?:\?|$)/.test(req.url??''))return imperial?await imperial(req,res).catch(()=>{if(!res.headersSent)send(500,'text/plain; charset=utf-8','Demo unavailable');else res.end()}):send(404,'text/plain; charset=utf-8','Not found');
   if(/^\/(?:team(?:\/|\?|$)|stay(?:\?|$))/.test(req.url??''))return unity?await unity(req,res).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',unityClosed());else res.destroy()}):send(503,'text/html; charset=utf-8',unityClosed());
