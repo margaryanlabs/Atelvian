@@ -238,3 +238,20 @@ test('Imperial discovery renders five labeled simulated modes in both languages'
     assert.doesNotMatch(panel,/<iframe|https?:\/\/(?!www.w3.org)/);
   }
 });
+
+test('Imperial cover, service journey and owner overview preserve the demo boundary',async t=>{
+  const request=await serve(t,createServer());
+  for(const lang of ['en','ru']){
+    const r=await request('/preview?lang='+lang);
+    assert.equal(r.status,200);
+    assert.match(r.body,/class="arrival-copy imperial-arrival"/);
+    assert.match(r.body,/class="imperial-owner"/);
+    const operations=r.body.match(/<div class="imperial-operations" data-tabs>[\s\S]*?<small class="imperial-ops-note">/)?.[0];
+    assert.ok(operations);
+    assert.equal((operations.match(/<article(?: hidden)?>/g)||[]).length,4);
+    assert.equal((operations.match(/class="imperial-ops-device"/g)||[]).length,12);
+    assert.equal((operations.match(/aria-pressed="true"/g)||[]).length,1);
+    assert.match(r.body,lang==='en'?/Synthetic session data/:/Синтетические данные сессии/);
+    assert.match(r.body,lang==='en'?/Illustration only. Open the guest and owner demos/:/Иллюстрация. Откройте демо гостя и владельца/);
+  }
+});
