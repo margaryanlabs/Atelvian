@@ -228,12 +228,8 @@ export function presentation(c) {
     ${designSelector(c)}`);
 
   split(t('Each request, <i>connected.</i>','Одна заявка, <i>вся команда.</i>'),
-    t('Ask for towels as a guest, assign the task as reception and finish it with housekeeping. The same request follows you.',
-      'Попросите полотенца как гость, передайте заявку от стойки регистрации горничной и отметьте выполнение.'),
-    `<div class="flow">${[['guest',t('Guest','Гость'),t('Ask the concierge','Обратиться к консьержу')],
-      ['owner',t('Team','Команда'),t('Assign & complete','Назначить и выполнить')],
-      ['guest',t('Guest','Гость'),t('Check the status','Проверить статус')]].map(([id,title,detail],i)=>
-      `<a href="${url(id,{},i?'requests':'concierge')}"><small>${pad(i+1)}</small><div><h3>${title}</h3><span>${detail}</span></div>${icon('up')}</a>`).join('')}</div>`,
+    t('One connected experience, from the first discovery to the last moment of a stay. Explore the working demo modules and their boundaries.','Единый путь от первого знакомства до завершения отдыха. Изучите работающие демомодули и их границы.'),
+    `<div class="imperial-ecosystem"><div class="imperial-ecosystem-core">${mark}<strong>ATELVIAN</strong><small>${t('One hotel identity','Единый профиль отеля')}</small></div><div class="imperial-ecosystem-grid">${[['website',t('Website','Сайт'),'globe',''],['website',t('Direct requests','Прямые заявки'),'mail','reserve'],['guest',t('Guest concierge','Консьерж'),'mail','concierge'],['owner',t('Service desk','Сервис'),'check','requests'],['owner',t('Private office','Кабинет'),'grid',''],['growth',t('Growth intelligence','Аналитика'),'globe','']].map(([id,label,glyph,hash])=>`<a href="${url(id,{},hash)}">${icon(glyph)}<strong>${label}</strong><small>${t('Explore demo','Открыть демо')} ${icon('up')}</small></a>`).join('')}</div><div class="imperial-ecosystem-note"><small>${t('Connected within this demo session. External PMS, payment and analytics integrations require separate verification.','Связано внутри демосессии. Внешние PMS, платежи и аналитика требуют отдельной проверки.')}</small></div></div>`,
     '', 'flip');
 
   split(t('Prepared <i>for you.</i>','Специально <i>для вас.</i>'),
@@ -251,10 +247,10 @@ export function presentation(c) {
     `<div class="steps">${steps.map(([name,note],i)=>`<details name="steps"${i===0?' open':''}><summary><small>${pad(i+1)}</small>${name}</summary><p>${note}</p></details>`).join('')}</div>`,
     action('#invitation',t('Continue','Далее')),'flip');
 
-  scene('finale',`<div>${mark}<p class="eyebrow">${e(h.name)} &nbsp; × &nbsp; ATELVIAN</p>
-    <h2>${t('An invitation <i>to begin.</i>','Приглашение <i>к началу.</i>')}</h2>
-    ${action(url('invitation'),t('Open invitation','Открыть приглашение'),'mail')}
-    <small>${publicDemo?t('Fictional preview · No commitment','Демонстрация без обязательств'):t('Private · No commitment','Конфиденциально · Без обязательств')}</small></div>`,'exterior');
+  scene('finale',`<div class="imperial-finale">${mark}<p class="eyebrow">${e(h.name)} &nbsp; × &nbsp; ATELVIAN</p><div class="imperial-finale-rule"></div>
+    <h2>${t('Let your hotel become <i>unforgettable.</i>','Пусть ваш отель станет <i>незабываемым.</i>')}</h2><p class="imperial-finale-copy">${t('Your identity. Your guests. Your next chapter.','Ваш характер. Ваши гости. Ваша новая глава.')}</p>
+    ${action(url('invitation'),t('Open private invitation','Открыть приглашение'),'mail')}
+    <small>${publicDemo?t('Fictional preview · No commitment','Демонстрация без обязательств'):t('Private · No commitment','Конфиденциально · Без обязательств')}</small><span class="imperial-finale-signature">ATELVIAN / MARKARIAN TECHNOLOGIES</span></div>`,'exterior');
 
   const list=`<dialog id="chapters" aria-label="${index}"><button data-close class="circle" aria-label="${t('Close','Закрыть')}">${icon('close')}</button>
     <h2>${index}</h2><nav>${chapters.map(([id,en,ru],i)=>`<a href="#${id}"><small>${pad(i+1)}</small>${t(en,ru)}</a>`).join('')}</nav>
