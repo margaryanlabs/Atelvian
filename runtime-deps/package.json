@@ -1,0 +1,25 @@
+{
+  "name": "atelvian",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test",
+    "demo": "node src/demo-server.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
+    "test:gateway": "node --test test/convergence.test.mjs",
+    "start:staging": "node scripts/start-staging.mjs",
+    "test:staging": "node --test test/staging-runtime.test.mjs",
+    "test:release-smoke": "node --test test/release-smoke.test.mjs",
+    "verify:db:isolated": "node scripts/verify-isolated-db.mjs",
+    "verify:sql:source": "node scripts/sql-source-check.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "@supabase/supabase-js": "2.120.0"
+  }
+}

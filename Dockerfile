@@ -8,8 +8,10 @@ COPY --chown=node:node test ./test
 COPY --chown=node:node scripts ./scripts
 COPY --chown=node:node database ./database
 COPY --chown=node:node docs ./docs
+COPY --chown=node:node runtime-deps ./runtime-deps
 USER node
 RUN npm run verify:release
+RUN node scripts/resolve-runtime-lock.mjs
 
 FROM node:22-alpine AS preview
 WORKDIR /app
