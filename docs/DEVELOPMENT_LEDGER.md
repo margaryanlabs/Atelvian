@@ -55,5 +55,6 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | LIVING INTELLIGENCE | IN_PROGRESS | six flagship scenes rebuilt, native disclosure controls, real studio and fixture growth projections, existing guest/owner routes retained; native and visual acceptance pending |
 | PRIVATE WORLD | IN_PROGRESS | editorial onboarding/account/private draft, selected collection handoff through sealed authentication flow; real identity/database/browser acceptance pending |
 | COMMAND REBORN | IN_PROGRESS | shared workspace visuals and status projections, owner navigation, Architect/guest photos, staff/Unity progress, Growth meter, founder empty states; browser and persistent acceptance pending |
+| SOVEREIGN ACTIVATION | BLOCKED | new ATELVIAN Supabase project not visible; project-ref binding guard and mandatory Docker native release gate added; actual PostgreSQL/provider/lock/edge acceptance pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.
