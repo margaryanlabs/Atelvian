@@ -63,6 +63,8 @@ export function createCollection({root=process.env.ATELVIAN_COLLECTION_DIR,now=D
     for(const [key,value] of records) if(value.expires<=time) records.delete(key);
   }
   return async function collection(req,res) {
+    res.setHeader('Cache-Control','no-store');
+    res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
     res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     res.setHeader('Cross-Origin-Resource-Policy','same-origin');
     const send=(status,body,type=html)=>{
@@ -88,7 +90,7 @@ export function createCollection({root=process.env.ATELVIAN_COLLECTION_DIR,now=D
     if(!isPost && req.method!=='GET') return send(405,'Method not allowed','text/plain');
     if(first==='assets') {
       if(isPost||rest.length||!types.test(second)) return notFound();
-      return file(join(assets,second),true);
+      return file(join(assets,second), !['collection.css','collection.js'].includes(second));
     }
     const slug=first||'preview';
     const page=second||'';
