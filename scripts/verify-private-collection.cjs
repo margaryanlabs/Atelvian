@@ -44,6 +44,11 @@ async function audit(browser,origin,code) {
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='02');
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='03');
+  for(let i=0;i<4;i++){
+    await page.locator('.imperial-website .tab-bar button').nth(i).click();
+    assert.ok(await page.locator('.imperial-website article').nth(i).isVisible());
+    assert.equal(await page.locator('.imperial-website article:visible').count(),1);
+  }
   await click('.counter');
   await click('#chapters a[href="#discovery"]');
   for(let i=0;i<5;i++){
@@ -62,6 +67,17 @@ async function audit(browser,origin,code) {
   }
   await click('.counter');
   await click('#chapters a[href="#revenue"]');
+  const rate=page.locator('[data-roi-field="adr"]');
+  await rate.fill('100');
+  const initial=await page.locator('[data-savings]').textContent();
+  await rate.fill('200');
+  assert.notEqual(await page.locator('[data-savings]').textContent(),initial);
+  await page.locator('[data-roi-field="otaShare"]').fill('100');
+  await page.locator('[data-roi-field="shift"]').fill('0');
+  assert.equal(await page.locator('[data-direct-after]').textContent(),'0.0%');
+  await page.locator('[data-roi-field="shift"]').fill('100');
+  assert.equal(await page.locator('[data-direct-after]').textContent(),'100.0%');
+  await page.locator('[data-roi-field="shift"]').fill('20');
   const old=await page.locator('[data-savings]').textContent();
   await page.locator('[data-shift]').press('ArrowRight');
   assert.notEqual(await page.locator('[data-savings]').textContent(),old);
