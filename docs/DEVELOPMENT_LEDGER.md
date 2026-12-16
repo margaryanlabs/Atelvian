@@ -262,3 +262,7 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - Commits 7a6d71e, 067fb32, ceee979 add SHA-256 ETag and conditional 304 for allowlisted public static assets (existing one-hour caching policy retained). Fictional preview media requests now bypass session-pool scans; private media authorization and no-store policy unchanged. Versioned CSS/JS compression/cache mechanism unchanged. Files are still read and hashed per revalidation; no claim of disk/CPU savings on hashing.
 - 21/21 isolated response-helper assertions with mocked hash and HTTP response. Added 14 HTTP assertions replacing one former hero assertion: public image, icon and font validators, cookie-free delivery, empty conditional response, stale validator full bytes, unlisted media and unauthorized private media. Expected release gate 256 checks; real Render gate pending.
 - No new image masters, visual acceptance or field performance measurement. No paid resources or production/SOMI changes.
+
+
+### P07 — public static delivery release evidence
+- Free preview fast-forward 345c590 to 917606a4e688f7500b1ff942d71886c49336cbf4. Render deploy dep-dch3djlg1s2s73b6pgtg live at 2026-12-16T06:59:51.576438Z. Actual startup log at 06:59:50.137365701Z: SIGNATURE_RELEASE_GATE passed 256 HTTP checks. Public cache validators and unauthorized private media regression verified in isolated loopback HTTP tests. No actual field speed measurement, full browser acceptance or original media completion. No production/SOMI or paid resource changes.
