@@ -480,3 +480,34 @@ test('Signature website studio exposes one shared preview with three modes and e
     assert.match(r.body,/\/website\?[^"]*#reserve/);
   }
 });
+
+test('Signature guest uses sample room media, retains bounded local dialogue and rejects superseded proposals',async t=>{
+ const request=await serve(t,createServer());
+ const guest=await request('/preview/guest?lang=en');
+ assert.equal(guest.status,200);
+ assert.match(guest.body,/class="rn-guest-cover" src="[^"]*suite\.webp"/);
+ assert.match(guest.body,/sg-guest-companion/);
+ const csrf=field(guest.body,'csrf');
+ const ask=question=>request('/preview/action',guest.cookie,{csrf,op:'ask',question});
+ const read=async()=>request('/preview/guest?view=concierge&lang=en',guest.cookie);
+ await ask('breakfast');
+ await ask('towels');
+ const old=field((await read()).body,'proposal');
+ assert.ok(old);
+ await ask('cleaning');
+ const current=await read(),latest=field(current.body,'proposal');
+ assert.ok(latest&&latest!==old);
+ assert.match(current.body,/sg-chat-history/);
+ assert.match(current.body,/7:30/);
+ assert.equal((current.body.match(/name="proposal"/g)||[]).length,1);
+ assert.equal((await request('/preview/action',guest.cookie,{csrf,op:'request',proposal:old})).status,422);
+ assert.equal((await request('/preview/action',guest.cookie,{csrf,op:'request',proposal:latest})).status,303);
+ const services=await request('/preview/guest?view=services',guest.cookie);
+ assert.match(services.body,/rn-guest-request/);
+ assert.doesNotMatch(services.body,/name="proposal"/);
+ const another=await request('/preview/guest?view=concierge');
+ assert.doesNotMatch(another.body,/sg-chat-history/);
+ for(let i=0;i<10;i++)await ask('wifi');
+ const bounded=await read();
+ assert.equal((bounded.body.match(/class="sg-chat-question"/g)||[]).length,8);
+});
