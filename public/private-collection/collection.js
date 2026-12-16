@@ -132,14 +132,17 @@ for(const host of all('[data-sg-viewer-host]')){
   expand.addEventListener('click',()=>{
     if(dialog.open||typeof dialog.showModal!=='function')return;
     savedY=window.scrollY;
+    // Preserve the original document height while moving the interactive node.
+    host.style.minHeight=host.getBoundingClientRect().height+'px';
     host.classList.add('sg-expanded');
     slot.append(viewer);
     try{dialog.showModal();dialog.querySelector('[data-close]').focus()}
-    catch{host.insertBefore(viewer,dialog);host.classList.remove('sg-expanded')}
+    catch{host.insertBefore(viewer,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height')}
   });
   dialog.addEventListener('close',()=>{
     host.insertBefore(viewer,dialog);
     host.classList.remove('sg-expanded');
+    host.style.removeProperty('min-height');
     window.scrollTo({top:savedY,behavior:'instant'});
     expand.focus({preventScroll:true});
   });
@@ -201,15 +204,18 @@ for(const host of all('[data-sg-search-host]')){
     if(dialog.open||typeof dialog.showModal!=='function')return;
     finish();
     savedY=window.scrollY;
+    // Preserve the original document height while moving the interactive node.
+    host.style.minHeight=host.getBoundingClientRect().height+'px';
     host.classList.add('sg-expanded');
     slot.append(studio);
     try{dialog.showModal();dialog.querySelector('[data-close]').focus()}
-    catch{host.insertBefore(studio,dialog);host.classList.remove('sg-expanded')}
+    catch{host.insertBefore(studio,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height')}
   });
   dialog.addEventListener('close',()=>{
     finish();
     host.insertBefore(studio,dialog);
     host.classList.remove('sg-expanded');
+    host.style.removeProperty('min-height');
     window.scrollTo({top:savedY,behavior:'instant'});
     expand.focus({preventScroll:true});
   });
@@ -391,6 +397,7 @@ if(scenes.length) {
   let chapterFrame=false;
   function syncChapter(){
     chapterFrame=false;
+    if(get('dialog[open]'))return;
     const line=window.innerHeight*.5;
     let best=0,distance=Infinity;
     scenes.forEach((scene,i)=>{
@@ -404,6 +411,7 @@ if(scenes.length) {
   window.addEventListener('scroll',scheduleChapter,{passive:true});
   window.addEventListener('resize',scheduleChapter,{passive:true});
   window.addEventListener('hashchange',scheduleChapter);
+  for(const dialog of all('dialog'))dialog.addEventListener('close',scheduleChapter);
   if('IntersectionObserver' in window){
     const motion=new IntersectionObserver(entries=>{
       for(const entry of entries){
@@ -424,3 +432,28 @@ if(scenes.length) {
 
 // S09: use the browser's native print dialog; never send or store a proposal externally.
 for(const button of all('[data-sg-print]'))button.addEventListener('click',()=>window.print());
+
+// S10: responsive owner navigation and keyboard-safe guest controls.
+for(const nav of all('[data-sg-owner-nav]')){
+  const compact=matchMedia('(max-width: 1100px)');
+  let mobileOpen=false;
+  function layout(){nav.open=!compact.matches||mobileOpen}
+  nav.querySelector('summary').addEventListener('click',event=>{
+    if(!compact.matches){event.preventDefault();return}
+    mobileOpen=!nav.open;
+  });
+  compact.addEventListener('change',layout);
+  layout();
+}
+if(document.body.classList.contains('sg-guest-luxury')){
+  const viewport=window.visualViewport;
+  function keyboard(){
+    const editable=document.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]');
+    const reduced=viewport&&viewport.scale===1&&window.innerHeight-viewport.height>120;
+    document.body.classList.toggle('sg-keyboard-open',Boolean(editable&&reduced));
+  }
+  viewport?.addEventListener('resize',keyboard);
+  document.addEventListener('focusin',keyboard);
+  document.addEventListener('focusout',()=>requestAnimationFrame(keyboard));
+  window.addEventListener('pageshow',keyboard);
+}
