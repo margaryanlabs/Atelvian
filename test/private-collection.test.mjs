@@ -611,3 +611,23 @@ test('Signature commercial edition keeps catalogue and private offer separate',a
   assert.doesNotMatch(response.body,/class="sg-public-plans"/);
  }
 });
+
+test('Signature public release files cache independently of private pages and preview images retain actual dimensions',async t=>{
+ const request=await serve(t,createServer());
+ const page=await request('/preview?lang=ru');
+ assert.equal(page.status,200);
+ assert.match(page.headers.get('cache-control'),/no-store/);
+ const css=page.body.match(/href="\/private-collection\/assets\/(collection\.css\?v=[a-f0-9]{16})"/)?.[1];
+ assert.ok(css);
+ const asset=await request('/assets/'+css);
+ assert.equal(asset.status,200);
+ assert.match(asset.headers.get('cache-control'),/immutable/);
+ assert.match(asset.headers.get('vary'),/Accept-Encoding/i);
+ assert.ok(asset.headers.get('etag'));
+ assert.match((await request('/assets/collection.css?v=stale')).headers.get('cache-control'),/no-cache/);
+ assert.match(page.body,/<img class="backdrop" src="[^"]*villa\.webp" width="\d+" height="\d+"[^>]*fetchpriority="high"/);
+ assert.doesNotMatch(page.body,/srcset="[^"]*lake\.webp[^"]*villa\.webp/);
+ assert.match(page.body,/rel="preload" href="[^"]*cormorant-garamond-cyrillic-400-normal\.woff2"/);
+ const privateSession=await privateFixture(t);
+ assert.equal((await privateSession.request('/hidden/media/exclusive.webp')).status,403);
+});
