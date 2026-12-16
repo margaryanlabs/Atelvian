@@ -148,6 +148,38 @@ for(const studio of all('[data-sg-operations]')){
   sync();
 }
 
+// P13.4 — deliberate horizontal image gesture; never intercept page scrolling or pinch.
+function studioSwipeDirection(dx,dy){
+ if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)<64||Math.abs(dy)>44||Math.abs(dx)<Math.abs(dy)*1.6)return 0;
+ return dx<0?1:-1;
+}
+function bindStudioImageSwipe(viewer,previews,step){
+ for(const panel of previews){
+  const figure=panel.querySelector('.rn-phone .pf-site-viewport figure');
+  if(!figure)continue;
+  let start=null;
+  const interactive='a,button,input,select,textarea,summary,[contenteditable],[role="button"],[tabindex]';
+  figure.addEventListener('touchstart',event=>{
+   start=null;
+   if(viewer.dataset.sgMode!=='mobile'||panel.hidden||event.touches.length!==1||figure.contains(event.target?.closest?.(interactive)??null))return;
+   const touch=event.touches[0];
+   start={id:touch.identifier,x:touch.clientX,y:touch.clientY};
+  },{passive:true});
+  figure.addEventListener('touchmove',event=>{
+   if(event.touches.length!==1||(start&&Math.abs(event.touches[0].clientY-start.y)>44))start=null;
+  },{passive:true});
+  figure.addEventListener('touchcancel',()=>{start=null},{passive:true});
+  figure.addEventListener('touchend',event=>{
+   const initial=start;start=null;
+   if(!initial||event.touches.length||viewer.dataset.sgMode!=='mobile'||panel.hidden)return;
+   const touch=[...event.changedTouches].find(item=>item.identifier===initial.id);
+   if(!touch)return;
+   const direction=studioSwipeDirection(touch.clientX-initial.x,touch.clientY-initial.y);
+   if(direction)step(direction);
+  },{passive:true});
+ }
+}
+
 function bindStudioTransport(viewer,pageTabs,previews){
  const prev=viewer.querySelector('[data-pf-studio-prev]'),next=viewer.querySelector('[data-pf-studio-next]'),top=viewer.querySelector('[data-pf-studio-top]'),position=viewer.querySelector('[data-pf-studio-position]');
  if(!prev||!next||!top||!position||!pageTabs.length)return;
@@ -166,6 +198,7 @@ function bindStudioTransport(viewer,pageTabs,previews){
  }
  prev.addEventListener('click',()=>step(-1));
  next.addEventListener('click',()=>step(1));
+ bindStudioImageSwipe(viewer,previews,step);
  top.addEventListener('click',()=>{
   const panel=previews[current()],device=viewer.dataset.sgMode==='mobile'?'.rn-phone':'.rn-browser';
   const viewport=panel?.querySelector(device+' .pf-site-viewport');
