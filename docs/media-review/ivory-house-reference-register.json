@@ -1,0 +1,75 @@
+{
+  "collection": "signature",
+  "approved": false,
+  "reference_only": true,
+  "roles": [
+    {
+      "role": "hero",
+      "generation": "c73e5542-c1d3-4dbe-9f02-fccfebb738cd",
+      "sha256": "04ca1962ec852afa26010bc03bbde87e76b2359abd8234e388292dbc29f4125a",
+      "width": 1672,
+      "height": 941,
+      "status": "reference_only",
+      "variants": [
+        {
+          "width": 640,
+          "height": 360,
+          "bytes": 80208,
+          "sha256": "4cfd9523260dbabbd21055bcc51e7bfa3ffd588510ec8af0f1c865e6bcc218a4"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "bytes": 265422,
+          "sha256": "e48432f569bf7b2ba9ee65cbee10cae8c1b1acf3fb2613cd93f4cc4a8d6f6d4e"
+        }
+      ]
+    },
+    {
+      "role": "arrival",
+      "generation": "37f3497f-9b20-4913-a5c3-144fffe0a7b7",
+      "sha256": "2788637bca8544726db2fa623a6c72705bc69c812deac00b248a4d23d2139d65",
+      "width": 1672,
+      "height": 941,
+      "status": "reference_only",
+      "variants": [
+        {
+          "width": 640,
+          "height": 360,
+          "bytes": 81384,
+          "sha256": "85c02fd18650796d64ceeefb844ac6349d9b33bac46ce79394e47e7de4b2f881"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "bytes": 254726,
+          "sha256": "35724e5fe8915b159f4808ceeab0a2ef39dda874bfb2410061e680c18ce36676"
+        }
+      ]
+    }
+  ],
+  "missing_roles": [
+    "lobby",
+    "suite",
+    "deluxe",
+    "classic",
+    "bathroom",
+    "dining",
+    "grounds",
+    "experience",
+    "detail",
+    "evening"
+  ],
+  "excluded": [
+    {
+      "generation": "96ac840f-e3f5-4b50-bbc3-3fe3f2f971be",
+      "reason": "alternate arrival; not a new role",
+      "sha256": "7f45f861ac858cedae9da2b8acee5db115ef5696f6a10596f12a81a7f2540bf9"
+    },
+    {
+      "generation": "0e53049e-d0ce-4b06-b057-3a283e8fa843",
+      "reason": "composite moodboard; not standalone role masters",
+      "sha256": "5af698310ef2c78e8d42da9818cdf13243408a61adc4d35318367aa88edaa963"
+    }
+  ]
+}
