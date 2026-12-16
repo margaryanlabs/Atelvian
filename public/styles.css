@@ -786,3 +786,106 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 @media(max-width:960px){.magnum-studio .r2-studio-grid{grid-template-columns:minmax(200px,.85fr) minmax(0,1.15fr)}.magnum-design-notes{grid-template-columns:1fr}.magnum-palette{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.magnum-compare-panel,.magnum-studio .r2-studio-grid{grid-template-columns:1fr}.magnum-compare-panel{padding:1rem}.magnum-compare-copy h3{font-size:clamp(2rem,8vw,3.2rem)}.magnum-studio-progress{padding:.8rem;gap:.5rem;font-size:.68rem}.magnum-studio .r2-studio-tabs label{padding:.5rem;min-height:52px}.magnum-palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.magnum-compare-panel,.magnum-studio .r2-canvas-panel{animation:none!important;transition:none!important}}
+
+/* MAGNUM M03 — five website views and twelve individual editorial worlds. */
+.magnum-website{background:#e7dfd2;border-radius:2px}
+.magnum-website .r2-web-viewport{background:#d8cebd;padding:clamp(.7rem,3vw,2.8rem)}
+.magnum-website .r2-web-browser{border:1px solid #a99a84;border-radius:5px;box-shadow:0 18px 40px #10141224}
+.magnum-browser-bar{display:flex;justify-content:space-between;gap:.45rem;padding:.6rem .8rem;background:#eee8dc;color:#655e55;font-size:.66rem;letter-spacing:.04em}
+.magnum-browser-bar span:first-child{color:#937657;letter-spacing:.1em}
+.magnum-website .r2-web-brand{padding:1.2rem clamp(.8rem,3vw,2rem);border-bottom:1px solid #ddd1bf}
+.magnum-website .r2-web-story h3{font:400 clamp(2rem,4.4vw,4.3rem)/1.03 Georgia,serif;letter-spacing:-.035em}
+.magnum-website .r2-web-home{isolation:isolate}
+#r2-web-home:checked~.r2-web-viewport .r2-web-home{display:grid}
+.magnum-website .r2-web-home>.royale-photo,.magnum-website .r2-web-home>.r2-web-story{grid-area:1/1}
+.magnum-website .r2-web-home>.royale-photo{min-height:420px;aspect-ratio:16/10}
+.magnum-website .r2-web-home>.r2-web-story{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#101412ea,#1014129c 55%,#10141212);z-index:1;padding-bottom:3.2rem;pointer-events:none}
+.magnum-website .r2-web-home .r2-web-story a{pointer-events:auto}
+.magnum-website .r2-web-home .royale-photo figcaption{z-index:2}
+#r2-web-rooms:checked~.r2-web-viewport .r2-web-rooms,#r2-web-reservations:checked~.r2-web-viewport .r2-web-reservations{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.magnum-website .r2-web-rooms .royale-photo,.magnum-website .r2-web-reservations .royale-photo{height:100%;min-height:320px;aspect-ratio:auto}
+.magnum-website .r2-web-rooms .r2-web-story,.magnum-website .r2-web-restaurant .r2-web-story{background:#f6f3ed;color:#20241f}
+.magnum-website .r2-web-rooms .ga-button,.magnum-website .r2-web-restaurant .ga-button{background:#142c25;color:#fffdf8;border-color:#142c25}
+.magnum-website .r2-web-restaurant>.royale-photo{aspect-ratio:21/9}
+.magnum-website .r2-web-restaurant .r2-web-story{text-align:center}
+.magnum-website .r2-web-restaurant .r2-web-story p{margin-inline:auto}
+.magnum-website .r2-web-experiences .r2-web-story{background:#173c49}
+#r2-web-reservations:checked~.r2-web-toolbar label[for="r2-web-reservations"]{background:#16342d;color:#fffdf8;border-color:#16342d}
+#r2-web-reservations:focus-visible~.r2-web-toolbar label[for="r2-web-reservations"]{outline:3px solid #946b37;outline-offset:2px}
+#r2-web-mobile:checked~.r2-web-viewport .r2-web-browser{max-width:350px;border:7px solid #171a19;border-radius:22px}
+#r2-web-mobile:checked~.r2-web-viewport :is(.r2-web-home,.r2-web-rooms,.r2-web-reservations){grid-template-columns:1fr}
+#r2-web-mobile:checked~.r2-web-viewport .r2-web-home>.royale-photo,#r2-web-mobile:checked~.r2-web-viewport .r2-web-home>.r2-web-story{grid-area:auto}
+#r2-web-mobile:checked~.r2-web-viewport .r2-web-home>.r2-web-story{background:#142c25}
+#r2-web-mobile:checked~.r2-web-viewport .r2-web-page>.royale-photo{height:auto;min-height:0;aspect-ratio:4/3}
+.magnum-world-index{display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin:1rem 0 2rem}
+.magnum-world-index a{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.45rem .75rem;border:1px solid #c9bba6;text-decoration:none;color:#142c25;font-size:.8rem}
+.magnum-world-index small{color:#786244;font-variant-numeric:tabular-nums}
+.magnum-world-index a:focus-visible,.magnum-world-actions a:focus-visible{outline:3px solid #946b37;outline-offset:2px}
+.magnum-world-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,3vw,2.5rem)}
+.magnum-world{display:grid;grid-template-columns:1fr;min-width:0;max-width:none;padding:0;border:1px solid #c9bba6;scroll-margin-top:6rem;background:#f6f3ed;overflow:hidden}
+.magnum-world:target{outline:3px solid #937657;outline-offset:3px}
+.magnum-world-image{position:relative;min-width:0}
+.magnum-world-image>.royale-photo{aspect-ratio:16/10}
+.magnum-world-number{position:absolute;top:.8rem;left:.8rem;background:#101412da;color:#fffdf8;padding:.45rem .65rem;font-size:.78rem;font-variant-numeric:tabular-nums}
+.magnum-world-copy{padding:clamp(1rem,3vw,2rem);min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.magnum-world-copy h3{font:400 clamp(2rem,3.8vw,3.8rem)/1.03 Georgia,serif;letter-spacing:-.035em;margin:.25em 0}
+.magnum-world-copy p{font-size:.9rem;line-height:1.55;margin:.35rem 0 .7rem}
+.magnum-world-copy .magnum-world-tagline{font:italic 1.15rem/1.4 Georgia,serif}
+.magnum-world-character{font-weight:600;color:inherit}
+.magnum-world .r2-world-palette{width:100%;margin:.7rem 0}
+.magnum-world-actions{display:flex;gap:.55rem 1rem;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:1rem}
+.magnum-world-actions .ga-button{min-height:44px;background:#142c25;color:#fffdf8;border:1px solid #142c25;border-radius:2px}
+.magnum-world-actions .ga-link{display:inline-flex;align-items:center;min-height:44px}
+.magnum-world.r2-world-signature{grid-column:1/-1;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.magnum-world.r2-world-signature .royale-photo{height:100%;aspect-ratio:4/3}
+.magnum-world.r2-world-imperial{background:#261a23;color:#f0e8dc;text-align:center}
+.magnum-world.r2-world-imperial .magnum-world-copy{align-items:center}
+.magnum-world.r2-world-imperial .magnum-world-actions{justify-content:center}
+.magnum-world.r2-world-metropolitan{background:#17202a;color:#f4f5f5}
+.magnum-world.r2-world-metropolitan .magnum-world-copy h3{font-family:Arial,sans-serif;font-weight:600}
+.magnum-world.r2-world-mediterranean{background:#f5e9d9}
+.magnum-world.r2-world-mediterranean .royale-photo{aspect-ratio:4/3}
+.magnum-world.r2-world-alpine{background:#e6e9e3}
+.magnum-world.r2-world-alpine .royale-photo{aspect-ratio:21/10}
+.magnum-world.r2-world-nordic{background:#f4f3ef}
+.magnum-world.r2-world-nordic .magnum-world-copy h3{font-family:Arial,sans-serif;letter-spacing:-.06em}
+.magnum-world.r2-world-heritage{background:#e7ded0}
+.magnum-world.r2-world-heritage .magnum-world-image{padding:.8rem .8rem 0}
+.magnum-world.r2-world-coastal{background:#edf4f1}
+.magnum-world.r2-world-coastal .royale-photo{aspect-ratio:2/1}
+.magnum-world.r2-world-urban-loft{background:#242323;color:#f5f1e8}
+.magnum-world.r2-world-urban-loft .magnum-world-copy h3{font-family:Arial,sans-serif;text-transform:uppercase;font-weight:700}
+.magnum-world.r2-world-wellness{background:#edf0e2}
+.magnum-world.r2-world-wellness .magnum-world-image{padding:1rem 1rem 0}
+.magnum-world.r2-world-wellness .royale-photo{border-radius:45% 45% 0 0;aspect-ratio:5/4}
+.magnum-world.r2-world-desert{background:#f3dfc8}
+.magnum-world.r2-world-desert .magnum-world-copy{padding:clamp(1.4rem,4vw,3.2rem)}
+.magnum-world.r2-world-avant-garde{background:#17171c;color:#f1f0ed}
+.magnum-world.r2-world-avant-garde .magnum-world-copy h3{font-family:Arial,sans-serif;font-weight:700;letter-spacing:-.07em}
+.magnum-world:is(.r2-world-imperial,.r2-world-metropolitan,.r2-world-urban-loft,.r2-world-avant-garde) :is(h3,p,.ga-link,.r2-world-materials){color:inherit}
+.magnum-world:is(.r2-world-imperial,.r2-world-metropolitan,.r2-world-urban-loft,.r2-world-avant-garde) .ga-button{background:#e4cda5;color:#101412;border-color:#e4cda5}
+@media(min-width:761px){
+.royale-hotel.variant-editorial>.magnum-hotel-signature{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)}
+.royale-hotel.variant-editorial>.magnum-hotel-imperial{padding:2rem 5%;gap:1rem}.magnum-hotel-imperial .royale-copy h1{letter-spacing:.015em}
+.royale-hotel.variant-editorial>.magnum-hotel-metropolitan{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}.magnum-hotel-metropolitan h1{font-family:Arial,sans-serif;font-weight:600}
+.royale-hotel.variant-editorial>.magnum-hotel-mediterranean{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:3% 5%;gap:3rem}
+.royale-hotel.variant-editorial>.magnum-hotel-alpine .royale-photo{height:clamp(380px,48vw,680px)}.magnum-hotel-alpine .royale-copy{max-width:none}
+.royale-hotel.variant-editorial>.magnum-hotel-nordic{grid-template-columns:1fr 1fr;padding:5%;gap:1rem}.magnum-hotel-nordic h1{font-family:Arial,sans-serif;font-weight:400}
+.royale-hotel.variant-editorial>.magnum-hotel-heritage{padding:2rem 8%;gap:1rem}.magnum-hotel-heritage .royale-photo{border:12px solid #c4b49a}
+.royale-hotel.variant-editorial>.magnum-hotel-coastal .royale-photo{height:clamp(360px,42vw,600px)}.magnum-hotel-coastal .royale-copy{margin-inline:auto;text-align:center}.magnum-hotel-coastal .royale-lead{margin-inline:auto}.magnum-hotel-coastal .royale-actions{justify-content:center}
+.royale-hotel.variant-editorial>.magnum-hotel-urban-loft{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:0;padding:0}.magnum-hotel-urban-loft .royale-copy{padding:3rem}.magnum-hotel-urban-loft h1{font-family:Arial,sans-serif;text-transform:uppercase;font-weight:700}
+.royale-hotel.variant-editorial>.magnum-hotel-wellness{padding:4%;gap:2rem}.magnum-hotel-wellness .royale-photo{border-radius:45% 45% 0 0}
+.royale-hotel.variant-editorial>.magnum-hotel-desert{padding:5% 8%}.magnum-hotel-desert .royale-copy{padding:3rem 0}
+.royale-hotel.variant-editorial>.magnum-hotel-avant-garde{grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:0;padding:2rem}.magnum-hotel-avant-garde .royale-copy{grid-column:1}.magnum-hotel-avant-garde .royale-photo{grid-column:2}.magnum-hotel-avant-garde h1{font-family:Arial,sans-serif;font-weight:700;letter-spacing:-.075em}
+}
+@media(max-width:760px){
+.magnum-world-gallery{grid-template-columns:1fr}.magnum-world.r2-world-signature{grid-template-columns:1fr}.magnum-world.r2-world-signature .royale-photo{height:auto;aspect-ratio:16/10}
+.magnum-world-index{gap:.25rem}.magnum-world-index a{padding:.4rem .55rem;font-size:.75rem}
+.magnum-website .r2-web-home>.royale-photo,.magnum-website .r2-web-home>.r2-web-story{grid-area:auto}
+.magnum-website .r2-web-home>.royale-photo{min-height:0;aspect-ratio:4/3}
+.magnum-website .r2-web-home>.r2-web-story{background:#142c25}
+#r2-web-rooms:checked~.r2-web-viewport .r2-web-rooms,#r2-web-reservations:checked~.r2-web-viewport .r2-web-reservations{grid-template-columns:1fr}
+.magnum-website .r2-web-page>.royale-photo{height:auto;min-height:0;aspect-ratio:4/3}
+.magnum-browser-bar{font-size:.58rem}
+}
+@media(prefers-reduced-motion:reduce){.magnum-website .royale-photo img,.magnum-world .royale-photo img{transition:none!important;animation:none!important}}
