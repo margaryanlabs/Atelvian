@@ -65,3 +65,15 @@ export function renderOperationalPriorities(rooms,tasks){
  const {rows}=operationalPriorities(rooms,tasks);
  return '<section class="mj-command-priorities" aria-label="Operational review priorities"><div class="mj-priority-heading"><p class="ga-index">COMMAND / REVIEW FIRST</p><h3>What needs your attention?</h3><p>Review suggestions from recorded sample states, not an urgency prediction.</p></div>'+(rows.length?'<div class="mj-priority-list">'+rows.map(row=>'<article data-priority="'+e(row.key)+'"><div><small>'+e(row.key==='privacy'?'PRIVACY':row.key==='unknown-privacy'?'DATA COVERAGE':row.view==='rooms'?'ROOM READINESS':'SERVICE WORK')+'</small><h4>'+e(row.label)+'</h4><p>'+e(row.copy)+'</p></div><strong class="mj-priority-count">'+row.count+'</strong><a href="/workspace-demo?view='+row.view+'" class="ga-link">Review '+(row.view==='rooms'?'rooms':'operations')+' ↗</a></article>').join('')+'</div>':'<p>No review items identified in these recorded states. This does not establish hotel-wide readiness.</p>')+'<p class="mj-priority-note">Counts may overlap. Registered sample records only; no automated dispatch or live hotel alerts.</p></section>';
 }
+
+// Presentation guidance only. No readiness mutation or entry authorization.
+export function roomCareReview(room,taskStatus){
+ if(room.dnd===true)return {kind:'privacy',title:'Privacy takes priority',copy:'Do not enter. An assigned or accepted task does not override guest privacy.'};
+ if(typeof room.dnd!=='boolean')return {kind:'unknown',title:'Confirm privacy first',copy:'Privacy is not reported. Do not interpret missing information as permission to enter.'};
+ if(taskStatus==='completed')return {kind:'review',title:'Service complete, readiness separate',copy:'Completion of the sample task is not confirmation that the room is available for a new guest. Review recorded readiness and any required inspection.'};
+ return {kind:'service',title:'Follow the service workflow',copy:'Check recorded room readiness, active stay and privacy independently before acting.'};
+}
+export function renderRoomCareReview(room,taskStatus){
+ const x=roomCareReview(room,taskStatus);
+ return '<section class="mj-care-review" data-review="'+e(x.kind)+'"><small>OPERATIONAL GUIDANCE / SAMPLE</small><strong>'+e(x.title)+'</strong><p>'+e(x.copy)+'</p></section>';
+}

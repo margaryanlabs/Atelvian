@@ -3209,3 +3209,19 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 :is(.sovereign,.im-owner-command) .mj-priority-count{font:400 1.75rem/1.2 Georgia,serif;color:#142c25;min-width:2ch;text-align:center}
 :is(.sovereign,.im-owner-command) .mj-priority-list article a{grid-column:1/-1;min-height:44px;display:inline-flex;align-items:center;color:#142c25;font-size:.875rem}
 @media(max-width:699px){:is(.sovereign,.im-owner-command) .mj-command-priorities{padding:.85rem}:is(.sovereign,.im-owner-command) .mj-priority-list article a{min-height:48px}}
+
+/* MAJESTY M08.4 — room-care decision boundaries and direct commerce selection. */
+.sovereign .mj-care-review{display:grid;gap:.45rem;padding:1rem;margin:.8rem 0;background:#e8ede5;color:#142c25;border-left:3px solid #35594a}
+.sovereign .mj-care-review[data-review="privacy"],.sovereign .mj-care-review[data-review="unknown"]{background:#f5e9d9;border-left-color:#937657}
+.sovereign .mj-care-review small{font-size:.75rem;letter-spacing:.05em;color:#526157}
+.sovereign .mj-care-review strong{font-size:1rem;line-height:1.4;color:#142c25}
+.sovereign .mj-care-review p{font-size:.875rem;line-height:1.55;margin:0;color:#35483d}
+.sovereign .mj-commerce-selection{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.5fr);gap:.75rem;padding:1rem;margin:1rem 0;background:#fffdf8;color:#142c25;border:1px solid #c9bba6}
+.sovereign .mj-commerce-selection label{display:grid;gap:.4rem;min-width:0;font-size:.875rem;font-weight:600}
+.sovereign .mj-commerce-selection select{width:100%;min-width:0;min-height:48px;background:#fffdf8;color:#142c25;border:1px solid #937657;padding:.5rem;font:inherit}
+.sovereign .mj-commerce-selection button,.sovereign .mj-commerce-selection p{grid-column:1/-1}
+.sovereign .mj-commerce-selection button{min-height:48px;white-space:normal;cursor:pointer}
+.sovereign .mj-commerce-selection p{font-size:.8125rem;line-height:1.5;margin:0;color:#526157}
+.sovereign .mj-commerce-selection :is(select,button):focus-visible{outline:3px solid #937657;outline-offset:2px}
+.sovereign .r2-commerce-queue .im-service-quote{margin:.6rem 0}
+@media(max-width:699px){.sovereign .mj-commerce-selection{grid-template-columns:minmax(0,1fr)}.sovereign .r2-commerce-queue .ga-button{min-height:48px;width:100%;justify-content:center}}

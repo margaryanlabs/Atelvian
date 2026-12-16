@@ -147,3 +147,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Shared operational priorities derived from supplied room/task records: active privacy, missing privacy coverage, inspection required, rooms needing cleaning, new and assigned tasks. Stable review order, counts may overlap; no urgency score or automated dispatch. Unknown privacy is not off.
 - Added responsive review panel to flagship Today/Operations and isolated standalone owner overview/operations. Links to corresponding existing workspace pages. Existing ledger, independent room readiness and payment states preserved. No mutations or production resources.
 - Native regressions added; browser and physical acceptance pending.
+
+## M08 fourth increment — Living Hotel and Commerce review
+- M08.3 commit 5e73c21b331c881a91ad63cae973bd9967cc0199 live 13:15:20 UTC; native suite 376/376.
+- Added shared room-care review guidance: active privacy and unknown privacy take precedence; task completion is not room readiness or availability. Five original operational states and independent replay links preserved.
+- Landing commerce supports all three sample items and quantities 1–10 through existing read-only GET review route; shared integer-cent quote presentation in reference ledger. No real order, payment, receipt, dispatch or production changes.
+- Native regressions added. Full browser/physical acceptance and new release verification pending.
