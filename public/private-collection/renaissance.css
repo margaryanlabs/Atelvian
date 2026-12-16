@@ -1755,3 +1755,18 @@
  @media(hover:hover) and (pointer:fine){.pf-concept-next .cta:hover{transform:translateY(-2px)}.pf-concept-story-nav a:hover .icon{transform:translateY(3px)}}
 }
 @media(prefers-reduced-motion:reduce){.rn-concept-body .pf-concept-next .cta,.rn-concept-body .pf-concept-story-nav a .icon{transition:none;transform:none}}
+
+
+/* P09.3 — Signature Motion. Content remains visible without JavaScript.
+   Transform-only, once per concept chapter; no scroll hijacking. */
+@media(prefers-reduced-motion:no-preference){
+ .rn-concept-body .pf-concept-enter{animation:pf-concept-arrive 480ms cubic-bezier(.2,.72,.22,1) both}
+ @keyframes pf-concept-arrive{from{transform:translateY(12px)}to{transform:translateY(0)}}
+ @media(max-width:600px){
+  .rn-concept-body .pf-concept-enter{animation-duration:320ms}
+ }
+ .rn-concept-body .pf-concept-enter:focus-within{animation:none;transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .rn-concept-body .pf-concept-enter{animation:none;transform:none}
+}
