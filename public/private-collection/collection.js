@@ -54,6 +54,8 @@ for(const root of all('[data-sg-ecosystem]')){
   const routes=[...root.querySelectorAll('[data-sg-route]')];
   const next=root.querySelector('[data-sg-route-next]');
   const reset=root.querySelector('[data-sg-route-reset]');
+  const prev=root.querySelector('[data-pf-route-prev]');
+  const title=root.querySelector('[data-pf-route-title]'),from=root.querySelector('[data-pf-from]'),to=root.querySelector('[data-pf-to]'),count=root.querySelector('[data-pf-route-count]'),progress=root.querySelector('[data-pf-route-progress]');
   let route=routes[0],index=0;
   if(!route||!next||!reset)continue;
   const steps=()=>[...route.querySelectorAll('[data-sg-step]')];
@@ -76,6 +78,19 @@ for(const root of all('[data-sg-ecosystem]')){
     next.disabled=i===list.length-1;
     reset.disabled=i===0;
     selectModule(list[i].dataset.sgNode);
+    if(prev)prev.disabled=i===0;
+    if(title)title.textContent=journeys.find(b=>b.dataset.sgJourney===route.dataset.sgRoute)?.dataset.pfTitle??'';
+    if(from)from.textContent=i?list[i-1].dataset.pfLabel:'—';
+    if(to)to.textContent=list[i].dataset.pfLabel;
+    if(count)count.textContent=(i+1)+' / '+list.length;
+    if(progress){progress.max=list.length;progress.value=i+1}
+    for(const node of root.querySelectorAll('[data-pf-segment]')){
+      const [id,step]=node.dataset.pfSegment.split(':');
+      node.classList.toggle('passed',id===route.dataset.sgRoute&&Number(step)<i);
+      node.classList.toggle('current',id===route.dataset.sgRoute&&Number(step)===i);
+    }
+    const visited=new Set(list.slice(0,i).map(b=>b.dataset.sgNode));
+    for(const node of root.querySelectorAll('[data-sg-orbit-node]'))node.classList.toggle('visited',visited.has(node.dataset.sgOrbitNode));
   }
   function selectRoute(id){
     const selected=routes.find(r=>r.dataset.sgRoute===id);
@@ -85,11 +100,16 @@ for(const root of all('[data-sg-ecosystem]')){
     journeys.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sgJourney===id)));
     selectStep(0);
   }
-  modules.forEach(b=>b.addEventListener('click',()=>selectModule(b.dataset.sgModule)));
+  modules.forEach(b=>b.addEventListener('click',()=>{
+    selectModule(b.dataset.sgModule);
+    // Inspecting a module is distinct from advancing the journey.
+    if(to)to.textContent=steps()[index].dataset.pfLabel;
+  }));
   journeys.forEach(b=>b.addEventListener('click',()=>selectRoute(b.dataset.sgJourney)));
   routes.forEach(r=>r.querySelectorAll('[data-sg-step]').forEach(b=>b.addEventListener('click',()=>{if(r===route)selectStep(Number(b.dataset.sgStep))})));
   next.addEventListener('click',()=>selectStep(index+1));
   reset.addEventListener('click',()=>selectStep(0));
+  prev?.addEventListener('click',()=>selectStep(index-1));
   selectRoute(route.dataset.sgRoute);
   document.addEventListener('visibilitychange',()=>root.classList.toggle('sg-document-hidden',document.hidden));
 }
