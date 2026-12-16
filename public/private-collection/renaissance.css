@@ -1917,3 +1917,17 @@
 .pf-owner-action-count{font-size:25px;font-variant-numeric:tabular-nums;line-height:1}
 .pf-owner-action-list>a:focus-visible,.pf-owner-actions .text-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:600px){.pf-owner-action-list>a{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:10px}.pf-owner-action-icon{width:32px;height:32px}.pf-owner-action-list>a>.icon{display:none}.pf-owner-actions footer{align-items:flex-start;flex-direction:column}}
+
+
+/* P12.4 — staff queue control, shared across reception and service workspaces. */
+.rn-owner-body .pf-operations-queue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:18px;min-width:0}
+.pf-operations-queue>div{display:grid;gap:8px;padding:14px;border:1px solid #8194a066;background:#8194a012;min-width:0}
+.pf-operations-queue>div strong{font-size:clamp(24px,3vw,36px);font-variant-numeric:tabular-nums;line-height:1}
+.pf-operations-queue small{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.pf-operations-queue>nav{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.pf-operations-queue>nav a{min-height:44px;display:flex;align-items:center;padding:10px 14px;border:1px solid #8194a066;color:inherit;font-size:13px}
+.pf-operations-queue>nav a[aria-current=true]{background:#adc1ce;color:#18252e;border-color:#adc1ce}
+.pf-operations-queue>small{grid-column:1/-1}
+.pf-operations-queue a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.pf-operations-next{font-size:13px;line-height:1.5;margin:8px 0;overflow-wrap:anywhere}
+@media(max-width:600px){.pf-operations-queue>nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pf-operations-queue>nav a{padding:8px;justify-content:center;text-align:center}.pf-operations-queue>div{padding:10px}}
