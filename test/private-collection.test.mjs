@@ -504,6 +504,16 @@ test('Signature website studio exposes one shared preview with three modes and e
     assert.match(r.body,/data-sg-dialog aria-label=/);
     assert.match(r.body,/data-sg-dialog-slot/);
     assert.equal((r.body.match(/class="rn-device-pair"(?: hidden)?>/g)||[]).length,4);
+    assert.equal((r.body.match(/class="pf-studio-content"/g)||[]).length,8);
+    assert.equal((r.body.match(/class="pf-studio-facts"/g)||[]).length,2);
+    assert.equal((r.body.match(/class="pf-studio-steps"/g)||[]).length,2);
+    assert.match(r.body,lang==='en'?/Demonstration only. No real availability/:/Только демонстрация. Без реального наличия/);
+    for(let i=0;i<preview.rooms.length;i++){
+      assert.ok(r.body.includes('room='+i+'#reserve'));
+    }
+    for(let i=0;i<preview.services.length;i++){
+      assert.ok(r.body.includes('extra='+i+'#reserve'));
+    }
     assert.match(r.body,/\/website\?[^"]*#location/);
     assert.match(r.body,/\/website\?[^"]*#reserve/);
   }
