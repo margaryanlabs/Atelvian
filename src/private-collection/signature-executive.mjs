@@ -23,3 +23,25 @@ export function executiveLedger(c,data){
  const {t,money}=c,{revenue}=data;
  return `<section class="rn-owner-card sg-exec-ledger"><h2>${t('Financial ledger','Финансовый реестр')}</h2><div>${[[t('Confirmed booking value','Сумма подтверждённых броней'),money(revenue.confirmedBookingValue/100)],[t('Recorded cash','Учтённые оплаты'),money(revenue.cashRecorded/100)],[t('Outstanding booking value','Неоплаченная сумма броней'),money(revenue.outstanding/100)],[t('Recognized revenue','Признанная выручка'),'—'],[t('Occupancy','Загрузка'),'—'],[t('Profit','Прибыль'),'—']].map(([label,value])=>`<article><small>${label}</small><strong>${value}</strong></article>`).join('')}</div><p>${t('Sample ledger. No real payment or occupancy data.','Демореестр. Нет реальных платежей и данных загрузки.')}</p></section>`;
 }
+
+export function ownerActionQueue({tasks,inquiries}){
+ const active=tasks.filter(r=>['requested','assigned','accepted','in_progress'].includes(r.status));
+ const rows=[
+ {id:'reception',view:'reception',filter:'requested',count:active.filter(r=>r.status==='requested').length,anchor:'requests'},
+ {id:'maintenance',view:'maintenance',count:active.filter(r=>r.kind==='maintenance'&&r.status!=='requested').length,anchor:'requests'},
+ {id:'housekeeping',view:'housekeeping',count:active.filter(r=>r.kind!=='maintenance'&&r.status!=='requested').length,anchor:'requests'},
+ {id:'reservations',view:'reservations',count:inquiries.length,anchor:'inquiries'}
+ ];
+ return {rows:rows.filter(r=>r.count>0),open:active.length,completed:tasks.filter(r=>r.status==='completed').length};
+}
+export function executiveActions(c,source){
+ const {t,url}=c;
+ const data=ownerActionQueue(source);
+ const labels={
+ reception:[t('Assign incoming requests','Назначить входящие запросы'),t('Reception assignment queue','Очередь назначения на ресепшене'),'bell'],
+ maintenance:[t('Continue maintenance','Продолжить техобслуживание'),t('Open assigned technical tasks','Открытые задачи техслужбы'),'tool'],
+ housekeeping:[t('Continue housekeeping','Продолжить обслуживание'),t('Open assigned service tasks','Открытые задачи службы уборки'),'clean'],
+ reservations:[t('Review direct inquiries','Проверить прямые заявки'),t('Requests are not confirmed bookings','Заявки не являются подтверждёнными бронями'),'mail']
+ };
+ return `<section class="pf-owner-actions rn-owner-card" aria-label="${t('Action center','Центр действий')}"><header><div><span class="rn-owner-kicker">ATELVIAN / ACTION CENTER</span><h2>${t('What needs attention','Что требует внимания')}</h2></div>${action(url('owner',{view:'overview'},'overview'),t('Refresh snapshot','Обновить состояние'),'arrow','text-link')}</header><small>${t('Suggested workflow order, not a measured urgency or SLA. Demo snapshot at page load.','Рекомендуемый порядок работы, не оценка срочности или SLA. Состояние демосессии при загрузке.')}</small><div class="pf-owner-action-list">${data.rows.length?data.rows.map(row=>{const [title,detail,glyph]=labels[row.id];return `<a href="${url('owner',{view:row.view,...(row.filter?{filter:row.filter}:{})},row.anchor)}"><span class="pf-owner-action-icon">${icon(glyph)}</span><span><strong>${title}</strong><small>${detail}</small></span><strong class="pf-owner-action-count">${row.count}</strong>${icon('arrow')}</a>`}).join(''):`<p>${t('No open work in these queues.','В этих очередях нет открытых задач.')}</p>`}</div><footer><span>${data.completed} · ${t('Completed service requests','Выполненных запросов')}</span>${action(url('owner',{view:'analytics',period:7}),t('Review booking analytics','Проверить аналитику броней'),'arrow','text-link')}</footer></section>`;
+}
