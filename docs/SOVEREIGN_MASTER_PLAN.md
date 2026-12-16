@@ -32,3 +32,11 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - Retained real links to /demo/ivory-house, /guest-demo, /composer-demo, /welcome, /experience and scene anchors. Illustrative device contents, not embedded live apps; no fake booking or AI activity.
 - Mobile layout stacks full-size specimens, reduces laptop chrome and retains touch-friendly links. Reduced-motion guard retained.
 - Added test/sovereign-arrival.test.mjs. Native build and actual mobile/desktop visual review are separate acceptance gates. New unique, rights-cleared imagery is reserved for subsequent visual cycles.
+
+
+## S03 implementation — Living Architect / Transformation
+- L02 now depicts three disconnected website/message/reception channels versus a connected website/reserve/guest/command journey, with the original two native controls, actual preview links and a direct link to L03. No inferred client results.
+- L03 adds a three-step expandable brief and design-board process, exact composition and typography descriptors, three material lists, colour swatches, and distinct secondary website sections.
+- Signature is an editorial split, Heritage a framed courtyard with centered classical typography, Metropolitan a dark asymmetric gallery. Existing radio selection remains native and immediately readable. All three use credited existing reference images; no new photography.
+- Every concept links to actual /composer-demo with collection, direction, page and selected headline, plus a dedicated mobile-preview URL. Studio remains stateless and guided; no live generative AI, account write or publication.
+- Added test/sovereign-architect.test.mjs for handoff state, markup and visual CSS contracts. Browser and physical-device verification remain separate. Production unchanged.
