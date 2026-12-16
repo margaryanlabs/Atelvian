@@ -1393,3 +1393,74 @@ html:has(.presentation){scroll-snap-type:none;scroll-padding-top:var(--top)}
  .inside.website .hotel .hotel-nav nav{display:flex;order:3;flex-basis:100%;gap:8px 18px;flex-wrap:wrap;border-top:var(--border);padding-top:6px}
  .inside.website .hotel .hotel-nav nav a{min-height:44px;font-size:13px}
 }
+
+
+/* P10.2 — distinct editorial identities beyond the room gallery.
+   Same scoped content, links and reservation form; no invented hotel services. */
+.inside.website .hotel #story{scroll-margin-top:24px}
+.inside.website .hotel .hotel-story{padding-block:clamp(48px,8vw,128px)}
+.inside.website .hotel .hotel-story p{text-wrap:balance;overflow-wrap:anywhere}
+.inside.website .hotel .hotel-nav>*{min-width:0}
+.inside.website .hotel .hotel-nav nav{flex-wrap:wrap;justify-content:center;gap:6px clamp(12px,2vw,32px)}
+.inside.website .hotel .hotel-nav a{min-height:44px}
+.inside.website .hotel .reserve>div{min-width:0}
+.inside.website .hotel .reserve :is(input,select,button){max-width:100%;min-width:0}
+.inside.website .hotel .reserve :is(input,select,button,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.inside.website .hotel .reserve h2{text-wrap:balance;overflow-wrap:anywhere}
+.inside.website .hotel .experiences article>div{min-width:0}
+.inside.website .hotel .experiences article>a{min-height:44px}
+.theme-signature.inside.website .hotel-story{border-block:1px solid var(--hotel-metal)}
+.theme-signature.inside.website .experiences h2{font-style:italic}
+.theme-imperial.inside.website .hotel-story{background:var(--hotel-ink);color:var(--hotel-paper)}
+.theme-imperial.inside.website .hotel-story .eyebrow{color:inherit}
+.theme-imperial.inside.website .experiences article{border-top:1px solid var(--hotel-metal);padding-top:18px}
+.theme-metropolitan.inside.website .hotel-story{text-align:left;border-bottom:2px solid var(--hotel-primary)}
+.theme-metropolitan.inside.website .hotel-story p{margin-inline:0;max-width:32ch}
+.theme-metropolitan.inside.website .hotel-story .eyebrow{justify-content:flex-start}
+.theme-mediterranean.inside.website .hotel-story{border-top:1px solid var(--hotel-metal)}
+.theme-mediterranean.inside.website .experiences article img{border-radius:48% 48% 0 0}
+.theme-alpine.inside.website .experiences article{border-top:1px solid var(--hotel-primary);padding-top:14px}
+.theme-nordic.inside.website .hotel-story{text-align:left}
+.theme-nordic.inside.website .hotel-story .eyebrow{justify-content:flex-start}
+.theme-nordic.inside.website .hotel-story p{margin-inline:0}
+.theme-nordic.inside.website .experiences article>div{margin-top:16px}
+.theme-heritage.inside.website .hotel-story{border-block:1px solid var(--hotel-metal)}
+.theme-heritage.inside.website .experiences article img{border-radius:45% 45% 0 0}
+.theme-coastal.inside.website .hotel-story p{font-style:italic;max-width:34ch}
+.theme-coastal.inside.website .location-panel img{border-radius:0 32% 0 0}
+.theme-urban-loft.inside.website .hotel-story{text-align:left;border-top:3px solid var(--hotel-ink)}
+.theme-urban-loft.inside.website .hotel-story .eyebrow{justify-content:flex-start}
+.theme-urban-loft.inside.website .hotel-story p{font-family:var(--sans);font-style:normal;margin-inline:0}
+.theme-urban-loft.inside.website .experiences article{border-top:3px solid var(--hotel-primary);padding-top:14px}
+.theme-wellness.inside.website .experiences article img{border-radius:70px 8px 70px 8px}
+.theme-wellness.inside.website .location-panel img{border-radius:8px 70px 8px 70px}
+.theme-desert.inside.website .hotel-story p{max-width:30ch}
+.theme-desert.inside.website .experiences article img{border-radius:90px 90px 0 0}
+.theme-avant-garde.inside.website .hotel-story .eyebrow{justify-content:flex-start}
+.theme-avant-garde.inside.website .experiences article{border-top:4px solid var(--hotel-metal);padding-top:16px}
+@media(min-width:1101px){
+ .theme-signature.inside.website .experiences>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:5vw}
+ .theme-signature.inside.website .experiences article:nth-child(even){margin-top:4vw}
+ .theme-imperial.inside.website .experiences>div{grid-template-columns:minmax(0,1fr)}
+ .theme-imperial.inside.website .experiences article,.theme-alpine.inside.website .experiences article,.theme-desert.inside.website .experiences article{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:4vw}
+ .theme-metropolitan.inside.website .experiences>div,.theme-nordic.inside.website .experiences>div,.theme-urban-loft.inside.website .experiences>div,.theme-heritage.inside.website .experiences>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+ .theme-mediterranean.inside.website .experiences>div,.theme-wellness.inside.website .experiences>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:5vw}
+ .theme-alpine.inside.website .experiences>div,.theme-desert.inside.website .experiences>div{grid-template-columns:minmax(0,1fr)}
+ .theme-coastal.inside.website .experiences>div{gap:6vw}
+ .theme-avant-garde.inside.website .experiences>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .theme-avant-garde.inside.website .experiences article:nth-child(3n+1){grid-column:span 2}
+ .theme-imperial.inside.website .reserve,.theme-heritage.inside.website .reserve{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw}
+ .theme-metropolitan.inside.website .reserve,.theme-nordic.inside.website .reserve,.theme-urban-loft.inside.website .reserve{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+ .theme-signature.inside.website .reserve,.theme-mediterranean.inside.website .reserve,.theme-coastal.inside.website .reserve,.theme-wellness.inside.website .reserve{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+ .theme-alpine.inside.website .reserve,.theme-desert.inside.website .reserve,.theme-avant-garde.inside.website .reserve{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+}
+@media(max-width:1100px){
+ .inside.website .hotel .hotel-nav{flex-wrap:wrap;gap:10px}
+ .inside.website .hotel .hotel-nav nav{order:3;flex-basis:100%;justify-content:flex-start;border-top:var(--border);padding-top:6px}
+}
+@media(max-width:740px){
+ .inside.website .hotel .hotel-story{padding-block:48px}
+ .inside.website .hotel .reserve{grid-template-columns:minmax(0,1fr);gap:24px}
+ .inside.website .hotel .reserve :is(input,select){font-size:16px}
+ .inside.website .hotel .hotel-nav nav{gap:4px 14px}
+}
