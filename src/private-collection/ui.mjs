@@ -25,7 +25,18 @@ const glyphs={
   lock:'M5 10h14v11H5zm3 0V7a4 4 0 0 1 8 0v3m-4 4v3',
   play:'M6 3v18l14-9Z',
   search:'M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0Zm-2 5 6 6',
-  mail:'M2 5h20v14H2zM2 5l10 9L22 5'
+  mail:'M2 5h20v14H2zM2 5l10 9L22 5',
+  home:'M3 11l9-8 9 8v10h-7v-7h-4v7H3z',
+  bed:'M3 5v16m18-10v10M3 17h18M3 10h7v7M10 12h8a3 3 0 0 1 3 3v2',
+  cup:'M4 6h13v9a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 8h2a3 3 0 0 1 0 6h-2M2 22h20',
+  wifi:'M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8 16a6 6 0 0 1 8 0M12 20h.01',
+  towel:'M4 5h16v14H4zM7 5v14m3-4h7m-7-3h7',
+  clean:'M12 2v8m-4-4h8M5 15l7-5 7 5v6H5zM9 16v5m6-5v5',
+  tool:'M14 6l4-4 3 3-4 4 1 3-9 9-4-4 9-9z',
+  chat:'M3 4h18v13H9l-6 4zM7 9h10M7 13h7',
+  bell:'M5 15h14l-2-3V8a5 5 0 0 0-10 0v4zM9 19a3 3 0 0 0 6 0',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
+  spark:'M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z'
 };
 export const icon = name=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+glyphs[name]+'"/></svg>';
 export const mark=`<svg class="mark" viewBox="0 0 48 46" aria-hidden="true" fill="currentColor">
