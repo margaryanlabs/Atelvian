@@ -2589,3 +2589,51 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  :is(.sovereign,.im-brand-studio) .im-brand-colors{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media print{.im-brand-studio .im-object-context{background:none;padding:0;display:block;aspect-ratio:auto}.im-brand-studio .im-object-prop,.im-brand-studio .im-object-caption{display:none}.im-brand-studio .im-object-sheet{max-width:148mm;max-height:none;height:auto;transform:none!important;filter:none}.im-brand-studio .im-object-sheet svg{width:148mm;height:210mm;max-height:none}}
+
+/* IMPERIAL I11 — operational focus, compact workboard and room care. */
+.im-operational-focus{display:grid;gap:.8rem;margin:1rem 0;min-width:0;color:#142c25}
+.im-operation-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.im-operation-metrics>div{min-width:0;display:grid;align-content:start;gap:.55rem;background:#142c25;color:#fffdf8;padding:clamp(.8rem,1.8vw,1.35rem);border-radius:4px}
+.im-operation-metrics small{font-size:.73rem;line-height:1.45;color:#e4cda5}
+.im-operation-metrics strong{font:400 clamp(1.25rem,2.8vw,2.65rem)/1.12 Georgia,serif;overflow-wrap:anywhere;color:#fffdf8}
+.im-attention{background:#fffdf8;padding:1rem;border:1px solid #c9bba6;border-radius:4px;min-width:0}
+.im-attention h3{font:400 1.45rem/1.2 Georgia,serif;color:#142c25;margin:.1rem 0 .7rem}
+.im-attention ul{margin:0;padding:0;list-style:none}
+.im-attention li{display:flex;justify-content:space-between;align-items:center;gap:.7rem;padding:.7rem 0;border-top:1px solid #ddd1bf}
+.im-attention li>div{display:grid;gap:.25rem;min-width:0}
+.im-attention li strong{font-size:.9rem;color:#142c25}
+.im-attention li small,.im-operation-note{font-size:.74rem;line-height:1.5;color:#526157}
+.im-attention li>span{padding:.4rem .55rem;border:1px solid #c9bba6;background:#e9eee6;color:#142c25;border-radius:4px;font-size:.72rem;text-align:center;text-transform:capitalize}
+.im-room-care-summary{display:grid;gap:.35rem;margin:1rem 0;background:#203a30;border:1px solid #c5aa7d66;padding:1rem;color:#fffdf8;border-radius:4px}
+.im-room-care-summary small{color:#e4cda5;font-size:.67rem;letter-spacing:.06em}
+.im-room-care-summary strong{font:400 1.65rem/1.1 Georgia,serif;color:#fffdf8;text-transform:capitalize}
+.im-room-care-summary span{color:#f6f3ed;font-size:.78rem;line-height:1.5}
+.im-team-task-privacy{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.7rem;background:#e9eee6;color:#142c25;border:1px solid #c9bba6;border-radius:4px}
+.im-team-task-privacy small{font-size:.68rem;letter-spacing:.05em}
+.im-team-task-privacy strong{font-size:.84rem}
+.sv-task-blocked .im-team-task-privacy{background:#f3e6d3;border-color:#937657}
+.im-owner-quick{display:none}
+.sovereign .im-command-center .r2-command-columns{align-items:start}
+.sovereign .im-command-center .r2-choice-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem}
+.sovereign .im-command-center .r2-choice-tabs label{min-width:0;justify-content:center;text-align:center;white-space:normal}
+:is(.im-command-center,.im-owner-command) .sv-task-lane:not(:has(.sv-task-ticket)){min-height:0}
+:is(.im-command-center,.im-owner-command) .sv-task-lane:not(:has(.sv-task-ticket)) .sv-task-empty{margin:.2rem 0;font-size:.7rem}
+@media(max-width:1100px){.im-operation-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sovereign .im-command-center .r2-choice-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:699px){
+ .im-owner-command .owner-sidebar .command-nav{display:none}
+ .im-owner-command .owner-sidebar{padding:.9rem;min-height:0;height:auto}
+ .im-owner-command .im-owner-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin:0 0 1rem}
+ .im-owner-quick>a,.im-owner-quick summary{display:flex;justify-content:center;align-items:center;text-align:center;min-height:48px;padding:.45rem .2rem;background:#fffdf8;border:1px solid #c9bba6;border-radius:4px;color:#142c25;font-size:.75rem;overflow-wrap:anywhere;text-decoration:none;cursor:pointer}
+ .im-owner-quick>a[aria-current],.im-owner-quick details[open]>summary{background:#142c25;color:#fffdf8}
+ .im-owner-quick details{min-width:0;position:relative}
+ .im-owner-quick details>div{position:absolute;right:0;top:calc(100% + .35rem);z-index:20;width:min(240px,80vw);display:grid;gap:.2rem;padding:.5rem;background:#fffdf8;border:1px solid #937657;box-shadow:0 8px 20px #10141226}
+ .im-owner-quick details:not([open])>div{display:none}
+ .im-owner-quick details a{padding:.7rem;color:#142c25;min-height:44px;display:flex;align-items:center;font-size:.82rem}
+ .im-owner-quick details a[aria-current]{background:#e9eee6;font-weight:600}
+ .im-owner-quick :is(a,summary):focus-visible{outline:2px solid #937657;outline-offset:2px}
+ .im-operation-metrics strong{font-size:1.7rem}
+ .im-operation-metrics small{font-size:.68rem}
+ .sovereign .im-command-center .r2-command-rail{display:none}
+ .sovereign .im-command-center .r2-choice-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sovereign .im-command-center .r2-choice-tabs label{font-size:.76rem;padding:.4rem .25rem}
+}
