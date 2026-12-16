@@ -729,3 +729,41 @@ for(const qa of all('[data-pf-visual-qa]')){
   run.addEventListener('click',()=>{out.value=JSON.stringify(measure(),null,2);copy.disabled=false;status.textContent=message('ready')});
   copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.value);status.textContent=message('copied')}catch{out.focus();out.select();status.textContent=message('select')}});
 }
+
+// P09.3 — isolated one-shot motion; no hidden content or scroll interception.
+function installConceptMotion(root, env) {
+  const {document, window}=env;
+  if(!root||!window.IntersectionObserver||!window.matchMedia)return;
+  const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const targets=[...root.querySelectorAll('.rn-concept-materials,.pf-photo-chapter,.rn-concept-apply,.pf-concept-next')];
+  const seen=new Set();
+  let active=true;
+  const stop=()=>targets.forEach(node=>node.classList.remove('pf-concept-enter'));
+  const allowed=()=>active&&!document.hidden&&!preference.matches;
+  const observer=new window.IntersectionObserver(entries=>{
+    if(!allowed())return;
+    for(const entry of entries){
+      if(!entry.isIntersecting||seen.has(entry.target))continue;
+      seen.add(entry.target);
+      observer.unobserve(entry.target);
+      entry.target.classList.add('pf-concept-enter');
+    }
+  },{threshold:0.12});
+  function sync(){
+    observer.disconnect();
+    if(!allowed()){stop();return}
+    for(const target of targets)if(!seen.has(target))observer.observe(target);
+  }
+  for(const node of targets){
+    node.addEventListener('animationend',event=>{
+      if(event.target===node&&event.animationName==='pf-concept-arrive')node.classList.remove('pf-concept-enter');
+    });
+    node.addEventListener('focusin',()=>node.classList.remove('pf-concept-enter'));
+  }
+  preference.addEventListener?.('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pagehide',()=>{active=false;sync()});
+  window.addEventListener('pageshow',()=>{active=true;sync()});
+  sync();
+}
+installConceptMotion(get('.rn-concept-body .rn-concept-page'),{document,window});
