@@ -441,11 +441,14 @@ test('Renaissance Design Universe keeps fictional studies separate from the hote
     assert.equal(page.status,200);
     assert.match(page.body,/class="rn-concept-art"/);
     assert.match(page.body,/class="pf-concept-story-nav"/);
-    for(const id of ['concept-materials','concept-apply']){
+    for(const id of ['concept-brand','concept-materials','concept-apply']){
       assert.ok(page.body.includes('href="#'+id+'"'));
       assert.equal(page.body.split('id="'+id+'"').length-1,1);
     }
     assert.match(page.body,/class="pf-concept-next"/);
+    assert.equal((page.body.match(/class="rn-concept-monogram pf-brand-mark /g)||[]).length,2);
+    assert.match(page.body,/class="pf-brand-palette"/);
+    assert.match(page.body,lang==='en'?/not an approved hotel logo/:/не утверждённый логотип отеля/);
     assert.match(page.body,lang==='en'?/Next world/:/Следующий мир/);
     assert.doesNotMatch(page.body,/href="#visual-story"/);
     assert.match(page.body,lang==='en'?/Not a real hotel/:/Не реальный отель/);
@@ -454,6 +457,7 @@ test('Renaissance Design Universe keeps fictional studies separate from the hote
     const own=await request('/preview/website?design='+design.collection,landing.cookie);
     assert.match(own.body,/Villa Aurelia/);
     assert.match(own.body,/Suite Bellagio/);
+    assert.doesNotMatch(own.body,/pf-brand-mark|pf-brand-specimen/);
   }
   const bad=await request('/preview/collection?concept=constructor',landing.cookie);
   assert.match(bad.body,/Ivory House/);
