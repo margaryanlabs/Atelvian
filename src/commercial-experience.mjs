@@ -1,4 +1,4 @@
-import {publicPlans,offerDisclaimer} from './public-offers.mjs';
+import {publicPlans,professionalOffer,offerDisclaimer} from './public-offers.mjs';
 // Grand Arrival: public-facing, isolated product preview. No customer writes.
 import {renderLivingHotel} from './living-hotel.mjs';
 import {renderIntelligenceCore,renderHotelStories,renderMembershipShowcase,renderFinale} from './renaissance-finale.mjs';
@@ -58,7 +58,7 @@ export function renderCommercialFlagship(query,collections,renderROI){
  scene('l04','PREMIUM WEBSITES','A website worthy of your hotel.','<p class="ga-intro">Your own brand, your own digital presence, your own guest relationship. Switch the page and screen size to explore.</p>'+renderWebsiteShowcase(),'r2-website-scene'),
  scene('l05','THE COLLECTIONS','Twelve worlds. One unmistakable identity.','<p class="ga-intro">Twelve architectural directions. Explore individual concept properties and find a direction for yours.</p>'+gallery,'r2-worlds-scene'),
  scene('l06','PREMIUM RESERVE','Make direct booking a beautiful experience.',renderReserveShowcase(),'r2-reserve-scene'),
- scene('l07','DIRECT INDEPENDENCE','Your guests. Your relationship. Your revenue.','<div class="ga-stat"><strong>0%</strong><p>Target ATELVIAN commission on direct reservations. Subscription model; external payment or provider costs may apply.</p></div>'+renderROI(query,'l07'),'ga-dark r2-independence-scene'),
+ scene('l07','DIRECT INDEPENDENCE','Your guests. Your relationship. Your revenue.','<div class="im-independence"><div class="im-independence-lead"><p class="ga-index">DIRECT RELATIONSHIP / PROPOSED MODEL</p><strong>0<small>%</small></strong><p>Target ATELVIAN commission on direct reservations.</p><p class="ga-note">External payment, distribution and marketing costs may still apply.</p></div><div class="im-independence-detail"><h3>Keep the relationship with your guest.</h3><dl><div><dt>OTA commission</dt><dd>Varies by contract</dd></div><div><dt>ATELVIAN Professional</dt><dd>$'+professionalOffer.monthly+' / month</dd></div><div><dt>One-time implementation</dt><dd>$'+professionalOffer.setup+'</dd></div></dl>'+link('#l16','Explore your hotel economics','ga-button')+'<p class="ga-note">Illustrative financial model in the Economics section. No guaranteed savings or live subscription checkout.</p></div></div>','ga-dark r2-independence-scene'),
  scene('l08','GUEST INTELLIGENCE','A more personal stay.',renderGuestShowcase(),'r2-guest-scene'),
  scene('l09','CONCIERGE','Hospitality that listens.','<p class="ga-intro">Follow a guest request from conversation to service completion. See both sides of the experience.</p>'+renderConciergeShowcase(),'r2-concierge-scene'),
  scene('l10','PHYSICAL COLLECTION','Intelligence, beautifully placed.',renderPhysicalShowcase(),'r2-physical-scene'),
