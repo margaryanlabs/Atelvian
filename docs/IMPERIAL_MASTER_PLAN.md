@@ -79,3 +79,10 @@ No critical contrast, clipping, interaction or broken image defects. All routes 
 - Stage-specific compact hero, linked progress, preserved-category notice and quote summary; sticky review aside on desktop and summary at narrow widths. Calendar links retain committed guest count and preferred category; unsaved form edits are not persisted when following calendar links. No booking, payment or private data is submitted.
 - L07 now states the proposed 0% ATELVIAN direct commission model, Professional setup and subscription costs, and links to the single flagship calculator at L16. Existing shared economics function and other preview routes remain available; no tariff or entitlement changes.
 - Four new regression tests. Browser/device layout and sticky summary behavior require actual acceptance.
+
+
+## I09 implementation — Guest & Synapse
+- Shared guest presentation module defines the five navigation views, icons, room/privacy context and service-stage vocabulary. Landing phone and standalone guest page share navigation ordering; standalone home adds direct dining/guide links. Room/privacy summary describes the actual synthetic DND state in standalone preview; landing explicitly invites privacy exploration.
+- Guest request progress is derived from the isolated domain replay, with a compact five-step view and optional full timeline. Blocked requests never display completion. Existing DND behavior, ratings, service catalog, isolated adapter, authorization and data contracts are unchanged.
+- Synapse adds independent native Guest Space / Hotel Team perspective controls below 700 CSS pixels, keeping the selected service stage and its summary/progress. Wider screens retain both role panels. No actual delivery, staff communication or AI execution is implied.
+- Three native tests plus Chromium acceptance checks for perspective switching and stage retention. Real browser/device acceptance still pending. No production changes, external services or real guest data.
