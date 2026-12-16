@@ -76,3 +76,11 @@ No SOMI INN changes, no real customer data, no paid infrastructure, no schema ch
 - Three expandable conceptual journeys for creation, guest care and growth, with existing demo destinations. Independent replays and planned provider steps explicitly labeled; no new orchestration or event transport.
 - L18: three fictional property briefs with design scope, credited editorial imagery, concept links and a private-presentation call to action. No real case studies, claims or commissioned photography.
 - Added test/magnum-core.test.mjs. Existing legacy tests may require reconciliation of the changed Flow node label during M10. Browser, keyboard, device and native suite acceptance pending. Private Collection branch remains independent; no production changes.
+
+
+## M09 implementation — code submitted, acceptance pending
+- L19: shared public-offers.mjs proposal catalog: Starter $99 + $19/month, Essential $249 + $29/month, Professional $499 + $49/month, Signature $999 + $99/month. Free guided concept is not a paid plan. Visible comparison and arithmetic first-year totals ($327, $597, $1,087, $2,187), not a contract.
+- Public landing, /pricing, guided welcome recommendation, owner preview and ROI use the shared offer catalog. Proposed feature tiers are editorial suggestions; room limits, usage allowances, support and precise inclusions require approval.
+- Runtime entitlements and commercial bridge still use legacy starter/professional/intelligence IDs and limits. Do not activate new offers until a deliberate entitlement migration and compatibility review. No billing, access-control or database change.
+- L20: final photographic CTA and FAQ about costs, direct commissions, third-party fees, PMS and presentation request process. Existing private-preview and lead-intake boundaries retained.
+- Added test/magnum-offers.test.mjs. Isolated JavaScript syntax check (imports/exports stripped) for six changed source modules and arithmetic check passed; full native module import/test suite, browser and device checks remain pending. No production changes.
