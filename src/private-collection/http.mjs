@@ -1,3 +1,4 @@
+import {collectionPage} from './renaissance-design.mjs';
 import {readFile} from 'node:fs/promises';
 import {join,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -11,7 +12,7 @@ import {owner,guest,growth} from './perspectives.mjs';
 import {prepare,confirm,invitation,responseFor} from './invitation.mjs';
 
 const assets=fileURLToPath(new URL('../../public/private-collection/',import.meta.url));
-const pages={'':presentation,website,owner,guest,growth,invitation};
+const pages={'':presentation,website,owner,guest,growth,invitation,collection:collectionPage};
 const mime={js:'text/javascript',css:'text/css',woff2:'font/woff2',svg:'image/svg+xml',webp:'image/webp'};
 const html='text/html; charset=utf-8';
 const types=/^(?:collection\.(?:css|js)|renaissance\.css|mark\.svg|(?:cormorant-garamond|manrope)-(?:latin|cyrillic)-[45]00-(?:normal|italic)\.woff2)$/;
