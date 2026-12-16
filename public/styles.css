@@ -1015,3 +1015,48 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .magnum-stay .magnum-dnd-on{background:#e7dfd2;border-color:#937657}
 @media(max-width:760px){.magnum-guest-stage .r2-guest-device{max-width:390px}.magnum-guest-stage .r2-choice-content{min-height:0}.magnum-guest-benefits{gap:.6rem}.magnum-synapse .r2-service-tabs label{flex:1 1 29%;font-size:.74rem}.magnum-physical-gallery .r2-physical-art{aspect-ratio:4/3}.magnum-stay .stay-hero .royale-photo{aspect-ratio:16/10}.magnum-stay .stay-nav{justify-content:flex-start}.magnum-stay .stay-nav a{flex:1 0 auto;justify-content:center;min-height:48px}}
 @media(prefers-reduced-motion:reduce){.magnum-guest-stage .r2-choice-panel,.magnum-synapse .r2-choice-panel,.magnum-brand-stage .r2-choice-panel{animation:none!important;transition:none!important}}
+
+/* MAGNUM M06 — Hotel Command, Living Operations and Commerce. */
+.magnum-command{border-radius:3px;overflow:hidden;box-shadow:0 18px 55px #10141216}
+.magnum-command .r2-command-top{padding:1.15rem 1.5rem;background:#101412}
+.magnum-command .r2-command-shell{grid-template-columns:minmax(170px,.24fr) minmax(0,1fr)}
+.magnum-command .r2-command-rail{background:#142c25;padding:1.2rem}
+.magnum-command .r2-command-rail h3{color:#fffdf8;font:400 1.8rem/1.12 Georgia,serif}
+.magnum-command .r2-command-rail a{display:flex;align-items:center;justify-content:space-between;color:#fffdf8;border-top:1px solid #c5aa7d55;text-decoration:none}
+.magnum-command .r2-ops-choice{padding:clamp(.8rem,2vw,1.6rem)}
+.magnum-command-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.7rem 0}
+.magnum-command-heading h3{font:400 clamp(1.7rem,3.5vw,3rem)/1.08 Georgia,serif;margin:.25rem 0}
+.magnum-command-heading>span{font-size:.72rem;color:#52615b;border:1px solid #c9bba6;padding:.45rem .65rem}
+.magnum-command .r2-command-metric{background:#f6f3ed;border:1px solid #ddd1bf;border-top:2px solid #937657}
+.magnum-command .r2-command-metric strong{font-size:clamp(1.6rem,3vw,2.7rem)}
+.magnum-command .r2-command-columns section{background:#fffdf8;border-color:#ddd1bf}
+.magnum-command .r2-command-columns h3{font:400 1.5rem/1.2 Georgia,serif}
+.magnum-command .r2-command-state,.magnum-commerce .r2-command-state{border-radius:2px;background:#e6ece1}
+.magnum-command .r2-command-lines>div>span:last-child{text-align:right}
+.magnum-finance-summary{max-width:370px;margin:1rem 0}
+.magnum-command .r2-choice-panel>.ga-button{margin-top:1rem}
+.magnum-operations{border-radius:3px;overflow:hidden}
+.magnum-ops-header{display:flex;justify-content:space-between;gap:.7rem;flex-wrap:wrap;padding:1rem 1.4rem;background:#101412;color:#e4cda5;font-size:.72rem;letter-spacing:.12em}
+.magnum-operations .r2-room-focus{background:#142c25;min-height:290px}
+.magnum-operations .r2-room-focus.magnum-room-private{background:#40372c}
+.magnum-operations .r2-ops-detail{border:1px solid #ddd1bf}
+.magnum-ops-timeline{list-style:none;padding:0;margin:1.25rem 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
+.magnum-ops-timeline li{display:grid;gap:.4rem;padding:.6rem .25rem;border-top:2px solid #c9bba6;font-size:.75rem;line-height:1.3;color:#52615b;text-transform:capitalize}
+.magnum-ops-timeline li span{font:400 1.3rem Georgia,serif}
+.magnum-ops-timeline li.magnum-reached{border-color:#142c25;color:#142c25}
+.magnum-ops-timeline li[aria-current]{background:#e6ece1;font-weight:600}
+.magnum-commerce .r2-commerce-grid article>.royale-photo{aspect-ratio:4/3}
+.magnum-commerce .r2-commerce-grid article>div{padding:clamp(1rem,2vw,1.6rem)}
+.magnum-commerce .r2-commerce-grid h3{font:400 clamp(1.5rem,2.9vw,2.6rem)/1.1 Georgia,serif;letter-spacing:-.025em}
+.magnum-commerce .r2-commerce-grid article p{font-size:.86rem}
+.magnum-commerce-price{display:block;color:#142c25;font-size:1.25rem;margin:1.1rem 0 .5rem}
+.magnum-commerce-price small{font-size:.7rem;font-weight:400;color:#52615b}
+.magnum-commerce .r2-commerce-grid .ga-link{display:inline-flex;align-items:center;min-height:44px}
+.magnum-commerce .r2-commerce-queue{background:#f6f3ed;align-items:start}
+.magnum-commerce-flow{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:0;margin:1.3rem 0;counter-reset:commerce-step}
+.magnum-commerce-flow li{counter-increment:commerce-step;border-top:1px solid #937657;padding:.6rem 0;font-size:.75rem;color:#52615b}
+.magnum-commerce-flow li:before{content:"0" counter(commerce-step);display:block;color:#142c25;font:1.3rem Georgia,serif;margin-bottom:.3rem}
+@media(max-width:960px){.magnum-command .r2-command-shell{grid-template-columns:minmax(150px,.24fr) minmax(0,1fr)}}
+@media(max-width:760px){.magnum-command .r2-command-shell{grid-template-columns:1fr}.magnum-command .r2-command-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .8rem;padding:.8rem}.magnum-command .r2-command-rail>.royale-photo{display:none}.magnum-command .r2-command-rail h3,.magnum-command .r2-command-rail p{grid-column:1/-1;margin:0}.magnum-command .r2-command-rail a{font-size:.73rem}.magnum-command .r2-command-top{padding:.85rem}.magnum-operations .r2-room-focus{min-height:200px}.magnum-operations .r2-ops-detail .ga-button{width:100%;justify-content:center}.magnum-commerce .r2-commerce-grid article>.royale-photo{aspect-ratio:16/10}}
+@media(max-width:390px){.magnum-ops-timeline{grid-template-columns:1fr;gap:0}.magnum-ops-timeline li{grid-template-columns:30px 1fr;align-items:center;border-top:0;border-left:2px solid #c9bba6;padding:.5rem .7rem}.magnum-command .r2-command-metric{padding:.65rem}.magnum-command .r2-command-lines>div{flex-wrap:wrap}.magnum-command .r2-command-lines>div>span:last-child{text-align:left}}
+@media(prefers-reduced-motion:reduce){.magnum-command .r2-choice-panel,.magnum-operations .r2-choice-panel{animation:none!important;transition:none!important}}
