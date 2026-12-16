@@ -283,7 +283,7 @@ test('Imperial website preview, revenue inputs, growth evidence and atelier pres
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
-    const website=r.body.match(/<div class="imperial-website rn-device-stage" data-tabs data-sg-viewer data-sg-mode="auto">[\s\S]*?<footer class="rn-editorial-foot">/)?.[0];
+    const website=r.body.match(/<div class="imperial-website rn-device-stage pf-immersive" data-tabs data-sg-viewer data-sg-mode="auto">[\s\S]*?<footer class="rn-editorial-foot">/)?.[0];
     assert.ok(website);
     assert.equal((website.match(/<article class="rn-device-pair"(?: hidden)?>/g)||[]).length,4);
     assert.match(r.body,/class="rn-reservation"/);
@@ -303,8 +303,8 @@ test('Imperial guest and owner workspaces retain the localized session controls 
   for(const lang of ['en','ru']){
     const landing=await request('/preview?lang='+lang);
     assert.equal(landing.status,200);
-    assert.match(landing.body,/class="rn-ecosystem-map" data-sg-ecosystem/);
-    assert.match(landing.body,/class="rn-finale"/);
+    assert.match(landing.body,/class="rn-ecosystem-map pf-connected" data-sg-ecosystem/);
+    assert.match(landing.body,/class="rn-finale sg-finale"/);
     const guest=await request('/preview/guest?lang='+lang,landing.cookie);
     assert.equal(guest.status,200);
     assert.match(guest.body,/class="rn-guest-app"/);
@@ -656,7 +656,7 @@ test('Signature connected universe exposes six modules and three read-only journ
  for(const lang of ['en','ru']){
   const r=await request('/preview?lang='+lang);
   assert.equal(r.status,200);
-  const html=r.body.match(/<div class="rn-ecosystem-map" data-sg-ecosystem[\s\S]*?<small class="sg-universe-note">/)?.[0];
+  const html=r.body.match(/<div class="rn-ecosystem-map pf-connected" data-sg-ecosystem[\s\S]*?<small class="sg-universe-note">/)?.[0];
   assert.ok(html);
   assert.equal((html.match(/data-sg-module="/g)||[]).length,6);
   assert.equal((html.match(/data-sg-orbit-node="/g)||[]).length,6);
