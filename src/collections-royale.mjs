@@ -21,27 +21,102 @@ const sources=Object.freeze({
 ,
  resortSunset:['1561501900-3701fa6a0864','Roberto Nickson','building-with-infinity-pool-MA82mPIZeGI'],
  quietCourt:['1760262645776-633204d88ded','Agnieszka Stankiewicz','courtyard-with-a-pool-and-modern-architecture-tQSOaloFQmo'],
- transferArrival:['1762599107234-6373d3467d25','Josh Marty','elegant-hotel-entrance-at-night-with-a-car-8iDVTjCL94c']
+ transferArrival:['1762599107234-6373d3467d25','Josh Marty','elegant-hotel-entrance-at-night-with-a-car-8iDVTjCL94c'],
+ coastalBedroom:["1718942899965-4fc10607d805","Michael Lock","a-bedroom-with-a-view-of-the-ocean-AMDFVRlTlAU"],
+ creteBedroom:["1790419683322-b08a7050c424","Marie Dehayes","hotel-bedroom-with-stone-wall-JQPdhYRLR24"],
+ chandelierBedroom:["1722605923725-1497c247cc20","Lisa Anna","a-bed-room-with-a-neatly-made-bed-and-a-chandelier-D_xllQoSXD4"],
+ timberBedroom:["1727270921836-3d51d25d9e33","Clay Banks","a-bedroom-with-a-bed-and-a-fireplace-in-it-W3bI-XFSu5A"],
+ brickBedroom:["1643068479014-2606af0e84d6","Nahima Aparicio","a-bedroom-with-a-brick-wall-and-a-white-bed-Z6PWdg9RsCg"],
+ tropicalBedroom:["1793891703633-0623d02dde98","Alef Morais","bedroom-with-view-of-tropical-beach-fypjVxy73i4"],
+ agafayBedroom:["1674160797233-4807abd77a32","Chloé Lefleur","a-bedroom-with-two-beds-and-a-rug-on-the-floor-2zJlQUp_-ZQ"],
+ concreteBedroom:["1790213680302-0a7f81115a45","nad Assa","modern-bedroom-with-concrete-wall-avjbwwV72M0"]
 });
 const directions=Object.freeze({
  signature:['lounge','suite','The art of quiet arrivals.','Natural textures · Warm light','split'],
  metropolitan:['abstract','urbanRoom','A city in a different rhythm.','Precise lines · Urban character','offset'],
  heritage:['stone','classicRoom','A story worth staying in.','Stone · Craft · Memory','center'],
- mediterranean:['mediterraneanCourt','sea','Days filled with light.','Sunlit courtyards · Natural stone','split'],
- alpine:['mountain','suite','Closer to the quiet.','Mountain setting · Timber tones','wide'],
+ mediterranean:['mediterraneanCourt','creteBedroom','Days filled with light.','Sunlit courtyards · Natural stone','split'],
+ alpine:['mountain','timberBedroom','Closer to the quiet.','Mountain setting · Timber tones','wide'],
  nordic:['nordicRoom','minimalRoom','Less, but considered.','Clean lines · Functional calm','offset'],
- imperial:['imperialHall','classicRoom','An arrival to remember.','Formal elegance · Rich textures','center'],
- coastal:['sea','suite','Where the sea slows time.','Blue horizons · Airy details','wide'],
- 'urban-loft':['loftBrick','urbanRoom','Stay outside the ordinary.','Industrial form · Warm contrast','offset'],
- wellness:['wellnessPool','minimalRoom','Return to yourself.','Restful space · Natural materials','split'],
- desert:['desertArrival','suite','Silence has a landscape.','Earth tones · Sculptural form','wide'],
- 'avant-garde':['sculpturalCurve','urbanRoom','A stay like no other.','Sculptural forms · Bold contrasts','offset']
+ imperial:['imperialHall','chandelierBedroom','An arrival to remember.','Formal elegance · Rich textures','center'],
+ coastal:['sea','coastalBedroom','Where the sea slows time.','Blue horizons · Airy details','wide'],
+ 'urban-loft':['loftBrick','brickBedroom','Stay outside the ordinary.','Industrial form · Warm contrast','offset'],
+ wellness:['wellnessPool','tropicalBedroom','Return to yourself.','Restful space · Natural materials','split'],
+ desert:['desertArrival','agafayBedroom','Silence has a landscape.','Earth tones · Sculptural form','wide'],
+ 'avant-garde':['sculpturalCurve','concreteBedroom','A stay like no other.','Sculptural forms · Bold contrasts','offset']
 });
 const e=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function royaleDirection(id){if(!Object.hasOwn(directions,id))throw Error('Unknown collection');const [hero,interior,headline,materials,composition]=directions[id];return {hero,interior,headline,materials,composition}}
 // Metadata is provenance, not certification of third-party property or trademark rights.
 const reviewedKeys=new Set(['diningHall','morningTable','urbanRoom','classicRoom','minimalRoom','resortSunset','quietCourt','transferArrival']);
-export function editorialMediaCatalog(){return Object.entries(sources).map(([key,[id,author,slug]])=>({key,id,author,source:'https://unsplash.com/photos/'+slug,review:reviewedKeys.has(key)?'source-and-image-reviewed':'legacy-reference',usage:'illustrative editorial reference'}))}
+const majestySourceMetadata=Object.freeze({
+  "coastalBedroom": {
+    "world": "coastal",
+    "subject": "Ocean-facing hotel bedroom, Vietnam",
+    "sourceChecked": "2026-12-16",
+    "license": "Unsplash License (source page statement)",
+    "imageCheck": "pending",
+    "propertyRights": "not confirmed"
+  },
+  "creteBedroom": {
+    "world": "mediterranean",
+    "subject": "Natural stone hotel bedroom, Crete",
+    "sourceChecked": "2026-12-16",
+    "license": "Unsplash License (source page statement)",
+    "imageCheck": "pending",
+    "propertyRights": "not confirmed"
+  },
+  "chandelierBedroom": {
+    "world": "imperial",
+    "subject": "Bedroom with chandelier",
+    "sourceChecked": "2026-12-16",
+    "license": "Unsplash License (source page statement)",
+    "imageCheck": "pending",
+    "propertyRights": "not confirmed"
+  },
+  "timberBedroom": {
+    "world": "alpine",
+    "subject": "Residential loft bedroom with timber and fireplace, not an Alpine hotel",
+    "sourceChecked": "2026-12-16",
+    "license": "Unsplash License (source page statement)",
+    "imageCheck": "pending",
+    "propertyRights": "not confirmed"
+  },
+  "brickBedroom": {
+    "world": "urban-loft",
+    "subject": "Brick bedroom, Tulum",
+    "sourceChecked": "2026-12-16",
+    "license": "Unsplash License (source page statement)",
+    "imageCheck": "pending",
+    "propertyRights": "not confirmed"
+  },
+  "tropicalBedroom": {
+    "world": "wellness",
+    "subject": "Bedroom overlooking tropical beach",
+    "sourceChecked": "2026-12-16",
+    "license": "Unsplash License (source page statement)",
+    "imageCheck": "pending",
+    "propertyRights": "not confirmed"
+  },
+  "agafayBedroom": {
+    "world": "desert",
+    "subject": "Twin beds and rug in Agafay, Morocco",
+    "sourceChecked": "2026-12-16",
+    "license": "Unsplash License (source page statement)",
+    "imageCheck": "pending",
+    "propertyRights": "not confirmed"
+  },
+  "concreteBedroom": {
+    "world": "avant-garde",
+    "subject": "Contemporary residential bedroom with concrete wall",
+    "sourceChecked": "2026-12-16",
+    "license": "Unsplash License (source page statement)",
+    "imageCheck": "pending",
+    "propertyRights": "not confirmed"
+  }
+});
+export function editorialMediaCatalog(){return Object.entries(sources).map(([key,[id,author,slug]])=>({key,id,author,source:'https://unsplash.com/photos/'+slug,review:Object.hasOwn(majestySourceMetadata,key)?'source-page-reviewed-image-pending':reviewedKeys.has(key)?'source-and-image-reviewed':'legacy-reference',usage:'illustrative editorial reference',...majestySourceMetadata[key]}))}
+export function editorialCollectionCoverage(){return Object.entries(directions).map(([world,[hero,interior]])=>({world,hero,interior,interiorReview:editorialMediaCatalog().find(x=>x.key===interior).review}))}
 export function reserveRoomPhoto(key){return key==='terrace'?'sea':key==='residence'?'urbanRoom':'suite'}
 export function royalePhoto(key,{width=1000,eager=false,credit=true}={}){
  if(!Object.hasOwn(sources,key))throw Error('Unknown editorial asset');
