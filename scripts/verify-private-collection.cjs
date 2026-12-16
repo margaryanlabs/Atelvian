@@ -182,6 +182,40 @@ async function audit(browser,origin,code) {
   await page.locator('[data-pf-auto-mode]').click();
   assert.equal(await studio.getAttribute('data-sg-mode'),'fold');
   assert.ok(await page.locator('.rn-device-pair').nth(1).isVisible());
+  // P13.4: touch-direction semantics and compact dialog geometry at narrow widths.
+  await page.setViewportSize({width:320,height:700});
+  await page.locator('[data-pf-auto-mode]').click();
+  await page.locator('.rn-device-tabs button').nth(1).click();
+  await page.locator('[data-sg-expand]').click();
+  assert.ok(await page.locator('[data-sg-dialog] .rn-device-tabs').isHidden());
+  const activeMobileFigure=page.locator('.rn-device-pair:visible .rn-phone .pf-site-viewport figure');
+  const swipe=async(dx,dy,multi=false)=>activeMobileFigure.evaluate((el,{dx,dy,multi})=>{
+    const x=150,y=120;
+    const point=(identifier,clientX,clientY)=>({identifier,clientX,clientY});
+    const send=(type,touches,changedTouches)=>{
+      const event=new Event(type,{bubbles:true});
+      Object.defineProperties(event,{touches:{value:touches},changedTouches:{value:changedTouches}});
+      (el.querySelector('img')??el).dispatchEvent(event);
+    };
+    send('touchstart',[point(1,x,y)],[]);
+    if(multi)send('touchmove',[point(1,x-20,y),point(2,x+20,y)],[]);
+    send('touchend',[],[point(1,x+dx,y+dy)]);
+  },{dx,dy,multi});
+  await swipe(-90,8);
+  assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
+  await swipe(-12,100);
+  assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
+  await swipe(90,0,true);
+  assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
+  await swipe(90,5);
+  assert.ok(await page.locator('.rn-device-pair').nth(1).isVisible());
+  const mobileGeometry=await page.locator('[data-sg-dialog] .pf-studio-transport').evaluate(el=>({overflow:el.scrollWidth-el.clientWidth,rows:new Set([...el.children].map(c=>Math.round(c.getBoundingClientRect().top+c.getBoundingClientRect().height/2))).size,controls:[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)}));
+  assert.ok(mobileGeometry.overflow<=2&&mobileGeometry.controls);
+  assert.ok(mobileGeometry.rows<=2);
+  assert.ok(await page.locator('[data-sg-dialog] .rn-phone .pf-site-navigation:visible').isVisible());
+  await page.locator('[data-sg-dialog] [data-close]').click();
+  await page.waitForFunction(()=>!document.querySelector('[data-sg-dialog]').open);
+  assert.ok(await page.locator('.rn-device-pair').nth(1).isVisible());
   await page.setViewportSize({width:1440,height:900});
   await click('.counter');
   await click('#chapters a[href="#discovery"]');
