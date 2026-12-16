@@ -44,6 +44,7 @@ async function perform(c,form,pass) {
       return url('guest',{view:'concierge'},'answer');
     }
     case 'request':
+      if(s.answer?.kind!=='confirmation_required'||s.answer.proposalId!==form.get('proposal'))throw Error('Latest proposal required');
       s.scenario.request(form.get('proposal'));
       delete s.answer;
       return url('guest',{view:'services'},'requests');
