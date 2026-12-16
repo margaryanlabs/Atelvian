@@ -1406,3 +1406,49 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 }
 @media(max-width:390px){.sovereign .sovereign-direction.r2-canvas-signature .r2-canvas-hero{grid-template-columns:1fr}.sovereign .sovereign-direction.r2-canvas-signature .r2-canvas-hero>.royale-photo{grid-column:1;grid-row:1;aspect-ratio:16/10}.sovereign .sovereign-direction.r2-canvas-signature .r2-canvas-title{grid-column:1;grid-row:2}.sovereign .sovereign-connected-trace span{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.sovereign .sovereign-direction,.sovereign .sovereign-transformation .magnum-compare-panel{animation:none!important;transition:none!important}}
+
+/* SOVEREIGN S04 — twelve architectural identities / compact editorial gallery. */
+.sovereign .sovereign-worlds .magnum-world-index{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45rem;margin:1rem 0 1.8rem}
+.sovereign .sovereign-worlds .magnum-world-index a{display:flex;align-items:center;gap:.4rem;min-height:44px;line-height:1.25;padding:.55rem .5rem;font-size:.76rem}
+.sovereign .sovereign-worlds .magnum-world-index a:focus-visible{outline:3px solid #937657;outline-offset:2px}
+.sovereign .sovereign-worlds .magnum-world-gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;align-items:start}
+.sovereign .sovereign-worlds .magnum-world{min-width:0;grid-template-rows:auto 1fr;max-width:none;scroll-margin-top:1rem;border-radius:3px;overflow:hidden}
+.sovereign .sovereign-worlds .magnum-world.r2-world-signature{grid-column:1/-1;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);grid-template-rows:auto;align-items:stretch}
+.sovereign .sovereign-worlds .magnum-world.r2-world-signature .magnum-world-image{min-height:340px}
+.sovereign .sovereign-worlds .magnum-world.r2-world-signature .royale-photo{height:100%;aspect-ratio:16/10}
+.sovereign .sovereign-worlds .magnum-world:not(.r2-world-signature) .magnum-world-copy{padding:1.2rem}
+.sovereign .sovereign-worlds .magnum-world:not(.r2-world-signature) .magnum-world-copy h3{font-size:clamp(1.8rem,3vw,2.8rem)}
+.sovereign .sovereign-worlds .magnum-world-tagline{margin:.3rem 0 .8rem;line-height:1.35}
+.sovereign .sovereign-worlds .sovereign-world-notes{width:100%;margin:.4rem 0 0;padding:.35rem 0;border-top:1px solid currentColor}
+.sovereign .sovereign-worlds .sovereign-world-notes summary{min-height:44px;padding:.7rem 0;cursor:pointer;font-size:.82rem;font-weight:600}
+.sovereign .sovereign-worlds .sovereign-world-notes summary:focus-visible{outline:2px solid #c5aa7d;outline-offset:3px}
+.sovereign .sovereign-worlds .magnum-world-actions{padding-top:.6rem}
+.sovereign .sovereign-worlds .magnum-world-actions .ga-button{font-size:.83rem;min-height:48px}
+.sovereign .sovereign-worlds .magnum-world.r2-world-imperial .royale-photo{aspect-ratio:4/5}
+.sovereign .sovereign-worlds .magnum-world.r2-world-metropolitan .royale-photo{aspect-ratio:4/3}
+.sovereign .sovereign-worlds .magnum-world.r2-world-mediterranean .royale-photo{aspect-ratio:5/4}
+.sovereign .sovereign-worlds .magnum-world.r2-world-alpine{grid-column:span 2}
+.sovereign .sovereign-worlds .magnum-world.r2-world-alpine .royale-photo{aspect-ratio:21/9}
+.sovereign .sovereign-worlds .magnum-world.r2-world-nordic .royale-photo{aspect-ratio:4/5}
+.sovereign .sovereign-worlds .magnum-world.r2-world-heritage .royale-photo{aspect-ratio:4/3;border:1px solid #a98762}
+.sovereign .sovereign-worlds .magnum-world.r2-world-coastal{grid-column:span 2}
+.sovereign .sovereign-worlds .magnum-world.r2-world-coastal .royale-photo{aspect-ratio:21/9}
+.sovereign .sovereign-worlds .magnum-world.r2-world-urban-loft .royale-photo{aspect-ratio:5/4}
+.sovereign .sovereign-worlds .magnum-world.r2-world-wellness .royale-photo{aspect-ratio:5/4}
+.sovereign .sovereign-worlds .magnum-world.r2-world-desert .royale-photo{aspect-ratio:4/3}
+.sovereign .sovereign-worlds .magnum-world.r2-world-avant-garde{grid-column:1/-1;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);grid-template-rows:auto}
+.sovereign .sovereign-worlds .magnum-world.r2-world-avant-garde .royale-photo{height:100%;aspect-ratio:4/3}
+.sovereign .sovereign-worlds .magnum-world .royale-photo{background:#cec3b0}
+.sovereign .sovereign-worlds .magnum-world.r2-world-avant-garde .magnum-world-copy{justify-content:center;padding:2rem}
+@media(max-width:1100px){.sovereign .sovereign-worlds .magnum-world-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.sovereign .sovereign-worlds .magnum-world-index{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){
+ .sovereign .sovereign-worlds .magnum-world-index{grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+ .sovereign .sovereign-worlds .magnum-world-index a{padding:.5rem .35rem;font-size:.72rem}
+ .sovereign .sovereign-worlds .magnum-world-gallery{grid-template-columns:1fr;gap:1rem}
+ .sovereign .sovereign-worlds .magnum-world.r2-world-signature,.sovereign .sovereign-worlds .magnum-world.r2-world-alpine,.sovereign .sovereign-worlds .magnum-world.r2-world-coastal,.sovereign .sovereign-worlds .magnum-world.r2-world-avant-garde{grid-column:1;grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ .sovereign .sovereign-worlds .magnum-world.r2-world-signature .magnum-world-image{min-height:0}
+ .sovereign .sovereign-worlds .magnum-world.r2-world-signature .royale-photo,.sovereign .sovereign-worlds .magnum-world.r2-world-avant-garde .royale-photo{height:auto;aspect-ratio:16/10}
+ .sovereign .sovereign-worlds .magnum-world.r2-world-imperial .royale-photo,.sovereign .sovereign-worlds .magnum-world.r2-world-nordic .royale-photo{aspect-ratio:4/3}
+ .sovereign .sovereign-worlds .magnum-world-copy{padding:1.1rem}
+ .sovereign .sovereign-worlds .magnum-world-actions{gap:.5rem}
+}
