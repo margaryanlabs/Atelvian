@@ -326,3 +326,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - fbedc29 introduces fullscreen grid height allocation, compact mobile mode controls, wider Fold frame and scrollable short-screen fallback. 13ea13a adds active preview scroll snapshot/restore when moving the same viewer; 4305b14 caches visible offsets before native dialog close to avoid reading a hidden viewport. The browser can clamp offsets when dimensions change.
 - Seven deterministic checks passed on the snapshot/restore helpers (mock viewports); five structural checks passed on committed CSS (balanced braces, open-only grid, short-screen fallback, safe-area and mode selectors). The follow-up native-close cache was inspected in source, not exercised in a browser. Real layout, rotation, fold/unfold and dialog lifecycle verification remain pending.
 - No preview deploy, approved media, production, SOMI, database or paid-resource changes.
+
+
+### P11.3 — Live Website Composition
+- fec350a adds profile-driven content for all four studio pages in both desktop and phone renderers: hotel facts and story, room names/capacity/area/prices, existing experiences and linked prices, and explicit demo reservation steps. Empty experience lists link to location. Existing scoped routes and data remain unchanged; no additional media or real booking/payment capability claimed.
+- 407f85d adds responsive editorial cards and Fold/mobile layout refinements. 3d3c66f adds bilingual HTTP assertions for eight content blocks, room and service links, and demo disclosure.
+- Six structural checks passed on committed source: dual rendering sites, room/service profile bindings, empty-service fallback, demo disclosure and balanced CSS braces. GitHub Actions run 49759343482 returned startup_failure; HTTP/browser tests remain unexecuted. No preview deployment, new photo packs, production, SOMI, database or paid-resource changes.
