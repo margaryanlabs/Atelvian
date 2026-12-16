@@ -102,3 +102,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Apply the validated collection palette to the actual preview frame (paper, ink, primary, accent), show the matching fictional property name, add visible inspector swatches. Compact studio tabs extended to 700–1199px for preview-first Fold usage; desktop three-column workspace remains.
 - Six main pages plus current page and native full 14-page directory. Preserve selected page edits on self-link, device, comparison and layout changes. Page switching intentionally starts a different reference draft; clearly disclose URL-only, single-page scope. Edit the current page explicitly, rather than accidentally applying its heading to a newly selected page. Reset remains available.
 - Added regression tests and extended browser compact-mode checks. Actual browser and physical-device acceptance pending; no AI generation, account persistence, production activation or paid resources.
+
+## M06 first increment — page-specific premium website preview
+- M05.2 exact commit 6199dad7d23ecf9bb5bb80ccad394afe8ec218ce deployed live at 08:47:28 UTC, native suite 361/361.
+- Website preview now uses validated design palette from the same engine as Architect; actual fictional room fixture descriptions, contextual dining/experience copy, explicit sample reservation steps. Preserve six pages, three themes and two device modes.
+- Desktop dining uses a wide editorial image and centred story; gallery uses asymmetric composition; mobile actions occupy available width. Footer no longer defaults to Ivory House after changing theme: selected property's own link stays inside its visible preview, and overall footer points to Twelve Worlds. No real menus, inventory or bookings implied.
+- Added native tests and browser handoff geometry gate. Browser acceptance and image review remain pending. No actual tenant or infrastructure changes.

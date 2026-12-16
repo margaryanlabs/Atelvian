@@ -184,6 +184,9 @@ try{
     }
     await evaluate("document.querySelector('label[for=r2-web-mobile]').click()");
     check(await evaluate("document.getElementById('im-web-metropolitan').checked&&document.getElementById('r2-web-reservations').checked"),label+' I07 device preserves theme and page');
+    const handoff=await evaluate("(()=>{const p=[...document.querySelectorAll('.im-web-property')].find(x=>x.getClientRects().length);return {href:p.querySelector('.im-web-site-end .ga-button').getAttribute('href'),height:p.querySelector('.im-web-site-end .ga-button').getBoundingClientRect().height,palette:p.style.getPropertyValue('--mj-web-paper')}})()");
+    check(handoff.href==='/demo/metro-residence'&&handoff.height>=48&&handoff.palette==='#e8ebeb',label+' MAJESTY M06 selected website handoff and palette',handoff);
+
     // I09: stage and perspective are independent, with exactly one visible role on narrow screens.
     if(width<700){
      await evaluate("document.querySelector('label[for=r2-service-progress]').click()");

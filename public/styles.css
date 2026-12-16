@@ -3031,3 +3031,35 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .im-full-studio .studio-hotel .studio-hotel-head{flex-wrap:wrap;gap:.5rem}
  .im-full-studio .studio-compare{grid-template-columns:minmax(0,1fr)}
 }
+
+/* MAJESTY M06.1 — website preview mirrors the collection palette and page purpose. */
+.sovereign .im-website .mj-web-control-caption{font-size:.75rem;font-weight:600;letter-spacing:.08em;color:#526157;margin:.75rem 0 .45rem}
+.sovereign .im-website .im-web-property .r2-web-brand{background:var(--mj-web-primary);color:var(--mj-web-paper);border-bottom:3px solid var(--mj-web-accent);gap:.7rem}
+.sovereign .im-website .im-web-property .r2-web-page>.r2-web-story{background:var(--mj-web-paper);color:var(--mj-web-ink)}
+.sovereign .im-website .im-web-property .r2-web-story .ga-button{background:var(--mj-web-primary);color:var(--mj-web-paper);border-color:var(--mj-web-primary);min-height:48px}
+.sovereign .im-website .im-web-property .r2-web-brand .r2-web-reserve{background:var(--mj-web-paper);color:var(--mj-web-ink);border-color:var(--mj-web-paper);min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:normal}
+.sovereign .im-website .im-web-page-detail{font-size:.9375rem;width:100%}
+.sovereign .im-website .im-web-page-detail span{font-size:.8125rem}
+.sovereign .im-website .mj-web-room-list{list-style:none;display:grid;gap:.5rem;margin:.5rem 0 0;padding:0;width:100%;text-align:left}
+.sovereign .im-website .mj-web-room-list li{display:grid;gap:.25rem;padding:.65rem;border-left:2px solid var(--mj-web-accent);background:#8080800b}
+.sovereign .im-website .mj-web-room-list li strong{font-size:.875rem}
+.sovereign .im-website .mj-web-reserve-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;margin:.4rem 0;padding:0;list-style:none}
+.sovereign .im-website .mj-web-reserve-steps li{padding:.5rem .25rem;border:1px solid var(--mj-web-accent);font-size:.75rem;text-align:center}
+.sovereign .im-website .im-web-site-end{padding:1rem;gap:.75rem}
+.sovereign .im-website .im-web-site-end a{min-height:48px;display:inline-flex;align-items:center;white-space:normal}
+@media(min-width:1000px){
+ .sovereign .im-website #r2-web-restaurant:checked~#r2-web-desktop:checked~.r2-web-viewport .r2-web-restaurant{grid-template-columns:minmax(0,1fr);min-height:0}
+ .sovereign .im-website #r2-web-restaurant:checked~#r2-web-desktop:checked~.r2-web-viewport .r2-web-restaurant>.im-web-page-image{grid-column:1;grid-row:1;aspect-ratio:21/9;max-height:390px}
+ .sovereign .im-website #r2-web-restaurant:checked~#r2-web-desktop:checked~.r2-web-viewport .r2-web-restaurant>.r2-web-story{grid-column:1;grid-row:2;align-items:center;text-align:center}
+ .sovereign .im-website #r2-web-restaurant:checked~#r2-web-desktop:checked~.r2-web-viewport .im-web-page-detail{max-width:45ch}
+ .sovereign .im-website #r2-web-gallery:checked~#r2-web-desktop:checked~.r2-web-viewport .r2-web-gallery{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}
+ .sovereign .im-website #r2-web-gallery:checked~#r2-web-desktop:checked~.r2-web-viewport .r2-web-gallery>.im-web-page-image{grid-column:1;grid-row:1}
+ .sovereign .im-website #r2-web-gallery:checked~#r2-web-desktop:checked~.r2-web-viewport .r2-web-gallery>.r2-web-story{grid-column:2;grid-row:1}
+}
+@media(max-width:699px){
+ .sovereign .im-website .r2-web-story .ga-button{width:100%;justify-content:center;text-align:center}
+ .sovereign .im-website .im-web-site-end{display:grid;grid-template-columns:minmax(0,1fr)}
+ .sovereign .im-website .im-web-site-end a{justify-content:center;text-align:center}
+ .sovereign .im-website .r2-web-brand{flex-wrap:wrap}
+ .sovereign .im-website .r2-web-tabs label{font-size:.8125rem}
+}
