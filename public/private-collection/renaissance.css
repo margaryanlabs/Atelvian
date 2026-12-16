@@ -1478,3 +1478,60 @@
 .pf-reservation button:focus-visible,.pf-finance-table:focus-visible{outline:2px solid #a6bfd7;outline-offset:3px}
 @media(min-width:741px) and (max-width:1100px){.pf-reservation .rn-booking-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.pf-reservation .pf-room-picker{grid-template-columns:repeat(3,minmax(0,1fr))}.pf-room-picker button span{padding:2px}.pf-revenue .rn-revenue-lab{grid-template-columns:minmax(0,1fr)}.pf-revenue .rn-finance-breakdown{grid-template-columns:repeat(3,minmax(0,1fr))}.pf-revenue .rn-finance-breakdown div{display:grid}}
 @media(max-width:740px){.pf-reservation .rn-booking-layout,.pf-revenue .rn-revenue-lab{grid-template-columns:minmax(0,1fr)}.pf-reservation .pf-room-picker{grid-template-columns:repeat(3,minmax(0,1fr))}.pf-room-picker button strong{font-size:11px}.pf-room-picker button small{font-size:10px}.pf-finance-table :is(th,td){padding:10px 5px;font-size:12px}}
+
+/* P04 — separate editorial guest spaces and compact primary mobile navigation. */
+.pf-guest-living .rn-guest-rail{align-self:start;max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain}
+.pf-guest-living .rn-guest-rail nav a{min-height:44px;padding:8px 10px;font-size:13px}
+.pf-guest-directory{display:grid;gap:14px;scroll-margin-top:95px}
+.pf-guest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.pf-guest-grid a{display:grid;align-content:start;gap:8px;min-width:0;padding:16px;background:#fafaf7;border:1px solid #cfc8ba;color:#183528;border-radius:7px}
+.pf-guest-grid a .icon{width:24px;height:24px;color:#466650}
+.pf-guest-grid a strong{font-size:14px;line-height:1.4;overflow-wrap:break-word}
+.pf-guest-grid a small{font-size:12px;line-height:1.5;color:#526459}
+.pf-guest-grid a:focus-visible{outline:2px solid #466650;outline-offset:3px}
+.pf-guest-editorial{display:grid;grid-template-columns:minmax(0,1fr);background:#fafaf7;border:1px solid #cfc8ba;border-radius:8px;overflow:hidden}
+.pf-guest-editorial>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.pf-guest-editorial>div{display:grid;gap:12px;padding:clamp(16px,2.6vw,30px);align-content:start;min-width:0}
+.pf-guest-editorial h2,.pf-feedback-note h2{font:400 clamp(28px,4vw,46px)/1.1 var(--rn-serif);color:#183528}
+.pf-guest-editorial p,.pf-feedback-note p{font-size:14px;line-height:1.65;color:#405247}
+.pf-guest-editorial strong{font:500 24px/1.2 var(--rn-sans);color:#183528}
+.pf-guest-editorial small,.pf-guest-disclaimer{font-size:12px;line-height:1.6;color:#526459}
+.pf-guest-editorial a.cta{justify-self:start;min-height:46px}
+.pf-guest-experience-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pf-guest-updates{display:grid;gap:10px}
+.pf-guest-updates>article{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:start;gap:12px;border:1px solid #cfc8ba;background:#fafaf7;padding:16px;border-radius:6px}
+.pf-guest-updates>article>.icon{width:22px;height:22px;color:#466650}
+.pf-guest-updates article>div{display:grid;gap:6px;min-width:0}
+.pf-guest-updates article small{font-size:12px;color:#526459}
+.pf-guest-updates article a{font-size:12px;min-height:44px}
+.pf-feedback-note{display:grid;gap:16px;padding:clamp(20px,3vw,36px);border:1px solid #cfc8ba;background:#fafaf7}
+.pf-feedback-note>.icon{width:32px;height:32px;color:#466650}
+.pf-guest-showcase .rn-guest-feature-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf-guest-showcase .rn-guest-feature-links h3{font:500 clamp(16px,2vw,24px)/1.2 var(--rn-sans)}
+.pf-guest-showcase .rn-guest-feature-links a{padding:clamp(12px,1.8vw,22px);gap:8px}
+@media(max-width:1100px){
+ .sg-guest-luxury.pf-guest-living .rn-guest-bottom{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .sg-guest-luxury.pf-guest-living .rn-guest-bottom a{font-size:11px;gap:5px;min-width:0}
+ .pf-guest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pf-guest-experience-grid{grid-template-columns:minmax(0,1fr)}
+ .pf-guest-showcase .rn-guest-feature-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:450px){.pf-guest-grid a{padding:12px}.pf-guest-grid a small{font-size:11px}.pf-guest-updates>article{grid-template-columns:24px minmax(0,1fr)}.pf-guest-updates>article>a{grid-column:2}.sg-guest-luxury.pf-guest-living .rn-guest-bottom a{font-size:10px;padding:4px 2px;gap:4px}}
+/* P04 — all three operations participants visible side by side on an unfolded Fold.
+   Single-column fallback on narrow phones. Keep all links and state descriptions. */
+@media(min-width:741px) and (max-width:1100px){
+ .renaissance .sg-operations-studio .sg-ops-devices{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:8px;align-items:stretch}
+ .renaissance .sg-operations-studio .sg-ops-worker{grid-column:auto}
+ .renaissance .sg-operations-studio .sg-ops-devices section{gap:8px}
+ .renaissance .sg-operations-studio .sg-ops-devices section>header{padding:9px;font-size:11px;gap:5px}
+ .renaissance .sg-operations-studio .sg-ops-devices section>header small{font-size:9px}
+ .renaissance .sg-operations-studio .sg-ops-guest figure img{height:100px;object-fit:cover}
+ .renaissance .sg-operations-studio .sg-ops-guest-status{padding:10px}
+ .renaissance .sg-operations-studio .sg-ops-guest-status h3{font-size:17px;line-height:1.25}
+ .renaissance .sg-operations-studio .sg-ops-desk-tabs,.renaissance .sg-operations-studio .sg-ops-desk-row,.renaissance .sg-operations-studio .sg-ops-desk-detail,.renaissance .sg-operations-studio .sg-ops-worker-room,.renaissance .sg-operations-studio .sg-ops-worker-task{padding:9px;min-width:0}
+ .renaissance .sg-operations-studio .sg-ops-desk-row{grid-template-columns:minmax(0,1fr);gap:5px}
+ .renaissance .sg-operations-studio .sg-ops-worker-room strong{font-size:40px}
+ .renaissance .sg-operations-studio .sg-ops-devices section>footer{padding:8px}
+ .renaissance .sg-operations-studio .sg-ops-devices section>footer a{font-size:11px;overflow-wrap:break-word}
+ .renaissance .sg-operations-studio .sg-ops-devices :is(h3,strong,p,small){overflow-wrap:break-word}
+}
