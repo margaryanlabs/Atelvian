@@ -56,3 +56,17 @@ export function createAssetDelivery(directory,read=readFile){
    res.writeHead(200);res.end(body);
  };
 }
+
+// Called only after the public asset/media allowlists have accepted the path.
+// Never use this for private hotel files or session-specific responses.
+export function sendPublicFile(req,res,body,type){
+ const etag='"'+sha(body)+'"';
+ res.setHeader('Cache-Control','public, max-age=3600');
+ res.setHeader('ETag',etag);
+ res.setHeader('Content-Type',type);
+ if(String(req.headers['if-none-match']??'').split(',').some(v=>v.trim()==='*'||v.trim().replace(/^W\//,'')===etag)){
+   res.writeHead(304);res.end();return;
+ }
+ res.setHeader('Content-Length',body.length);
+ res.writeHead(200);res.end(body);
+}
