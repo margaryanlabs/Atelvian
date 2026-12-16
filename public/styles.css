@@ -1967,3 +1967,48 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 @media(max-width:960px){.sovereign .sovereign-stories .r2-stories-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sovereign .sv-footer-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.sovereign .sovereign-stories .r2-stories-grid{grid-template-columns:1fr}.sovereign .sovereign-finale{min-height:540px;align-items:end}.sovereign .sovereign-finale:after{background:linear-gradient(0deg,#101412fa,#101412ad 52%,#10141233)}.sovereign .sovereign-finale .r2-finale-copy h3{font-size:clamp(2.4rem,9vw,4.2rem)}.sovereign .sovereign-finale .r2-finale-copy .ga-actions{display:grid;grid-template-columns:1fr}.sovereign .sovereign-faq{grid-template-columns:1fr}.sovereign .sv-footer-identity{grid-column:1/-1}}
 @media(max-width:390px){.sovereign .sv-footer-main{gap:1.1rem .7rem}.sovereign .sv-footer-main nav a{font-size:.76rem}.sv-membership-journey li{grid-template-columns:1fr;gap:.35rem}}
+
+/* IMPERIAL I01 — critical contrast and navigation repair, scoped to public reference surfaces. */
+/* The light R2 header formerly inherited white links from the dark Renaissance header. */
+.grand-arrival.sovereign .ren-header{background:#101412;color:#f6f3ed;border-bottom:1px solid #c5aa7d55}
+.grand-arrival.sovereign .ren-header .ga-wordmark,.grand-arrival.sovereign .ren-header .ren-navigation a,.grand-arrival.sovereign .ren-header-actions .ga-link{color:#f6f3ed}
+.grand-arrival.sovereign .ren-header .ga-wordmark span{color:#e4cda5}
+.grand-arrival.sovereign .ren-header .ga-nav-cta{background:#c5aa7d;color:#101412;border:1px solid #c5aa7d;min-height:44px}
+.grand-arrival.sovereign .ren-header .ren-navigation{border-color:#c5aa7d55}
+.grand-arrival.sovereign .ren-header :is(a,button):focus-visible{outline:3px solid #e4cda5;outline-offset:3px}
+.grand-arrival.sovereign .ren-header .ren-navigation a{min-height:44px;display:flex;align-items:center;justify-content:center;line-height:1.3}
+/* Explicitly override .ga-dark .r2-operations-stage p, without making the light room card white-on-white. */
+.sovereign .sovereign-operations .sv-room-inspection{color:#fffdf8}
+.sovereign .sovereign-operations .sv-room-policy{background:#142c25;color:#fffdf8;border-color:#c5aa7d88}
+.sovereign .sovereign-operations .sv-room-policy strong{color:#e4cda5}
+.sovereign .sovereign-operations .sv-room-policy p{color:#fffdf8}
+.sovereign .sovereign-operations .sv-room-signal{color:#142c25}
+.sovereign .sovereign-operations .sv-room-signal dd{color:#142c25}
+.sovereign .sovereign-operations .r2-ops-detail :is(h3,p){color:#142c25}
+.sovereign .sovereign-operations .r2-ops-detail .ga-index{color:#786244}
+/* Visible navigation instead of clipping the last Growth views off-screen. */
+.sovereign-growth-page .growth-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;overflow:visible;max-width:100%;min-width:0}
+.sovereign-growth-page .growth-nav a{min-width:0;min-height:48px;white-space:normal;overflow-wrap:anywhere;justify-content:center;text-align:center;line-height:1.35;padding:.7rem .55rem;color:#142c25;background:#fffdf8}
+.sovereign-growth-page .growth-nav a[aria-current="page"]{background:#142c25;color:#fffdf8;border-color:#142c25}
+.sovereign-growth-page .growth-nav a:focus-visible{outline:3px solid #937657;outline-offset:2px}
+.sovereign .sovereign-growth .r2-choice-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;overflow:visible;min-width:0;max-width:100%}
+.sovereign .sovereign-growth .r2-choice-tabs label{min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;min-height:48px}
+@media(max-width:960px){.sovereign-growth-page .growth-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .grand-arrival.sovereign .ren-header{grid-template-columns:minmax(0,1fr) auto;gap:.55rem;padding:.85rem}
+ .grand-arrival.sovereign .ren-header .ga-wordmark{min-width:0;font-size:clamp(.83rem,3.4vw,1.1rem);letter-spacing:.11em}
+ .grand-arrival.sovereign .ren-header .ga-wordmark span{font-size:.42rem;letter-spacing:.07em}
+ .grand-arrival.sovereign .ren-header .ren-navigation{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;padding-top:.35rem}
+ .grand-arrival.sovereign .ren-header .ren-navigation a{font-size:.8rem;white-space:normal;text-align:center}
+ .grand-arrival.sovereign .ren-header-actions{min-width:0;gap:.5rem}
+ .grand-arrival.sovereign .ren-header-actions .ga-link{font-size:.73rem}
+ .grand-arrival.sovereign .ren-header-actions .ga-nav-cta{padding:.55rem .65rem;font-size:.73rem;white-space:normal;text-align:center}
+ .sovereign-growth-page .growth-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sovereign-growth-page .growth-nav a:last-child{grid-column:1/-1}
+ .sovereign .sovereign-growth .r2-choice-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:365px){
+ .grand-arrival.sovereign .ren-header-actions .ga-nav-cta{font-size:.67rem;padding:.45rem}
+ .grand-arrival.sovereign .ren-header-actions .ga-link{font-size:.67rem}
+ .grand-arrival.sovereign .ren-header .ga-wordmark span{font-size:.37rem;letter-spacing:.035em}
+}
