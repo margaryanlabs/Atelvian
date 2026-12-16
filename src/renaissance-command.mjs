@@ -1,6 +1,6 @@
 import {commerceArt,commercePresentation,serviceQueueHref} from './commerce-presentation.mjs';
 import {roomSignal,taskBoard} from './command-reborn.mjs';
-import {renderSearchAnatomy,renderDiscoveryAnatomy,renderEvidenceContract} from './magnum-growth-evidence.mjs';
+import {renderSearchAnatomy,renderDiscoveryAnatomy,renderEvidenceContract,renderGrowthJourney} from './magnum-growth-evidence.mjs';
 // RENAISSANCE 2.0 L12–L16: projections of isolated reference engines, never production data.
 import {replayStaffExperience} from './staff-experience-adapter.mjs';
 import {growthPreviewData} from './growth-experience.mjs';
@@ -53,5 +53,5 @@ export function renderGrowthShowcase(){
  ['direct','<div class="magnum-direct-heading"><h3>Where reservations originate.</h3><p>Count of confirmed reservations, not share of revenue.</p></div>'+channels+'<div class="magnum-attribution-summary">'+metric('Direct reservations',d.directCount,'Website, phone and walk-in')+metric('Unknown source',d.unknownCount,'Attribution incomplete')+'</div><p>'+d.confirmedCount+' fictional confirmed reservations. No actual conversion rate measured.</p>'+a('/growth-demo?view=direct','Explore attribution','ga-button')],
  ['actions','<h3>What to improve before publication.</h3>'+checks+a('/growth-demo?view=report','Review action plan','ga-button')]
  ];
- return '<div class="r2-growth-stage magnum-growth"><div class="r2-command-top"><strong>AURORA + HORIZON / GROWTH INTELLIGENCE</strong><span>SAMPLE AUDIT · NO LIVE CONNECTION</span></div><div class="r2-growth-inner">'+metrics+choices('growth',tabs,panels)+'</div></div><p class="ga-note">Readiness is not ranking. Search and AI examples explain evidence requirements, not actual provider results or endorsements.</p>';
+ return '<div class="r2-growth-stage magnum-growth sovereign-growth"><div class="r2-command-top"><strong>AURORA + HORIZON / GROWTH INTELLIGENCE</strong><span>SAMPLE AUDIT · NO LIVE CONNECTION</span></div><div class="r2-growth-inner">'+renderGrowthJourney(p)+metrics+choices('growth',tabs,panels)+'</div></div><p class="ga-note">Readiness is not ranking. Search and AI examples explain evidence requirements, not actual provider results or endorsements.</p>';
 }
