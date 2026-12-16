@@ -1931,3 +1931,24 @@
 .pf-operations-queue a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .pf-operations-next{font-size:13px;line-height:1.5;margin:8px 0;overflow-wrap:anywhere}
 @media(max-width:600px){.pf-operations-queue>nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pf-operations-queue>nav a{padding:8px;justify-content:center;text-align:center}.pf-operations-queue>div{padding:10px}}
+
+
+/* P12.5 — readiness evidence roadmap, separate from measured SEO/GEO. */
+.pf-growth-evidence{display:grid;gap:18px;padding:clamp(18px,3vw,36px);border:1px solid #b9c5b9;background:#f3f4ee;color:#20372b;min-width:0;margin-block:24px}
+.pf-growth-evidence header{display:grid;gap:8px}
+.pf-growth-evidence h3{font:400 clamp(28px,4vw,46px)/1.05 var(--rn-serif);margin:0}
+.pf-growth-evidence p{font-size:14px;line-height:1.6;max-width:66ch}
+.pf-growth-evidence-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pf-growth-evidence-stages article{display:grid;gap:12px;padding:16px;background:#234338;color:#f4f0e7;min-width:0;align-content:start}
+.pf-growth-evidence-stages article small{font-size:11px;letter-spacing:.06em;color:#d4bc92}
+.pf-growth-evidence-stages article strong{font:400 clamp(20px,2.5vw,30px)/1.15 var(--rn-serif);overflow-wrap:anywhere}
+.pf-growth-evidence-stages article span{font-size:12px;color:#dbe4d8}
+.pf-growth-evidence-rows{display:grid;gap:8px}
+.pf-growth-evidence-rows article{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,auto);gap:12px;padding:14px;border:1px solid #c9d0c5;background:#fafaf7;align-items:center}
+.pf-growth-evidence-rows article div{display:grid;gap:5px;min-width:0}
+.pf-growth-evidence-rows article strong,.pf-growth-evidence-rows article small{overflow-wrap:anywhere}
+.pf-growth-evidence-rows article small,.pf-growth-evidence-rows article>span{font-size:12px;line-height:1.5}
+.pf-growth-evidence footer{display:flex;flex-wrap:wrap;gap:14px}
+.pf-growth-evidence a{min-height:44px;white-space:normal}
+.pf-growth-evidence a:focus-visible{outline:2px solid #806841;outline-offset:3px}
+@media(max-width:740px){.pf-growth-evidence-stages{grid-template-columns:minmax(0,1fr)}.pf-growth-evidence-rows article{grid-template-columns:minmax(0,1fr)}.pf-growth-evidence footer{flex-direction:column;align-items:flex-start}}
