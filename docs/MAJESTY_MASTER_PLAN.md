@@ -91,3 +91,8 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Added six source-page-reviewed references (four dining interiors, two settings). Author, source, Unsplash License statement and linked CDN identifiers checked against the individual photo pages. Direct image access unavailable, so visual quality/crop/load and third-party rights are not accepted. No new paid assets.
 - Catalogue 35 unique references; 48 board assignments use 35 unique references. Dining role now 6 distinct, setting role 8 distinct; primary covers and interiors remain 12 each. Added editorialMediaAudit() with role coverage, missing keys, repeated assignment counts, explicit review statuses and no production approval claim.
 - Kept all fictional-property disclaimers. No infrastructure, payments or actual customer sites affected. 96–120 media target and physical acceptance remain open.
+
+## M05 first increment — structured Architect brief and concept canvas
+- M04.3 commit 20c363da4da45abd5010aa5efe2a686e5282c7a1 live 08:36:08 UTC; native suite 356/356. Media acceptance still open.
+- Full studio supports validated sample property type and priority selectors, contextual guidance and a visible brief summary. GET state follows page/device/layout/compare/reset links. No personal information requested, no draft persistence, no live AI or publication. Existing title/layout editor preserved.
+- Unified page-specific photo selection with M04 reference boards for canvas and inspector; improved brief readability, action heights and Fold canvas allocation. Landing retains three original handoffs per direction. Native contract tests added; browser and physical device review pending.

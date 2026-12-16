@@ -2966,3 +2966,34 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .royale-hotel .mj-editorial-board>p:not(.eyebrow){max-width:65ch;line-height:1.6}
 .royale-hotel .mj-room-reference-note{padding:1rem;margin:0;line-height:1.5;font-size:.875rem;border-bottom:1px solid currentColor}
 @media(max-width:760px){.royale-hotel .mj-editorial-board .royale-room-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* MAJESTY M05.1 — focus on the concept canvas, structured brief and readable review. */
+.im-full-studio .mj-studio-brief{display:grid;gap:.8rem;min-width:0;min-inline-size:0;border:1px solid #c9bba6;border-radius:4px;padding:.85rem;margin:0}
+.im-full-studio .mj-studio-brief legend,.im-full-studio .mj-studio-form-label{font-size:.75rem;font-weight:700;letter-spacing:.06em;color:#526157}
+.im-full-studio .mj-studio-brief p{font-size:.8125rem;line-height:1.5;color:#526157;margin:0}
+.im-full-studio .studio-form label{font-size:.875rem;line-height:1.4}
+.im-full-studio .studio-form :is(input,select),.im-full-studio .studio-form button,.im-full-studio .studio-tab{min-height:48px}
+.im-full-studio .studio-tab{font-size:.8125rem}
+.im-full-studio .mj-studio-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;background:#e9eee6;padding:1rem;margin:0 0 1rem;border-left:3px solid #937657;color:#142c25}
+.im-full-studio .mj-studio-summary>div{display:grid;gap:.25rem;min-width:0}
+.im-full-studio .mj-studio-summary small{font-size:.75rem;color:#526157;letter-spacing:.06em}
+.im-full-studio .mj-studio-summary strong{font-size:.9375rem;line-height:1.4;overflow-wrap:anywhere}
+.im-full-studio .mj-studio-summary>p{grid-column:1/-1;margin:0;font-size:.875rem;line-height:1.55}
+.im-full-studio .studio-browser,.im-full-studio .studio-hotel-foot{font-size:.75rem;line-height:1.5}
+.sovereign .im-architect .im-inspector-kicker{font-size:.75rem}
+.sovereign .im-architect .im-brief-facts>div{font-size:.875rem;line-height:1.5}
+.sovereign .im-architect .mj-architect-brief-hint{font-size:.875rem;line-height:1.5;color:#526157}
+.sovereign .im-architect .r2-studio-tabs label>span{font-size:.75rem;line-height:1.35}
+.sovereign .im-architect .r2-canvas-footer a{min-height:48px;font-size:.875rem}
+@media(min-width:700px) and (max-width:1199px){
+ .sovereign .im-architect .r2-studio-grid{grid-template-columns:minmax(180px,.48fr) minmax(0,1.52fr)}
+ .sovereign .im-architect .r2-canvas-panel .sovereign-design-board{padding:.85rem}
+}
+@media(max-width:699px){
+ .sovereign .im-architect .r2-studio-tabs label{padding:.5rem .25rem;min-height:76px}
+ .sovereign .im-architect .r2-studio-tabs label>span{font-size:.75rem}
+ .sovereign .im-architect .r2-canvas-footer{gap:.5rem}
+ .im-full-studio .studio-form{grid-template-columns:minmax(0,1fr)}
+ .im-full-studio .mj-studio-summary{grid-template-columns:minmax(0,1fr)}
+ .im-full-studio .studio-status{flex-wrap:wrap}
+}
