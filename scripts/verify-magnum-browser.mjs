@@ -10,7 +10,7 @@ const profile=await mkdtemp(join(tmpdir(),'magnum-browser-'));
 const server=createServer();
 let child,ws;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const report={widths:[360,390,430,600,768,1024,1440],checks:[],failures:[],images:[]};
+const report={widths:[320,360,390,430,600,768,829,1024,1440,1920],checks:[],failures:[],images:[]};
 function check(ok,label,detail){report.checks.push({ok:Boolean(ok),label,detail});if(!ok)report.failures.push({label,detail})}
 try{
  await mkdir(output,{recursive:true});
@@ -51,10 +51,39 @@ try{
    check(m.missingAnchors.length===0,label+' anchors',m.missingAnchors);
    check(m.badLabels.length===0,label+' labels',m.badLabels);
    check(m.missingAlt===0,label+' image alt attributes',m.missingAlt);
+   // I01: inspect computed colors and actual navigation geometry, not stylesheet text.
+   const inspect=({selector,backgroundSelector,containerSelector})=>{
+    const rgb=x=>{const a=x.match(/[\d.]+/g)?.map(Number);return a&&a.length>=3?a.slice(0,3):null};
+    const luminance=x=>x.map(v=>{const n=v/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+    const visible=x=>x.getClientRects().length>0&&getComputedStyle(x).visibility!=='hidden'&&getComputedStyle(x).display!=='none';
+    return [...document.querySelectorAll(selector)].filter(visible).map(x=>{
+     let node=backgroundSelector?x.closest(backgroundSelector):x,b=null;
+     while(node){const c=getComputedStyle(node).backgroundColor;if(c!=='transparent'&&!/rgba\([^)]*,\s*0\)$/.test(c)){b=rgb(c);break}node=node.parentElement}
+     const color=rgb(getComputedStyle(x).color),ratio=color&&b?(Math.max(luminance(color),luminance(b))+.05)/(Math.min(luminance(color),luminance(b))+.05):null;
+     const rect=x.getBoundingClientRect(),parent=containerSelector?x.closest(containerSelector)?.getBoundingClientRect():null;
+     return {text:x.textContent.trim().slice(0,90),ratio,inside:rect.left>=-1&&rect.right<=innerWidth+1&&(!parent||(rect.left>=parent.left-1&&rect.right<=parent.right+1))};
+    });
+   };
+   const audit=async(selector,backgroundSelector,containerSelector)=>evaluate('('+inspect.toString()+')('+JSON.stringify({selector,backgroundSelector,containerSelector})+')');
+   if(route==='/'||route==='/pricing'||route==='/experience'){
+    const links=await audit('.ren-header .ga-wordmark,.ren-header .ga-wordmark span,.ren-navigation a,.ren-header-actions .ga-link,.ren-header-actions .ga-nav-cta',null,'.ren-header');
+    check(links.length>=8&&links.every(x=>x.ratio>=4.5&&x.inside),label+' I01 header contrast and geometry',links);
+   }
+   if(route.startsWith('/growth-demo')){
+    const links=await audit('.growth-nav a',null,'.growth-nav');
+    check(links.length===5&&links.every(x=>x.inside&&x.ratio>=4.5),label+' I01 all growth views visible',links);
+   }
    if(route==='/'){
     check(Array.from({length:20},(_,i)=>'l'+String(i+1).padStart(2,'0')).every(id=>m.ids.includes(id)),label+' 20 scenes');
     const controls=await evaluate('(groups=>groups.map(name=>{const items=[...document.querySelectorAll(\'input[type="radio"]\')].filter(x=>x.name===name);return {name,count:items.length,results:items.map(input=>{const label=document.querySelector(\'label[for="\'+input.id+\'"]\');if(!label)return false;label.click();return input.checked})}}))('+JSON.stringify(groups)+')');
     for(const g of controls)check(g.count>1&&g.results.every(Boolean),label+' radio '+g.name,g.count);
+    for(const id of ['assigned','privacy']){
+     await evaluate('document.querySelector('+JSON.stringify('label[for="r2-ops-'+id+'"]')+').click()');
+     const policy=await audit('.sv-room-policy strong,.sv-room-policy p','.sv-room-policy',null);
+     check(policy.length===2&&policy.every(x=>x.ratio>=4.5),label+' I01 room policy '+id,policy);
+    }
+    const growthTabs=await audit('.sovereign-growth .r2-choice-tabs label',null,'.r2-choice-tabs');
+    check(growthTabs.length===4&&growthTabs.every(x=>x.inside&&x.ratio>=4.5),label+' I01 landing growth navigation',growthTabs);
     await evaluate('window.scrollTo(0,0)');
     if(width===390||width===1440){
      const snap=await cdp('Page.captureScreenshot',{format:'png'});
