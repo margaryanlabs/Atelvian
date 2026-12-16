@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {renderFlagship} from '../src/experience.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
-const i03=css.slice(css.indexOf('/* IMPERIAL I03'));
+const i03=css.slice(css.indexOf('/* IMPERIAL I03'),css.indexOf('/* IMPERIAL I04'));
 test('I03 width-aware reference interfaces preserve existing native controls and use paired layouts',()=>{
  const h=renderFlagship();
  for(const className of ['r2-studio-grid','sovereign-guest-stage','sv-synapse-pair','r2-command-shell','r2-ops-pair','sv-search-layout','sv-discovery-layout','r2-core-choice'])assert.ok(h.includes(className));
