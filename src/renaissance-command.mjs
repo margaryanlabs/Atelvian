@@ -1,6 +1,6 @@
 import {commerceMedia,commercePresentation,serviceQueueHref,serviceDetailsFor,guestServiceHref,commerceJourney,renderServiceQuote} from './commerce-presentation.mjs';
 import {roomSignal,taskBoard,operationalFocus,renderOperationalPriorities,renderRoomCareReview} from './command-reborn.mjs';
-import {renderSearchAnatomy,renderDiscoveryAnatomy,renderEvidenceContract,renderGrowthJourney,renderGrowthActions,renderAttributionCoverage} from './magnum-growth-evidence.mjs';
+import {renderSearchAnatomy,renderDiscoveryAnatomy,renderEvidenceContract,renderGrowthJourney,renderGrowthActions,renderAttributionCoverage,renderStructuralReview} from './magnum-growth-evidence.mjs';
 // RENAISSANCE 2.0 L12–L16: projections of isolated reference engines, never production data.
 import {replayStaffExperience} from './staff-experience-adapter.mjs';
 import {growthPreviewData} from './growth-experience.mjs';
@@ -48,7 +48,7 @@ export function renderGrowthShowcase(){
  const tabs=[['overview','Overview'],['search','AURORA / SEO'],['ai','HORIZON / GEO'],['direct','Direct business'],['actions','Action plan']];
  const panels=[
  ['overview','<div class="im-growth-overview"><div><p class="ga-index">HOTEL AI PASSPORT / IVORY HOUSE</p><h3>Build the foundation. Then measure discovery.</h3><p>Three sample pages reviewed. No live search data or AI observations.</p>'+a('/growth-demo?view=overview','Open Growth Intelligence','ga-button')+'</div><div class="im-growth-readiness"><small>STRUCTURAL READINESS</small><strong>'+p.readyCount+' / '+p.totalChecks+'</strong><meter min="0" max="'+p.totalChecks+'" value="'+p.readyCount+'">'+p.readyCount+'</meter><p>Checklist only · not a ranking</p></div></div>'+metrics+renderGrowthJourney(p)],
- ['search',renderSearchAnatomy()+a('/growth-demo?view=seo','Explore technical audit','ga-button')],
+ ['search',renderSearchAnatomy()+renderStructuralReview(p)+a('/growth-demo?view=seo','Explore technical audit','ga-button')],
  ['ai',renderDiscoveryAnatomy()+renderEvidenceContract()+a('/growth-demo?view=discovery','Explore AI Discovery','ga-button')],
  ['direct','<div class="magnum-direct-heading"><h3>Where reservations originate.</h3><p>Count of confirmed reservations, not share of revenue.</p></div>'+renderAttributionCoverage(d)+channels+'<div class="magnum-attribution-summary">'+metric('Direct reservations',d.directCount,'Website, phone and walk-in')+metric('Unknown source',d.unknownCount,'Attribution incomplete')+'</div><p>'+d.confirmedCount+' fictional confirmed reservations. No actual conversion rate measured.</p>'+a('/growth-demo?view=direct','Explore attribution','ga-button')],
  ['actions','<h3>What to improve before publication.</h3>'+renderGrowthActions(p)+a('/growth-demo?view=report','Review action plan','ga-button')]

@@ -59,3 +59,15 @@ export function renderGrowthActions(passport){
  const copy={identity:['Verify hotel facts','Owner','Confirm official name, address and contact details.'],content:['Approve page content','Owner + website team','Replace provisional copy with verified room and service information.'],domain:['Verify your domain','Owner + technical team','Confirm domain ownership and configure publication.'],publication:['Publish and verify access','Technical team','Complete release checks before measuring indexability.'],booking:['Connect direct reservations','Owner + reservations team','Confirm the direct flow and validate attribution.'],structure:['Complete essential pages','Website team','Add missing home, rooms or contact pages.']};
  return '<div class="im-growth-actions"><p class="ga-note">Ordered recommendations from this sample checklist, not a live website audit.</p>'+actions.map((c,i)=>{const [title,owner,next]=copy[c.id];return '<article><span class="im-action-number">'+String(i+1).padStart(2,'0')+'</span><div><h4>'+e(title)+'</h4><p>'+e(c.detail)+'</p><small>Suggested responsibility: '+e(owner)+'</small><p>'+e(next)+'</p></div></article>'}).join('')+'</div>';
 }
+
+ // Group actual structural findings; zero findings never implies live search readiness.
+ const auditLabels=Object.freeze({missing_page:'Essential page missing',duplicate_title:'Duplicate page title',long_title:'Review title length',short_content:'Review content depth',unverified_content:'Unverified hotel content'});
+ export function structuralReview(audit){
+  const groups=['blocker','warning','advisory'].map(severity=>({severity,count:audit.findings.filter(f=>f.severity===severity).length}));
+  const pages=[...new Set(audit.findings.map(f=>f.page))].map(slug=>({slug,findings:audit.findings.filter(f=>f.page===slug)}));
+  return {groups,pages,reviewed:audit.pageCount};
+ }
+ export function renderStructuralReview(passport){
+  const r=structuralReview(passport.audit),labels={blocker:'Release blockers',warning:'Recommendations',advisory:'Advisories'};
+  return '<section class="mj-structural-review"><p class="ga-index">AURORA / STRUCTURAL INSPECTION</p><h4>Review before publication.</h4><div class="mj-research-counts">'+r.groups.map(g=>'<div><small>'+e(labels[g.severity])+'</small><strong>'+g.count+'</strong></div>').join('')+'</div><p>'+r.reviewed+' sample SiteSpec pages reviewed. Findings may overlap; content length is a heuristic, not a ranking factor or guarantee.</p><div class="mj-page-review">'+r.pages.map(page=>'<article><h5>'+e(page.slug)+'</h5><ul>'+page.findings.map(f=>'<li><strong>'+e(Object.hasOwn(auditLabels,f.code)?auditLabels[f.code]:'Review page')+'</strong><small>'+e(labels[f.severity]??'Review')+'</small></li>').join('')+'</ul>'+(['home','rooms','contact'].includes(page.slug)?link('/composer-demo?collection=signature&page='+page.slug,'Inspect reference page'):'')+'</article>').join('')+'</div><p class="ga-note">Reference pages open an independent Architect concept, not the audited SiteSpec. No live crawl, canonical verification, indexing or search measurements.</p></section>';
+ }

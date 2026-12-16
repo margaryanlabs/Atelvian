@@ -159,3 +159,8 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - HORIZON research coverage: 36 distinct planned provider/intent/locale combinations, 0 collected and 0 verified observations; links configure existing bounded research setup. English templates only. No provider calls, claimed rankings, citations or live translations.
 - Shared source coverage panel for Direct Business: known/total, source coverage and direct share of all confirmed records. Unknown remains in denominator, not counted as direct. Fixture: 4/5 known, 80% coverage, 3/5 direct (60%).
 - Added responsive styling and native regressions. Browser/device acceptance pending; no external integration or production changes.
+
+## M09 second increment — page-level structural inspection
+- M09.1 commit df092b6fe0e77c5a1e99d68c8b2a9f82e5215eab live 13:33:52 UTC; native suite 380/380.
+- AURORA now groups recorded structural findings by severity and affected page, shared across landing and standalone SEO. Links to independent Architect reference pages, explicitly not the audited draft. Existing flat audit retained. No crawl, indexing verification, ranking, external provider connection or production changes.
+- Native tests added; browser/device review pending.

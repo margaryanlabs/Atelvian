@@ -3243,3 +3243,16 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 :is(.sovereign,.growth-experience) .mj-research-grid a{display:inline-flex;align-items:center;min-height:44px;font-size:.8125rem;color:#142c25}
 :is(.sovereign,.growth-experience) .mj-attribution p{font-size:.875rem;line-height:1.5}
 @media(max-width:699px){:is(.sovereign,.growth-experience) .mj-research-grid{grid-template-columns:minmax(0,1fr)}:is(.sovereign,.growth-experience) .mj-research-counts{grid-template-columns:minmax(0,1fr)}:is(.sovereign,.growth-experience) .mj-research-counts>div{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+
+/* MAJESTY M09.2 — page-level structural audit. */
+:is(.sovereign,.growth-experience) .mj-structural-review{margin:1rem 0;padding:clamp(1rem,3vw,1.5rem);background:#fffdf8;color:#142c25;border:1px solid #c9bba6;border-left:3px solid #937657}
+:is(.sovereign,.growth-experience) .mj-structural-review h4{font:400 clamp(1.3rem,3vw,1.9rem)/1.25 Georgia,serif;margin:.5rem 0}
+:is(.sovereign,.growth-experience) .mj-structural-review p{font-size:.875rem;line-height:1.55}
+:is(.sovereign,.growth-experience) .mj-page-review{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+:is(.sovereign,.growth-experience) .mj-page-review article{min-width:0;border:1px solid #c9bba6;padding:.85rem;background:#f8f5ee}
+:is(.sovereign,.growth-experience) .mj-page-review h5{font-size:1rem;text-transform:capitalize;margin:0 0 .6rem}
+:is(.sovereign,.growth-experience) .mj-page-review ul{padding:0;margin:0;list-style:none}
+:is(.sovereign,.growth-experience) .mj-page-review li{display:grid;gap:.3rem;padding:.55rem 0;border-top:1px solid #ded5c6;font-size:.875rem}
+:is(.sovereign,.growth-experience) .mj-page-review li small{font-size:.75rem;color:#526157}
+:is(.sovereign,.growth-experience) .mj-page-review a{min-height:48px;display:inline-flex;align-items:center;color:#142c25;font-size:.875rem}
+@media(max-width:699px){:is(.sovereign,.growth-experience) .mj-page-review{grid-template-columns:minmax(0,1fr)}}
