@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {renderFlagship} from '../src/experience.mjs';
 import {renderCommercialPage} from '../src/commercial-experience.mjs';
 const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
-const i02=css.slice(css.indexOf('/* IMPERIAL I02'));
+const i02=css.slice(css.indexOf('/* IMPERIAL I02'),css.indexOf('/* IMPERIAL I03'));
 test('I02 all twenty scenes have distinct editorial rhythm roles and retain original anchors',()=>{
  const h=renderFlagship();
  const actual=[...h.matchAll(/<section id="(l\d{2})" class="[^"]*" data-imperial-rhythm="([^"]+)"/g)].map(x=>[x[1],x[2]]);
