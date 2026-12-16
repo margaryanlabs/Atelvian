@@ -117,6 +117,9 @@ async function audit(browser,origin,code) {
   for(const [width,height] of [[1440,900],[829,690],[390,844]]){
     await page.setViewportSize({width,height});
     await page.locator('#website').scrollIntoViewIfNeeded();
+    await page.locator('[data-pf-auto-mode]').click();
+    assert.equal(await page.locator('[data-pf-auto-mode]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('[data-sg-viewer]').getAttribute('data-sg-mode'),width<=600?'mobile':width<=1100?'fold':'desktop');
     for(const mode of ['desktop','fold','mobile']){
       await page.locator('[data-sg-mode-button="'+mode+'"]').click();
       assert.equal(await page.locator('[data-sg-viewer]').getAttribute('data-sg-mode'),mode);
@@ -137,11 +140,17 @@ async function audit(browser,origin,code) {
     await page.locator('.rn-device-tabs button').nth(2).click();
     await page.locator('[data-sg-expand]').click();
     assert.ok(await page.locator('[data-sg-dialog]').isVisible());
+    assert.equal(await page.locator('[data-sg-expand]').getAttribute('aria-expanded'),'true');
+    assert.ok(await page.locator('[data-sg-expand]').isHidden());
+    await page.locator('[data-sg-dialog]').evaluate(d=>{const r=d.getBoundingClientRect();d.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+5,clientY:r.top+5,button:0}))});
+    assert.ok(await page.locator('[data-sg-dialog]').isVisible());
     assert.equal(await page.locator('[data-sg-dialog] [data-sg-viewer]').count(),1);
     assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
     await shot('signature-viewer-'+width);
     await page.keyboard.press('Escape');
     await page.waitForFunction(()=>!document.querySelector('[data-sg-dialog]').open);
+    assert.equal(await page.locator('[data-sg-expand]').getAttribute('aria-expanded'),'false');
+    assert.ok(await page.locator('[data-sg-expand]').evaluate(el=>document.activeElement===el));
     assert.equal(await page.locator('[data-sg-dialog] [data-sg-viewer]').count(),0);
     assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
   }
