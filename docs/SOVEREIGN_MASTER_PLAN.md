@@ -103,3 +103,11 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - Each module has a distinct reference specimen and three-stage workflow, related module description and existing functional preview link. Architect, Reserve, Synapse, Command, Aurora and Horizon remain the six public nodes. Existing Create/Care/Grow journeys preserved.
 - No invented telemetry, live data transport, AI orchestration, notifications or external provider calls. Links lead to isolated reference experiences; Flow and Commerce remain operational capabilities.
 - Responsive CSS, two new regression tests. Native checks do not establish visual acceptance; actual browser and Fold review remain open. Production unchanged.
+
+
+## S12 implementation — Grand Finale
+- L18 editorial story cards: numbered references, compact layout, concept and guided design studio links. Retains explicit fictional-property and non-customer-case-study disclosure.
+- L19 membership: unchanged proposed public prices, first 12-month totals in every card, and free concept → scope agreement → separate implementation activation journey. Runtime billing and entitlements unchanged.
+- L20 cinematic image-backed closing scene and expanded FAQ. Reuses a credited editorial desert architecture reference, not an ATELVIAN property. Grouped footer with eight product and commercial routes, back-to-arrival navigation.
+- Three regression tests added for story handoff, arithmetic and all 20 scene IDs. All twelve SOVEREIGN implementation stages are now represented in code.
+- Release gates remain separate: latest native test/deploy status; actual Chromium across 360/390/430/600/768/1024/1440 widths; physical Fold portrait/unfolded acceptance; photo CDN availability, crop and full unique interior sets; accessibility contrast and keyboard checks; real service, provider and account activation. No production release or visual 10/10 claim. Preview remains noindex and uses fictional isolated data.
