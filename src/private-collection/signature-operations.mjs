@@ -8,6 +8,18 @@ export function serviceTimeline(c,record){
  const format=new Intl.DateTimeFormat(lang,{timeZone:h.timezone,dateStyle:'medium',timeStyle:'short'});
  return `<ol class="sg-service-timeline" aria-label="${t('Service timeline','История услуги')}">${serviceStages.map((stage,i)=>`<li class="${i===position?'current':i<position?'done':'pending'}"><span aria-hidden="true">${i<=position?icon('check'):pad(i+1)}</span><div><strong>${status(stage)}</strong><small>${Number.isFinite(record[fields[i]])?e(format.format(record[fields[i]])):i<=position?t('Recorded stage','Этап пройден'):t('Not reached','Ожидается')}</small></div></li>`).join('')}</ol>`;
 }
+export function operationQueue(rows,view,filter='all',order='work'){
+ const actionable=r=>view==='reception'?r.status==='requested':['assigned','accepted','in_progress'].includes(r.status);
+ const active=r=>['requested','assigned','accepted','in_progress'].includes(r.status);
+ const orderMode=order==='recent'?'recent':'work';
+ const time=r=>Number.isFinite(r.createdAt)?r.createdAt:0;
+ const updated=r=>Number.isFinite(r.updatedAt)?r.updatedAt:time(r);
+ const visible=rows.filter(r=>filter==='all'||r.status===filter).map((record,index)=>({record,index}));
+ visible.sort((a,b)=>orderMode==='recent'?updated(b.record)-updated(a.record)||b.index-a.index:
+ Number(actionable(b.record))-Number(actionable(a.record))||Number(active(b.record))-Number(active(a.record))||time(a.record)-time(b.record)||a.index-b.index);
+ return {order:orderMode,visible:visible.map(x=>x.record),actionable:rows.filter(actionable).length,active:rows.filter(active).length};
+}
+
 export function livingOperations(c){
  const {t,h,url,photo,session}=c;
  const {guest}=session.scenario.view();
