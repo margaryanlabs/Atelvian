@@ -14,7 +14,7 @@ const assets=fileURLToPath(new URL('../../public/private-collection/',import.met
 const pages={'':presentation,website,owner,guest,growth,invitation};
 const mime={js:'text/javascript',css:'text/css',woff2:'font/woff2',svg:'image/svg+xml',webp:'image/webp'};
 const html='text/html; charset=utf-8';
-const types=/^(?:collection\.(?:css|js)|mark\.svg|(?:cormorant-garamond|manrope)-(?:latin|cyrillic)-[45]00-(?:normal|italic)\.woff2)$/;
+const types=/^(?:collection\.(?:css|js)|renaissance\.css|mark\.svg|(?:cormorant-garamond|manrope)-(?:latin|cyrillic)-[45]00-(?:normal|italic)\.woff2)$/;
 
 async function formBody(req) {
   if(req.headers['content-type']?.split(';')[0]!=='application/x-www-form-urlencoded' ||
@@ -90,7 +90,7 @@ export function createCollection({root=process.env.ATELVIAN_COLLECTION_DIR,now=D
     if(!isPost && req.method!=='GET') return send(405,'Method not allowed','text/plain');
     if(first==='assets') {
       if(isPost||rest.length||!types.test(second)) return notFound();
-      return file(join(assets,second), !['collection.css','collection.js'].includes(second));
+      return file(join(assets,second), !['collection.css','collection.js','renaissance.css'].includes(second));
     }
     const slug=first||'preview';
     const page=second||'';
