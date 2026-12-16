@@ -27,7 +27,7 @@ function booking(c) {
     <h2>${t('Plan a stay.','Планы на отдых.')}</h2>
     <p>${t('Try the request flow. No real availability, reservations or payments.','Пример заявки без проверки реального наличия, бронирования и оплаты.')}</p>
     ${done?`<div class="notice" role="status">${icon('check')} ${t('Demo request created. No stay confirmed.','Демозаявка создана. Бронь не подтверждена.')}
-      ${action(url('owner',{},'inquiries'),t('See the owner view','Открыть у владельца'),'up','text-link')}</div>`:''}
+      ${action(url('owner',{view:'reservations'},'inquiries'),t('See the owner view','Открыть у владельца'),'up','text-link')}</div>`:''}
     ${error?`<p role="alert">${t('Check the dates, room capacity and length of stay (1–90 nights).','Проверьте даты, вместимость и длительность проживания (1–90 ночей).')}</p>`:''}
     </div>
     <div>${review}<details id="edit" ${quote?'':'open'}><summary>${t('Dates & options','Даты и услуги')}</summary>
