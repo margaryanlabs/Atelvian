@@ -28,6 +28,9 @@ export async function verifySignaturePreview(handler,profile){
    for(const marker of ['data-sg-viewer','data-sg-search','data-sg-operations','sg-exec-analysis','sg-growth-actions','data-sg-ecosystem','sg-public-plans','data-sg-activation'])check(p.body.includes(marker),'scene '+marker);
    for(const [pattern,expected,label] of [[/data-pf-frame="/g,7,'discovery frames'],[/data-pf-room="/g,profile.rooms.length,'room picker'],[/data-pf-scenario="/g,4,'finance scenarios'],[/data-pf-segment="/g,8,'universe paths'],[/<details name="pf-activation-milestone"/g,6,'approval gates']])check((p.body.match(pattern)||[]).length===expected,label);
    check(p.body.includes('pf-site-viewport')&&p.body.includes('pf-collection-state')&&p.body.includes('pf-growth-mode'),'perfection studios');
+   check((p.body.match(/data-pf-auto-mode aria-pressed="true"/g)||[]).length===1,'adaptive mode initial control');
+   check((p.body.match(/aria-haspopup="dialog" aria-expanded="false"/g)||[]).length>=2,'fullscreen controls initially collapsed');
+   check(/data-pf-mode-readout data-auto="[^"]+" data-desktop="[^"]+" data-fold="[^"]+" data-mobile="[^"]+"/.test(p.body),'localized mode labels');
    const deferred=[...p.body.matchAll(/<img\b[^>]*\bdata-pf-src="([^"]+)"[^>]*>/g)];
    check(deferred.length===6+4+profile.rooms.length-1,'deferred inactive image count');
    check(deferred.every(m=>! /\ssrc=/.test(m[0])&&m[1].startsWith(base+'/preview/media/')&&/\bwidth="\d+"[^>]*\bheight="\d+"/.test(m[0])),'deferred media dimensions and scope');
@@ -46,7 +49,7 @@ export async function verifySignaturePreview(handler,profile){
   check(Boolean(css),'versioned CSS');
   const asset=await get('/assets/'+css);
   check(asset.status===200&&asset.headers.get('cache-control').includes('immutable'),'release asset caching');
-  for(const [name,marker] of [['collection.js','function chapterAt(line)'],['renaissance.css','pf-motion-suspended']]){
+  for(const [name,marker] of [['collection.js','autoButton?.addEventListener'],['renaissance.css','pf-motion-suspended']]){
    const version=a.body.match(new RegExp('/assets/('+name.replace('.','\\.')+'\\?v=[a-f0-9]{16})"'))?.[1];
    check(Boolean(version),'versioned motion asset '+name);
    const response=await get('/assets/'+version);
