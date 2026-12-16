@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {webpSize} from './signature-media.mjs';
 import {createHash} from 'node:crypto';
 import {escapeHtml as e} from '../render.mjs';
 import {designs} from './hotels.mjs';
@@ -10,6 +11,16 @@ export const base='/private-collection';
 const assets=base+'/assets';
 // HTML and mutable assets must always be from the same release.
 const assetVersion=Object.fromEntries(['collection.css','collection.js','renaissance.css'].map(name=>[name,createHash('sha256').update(readFileSync(new URL('../../public/private-collection/'+name,import.meta.url))).digest('hex').slice(0,16)]));
+// The compact lake photograph is an alternate composition, not a derivative of the hero.
+const previewDimensions=new Map();
+function imageDimensions(name){
+ if(!/^[a-z][a-z0-9-]{0,50}$/.test(name))return null;
+ if(!previewDimensions.has(name)){
+   try{previewDimensions.set(name,webpSize(readFileSync(new URL('../../public/private-collection/'+name+'.webp',import.meta.url))))}
+   catch{previewDimensions.set(name,null)}
+ }
+ return previewDimensions.get(name);
+}
 const glyphs={
   arrow:'M2 12h20m-7-7 7 7-7 7',
   up:'M5 19 19 5M6 5h13v13',
@@ -62,10 +73,10 @@ export function context({h,slug,page,q,session,now}) {
   const photo=(key,alt='',cls='',eager=false)=>{
     const name=Object.hasOwn(h.photos,key)?h.photos[key]:key;
     const src=path+'/media/';
-    const sizes=cls==='atelier-photo'?'(max-width: 360px) 90vw, (max-width: 740px) 45vw, (max-width: 1100px) 30vw, 24vw':cls==='backdrop'||eager?'100vw':'(max-width: 740px) 90vw, 55vw';
-    const responsive=name===h.photos.hero&&h.photos.compact!==name?' srcset="'+src+h.photos.compact+'.webp 1024w, '+src+name+'.webp 1672w" sizes="'+sizes+'"':'';
-    return '<img class="'+cls+'" src="'+src+name+'.webp"'+responsive+' alt="'+e(alt)+'" decoding="async" '+
-      (eager?'fetchpriority="high"':'loading="lazy"')+'>';
+    const dims=slug==='preview'?imageDimensions(name):null;
+    const intrinsic=dims?' width="'+dims[0]+'" height="'+dims[1]+'"':'';
+    return '<img class="'+cls+'" src="'+src+name+'.webp"'+intrinsic+' alt="'+e(alt)+'" decoding="async" '+
+      (eager?'loading="eager" fetchpriority="high"':'loading="lazy"')+'>';
   };
   const post=(op,cls='')=>'<form class="'+cls+'" method="post" action="'+url('action')+'">'+
     hidden('csrf',session.csrf)+hidden('op',op);
@@ -83,7 +94,8 @@ export function documentPage({lang='en',title,body,cls='',css='',preload=false,r
     <title>${e(title)} · ATELVIAN — The Private Collection</title>
     <link rel="icon" href="${assets}/mark.svg" type="image/svg+xml">
     <link rel="preload" href="${assets}/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    ${preload?'<link rel="preload" href="'+assets+'/cormorant-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>':''}
+    ${lang==='ru'?'<link rel="preload" href="'+assets+'/cormorant-garamond-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>':''}
+    ${preload?'<link rel="preload" href="'+assets+'/cormorant-garamond-'+(lang==='ru'?'cyrillic':'latin')+'-400-italic.woff2" as="font" type="font/woff2" crossorigin>':''}
     <link rel="stylesheet" href="${assets}/collection.css?v=${assetVersion['collection.css']}">${css?'<link rel="stylesheet" href="'+css+'">':''}${renaissance?'<link rel="stylesheet" href="'+assets+'/renaissance.css?v='+assetVersion['renaissance.css']+'">':''}
     <script src="${assets}/collection.js?v=${assetVersion['collection.js']}" defer></script></head>
     <body class="${cls}">${body}</body></html>`;
