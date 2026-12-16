@@ -46,6 +46,20 @@ for (const group of all('[data-tabs]')) {
   });
 }
 
+// S06 rehearsal controls reuse the tab controller; no state-changing HTTP calls.
+for(const studio of all('[data-sg-operations]')){
+  const tabs=[...studio.querySelectorAll('.tab-bar button')];
+  const next=studio.querySelector('[data-sg-ops-next]');
+  const reset=studio.querySelector('[data-sg-ops-reset]');
+  if(!tabs.length||!next||!reset)continue;
+  const current=()=>tabs.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+  const sync=()=>{next.disabled=current()===tabs.length-1;reset.disabled=current()===0};
+  for(const tab of tabs){tab.addEventListener('click',sync);tab.addEventListener('keydown',sync)}
+  next.addEventListener('click',()=>{const i=current();if(i>=0&&i<tabs.length-1)tabs[i+1].click()});
+  reset.addEventListener('click',()=>tabs[0].click());
+  sync();
+}
+
 // Signature viewer: one readable device at a time, same tab state in expanded mode.
 for(const host of all('[data-sg-viewer-host]')){
   const viewer=host.querySelector('[data-sg-viewer]');
