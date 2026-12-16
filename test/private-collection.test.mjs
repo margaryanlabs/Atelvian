@@ -289,8 +289,8 @@ test('Imperial guest and owner workspaces retain the localized session controls 
     assert.match(landing.body,/class="imperial-finale"/);
     const guest=await request('/preview/guest?lang='+lang,landing.cookie);
     assert.equal(guest.status,200);
-    assert.match(guest.body,/class="imperial-guest-app"/);
-    assert.match(guest.body,/class="paper imperial-concierge-chat"/);
+    assert.match(guest.body,/class="rn-guest-app"/);
+    assert.match(guest.body,/class="rn-guest-chat"/);
     assert.match(guest.body,/name="question" value="towels"/);
     assert.match(guest.body,/id="stay-guide"/);
     assert.ok(field(guest.body,'csrf'));
@@ -343,5 +343,33 @@ test('Renaissance commerce keeps the authoritative quote route and transparent s
     assert.match(quote.body,/id="review"/);
     assert.match(quote.body,/name="room" value="1"/);
     assert.match(quote.body,/name="extra" value="1"/);
+  }
+});
+
+test('Renaissance Guest OS selects one workspace and preserves the confirmed service workflow',async t=>{
+  const request=await serve(t,createServer());
+  for(const lang of ['en','ru']){
+    const r=await request('/preview/guest?lang='+lang);
+    assert.equal(r.status,200);
+    assert.match(r.body,/data-guest-view="home">/);
+    assert.match(r.body,/class="rn-guest-bottom"/);
+    assert.doesNotMatch(r.body,/class="mast /);
+    for(const view of ['home','services','concierge','stay']){
+      const page=await request('/preview/guest?lang='+lang+'&view='+view,r.cookie);
+      assert.equal(page.status,200);
+      assert.equal((page.body.match(/data-guest-view="[^"]+">/g)||[]).length,1);
+      assert.ok(page.body.includes('data-guest-view="'+view+'">'));
+    }
+    const ask=await request('/preview/action',r.cookie,{csrf:field(r.body,'csrf'),op:'ask',question:'towels'});
+    assert.equal(ask.status,303);
+    assert.match(ask.headers.get('location'),/view=concierge#answer$/);
+    const answer=await request(ask.headers.get('location').slice(base.length),r.cookie);
+    assert.ok(field(answer.body,'proposal'));
+    const confirm=await request('/preview/action',r.cookie,{csrf:field(answer.body,'csrf'),op:'request',proposal:field(answer.body,'proposal')});
+    assert.equal(confirm.status,303);
+    assert.match(confirm.headers.get('location'),/view=services#requests$/);
+    const services=await request(confirm.headers.get('location').slice(base.length),r.cookie);
+    assert.match(services.body,/class="rn-guest-request"/);
+    assert.match(services.body,/data-guest-view="services">/);
   }
 });
