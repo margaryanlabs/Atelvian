@@ -2,6 +2,15 @@
 
 const get = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
+// Hidden presentation alternatives have no src until their visible layout is selected.
+function revealImages(root){
+  if(!root)return;
+  for(const image of root.querySelectorAll('img[data-pf-src]')){
+    if(image.closest('[hidden]')||!image.getClientRects().length)continue;
+    image.src=image.dataset.pfSrc;
+    image.removeAttribute('data-pf-src');
+  }
+}
 const unlock = get('[data-unlock]');
 if (location.hash.startsWith('#key=')) {
   const code = location.hash.slice(5);
@@ -32,6 +41,7 @@ for (const group of all('[data-tabs]')) {
       button.setAttribute('aria-pressed',String(i===j));
       panels[j].hidden=i!==j;
     });
+    revealImages(panels[i]);
     if(focus) buttons[i].focus();
   }
   buttons.forEach((tab,i)=>{
@@ -145,6 +155,7 @@ for(const host of all('[data-sg-viewer-host]')){
     const readout=viewer.querySelector('[data-pf-mode-readout]');
     if(readout)readout.textContent={desktop:'Desktop · Wide',fold:'Fold · Dual pane',mobile:'Mobile · Portrait'}[value];
     for(const button of modes)button.setAttribute('aria-pressed',String(button.dataset.sgModeButton===value));
+    revealImages(viewer);
   }
   function auto(){if(!manual)mode(phone.matches?'mobile':fold.matches?'fold':'desktop')}
   auto();
@@ -393,6 +404,7 @@ for(const form of all('[data-rn-booking]')){
   const sync=()=>{
     const card=cards.find(c=>c.dataset.rnRoom===room.value);
     for(const c of cards)c.hidden=c!==card;
+    revealImages(card);
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.pfRoom===room.value));
     const nights=(departure.valueAsNumber-arrival.valueAsNumber)/86400000;
     const guestsCount=Number(guests.value),rate=Number(card?.dataset.night);
@@ -656,7 +668,7 @@ for(const qa of all('[data-pf-visual-qa]')){
       const nodes=[...scene.querySelectorAll('h1,h2,h3,h4,button,input,select,a.cta')].filter(visible);
       const overflow=nodes.filter(el=>{const r=el.getBoundingClientRect();return (r.left< -1||r.right>innerWidth+1)&&!clippedByScroller(el)});
       const images=[...scene.querySelectorAll('img')].filter(visible);
-      return {id:scene.id,overflowCount:overflow.length,examples:overflow.slice(0,8).map(label),images:{total:images.length,loaded:images.filter(i=>i.complete&&i.naturalWidth>0).length,pending:images.filter(i=>!i.complete).length,failed:images.filter(i=>i.complete&&!i.naturalWidth).length}};
+      return {id:scene.id,overflowCount:overflow.length,examples:overflow.slice(0,8).map(label),images:{total:images.length,loaded:images.filter(i=>i.complete&&i.naturalWidth>0).length,pending:images.filter(i=>!i.complete||i.hasAttribute('data-pf-src')).length,failed:images.filter(i=>i.complete&&!i.naturalWidth&&!i.hasAttribute('data-pf-src')).length}};
     });
     const roles=all('.sg-ops-panel:not([hidden]) .sg-ops-devices > section').filter(visible).map(el=>{const r=el.getBoundingClientRect();return {width:Math.round(r.width),top:Math.round(r.top),left:Math.round(r.left)}});
     const viewer=get('[data-sg-viewer]'),stage=get('.rn-device-pair:not([hidden]) .rn-browser .pf-site-viewport');
