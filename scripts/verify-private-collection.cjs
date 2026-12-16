@@ -32,6 +32,28 @@ async function audit(browser,origin,code) {
     assert.deepEqual(overflow,[],page.url()+' width '+page.viewportSize().width+' '+JSON.stringify(overflow));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
+  // P01 — computed styles, not a check for the presence of CSS strings.
+  async function verifyVisualFoundation(){
+    const report=await page.evaluate(()=>{
+      const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number);
+      const luminance=color=>rgb(color).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+      const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+      const checks=[];
+      for(const id of ['owner','growth','revenue','ecosystem']){
+        const scene=document.getElementById(id),background=getComputedStyle(scene).backgroundColor;
+        for(const selector of ['.rn-editorial-head h2','.rn-editorial-head h2 i','.rn-editorial-head .rn-kicker','.rn-editorial-head>p','.rn-editorial-foot>small']){
+          const el=scene.querySelector(selector);
+          if(el)checks.push({id,selector,contrast:contrast(getComputedStyle(el).color,background)});
+        }
+      }
+      const score=document.querySelector('#growth .rn-growth-score>strong'),denom=score.querySelector('.pf-score-denominator'),first=score.firstElementChild;
+      return {checks,nowrap:getComputedStyle(score).whiteSpace,scoreFits:score.scrollWidth<=score.clientWidth+1,sameBaseline:Math.abs(first.getBoundingClientRect().bottom-denom.getBoundingClientRect().bottom)<=12,ownerColumns:getComputedStyle(document.querySelector('.rn-owner-preview')).gridTemplateColumns.split(' ').length};
+    });
+    for(const c of report.checks)assert.ok(c.contrast>=4.5,JSON.stringify(c));
+    assert.equal(report.nowrap,'nowrap');
+    assert.ok(report.scoreFits&&report.sameBaseline,JSON.stringify(report));
+    assert.equal(report.ownerColumns,page.viewportSize().width<=1100?1:2);
+  }
   const click=selector=>page.locator(selector).first().click();
   async function submit(selector) {
     await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),click(selector)]);
@@ -39,6 +61,13 @@ async function audit(browser,origin,code) {
   await page.goto(root);
   await verify();
   assert.equal(await page.locator('.scene.rn-opening').count(),15);
+  for(const [width,height] of [[1440,900],[829,690],[390,844],[320,620]]){
+    await page.setViewportSize({width,height});
+    await verifyVisualFoundation();
+    await verify();
+  }
+  await page.setViewportSize({width:1440,height:900});
+
   await shot('desktop');
   for(const id of ['guest','invisible','owner','invitation']){
     await page.locator('#'+id).scrollIntoViewIfNeeded();
