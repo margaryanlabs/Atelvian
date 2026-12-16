@@ -296,3 +296,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - d14082f adds an isolated standalone-concept intersection observer for one-shot chapter motion. It disconnects on pagehide/hidden/reduced-motion, resumes unseen targets, clears animation on focus and animationend, and does not intercept scrolling or hide content. 15/15 deterministic assertions executed on the exact function committed (mock DOM, observer, media preference and page lifecycle; not a real browser).
 - 7bb9e14 adds transform-only 12px entrance (480ms desktop/Fold, 320ms narrow mobile), with reduced-motion and focus safeguards. f3d7591 adds optional browser regression for motion preference and chapter anchor navigation; not executed. No frame-rate, physical Fold or visual acceptance claim.
 - No preview deployment, approved media, production, SOMI, database or paid-resource change.
+
+
+### P10.1 — Twelve Worlds / room gallery architecture
+- ff267e1 adds design-specific desktop room gallery rules for all 12 collections in the working private hotel website, intermediate Fold-width gallery and mobile single-column rules, restored phone section navigation, and visible focus. c83f5db localizes the hotel navigation accessible label. Existing room data, media, reservation flow and profile remain unchanged.
+- d3c88ec expands bilingual HTTP regression coverage of navigation and stable anchors. Committed CSS inspected: all twelve theme selectors present, balanced braces in added block, mobile and intermediate breakpoints, focus rule (5/5 structural checks). HTTP/browser tests not executed; push workflow query returned no runs. No visual or physical Fold acceptance claim.
+- No preview deployment, photographic approval, database, production, SOMI or paid-resource changes.
