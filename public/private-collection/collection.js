@@ -46,6 +46,42 @@ for (const group of all('[data-tabs]')) {
   });
 }
 
+// Signature viewer: one readable device at a time, same tab state in expanded mode.
+for(const host of all('[data-sg-viewer-host]')){
+  const viewer=host.querySelector('[data-sg-viewer]');
+  const dialog=host.querySelector('[data-sg-dialog]');
+  const slot=dialog?.querySelector('[data-sg-dialog-slot]');
+  const expand=viewer?.querySelector('[data-sg-expand]');
+  if(!viewer||!dialog||!slot||!expand)continue;
+  const modes=[...viewer.querySelectorAll('[data-sg-mode-button]')];
+  const phone=matchMedia('(max-width: 600px)');
+  const fold=matchMedia('(max-width: 1100px)');
+  let manual=false,savedY=0;
+  function mode(value){
+    if(!['desktop','fold','mobile'].includes(value))return;
+    viewer.dataset.sgMode=value;
+    for(const button of modes)button.setAttribute('aria-pressed',String(button.dataset.sgModeButton===value));
+  }
+  function auto(){if(!manual)mode(phone.matches?'mobile':fold.matches?'fold':'desktop')}
+  auto();
+  phone.addEventListener('change',auto);
+  fold.addEventListener('change',auto);
+  for(const button of modes)button.addEventListener('click',()=>{manual=true;mode(button.dataset.sgModeButton)});
+  expand.addEventListener('click',()=>{
+    if(dialog.open||typeof dialog.showModal!=='function')return;
+    savedY=window.scrollY;
+    host.classList.add('sg-expanded');
+    slot.append(viewer);
+    try{dialog.showModal();dialog.querySelector('[data-close]').focus()}
+    catch{host.insertBefore(viewer,dialog);host.classList.remove('sg-expanded')}
+  });
+  dialog.addEventListener('close',()=>{
+    host.insertBefore(viewer,dialog);
+    host.classList.remove('sg-expanded');
+    window.scrollTo({top:savedY,behavior:'instant'});
+    expand.focus({preventScroll:true});
+  });
+}
 // Renaissance: independently controlled journey, with nested provider tabs untouched.
 for(const journey of all('[data-rn-journey]')){
   const steps=[...journey.querySelectorAll('[data-rn-step]')];
