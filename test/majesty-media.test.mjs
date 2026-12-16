@@ -6,9 +6,9 @@ test('MAJESTY M04 distinct primary interiors for all twelve worlds and source re
  assert.equal(coverage.length,12);
  assert.equal(new Set(coverage.map(x=>x.hero)).size,12);
  assert.equal(new Set(coverage.map(x=>x.interior)).size,12);
- assert.equal(catalog.length,29);
+ assert.equal(catalog.length,35);
  const added=catalog.filter(x=>x.review==='source-page-reviewed-image-pending');
- assert.equal(added.length,8);
+ assert.equal(added.length,14);
  for(const x of added){
   assert.match(x.source,/^https:\/\/unsplash\.com\/photos\//);
   assert.equal(x.sourceChecked,'2026-12-16');

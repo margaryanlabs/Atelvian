@@ -14,3 +14,15 @@
 
 ## M04.2 editorial usage
 Each world now has a role-specific board: identity, interior, dining inspiration, architectural setting. These are independent visual references, not a single real property. Dining and setting references are intentionally shared; no new source pages were added in M04.2. Source and asset checks from M04.1 remain pending where stated. The gallery hero shows the setting and the gallery body shows the three other references without duplication. 
+
+## M04.3 additional source-page review
+| World | Author | Source | Role | Image status |
+|---|---|---|---|---|
+| desert | Agnieszka Stankiewicz | [Desert courtyard, pool and palms](https://unsplash.com/photos/courtyard-with-pool-and-palm-trees-in-desert-architecture-VBi7cdnaMBk) | setting | Pending |
+| avant-garde | Adrien Olichon | [Restaurant doorway, chandelier and bar](https://unsplash.com/photos/restaurant-interior-with-large-chandelier-EME4j2rVQK8) | dining | Pending |
+| imperial | Max Titov | [Formal dining room with chandelier and white linens](https://unsplash.com/photos/a-dining-room-with-a-large-chandelier-and-white-table-cloths-mmfh29fWFXw) | dining | Pending |
+| alpine | Alan Jiang | [Mountain lodge, Seceda, Italy](https://unsplash.com/photos/rustic-wooden-lodge-nestled-in-a-mountain-landscape-pQynaUcdg3I) | setting | Pending |
+| nordic | Madeline Liu | [Wood-paneled dining interior](https://unsplash.com/photos/a-restaurant-with-wooden-walls-and-tables-and-chairs-y38-s0fKb0k) | dining | Pending |
+| signature | Martin Baron | [Modern restaurant with warm timber](https://unsplash.com/photos/restaurant-tables-and-chairs-with-warm-wood-accents-uUoVKLLDsGI) | dining | Pending |
+
+Audit: 35 unique catalogue assets, 35 unique keys assigned to 48 board slots, 14 source-page-reviewed entries pending direct image check. No production approval established.

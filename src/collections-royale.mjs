@@ -29,7 +29,13 @@ const sources=Object.freeze({
  brickBedroom:["1643068479014-2606af0e84d6","Nahima Aparicio","a-bedroom-with-a-brick-wall-and-a-white-bed-Z6PWdg9RsCg"],
  tropicalBedroom:["1793891703633-0623d02dde98","Alef Morais","bedroom-with-view-of-tropical-beach-fypjVxy73i4"],
  agafayBedroom:["1674160797233-4807abd77a32","Chloé Lefleur","a-bedroom-with-two-beds-and-a-rug-on-the-floor-2zJlQUp_-ZQ"],
- concreteBedroom:["1790213680302-0a7f81115a45","nad Assa","modern-bedroom-with-concrete-wall-avjbwwV72M0"]
+ concreteBedroom:["1790213680302-0a7f81115a45","nad Assa","modern-bedroom-with-concrete-wall-avjbwwV72M0"],
+ desertCourt:["1760261799672-2469a6c4c6f3","Agnieszka Stankiewicz","courtyard-with-pool-and-palm-trees-in-desert-architecture-VBi7cdnaMBk"],
+ sculpturalDining:["1790501128977-4fcbbd46ddbd","Adrien Olichon","restaurant-interior-with-large-chandelier-EME4j2rVQK8"],
+ grandDining:["1724855946374-a028e00e4a16","Max Titov","a-dining-room-with-a-large-chandelier-and-white-table-cloths-mmfh29fWFXw"],
+ alpineSetting:["1768834582248-c9a7e0c1139d","Alan Jiang","rustic-wooden-lodge-nestled-in-a-mountain-landscape-pQynaUcdg3I"],
+ timberDining:["1685270066116-e8a877927d3e","Madeline Liu","a-restaurant-with-wooden-walls-and-tables-and-chairs-y38-s0fKb0k"],
+ warmDining:["1777502286448-35389817f504","Martin Baron","restaurant-tables-and-chairs-with-warm-wood-accents-uUoVKLLDsGI"]
 });
 const directions=Object.freeze({
  signature:['lounge','suite','The art of quiet arrivals.','Natural textures · Warm light','split'],
@@ -50,6 +56,12 @@ export function royaleDirection(id){if(!Object.hasOwn(directions,id))throw Error
 // Metadata is provenance, not certification of third-party property or trademark rights.
 const reviewedKeys=new Set(['diningHall','morningTable','urbanRoom','classicRoom','minimalRoom','resortSunset','quietCourt','transferArrival']);
 const majestySourceMetadata=Object.freeze({
+  "desertCourt": {"world":"desert","subject":"Desert courtyard, pool and palms","role":"setting","sourceChecked":"2026-12-16","license":"Unsplash License (source page statement)","imageCheck":"pending","propertyRights":"not confirmed"},
+  "sculpturalDining": {"world":"avant-garde","subject":"Restaurant doorway, chandelier and bar","role":"dining","sourceChecked":"2026-12-16","license":"Unsplash License (source page statement)","imageCheck":"pending","propertyRights":"not confirmed"},
+  "grandDining": {"world":"imperial","subject":"Formal dining room with chandelier and white linens","role":"dining","sourceChecked":"2026-12-16","license":"Unsplash License (source page statement)","imageCheck":"pending","propertyRights":"not confirmed"},
+  "alpineSetting": {"world":"alpine","subject":"Mountain lodge, Seceda, Italy","role":"setting","sourceChecked":"2026-12-16","license":"Unsplash License (source page statement)","imageCheck":"pending","propertyRights":"not confirmed"},
+  "timberDining": {"world":"nordic","subject":"Wood-paneled dining interior","role":"dining","sourceChecked":"2026-12-16","license":"Unsplash License (source page statement)","imageCheck":"pending","propertyRights":"not confirmed"},
+  "warmDining": {"world":"signature","subject":"Modern restaurant with warm timber","role":"dining","sourceChecked":"2026-12-16","license":"Unsplash License (source page statement)","imageCheck":"pending","propertyRights":"not confirmed"},
   "coastalBedroom": {
     "world": "coastal",
     "subject": "Ocean-facing hotel bedroom, Vietnam",
@@ -121,13 +133,31 @@ export function editorialCollectionCoverage(){return Object.entries(directions).
 // editorial references, not documentation of a real property or destination.
 const collectionSettings=Object.freeze({
  signature:'quietCourt',metropolitan:'transferArrival',heritage:'mediterraneanCourt',
- mediterranean:'quietCourt',alpine:'stone',nordic:'lounge',imperial:'transferArrival',
- coastal:'resortSunset','urban-loft':'abstract',wellness:'quietCourt',desert:'stone','avant-garde':'abstract'
+ mediterranean:'quietCourt',alpine:'alpineSetting',nordic:'lounge',imperial:'transferArrival',
+ coastal:'resortSunset','urban-loft':'abstract',wellness:'quietCourt',desert:'desertCourt','avant-garde':'abstract'
 });
+const collectionDining=Object.freeze({signature:'warmDining',nordic:'timberDining',imperial:'grandDining','avant-garde':'sculpturalDining',alpine:'morningTable',wellness:'morningTable'});
 export function editorialCollectionBoard(id){
  const d=royaleDirection(id),setting=collectionSettings[id];
- const dining=['signature','nordic','alpine','wellness'].includes(id)?'morningTable':'diningHall';
+ const dining=Object.hasOwn(collectionDining,id)?collectionDining[id]:'diningHall';
  return [{role:'Identity',key:d.hero},{role:'Interior',key:d.interior},{role:'Dining inspiration',key:dining},{role:'Architectural setting',key:setting}];
+}
+// Audit uses catalogue metadata, not a claim about actual network availability.
+export function editorialMediaAudit(){
+ const catalog=editorialMediaCatalog(),byKey=new Map(catalog.map(x=>[x.key,x])),usage=new Map();
+ const worlds=Object.keys(directions).map(world=>{
+  const slots=editorialCollectionBoard(world).map(({role,key})=>{
+   const media=byKey.get(key);
+   usage.set(key,(usage.get(key)||0)+1);
+   return {role,key,review:media?.review??'missing',imageCheck:media?.imageCheck??'not recorded',propertyRights:media?.propertyRights??'not confirmed'};
+  });
+  return {world,slots,distinct:new Set(slots.map(x=>x.key)).size};
+ });
+ const roles=worlds[0].slots.map(({role})=>{
+  const slots=worlds.flatMap(w=>w.slots.filter(x=>x.role===role));
+  return {role,assignments:slots.length,distinct:new Set(slots.map(x=>x.key)).size};
+ });
+ return {catalogCount:catalog.length,assignedDistinct:usage.size,assignments:worlds.reduce((n,w)=>n+w.slots.length,0),roles,worlds,missingKeys:worlds.flatMap(w=>w.slots.filter(x=>x.review==='missing').map(x=>x.key)),shared:[...usage].filter(([,count])=>count>1).map(([key,count])=>({key,count})),sourcePagePendingImage:catalog.filter(x=>x.review==='source-page-reviewed-image-pending').length,productionApproval:'not established'};
 }
 export function editorialPagePhoto(id,page){
  const board=editorialCollectionBoard(id);
