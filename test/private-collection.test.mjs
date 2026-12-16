@@ -298,9 +298,13 @@ test('Imperial guest and owner workspaces retain the localized session controls 
     const guest=await request('/preview/guest?lang='+lang,landing.cookie);
     assert.equal(guest.status,200);
     assert.match(guest.body,/class="rn-guest-app"/);
-    assert.match(guest.body,/class="rn-guest-chat"/);
+    assert.doesNotMatch(guest.body,/class="rn-guest-chat"/);
     assert.match(guest.body,/name="question" value="towels"/);
-    assert.match(guest.body,/id="stay-guide"/);
+    assert.doesNotMatch(guest.body,/id="stay-guide"/);
+    const chat=await request('/preview/guest?view=concierge&lang='+lang,landing.cookie);
+    assert.match(chat.body,/class="rn-guest-chat"/);
+    const stay=await request('/preview/guest?view=stay&lang='+lang,landing.cookie);
+    assert.match(stay.body,/id="stay-guide"/);
     assert.ok(field(guest.body,'csrf'));
     const owner=await request('/preview/owner?lang='+lang,landing.cookie);
     assert.equal(owner.status,200);
@@ -365,7 +369,7 @@ test('Renaissance Guest OS selects one workspace and preserves the confirmed ser
     for(const view of ['home','services','concierge','stay']){
       const page=await request('/preview/guest?lang='+lang+'&view='+view,r.cookie);
       assert.equal(page.status,200);
-      assert.equal((page.body.match(/data-guest-view="[^"]+">/g)||[]).length,1);
+      assert.equal((page.body.match(/data-guest-view="/g)||[]).length,1);
       assert.ok(page.body.includes('data-guest-view="'+view+'">'));
     }
     const ask=await request('/preview/action',r.cookie,{csrf:field(r.body,'csrf'),op:'ask',question:'towels'});
