@@ -266,3 +266,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 
 ### P07 — public static delivery release evidence
 - Free preview fast-forward 345c590 to 917606a4e688f7500b1ff942d71886c49336cbf4. Render deploy dep-dch3djlg1s2s73b6pgtg live at 2026-12-16T06:59:51.576438Z. Actual startup log at 06:59:50.137365701Z: SIGNATURE_RELEASE_GATE passed 256 HTTP checks. Public cache validators and unauthorized private media regression verified in isolated loopback HTTP tests. No actual field speed measurement, full browser acceptance or original media completion. No production/SOMI or paid resource changes.
+
+
+### P07 — scroll and motion lifecycle
+- Commits d0ebece, 247d737, 8493064, 8103caa: consolidate transport and chapter updates into a single scheduled animation frame, perform geometry reads before UI writes, fast-path the current chapter when the viewport midpoint is strictly inside it, retain first-match boundary and nearest-scene fallback, cache language links. Suspend scene animations and cancel scheduled frames on hidden/pagehide; pause background motion while dialogs are open, resynchronize on close and pageshow. Existing reduced-motion rules remain. The fast path assumes nonoverlapping document-flow scenes.
+- 18/18 actual committed controller assertions with mock DOM, deterministic frames and synthetic scene geometry: coalescing, one steady-state geometry read, transport, boundary, chapter jump/wrap, modal freeze/resume, visibility and page lifecycle. Syntax passed. Real Playwright contract added for chapter jumps and modal suspension but full browser suite remains unexecuted.
+- Added four real HTTP release assertions for updated versioned JS and CSS delivery, 260 planned checks. No measured FPS, CPU reduction, LCP, INP or physical Fold acceptance claim. No original photo master completion. Existing free public preview only; no SOMI/production/paid changes.
