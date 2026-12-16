@@ -28,6 +28,10 @@ export async function verifySignaturePreview(handler,profile){
    for(const marker of ['data-sg-viewer','data-sg-search','data-sg-operations','sg-exec-analysis','sg-growth-actions','data-sg-ecosystem','sg-public-plans','data-sg-activation'])check(p.body.includes(marker),'scene '+marker);
    for(const [pattern,expected,label] of [[/data-pf-frame="/g,7,'discovery frames'],[/data-pf-room="/g,profile.rooms.length,'room picker'],[/data-pf-scenario="/g,4,'finance scenarios'],[/data-pf-segment="/g,8,'universe paths'],[/<details name="pf-activation-milestone"/g,6,'approval gates']])check((p.body.match(pattern)||[]).length===expected,label);
    check(p.body.includes('pf-site-viewport')&&p.body.includes('pf-collection-state')&&p.body.includes('pf-growth-mode'),'perfection studios');
+   const deferred=[...p.body.matchAll(/<img\b[^>]*\bdata-pf-src="([^"]+)"[^>]*>/g)];
+   check(deferred.length===6+4+profile.rooms.length-1,'deferred inactive image count');
+   check(deferred.every(m=>! /\ssrc=/.test(m[0])&&m[1].startsWith(base+'/preview/media/')&&/\bwidth="\d+"[^>]*\bheight="\d+"/.test(m[0])),'deferred media dimensions and scope');
+   check([...p.body.matchAll(/<img\b[^>]*>/g)].some(m=>m[0].includes('src="'+base+'/preview/media/'+profile.photos.hero+'.webp"')&&m[0].includes('fetchpriority="high"')),'eager hero retained');
    check(p.headers.get('cache-control')==='no-store','HTML not cached');
    check(!/undefined|NaN/.test(p.body),'complete presentation');
   }
