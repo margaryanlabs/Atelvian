@@ -1,3 +1,4 @@
+import {discoveryJourney} from './renaissance-discovery.mjs';
 import {arrival,identity,livingWebsite} from './renaissance-opening.mjs';
 import {qrSvg} from '../qr.mjs';
 import {designs,passport} from './hotels.mjs';
@@ -146,10 +147,7 @@ export function presentation(c) {
   scene('rn-opening rn-identity-scene',identity(c));
   scene('rn-opening rn-website-scene',livingWebsite(c));
 
-  split(t('Be found. <i>Be booked.</i>','Быть найденным. <i>Быть выбранным.</i>'),
-    t('SEO and GEO make reliable hotel information discoverable. An optimized direct channel helps turn discovery into a reservation request. Explore five illustrative discovery perspectives.',
-      'SEO и GEO помогают сделать достоверную информацию об отеле доступной. Собственный сайт помогает превратить поиск в прямую заявку. Изучите пять демонстрационных режимов поиска.'),
-    discovery(c),action(url('growth'),t('Inspect the sources','Изучить источники')),'','journey');
+  scene('rn-opening rn-discovery-scene',discoveryJourney(c,discovery(c)));
 
   split(t('A direct <i>request.</i>','Напрямую <i>в отель.</i>'),
     t('Choose a room and dates to build a sample stay. The hotel makes the final decision.','Выберите даты и номер. Решение по заявке принимает отель.'),
