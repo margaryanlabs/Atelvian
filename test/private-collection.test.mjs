@@ -427,6 +427,12 @@ test('Renaissance owner workspaces route one synthetic request through reception
   const desk=await request('/preview/owner?view=reception',guest.cookie);
   assert.equal(desk.status,200);
   assert.match(desk.body,/id="requests"/);
+  assert.match(desk.body,/class="pf-operations-queue"/);
+  assert.match(desk.body,/Next available action/);
+  const recent=await request('/preview/owner?view=reception&filter=requested&order=recent&lang=en',guest.cookie);
+  assert.equal(recent.status,200);
+  assert.match(recent.body,/Recently updated/);
+  assert.match(recent.body,/order=recent/);
   assert.match(desk.body,/name="returnView" value="reception"/);
   const assign=await request('/preview/action',guest.cookie,{csrf,op:'advance',id:field(desk.body,'id'),version:field(desk.body,'version'),returnView:'reception'});
   assert.equal(assign.status,303);
@@ -444,6 +450,9 @@ test('Renaissance owner workspaces route one synthetic request through reception
   }
   const complete=await request('/preview/guest?view=services',guest.cookie);
   assert.match(complete.body,/Completed/);
+  const finishedStaff=await request('/preview/owner?view=housekeeping&filter=completed&order=recent&lang=en',guest.cookie);
+  assert.match(finishedStaff.body,/class="pf-operations-queue"/);
+  assert.doesNotMatch(finishedStaff.body,/class="pf-operations-next"/);
   const closed=await request('/preview/guest?view=requests&filter=completed&lang=en',guest.cookie);
   assert.match(closed.body,/class="pf-guest-request-filters"/);
   assert.match(closed.body,/id="guest-request-0"/);
