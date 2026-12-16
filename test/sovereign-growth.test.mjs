@@ -8,7 +8,7 @@ test('S10 search specimen and AI evidence remain explicitly unmeasured',()=>{
  assert.match(h,/Not an actual Google result/);
  assert.match(h,/sv-search-inspector/);
  assert.match(h,/No response collected/);
- assert.match(h,/no result positions measured/);
+ assert.match(h,/FICTIONAL SNIPPETS · NOT RANKED/);
  assert.doesNotMatch(h,/<script|<iframe/);
 });
 test('S10 discovery research selection is bounded and does not execute a provider request',()=>{
