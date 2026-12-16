@@ -5,7 +5,7 @@ import {renderArrival,renderTransformationComparison} from '../src/grand-arrival
 import {renderLivingArchitect} from '../src/landing-intelligence.mjs';
 test('Renaissance 2 arrival connects three real preview destinations and preserves credited fallback',()=>{
  const h=renderArrival({fallback:'<svg></svg>',link:(url,label)=>'<a href="'+url+'">'+label+'</a>'});
- assert.match(h,/The art of<br><em>hospitality\.<\/em><br>The intelligence<br>behind it\./);
+ assert.match(h,/<h1><span>The art of <em>hospitality\.<\/em><\/span><span>The intelligence behind it\.<\/span><\/h1>/);
  for(const route of ['/demo/ivory-house','/guest-demo','/composer-demo','/welcome','/experience','#magnum-product','#l03','#l08','#l15'])assert.ok(h.includes('href="'+route+'"'),route);
  assert.match(h,/ILLUSTRATIVE CONCEPT/);assert.match(h,/fetchpriority="high"/);assert.doesNotMatch(h,/<script|method="post"/);
 });
