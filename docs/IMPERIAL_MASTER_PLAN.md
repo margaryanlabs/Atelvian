@@ -44,3 +44,10 @@ No critical contrast, clipping, interaction or broken image defects. All routes 
 - Below 700px, single-column workspace presentation remains; staff navigation is a visible two-column grid, guest navigation wraps labels and respects safe-area padding. Short-height guest navigation and owner rail no longer remain sticky. Form controls retain readable sizes on narrow screens.
 - Native input markup and URLs unchanged. Browser acceptance now checks computed pair geometry, navigation bounds and selected radio state when resizing 390 → 829 → 390. Three regression tests protect the implementation contract.
 - Actual browser and physical Fold testing remain pending. No claim of device-specific acceptance, keyboard detection or persistence across reloads. I04 will focus on cinematic identity. No production, data, billing or security changes.
+
+
+## I04 implementation — Cinematic Identity
+- Revised Grand Arrival headline hierarchy, responsive cinematic image gradient and motion. Single finite image scale transition; reduced-motion disables it, content and actions immediately available. Original credited editorial photo retained; replacement media is I05 scope.
+- Desktop sticky header, compact mobile native details menu at <=960px, visible create action. Menu is in-flow, not a full-screen overlay; no JS or focus trap required. Mobile product stage at <700px uses three native radios, one linked device specimen visible at a time. Wider layouts retain the three-device composition with Architect above laptop and adjacent phone.
+- Closing manifesto: Your hotel. Your identity. Your future. Both commercial routes and preview disclosures retained.
+- Added three native tests and browser gate for menu open/close and individual mobile product visibility. Visual QA, physical Fold, image quality and performance still pending. No external service or production changes.
