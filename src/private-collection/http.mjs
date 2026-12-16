@@ -43,7 +43,7 @@ async function perform(c,form,pass) {
       return url('guest',{view:'services'},'requests');
     case 'advance':
       s.scenario.advance(form.get('id'),Number(form.get('version')));
-      return url('owner',{},'requests');
+      return url('owner',{view:['reception','housekeeping','maintenance'].includes(form.get('returnView'))?form.get('returnView'):'reception'},'requests');
     case 'prepare':
       prepare(c,form);
       return url('invitation',{design:s.draft.design,stage:'review'});
