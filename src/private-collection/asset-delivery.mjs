@@ -30,20 +30,27 @@ export function createAssetDelivery(directory,read=readFile){
      const pending=(async()=>{
        const raw=await read(new URL(name,directory));
        const version=sha(raw).slice(0,16);
-       const [brotli,compressed]=await Promise.all([br(raw,{params:{[constants.BROTLI_PARAM_QUALITY]:5}}),gz(raw,{level:6})]);
-       return {version,variants:{identity:raw,br:brotli,gzip:compressed}};
+       return {version,raw,variants:new Map()};
      })();
      cache.set(name,pending);
      pending.catch(()=>cache.delete(name));
    }
    return cache.get(name);
  }
+ async function variant(asset,encoding){
+   if(encoding==='identity')return asset.raw;
+   if(!asset.variants.has(encoding)){
+     const pending=encoding==='br'?br(asset.raw,{params:{[constants.BROTLI_PARAM_QUALITY]:5}}):gz(asset.raw,{level:6});
+     asset.variants.set(encoding,pending);
+     pending.catch(()=>asset.variants.delete(encoding));
+   }
+   return asset.variants.get(encoding);
+ }
  return async function releaseAsset(req,res,name,query){
-   const asset=await load(name);
    const encoding=preferredEncoding(req.headers['accept-encoding']);
    res.setHeader('Vary','Accept-Encoding');
    if(!encoding){res.writeHead(406);res.end();return}
-   const body=asset.variants[encoding];
+   const asset=await load(name);
    const etag='"'+asset.version+'-'+encoding+'"';
    res.setHeader('ETag',etag);
    res.setHeader('Cache-Control',query.get('v')===asset.version?'public, max-age=31536000, immutable':'public, no-cache');
@@ -52,6 +59,7 @@ export function createAssetDelivery(directory,read=readFile){
    if(String(req.headers['if-none-match']??'').split(',').some(v=>v.trim()==='*'||v.trim().replace(/^W\//,'')===etag)){
      res.writeHead(304);res.end();return;
    }
+   const body=await variant(asset,encoding);
    res.setHeader('Content-Length',body.length);
    res.writeHead(200);res.end(body);
  };
