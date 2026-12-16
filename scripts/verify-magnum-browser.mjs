@@ -115,7 +115,7 @@ try{
     const navLinks=await audit(navSelector,null,navContainer);
     check(navLinks.length===5&&navLinks.every(x=>x.inside),label+' I03 all role or guest actions visible',navLinks);
    }
-   if(route==='/composer-demo'&&width<700){
+   if(route==='/composer-demo'&&width<1200){
     const selectors={brief:'.studio-tools',preview:'.studio-canvas',design:'.im-studio-inspector'};
     for(const id of ['brief','design','preview']){
      await evaluate('document.querySelector('+JSON.stringify('label[for="im-full-'+id+'"]')+').click()');

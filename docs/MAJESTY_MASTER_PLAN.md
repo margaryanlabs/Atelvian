@@ -96,3 +96,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - M04.3 commit 20c363da4da45abd5010aa5efe2a686e5282c7a1 live 08:36:08 UTC; native suite 356/356. Media acceptance still open.
 - Full studio supports validated sample property type and priority selectors, contextual guidance and a visible brief summary. GET state follows page/device/layout/compare/reset links. No personal information requested, no draft persistence, no live AI or publication. Existing title/layout editor preserved.
 - Unified page-specific photo selection with M04 reference boards for canvas and inspector; improved brief readability, action heights and Fold canvas allocation. Landing retains three original handoffs per direction. Native contract tests added; browser and physical device review pending.
+
+## M05 second increment — real palette and focused Fold canvas
+- M05.1 exact commit 84a21da0bcf05e0e00e7e320b168c4c87ec6862b live at 08:42:44 UTC; 358/358 native tests.
+- Apply the validated collection palette to the actual preview frame (paper, ink, primary, accent), show the matching fictional property name, add visible inspector swatches. Compact studio tabs extended to 700–1199px for preview-first Fold usage; desktop three-column workspace remains.
+- Six main pages plus current page and native full 14-page directory. Preserve selected page edits on self-link, device, comparison and layout changes. Page switching intentionally starts a different reference draft; clearly disclose URL-only, single-page scope. Edit the current page explicitly, rather than accidentally applying its heading to a newly selected page. Reset remains available.
+- Added regression tests and extended browser compact-mode checks. Actual browser and physical-device acceptance pending; no AI generation, account persistence, production activation or paid resources.
