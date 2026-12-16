@@ -35,24 +35,29 @@ def review(directory):
         preview = None
         try:
             variants = entry["variants"]
-            if entry["status"] != "ready_for_review" or len(variants) != 3 or {v["width"] for v in variants} != set(SIZES):
-                raise ValueError("Incomplete master or derivatives")
-            if entry["width"] < 1920 or max(entry["width"], entry["height"]) < 2400:
-                raise ValueError("Master below minimum resolution")
+            widths = [v["width"] for v in variants]
+            if len(widths) != len(set(widths)) or not set(widths).issubset(SIZES):
+                raise ValueError("Invalid derivative inventory")
+            best_width = 0
             for variant in variants:
                 width = variant["width"]
                 path = directory / f"{role}-{width}.webp"
                 data = path.read_bytes()
                 digest = hashlib.sha256(data).hexdigest()
-                if len(data) > 2 * 1024 * 1024 or digest != variant["sha256"] or digest in seen:
+                if not 200 <= variant["height"] <= 2500 or len(data) > 2 * 1024 * 1024 or digest != variant["sha256"] or digest in seen:
                     raise ValueError("Invalid or duplicate derivative")
                 seen.add(digest)
                 with Image.open(path) as im:
                     im.load()
                     if im.format != "WEBP" or getattr(im, "n_frames", 1) != 1 or im.size != (width, variant["height"]):
                         raise ValueError("Invalid image decode or dimensions")
-                    if width == 1280:
+                    if width > best_width:
                         preview = ImageOps.contain(im.convert("RGB"), (444, 238))
+                        best_width = width
+            if entry["status"] != "ready_for_review" or set(widths) != set(SIZES):
+                raise ValueError("Incomplete master or derivatives")
+            if entry["width"] < 1920 or max(entry["width"], entry["height"]) < 2400:
+                raise ValueError("Master below minimum resolution")
         except (KeyError, TypeError, OSError, ValueError) as exc:
             failures.append({"role": role, "error": str(exc)})
         draw.rectangle((x, y, x+444, y+238), fill="#d9d2c5")
