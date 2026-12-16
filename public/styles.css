@@ -1060,3 +1060,47 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 @media(max-width:760px){.magnum-command .r2-command-shell{grid-template-columns:1fr}.magnum-command .r2-command-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .8rem;padding:.8rem}.magnum-command .r2-command-rail>.royale-photo{display:none}.magnum-command .r2-command-rail h3,.magnum-command .r2-command-rail p{grid-column:1/-1;margin:0}.magnum-command .r2-command-rail a{font-size:.73rem}.magnum-command .r2-command-top{padding:.85rem}.magnum-operations .r2-room-focus{min-height:200px}.magnum-operations .r2-ops-detail .ga-button{width:100%;justify-content:center}.magnum-commerce .r2-commerce-grid article>.royale-photo{aspect-ratio:16/10}}
 @media(max-width:390px){.magnum-ops-timeline{grid-template-columns:1fr;gap:0}.magnum-ops-timeline li{grid-template-columns:30px 1fr;align-items:center;border-top:0;border-left:2px solid #c9bba6;padding:.5rem .7rem}.magnum-command .r2-command-metric{padding:.65rem}.magnum-command .r2-command-lines>div{flex-wrap:wrap}.magnum-command .r2-command-lines>div>span:last-child{text-align:left}}
 @media(prefers-reduced-motion:reduce){.magnum-command .r2-choice-panel,.magnum-operations .r2-choice-panel{animation:none!important;transition:none!important}}
+
+/* MAGNUM M07 — evidence-led growth and economics. */
+.magnum-growth{border-radius:3px;overflow:hidden;box-shadow:0 18px 55px #10141216}
+.magnum-growth .r2-command-top{background:#101412;padding:1.1rem 1.4rem}
+.magnum-growth .r2-command-metric{border-top:2px solid #937657;background:#f6f3ed}
+.magnum-search-anatomy,.magnum-discovery-anatomy,.magnum-evidence-contract{min-width:0;background:#fffdf8;border:1px solid #ddd1bf;padding:clamp(1rem,3vw,2rem);margin:1rem 0;color:#20241f}
+.magnum-search-anatomy>header,.magnum-discovery-anatomy>header{display:grid;gap:.45rem;padding:0 0 1rem;border-bottom:1px solid #ddd1bf;background:none;color:#20241f}
+.magnum-search-anatomy>header span,.magnum-discovery-anatomy>header span{font-size:.7rem;letter-spacing:.13em;color:#786244}
+.magnum-search-anatomy>header strong,.magnum-discovery-anatomy>header strong{font:400 clamp(1.45rem,3vw,2.6rem)/1.1 Georgia,serif}
+.magnum-search-anatomy>header small,.magnum-discovery-anatomy>header small{font-size:.75rem;color:#52615b}
+.magnum-search-query{display:flex;align-items:center;gap:.8rem;margin:1.3rem 0;padding:.85rem 1rem;border:1px solid #c9bba6;border-radius:24px;background:#fff;font: .9rem/1.5 Arial,sans-serif}
+.magnum-search-query span{font-size:1.5rem;color:#52615b}
+.magnum-search-result{padding:1rem 0;font-family:Arial,sans-serif}
+.magnum-search-result small{font-size:.75rem;color:#52615b}
+.magnum-search-result h4{font:400 clamp(1.15rem,2.3vw,1.65rem)/1.3 Arial,sans-serif;color:#254e85;margin:.55rem 0}
+.magnum-search-result p{font-size:.88rem;line-height:1.55;max-width:65ch}
+.magnum-search-notes{display:flex;flex-wrap:wrap;gap:.5rem}
+.magnum-search-notes span{border:1px solid #ddd1bf;padding:.45rem .65rem;color:#52615b;font-size:.72rem}
+.magnum-discovery-query{background:#f6f3ed;padding:1.1rem;margin:1rem 0;border-radius:0 8px 8px 8px}
+.magnum-discovery-query small,.magnum-discovery-answer small{display:block;color:#786244;font-size:.68rem;letter-spacing:.1em}
+.magnum-discovery-query h4{font:400 clamp(1.15rem,2.4vw,1.8rem)/1.35 Georgia,serif;margin:.5rem 0}
+.magnum-discovery-answer{border-left:2px solid #937657;padding:1rem;background:#eee8dc}
+.magnum-discovery-answer strong{display:block;margin:.5rem 0;font-size:1rem}
+.magnum-discovery-answer p{font-size:.86rem;line-height:1.55}
+.magnum-provider-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin:1rem 0}
+.magnum-provider-grid article{min-width:0;background:#f6f3ed;padding:.8rem;border:1px solid #ddd1bf}
+.magnum-provider-grid article>strong{display:block;font-size:.9rem;overflow-wrap:anywhere}
+.magnum-provider-grid article>small{display:block;font-size:.72rem;color:#52615b;margin:.35rem 0}
+.magnum-provider-grid dl,.magnum-evidence-contract dl,.magnum-economics-thresholds dl{margin:.7rem 0}
+.magnum-provider-grid dl>div,.magnum-evidence-contract dl>div,.magnum-economics-thresholds dl>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;padding:.6rem 0;border-top:1px solid #ddd1bf;font-size:.8rem}
+.magnum-provider-grid dd,.magnum-evidence-contract dd,.magnum-economics-thresholds dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.magnum-evidence-contract h4,.magnum-economics-thresholds h3{font:400 1.45rem/1.2 Georgia,serif;color:#142c25;margin:.4rem 0 1rem}
+.magnum-evidence-contract dl>div{grid-template-columns:minmax(0,.6fr) minmax(0,1fr)}
+.magnum-evidence-contract dd{font-weight:400;color:#52615b}
+.magnum-attribution-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.magnum-direct-heading p{font-size:.86rem;color:#52615b}
+.magnum-economics-thresholds{margin-top:1.5rem;padding:1rem;background:#f6f3ed;border:1px solid #ddd1bf;color:#142c25}
+.ga-dark .magnum-economics-thresholds h3,.ga-dark .magnum-economics-thresholds p{color:#142c25}
+.magnum-economics-thresholds dl>div{grid-template-columns:minmax(0,1fr) minmax(0,.45fr)}
+.magnum-growth-page .growth-header{background:#142c25}
+.magnum-growth-page .growth-nav a[aria-current]{background:#142c25;color:#fffdf8}
+@media(max-width:760px){.magnum-provider-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.magnum-search-query{border-radius:12px}.magnum-evidence-contract dl>div{grid-template-columns:1fr;gap:.25rem}.magnum-evidence-contract dd{text-align:left}.magnum-growth .r2-command-top{padding:.8rem}.magnum-growth .r2-choice-tabs label{flex:1 1 42%;font-size:.75rem}}
+@media(max-width:390px){.magnum-provider-grid article{padding:.6rem}.magnum-economics-thresholds dl>div{grid-template-columns:1fr}.magnum-economics-thresholds dd{text-align:left}}
+@media(prefers-reduced-motion:reduce){.magnum-growth .r2-choice-panel{animation:none!important;transition:none!important}}
