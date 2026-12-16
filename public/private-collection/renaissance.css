@@ -1967,3 +1967,18 @@
  .renaissance .sg-viewer-dialog[data-sg-dialog] [data-sg-viewer].pf-immersive[data-sg-mode=desktop] .rn-browser{max-width:1440px;justify-self:center}
  .renaissance .sg-viewer-dialog[data-sg-dialog] [data-sg-viewer].pf-immersive[data-sg-mode=desktop] .rn-browser figure img{height:clamp(300px,46vh,640px)}
 }
+
+
+/* P13.3 — unfolded viewport uses a balanced two-pane layout, not a scaled desktop. */
+@media(min-width:601px) and (max-width:1100px){
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser{width:100%;max-width:100%;border-width:4px;border-radius:14px}
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser .pf-site-viewport{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser-nav{padding:8px 12px;gap:8px}
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser-nav>a{font-size:clamp(18px,2.5vw,26px);min-height:44px}
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser-detail{padding:14px;gap:10px}
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .pf-site-navigation button{padding-inline:8px}
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .sg-viewer-toolbar{gap:8px}
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .sg-viewer-modes button{padding-inline:10px}
+ .renaissance .sg-viewer-dialog[data-sg-dialog][open]{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ .renaissance .sg-viewer-dialog[data-sg-dialog] [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser{max-width:100%}
+}
