@@ -119,6 +119,7 @@ async function audit(browser,origin,code) {
   await page.locator('.notice').waitFor();
   await submit('.notice a');
   assert.match(await page.locator('#inquiries').innerText(),/Suite Bellagio/);
+  await submit('.rn-owner-sidebar-foot a[href*="/growth?"]');
   await submit('.mast a[href*="/guest?"]');
   assert.ok(await page.locator('[data-guest-view="home"]').isVisible());
   await shot('renaissance-guest-home');
@@ -132,8 +133,10 @@ async function audit(browser,origin,code) {
   await submit('[data-guest-view]:visible .quick button[value="towels"]');
   await submit('.answer button');
   await submit('#requests a');
-  for(let i=0;i<4;i++) await submit('#requests button');
-  await submit('#requests a');
+  await submit('#requests button');
+  await submit('#requests a[href*="view=housekeeping"]');
+  for(let i=0;i<3;i++) await submit('#requests button');
+  await submit('#requests a[href*="/guest?"]');
   assert.match(await page.locator('#requests').innerText(),/Completed/);
   console.log('Browser: chapters, SEO/GEO, calculator, booking → owner, guest → staff → guest');
   for(const [width,height] of [[1440,900],[829,690],[768,1024],[390,844],[320,620],[884,400]]) {
