@@ -120,9 +120,16 @@ async function audit(browser,origin,code) {
   await submit('.notice a');
   assert.match(await page.locator('#inquiries').innerText(),/Suite Bellagio/);
   await submit('.mast a[href*="/guest?"]');
-  await submit('.quick button[value="breakfast"]');
+  assert.ok(await page.locator('[data-guest-view="home"]').isVisible());
+  await shot('renaissance-guest-home');
+  await submit('.rn-guest-rail a[href*="view=stay"]');
+  assert.ok(await page.locator('#stay-guide').isVisible());
+  await submit('.rn-guest-rail a[href*="view=concierge"]');
+  assert.ok(await page.locator('#concierge').isVisible());
+  await shot('renaissance-guest-concierge');
+  await submit('[data-guest-view]:visible .quick button[value="breakfast"]');
   assert.match(await page.locator('.answer').innerText(),/7:30/);
-  await submit('.quick button[value="towels"]');
+  await submit('[data-guest-view]:visible .quick button[value="towels"]');
   await submit('.answer button');
   await submit('#requests a');
   for(let i=0;i<4;i++) await submit('#requests button');
