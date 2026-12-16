@@ -1,3 +1,4 @@
+import {serviceTimeline} from './signature-operations.mjs';
 import {e,action,hidden,submit,icon,documentPage} from './ui.mjs';
 import {economics} from './scenario.mjs';
 import {revenueExperience} from './renaissance-commerce.mjs';
@@ -31,11 +32,12 @@ export function ownerOS(c) {
     const [label,rows]=roles[view];
     const permitted=r=>view==='reception'?r.status==='requested':['assigned','accepted','in_progress'].includes(r.status);
     const stageList=['requested','assigned','accepted','in_progress','completed'];
-    return `<section id="requests">${head('ATELVIAN / SERVICE OPERATIONS',label,t('Role simulation · Shared guest session, not a real staff login','Симуляция роли · Общая демосессия гостя, не реальный вход персонала'))}
+    return `<section id="requests" class="sg-staff-workspace sg-staff-${view}">${head('ATELVIAN / SERVICE OPERATIONS',label,t('Role simulation · Shared guest session, not a real staff login','Симуляция роли · Общая демосессия гостя, не реальный вход персонала'))}
       <div class="rn-owner-stage-summary">${stageList.map(k=>`<div><small>${status(k)}</small><strong>${rows.filter(r=>r.status===k).length}</strong></div>`).join('')}</div>
       <div class="rn-owner-task-list">${rows.length?rows.toReversed().map(r=>`<article class="rn-owner-card rn-owner-task"><div><span class="rn-owner-kicker">${t('Room','Номер')} 01</span><h2>${task(r.kind)}</h2><span class="rn-owner-status">${status(r.status)}</span></div><div class="rn-owner-task-progress" aria-label="${status(r.status)}">${stageList.map((k,i)=>`<span class="${i<=stageList.indexOf(r.status)?'done':''}"></span>`).join('')}</div>
+        ${r.status==='cancelled'?'':`<details class="sg-staff-history"><summary>${t('Task timeline','История задачи')}</summary>${serviceTimeline(c,r)}</details>`}
         ${permitted(r)?post('advance')+hidden('id',r.id)+hidden('version',r.version)+hidden('returnView',view)+submit(stepLabels[r.status])+'</form>':r.status==='requested'||r.status==='completed'||r.status==='cancelled'?'':action(link(r.kind==='maintenance'?'maintenance':'housekeeping','requests'),t('Open staff workspace','Открыть рабочее место'),'up','text-link')}</article>`).join(''):`<p class="rn-owner-empty">${t('No tasks in this workspace. Start from the guest concierge.','Здесь пока нет задач. Начните с консьержа гостя.')}</p>`}</div>
-      ${action(url('guest',{view:tasks.length?'services':'concierge'},tasks.length?'requests':'concierge'),t('Return to guest','Вернуться к гостю'),'up','text-link')}</section>`;
+      ${action(link(view,'requests'),t('Refresh workspace','Обновить рабочее место'),'arrow','text-link')}${action(url('guest',{view:tasks.length?'services':'concierge'},tasks.length?'requests':'concierge'),t('Return to guest','Вернуться к гостю'),'up','text-link')}</section>`;
   }
   const economicsPanel=()=>`<section id="model">${revenueExperience(c,economics(h,q))}</section>`;
   const content=view==='overview'?overview:view==='reservations'?reservations:view==='economics'?economicsPanel():service();
