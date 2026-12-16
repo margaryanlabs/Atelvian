@@ -36,11 +36,11 @@ async function perform(c,form,pass) {
       return url('website',{view:'sent'},'reserve');
     case 'ask':
       s.answer=await s.scenario.ask(form.get('question'),lang);
-      return url('guest',{},'answer');
+      return url('guest',{view:'concierge'},'answer');
     case 'request':
       s.scenario.request(form.get('proposal'));
       delete s.answer;
-      return url('guest',{},'requests');
+      return url('guest',{view:'services'},'requests');
     case 'advance':
       s.scenario.advance(form.get('id'),Number(form.get('version')));
       return url('owner',{},'requests');
