@@ -26,7 +26,17 @@ for (const opener of all('[data-show]')) {
 }
 for (const dialog of all('dialog')) {
   dialog.addEventListener('click',event=>{
-    if (event.target===dialog || event.target.closest('[data-close],a')) dialog.close();
+    const target=event.target;
+    if(!target?.closest||event.defaultPrevented)return;
+    if(target.closest('[data-close]')){dialog.close();return}
+    const link=target.closest('a[href]');
+    if(link&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0&&(!link.target||link.target==='_self')&&!link.hasAttribute('download')){
+      dialog.close();return;
+    }
+    if(target===dialog){
+      const r=dialog.getBoundingClientRect();
+      if(event.clientX<r.left||event.clientX>=r.right||event.clientY<r.top||event.clientY>=r.bottom)dialog.close();
+    }
   });
 }
 document.addEventListener('click',event=>{
@@ -146,6 +156,7 @@ for(const host of all('[data-sg-viewer-host]')){
   const expand=viewer?.querySelector('[data-sg-expand]');
   if(!viewer||!dialog||!slot||!expand)continue;
   const modes=[...viewer.querySelectorAll('[data-sg-mode-button]')];
+  const autoButton=viewer.querySelector('[data-pf-auto-mode]');
   const phone=matchMedia('(max-width: 600px)');
   const fold=matchMedia('(max-width: 1100px)');
   let manual=false,savedY=0;
@@ -153,8 +164,9 @@ for(const host of all('[data-sg-viewer-host]')){
     if(!['desktop','fold','mobile'].includes(value))return;
     viewer.dataset.sgMode=value;
     const readout=viewer.querySelector('[data-pf-mode-readout]');
-    if(readout)readout.textContent={desktop:'Desktop · Wide',fold:'Fold · Dual pane',mobile:'Mobile · Portrait'}[value];
-    for(const button of modes)button.setAttribute('aria-pressed',String(button.dataset.sgModeButton===value));
+    if(readout)readout.textContent=(manual?'':readout.dataset.auto+' · ')+readout.dataset[value];
+    autoButton?.setAttribute('aria-pressed',String(!manual));
+    for(const button of modes)button.setAttribute('aria-pressed',String(manual&&button.dataset.sgModeButton===value));
     revealImages(viewer);
   }
   function auto(){if(!manual)mode(phone.matches?'mobile':fold.matches?'fold':'desktop')}
@@ -162,6 +174,7 @@ for(const host of all('[data-sg-viewer-host]')){
   phone.addEventListener('change',auto);
   fold.addEventListener('change',auto);
   for(const button of modes)button.addEventListener('click',()=>{manual=true;mode(button.dataset.sgModeButton)});
+  autoButton?.addEventListener('click',()=>{manual=false;auto()});
   const pageTabs=[...viewer.querySelectorAll(':scope > .rn-device-tabs button')];
   const previews=[...viewer.querySelectorAll(':scope > .rn-device-pair')];
   // Internal site navigation delegates to the existing page switcher, preserving
@@ -183,14 +196,16 @@ for(const host of all('[data-sg-viewer-host]')){
     host.style.minHeight=host.getBoundingClientRect().height+'px';
     host.classList.add('sg-expanded');
     slot.append(viewer);
-    try{dialog.showModal();dialog.querySelector('[data-close]').focus()}
-    catch{host.insertBefore(viewer,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height')}
+    try{dialog.showModal();expand.setAttribute('aria-expanded','true');expand.hidden=true;dialog.querySelector('[data-close]').focus({preventScroll:true});revealImages(viewer)}
+    catch{host.insertBefore(viewer,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height');expand.hidden=false;expand.setAttribute('aria-expanded','false')}
   });
   dialog.addEventListener('close',()=>{
     host.insertBefore(viewer,dialog);
     host.classList.remove('sg-expanded');
     host.style.removeProperty('min-height');
     window.scrollTo({top:savedY,behavior:'instant'});
+    expand.hidden=false;
+    expand.setAttribute('aria-expanded','false');
     expand.focus({preventScroll:true});
   });
 }
@@ -255,8 +270,8 @@ for(const host of all('[data-sg-search-host]')){
     host.style.minHeight=host.getBoundingClientRect().height+'px';
     host.classList.add('sg-expanded');
     slot.append(studio);
-    try{dialog.showModal();dialog.querySelector('[data-close]').focus()}
-    catch{host.insertBefore(studio,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height')}
+    try{dialog.showModal();expand.setAttribute('aria-expanded','true');expand.hidden=true;dialog.querySelector('[data-close]').focus({preventScroll:true});revealImages(studio)}
+    catch{host.insertBefore(studio,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height');expand.hidden=false;expand.setAttribute('aria-expanded','false')}
   });
   dialog.addEventListener('close',()=>{
     finish();
@@ -264,6 +279,8 @@ for(const host of all('[data-sg-search-host]')){
     host.classList.remove('sg-expanded');
     host.style.removeProperty('min-height');
     window.scrollTo({top:savedY,behavior:'instant'});
+    expand.hidden=false;
+    expand.setAttribute('aria-expanded','false');
     expand.focus({preventScroll:true});
   });
 }
@@ -526,6 +543,7 @@ if(scenes.length) {
   const next=get('[data-next]'),prev=get('[data-prev]');
   const scroll=get('.scroll');
   const languageLinks=all('.language a');
+  const chapterLinks=all('#chapters nav a[href^="#"]');
   let current=-1;
   function select(i) {
     if(current===i) return;
@@ -538,6 +556,7 @@ if(scenes.length) {
     prev.hash=scenes[(i+scenes.length-1)%scenes.length].id;
     scroll.hidden=i!==0;
     for(const link of languageLinks) link.hash=scenes[i].id;
+    for(const link of chapterLinks){if(link.hash==='#'+scenes[i].id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')}
   }
   select(Math.max(0,scenes.findIndex(scene=>'#'+scene.id===location.hash)));
   const transport=get('.transport');
@@ -617,8 +636,8 @@ if(scenes.length) {
   }else scenes.forEach(scene=>scene.classList.add('rn-in-view','rn-seen'));
   scheduleChapter();
   document.addEventListener('keydown',event=>{
-    if(get('dialog[open]') || event.target.closest('input,select,textarea,button,a,summary,[contenteditable]') ||
-      event.metaKey || event.altKey || event.ctrlKey) return;
+    if(event.defaultPrevented||get('dialog[open]')||event.target?.closest?.('input,select,textarea,button,a,summary,[contenteditable],[tabindex], [role="region"]') ||
+      event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.isComposing) return;
     if(event.key==='ArrowRight'){event.preventDefault();next.click()}
     if(event.key==='ArrowLeft'){event.preventDefault();prev.click()}
   });
