@@ -170,3 +170,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Optional directCostRate (0–100% of shifted booking value) and extraMonthlyCost (0–100000 USD) are included in monthly and first-year net, setup payback, break-even and sensitivity. Both default to zero. Gross commission saving remains distinct from net benefit.
 - Baseline: $756 gross monthly savings, $707 net, $7985 first-year net. At 3% incremental variable cost and $100 extra monthly cost: $151.20 variable cost, $455.80 monthly net, $4970.60 first-year net. Break-even can be unreachable. Conditional scenarios, not forecasts.
 - Shared GET form and cost bridge updated; no subscription or billing changes. Native regressions added; visual acceptance pending.
+
+## M11 — engine directory and editorial hospitality stories
+- M10 exact commit 0ff2904a5af02f91fdbd7c69e5ff638a93d19f6f deployed live 14:17:59 UTC; Render build log confirms 384 tests passed, 0 failed.
+- Core: compact, explicitly labeled Input → Reference experience → Available output per module, distinct activation boundary, six original native radio controls with panel associations, existing orbit/compact directory, three conceptual journey disclosures and all original demo destinations. Remove duplicated specimen/trace text. HORIZON explicitly has no measured mentions or citations.
+- Stories: Signature editorial lead and complementary Heritage/Coastal concepts; individual fictional labels, property goal, bounded reference scope and direct relevant demo links. Secondary concept/studio links are available via native details. No new photos, customer outcomes or external integrations.
+- Local targeted tests: `node --test test/*.mjs` on the isolated relevant-file fixture: 8 passed / 0 failed. Full deployment suite not yet verified. Local Chromium executable unavailable; actual browser and image/physical-device acceptance pending. No production, real tenant, paid resources or billing changes.

@@ -3264,3 +3264,41 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .sovereign .mj-roi-costs p{font-size:.8125rem;line-height:1.55;color:#526157}
 .sovereign .mj-roi-costs input{min-height:48px}
 .sovereign .mj-roi-costs :is(summary,input):focus-visible{outline:3px solid #937657;outline-offset:2px}
+
+/* MAJESTY M11 — compact engine flow and editorial concept stories. */
+.sovereign .sovereign-core .sv-core-trace-steps{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;padding:.2rem .95rem .65rem}
+.sovereign .sovereign-core .sv-core-trace-steps li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start;gap:.65rem;padding:.9rem 0;border-top:1px solid #ded5c6}
+.sovereign .sovereign-core .sv-core-trace-steps li:first-child{border:0}
+.sovereign .sovereign-core .sv-core-trace-steps li small{font-size:.8125rem;line-height:1.5;color:#526157;letter-spacing:0}
+.sovereign .sovereign-core .sv-core-trace-steps li strong{font-size:.9375rem;line-height:1.5;font-weight:500}
+.sovereign .sovereign-core .sv-core-trace-steps li:last-child strong{font-weight:650}
+.sovereign .sovereign-core .im-core-boundary{background:#eee7da;border:0;border-left:3px solid #937657;padding:.1rem .85rem;margin:1rem 0}
+.sovereign .sovereign-core .im-core-boundary>div{border:0}
+.sovereign .sovereign-core .im-core-boundary dt{font-size:.8125rem}
+.sovereign .sovereign-core .mj-core-explanation{font-size:.875rem;line-height:1.6;color:#e9eee6;margin:.25rem .5rem 1rem}
+.sovereign .sovereign-core .magnum-core-flow li small{font:500 .8125rem/1.3 system-ui,sans-serif;color:#e4cda5}
+.sovereign .sovereign-stories .r2-stories-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2.5vw,2rem);align-items:stretch}
+.sovereign .sovereign-stories .r2-story{border:0;border-bottom:1px solid #c9bba6;border-radius:0;background:#fffdf8}
+.sovereign .sovereign-stories .mj-story-signature{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;background:#f2eee5}
+.sovereign .sovereign-stories .mj-story-signature .r2-story-image>.royale-photo{aspect-ratio:4/5;min-height:0}
+.sovereign .sovereign-stories .mj-story-heritage{background:#f2eee5}
+.sovereign .sovereign-stories .mj-story-heritage .r2-story-image>.royale-photo{aspect-ratio:4/3}
+.sovereign .sovereign-stories .mj-story-coastal{background:#e9eee9}
+.sovereign .sovereign-stories .mj-story-coastal .r2-story-image>.royale-photo{aspect-ratio:4/3}
+.sovereign .sovereign-stories .r2-story-copy{padding:clamp(1.25rem,3vw,2.5rem);flex:1;display:flex;flex-direction:column}
+.sovereign .sovereign-stories .r2-story-copy h3{font-size:clamp(2rem,4vw,3.6rem);margin:.35rem 0 .8rem}
+.sovereign .sovereign-stories .r2-story-copy .im-story-commercial{margin-top:auto}
+.sovereign .sovereign-stories .r2-story-copy>.ga-button{margin:.4rem 0;min-height:48px}
+.sovereign .sovereign-stories .mj-story-more{margin:.4rem 0;border-top:1px solid #c9bba6}
+.sovereign .sovereign-stories .mj-story-more summary{display:list-item;font-size:.875rem;cursor:pointer;min-height:48px;padding:.9rem 0;color:#142c25}
+.sovereign .sovereign-stories .mj-story-more a{display:flex;min-height:48px;align-items:center;color:#142c25}
+.sovereign .sovereign-stories .mj-story-more :is(summary,a):focus-visible{outline:3px solid #937657;outline-offset:2px}
+.sovereign .sovereign-stories .sv-story-number{font-size:.75rem;letter-spacing:.02em}
+@media(max-width:960px){
+ .sovereign .sovereign-stories .r2-stories-grid{grid-template-columns:minmax(0,1fr)}
+ .sovereign .sovereign-stories .mj-story-signature{grid-template-columns:minmax(0,1fr)}
+ .sovereign .sovereign-stories .mj-story-signature .r2-story-image>.royale-photo{min-height:0;aspect-ratio:16/10}
+ .sovereign .sovereign-stories .mj-story-heritage .r2-story-image>.royale-photo{aspect-ratio:4/3}
+ .sovereign .sovereign-stories .mj-story-coastal .r2-story-image>.royale-photo{aspect-ratio:16/9}
+}
+@media(max-width:390px){.sovereign .sovereign-core .sv-core-trace-steps li{grid-template-columns:minmax(0,1fr);gap:.25rem}.sovereign .sovereign-stories .r2-story-copy{padding:1rem}}
