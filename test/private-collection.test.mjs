@@ -408,12 +408,21 @@ test('Renaissance owner workspaces route one synthetic request through reception
     return section;
   };
   assert.match(await snapshot(),/Start with concierge/);
+  const actionCenter=async()=>{
+    const page=await request('/preview/owner?view=overview&lang=en',guest.cookie);
+    assert.equal(page.status,200);
+    const center=page.body.match(/<section class="pf-owner-actions rn-owner-card"[^>]*>[\s\S]*?<\/section>/)?.[0];
+    assert.ok(center);
+    return center;
+  };
+  assert.match(await actionCenter(),/No open work in these queues/);
   const ask=await request('/preview/action',guest.cookie,{csrf,op:'ask',question:'towels'});
   assert.equal(ask.status,303);
   const answer=await request(ask.headers.get('location').slice(base.length),guest.cookie);
   const confirmation=await request('/preview/action',guest.cookie,{csrf,op:'request',proposal:field(answer.body,'proposal')});
   assert.equal(confirmation.status,303);
   assert.match(await snapshot(),/Assign at reception/);
+  assert.match(await actionCenter(),/Assign incoming requests/);
   assert.match(await snapshot(''),/Start with concierge/);
   const desk=await request('/preview/owner?view=reception',guest.cookie);
   assert.equal(desk.status,200);
@@ -422,6 +431,8 @@ test('Renaissance owner workspaces route one synthetic request through reception
   const assign=await request('/preview/action',guest.cookie,{csrf,op:'advance',id:field(desk.body,'id'),version:field(desk.body,'version'),returnView:'reception'});
   assert.equal(assign.status,303);
   assert.match(await snapshot(),/Continue in housekeeping/);
+  assert.match(await actionCenter(),/Continue housekeeping/);
+  assert.doesNotMatch(await actionCenter(),/Assign incoming requests/);
   assert.match(assign.headers.get('location'),/view=reception#requests$/);
   for(const expected of ['assigned','accepted','in_progress']){
     const staff=await request('/preview/owner?view=housekeeping',guest.cookie);
@@ -445,6 +456,8 @@ test('Renaissance owner workspaces route one synthetic request through reception
   const foreign=await request('/preview/guest?view=requests&filter=completed&lang=en');
   assert.doesNotMatch(foreign.body,/id="guest-request-0"/);
   assert.match(await snapshot(),/Review guest request status/);
+  assert.match(await actionCenter(),/No open work in these queues/);
+  assert.match(await actionCenter(),/1 · Completed service requests/);
   const other=await request('/preview/owner?view=housekeeping');
   assert.doesNotMatch(other.body,/name="version"/);
   for(const view of ['overview','reservations','reception','housekeeping','maintenance','economics']){
