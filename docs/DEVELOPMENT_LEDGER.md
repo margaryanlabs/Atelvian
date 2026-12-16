@@ -87,3 +87,10 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - Source commits: 5361f9e, e63d0a8, d15eb20, dd13519, 4aaec5c, da8bfb2, f7bf6c2.
 - Executed source harness: 39/39 assertions passed (actual EN/RU renderers with mocked context and actual client controller with mocked DOM/timers, JS syntax check). Added HTTP regression and browser checks; neither full suite nor real screenshots executed.
 - No external search calls, verified listings, SEO ranking or referral claims; no provider integration, paid resources, production or SOMI changes. S03 photo pack still missing. Existing hosted preview unchanged. S04 visual acceptance remains pending.
+
+## SIGNATURE S05 — Guest Luxury OS
+- IMPLEMENTED: demo stay category derived from the first scoped hotel room type, corrected stay and presentation photography, distinct service/navigation glyphs, larger room cover and concierge launcher, offers drawn from existing hotel service profile, timestamped request progress, Fold companion with stay details and request count, desktop sidebar and phone bottom navigation.
+- Local session dialogue retains at most eight turns; previous answers escaped, previous proposals non-actionable, HTTP request handler accepts only the current proposal before existing scenario confirmation. No external AI or real guest data; offers are informational, not new ordering/payment capabilities.
+- Source commits: c237722, 82bf110, b5c226f, bc280de, 4098e95, e3a06c6, 505f56a, 981c257, 2a1f005.
+- Executed: 85/85 source assertions with actual EN/RU renderer, real glyph definitions and HTTP action function with mocked session/operations adapters. Checked all four views plus invalid fallback, escaped history, one latest proposal, bounded dialogue and stale proposal rejection. Added HTTP and desktop/Fold/phone browser regressions; full HTTP suite and browser run not executed.
+- Outstanding: actual visual/interaction acceptance, dedicated dining/experience ordering, persistent guest accounts, external AI, original S03 photographic packs. Existing hosted preview unchanged, no SOMI/production changes or paid resources.
