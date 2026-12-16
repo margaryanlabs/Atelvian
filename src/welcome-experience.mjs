@@ -1,3 +1,4 @@
+import {publicPlans,offerLabel} from './public-offers.mjs';
 import {collections} from './collections.mjs';
 import {collectionPath} from './private-world.mjs';
 import {royalePhoto,royaleDirection} from './collections-royale.mjs';
@@ -5,7 +6,7 @@ const e=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 const choices={
  intent:[['create','Create my digital hotel','Start with a new identity and website.'],['transform','Transform my existing website','Discover a different creative direction.'],['connect','Connect my hotel','Explore booking, operations and guest services.']],
  kind:[['boutique','Boutique hotel','Distinctive design and personal service.'],['guesthouse','Guesthouse','Simple setup and direct relationships.'],['aparthotel','Aparthotel','Flexible stays and convenient services.'],['resort','Villa or resort','Experiences and additional revenue.']],
- size:[['small','1–10 rooms','A compact independent property.'],['medium','11–40 rooms','The Professional membership range.'],['large','41–100 rooms','The Intelligence membership range.'],['custom','100+ rooms','Individual consultation required.']],
+ size:[['small','1–10 rooms','A compact independent property.'],['medium','11–40 rooms','A starting point for implementation consultation.'],['large','41–100 rooms','A larger property; scope requires consultation.'],['custom','100+ rooms','Individual consultation required.']],
  goal:[['bookings','More direct bookings','Own your guest relationships.'],['design','Exceptional digital presence','Create a distinctive hotel identity.'],['guest','Better guest experience','Make services easier to access.'],['growth','Search and AI discovery','Build a more discoverable presence.']]
 };
 const selection=(q,key)=>choices[key].some(x=>x[0]===q.get(key))?q.get(key):null;
@@ -26,7 +27,7 @@ export function renderWelcome(query=''){
  if(choices[w.step])content='<div class="welcome-options">'+choices[w.step].map(([id,n,copy])=>'<a href="'+e(url(state,{[w.step]:id}))+'"><span class="ga-index">0'+(choices[w.step].findIndex(x=>x[0]===id)+1)+'</span><h2>'+e(n)+'</h2><p>'+e(copy)+'</p><span class="welcome-arrow" aria-hidden="true">↗</span></a>').join('')+'</div>';
  if(w.step==='collection')content='<div class="welcome-collections">'+collections.map(c=>'<a href="'+e(url(state,{collection:c.id}))+'">'+royalePhoto(royaleDirection(c.id).hero,{width:800,credit:false})+'<div><h2>'+e(c.name)+'</h2><p>'+e(c.description)+'</p><span class="ga-link">Choose direction ↗</span></div></a>').join('')+'</div>';
  if(w.complete){
-  const plan={small:'Starter · $29/month (proposed)',medium:'Professional · $49/month (target)',large:'Intelligence · $79+/month (proposed)',custom:'Individual consultation'}[w.state.size];
+  const plan=w.state.size==='custom'?'Individual consultation':offerLabel(publicPlans.find(p=>p.id===({small:'starter',medium:'professional',large:'signature'}[w.state.size])))+' · scope to confirm';
   content='<div class="welcome-review"><article class="welcome-concept">'+royalePhoto(royaleDirection(w.collection.id).hero,{width:1000})+'<div><p class="ga-index">YOUR CREATIVE DIRECTION</p><h2>'+e(w.collection.name)+'</h2><p>'+e(w.collection.description)+'</p>'+link('/composer-demo?collection='+encodeURIComponent(w.collection.id),'Explore your design concept')+'</div></article><aside><p class="ga-index">YOUR DIGITAL HOTEL PLAN</p><h2>Designed around your goals.</h2><dl>'+Object.keys(choices).map(k=>'<div><dt>'+e({intent:'Journey',kind:'Property',size:'Rooms',goal:'Priority'}[k])+'</dt><dd>'+e(choices[k].find(x=>x[0]===w.state[k])[1])+'</dd></div>').join('')+'<div><dt>Suggested membership</dt><dd>'+e(plan)+'</dd></div></dl>' +link(collectionPath('/account/register',w.collection.id),'Create my private account')+' '+link(collectionPath('/account/login',w.collection.id),'Sign in','ga-link')+' '+link('/pricing','Compare membership','ga-button ga-secondary')+' '+link('/request-demo','Request a personal presentation','ga-link')+'<p class="ga-note">This is a concept recommendation, not an account, saved project, live AI generation or subscription.</p></aside></div>';
  }
  const back=i>0?link(url(state,Object.fromEntries(keys.slice(i-1).filter(k=>k!=='review').map(k=>[k,null]))),'Previous step','ga-link'):'';
