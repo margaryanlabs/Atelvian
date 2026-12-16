@@ -66,8 +66,18 @@ try{
    };
    const audit=async(selector,backgroundSelector,containerSelector)=>evaluate('('+inspect.toString()+')('+JSON.stringify({selector,backgroundSelector,containerSelector})+')');
    if(route==='/'||route==='/pricing'||route==='/experience'){
-    const links=await audit('.ren-header .ga-wordmark,.ren-header .ga-wordmark span,.ren-navigation a,.ren-header-actions .ga-link,.ren-header-actions .ga-nav-cta',null,'.ren-header');
-    check(links.length>=8&&links.every(x=>x.ratio>=4.5&&x.inside),label+' I01 header contrast and geometry',links);
+    if(width<=960){
+     const closed=await audit('.ren-header .ga-wordmark,.ren-header .ga-wordmark span,.ren-header-actions .ga-nav-cta,.im-mobile-menu>summary',null,'.ren-header');
+     check(closed.length===4&&closed.every(x=>x.ratio>=4.5&&x.inside),label+' I01 header contrast and geometry',closed);
+     await evaluate("document.querySelector('.im-mobile-menu>summary').click()");
+     const links=await audit('.im-mobile-menu nav a',null,'.ren-header');
+     check(links.length===6&&links.every(x=>x.ratio>=4.5&&x.inside),label+' I04 mobile menu open',links);
+     await evaluate("document.querySelector('.im-mobile-menu>summary').click()");
+     check(await evaluate("!document.querySelector('.im-mobile-menu').open"),label+' I04 mobile menu close');
+    }else{
+     const links=await audit('.ren-header .ga-wordmark,.ren-header .ga-wordmark span,.ren-navigation a,.ren-header-actions .ga-link,.ren-header-actions .ga-nav-cta',null,'.ren-header');
+     check(links.length>=8&&links.every(x=>x.ratio>=4.5&&x.inside),label+' I01 header contrast and geometry',links);
+    }
    }
    if(route.startsWith('/growth-demo')){
     const links=await audit('.growth-nav a',null,'.growth-nav');
@@ -90,6 +100,15 @@ try{
     }
     const growthTabs=await audit('.sovereign-growth .r2-choice-tabs label',null,'.r2-choice-tabs');
     check(growthTabs.length===4&&growthTabs.every(x=>x.inside&&x.ratio>=4.5),label+' I01 landing growth navigation',growthTabs);
+    // I04: one selected product on narrow screens; every product remains reachable.
+    if(width<700){
+     for(const [id,cls] of [['website','sovereign-laptop'],['guest','sovereign-phone'],['architect','sovereign-architect']]){
+      await evaluate('document.querySelector('+JSON.stringify('label[for="im-product-'+id+'"]')+').click()');
+      const visible=await evaluate("[...document.querySelectorAll('.im-product-showcase .r2-stage-devices>.r2-device')].filter(x=>x.getClientRects().length).map(x=>x.className)");
+      check(visible.length===1&&visible[0].includes(cls),label+' I04 product '+id,visible);
+     }
+     await evaluate("document.querySelector('label[for=im-product-website]').click()");
+    }
     // I03: verify reflow of visible paired regions and preserve selected native radio state on resize.
     const pairs=['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.r2-choice-panel:not([hidden]) .sv-synapse-pair','.sovereign-operations .r2-ops-pair','.sovereign-core .r2-core-choice'];
     const inspectPairs=selectors=>selectors.map(selector=>{
