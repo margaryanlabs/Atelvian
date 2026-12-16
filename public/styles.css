@@ -2272,3 +2272,21 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .grand-arrival.sovereign .ren-header .im-mobile-menu>summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media(prefers-reduced-motion:reduce){.sovereign .sovereign-arrival .r2-arrival-image img{animation:none!important;transform:none!important}}
+
+/* IMPERIAL I05 — credited media, consistent service crops, original vector alternative. */
+.sovereign .sovereign-commerce .r2-commerce-grid>article>.im-commerce-media,
+.sovereign-stay .sv-stay-commerce .stay-catalog>article>.im-commerce-media{padding:0;background:#f6f3ed;min-width:0}
+.im-commerce-media>.royale-photo{margin:0;position:relative;aspect-ratio:4/3;overflow:hidden;background:#ddd1bf}
+.im-commerce-media>.royale-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.im-commerce-media>.royale-photo[data-media-key="transferArrival"] img{object-position:50% 68%}
+.im-commerce-media>.royale-photo[data-media-key="morningTable"] img{object-position:50% 65%}
+.im-commerce-media>.royale-photo figcaption{position:absolute;bottom:0;inset-inline:0;padding:.45rem .6rem;background:#101412db;color:#fffdf8;font-size:.65rem;line-height:1.4}
+.im-commerce-media>.royale-photo figcaption a{color:inherit}
+.im-commerce-illustration{padding:.5rem .7rem;border-bottom:1px solid #ddd1bf}
+.im-commerce-illustration>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:.75rem;color:#142c25}
+.im-commerce-illustration>summary::before{content:"+";margin-right:.45rem;color:#142c25}
+.im-commerce-illustration[open]>summary::before{content:"−"}
+.im-commerce-illustration>.sv-commerce-art{margin:0}
+.im-media-note{font-size:.7rem!important;color:#526157!important;line-height:1.5;padding:0 .7rem .65rem;margin:.3rem 0 0}
+.sovereign .sovereign-arrival .r2-arrival-image img{object-position:64% center}
+@media(max-width:699px){.sovereign .sovereign-arrival .r2-arrival-image img{object-position:69% center}.im-commerce-media>.royale-photo{aspect-ratio:16/10}}
