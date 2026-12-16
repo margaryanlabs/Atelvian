@@ -24,7 +24,10 @@ async function audit(browser,origin,code) {
   async function verify() {
     await page.evaluate(async()=>{
       await document.fonts.ready;
-      await Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()}));
+      const images=[...document.images];
+      const deferred=images.filter(i=>i.hasAttribute('data-pf-src'));
+      if(deferred.some(i=>i.getClientRects().length&&!i.closest('[hidden]')))throw Error('Visible deferred image was not activated');
+      await Promise.all(images.filter(i=>!i.hasAttribute('data-pf-src')).map(i=>{i.loading='eager';return i.decode()}));
     });
     const overflow=await page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3,.cta,button,select,input,.row,.sample,.paper,.start')]
       .filter(el=>el.offsetWidth && (el.getBoundingClientRect().right>innerWidth+1 || el.getBoundingClientRect().left< -1))
@@ -61,6 +64,7 @@ async function audit(browser,origin,code) {
   await page.goto(root);
   await verify();
   assert.equal(await page.locator('.scene.rn-opening').count(),15);
+  assert.equal(await page.locator('img[data-pf-src]:not([src])').count(),12);
   for(const [width,height] of [[1440,900],[829,690],[390,844],[320,620]]){
     await page.setViewportSize({width,height});
     await verifyVisualFoundation();
@@ -108,6 +112,7 @@ async function audit(browser,origin,code) {
       assert.equal(await page.locator('.rn-device-pair:visible').count(),1);
       assert.equal(await page.locator('.rn-browser:visible').count(),mode==='mobile'?0:1);
       assert.equal(await page.locator('.rn-phone:visible').count(),mode==='mobile'?1:0);
+      assert.equal(await page.locator('.rn-device-pair:visible img[data-pf-src]:visible').count(),0);
       await verify();
     }
     await page.locator('[data-sg-mode-button="mobile"]').click();
