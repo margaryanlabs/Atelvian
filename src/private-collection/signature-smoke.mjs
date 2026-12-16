@@ -46,7 +46,20 @@ export async function verifySignaturePreview(handler,profile){
   check(Boolean(css),'versioned CSS');
   const asset=await get('/assets/'+css);
   check(asset.status===200&&asset.headers.get('cache-control').includes('immutable'),'release asset caching');
-  check((await get('/preview/media/'+profile.photos.hero+'.webp')).status===200,'hero file');
+  const heroPath='/preview/media/'+profile.photos.hero+'.webp';
+  for(const path of [heroPath,'/assets/mark.svg','/assets/cormorant-garamond-latin-400-normal.woff2']){
+   const full=await fetch(origin+base+path);
+   const tag=full.headers.get('etag'),bytes=await full.arrayBuffer();
+   check(full.status===200&&bytes.byteLength>0&&/^"[a-f0-9]{64}"$/.test(tag??''),'public static validator '+path);
+   check(full.headers.get('cache-control')==='public, max-age=3600'&&!full.headers.get('set-cookie'),'static cookie-free cache '+path);
+   const repeat=await fetch(origin+base+path,{headers:{'If-None-Match':tag}});
+   check(repeat.status===304&&(await repeat.arrayBuffer()).byteLength===0&&repeat.headers.get('etag')===tag,'empty revalidation '+path);
+   const stale=await fetch(origin+base+path,{headers:{'If-None-Match':'"old"'}});
+   check(stale.status===200&&(await stale.arrayBuffer()).byteLength===bytes.byteLength,'stale validator returns bytes '+path);
+  }
+  check((await get('/preview/media/not-listed.webp')).status===404,'unlisted public media denied');
+  const protectedFile=await get('/hidden/media/'+profile.photos.hero+'.webp');
+  check(protectedFile.status===403&&protectedFile.headers.get('cache-control')==='no-store'&&!protectedFile.headers.get('etag'),'unauthorized private media never public cached');
   for(const lang of ['en','ru']){
    for(const suffix of ['/website','/guest?view=home','/guest?view=services','/guest?view=concierge','/guest?view=stay','/owner?view=overview','/owner?view=reservations','/owner?view=reception','/owner?view=housekeeping','/owner?view=maintenance','/owner?view=economics','/growth','/invitation']){
     const r=await get('/preview'+suffix+(suffix.includes('?')?'&':'?')+'lang='+lang,cookie);
