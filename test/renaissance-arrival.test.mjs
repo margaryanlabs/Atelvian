@@ -5,7 +5,7 @@ import {renderFlagship} from '../src/experience.mjs';
 test('renaissance hero has responsive credited imagery, known destinations and original fallback',()=>{
  const h=renderArrival({fallback:'<svg></svg>',link:(url,label)=>'<a href="'+url+'">'+label+'</a>'});
  assert.match(h,/id="l01"/);assert.match(h,/<svg><\/svg>/);assert.match(h,/fetchpriority="high"/);assert.match(h,/referrerpolicy="no-referrer"/);
- assert.ok(h.includes(arrivalPhoto.source));assert.match(h,/Architectural inspiration/);assert.match(h,/Diego Marín/);
+ assert.ok(h.includes(arrivalPhoto.source));assert.match(h,/Architectural inspiration/);assert.match(h,/Roberto Nickson/);
  for(const path of ['/welcome','/experience','#magnum-product'])assert.ok(h.includes('href="'+path+'"'));
  assert.doesNotMatch(h,/<script|<form/);
 });
