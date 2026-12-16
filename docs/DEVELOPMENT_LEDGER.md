@@ -356,3 +356,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - d22de72 adds deterministic staff queue ordering, role-specific actionable counts and active counts. The default sorts actionable items first, then other open items, then closed records; creation time is used within groups. The alternate view sorts by recorded update time. No measured urgency or SLA is inferred. Ten deterministic checks of the exact queue function passed before commit, including filtering, role distinctions, empty input and nonmutation.
 - 43f2184 integrates counters, ordering controls, preserved filter/order on refresh and language switching, and next available action labels. 9dd97d5 styles responsive controls. Existing state transitions, task version checks and shared scoped demo records are unchanged. This is not production staff authorization.
 - 57f46b4 extends HTTP lifecycle assertions. Full HTTP/browser regression not executed; workflow status: []. No preview deploy, production, SOMI, database or paid resource changes.
+
+
+### P12.5 — Growth Intelligence evidence roadmap
+- 668d595 derives pending readiness items and proposed responsibility groups with a recommended order, distinguishes launch prerequisites, AURORA measurement setup and HORIZON repeatable observations. No actual provider connections, search rankings, AI citations or assigned tasks claimed. Seven deterministic cases passed on the exact plan helper before commit.
+- e29dac9 adds the roadmap to the full Growth Observatory, not the hypothetical Lab; b8fc418 adds responsive layout and focus states. d59038f extends bilingual HTTP regression assertions for the evidence board and Lab separation. Full HTTP/browser regression unexecuted; workflow status: [{"id":49768844392,"status":"completed","conclusion":"startup_failure"}].
+- No preview deployment, approved media, production, SOMI, database or paid-resource changes.
