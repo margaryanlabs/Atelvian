@@ -69,3 +69,10 @@ No SOMI INN changes, no real customer data, no paid infrastructure, no schema ch
 - Explicit observation fields and unverified-import boundary, no live PROMPTENCE connection. Readiness checks and fictional attribution counts come from the existing engines; direct booking count is not revenue share.
 - L16: modeled break-even OTA booking-value shift for $49 monthly subscription and $499 setup plus 12 subscription months; unreachable thresholds shown explicitly. Existing ROI model assumptions retained.
 - Added test/magnum-growth.test.mjs. Test execution, browser and device acceptance pending. No live analytics, external provider calls, deployment or production changes.
+
+
+## M08 implementation — code submitted, acceptance pending
+- L17: six consistently named public technology nodes: Architect, Reserve, Synapse, Command, Aurora (SEO), Horizon (AI discovery). Flow and Commerce are operational capabilities, not independent nodes in this map. Corrected previous Aurora commerce mapping.
+- Three expandable conceptual journeys for creation, guest care and growth, with existing demo destinations. Independent replays and planned provider steps explicitly labeled; no new orchestration or event transport.
+- L18: three fictional property briefs with design scope, credited editorial imagery, concept links and a private-presentation call to action. No real case studies, claims or commissioned photography.
+- Added test/magnum-core.test.mjs. Existing legacy tests may require reconciliation of the changed Flow node label during M10. Browser, keyboard, device and native suite acceptance pending. Private Collection branch remains independent; no production changes.
