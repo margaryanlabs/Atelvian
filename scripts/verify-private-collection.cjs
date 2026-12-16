@@ -73,6 +73,21 @@ async function audit(browser,origin,code) {
     await page.locator('#'+id).scrollIntoViewIfNeeded();
     await shot('desktop-'+id);
   }
+  // Opt-in diagnostics on a real viewport; no writes to the hotel session.
+  await page.setViewportSize({width:829,height:690});
+  await page.goto(root+'/preview?lang=ru&qa=visual');
+  await page.locator('[data-pf-visual-qa] summary').click();
+  await page.locator('[data-pf-qa-run]').click();
+  const deviceReport=JSON.parse(await page.locator('[data-pf-qa-output]').inputValue());
+  assert.equal(deviceReport.viewport.width,829);
+  assert.equal(deviceReport.viewport.height,690);
+  assert.equal(deviceReport.scenes.length,15);
+  assert.equal(deviceReport.operations.roles.length,3);
+  assert.ok(deviceReport.operations.sameRow);
+  assert.equal(deviceReport.performance.externalResourceCount,0);
+  await page.goto(root+'/preview?lang=ru');
+  assert.equal(await page.locator('[data-pf-visual-qa]').count(),0);
+  await page.setViewportSize({width:1440,height:900});
   await page.goto(root+'/preview#arrival');
   await click('.start .cta');
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='02');
