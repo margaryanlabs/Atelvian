@@ -1,3 +1,4 @@
+import {royalePhoto} from './collections-royale.mjs';
 // S09: original inline vector service illustrations; no property photography claims.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const visuals={
@@ -9,6 +10,11 @@ export function commerceArt(key){
  const v=Object.hasOwn(visuals,key)?visuals[key]:null;
  if(!v)throw Error('Unknown service illustration');
  return '<figure class="sv-commerce-art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="'+e(v.title)+'"><rect width="400" height="240" fill="'+v.bg+'"/><path d="M20 20H380V220H20Z" fill="none" stroke="#937657" opacity=".4"/>'+v.art+'</svg><figcaption>Original service illustration · Concept</figcaption></figure>';
+}
+const photoKeys=Object.freeze({breakfast:'morningTable',transfer:'transferArrival',late_checkout:'suite'});
+export function commerceMedia(key){
+ if(!Object.hasOwn(photoKeys,key))throw Error('Unknown service');
+ return '<div class="im-commerce-media">'+royalePhoto(photoKeys[key],{width:1000})+'<details class="im-commerce-illustration"><summary>View original service illustration</summary>'+commerceArt(key)+'</details><p class="im-media-note">Editorial reference only · Not the actual service, vehicle or room.</p></div>';
 }
 export function commercePresentation(key){if(!Object.hasOwn(visuals,key))throw Error('Unknown service');const {tag,copy}=visuals[key];return {tag,copy}}
 export function sampleQuantity(v){const n=Number(v??1);return Number.isInteger(n)&&n>=1&&n<=10?n:1}
