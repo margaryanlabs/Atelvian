@@ -135,3 +135,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - M07.2 commit 13accb07d616d488038edf3cea6039748ead519e live 09:54:38 UTC; native suite 371/371.
 - Added previous/next/restart labels bound to existing native stage radios; stage explanation shared with guest request status. First unassigned stage no longer misleadingly opens an assigned staff task. It explicitly advances to assignment, then offers matching staff replay using M07.2 shared mapping. Guest and staff views stay independently selectable on mobile, both visible on desktop.
 - Improved compact stage controls and mobile action sizes. No live communication, notifications, AI generation, tenant mutation or paid resources. Native regressions added; browser/device acceptance pending.
+
+## M08 second increment — physical identity and entry guidance
+- M08.1 commit 78a6668c6b60688d0c6df5fc05c1ac1a75cdd059 deployed live 12:19:05 UTC; native suite 372/372.
+- Five specimen guides shared by landing and Brand Studio, with placement, proposed medium, actual A5 SVG size, required approval. All twelve collection links directly selectable. Existing 60 vector files unchanged; added production proof disclaimer (dimensions, bleed, CMYK, fonts, material and accessibility).
+- Public QR, reception verification and private credential clearly separated on landing and entry page. Original QR matrices and destinations untouched. No live pairing, digital key issuance, NFC or manufacturing claims.
+- Native regression tests added; physical scan, print proof and visual device acceptance remain pending.

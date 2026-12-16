@@ -3177,3 +3177,21 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .im-synapse .sv-synapse-progress small{font-size:.7rem}
  .sovereign .im-synapse .r2-service-pair :is(.ga-button,.ga-link,.mj-synapse-assign){width:100%;justify-content:center;text-align:center;min-height:48px}
 }
+
+/* MAJESTY M08.2 — physical specimen guidance and public entry boundary. */
+.im-brand-studio .mj-brand-directory{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45rem;margin:1rem 0}
+.im-brand-studio .mj-brand-directory a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:.55rem .35rem;border:1px solid #937657;color:#142c25;background:#fffdf8;font-size:.875rem;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.im-brand-studio .mj-brand-directory a[aria-current]{background:#142c25;color:#fffdf8;border-color:#142c25}
+:is(.sovereign,.im-brand-studio) .mj-brand-specimen-guide{display:grid;gap:.35rem;padding:.7rem 0;color:#35483d;line-height:1.5;text-align:left}
+:is(.sovereign,.im-brand-studio) .mj-brand-specimen-guide p{font-size:.875rem;margin:0;color:inherit}
+:is(.sovereign,.im-brand-studio) .mj-brand-specimen-guide small{font-size:.75rem;color:#526157}
+.im-brand-studio .mj-brand-production{padding:1.25rem;margin:1.5rem 0;background:#e8ede5;color:#142c25;border-left:3px solid #937657}
+.im-brand-studio .mj-brand-production h2{font:400 clamp(1.5rem,3vw,2.4rem)/1.2 Georgia,serif;margin:.45rem 0}
+.im-brand-studio .mj-brand-production p{line-height:1.6}
+.sovereign .magnum-entry-steps li{display:grid;gap:.35rem;align-content:start}
+.sovereign .magnum-entry-steps li small{font-size:.8125rem;line-height:1.5}
+.guest-entry .mj-entry-boundary{margin:1.25rem 0;padding:1rem;background:#fffdf8;color:#142c25;border:1px solid #c9bba6}
+.guest-entry .mj-entry-boundary h2{font:400 1.5rem/1.3 Georgia,serif;margin:.3rem 0 1rem}
+.guest-entry .mj-entry-boundary ol{display:grid;gap:.7rem;padding-left:1.3rem}
+.guest-entry .mj-entry-boundary li p{font-size:.875rem;line-height:1.5;margin:.3rem 0}
+@media(max-width:699px){.im-brand-studio .mj-brand-directory{grid-template-columns:repeat(3,minmax(0,1fr))}.im-brand-studio .mj-brand-directory a{font-size:.8125rem}.im-brand-studio .sv-brand-assets .ga-link{display:flex;align-items:center;min-height:48px}}
