@@ -13,7 +13,7 @@ if (location.hash.startsWith('#key=')) {
 }
 
 for (const opener of all('[data-show]')) {
-  opener.addEventListener('click',()=>document.getElementById(opener.dataset.show).showModal());
+  opener.addEventListener('click',()=>{const dialog=document.getElementById(opener.dataset.show);if(dialog&&!dialog.open)dialog.showModal()});
 }
 for (const dialog of all('dialog')) {
   dialog.addEventListener('click',event=>{
@@ -219,25 +219,37 @@ if(scenes.length) {
   window.addEventListener('resize',updateTransport,{passive:true});
   transport.addEventListener('focusin',()=>transport.classList.remove('imperial-transport-hidden'));
   window.addEventListener('hashchange',()=>transport.classList.remove('imperial-transport-hidden'));
-  const reveal=new IntersectionObserver(entries=>{
-    for(const entry of entries) if(entry.isIntersecting){
-      entry.target.classList.remove('waiting');
-      entry.target.classList.add('imperial-revealed');
-      reveal.unobserve(entry.target);
-    }
-  },{rootMargin:'0px 0px -8% 0px'});
-  for(const scene of scenes.slice(1)){
-    reveal.observe(scene);
+  // Scroll position, not an observer callback's partial entry list, owns chapter selection.
+  let chapterFrame=false;
+  function syncChapter(){
+    chapterFrame=false;
+    const line=window.innerHeight*.5;
+    let best=0,distance=Infinity;
+    scenes.forEach((scene,i)=>{
+      const r=scene.getBoundingClientRect();
+      const d=line<r.top?r.top-line:line>r.bottom?line-r.bottom:0;
+      if(d<distance){distance=d;best=i;}
+    });
+    select(best);
   }
-  const observer=new IntersectionObserver(entries=>{
-    const active=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
-    if(active) select(scenes.indexOf(active.target));
-  },{rootMargin:'-48% 0px -48% 0px'});
-  scenes.forEach(scene=>observer.observe(scene));
+  function scheduleChapter(){if(!chapterFrame){chapterFrame=true;requestAnimationFrame(syncChapter)}}
+  window.addEventListener('scroll',scheduleChapter,{passive:true});
+  window.addEventListener('resize',scheduleChapter,{passive:true});
+  window.addEventListener('hashchange',scheduleChapter);
+  if('IntersectionObserver' in window){
+    const motion=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        entry.target.classList.toggle('rn-in-view',entry.isIntersecting);
+        if(entry.isIntersecting)entry.target.classList.add('rn-seen');
+      }
+    },{threshold:0});
+    scenes.forEach(scene=>motion.observe(scene));
+  }else scenes.forEach(scene=>scene.classList.add('rn-in-view','rn-seen'));
+  scheduleChapter();
   document.addEventListener('keydown',event=>{
     if(get('dialog[open]') || event.target.closest('input,select,textarea,button,a,summary,[contenteditable]') ||
       event.metaKey || event.altKey || event.ctrlKey) return;
-    if(event.key==='ArrowRight') next.click();
-    if(event.key==='ArrowLeft') prev.click();
+    if(event.key==='ArrowRight'){event.preventDefault();next.click()}
+    if(event.key==='ArrowLeft'){event.preventDefault();prev.click()}
   });
 }
