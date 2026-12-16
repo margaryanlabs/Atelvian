@@ -75,3 +75,10 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - L10 tactile-style CSS display and expanded gallery; L11 brand preview includes three specimens and all five downloads. Dedicated brand studio includes collection selection, design tokens, downloadable SVGs and public entry.
 - Public preview QR is fixed to https://atelvian-magnum-rc01.onrender.com/guest-entry (53 ASCII bytes). Independently generated Python qrcode version 3-L/mask 0/byte-mode reference matches repository generator exactly. Existing local specimen and reference preserved. No Host-derived input, room token, pairing or access authorization. Physical-device scan remains untested; public route subject to preview service availability.
 - Added three regression tests for distinct vector assets, QR reference and SVG HTTP routes. Production and hotel access remain unchanged.
+
+
+## S08 implementation — Hotel Command & Living Hotel
+- Shared room-signal component distinguishes active stay, room readiness, guest privacy and optional task status. Unknown privacy is reported as unknown; no inference of hotel-wide availability.
+- L12 and the existing owner workspace now expose a status-grouped service workboard derived from reference tasks, with a retained owner ledger. Five service states, counts computed from the supplied records, no synthetic room inventory.
+- L13 displays room state and privacy policy beside service progress. Actual staff preview reuses room signals and highlights blocked privacy states. Existing replay, authorization and transition rules unchanged.
+- Responsive styles and three new regression tests. Owner and staff demo data are separate isolated projections, not a shared live hotel. Physical-device visual acceptance remains pending.
