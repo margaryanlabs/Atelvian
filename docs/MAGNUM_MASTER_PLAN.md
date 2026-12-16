@@ -40,3 +40,10 @@ No SOMI INN changes, no real customer data, no paid infrastructure, no schema ch
 - L05: twelve indexed editorial collection entries in the approved order, individual palette, character, composition and guided setup handoff. Existing hotel renderer receives twelve collection-specific hero hooks; alternate composition modes retained.
 - Existing six credited photographs remain shared across collections. Twelve unique licensed photo sets and individual guest/booking designs are not completed. Sample booking still uses the common Ivory House demo; no property-specific live transactions.
 - Added test/magnum-worlds.test.mjs. Native execution, browser visual acceptance, real device checks and existing regression suite pending. Grid with indexed jumps replaces the prior horizontal gallery in this iteration.
+
+
+## M04 implementation — code submitted, acceptance pending
+- L06: premium photographic reservation composition, three room categories sourced from the same existing reservation catalog, date and party-size inputs, a full linked preview, and explicit cash-on-arrival example.
+- Reservation route: welcome catalog, room capacity filtering, stay review and illustrative total. Existing 1–30-night validation and no-write/no-payment behavior retained. Editorial photos are not actual sellable rooms.
+- L07: current vs modeled direct share, OTA commission before and after a shift, monthly net after $49, first-year net after proposed $499 setup, and setup payback only when monthly net is positive. Existing estimateROI contract retained. Non-OTA revenue is treated as direct in this simplified 30-day model; excludes payment, marketing, tax, refund and other costs.
+- Added test/magnum-reserve-economics.test.mjs covering valid review, invalid dates, capacity, zero-shift and default arithmetic. Test execution and browser/device acceptance pending. No PMS, checkout, payments, customer data or production changes.
