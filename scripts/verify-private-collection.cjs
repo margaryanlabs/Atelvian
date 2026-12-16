@@ -116,13 +116,19 @@ async function audit(browser,origin,code) {
   await shot('renaissance-discovery');
   await click('.counter');
   await click('#chapters a[href="#invisible"]');
-  for(let i=0;i<4;i++){
+  for(let i=0;i<5;i++){
     await page.locator('.imperial-operations .tab-bar button').nth(i).click();
     const panel=page.locator('.imperial-operations article').nth(i);
     assert.ok(await panel.isVisible());
-    assert.equal(await panel.locator('.imperial-ops-device').count(),3);
+    assert.equal(await panel.locator('.sg-ops-devices > section').count(),3);
     assert.equal(await page.locator('.imperial-operations article:visible').count(),1);
   }
+  assert.ok(await page.locator('[data-sg-ops-next]').isDisabled());
+  await page.locator('[data-sg-ops-reset]').click();
+  assert.ok(await page.locator('.sg-ops-panel').first().isVisible());
+  await page.locator('[data-sg-ops-next]').click();
+  assert.ok(await page.locator('.sg-ops-panel').nth(1).isVisible());
+  await shot('signature-living-operations');
   await click('.counter');
   await click('#chapters a[href="#revenue"]');
   await page.locator('[data-rn-preset="0"]').click();
