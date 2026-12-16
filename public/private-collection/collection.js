@@ -82,6 +82,76 @@ for(const host of all('[data-sg-viewer-host]')){
     expand.focus({preventScroll:true});
   });
 }
+// Signature Discovery Studio: replay only on deliberate input; no external search.
+for(const host of all('[data-sg-search-host]')){
+  const studio=host.querySelector('[data-sg-search]');
+  const dialog=host.querySelector('[data-sg-search-dialog]');
+  const slot=dialog?.querySelector('[data-sg-search-slot]');
+  const expand=studio?.querySelector('[data-sg-search-expand]');
+  if(!studio||!dialog||!slot||!expand)continue;
+  const panels=[...studio.querySelectorAll(':scope > article')];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let timer=null,active=null,savedY=0;
+  function finish(){
+    if(timer!==null)clearTimeout(timer);
+    timer=null;
+    if(!active)return;
+    active.query.textContent=active.query.dataset.query;
+    active.result.hidden=false;
+    active=null;
+  }
+  function replay(){
+    finish();
+    const panel=panels.find(p=>!p.hidden);
+    if(!panel||document.hidden||reduced.matches)return;
+    const query=panel.querySelector('[data-sg-query]'),result=panel.querySelector('[data-sg-result]');
+    if(!query||!result)return;
+    const chars=Array.from(query.dataset.query);
+    let i=0;
+    active={query,result};
+    query.textContent='';
+    result.hidden=true;
+    function tick(){
+      if(!active||panel.hidden||document.hidden){finish();return}
+      query.textContent=chars.slice(0,++i).join('');
+      if(i<chars.length)timer=setTimeout(tick,Math.min(32,1800/Math.max(1,chars.length)));
+      else timer=setTimeout(finish,240);
+    }
+    tick();
+  }
+  studio.querySelector('[data-sg-replay]').addEventListener('click',replay);
+  studio.querySelector('[data-sg-skip]').addEventListener('click',finish);
+  for(const button of studio.querySelectorAll('.tab-bar button')){
+    button.addEventListener('click',finish);
+    button.addEventListener('keydown',finish);
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
+  window.addEventListener('pagehide',finish);
+  reduced.addEventListener('change',finish);
+  const scene=host.closest('.scene');
+  if(scene&&'IntersectionObserver' in window){
+    const visibility=new IntersectionObserver(entries=>{if(entries.some(entry=>!entry.isIntersecting)&&!dialog.open)finish()});
+    visibility.observe(scene);
+  }
+  const journey=host.closest('[data-rn-journey]');
+  journey?.addEventListener('click',event=>{if(event.target.closest('[data-rn-step],[data-rn-next]'))finish()});
+  expand.addEventListener('click',()=>{
+    if(dialog.open||typeof dialog.showModal!=='function')return;
+    finish();
+    savedY=window.scrollY;
+    host.classList.add('sg-expanded');
+    slot.append(studio);
+    try{dialog.showModal();dialog.querySelector('[data-close]').focus()}
+    catch{host.insertBefore(studio,dialog);host.classList.remove('sg-expanded')}
+  });
+  dialog.addEventListener('close',()=>{
+    finish();
+    host.insertBefore(studio,dialog);
+    host.classList.remove('sg-expanded');
+    window.scrollTo({top:savedY,behavior:'instant'});
+    expand.focus({preventScroll:true});
+  });
+}
 // Renaissance: independently controlled journey, with nested provider tabs untouched.
 for(const journey of all('[data-rn-journey]')){
   const steps=[...journey.querySelectorAll('[data-rn-step]')];
