@@ -1376,3 +1376,40 @@
 .pf-photo-grid figcaption .icon{width:14px;height:14px}
 .pf-photo-editorial a:focus-visible{outline:2px solid #75603d;outline-offset:4px}
 @media(max-width:740px){.pf-photo-grid{grid-template-columns:minmax(0,1fr)}.pf-collection-state{grid-template-columns:auto minmax(0,1fr)}.pf-collection-state progress{grid-column:1/-1}.pf-photo-grid figure figcaption{grid-template-columns:auto minmax(0,1fr);gap:6px}.pf-photo-grid figcaption>a{grid-column:2}.pf-photo-editorial header nav a{flex:1 1 100%}}
+
+/* P03: true viewport composition rather than scaling a single desktop mockup. */
+.renaissance .pf-immersive{padding:clamp(12px,2vw,24px);background:#dce2db;border:1px solid #aab6ac;border-radius:10px}
+.pf-immersive .pf-mode-readout{font-size:11px;font-weight:600;line-height:1.4;color:#41564a;white-space:nowrap}
+.pf-immersive .pf-site-navigation{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.pf-immersive .pf-site-navigation button{font-size:12px;min-height:44px;padding:8px 10px;color:#253b30;background:transparent;border-bottom:2px solid transparent}
+.pf-immersive .pf-site-navigation button[aria-current=page]{border-color:#81643a;font-weight:600;color:#10251e}
+.pf-immersive .pf-site-viewport{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8c9b8d #e7e9e3;min-width:0;max-height:clamp(300px,62vh,720px)}
+.pf-immersive .pf-site-viewport:focus-visible{outline:2px solid #81643a;outline-offset:-3px}
+.renaissance [data-sg-viewer].pf-immersive .rn-browser-nav{background:#fafaf7;border-bottom:1px solid #d5dacf}
+.renaissance [data-sg-viewer].pf-immersive .rn-browser figure img{height:clamp(270px,37vw,560px)}
+.pf-immersive .pf-site-note{display:block;flex:1 0 100%;font-size:11px;color:#526459;line-height:1.5}
+.renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser{max-width:850px;border:6px solid #202a24;border-radius:18px}
+.renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser .pf-site-viewport{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1px;align-items:stretch;background:#adb8af;min-height:300px;max-height:clamp(300px,58vh,540px)}
+.renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser figure{min-width:0;margin:0;align-self:stretch;position:relative}
+.renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser figure img{height:100%;min-height:300px;object-fit:cover}
+.renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser figcaption{inset:auto 16px 18px}
+.renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser figcaption h3{font-size:clamp(27px,4vw,48px)}
+.renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser-detail{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:#f4f0e7;min-width:0;padding:clamp(14px,2vw,28px)}
+.renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser-detail p{flex:0 1 auto;font-size:14px;line-height:1.6}
+.renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .pf-site-note{flex:0 1 auto}
+.renaissance [data-sg-viewer].pf-immersive[data-sg-mode=mobile] .rn-phone{width:min(100%,390px);max-width:390px;border:7px solid #202a24;border-radius:30px;background:#fafaf7}
+.renaissance [data-sg-viewer].pf-immersive .rn-phone .pf-site-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px;border-bottom:1px solid #d5dacf}
+.renaissance [data-sg-viewer].pf-immersive .rn-phone .pf-site-navigation button{font-size:11px;padding:5px;min-height:44px}
+.renaissance [data-sg-viewer].pf-immersive .rn-phone .pf-site-viewport{max-height:clamp(280px,55vh,580px)}
+.renaissance [data-sg-viewer].pf-immersive .rn-phone figure img{height:clamp(280px,44vw,420px);object-fit:cover}
+.renaissance .sg-viewer-dialog .pf-immersive .pf-site-viewport{max-height:calc(100dvh - 245px)}
+@media(max-width:600px){
+ .renaissance .pf-immersive{padding:10px}
+ .pf-immersive .pf-mode-readout{font-size:10px}
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser .pf-site-viewport{grid-template-columns:minmax(0,1fr);min-height:0}
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser figure img{height:240px;min-height:0}
+ .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser figcaption h3{font-size:30px}
+ .renaissance [data-sg-viewer].pf-immersive .rn-browser-nav{padding:10px}
+ .pf-immersive .pf-site-navigation button{padding:6px;font-size:11px}
+}
+@media(max-height:480px){.renaissance .sg-viewer-dialog .pf-immersive .pf-site-viewport{max-height:260px}}
