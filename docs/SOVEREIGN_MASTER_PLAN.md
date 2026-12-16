@@ -68,3 +68,10 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - L09: paired guest/staff perspectives with stage header, five-step progress and explicit sample notification, including completion. These are independent replays, not real synchronization or notifications.
 - Actual /guest-demo: icon navigation, progress meter based on existing replay state, completion notice only for completed request; cleaning-specific language is not used for towels/maintenance. Do not disturb enforcement unchanged.
 - S06 CSS, markup and three regression tests added. No changes to role authorization, guest access, real database, production or AI provider. Physical device visual acceptance pending.
+
+
+## S07 implementation — Physical Collection & Brand Studio
+- Five A5 vector layouts per collection: welcome card, room plaque, reception sign, dining card and guest guide; 60 distinct fictional design specimens across 12 identities. Distinct layout by purpose, collection palette and type. No real hotel details, Wi-Fi credentials or approved print production specifications.
+- L10 tactile-style CSS display and expanded gallery; L11 brand preview includes three specimens and all five downloads. Dedicated brand studio includes collection selection, design tokens, downloadable SVGs and public entry.
+- Public preview QR is fixed to https://atelvian-magnum-rc01.onrender.com/guest-entry (53 ASCII bytes). Independently generated Python qrcode version 3-L/mask 0/byte-mode reference matches repository generator exactly. Existing local specimen and reference preserved. No Host-derived input, room token, pairing or access authorization. Physical-device scan remains untested; public route subject to preview service availability.
+- Added three regression tests for distinct vector assets, QR reference and SVG HTTP routes. Production and hotel access remain unchanged.
