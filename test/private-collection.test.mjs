@@ -430,6 +430,14 @@ test('Renaissance Design Universe keeps fictional studies separate from the hote
     const page=await request('/preview/collection?concept='+design.collection+'&lang='+lang,landing.cookie);
     assert.equal(page.status,200);
     assert.match(page.body,/class="rn-concept-art"/);
+    assert.match(page.body,/class="pf-concept-story-nav"/);
+    for(const id of ['concept-materials','concept-apply']){
+      assert.ok(page.body.includes('href="#'+id+'"'));
+      assert.equal(page.body.split('id="'+id+'"').length-1,1);
+    }
+    assert.match(page.body,/class="pf-concept-next"/);
+    assert.match(page.body,lang==='en'?/Next world/:/Следующий мир/);
+    assert.doesNotMatch(page.body,/href="#visual-story"/);
     assert.match(page.body,lang==='en'?/Not a real hotel/:/Не реальный отель/);
     assert.match(page.body,new RegExp('website\\?[^"]*design='+design.collection));
     assert.doesNotMatch(page.body,/name="op" value="inquiry"|<iframe|https?:\/\/(?!www.w3.org)/);
