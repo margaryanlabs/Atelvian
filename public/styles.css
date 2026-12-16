@@ -3063,3 +3063,35 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .im-website .r2-web-brand{flex-wrap:wrap}
  .sovereign .im-website .r2-web-tabs label{font-size:.8125rem}
 }
+
+/* MAJESTY M06.2 — distinct authored collection compositions. */
+.sovereign .im-world-library .magnum-world-gallery>.magnum-world[data-mj-world-composition]{background:var(--mj-world-paper);color:var(--mj-world-ink);grid-template-columns:minmax(0,1fr);grid-template-areas:"image" "copy";gap:0;border:1px solid #93765766}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-image{grid-area:image;min-width:0;position:relative;background:var(--mj-world-paper)}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-copy{grid-area:copy;min-width:0;color:var(--mj-world-ink)}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-copy :is(h3,p,.ga-kicker,.ga-link,.r2-world-materials){color:var(--mj-world-ink)}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-copy .ga-button{background:var(--mj-world-primary);color:var(--mj-world-paper);border-color:var(--mj-world-primary)}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-image>.royale-photo{aspect-ratio:var(--mj-world-cover)!important;border:0!important}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-image>.royale-photo img{object-position:var(--mj-world-focal)}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .im-world-interior>.royale-photo{aspect-ratio:var(--mj-world-interior)!important;border:0!important}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .im-world-interior>span{color:var(--mj-world-ink);font-size:.75rem;line-height:1.4}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-number{background:var(--mj-world-paper);color:var(--mj-world-ink)}
+.sovereign .im-world-library .mj-world-character{font-size:.875rem;line-height:1.5;max-width:40ch;margin:.3rem 0 .8rem}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .r2-swatch-paper{background:var(--mj-world-paper);color:var(--mj-world-ink)}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .r2-swatch-ink{background:var(--mj-world-ink);color:var(--mj-world-paper)}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .r2-swatch-accent{background:var(--mj-world-accent);color:#101917}
+.sovereign .im-world-library .mj-world-index-return{color:inherit;font-size:.8125rem;min-height:48px;display:inline-flex;align-items:center}
+@media(min-width:700px){
+ .sovereign .im-world-library .magnum-world-gallery>.magnum-world[data-mj-world-composition="editorial"],.sovereign .im-world-library .magnum-world-gallery>.magnum-world[data-mj-world-composition="reverse"]{grid-template-columns:var(--mj-world-columns);grid-template-areas:"image copy"}
+ .sovereign .im-world-library .magnum-world-gallery>.magnum-world[data-mj-world-composition="reverse"]{grid-template-areas:"copy image"}
+ .sovereign .im-world-library .magnum-world-gallery>.magnum-world[data-mj-world-composition="gallery"] .magnum-world-image{display:grid;grid-template-columns:var(--mj-world-columns);align-items:center;gap:1rem;padding:1.4rem!important}
+ .sovereign .im-world-library .magnum-world-gallery>.magnum-world[data-mj-world-composition="gallery"] .im-world-interior{display:flex;flex-direction:column;align-items:stretch}
+ .sovereign .im-world-library .magnum-world-gallery>.magnum-world:is(.r2-world-imperial,.r2-world-heritage) .magnum-world-copy{align-items:center;text-align:center}
+ .sovereign .im-world-library .magnum-world-gallery>.magnum-world[data-mj-world-composition="panorama"] .magnum-world-image{display:flex;flex-direction:column}
+ .sovereign .im-world-library .magnum-world-gallery>.magnum-world[data-mj-world-composition="panorama"] .im-world-interior{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,.3fr);align-items:center;width:100%;max-width:620px;margin-left:auto}
+}
+@media(max-width:699px){
+ .sovereign .im-world-library .magnum-world-gallery>.magnum-world[data-mj-world-composition]{grid-template-areas:"image" "copy"}
+ .sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-image>.royale-photo{aspect-ratio:16/10!important}
+ .sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-actions{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+ .sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-actions a{justify-content:center;text-align:center;min-height:48px}
+}

@@ -108,3 +108,8 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Website preview now uses validated design palette from the same engine as Architect; actual fictional room fixture descriptions, contextual dining/experience copy, explicit sample reservation steps. Preserve six pages, three themes and two device modes.
 - Desktop dining uses a wide editorial image and centred story; gallery uses asymmetric composition; mobile actions occupy available width. Footer no longer defaults to Ivory House after changing theme: selected property's own link stays inside its visible preview, and overall footer points to Twelve Worlds. No real menus, inventory or bookings implied.
 - Added native tests and browser handoff geometry gate. Browser acceptance and image review remain pending. No actual tenant or infrastructure changes.
+
+## M06 second increment — twelve authored compositions
+- M06.1 commit 17448e831b319af7b88991fb0e82df8c1a4aaf6d live 09:03:07 UTC; native suite 363/363.
+- Twelve authored recipes across editorial, reverse, gallery and panorama families, collection palette, per-world crops and focal points. Mobile keeps image-first layout, full-width actions. Character visible without opening details. Original native controls, two reference images, links and disclaimers preserved.
+- Return to collection section from each world. Existing direct fragment behavior retained (deep-linked target may coexist with selected world until fragment cleared). Browser and physical acceptance pending; no new media or paid resources.

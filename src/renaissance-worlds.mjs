@@ -35,11 +35,31 @@ const worldOrder=['signature','imperial','metropolitan','mediterranean','alpine'
 const worldCharacter={
  signature:'Quiet editorial · generous whitespace',imperial:'Ceremonial symmetry · grand arrival',metropolitan:'Urban geometry · typographic contrast',mediterranean:'Sunlit courtyard · relaxed editorial',alpine:'Panoramic landscape · grounded typography',nordic:'Functional grid · minimal composition',heritage:'Framed architecture · historic proportions',coastal:'Horizon-led · airy typography','urban-loft':'Industrial asymmetry · graphic structure',wellness:'Restorative rhythm · soft proportions',desert:'Expansive negative space · earth tones','avant-garde':'Sculptural offset · expressive geometry'
 };
+// Authored composition recipes, never user-controlled CSS.
+const worldRecipes=Object.freeze({
+ signature:['editorial','16/10','16/9','52% 50%','1.2fr .8fr'],
+ imperial:['gallery','16/9','4/3','50% 40%','1fr 1fr'],
+ metropolitan:['reverse','4/3','16/9','52% 50%','.85fr 1.15fr'],
+ mediterranean:['editorial','5/4','3/2','50% 52%','1.08fr .92fr'],
+ alpine:['panorama','21/9','16/9','50% 45%','1.3fr .7fr'],
+ nordic:['reverse','4/5','4/3','50% 50%','.95fr 1.05fr'],
+ heritage:['gallery','16/10','3/2','50% 45%','1fr 1fr'],
+ coastal:['panorama','2/1','16/10','52% 48%','1.1fr .9fr'],
+ 'urban-loft':['reverse','5/4','3/2','50% 50%','.7fr 1.3fr'],
+ wellness:['editorial','4/3','16/10','50% 55%','1fr 1fr'],
+ desert:['panorama','21/9','4/3','50% 52%','1.15fr .85fr'],
+ 'avant-garde':['gallery','16/9','5/4','50% 40%','.8fr 1.2fr']
+});
+export function worldComposition(id){
+ if(!Object.hasOwn(worldRecipes,id))throw Error('Unknown collection');
+ const [family,cover,interior,focal,columns]=worldRecipes[id];return {family,cover,interior,focal,columns};
+}
 export function renderWorlds(collections){
  const ordered=worldOrder.map(id=>collections.find(c=>c.id===id)).filter(Boolean);
  return '<div class="r2-worlds magnum-worlds sovereign-worlds im-world-library"><div class="r2-world-intro"><span>THE DESIGN LIBRARY / '+ordered.length+' WORLDS</span><p>Choose an architectural identity. Explore its composition, interior reference and design language.</p></div><fieldset class="im-world-picker"><legend>Choose your design collection</legend>'+ordered.map((c,i)=>'<input type="radio" name="im-world" id="im-world-'+e(c.id)+'"'+(i===0?' checked':'')+'>').join('')+'<div class="magnum-world-index">'+ordered.map((c,i)=>'<label for="im-world-'+e(c.id)+'"><small>'+String(i+1).padStart(2,'0')+'</small><strong>'+e(c.name)+'</strong></label>').join('')+'</div><div class="magnum-world-gallery">'+ordered.map((c,i)=>{
-  const d=royaleDirection(c.id),p=designProfile(c.id);
-  return '<article id="world-'+e(c.id)+'" class="r2-world magnum-world r2-world-'+e(c.id)+'"><div class="magnum-world-image">'+royalePhoto(d.hero,{width:1000,credit:true})+'<span class="magnum-world-number">'+String(i+1).padStart(2,'0')+'</span><div class="im-world-interior">'+royalePhoto(d.interior,{width:480,credit:true})+'<span>INTERIOR REFERENCE</span></div></div><div class="magnum-world-copy"><p class="ga-kicker">'+e(c.name.toUpperCase())+' / FICTIONAL CONCEPT</p><h3>'+e(c.hotel)+'</h3><p class="magnum-world-tagline">'+e(c.tagline)+'</p><details class="sovereign-world-notes"><summary>Design notes &amp; palette</summary><p>'+e(c.description)+'</p><p class="magnum-world-character">'+e(worldCharacter[c.id])+'</p><div class="r2-world-palette" aria-label="Collection palette"><span class="r2-swatch r2-swatch-paper">'+e(p.paper)+'</span><span class="r2-swatch r2-swatch-ink">'+e(p.ink)+'</span><span class="r2-swatch r2-swatch-accent">'+e(p.accent)+'</span></div><p class="r2-world-materials">'+e(d.materials)+'</p></details><div class="magnum-world-actions">'+a('/demo/'+c.slug,'Experience this world','ga-button')+a('/welcome?collection='+encodeURIComponent(c.id),'Make it yours')+a('/composer-demo?collection='+encodeURIComponent(c.id),'Open Architect')+'<a class="im-world-permalink" href="#world-'+e(c.id)+'">Collection link</a></div></div></article>';
+  const d=royaleDirection(c.id),p=designProfile(c.id),recipe=worldComposition(c.id);
+  const vars=['--mj-world-paper:'+p.paper,'--mj-world-ink:'+p.ink,'--mj-world-primary:'+p.primary,'--mj-world-accent:'+p.accent,'--mj-world-cover:'+recipe.cover,'--mj-world-interior:'+recipe.interior,'--mj-world-focal:'+recipe.focal,'--mj-world-columns:'+recipe.columns].join(';');
+  return '<article id="world-'+e(c.id)+'" class="r2-world magnum-world r2-world-'+e(c.id)+'" data-mj-world-composition="'+e(recipe.family)+'" style="'+e(vars)+'"><div class="magnum-world-image">'+royalePhoto(d.hero,{width:1000,credit:true})+'<span class="magnum-world-number">'+String(i+1).padStart(2,'0')+'</span><div class="im-world-interior">'+royalePhoto(d.interior,{width:480,credit:true})+'<span>INTERIOR REFERENCE</span></div></div><div class="magnum-world-copy"><p class="ga-kicker">'+e(c.name.toUpperCase())+' / FICTIONAL CONCEPT</p><h3>'+e(c.hotel)+'</h3><p class="magnum-world-tagline">'+e(c.tagline)+'</p><p class="mj-world-character">'+e(worldCharacter[c.id])+'</p><details class="sovereign-world-notes"><summary>Design notes &amp; palette</summary><p>'+e(c.description)+'</p><div class="r2-world-palette" aria-label="Collection palette"><span class="r2-swatch r2-swatch-paper">'+e(p.paper)+'</span><span class="r2-swatch r2-swatch-ink">'+e(p.ink)+'</span><span class="r2-swatch r2-swatch-accent">'+e(p.accent)+'</span></div><p class="r2-world-materials">'+e(d.materials)+'</p></details><div class="magnum-world-actions">'+a('/demo/'+c.slug,'Experience this world','ga-button')+a('/welcome?collection='+encodeURIComponent(c.id),'Make it yours')+a('/composer-demo?collection='+encodeURIComponent(c.id),'Open Architect')+'<a class="im-world-permalink" href="#world-'+e(c.id)+'">Collection link</a><a class="mj-world-index-return" href="#l05">Back to collections ↑</a></div></div></article>';
  }).join('')+'</div></fieldset><p class="ga-note">Fictional concepts. Twelve distinct credited cover references and twelve distinct primary interior references. Secondary references are reused across some directions. New source pages have author and license information; image loading, crop and property rights remain subject to review. These are not photographs of the fictional properties.</p></div>';
 }
 export function renderReserveShowcase(){

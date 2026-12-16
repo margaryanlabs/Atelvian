@@ -173,6 +173,8 @@ try{
      await evaluate('document.querySelector('+JSON.stringify('label[for="'+id+'"]')+').click()');
      const visible=await evaluate("([...document.querySelectorAll('.im-world-library .magnum-world')].filter(x=>x.getClientRects().length).map(x=>x.id))");
      check(visible.length===1&&visible[0]===id.replace('im-world-','world-'),label+' I07 '+id,visible);
+     const recipe=await evaluate("(()=>{const p=[...document.querySelectorAll('.im-world-library .magnum-world')].find(x=>x.getClientRects().length);return {family:p.dataset.mjWorldComposition,paper:p.style.getPropertyValue('--mj-world-paper'),cover:p.style.getPropertyValue('--mj-world-cover')}})()");
+     check(['editorial','reverse','gallery','panorama'].includes(recipe.family)&&/^#[0-9a-f]{6}$/i.test(recipe.paper)&&!!recipe.cover,label+' M06.2 composition '+id,recipe);
     }
     for(const theme of ['signature','heritage','metropolitan']){
      await evaluate('document.querySelector('+JSON.stringify('label[for="im-web-'+theme+'"]')+').click()');
