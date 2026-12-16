@@ -14,7 +14,7 @@ export function guestOS(c) {
   const stages=['requested','assigned','accepted','in_progress','completed'];
   const requests=`<section id="requests" class="rn-guest-requests"><div class="rn-guest-section-title"><h2>${t('My requests','Мои запросы')}</h2><small>${pending} ${t('open','открыто')}</small></div>
     ${guest.requests.length?guest.requests.toReversed().map(r=>`<article class="rn-guest-request"><div><strong>${task(r.kind)}</strong><span>${status(r.status)}</span></div><div class="rn-guest-progress" aria-label="${status(r.status)}">${stages.map((key,i)=>`<span class="${i<=stages.indexOf(r.status)?'done':''}"></span>`).join('')}</div><small>${t('Updated in this demo session','Статус текущей демосессии')}</small></article>`).join(''):`<p class="rn-guest-empty">${t('No service requests yet. Choose a service to get started.','Пока нет запросов. Выберите услугу, чтобы начать.')}</p>`}
-    ${action(url('owner',{},'requests'),t('Continue as staff · Demo','Перейти к персоналу · Демо'),'up','text-link')}</section>`;
+    ${action(url('owner',{view:'reception'},'requests'),t('Continue as staff · Demo','Перейти к персоналу · Демо'),'up','text-link')}</section>`;
   const response=result?`<div class="answer rn-chat-answer" id="answer" role="status"><span class="rn-guest-kicker">${t('Concierge','Консьерж')}</span>
     ${result.kind==='answer'?`<p>${e(result.answer)}</p><small>${t('Source · Hotel guide','Источник · Справочник отеля')}</small>`:
     result.kind==='confirmation_required'?`<p>${task(result.service)} · ${t('Confirm this sample request?','Подтвердить демозапрос?')}</p>${post('request')}${hidden('proposal',result.proposalId)}${submit(t('Confirm request','Подтвердить'))}</form>`:
