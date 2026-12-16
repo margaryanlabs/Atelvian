@@ -629,3 +629,39 @@ for(const lab of all('[data-pf-growth-lab]')){
   lab.querySelector('[data-pf-lab-reset]').addEventListener('click',()=>{fields.impressions.value='10000';fields.clicks.value='500';fields.inquiries.value='25';update(true)});
   update(true);
 }
+
+// P07: device-local visual diagnostics, explicitly opted in on the public demo.
+for(const qa of all('[data-pf-visual-qa]')){
+  const out=qa.querySelector('[data-pf-qa-output]'),run=qa.querySelector('[data-pf-qa-run]'),copy=qa.querySelector('[data-pf-qa-copy]'),status=qa.querySelector('[data-pf-qa-status]');
+  const message=key=>qa.querySelector('[data-pf-qa-'+key+']').textContent;
+  const lab={lcpMs:null,cls:null,start:null,last:null,value:0};
+  try{new PerformanceObserver(list=>{for(const e of list.getEntries())lab.lcpMs=Math.round(e.startTime)}).observe({type:'largest-contentful-paint',buffered:true})}catch{}
+  try{new PerformanceObserver(list=>{if(lab.cls===null)lab.cls=0;for(const e of list.getEntries())if(!e.hadRecentInput){
+    if(lab.start===null||e.startTime-lab.last>1000||e.startTime-lab.start>5000){lab.start=e.startTime;lab.value=0}
+    lab.last=e.startTime;lab.value+=e.value;lab.cls=Math.max(lab.cls,lab.value);
+  }}).observe({type:'layout-shift',buffered:true})}catch{}
+  const visible=el=>el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
+  const label=el=>el.tagName.toLowerCase()+(el.classList.length?'.'+[...el.classList].slice(0,2).join('.'):'');
+  function clippedByScroller(el){
+    for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){
+      if(!['auto','scroll','hidden','clip'].includes(getComputedStyle(p).overflowX))continue;
+      const r=p.getBoundingClientRect();
+      if(r.left>=-1&&r.right<=innerWidth+1)return true;
+    }
+    return false;
+  }
+  function measure(){
+    const nav=performance.getEntriesByType('navigation')[0],resources=performance.getEntriesByType('resource');
+    const scenes=all('main#content > .scene').map(scene=>{
+      const nodes=[...scene.querySelectorAll('h1,h2,h3,h4,button,input,select,a.cta')].filter(visible);
+      const overflow=nodes.filter(el=>{const r=el.getBoundingClientRect();return (r.left< -1||r.right>innerWidth+1)&&!clippedByScroller(el)});
+      const images=[...scene.querySelectorAll('img')].filter(visible);
+      return {id:scene.id,overflowCount:overflow.length,examples:overflow.slice(0,8).map(label),images:{total:images.length,loaded:images.filter(i=>i.complete&&i.naturalWidth>0).length,pending:images.filter(i=>!i.complete).length,failed:images.filter(i=>i.complete&&!i.naturalWidth).length}};
+    });
+    const roles=all('.sg-ops-panel:not([hidden]) .sg-ops-devices > section').filter(visible).map(el=>{const r=el.getBoundingClientRect();return {width:Math.round(r.width),top:Math.round(r.top),left:Math.round(r.left)}});
+    const viewer=get('[data-sg-viewer]'),stage=get('.rn-device-pair:not([hidden]) .rn-browser .pf-site-viewport');
+    return {scope:'public preview / device-local snapshot / not field CWV or artistic acceptance',viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio,visualWidth:Math.round(visualViewport?.width??innerWidth),documentWidth:document.documentElement.scrollWidth},scenes,operations:{roles,sameRow:roles.length===3&&roles.every(r=>Math.abs(r.top-roles[0].top)<=2)},website:{mode:viewer?.dataset.sgMode??null,columns:stage&&visible(stage)?getComputedStyle(stage).gridTemplateColumns:null},performance:{lcpMs:lab.lcpMs,cls:lab.cls===null?null:Number(lab.cls.toFixed(4)),ttfbMs:nav?Math.round(nav.responseStart-nav.requestStart):null,resourceCount:resources.length,transferredResourceBytes:resources.reduce((s,r)=>s+r.transferSize,0),externalResourceCount:resources.filter(r=>new URL(r.name,location.href).origin!==location.origin).length}};
+  }
+  run.addEventListener('click',()=>{out.value=JSON.stringify(measure(),null,2);copy.disabled=false;status.textContent=message('ready')});
+  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.value);status.textContent=message('copied')}catch{out.focus();out.select();status.textContent=message('select')}});
+}
