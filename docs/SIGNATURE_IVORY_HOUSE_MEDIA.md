@@ -31,3 +31,13 @@ Place derivatives in public/private-collection/concept-media/signature/<role>-<w
 - Real photographs or original generated photoreal imagery labeled as fictional conceptual visuals.
 - 320/390/829/1440/1920 width checks, image decode and gallery navigation.
 - Real hotel profile and existing demo reservations unchanged; applying a style preserves hotel identity and its own media.
+
+## PERFECTION P02 — first reference
+Generated original fictional courtyard reference c73e5542-c1d3-4dbe-9f02-fccfebb738cd on 2026-12-16. Actual source 1672 × 941 pixels, SHA256 04ca1962ec852afa26010bc03bbde87e76b2359abd8234e388292dbc29f4125a. This is a visual reference, not an approved master: it does not meet the 2400px long-edge requirement. No upscaling. The other eleven roles remain to be produced, using this architecture as reference.
+
+New offline staging command:
+`python scripts/prepare-concept-media.py signature /path/to/masters /path/to/non-public-staging`
+
+Requires Pillow. Generates only derivatives supported by the original dimensions, decodes each derivative, records SHA256 and exact dimensions, detects duplicate decoded pixels and invalid or ambiguous sources, and writes a non-approved review.json. It refuses nested source/output and public staging paths. Existing staging is not overwritten. A complete review report is not approval; use the existing explicit registration procedure only after full media and rights review.
+
+Actual reference staging: 640 × 360 WebP (80,208 bytes), 1280 × 720 WebP (265,422 bytes). No 1920 variant. Binary files are local to the working environment, not committed: direct binary transfer from the generated file to GitHub was unavailable. Manifest stays empty; the current hosted collection remains an architectural sketch. No release or paid service used.
