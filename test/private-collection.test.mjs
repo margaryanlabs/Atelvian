@@ -217,8 +217,8 @@ test('booking HTTP review and actions require the same viewer and explicit conse
   const result=await request('/preview/action',a.cookie,{...submit,consent:'on'});
   assert.equal(result.status,303);
   assert.match(result.headers.get('location'),/view=sent#reserve$/);
-  assert.match((await request('/preview/owner',a.cookie)).body,/2080-03-05/);
-  assert.doesNotMatch((await request('/preview/owner',b.cookie)).body,/2080-03-05/);
+  assert.match((await request('/preview/owner?view=reservations',a.cookie)).body,/2080-03-05/);
+  assert.doesNotMatch((await request('/preview/owner?view=reservations',b.cookie)).body,/2080-03-05/);
 });
 
 test('QR entry accepts only a short configured HTTPS origin and targets the public demonstration',()=>{
@@ -296,8 +296,8 @@ test('Imperial guest and owner workspaces retain the localized session controls 
     assert.ok(field(guest.body,'csrf'));
     const owner=await request('/preview/owner?lang='+lang,landing.cookie);
     assert.equal(owner.status,200);
-    assert.match(owner.body,/class="imperial-office-dashboard"/);
-    for(const id of ['overview','inquiries','requests','model']) assert.ok(owner.body.includes('id="'+id+'"'));
+    assert.match(owner.body,/class="rn-owner-kpis"/);
+    assert.match(owner.body,/id="overview"/);
     const invitation=await request('/preview/invitation?lang='+lang,landing.cookie);
     assert.equal(invitation.status,200);
     assert.match(invitation.body,/class="paper proposal-card imperial-proposal"/);
@@ -371,5 +371,40 @@ test('Renaissance Guest OS selects one workspace and preserves the confirmed ser
     const services=await request(confirm.headers.get('location').slice(base.length),r.cookie);
     assert.match(services.body,/class="rn-guest-request"/);
     assert.match(services.body,/data-guest-view="services">/);
+  }
+});
+
+test('Renaissance owner workspaces route one synthetic request through reception and staff',async t=>{
+  const request=await serve(t,createServer());
+  const guest=await request('/preview/guest');
+  const csrf=field(guest.body,'csrf');
+  const ask=await request('/preview/action',guest.cookie,{csrf,op:'ask',question:'towels'});
+  assert.equal(ask.status,303);
+  const answer=await request(ask.headers.get('location').slice(base.length),guest.cookie);
+  const confirmation=await request('/preview/action',guest.cookie,{csrf,op:'request',proposal:field(answer.body,'proposal')});
+  assert.equal(confirmation.status,303);
+  const desk=await request('/preview/owner?view=reception',guest.cookie);
+  assert.equal(desk.status,200);
+  assert.match(desk.body,/id="requests"/);
+  assert.match(desk.body,/name="returnView" value="reception"/);
+  const assign=await request('/preview/action',guest.cookie,{csrf,op:'advance',id:field(desk.body,'id'),version:field(desk.body,'version'),returnView:'reception'});
+  assert.equal(assign.status,303);
+  assert.match(assign.headers.get('location'),/view=reception#requests$/);
+  for(const expected of ['assigned','accepted','in_progress']){
+    const staff=await request('/preview/owner?view=housekeeping',guest.cookie);
+    assert.equal(staff.status,200);
+    assert.match(staff.body,/name="returnView" value="housekeeping"/);
+    const advance=await request('/preview/action',guest.cookie,{csrf,op:'advance',id:field(staff.body,'id'),version:field(staff.body,'version'),returnView:'housekeeping'});
+    assert.equal(advance.status,303,expected);
+    assert.match(advance.headers.get('location'),/view=housekeeping#requests$/);
+  }
+  const complete=await request('/preview/guest?view=services',guest.cookie);
+  assert.match(complete.body,/Completed/);
+  const other=await request('/preview/owner?view=housekeeping');
+  assert.doesNotMatch(other.body,/name="version"/);
+  for(const view of ['overview','reservations','reception','housekeeping','maintenance','economics']){
+    const r=await request('/preview/owner?lang=ru&view='+view,guest.cookie);
+    assert.equal(r.status,200);
+    assert.match(r.body,/class="rn-owner-app"/);
   }
 });
