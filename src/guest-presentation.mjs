@@ -29,3 +29,19 @@ export function renderRoomCareStatus(input={}){
  const state=roomCareState(input);
  return '<section class="mj-room-care" data-care-state="'+e(state.kind)+'" aria-label="Room care example"><p class="mj-care-kicker">ROOM CARE / SAMPLE</p><strong>'+e(state.title)+'</strong><p>'+e(state.copy)+'</p></section>';
 }
+
+// Only matching stages of the supported reference workflows can be linked.
+export function careReplayHandoff(service,stage,{dnd=false,blocked=false}={}){
+ if(dnd||blocked||!Number.isInteger(stage)||stage<1||stage>4)return null;
+ const role=service==='cleaning'?'housekeeping':service==='maintenance'?'maintenance':null;
+ return role?'/staff-demo?role='+role+'&step='+(stage-1)+'&dnd=0':null;
+}
+export function careGuestHandoff(kind,status,{dnd=false}={}){
+ const stage=careStages.findIndex(([id])=>id===status);
+ if(dnd||stage<1||!['cleaning','maintenance'].includes(kind))return null;
+ return '/guest-demo?view=requests&service='+kind+'&step='+stage+'&dnd=0';
+}
+export function careJourneyMessage(stage,blocked=false){
+ if(blocked)return 'Privacy prevents this sample workflow from continuing. Review privacy before restarting.';
+ return ['Review the chosen service before starting.','The example request is recorded in the isolated replay.','The example task has been assigned to the hotel team.','The example team has acknowledged the task.','The example service is underway. No live arrival estimate is available.','The example service is complete. You may leave a sample rating.'][stage+1]??'No status is available.';
+}

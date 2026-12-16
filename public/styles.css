@@ -3148,3 +3148,14 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .im-guest-space .stay-dnd{flex-direction:column;align-items:stretch}
  .im-guest-space .stay-dnd .stay-button{width:100%}
 }
+
+/* MAJESTY M07.2 — resumable sample service and corresponding team example. */
+.im-guest-space .mj-current-request{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;padding:1rem;margin:1rem 0;background:#fffdf8;border:1px solid #c9bba6;border-left:4px solid #937657;border-radius:4px}
+.im-guest-space .mj-current-request h2{font:400 clamp(1.25rem,2.5vw,1.8rem)/1.25 Georgia,serif;margin:.35rem 0;color:#142c25}
+.im-guest-space .mj-current-request p{font-size:.875rem;line-height:1.5;margin:.3rem 0;color:#526157}
+.im-guest-space .mj-current-request .stay-button{min-height:48px;text-align:center;white-space:normal}
+.im-guest-space .mj-care-message{padding:.85rem;background:#e8ede5;border-left:3px solid #35594a;color:#142c25;font-size:.9375rem;line-height:1.5}
+.im-team-command .mj-staff-guest-return{display:grid;gap:.3rem;margin:.8rem 0 0}
+.im-team-command .mj-staff-guest-return a{display:inline-flex;align-items:center;min-height:48px}
+.im-team-command .mj-staff-guest-return small{font-size:.8125rem;line-height:1.5}
+@media(max-width:699px){.im-guest-space .mj-current-request{grid-template-columns:minmax(0,1fr);gap:.6rem}.im-guest-space .mj-current-request .stay-button{width:100%}.im-guest-space .stay-panel>.stay-button{min-height:48px;width:100%;text-align:center}}

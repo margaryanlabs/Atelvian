@@ -1,5 +1,6 @@
 import {sampleQuantity,renderServiceQuote,guestServiceHref,commerceJourney,serviceDetailsFor} from './commerce-presentation.mjs';
 import {serviceProgress,roomSignal} from './command-reborn.mjs';
+import {careGuestHandoff} from './guest-presentation.mjs';
 // Role-focused, fictional staff experience; not a login or role-switch for real data.
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roles=[['reception','Reception','A warm welcome.'],['housekeeping','Housekeeping','Every detail matters.'],['maintenance','Maintenance','Care for every space.'],['restaurant','Dining team','Service with intention.'],['manager','Manager','A hotel in harmony.']];
@@ -16,7 +17,7 @@ const link=(u,t,cls='ga-button')=>'<a class="'+cls+'" href="'+e(u)+'">'+e(t)+' <
 const metric=(t,v)=>'<article class="team-metric"><small>'+e(t)+'</small><strong>'+e(v)+'</strong></article>';
 const panel=(t,b)=>'<section class="team-panel"><h2>'+e(t)+'</h2>'+b+'</section>';
 const status=x=>'<span class="team-status">'+e(label(x))+'</span>';
-const taskCard=(t,s)=>'<article class="team-task'+(t.dnd?' sv-task-blocked':'')+'"><div><p class="ga-index">ROOM '+e(t.room)+'</p><h3>'+e(service[t.kind]??'Service request')+'</h3>'+status(t.status)+'</div><div class="im-team-task-privacy"><small>ROOM PRIVACY</small><strong>'+(t.dnd?'Do not disturb':'Off')+'</strong></div>'+serviceProgress(t.status)+'<p>'+(t.dnd?'Privacy mode is active. Do not enter.':'Follow your hotel’s service procedure.')+'</p>'+((s.role==='housekeeping'||s.role==='maintenance')&&t.status!=='completed'&&!(t.dnd&&t.status==='accepted')?link(href(s,{step:s.step+1}),({assigned:'Preview acceptance',accepted:'Preview start',in_progress:'Preview completion'})[t.status]??'Preview update'):'')+'</article>';
+const taskCard=(t,s)=>'<article class="team-task'+(t.dnd?' sv-task-blocked':'')+'"><div><p class="ga-index">ROOM '+e(t.room)+'</p><h3>'+e(service[t.kind]??'Service request')+'</h3>'+status(t.status)+'</div><div class="im-team-task-privacy"><small>ROOM PRIVACY</small><strong>'+(t.dnd?'Do not disturb':'Off')+'</strong></div>'+serviceProgress(t.status)+'<p>'+(t.dnd?'Privacy mode is active. Do not enter.':'Follow your hotel’s service procedure.')+'</p>'+((s.role==='housekeeping'||s.role==='maintenance')&&t.status!=='completed'&&!(t.dnd&&t.status==='accepted')?link(href(s,{step:s.step+1}),({assigned:'Preview acceptance',accepted:'Preview start',in_progress:'Preview completion'})[t.status]??'Preview update'):'')+((s.role==='housekeeping'||s.role==='maintenance')&&careGuestHandoff(t.kind,t.status,{dnd:t.dnd})?'<p class="mj-staff-guest-return">'+link(careGuestHandoff(t.kind,t.status,{dnd:t.dnd}),'View matching guest example','ga-link')+'<small>Independent replay, not a synchronized guest session.</small></p>':'')+'</article>';
 export function renderStaffExperience(s,d){
  const current=roles.find(x=>x[0]===s.role),nav='<nav class="team-nav" aria-label="Explore staff roles">'+roles.map(([id,name])=>'<a href="'+e(href(s,{role:id,step:0,dnd:false}))+'"'+(id===s.role?' aria-current="page"':'')+'>'+e(name)+'</a>').join('')+'</nav>';
  let body='';

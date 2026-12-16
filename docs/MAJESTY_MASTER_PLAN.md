@@ -124,3 +124,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Shared room-care state panel distinguishes unknown, reference, progress, completed and privacy. Only actual completed housekeeping replay shows ready; other service completion never implies readiness. DND has presentation precedence. Existing isolated operations replay is unchanged.
 - Blocked cleaning concierge action opens home privacy controls rather than an inactive request. Privacy changes explicitly restart the sample replay. Five guest views retained. Mobile landing removes decorative phone frame and expands usable space, direct full guest link, clearer actions. No real guest data, external notification or production mutations.
 - Regression tests added; visual browser/device verification remains pending.
+
+## M07 second increment — request continuity and guest/team handoff
+- M07.1 commit 52f3a9e77535c3ab795eafaaee8e81baec75c8a3 live at 09:51:55 UTC; native suite 369/369.
+- Current request card on guest home and concierge preserves the existing URL replay when tracking. Starting a new sample request replaces the replay, explicitly disclosed. Added contextual messages for each actual service stage, not fabricated ETA.
+- Bidirectional corresponding-stage links for housekeeping and maintenance from assigned through completed. No handoff when unassigned, blocked, DND active or unsupported towels workflow. Staff and guest are independent isolated replays, not synchronized tasks. Existing domain engine unchanged. No real notifications, identity, tenant mutations or paid resources.
+- Native regressions added. Browser/device review remains pending.
