@@ -374,3 +374,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - 2a56e3f scopes P11.2 fullscreen grid rules to the website dialog only, avoiding unintended changes to the Discovery Studio dialog. Adds desktop frame width bounds, wrapping for navigation and long hotel names, and minimum control sizes.
 - da568ce extends optional browser acceptance with separate dialog display and frame overflow assertions. Four source-level checks passed: isolated selectors, desktop frame limit, navigation width bounds and retained short-screen fallback. These are not computed browser layout checks. CI status: [{"id":49809398482,"status":"completed","conclusion":"startup_failure"}]. Browser acceptance remains unexecuted; P13.2 is not visually accepted.
 - No preview deployment, production/SOMI/database/paid-resource changes.
+
+
+### P13.3 — Fold continuity and unfolded composition
+- 84a9eab introduces a per-viewport scroll memory shared by inline and fullscreen Website Studio, captures before tab/device switches and restores the destination viewport. Desktop and Fold use the same browser node, Mobile retains its separate viewport; hidden nodes cannot overwrite recorded positions. Eight deterministic helper checks passed in isolation, including distinct pages, hidden nodes and explicit top reset. Browser resize can clamp offsets; exact restoration remains subject to actual layout acceptance.
+- 03b7d47 adds balanced two-pane composition between 601 and 1100 CSS pixels, compact navigation and safe-area spacing. Width-based Auto mode is retained; this does not detect a physical hinge. 50de35d adds browser regression assertions for sequential resize without resetting session, page retention, scroll memory and manual mode persistence.
+- Actual browser/physical Fold acceptance not executed. CI query: [{"id":49817550459,"status":"completed","conclusion":"startup_failure"}]. No preview deployment, production, SOMI, database or paid-resource changes.
