@@ -361,12 +361,34 @@ for (const form of all('form.booking')) {
   syncDates();
 }
 get('.review>a')?.addEventListener('click',()=>{get('#edit').open=true});
-// Keep selected room photography aligned with the same form used by the server.
+// P03: a local indicative quote. Never submit or override the server quote.
 for(const form of all('[data-rn-booking]')){
-  const room=form.elements.room;
-  const cards=[...form.closest('.rn-booking-layout').querySelectorAll('[data-rn-room]')];
-  const sync=()=>{for(const card of cards)card.hidden=card.dataset.rnRoom!==room.value};
-  room.addEventListener('change',sync);
+  const {room,guests,arrival,departure}=form.elements;
+  const layout=form.closest('.rn-booking-layout');
+  const cards=[...layout.querySelectorAll('[data-rn-room]')];
+  const buttons=[...layout.querySelectorAll('[data-pf-room]')];
+  const extras=[...form.querySelectorAll('[data-pf-price]')];
+  const money=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:form.dataset.currency});
+  const fields=['nights','room-total','extra-total','stay-total'].map(k=>form.querySelector('[data-pf-'+k+']'));
+  const sync=()=>{
+    const card=cards.find(c=>c.dataset.rnRoom===room.value);
+    for(const c of cards)c.hidden=c!==card;
+    for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.pfRoom===room.value));
+    const nights=(departure.valueAsNumber-arrival.valueAsNumber)/86400000;
+    const guestsCount=Number(guests.value),rate=Number(card?.dataset.night);
+    const valid=card&&arrival.validity.valid&&departure.validity.valid&&guests.validity.valid&&Number.isInteger(guestsCount)&&guestsCount>=1&&guestsCount<=Number(guests.max)&&Number.isInteger(nights)&&nights>=1&&nights<=90&&Number.isFinite(rate)&&rate>=0;
+    const extra=extras.filter(x=>x.checked).reduce((sum,x)=>sum+Math.round(Number(x.dataset.pfPrice)*100),0);
+    const subtotal=Math.round(rate*100)*nights;
+    const values=valid?[String(nights),money.format(subtotal/100),money.format(extra/100),money.format((subtotal+extra)/100)]:['—','—','—','—'];
+    fields.forEach((el,i)=>{if(el)el.textContent=values[i]});
+  };
+  for(const button of buttons)button.addEventListener('click',()=>{
+    const choice=button.dataset.pfRoom;
+    if(!cards.some(c=>c.dataset.rnRoom===choice))return;
+    room.value=choice;room.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  form.addEventListener('input',sync);
+  form.addEventListener('change',sync);
   sync();
 }
 const imperialROI=get('[data-imperial-roi]');
@@ -392,6 +414,16 @@ if(imperialROI) {
       imperialROI.querySelector('[data-rn-current-fee]').textContent=money.format(current);
       imperialROI.querySelector('[data-rn-modeled-fee]').textContent=money.format(current-saving);
       imperialROI.querySelector('[data-rn-gross]').textContent=money.format(saving);
+      for(const row of imperialROI.querySelectorAll('[data-pf-scenario]')){
+        const n=Number(row.dataset.pfScenario);
+        const monthly=current*n/100-Number(imperialROI.dataset.cost);
+        row.querySelector('[data-pf-net]').textContent=money.format(monthly);
+        row.querySelector('[data-pf-year]').textContent=money.format(monthly*12-Number(imperialROI.dataset.setup));
+        row.classList.toggle('selected',n===shift);
+      }
+      const threshold=imperialROI.querySelector('[data-pf-break-even]');
+      const cost=Number(imperialROI.dataset.cost);
+      if(threshold)threshold.textContent=cost===0?'0%':current>0&&cost<=current?(cost/current*100).toFixed(1)+'%':'—';
       for(const button of imperialROI.querySelectorAll('[data-rn-preset]'))button.setAttribute('aria-pressed',String(Number(button.dataset.rnPreset)===shift));
     }
   };
