@@ -173,7 +173,7 @@ async function audit(browser,origin,code) {
   assert.match(await page.locator('.rn-guest-stay-cover img').getAttribute('src'),/suite\.webp$/);
   for(const width of [1440,829,390]){
     await page.setViewportSize({width,height:900});
-    assert.equal(await page.locator('.sg-guest-companion').isVisible(),width>600);
+    assert.equal(await page.locator('.sg-guest-companion').isVisible(),width>740);
     await verify();
     await shot('signature-guest-'+width);
   }
@@ -197,7 +197,13 @@ async function audit(browser,origin,code) {
   console.log('Browser: chapters, SEO/GEO, calculator, booking → owner, guest → staff → guest');
   await page.goto(root+'/preview#ecosystem');
   assert.equal(await page.locator('.rn-ecosystem-nodes a').count(),6);
-  assert.equal(await page.locator('.rn-activation-stages article').count(),4);
+  assert.equal(await page.locator('.rn-activation-stages article').count(),6);
+  await page.locator('[data-sg-journey="service"]').click();
+  assert.equal(await page.locator('[data-sg-ecosystem]').getAttribute('data-active'),'guest');
+  await page.locator('[data-sg-route-next]').click();
+  assert.equal(await page.locator('[data-sg-ecosystem]').getAttribute('data-active'),'staff');
+  await page.locator('[data-sg-route-reset]').click();
+  assert.equal(await page.locator('[data-sg-ecosystem]').getAttribute('data-active'),'guest');
   await shot('renaissance-commercial');
   for(const width of [1440,829,390]){
     await page.setViewportSize({width,height:900});
@@ -207,21 +213,31 @@ async function audit(browser,origin,code) {
     for(const href of links){
       await page.goto(href);
       await verify();
-      assert.equal(await page.locator('.rn-concept-hero .rn-concept-art').count(),1);
+      assert.equal(await page.locator('.rn-concept-hero .rn-concept-art, .rn-concept-hero .sg-concept-photo').count(),1);
       assert.ok(await page.locator('.rn-concept-apply a').isVisible());
       assert.equal(await page.locator('input[name=op][value=inquiry]').count(),0);
     }
     console.log('Browser: 12 fictional concepts at '+width);
   }
-  for(const [width,height] of [[1440,900],[829,690],[768,1024],[390,844],[320,620],[884,400]]) {
+  for(const [width,height] of [[1920,1080],[1440,900],[1100,800],[1024,768],[884,690],[829,690],[768,1024],[740,900],[600,800],[390,844],[320,620],[884,400]]) {
     await page.setViewportSize({width,height});
     for(const suffix of ['','?lang=ru','/website?design=signature','/website?design=heritage','/website?design=metropolitan&lang=ru',
-      '/website?design=coastal',...['imperial','mediterranean','alpine','nordic','urban-loft','wellness','desert','avant-garde'].map(id=>'/website?design='+id+'&lang=ru'),'/guest?lang=ru','/owner?lang=ru','/growth?lang=ru','/invitation?lang=ru']) {
+      '/website?design=coastal',...['imperial','mediterranean','alpine','nordic','urban-loft','wellness','desert','avant-garde'].map(id=>'/website?design='+id+'&lang=ru'),'/guest?lang=ru','/guest?view=concierge&lang=ru','/guest?view=services&lang=ru','/guest?view=stay&lang=ru','/owner?lang=ru','/owner?view=reception&lang=ru','/owner?view=housekeeping&lang=ru','/owner?view=maintenance&lang=ru','/owner?view=economics&lang=ru','/owner?view=reservations&lang=ru','/growth?lang=ru','/invitation?lang=ru']) {
       await page.goto(root+'/preview'+suffix);
       await verify();
       if(width===390||width===1440) await shot(width+'-'+suffix.replace(/[^a-z]/gi,''));
     }
-    console.log('Browser: 18 layouts at '+width+'×'+height);
+    await page.goto(root+'/preview/owner?lang=ru');
+    const nav=page.locator('[data-sg-owner-nav]');
+    assert.equal(await nav.evaluate(el=>el.open),width>1100);
+    if(width<=1100){
+      await nav.locator('summary').click();
+      assert.equal(await nav.evaluate(el=>el.open),true);
+      await verify();
+      await nav.locator('summary').click();
+      assert.equal(await nav.evaluate(el=>el.open),false);
+    }
+    console.log('Browser: adaptive route matrix at '+width+'×'+height);
   }
   await page.setViewportSize({width:390,height:844});
   await page.goto(root+'/preview');
@@ -232,9 +248,9 @@ async function audit(browser,origin,code) {
   await click('.menu-toggle');
   await submit('#menu .invitation-link');
   await page.locator('select[name=collection]').selectOption('coastal');
-  await submit('.letter button');
+  await submit('.sg-invitation-workflow form button[type=submit], .sg-invitation-workflow form button')
   await page.locator('.letter input[type=checkbox]').check();
-  await submit('.letter button');
+  await submit('.sg-invitation-workflow form button');
   assert.match(await page.locator('.letter [role=status]').innerText(),/Coastal/);
   await page.reload();
   assert.match(await page.locator('.letter [role=status]').innerText(),/Demo complete/);
@@ -243,9 +259,9 @@ async function audit(browser,origin,code) {
   assert.equal(page.url(),root+'/qa');
   await click('.menu-toggle');
   await submit('#menu .invitation-link');
-  await submit('.letter button');
+  await submit('.sg-invitation-workflow form button');
   await page.locator('.letter input[type=checkbox]').check();
-  await submit('.letter button');
+  await submit('.sg-invitation-workflow form button');
   assert.match(await page.locator('.letter [role=status]').innerText(),/Invitation accepted/);
   await submit('.colophon button');
   await page.locator('[data-unlock]').waitFor();
