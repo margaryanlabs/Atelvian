@@ -255,7 +255,7 @@ test('Imperial cover, service journey and owner overview preserve the demo bound
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
     assert.match(r.body,/class="arrival-copy imperial-arrival rn-arrival-title"/);
-    assert.match(r.body,/class="rn-owner-preview"/);
+    assert.match(r.body,/class="rn-owner-preview sg-executive"/);
     const operations=r.body.match(/<div class="imperial-operations sg-operations-studio" data-tabs data-sg-operations>[\s\S]*?<small class="sg-ops-notice">/)?.[0];
     assert.ok(operations);
     assert.equal((operations.match(/<article class="sg-ops-panel"(?: hidden)?>/g)||[]).length,5);
@@ -445,7 +445,7 @@ test('Renaissance commercial scenes distinguish readiness, sample data and the a
    for(const cls of ['rn-growth-readiness','rn-ecosystem-map','rn-proposal-layout','rn-activation-stages','rn-finale'])assert.ok(r.body.includes('class="'+cls+'"'));
    const growth=await request('/preview/growth?lang='+lang,r.cookie);
    assert.equal(growth.status,200);
-   assert.equal((growth.body.match(/class="rn-growth-source"/g)||[]).length,3);
+   assert.equal((growth.body.match(/class="rn-growth-source"/g)||[]).length,5);
    assert.match(growth.body,lang==='en'?/Not connected/:/Не подключено/);
    assert.match(growth.body,/class="rn-growth-audit"/);
    assert.match(r.body,/view=reception#requests/);
@@ -461,7 +461,7 @@ test('Renaissance uses fifteen stable scene anchors without legacy split frames'
     const ids=[...r.body.matchAll(/<section id="([^"]+)" class="scene [^"]*rn-opening[^"]*"/g)].map(m=>m[1]);
     assert.deepEqual(ids,chapters.map(([id])=>id));
     assert.match(r.body,/class="rn-guest-showcase"/);
-    assert.match(r.body,/class="rn-owner-preview"/);
+    assert.match(r.body,/class="rn-owner-preview sg-executive"/);
     assert.match(r.body,/view=housekeeping#requests/);
   }
 });
@@ -534,4 +534,31 @@ test('Signature cleaning timeline follows real scoped task timestamps',async t=>
  assert.doesNotMatch(done.body,/Not reached/);
  const other=await request('/preview/guest?view=services&lang=en');
  assert.doesNotMatch(other.body,/sg-cleaning-complete/);
+});
+
+test('Signature executive overview and Growth distinguish model records from unavailable live metrics',async t=>{
+ const request=await serve(t,createServer());
+ const owner=await request('/preview/owner?view=overview&lang=en');
+ assert.equal(owner.status,200);
+ assert.match(owner.body,/sg-exec-analysis/);
+ assert.match(owner.body,/sg-exec-ledger/);
+ assert.equal((owner.body.match(/class="sg-exec-bar"/g)||[]).length,7);
+ assert.match(owner.body,/Recognized revenue<\/small><strong>—/);
+ const growth=await request('/preview/growth?lang=en',owner.cookie);
+ assert.equal(growth.status,200);
+ assert.equal((growth.body.match(/class="rn-growth-source"/g)||[]).length,5);
+ assert.match(growth.body,/sg-growth-actions/);
+ assert.match(growth.body,/Not measured/);
+ const csrf=field(owner.body,'csrf')??field((await request('/preview/guest',owner.cookie)).body,'csrf');
+ const ask=await request('/preview/action',owner.cookie,{csrf,op:'ask',question:'cleaning'});
+ assert.equal(ask.status,303);
+ const proposal=field((await request('/preview/guest?view=concierge',owner.cookie)).body,'proposal');
+ assert.equal((await request('/preview/action',owner.cookie,{csrf,op:'request',proposal})).status,303);
+ const pending=await request('/preview/owner?view=reception&filter=requested',owner.cookie);
+ assert.match(pending.body,/sg-exec-filters/);
+ assert.equal((pending.body.match(/class="rn-owner-card rn-owner-task"/g)||[]).length,1);
+ const done=await request('/preview/owner?view=reception&filter=completed',owner.cookie);
+ assert.equal((done.body.match(/class="rn-owner-card rn-owner-task"/g)||[]).length,0);
+ const invalid=await request('/preview/owner?view=reception&filter=constructor',owner.cookie);
+ assert.equal((invalid.body.match(/class="rn-owner-card rn-owner-task"/g)||[]).length,1);
 });
