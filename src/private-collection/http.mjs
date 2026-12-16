@@ -36,9 +36,13 @@ async function perform(c,form,pass) {
       if(form.get('consent')!=='on') throw Error('Consent required');
       s.scenario.quote(form,true);
       return url('website',{view:'sent'},'reserve');
-    case 'ask':
-      s.answer=await s.scenario.ask(form.get('question'),lang);
+    case 'ask': {
+      const question=form.get('question');
+      s.answer=await s.scenario.ask(question,lang);
+      // Keep bounded local demo history. Only the latest proposal can be rendered as actionable.
+      s.dialogue=[...(s.dialogue??[]),{question:question.slice(0,180),lang,kind:s.answer.kind,answer:s.answer.kind==='answer'?s.answer.answer:undefined,service:s.answer.service}].slice(-8);
       return url('guest',{view:'concierge'},'answer');
+    }
     case 'request':
       s.scenario.request(form.get('proposal'));
       delete s.answer;
