@@ -348,7 +348,7 @@ async function audit(browser,origin,code) {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForFunction(()=>!document.querySelector('.pf-concept-enter'));
   assert.ok(await page.locator('.pf-concept-next a').isVisible());
-  await page.locator('.pf-concept-story-nav a').first().click();
+  await page.locator('.pf-concept-story-nav a[href="#concept-materials"]').click();
   assert.ok(page.url().endsWith('#concept-materials'));
   for(const width of [1440,829,390]){
     await page.setViewportSize({width,height:900});
@@ -360,6 +360,8 @@ async function audit(browser,origin,code) {
       await verify();
       assert.equal(await page.locator('.rn-concept-hero .rn-concept-art, .rn-concept-hero .sg-concept-photo').count(),1);
       assert.ok(await page.locator('.rn-concept-apply a').isVisible());
+      assert.equal(await page.locator('.pf-brand-mark').count(),2);
+      assert.equal(await page.locator('.pf-brand-palette>div').count(),4);
       assert.equal(await page.locator('input[name=op][value=inquiry]').count(),0);
     }
     console.log('Browser: 12 fictional concepts at '+width);
