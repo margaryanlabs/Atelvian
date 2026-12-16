@@ -308,3 +308,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - 53f44e1 exposes the existing hotel story with a stable anchor and bilingual navigation. ccc5611 extends style-specific editorial story, experience and reservation layouts for all twelve collections; responsive navigation wraps at Fold widths, forms remain single-column on phones, and focus remains visible. No new service facts or changes to booking logic.
 - 358c874 extends bilingual story-navigation regression coverage. Six structural checks passed on the committed changes: twelve theme selectors, balanced braces, intermediate breakpoint, mobile breakpoint, focus rule and scoped file diff. These are not browser or HTTP tests. GitHub Actions run 49751875624 returned startup_failure; full regression results unavailable. Browser verification and preview deployment remain pending.
 - No approved photography, database changes, production/SOMI or paid-resource changes.
+
+
+### P10.3 — Brand DNA
+- 158477c defines twelve original fictional vector identity frames with bilingual descriptions and type choices; 7ad61cb renders the marks and Brand DNA chapter with wordmark specimen and four labeled palette codes; 776c13d styles responsive boards. The actual hotel's existing monogram/logo is unchanged. These are design proposals, not trademark-cleared or owner-approved logos.
+- 401baee and 8a86caa extend bilingual HTTP and optional browser assertions and preserve direct chapter navigation. Five structural checks on committed identity data passed (12 entries, unique paths, valid type choices, permitted path characters, bilingual labels). These are not visual SVG or full browser tests. No push workflow runs returned for 8a86caa; HTTP and browser regressions remain unexecuted.
+- No preview release, new photography, production/SOMI, database or paid-resource changes.
