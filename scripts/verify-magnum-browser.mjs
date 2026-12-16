@@ -107,7 +107,7 @@ try{
      check(policy.length===2&&policy.every(x=>x.ratio>=4.5),label+' I01 room policy '+id,policy);
     }
     const growthTabs=await audit('.sovereign-growth .r2-choice-tabs label',null,'.r2-choice-tabs');
-    check(growthTabs.length===4&&growthTabs.every(x=>x.inside&&x.ratio>=4.5),label+' I01 landing growth navigation',growthTabs);
+    check(growthTabs.length===5&&growthTabs.every(x=>x.inside&&x.ratio>=4.5),label+' I01 landing growth navigation',growthTabs);
     // I04: one selected product on narrow screens; every product remains reachable.
     if(width<700){
      for(const [id,cls] of [['website','sovereign-laptop'],['guest','sovereign-phone'],['architect','sovereign-architect']]){
@@ -160,6 +160,16 @@ try{
      await evaluate('document.querySelector('+JSON.stringify('label[for="'+id+'"]')+').click()');
      const panels=await evaluate("([...document.querySelectorAll('.im-brand-library .r2-choice-panel')].filter(x=>x.getClientRects().length).map(x=>x.className))");
      check(panels.length===1&&panels[0].split(' ').includes(id),label+' I10 '+id,panels);
+    }
+    // I13: evidence inspection is independent of the selected Growth module.
+    if(width<700){
+     for(const [tab,id,surface,inspector] of [['search','aurora','.sv-search-browser','.sv-search-inspector'],['ai','horizon','.sv-research-window','.sv-observation-panel']]){
+      await evaluate('document.querySelector('+JSON.stringify('label[for="r2-growth-'+tab+'"]')+').click()');
+      await evaluate('document.querySelector('+JSON.stringify('label[for="im-'+id+'-inspection"]')+').click()');
+      const visible=await evaluate('('+((a,b)=>({surface:!!document.querySelector(a)?.getClientRects().length,inspection:!!document.querySelector(b)?.getClientRects().length})).toString()+')('+JSON.stringify(surface)+','+JSON.stringify(inspector)+')');
+      check(!visible.surface&&visible.inspection,label+' I13 mobile '+id+' inspector',visible);
+     }
+     await evaluate("document.querySelector('label[for=r2-growth-overview]').click()");
     }
     // I03: verify reflow of visible paired regions and preserve selected native radio state on resize.
     const pairs=['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.r2-choice-panel:not([hidden]) .sv-synapse-pair','.sovereign-operations .r2-ops-pair','.sovereign-core .r2-core-choice'];
