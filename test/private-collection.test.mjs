@@ -249,13 +249,13 @@ test('Imperial cover, service journey and owner overview preserve the demo bound
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
     assert.match(r.body,/class="arrival-copy imperial-arrival rn-arrival-title"/);
-    assert.match(r.body,/class="imperial-owner"/);
+    assert.match(r.body,/class="rn-owner-preview"/);
     const operations=r.body.match(/<div class="imperial-operations" data-tabs>[\s\S]*?<small class="imperial-ops-note">/)?.[0];
     assert.ok(operations);
     assert.equal((operations.match(/<article(?: hidden)?>/g)||[]).length,4);
     assert.equal((operations.match(/class="imperial-ops-device"/g)||[]).length,12);
     assert.equal((operations.match(/aria-pressed="true"/g)||[]).length,1);
-    assert.match(r.body,lang==='en'?/Synthetic session data/:/Синтетические данные сессии/);
+    assert.match(r.body,lang==='en'?/Synthetic records only/:/Условные записи/);
     assert.match(r.body,lang==='en'?/Illustration only. Open the guest and owner demos/:/Иллюстрация. Откройте демо гостя и владельца/);
   }
 });
@@ -443,4 +443,17 @@ test('Renaissance commercial scenes distinguish readiness, sample data and the a
    assert.match(r.body,/view=reception#requests/);
    assert.match(r.body,/view=concierge#concierge/);
  }
+});
+
+test('Renaissance uses fifteen stable scene anchors without legacy split frames',async t=>{
+  const request=await serve(t,createServer());
+  for(const lang of ['en','ru']){
+    const r=await request('/preview?lang='+lang);
+    assert.equal(r.status,200);
+    const ids=[...r.body.matchAll(/<section id="([^"]+)" class="scene [^"]*rn-opening[^"]*"/g)].map(m=>m[1]);
+    assert.deepEqual(ids,chapters.map(([id])=>id));
+    assert.match(r.body,/class="rn-guest-showcase"/);
+    assert.match(r.body,/class="rn-owner-preview"/);
+    assert.match(r.body,/view=housekeeping#requests/);
+  }
 });
