@@ -9,7 +9,7 @@ export {e};
 export const base='/private-collection';
 const assets=base+'/assets';
 // HTML and mutable assets must always be from the same release.
-const assetVersion=Object.fromEntries(['collection.css','collection.js'].map(name=>[name,createHash('sha256').update(readFileSync(new URL('../../public/private-collection/'+name,import.meta.url))).digest('hex').slice(0,16)]));
+const assetVersion=Object.fromEntries(['collection.css','collection.js','renaissance.css'].map(name=>[name,createHash('sha256').update(readFileSync(new URL('../../public/private-collection/'+name,import.meta.url))).digest('hex').slice(0,16)]));
 const glyphs={
   arrow:'M2 12h20m-7-7 7 7-7 7',
   up:'M5 19 19 5M6 5h13v13',
@@ -65,7 +65,7 @@ export function context({h,slug,page,q,session,now}) {
     publicDemo:slug==='preview',params:hidden('lang',lang)+hidden('design',design)};
 }
 
-export function documentPage({lang='en',title,body,cls='',css='',preload=false}) {
+export function documentPage({lang='en',title,body,cls='',css='',preload=false,renaissance=false}) {
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#101917">
@@ -73,7 +73,7 @@ export function documentPage({lang='en',title,body,cls='',css='',preload=false})
     <link rel="icon" href="${assets}/mark.svg" type="image/svg+xml">
     <link rel="preload" href="${assets}/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     ${preload?'<link rel="preload" href="'+assets+'/cormorant-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>':''}
-    <link rel="stylesheet" href="${assets}/collection.css?v=${assetVersion['collection.css']}">${css?'<link rel="stylesheet" href="'+css+'">':''}
+    <link rel="stylesheet" href="${assets}/collection.css?v=${assetVersion['collection.css']}">${css?'<link rel="stylesheet" href="'+css+'">':''}${renaissance?'<link rel="stylesheet" href="'+assets+'/renaissance.css?v='+assetVersion['renaissance.css']+'">':''}
     <script src="${assets}/collection.js?v=${assetVersion['collection.js']}" defer></script></head>
     <body class="${cls}">${body}</body></html>`;
 }
@@ -111,6 +111,6 @@ export function shell(c,body,chapters='') {
     <dialog id="menu" aria-label="${t('Menu','Меню')}">${close}<nav>${nav}${invite}${exit}</nav></dialog>`;
   const footer=page?`<footer class="colophon">${action(url(),t('Presentation','Презентация'),'left','text-link reverse')}
     <small>${publicDemo?t('Fictional hotel','Вымышленный отель'):t('Private concept','Закрытая концепция')} · Markarian Technologies</small>${exit}</footer>`:'';
-  return documentPage({lang,title:h.name,cls:(page?'inside '+page:'presentation')+' theme-'+design,
-    css:url('brand.css'),preload:!page,body:header+body+chapters+footer});
+  return documentPage({lang,title:h.name,cls:(page?'inside '+page:'presentation renaissance')+' theme-'+design,
+    css:url('brand.css'),preload:!page,renaissance:!page,body:header+body+chapters+footer});
 }
