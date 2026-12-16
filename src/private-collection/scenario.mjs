@@ -74,9 +74,17 @@ export function createScenario(h,now=Date.now) {
   function view() {
     const deps={foundation,reservations};
     const rows=reservations.ledger(owner,p);
+    const staffTasks=operations.staffView(owner,p).tasks;
+    const guestView=operations.guestView(token);
+    const fields=['createdAt','assignedAt','acceptedAt','startedAt','completedAt'];
+    // Only copy timestamps for requests already visible to the scoped guest.
+    const requests=guestView.requests.map(r=>{
+      const task=staffTasks.find(t=>t.id===r.id);
+      return {...r,...Object.fromEntries(fields.filter(k=>Number.isFinite(task?.[k])).map(k=>[k,task[k]]))};
+    });
     return {
-      guest:{...operations.guestView(token),sampleCategory:{name:h.rooms[0].name,photo:h.rooms[0].photo}},
-      tasks:operations.staffView(owner,p).tasks,
+      guest:{...guestView,requests,sampleCategory:{name:h.rooms[0].name,photo:h.rooms[0].photo}},
+      tasks:staffTasks,
       inquiries:rows.filter(b=>b.status==='requested').map(b=>({...b,room:h.rooms[types.findIndex(t=>t.id===b.typeId)].name})),
       week:rows.filter(b=>b.status==='confirmed'),
       revenue:revenueSummary(deps,owner,p),
