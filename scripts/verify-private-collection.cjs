@@ -38,8 +38,13 @@ async function audit(browser,origin,code) {
   }
   await page.goto(root);
   await verify();
-  assert.equal(await page.locator('.scene').count(),15);
+  assert.equal(await page.locator('.scene.rn-opening').count(),15);
   await shot('desktop');
+  for(const id of ['guest','invisible','owner','invitation']){
+    await page.locator('#'+id).scrollIntoViewIfNeeded();
+    await shot('desktop-'+id);
+  }
+  await page.goto(root+'/preview#arrival');
   await click('.start .cta');
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='02');
   await page.evaluate(()=>document.activeElement?.blur());
@@ -133,7 +138,7 @@ async function audit(browser,origin,code) {
   assert.match(await page.locator('.answer').innerText(),/7:30/);
   await submit('[data-guest-view]:visible .quick button[value="towels"]');
   await submit('.answer button');
-  await submit('#requests a');
+  await submit('#requests a[href*="/owner?"]');
   await submit('#requests button');
   await submit('#requests a[href*="view=housekeeping"]');
   for(let i=0;i<3;i++) await submit('#requests button');
