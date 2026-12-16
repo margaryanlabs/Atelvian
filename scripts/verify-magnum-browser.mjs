@@ -153,6 +153,14 @@ try{
       check(roles[id]===1&&roles[id==='guest'?'team':'guest']===0&&roles.stage==='r2-service-progress',label+' I09 perspective '+id,roles);
      }
     }
+    // I10: each identity must expose exactly its own visible panel and asset handoffs.
+    const brandChoices=await evaluate("([...document.querySelectorAll('input[name=r2-brand]')].map(x=>x.id))");
+    check(brandChoices.length===12,label+' I10 twelve identities');
+    for(const id of brandChoices){
+     await evaluate('document.querySelector('+JSON.stringify('label[for="'+id+'"]')+').click()');
+     const panels=await evaluate("([...document.querySelectorAll('.im-brand-library .r2-choice-panel')].filter(x=>x.getClientRects().length).map(x=>x.className))");
+     check(panels.length===1&&panels[0].split(' ').includes(id),label+' I10 '+id,panels);
+    }
     // I03: verify reflow of visible paired regions and preserve selected native radio state on resize.
     const pairs=['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.r2-choice-panel:not([hidden]) .sv-synapse-pair','.sovereign-operations .r2-ops-pair','.sovereign-core .r2-core-choice'];
     const inspectPairs=selectors=>selectors.map(selector=>{
