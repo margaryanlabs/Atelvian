@@ -1888,3 +1888,16 @@
 .pf-session-journey .cta{background:#f4f0e7;color:#152a23;min-height:44px;white-space:normal}
 .pf-session-journey a:focus-visible{outline:2px solid #e3cda5;outline-offset:3px}
 @media(max-width:740px){.pf-session-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-session-next{align-items:flex-start;flex-direction:column}.pf-session-next .cta{width:100%;justify-content:center}}
+
+
+/* P12.2 — guest request status and history. Scoped to the guest workspace. */
+.rn-guest-body .pf-guest-request-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+.rn-guest-body .pf-guest-request-filters a{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-height:64px;padding:12px;border:1px solid #c9cfc4;background:#fafaf7;color:#20372b;min-width:0;overflow-wrap:anywhere}
+.rn-guest-body .pf-guest-request-filters a[aria-current=true]{background:#234338;color:#fafaf7;border-color:#234338}
+.pf-guest-request-filters span{font-size:12px;line-height:1.4}
+.pf-guest-request-filters strong{font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
+.rn-guest-body .pf-guest-request-filters a:focus-visible{outline:2px solid #806841;outline-offset:3px}
+.rn-guest-body .rn-guest-request[id]{scroll-margin-top:100px}
+.rn-guest-body .rn-guest-request:target{outline:2px solid #806841;outline-offset:3px}
+.rn-guest-body .pf-guest-status-hint{font-size:13px;line-height:1.55;margin:8px 0;color:inherit;overflow-wrap:anywhere}
+@media(max-width:740px){.rn-guest-body .pf-guest-request-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
