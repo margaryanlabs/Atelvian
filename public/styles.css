@@ -2098,3 +2098,87 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 }
 @media(max-width:390px){.sovereign{--im-gutter:.85rem}.sovereign .sovereign-scene-heading .ga-kicker{font-size:.7rem}}
 @media(prefers-reduced-motion:reduce){.sovereign .ga-button,.sovereign .ga-nav-cta{transition:none}}
+
+/* IMPERIAL I03 — width-aware reference interfaces; CSS reflow retains native selection. */
+:where(.sovereign,.sovereign-growth-page,.sovereign-owner,.sovereign-team,.sovereign-stay,.sovereign-reserve-page) :is(main,fieldset,nav){min-width:0}
+:where(.sovereign,.sovereign-growth-page,.sovereign-owner,.sovereign-team,.sovereign-stay,.sovereign-reserve-page) :is(input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),select,textarea){max-width:100%;min-width:0}
+.sovereign :is(.r2-studio-grid,.r2-studio-selection,.r2-canvas,.r2-guest-stage,.sv-guest-device-stage,.r2-command-shell,.r2-ops-pair,.sv-synapse-pair,.r2-core-choice) > *{min-width:0}
+.sovereign .sovereign-studio .r2-studio-selection{min-inline-size:0}
+.sovereign .sovereign-studio .r2-canvas-footer{flex-wrap:wrap;gap:.5rem}
+.sovereign .sovereign-studio .r2-canvas-footer a{white-space:normal;overflow-wrap:anywhere}
+.sovereign .sv-synapse-pair :is(.r2-service-guest,.r2-service-staff){min-width:0}
+.sovereign .sv-synapse-pair .ga-button{max-width:100%}
+.sovereign .sv-synapse-progress small{overflow-wrap:anywhere}
+.sovereign .sovereign-command .r2-command-metrics>*{min-width:0;overflow-wrap:anywhere}
+.sovereign .sovereign-command .r2-command-rail a{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.sovereign .sovereign-operations .r2-ops-detail{min-width:0}
+.sovereign .sv-core-specimen dd{overflow-wrap:anywhere}
+.sovereign-team .team-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;gap:.45rem}
+.sovereign-team .team-nav a{white-space:normal;overflow-wrap:anywhere;min-width:0;min-height:48px;justify-content:center;text-align:center;padding:.6rem .45rem;line-height:1.35}
+.sovereign-stay .stay-nav{overflow:visible;max-width:100%;padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
+.sovereign-stay .stay-nav a{min-width:0;white-space:normal;line-height:1.3;min-height:48px;text-align:center}
+.sovereign-stay .stay-nav a small{overflow-wrap:anywhere}
+.sovereign-owner .command-nav-group>a{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.sovereign-owner .owner-main,.sovereign-team .team-shell,.sovereign-stay .stay-shell,.sovereign-growth-page .growth-shell{min-width:0}
+@media(max-width:699px){
+ .sovereign-team .team-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sovereign-team .team-nav a:last-child{grid-column:1/-1}
+ .sovereign .sovereign-studio .r2-studio-grid,.sovereign .sv-synapse-pair,.sovereign .sovereign-operations .r2-ops-pair{grid-template-columns:minmax(0,1fr)}
+ .sovereign .sovereign-studio .r2-dialog{padding:1rem}
+ .sovereign .sovereign-studio .r2-studio-tabs label{overflow-wrap:anywhere;min-width:0}
+ .sovereign .sovereign-command .r2-ops-choice{padding:.8rem}
+ .sovereign .sv-synapse-progress small{font-size:.65rem}
+ .sovereign-stay .stay-nav a{padding-inline:.12rem}
+ .sovereign-stay .stay-nav a small{font-size:.65rem}
+ .sovereign-reserve-page :is(input:not([type="hidden"]),select),.sovereign-growth-page select,.sovereign-stay select{font-size:16px}
+ .sovereign-owner .owner-main{padding:1rem}
+}
+@media(min-width:700px) and (max-width:1100px){
+ .sovereign{--im-gutter:clamp(1rem,2.8vw,2rem)}
+ .sovereign .sovereign-studio .r2-studio-grid{grid-template-columns:minmax(190px,.68fr) minmax(0,1.32fr);align-items:start}
+ .sovereign .sovereign-studio .r2-dialog{padding:1rem}
+ .sovereign .sovereign-studio .r2-studio-selection{padding:.75rem;border-left:1px solid #c9bba6;border-top:0}
+ .sovereign .sovereign-studio .r2-studio-tabs label{min-height:64px;padding:.4rem;min-width:0}
+ .sovereign .sovereign-direction.r2-canvas-signature .r2-canvas-hero,.sovereign .sovereign-direction.r2-canvas-metropolitan .r2-canvas-hero{grid-template-columns:minmax(0,1fr)}
+ .sovereign .sovereign-direction:is(.r2-canvas-signature,.r2-canvas-metropolitan) .r2-canvas-hero>.royale-photo{grid-column:1;grid-row:1;aspect-ratio:16/10;min-height:0}
+ .sovereign .sovereign-direction:is(.r2-canvas-signature,.r2-canvas-metropolitan) .r2-canvas-title{grid-column:1;grid-row:2;padding:.85rem}
+ .sovereign .sovereign-direction .r2-canvas-title h3{font-size:clamp(1.5rem,2.9vw,2.3rem)}
+ .sovereign .sovereign-guest-stage{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:.85rem}
+ .sovereign .sovereign-guest-stage .r2-guest-editorial>div{padding:1rem}
+ .sovereign .sovereign-guest-stage .r2-guest-editorial h3{font-size:clamp(1.6rem,3.2vw,2.4rem)}
+ .sovereign .sv-guest-device-stage{padding:.7rem .4rem}
+ .sovereign .sv-synapse-pair{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)}
+ .sovereign .sv-synapse-pair>div:not(.sv-synapse-bridge){padding:.85rem}
+ .sovereign .sv-synapse-bridge{flex-direction:column;height:auto}
+ .sovereign .sv-synapse-bridge i{width:1px;min-width:0;height:auto;min-height:22px}
+ .sovereign .sv-synapse-bridge span{transform:none;width:26px;height:26px}
+ .sovereign .sovereign-command .r2-command-shell{grid-template-columns:minmax(145px,.26fr) minmax(0,1fr)}
+ .sovereign .sovereign-command .r2-command-rail{display:flex;flex-direction:column;padding:.85rem}
+ .sovereign .sovereign-command .r2-command-rail>.royale-photo{display:none}
+ .sovereign .sovereign-command .r2-choice-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sovereign .sovereign-command .r2-command-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sovereign .sovereign-command .r2-ops-choice{padding:.85rem}
+ .sovereign .sovereign-operations .r2-ops-pair{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:.8rem;align-items:start}
+ .sovereign .sovereign-operations .sv-room-inspection{padding:.85rem}
+ :is(.sovereign,.sovereign-growth-page) .sv-search-layout,:is(.sovereign,.sovereign-growth-page) .sv-discovery-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:.7rem}
+ :is(.sovereign,.sovereign-growth-page) :is(.sv-search-inspector,.sv-observation-panel){padding:.85rem}
+ .sovereign .sovereign-core .r2-core-choice{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem}
+ .sovereign .sovereign-core .sv-core-map{aspect-ratio:.93}
+ .sovereign .sovereign-core .r2-core-node{min-height:60px;width:29%;padding:.4rem .1rem}
+ .sovereign .sovereign-core .r2-core-node strong{font-size:.8rem}
+ .sovereign .sovereign-core .r2-core-center strong{font-size:.73rem}
+ .sovereign .sovereign-core .r2-core-center{gap:.2rem;padding:.3rem}
+ .sovereign .sovereign-core .r2-core-detail{padding:.85rem}
+ .sovereign .sovereign-core .r2-core-detail h3{font-size:clamp(1.5rem,2.7vw,2.1rem)}
+ .sovereign .sovereign-core .sv-core-trace-steps li strong{font-size:.68rem}
+ .sovereign-team .team-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .sovereign-stay .sv-stay-commerce .stay-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sovereign-owner.owner-command{display:grid;grid-template-columns:minmax(158px,.24fr) minmax(0,1fr);align-items:start}
+ .sovereign-owner .owner-sidebar{position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;padding:1rem .7rem}
+ .sovereign-owner .command-nav{display:flex;flex-direction:column;gap:.75rem}
+ .sovereign-owner .owner-main{padding:1rem}
+}
+@media(max-height:500px) and (max-width:1100px){
+ .sovereign-stay .stay-nav{position:static}
+ .sovereign-owner .owner-sidebar{position:static;height:auto;overflow:visible}
+}
