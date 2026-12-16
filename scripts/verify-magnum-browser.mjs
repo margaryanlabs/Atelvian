@@ -202,6 +202,9 @@ try{
      }
      await evaluate("document.querySelector('label[for=r2-growth-overview]').click()");
     }
+    // MAJESTY M01: measure the 19 numbered mastheads, excluding the separate hero.
+    const mastheads=await evaluate("([...document.querySelectorAll('.sovereign-scene-heading')].map(h=>{const a=h.querySelector('.sovereign-scene-index'),b=h.querySelector('.ga-kicker'),t=h.querySelector('h2'),r=h.getBoundingClientRect(),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect(),tr=t.getBoundingClientRect();return {label:b.textContent,inside:ar.left>=r.left-1&&br.right<=r.right+1&&tr.right<=r.right+1,above:Math.max(ar.bottom,br.bottom)<=tr.top+1,overlap:ar.right>br.left+1,fontA:parseFloat(getComputedStyle(a).fontSize),fontB:parseFloat(getComputedStyle(b).fontSize),title:parseFloat(getComputedStyle(t).fontSize)}}))");
+    check(mastheads.length===19&&mastheads.every(x=>x.inside&&x.above&&!x.overlap&&x.fontA>=12&&x.fontB>=12&&x.title>=30),label+' MAJESTY M01 editorial mastheads',mastheads);
     // Final Polish: compact engine directory must remain readable and non-overlapping.
     if(width<=1100){
      const compact=await evaluate("(()=>{const map=document.querySelector('.sv-core-map'),r=map.getBoundingClientRect(),nodes=[...map.querySelectorAll('.r2-core-node')],rects=nodes.map(n=>n.getBoundingClientRect());return {grid:getComputedStyle(map).display==='grid',nodes:nodes.map((n,i)=>({width:rects[i].width,height:rects[i].height,inside:rects[i].left>=r.left-1&&rects[i].right<=r.right+1,title:parseFloat(getComputedStyle(n.querySelector('strong')).fontSize),group:parseFloat(getComputedStyle(n.querySelector('small')).fontSize)})),overlap:rects.some((a,i)=>rects.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top))}})()");

@@ -52,3 +52,8 @@ Native release verification and exact deployed commit/build log; 120 browser vie
 Each cycle: source inspection → bounded commit → native tests → preview deployment verification → browser/device evidence → ledger update. Record exact SHA, files, tests, remaining risks and rollback reference. Never mark planned feature live or visual quality verified without evidence. No new paid services.
 ## M01 first increment
 Scoped heading rhythm and readable intros, no new product features. Keep existing interactive markup and IMPERIAL design tokens. Visual verification remains pending.
+
+## M01 second increment — editorial masthead
+- Consolidated each of the 19 numbered headings into one metadata band (chapter/scene index and product label) and one headline. Removed the repeated separator inside the masthead while preserving both metadata fields, their source order, all anchors and native interactions.
+- Scoped 1440px content maximum to flagship/commercial scenes; explicit differentiated headline scales and 12px metadata at default root size; editorial and product intros have distinct reading measures. No change to nested device skins or hotel templates.
+- Native regression and browser geometry/font-size gate added. Source implementation only; actual screenshots and browser/physical device acceptance remain open. M01 remains in progress until visual review. No production activation or paid resources.

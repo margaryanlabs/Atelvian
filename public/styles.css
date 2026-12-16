@@ -2821,3 +2821,36 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 @media(max-width:699px){
  .sovereign main>.ga-scene .sovereign-scene-heading .ga-kicker{font-size:.75rem;letter-spacing:.09em}
 }
+
+/* MAJESTY M01 — editorial masthead: one metadata band, one headline, one reading rhythm.
+   Preserve the source order, original anchors and nested product palettes. */
+.sovereign main>.ga-scene[data-imperial-rhythm]>.ga-wrap{max-width:1440px}
+.sovereign main>.ga-scene[data-imperial-rhythm] .sovereign-scene-heading{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"chapter label" "headline headline";
+ column-gap:1rem;row-gap:clamp(.65rem,1.6vw,1.15rem);align-items:start;
+}
+.sovereign main>.ga-scene[data-imperial-rhythm] .sovereign-scene-index{
+ grid-area:chapter;justify-content:flex-start;align-items:baseline;flex-wrap:wrap;
+ gap:.35rem .75rem;margin:0;padding:0;border:0;font-size:.75rem;line-height:1.5;letter-spacing:.075em;
+}
+.sovereign main>.ga-scene[data-imperial-rhythm] .sovereign-scene-index>span:last-child{
+ font-variant-numeric:tabular-nums;letter-spacing:.035em;font-weight:400;
+}
+.sovereign main>.ga-scene[data-imperial-rhythm] .sovereign-scene-heading .ga-kicker{
+ grid-area:label;justify-self:end;text-align:right;max-width:26ch;min-width:0;margin:0;font-size:.75rem;line-height:1.5;letter-spacing:.075em;overflow-wrap:anywhere;
+}
+.sovereign main>.ga-scene[data-imperial-rhythm] .sovereign-scene-heading h2{
+ grid-area:headline;font-size:clamp(2.1rem,4.1vw,4rem);line-height:1.08;max-width:24ch;
+}
+.sovereign main>.ga-scene[data-imperial-rhythm="editorial"] .sovereign-scene-heading h2{font-size:clamp(2.25rem,4.6vw,4rem);max-width:20ch}
+.sovereign main>.ga-scene[data-imperial-rhythm="statement"] .sovereign-scene-heading h2{font-size:clamp(2.5rem,5vw,4.75rem);max-width:18ch}
+.sovereign main>.ga-scene[data-imperial-rhythm="cinematic"] .sovereign-scene-heading h2{font-size:clamp(2.5rem,5.2vw,4.75rem);max-width:19ch}
+.sovereign main>.ga-scene[data-imperial-rhythm="editorial"]>.ga-wrap>.ga-intro{max-width:58ch}
+.sovereign main>.ga-scene[data-imperial-rhythm="product"]>.ga-wrap>.ga-intro{max-width:68ch}
+@media(max-width:760px){
+ .sovereign main>.ga-scene[data-imperial-rhythm] .sovereign-scene-heading{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:.65rem;row-gap:.75rem}
+ .sovereign main>.ga-scene[data-imperial-rhythm] .sovereign-scene-heading h2{font-size:clamp(1.875rem,7.5vw,2.5rem);max-width:none}
+ .sovereign main>.ga-scene[data-imperial-rhythm="statement"] .sovereign-scene-heading h2,.sovereign main>.ga-scene[data-imperial-rhythm="cinematic"] .sovereign-scene-heading h2{font-size:clamp(2.125rem,8.7vw,3rem)}
+ .sovereign main>.ga-scene[data-imperial-rhythm] .sovereign-scene-index{gap:.2rem .5rem;letter-spacing:.04em}
+ .sovereign main>.ga-scene[data-imperial-rhythm] .sovereign-scene-heading .ga-kicker{letter-spacing:.04em}
+}
