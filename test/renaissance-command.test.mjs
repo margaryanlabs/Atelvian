@@ -14,7 +14,7 @@ test('commerce shows sample engine order and existing routes',()=>{
  const h=renderCommerceShowcase();assert.match(h,/GEL 45\.00/);assert.match(h,/item=transfer/);assert.match(h,/No real order/);
 });
 test('growth explains search and AI evidence without fabricated rankings',()=>{
- const h=renderGrowthShowcase(),{passport:p,distribution:d}=growthPreviewData();assert.ok(h.includes(p.readyCount+' / '+p.totalChecks));assert.ok(h.includes(Math.round(d.directShare*100)+'%'));assert.match(h,/NOT GOOGLE RESULTS/);assert.match(h,/No response has been collected/);assert.match(h,/PROMPTENCE/);assert.doesNotMatch(h,/<script|method="post"/);
+ const h=renderGrowthShowcase(),{passport:p,distribution:d}=growthPreviewData();assert.ok(h.includes(p.readyCount+' / '+p.totalChecks));assert.ok(h.includes(Math.round(d.directShare*100)+'%'));assert.match(h,/Not an actual Google result/);assert.match(h,/No response collected/);assert.match(h,/PROMPTENCE/);assert.doesNotMatch(h,/<script|method="post"/);
 });
 test('economics preserves ROI calculation and all stable scene identifiers',()=>{
  const h=renderROI('rooms=20&occupancy=50&adr=100','l16');assert.match(h,/\$30,000/);assert.match(h,/RevPAR/);assert.match(h,/action="\/#l16"/);
