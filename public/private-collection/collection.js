@@ -122,6 +122,8 @@ for(const host of all('[data-sg-viewer-host]')){
   function mode(value){
     if(!['desktop','fold','mobile'].includes(value))return;
     viewer.dataset.sgMode=value;
+    const readout=viewer.querySelector('[data-pf-mode-readout]');
+    if(readout)readout.textContent={desktop:'Desktop · Wide',fold:'Fold · Dual pane',mobile:'Mobile · Portrait'}[value];
     for(const button of modes)button.setAttribute('aria-pressed',String(button.dataset.sgModeButton===value));
   }
   function auto(){if(!manual)mode(phone.matches?'mobile':fold.matches?'fold':'desktop')}
@@ -129,6 +131,20 @@ for(const host of all('[data-sg-viewer-host]')){
   phone.addEventListener('change',auto);
   fold.addEventListener('change',auto);
   for(const button of modes)button.addEventListener('click',()=>{manual=true;mode(button.dataset.sgModeButton)});
+  const pageTabs=[...viewer.querySelectorAll(':scope > .rn-device-tabs button')];
+  const previews=[...viewer.querySelectorAll(':scope > .rn-device-pair')];
+  // Internal site navigation delegates to the existing page switcher, preserving
+  // the same DOM/state when the device mode changes or the dialog opens.
+  for(const button of viewer.querySelectorAll('[data-pf-slide]')){
+    button.addEventListener('click',()=>{
+      const i=Number(button.dataset.pfSlide);
+      if(!Number.isInteger(i)||i<0||i>=pageTabs.length)return;
+      pageTabs[i].click();
+      const visible=previews[i];
+      const device=viewer.dataset.sgMode==='mobile'?'.rn-phone':'.rn-browser';
+      visible?.querySelector(device+' [aria-current="page"]')?.focus({preventScroll:true});
+    });
+  }
   expand.addEventListener('click',()=>{
     if(dialog.open||typeof dialog.showModal!=='function')return;
     savedY=window.scrollY;
