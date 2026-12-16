@@ -164,6 +164,14 @@ async function audit(browser,origin,code) {
   await submit('.rn-commercial-header > a');
   await submit('.mast a[href*="/guest?"]');
   assert.ok(await page.locator('[data-guest-view="home"]').isVisible());
+  assert.match(await page.locator('.rn-guest-stay-cover img').getAttribute('src'),/suite\.webp$/);
+  for(const width of [1440,829,390]){
+    await page.setViewportSize({width,height:900});
+    assert.equal(await page.locator('.sg-guest-companion').isVisible(),width>600);
+    await verify();
+    await shot('signature-guest-'+width);
+  }
+  await page.setViewportSize({width:1440,height:900});
   await shot('renaissance-guest-home');
   await submit('.rn-guest-rail a[href*="view=stay"]');
   assert.ok(await page.locator('#stay-guide').isVisible());
