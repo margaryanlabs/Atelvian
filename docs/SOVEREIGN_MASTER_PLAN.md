@@ -96,3 +96,10 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - HORIZON offers bounded provider, research intent and target locale controls. The English template and selected locale are displayed distinctly. The controls configure a research specimen only; no provider queries, translated results, mentions, citations or observations are generated.
 - Evidence inspector explicitly marks missing measurements. Existing PROMPTENCE observation contract unchanged. Shared four-step growth evidence journey connects structural readiness, search, AI discovery and illustrative reservation attribution without implying causality or rankings.
 - Dedicated growth preview and L15 use the same components. Responsive styles and three regression tests added. Production integrations, credentials and provider data remain untouched; browser/device acceptance pending.
+
+
+## S11 implementation — Intelligence Core
+- Reconstructed L17 as a six-node radial conceptual architecture, with original inline SVG relationship paths and a selected-node highlight driven by the existing keyboard-accessible native radio inputs. Motion is decorative and disabled under reduced-motion preferences.
+- Each module has a distinct reference specimen and three-stage workflow, related module description and existing functional preview link. Architect, Reserve, Synapse, Command, Aurora and Horizon remain the six public nodes. Existing Create/Care/Grow journeys preserved.
+- No invented telemetry, live data transport, AI orchestration, notifications or external provider calls. Links lead to isolated reference experiences; Flow and Commerce remain operational capabilities.
+- Responsive CSS, two new regression tests. Native checks do not establish visual acceptance; actual browser and Fold review remain open. Production unchanged.
