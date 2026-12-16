@@ -2913,3 +2913,48 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .mj-transform-actions{display:grid;grid-template-columns:minmax(0,1fr)}
  .sovereign .mj-transform-actions a{justify-content:center;text-align:center;white-space:normal}
 }
+
+/* MAJESTY M03 — chapter directory, native fragments, optional real scroll progress. */
+.sovereign .mj-chapter-directory{background:#142c25;color:#fffdf8;padding:clamp(1.5rem,4vw,3.5rem) var(--im-gutter);scroll-margin-top:6rem}
+.sovereign .mj-chapter-inner{max-width:1440px;margin:auto;min-width:0}
+.sovereign .mj-chapter-intro{display:grid;gap:.5rem;margin-bottom:1.25rem}
+.sovereign .mj-chapter-intro .ga-kicker{margin:0;color:#e4cda5;font-size:.75rem;letter-spacing:.1em}
+.sovereign .mj-chapter-intro h2{color:#fffdf8;font:400 clamp(1.8rem,3.6vw,3.25rem)/1.1 Georgia,serif;margin:0;text-wrap:balance}
+.sovereign .mj-chapter-intro>p:last-child{font-size:1rem;line-height:1.5;margin:0;color:#ddd1bf}
+.sovereign .mj-chapter-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+.sovereign .mj-chapter-acts a{display:grid;gap:.5rem;align-content:start;min-width:0;min-height:104px;padding:1rem;background:#20342d;border:1px solid #c5aa7d66;border-radius:4px;text-decoration:none;color:#fffdf8}
+.sovereign .mj-chapter-acts a>span{font:400 1.4rem Georgia,serif;color:#e4cda5}
+.sovereign .mj-chapter-acts strong{font-size:1.05rem;line-height:1.3}
+.sovereign .mj-chapter-acts small{font-size:.8125rem;color:#ddd1bf;line-height:1.45}
+.sovereign .mj-chapter-acts a:hover,.sovereign .mj-chapter-list a:hover{background:#355247}
+.sovereign .mj-chapter-directory :is(a,summary):focus-visible{outline:3px solid #e4cda5;outline-offset:3px}
+.sovereign .mj-chapter-index{margin-top:1rem;border-top:1px solid #c5aa7d66}
+.sovereign .mj-chapter-index summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:48px;padding:.7rem 0;cursor:pointer;color:#fffdf8;font-size:.9375rem;font-weight:600;list-style:none}
+.sovereign .mj-chapter-index summary::-webkit-details-marker{display:none}
+.sovereign .mj-chapter-index summary>span{font-size:1.5rem;font-weight:400;color:#e4cda5}
+.sovereign .mj-chapter-index[open] summary>span{transform:rotate(45deg)}
+.sovereign .mj-chapter-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;padding:.6rem 0 0}
+.sovereign .mj-chapter-list h3{font-size:.8125rem;color:#e4cda5;margin:0 0 .35rem}
+.sovereign .mj-chapter-list ol{list-style:none;padding:0;margin:0}
+.sovereign .mj-chapter-list a{display:flex;align-items:center;gap:.6rem;min-height:48px;padding:.35rem;color:#fffdf8;text-decoration:none;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere;border-bottom:1px solid #c5aa7d33}
+.sovereign .mj-chapter-list a span{font-size:.75rem;color:#e4cda5;flex:none;font-variant-numeric:tabular-nums}
+.sovereign .mj-act-entry{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:0 0 1.5rem;font-size:.8125rem;line-height:1.4;color:#526157}
+.sovereign .mj-act-entry>span{margin-right:auto;font-weight:600;letter-spacing:.06em}
+.sovereign .mj-act-entry a{display:flex;align-items:center;gap:.3rem;min-height:48px;color:#142c25;text-decoration:underline;text-underline-offset:3px}
+.sovereign .ga-dark .mj-act-entry,.sovereign .ga-dark .mj-act-entry a{color:#e4cda5}
+.sovereign .mj-scroll-progress{display:none}
+@supports (animation-timeline:scroll(root block)){
+ @media(prefers-reduced-motion:no-preference){
+  .sovereign .mj-scroll-progress{display:block;position:fixed;pointer-events:none;z-index:51;inset:0 0 auto;height:3px;background:#c9ad7f;transform-origin:left center;animation:mj-scroll-progress linear both;animation-timeline:scroll(root block)}
+  @keyframes mj-scroll-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ }
+}
+@media(max-width:960px){
+ .sovereign .mj-chapter-directory{scroll-margin-top:1rem}
+ .sovereign .mj-chapter-acts,.sovereign .mj-chapter-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){
+ .sovereign .mj-chapter-acts a{padding:.75rem;min-height:112px}
+ .sovereign .mj-chapter-list{gap:.8rem .55rem}
+ .sovereign .mj-act-entry{gap:.25rem .65rem}
+}

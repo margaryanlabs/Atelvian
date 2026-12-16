@@ -1,5 +1,6 @@
 import {publicPlans,professionalOffer,offerDisclaimer} from './public-offers.mjs';
 import {renderCommercialGuidance} from './commercial-guidance.mjs';
+import {renderMajestyNavigation,renderMajestyActEntry} from './majesty-navigation.mjs';
 // Grand Arrival: public-facing, isolated product preview. No customer writes.
 import {renderLivingHotel} from './living-hotel.mjs';
 import {renderIntelligenceCore,renderHotelStories,renderMembershipShowcase,renderFinale} from './renaissance-finale.mjs';
@@ -35,7 +36,7 @@ const sceneRhythm=Object.freeze({
 const scene=(id,kicker,title,body,kind='')=>{
  const numbered=/^l(?:0[2-9]|1[0-9]|20)$/.test(id);
  const heading=numbered?'<header class="sovereign-scene-heading"><div class="sovereign-scene-index"><span>'+esc(sceneChapter(id))+'</span><span>'+esc(id.slice(1))+' / 20</span></div><div class="ga-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2></header>':'<div class="ga-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2>';
- return '<section id="'+id+'" class="ga-scene '+kind+'" data-imperial-rhythm="'+sceneRhythm[id]+'"><div class="ga-wrap">'+heading+body+'</div></section>';
+ return '<section id="'+id+'" class="ga-scene '+kind+'" data-imperial-rhythm="'+sceneRhythm[id]+'"><div class="ga-wrap">'+heading+renderMajestyActEntry(id)+body+'</div></section>';
 };
 const flow=items=>'<ol class="ga-flow">'+items.map((v,i)=>'<li><span>'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(v)+'</strong></li>').join('')+'</ol>';
 const priceCards=()=>'<div class="magnum-offers-intro"><p class="ga-index">ONE-TIME IMPLEMENTATION + MONTHLY MEMBERSHIP</p><h3>Choose your hotel’s next chapter.</h3><p>Explore the proposed scope. A free guided concept is available before any commercial commitment.</p>'+link('/welcome','Explore a free concept')+'</div><div class="ga-prices magnum-price-grid">'+plans.map(p=>'<article class="'+(p.id==='professional'?'ga-featured':'')+'"><span class="ga-index">'+esc(p.name)+'</span>'+(p.id==='professional'?'<span class="magnum-plan-focus">CORE OFFER</span>':'')+'<h3>$'+p.monthly+'<small> / month</small></h3><p class="magnum-setup-price">$'+p.setup+' one-time implementation</p><div class="sv-offer-total"><small>First 12 months</small><strong>$'+(p.setup+12*p.monthly)+'</strong></div><p>'+esc(p.description)+'</p><ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+link('/request-demo','Discuss '+p.name,'ga-button ga-secondary')+'</article>').join('')+'</div><p class="ga-note">'+esc(offerDisclaimer)+'</p><div class="magnum-offer-compare"><table><caption>Proposed price comparison · USD</caption><thead><tr><th scope="col">Plan</th><th scope="col">Setup</th><th scope="col">Monthly</th><th scope="col">First 12 months</th></tr></thead><tbody>'+plans.map(p=>'<tr><th scope="row">'+esc(p.name)+'</th><td>$'+p.setup+'</td><td>$'+p.monthly+'</td><td>$'+(p.setup+12*p.monthly)+'</td></tr>').join('')+'</tbody></table><p class="ga-note">Arithmetic comparison only. Excludes taxes and third-party costs; no annual contract is implied.</p></div>'+renderCommercialGuidance();
@@ -54,6 +55,7 @@ export function renderCommercialFlagship(query,collections,renderROI){
  const hero=renderArrival({fallback:architecture(),link});
  const sections=[
  hero,
+ renderMajestyNavigation(),
  scene('l02','THE TRANSFORMATION','One idea. An entire world.','<p class="ga-intro">From the first impression online to the last moment of a stay: a single hotel identity connects every experience.</p>'+renderTransformationComparison()+renderTransformation()),
  scene('l03','ARCHITECT','Imagine it. Describe it. Make it yours.','<p class="ga-intro">Meet your guided design environment. Explore three directions, then continue into the studio.</p>'+renderLivingArchitect(),'r2-architect-scene'),
  scene('l04','PREMIUM WEBSITES','A website worthy of your hotel.','<p class="ga-intro">Your own brand, your own digital presence, your own guest relationship. Switch the page and screen size to explore.</p>'+renderWebsiteShowcase(),'r2-website-scene'),

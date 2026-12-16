@@ -68,3 +68,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - M02.1 build failed: prior M01 masthead test searched all subsequent CSS and incorrectly treated intentional hidden inactive product handoffs as a masthead defect. Restrict assertion to the masthead CSS block; retain existing prohibition against hidden masthead content.
 - Replace three simultaneous commercial cards and duplicate six-step flow on L02 with a native three-choice CREATE / OPERATE / GROW journey. Each retains a three-step reference workflow and two real destinations. Existing before/after comparison remains independent; no changes to its original controls or reference evidence.
 - Added native regression and browser selection checks. No scripts, live integration, tenant changes, paid services or new billing. Browser/physical acceptance pending.
+
+## M03 first increment — native chapter navigation
+- M02.2 commit 97cc4cd134c7bb6711085d031347beea813a4bcb deployed live at 08:08:54 UTC; 349/349 tests passed, 195 modules syntax checked. Previous M02.1 test-scoping regression resolved.
+- Added a four-act directory after Grand Arrival with chapter jumps L01/L08/L15/L17, expandable 20-scene index, return links at the beginnings of Operate/Grow/Discover, native fragment history. Original header, routes, twenty IDs and commercial pages remain unchanged. Directory only rendered on flagship.
+- Optional real root-scroll progress via CSS scroll timeline only when supported and reduced motion is not requested; no simulated progress or inline script. No persistent mobile overlay; desktop existing sticky header preserved.
+- Native source/render regressions and browser geometry/target checks added. Physical Fold, actual scroll behavior and visual review remain pending; M03 in progress. No infrastructure, billing or tenant changes.

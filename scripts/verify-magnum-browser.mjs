@@ -211,6 +211,14 @@ try{
      }
      await evaluate("document.querySelector('label[for=r2-growth-overview]').click()");
     }
+    // MAJESTY M03: native directory opens, every link resolves, and chapter entry points return.
+    const chapters=await evaluate("([...document.querySelectorAll('.mj-chapter-acts a')].map(a=>({href:a.getAttribute('href'),height:a.getBoundingClientRect().height})))");
+    check(chapters.map(x=>x.href).join(',')==='#l01,#l08,#l15,#l17'&&chapters.every(x=>x.height>=48),label+' MAJESTY M03 four chapter entry points',chapters);
+    await evaluate("document.querySelector('.mj-chapter-index summary').click()");
+    const directory=await evaluate("([...document.querySelectorAll('.mj-chapter-list a')].map(a=>({href:a.getAttribute('href'),valid:!!document.querySelector(a.getAttribute('href')),height:a.getBoundingClientRect().height})))");
+    check(directory.length===20&&directory.every((x,i)=>x.href==='#l'+String(i+1).padStart(2,'0')&&x.valid&&x.height>=48),label+' MAJESTY M03 complete directory',directory);
+    await evaluate("document.querySelector('.mj-chapter-index summary').click()");
+    check(await evaluate("!document.querySelector('.mj-chapter-index').open&&document.querySelectorAll('.mj-act-entry a[href=\"#mj-chapter-directory\"]').length===3"),label+' MAJESTY M03 chapter returns');
     // MAJESTY M02.2: independent journey and comparison choices.
     for(const [id,route] of [['create','/composer-demo'],['operate','/guest-demo'],['grow','/growth-demo']]){
      await evaluate('document.querySelector('+JSON.stringify('label[for="mj-transform-'+id+'"]')+').click()');
