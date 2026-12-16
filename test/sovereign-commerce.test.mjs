@@ -6,11 +6,13 @@ import {renderCommerceShowcase} from '../src/renaissance-command.mjs';
 import {guestExperiencePage} from '../src/guest-experience-adapter.mjs';
 import {staffExperiencePage,replayStaffExperience} from '../src/staff-experience-adapter.mjs';
 import {staffState} from '../src/staff-experience.mjs';
-test('S09 original illustrations depict corresponding services without remote image dependency',()=>{
+test('S09 original illustrations remain available alongside I05 credited editorial photos',()=>{
  const h=renderCommerceShowcase();
  for(const label of ['Breakfast table illustration','Airport transfer vehicle illustration','Late checkout clock and room key illustration'])assert.ok(h.includes(label));
  assert.equal((h.match(/class="sv-commerce-art"/g)||[]).length,3);
- assert.doesNotMatch(h,/<img|<script|method="post"/);
+ assert.equal((h.match(/class="im-commerce-media"/g)||[]).length,3);
+ assert.match(h,/Not the actual service, vehicle or room/);
+ assert.doesNotMatch(h,/<script|method="post"/);
  assert.throws(()=>commerceArt('__proto__'));
 });
 test('S09 selected item and quantity reconcile guest quote with isolated staff engine',async()=>{
