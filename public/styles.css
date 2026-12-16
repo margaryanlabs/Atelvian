@@ -3122,3 +3122,29 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .im-reserve-page .sv-stay-summary strong{font-size:.9375rem}
  .im-reserve-page .reserve-review>aside .ga-button{width:100%;justify-content:center}
 }
+
+/* MAJESTY M07.1 — readable guest room care and explicit privacy precedence. */
+:is(.sovereign,.im-guest-space) .mj-room-care{display:grid;gap:.4rem;padding:1rem;margin:.75rem 0;background:#e8ede5;color:#142c25;border:1px solid #b6c6b5;border-left:4px solid #35594a;border-radius:4px}
+:is(.sovereign,.im-guest-space) .mj-room-care .mj-care-kicker{font-size:.75rem;letter-spacing:.06em;font-weight:600;color:#526157;margin:0}
+:is(.sovereign,.im-guest-space) .mj-room-care strong{font:600 1.125rem/1.35 system-ui,sans-serif;color:#142c25}
+:is(.sovereign,.im-guest-space) .mj-room-care p{font-size:.875rem;line-height:1.5;margin:0;color:#35483d}
+:is(.sovereign,.im-guest-space) .mj-room-care[data-care-state="privacy"]{background:#f5e9d9;border-color:#b69b73;border-left-color:#937657}
+.im-guest-space .mj-privacy-explanation{font-size:.875rem;line-height:1.5;max-width:48ch}
+.sovereign .mj-guest-open{min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.im-guest-space .stay-tile{min-height:76px}
+.im-guest-space .stay-tile small{font-size:.875rem;line-height:1.4}
+.im-guest-space .stay-dnd .stay-button{min-height:48px}
+.im-guest-space :is(.stay-button,.stay-tile,.stay-nav a):focus-visible{outline:3px solid #937657;outline-offset:2px}
+@media(max-width:699px){
+ .sovereign .sv-guest-device-stage{padding:.65rem 0;background:none;border:0}
+ .sovereign .sovereign-guest-stage .r2-guest-device{max-width:100%;border-width:1px;border-radius:12px;box-shadow:none}
+ .sovereign .sovereign-guest-stage .sv-guest-home-indicator,.sovereign .sovereign-guest-stage .magnum-device-status{display:none}
+ .sovereign .sovereign-guest-stage .r2-guest-nav label>small{font-size:.7rem;line-height:1.25}
+ .sovereign .mj-guest-open{width:100%}
+ .im-guest-space .stay-hero{min-height:0}
+ .im-guest-space .stay-hero>div:first-child{padding:1rem}
+ .im-guest-space .stay-hero h2{font-size:clamp(1.75rem,6vw,2.5rem)}
+ .im-guest-space .stay-hero>.royale-photo{aspect-ratio:21/9}
+ .im-guest-space .stay-dnd{flex-direction:column;align-items:stretch}
+ .im-guest-space .stay-dnd .stay-button{width:100%}
+}

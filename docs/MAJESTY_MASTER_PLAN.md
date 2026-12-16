@@ -118,3 +118,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - M06.2 commit cf24a34aee73b3ecdfdca0b1134e29ddfc8bfbf6 deployed live 09:22:19 UTC; native suite 365/365.
 - Three sample stay entry points generated from current UTC date plus seven days, 2/4/5 nights and 2/3/4 guests. Existing manual date form retained. Calendar adds check-in/check-out state and independent change links, supports partial date selection without a false error.
 - Rooms/review use compact heading rather than repeating large arrival imagery. Review displays nightly-rate multiplication and an independent restart link. No personal data, actual booking or payment. Existing date, capacity and cents-based arithmetic retained. Native tests added; browser and physical acceptance pending.
+
+## M07 first increment — room care and privacy
+- M06.3 commit 708105d82333c2bc3d537b11825c97b016299a30 live 09:45:13 UTC; native suite 367/367.
+- Shared room-care state panel distinguishes unknown, reference, progress, completed and privacy. Only actual completed housekeeping replay shows ready; other service completion never implies readiness. DND has presentation precedence. Existing isolated operations replay is unchanged.
+- Blocked cleaning concierge action opens home privacy controls rather than an inactive request. Privacy changes explicitly restart the sample replay. Five guest views retained. Mobile landing removes decorative phone frame and expands usable space, direct full guest link, clearer actions. No real guest data, external notification or production mutations.
+- Regression tests added; visual browser/device verification remains pending.
