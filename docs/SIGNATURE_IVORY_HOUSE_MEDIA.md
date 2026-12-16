@@ -41,3 +41,13 @@ New offline staging command:
 Requires Pillow. Generates only derivatives supported by the original dimensions, decodes each derivative, records SHA256 and exact dimensions, detects duplicate decoded pixels and invalid or ambiguous sources, and writes a non-approved review.json. It refuses nested source/output and public staging paths. Existing staging is not overwritten. A complete review report is not approval; use the existing explicit registration procedure only after full media and rights review.
 
 Actual reference staging: 640 × 360 WebP (80,208 bytes), 1280 × 720 WebP (265,422 bytes). No 1920 variant. Binary files are local to the working environment, not committed: direct binary transfer from the generated file to GitHub was unavailable. Manifest stays empty; the current hosted collection remains an architectural sketch. No release or paid service used.
+
+
+## PERFECTION P08.2 — courtyard reference iteration
+Generated fictional courtyard image 2c46161b-dd69-4d87-8f7c-6457c3ab2c21. Actual PNG dimensions 1672 × 941; SHA256 acc76eada7ea7ca89635a64480644a9e92bae479d1cd11e8f5d39890ab6fb85d. This is an unapproved reference, not a replacement approved master. Architecture direction remains rectangular limestone facade, flat roof, recessed loggias, olive planting and reflecting pool.
+
+Local derivatives were generated without upscaling and decoded:
+- 640 × 360, 79,422 bytes, SHA256 f8516f1227b751fa10cba239e14f694c7f779424236f17c9d17e1586b925b2e0.
+- 1280 × 720, 274,984 bytes, SHA256 37058061b962a318d1efdcbb325faaaf92c24da2fa36297e19a1e60f5f8db5d5.
+
+A second generation returned a composite presentation mockup rather than a standalone interior. Rejected: it includes misleading completion labels, inconsistent architecture and no separate masters. Do not extract its tiles or use it as a verification record. No 1920 derivative, approved asset pack, binary Git upload or hosted release. Manifest remains unchanged. Next gate: independently rendered masters matching the architectural reference and native resolution requirements.
