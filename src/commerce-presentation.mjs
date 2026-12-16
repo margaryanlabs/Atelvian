@@ -19,3 +19,31 @@ export function commerceMedia(key){
 export function commercePresentation(key){if(!Object.hasOwn(visuals,key))throw Error('Unknown service');const {tag,copy}=visuals[key];return {tag,copy}}
 export function sampleQuantity(v){const n=Number(v??1);return Number.isInteger(n)&&n>=1&&n<=10?n:1}
 export function serviceQueueHref(key,quantity=1){if(!Object.hasOwn(visuals,key))throw Error('Unknown service');return '/staff-demo?'+new URLSearchParams({role:'restaurant',item:key,quantity:String(sampleQuantity(quantity))}).toString()}
+
+// I12: shared, integer-cent quote presentation. No checkout or funds movement.
+const serviceDetails=Object.freeze({
+ breakfast:['Dining','Breakfast for two · sample unit','Confirm serving arrangements with the hotel.'],
+ transfer:['Arrival','One transfer · sample unit','Vehicle, route and timing require hotel confirmation.'],
+ late_checkout:['Stay','One request · sample unit','Extended stay depends on room availability and approval.']
+});
+export function serviceDetailsFor(key){
+ if(!Object.hasOwn(serviceDetails,key))throw Error('Unknown service');
+ const [category,unit,condition]=serviceDetails[key];return {category,unit,condition};
+}
+export function serviceQuote(item,quantity=1){
+ if(!Number.isSafeInteger(item.unitPrice)||item.unitPrice<0||!/^[A-Z]{3}$/.test(item.currency))throw Error('Invalid sample price');
+ const q=sampleQuantity(quantity),total=item.unitPrice*q;
+ if(!Number.isSafeInteger(total))throw Error('Invalid total');
+ return {quantity:q,total,currency:item.currency,unitPrice:item.unitPrice};
+}
+export function renderServiceQuote(item,quantity=1){
+ const q=serviceQuote(item,quantity),money=n=>e(q.currency)+' '+(n/100).toFixed(2);
+ return '<dl class="sv-commerce-total im-service-quote"><div><dt>Sample unit price</dt><dd>'+money(q.unitPrice)+'</dd></div><div><dt>Quantity</dt><dd>'+q.quantity+'</dd></div><div><dt>Illustrative total</dt><dd>'+money(q.total)+'</dd></div></dl>';
+}
+export function guestServiceHref(key,quantity=1){
+ if(!Object.hasOwn(visuals,key))throw Error('Unknown service');
+ return '/guest-demo?'+new URLSearchParams({view:'dining',item:key,quantity:String(sampleQuantity(quantity))}).toString()+'#service-review';
+}
+export function commerceJourney(active=0){
+ return '<ol class="im-commerce-journey" aria-label="Sample service journey">'+['Choose service','Review selection','Inspect team queue'].map((label,i)=>'<li'+(i===active?' aria-current="step"':'')+' class="'+(i<active?'im-commerce-reached':'')+'"><span>0'+(i+1)+'</span><strong>'+e(label)+'</strong></li>').join('')+'</ol>';
+}
