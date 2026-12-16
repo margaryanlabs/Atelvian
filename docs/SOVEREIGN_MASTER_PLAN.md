@@ -24,3 +24,11 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - Added source-level regression tests. Browser and real Fold acceptance required, visual ratings are not claimed.
 - Preserve original hotel concepts, backend, authentication, roles, data, booking and payment boundaries. Do not present fictional images or simulated AI as real client evidence.
 - Media replacement, distinctive collections and product scene redesign belong to later cycles.
+
+
+## S02 implementation — Cinematic Grand Arrival
+- Refined full-bleed arrival: desktop lateral and mobile vertical light gradients, image focus, cinematic eyebrow and coordinate, headline proportions, readable CTA, immediate copy visibility. The original credited architectural inspiration remains; no new photograph, video, customer property or commissioned imagery is claimed.
+- Replaced the floating-card product stage with a full-width editorial presentation: constructed laptop bezel and base, browser chrome and hotel preview; phone status bar, guest navigation and handset base; integrated guided Architect strip and four palette swatches.
+- Retained real links to /demo/ivory-house, /guest-demo, /composer-demo, /welcome, /experience and scene anchors. Illustrative device contents, not embedded live apps; no fake booking or AI activity.
+- Mobile layout stacks full-size specimens, reduces laptop chrome and retains touch-friendly links. Reduced-motion guard retained.
+- Added test/sovereign-arrival.test.mjs. Native build and actual mobile/desktop visual review are separate acceptance gates. New unique, rights-cleared imagery is reserved for subsequent visual cycles.
