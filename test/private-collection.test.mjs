@@ -265,7 +265,7 @@ test('Imperial website preview, revenue inputs, growth evidence and atelier pres
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
-    const website=r.body.match(/<div class="imperial-website rn-device-stage" data-tabs>[\s\S]*?<footer class="rn-editorial-foot">/)?.[0];
+    const website=r.body.match(/<div class="imperial-website rn-device-stage" data-tabs data-sg-viewer data-sg-mode="auto">[\s\S]*?<footer class="rn-editorial-foot">/)?.[0];
     assert.ok(website);
     assert.equal((website.match(/<article class="rn-device-pair"(?: hidden)?>/g)||[]).length,4);
     assert.match(r.body,/class="rn-reservation"/);
@@ -455,5 +455,22 @@ test('Renaissance uses fifteen stable scene anchors without legacy split frames'
     assert.match(r.body,/class="rn-guest-showcase"/);
     assert.match(r.body,/class="rn-owner-preview"/);
     assert.match(r.body,/view=housekeeping#requests/);
+  }
+});
+
+test('Signature website studio exposes one shared preview with three modes and expandable view',async t=>{
+  const request=await serve(t,createServer());
+  for(const lang of ['en','ru']){
+    const r=await request('/preview?lang='+lang);
+    assert.equal(r.status,200);
+    assert.match(r.body,/class="rn-arrival sg-arrival"/);
+    assert.match(r.body,/class="sg-type-specimen"/);
+    assert.equal((r.body.match(/data-sg-viewer data-sg-mode=/g)||[]).length,1);
+    assert.equal((r.body.match(/data-sg-mode-button="/g)||[]).length,3);
+    assert.match(r.body,/data-sg-dialog aria-label=/);
+    assert.match(r.body,/data-sg-dialog-slot/);
+    assert.equal((r.body.match(/class="rn-device-pair"(?: hidden)?>/g)||[]).length,4);
+    assert.match(r.body,/\/website\?[^"]*#location/);
+    assert.match(r.body,/\/website\?[^"]*#reserve/);
   }
 });
