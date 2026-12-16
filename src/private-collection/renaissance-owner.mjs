@@ -1,5 +1,5 @@
 import {executiveWorkspace} from './perfection-executive.mjs';
-import {executiveData,executiveCharts,executiveQueues,executiveLedger} from './signature-executive.mjs';
+import {executiveData,executiveCharts,executiveQueues,executiveLedger,executiveActions} from './signature-executive.mjs';
 import {serviceTimeline} from './signature-operations.mjs';
 import {e,action,hidden,submit,icon,documentPage} from './ui.mjs';
 import {economics} from './scenario.mjs';
@@ -25,6 +25,7 @@ export function ownerOS(c) {
   const direct=data.direct===null?'—':data.direct+'%';
   const overview=`<section id="overview">${head('ATELVIAN / PRIVATE OFFICE',t('Your hotel, in focus.','Ваш отель в фокусе.'),t('Sample week · Synthetic session records','Пример недели · Условные записи сессии'))}
     <div class="rn-owner-kpis">${[[t('Confirmed booking value','Сумма подтверждённых броней'),money(revenue.confirmedBookingValue/100)],[t('Confirmed bookings','Подтверждённые брони'),revenue.confirmedCount],[t('Direct booking share','Доля прямых броней'),direct],[t('Open service requests','Открытые запросы'),pending.length]].map(([label,value])=>`<article><small>${label}</small><strong>${value}</strong></article>`).join('')}</div>
+    ${executiveActions(c,{tasks,inquiries})}
     ${executiveCharts(c,data)}<div class="pf-exec-expand">${action(url('owner',{view:'analytics',period:7}),t('Open expanded analytics','Открыть расширенную аналитику'),'up')}</div>${executiveQueues(c,data)}${executiveLedger(c,data)}
     <p class="rn-owner-note">${t('Illustrative records only. No real payments, live occupancy or real hotel records.','Условные записи. Без реальных платежей, загрузки и данных гостиницы.')}</p></section>`;
   const reservations=`<section id="inquiries">${head('ATELVIAN / RESERVATIONS',t('Direct reservations.','Прямые заявки.'),t('Review requests submitted from this demo website. Requests are not confirmed bookings.','Просмотр заявок с демосайта. Заявки не являются подтверждёнными бронями.'))}<div class="rn-owner-card rn-owner-table"><div class="rn-owner-table-head"><span>${t('Room and dates','Номер и даты')}</span><span>${t('Status','Статус')}</span><span>${t('Quote','Расчёт')}</span></div>${inquiries.length?inquiries.toReversed().map(r=>`<article><div><strong>${e(r.room)}</strong><small>${e(r.arrival)} — ${e(r.departure)}</small></div><span class="rn-owner-status">${status('requested')}</span><strong>${money(r.total/100)}</strong></article>`).join(''):`<p class="rn-owner-empty">${t('No direct requests yet.','Прямых заявок пока нет.')}</p>`}</div>${action(url('website',{},'reserve'),t('Create a sample request','Создать демозаявку'),'up','cta')}</section>`;
