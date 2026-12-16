@@ -46,6 +46,12 @@ export async function verifySignaturePreview(handler,profile){
   check(Boolean(css),'versioned CSS');
   const asset=await get('/assets/'+css);
   check(asset.status===200&&asset.headers.get('cache-control').includes('immutable'),'release asset caching');
+  for(const [name,marker] of [['collection.js','function chapterAt(line)'],['renaissance.css','pf-motion-suspended']]){
+   const version=a.body.match(new RegExp('/assets/('+name.replace('.','\\.')+'\\?v=[a-f0-9]{16})"'))?.[1];
+   check(Boolean(version),'versioned motion asset '+name);
+   const response=await get('/assets/'+version);
+   check(response.status===200&&response.body.includes(marker)&&response.headers.get('cache-control').includes('immutable'),'updated motion asset delivery '+name);
+  }
   const heroPath='/preview/media/'+profile.photos.hero+'.webp';
   for(const path of [heroPath,'/assets/mark.svg','/assets/cormorant-garamond-latin-400-normal.woff2']){
    const full=await fetch(origin+base+path);
