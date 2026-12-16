@@ -26,6 +26,8 @@ export async function verifySignaturePreview(handler,profile){
   for(const p of [a,b]){
    check((p.body.match(/class="scene /g)||[]).length===15,'15 scenes');
    for(const marker of ['data-sg-viewer','data-sg-search','data-sg-operations','sg-exec-analysis','sg-growth-actions','data-sg-ecosystem','sg-public-plans','data-sg-activation'])check(p.body.includes(marker),'scene '+marker);
+   for(const [pattern,expected,label] of [[/data-pf-frame="/g,7,'discovery frames'],[/data-pf-room="/g,profile.rooms.length,'room picker'],[/data-pf-scenario="/g,4,'finance scenarios'],[/data-pf-segment="/g,8,'universe paths'],[/<details name="pf-activation-milestone"/g,6,'approval gates']])check((p.body.match(pattern)||[]).length===expected,label);
+   check(p.body.includes('pf-site-viewport')&&p.body.includes('pf-collection-state')&&p.body.includes('pf-growth-mode'),'perfection studios');
    check(p.headers.get('cache-control')==='no-store','HTML not cached');
    check(!/undefined|NaN/.test(p.body),'complete presentation');
   }
@@ -39,6 +41,25 @@ export async function verifySignaturePreview(handler,profile){
     const r=await get('/preview'+suffix+(suffix.includes('?')?'&':'?')+'lang='+lang,cookie);
     check(r.status===200&&r.body.includes('<html lang="'+lang+'"'),'route '+suffix+' '+lang);
    }
+  }
+  for(const lang of ['en','ru']){
+   for(const view of ['home','stay','concierge','dining','experiences','services','requests','guide','notifications','feedback']){
+    const r=await get('/preview/guest?view='+view+'&lang='+lang,cookie);
+    check(r.status===200&&r.body.includes('data-guest-view="'+view+'">'),'guest destination '+view+' '+lang);
+    check((r.body.match(/data-guest-view="[^"]+">/g)||[]).length===1,'single guest panel '+view);
+    check((r.body.match(/id="requests"/g)||[]).length===1&&!/undefined|NaN/.test(r.body),'complete guest markup '+view);
+   }
+   for(const [period,count] of [[3,3],[7,7],[30,7]]){
+    const r=await get('/preview/owner?view=analytics&period='+period+'&lang='+lang,cookie);
+    check(r.status===200&&r.body.includes('pf-executive-expanded'),'expanded owner '+period+' '+lang);
+    const table=r.body.match(/<div class="pf-exec-table"[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1]??'';
+    check((table.match(/<tr>/g)||[]).length===count,'period records '+period+' '+lang);
+    check(!/undefined|NaN/.test(r.body),'complete analytics '+period);
+   }
+   const real=await get('/preview/growth?lang='+lang,cookie),lab=await get('/preview/growth?mode=lab&lang='+lang,cookie);
+   check(real.status===200&&real.body.includes('sg-growth-actions')&&!real.body.includes('data-pf-growth-lab'),'real growth isolated '+lang);
+   check(lab.status===200&&lab.body.includes('data-pf-growth-lab')&&!lab.body.includes('sg-growth-actions'),'lab isolated '+lang);
+   check(lab.body.includes('data-pf-lab-ctr>5.0%')&&!/undefined|NaN/.test(lab.body),'lab arithmetic '+lang);
   }
   for(const design of ['signature','imperial','metropolitan','mediterranean','alpine','nordic','heritage','coastal','urban-loft','wellness','desert','avant-garde']){
    check((await get('/preview/collection?concept='+design,cookie)).status===200,'collection '+design);
@@ -66,6 +87,10 @@ export async function verifySignaturePreview(handler,profile){
   }
   check((await get('/preview/guest?view=services&lang=en',cookie)).body.includes('sg-cleaning-complete'),'guest sees completed cleaning');
   check(!(await get('/preview/guest?view=services',other)).body.includes('sg-cleaning-complete'),'other guest isolated');
+  check((await get('/preview/guest?view=requests&lang=en',cookie)).body.includes('sg-cleaning-complete'),'new requests destination reflects completion');
+  const updates=await get('/preview/guest?view=notifications&lang=en',cookie);
+  check(updates.status===200&&updates.body.includes('pf-guest-updates')&&updates.body.includes('Completed'),'new updates destination reflects completion');
+  check((await get('/preview/guest?view=notifications&lang=en',other)).body.includes('No recorded updates yet.'),'new updates isolated');
   const arrival=new Date(Date.now()+30*86400000).toISOString().slice(0,10),departure=new Date(Date.now()+32*86400000).toISOString().slice(0,10);
   const booking={arrival,departure,guests:'1',room:'0'};
   check((await get('/preview/website?view=quote&'+new URLSearchParams(booking),cookie)).body.includes('id="review"'),'quote review');
