@@ -54,3 +54,10 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - Source pages indicate free Unsplash License; not a commissioned property shoot. Some CDN image requests could not be opened by the inspection tool, so all media availability/crop/rights suitability remain acceptance gates. No assertion that the depicted properties belong to ATELVIAN. Images remain externally hosted, not downloaded to this repository.
 - Existing gallery now uses shorter cards with optional design notes and palette, responsive collection index and varied full-width, panoramic and portrait layouts. Twelve hotel routes and setup links preserved. Full concept pages inherit their respective new cover.
 - Secondary interior references remain shared; full independent image sets pending. Added test/sovereign-worlds.test.mjs for distinct source keys, actual route hero consistency and retained controls. Native tests and visual review are separate.
+
+
+## S05 implementation — Premium Reserve
+- Shared date/guest form across L06 and the hotel reservation preview; native inputs retained. Full calendar supports server-rendered arrival/departure selection and month navigation, 1–30 night range and explicit sample-only disclosure.
+- Existing 3 fictional room categories, capacity rules and nightly rates unchanged. Added stay summary, expandable comparison of all categories (unsuitable rooms cannot be selected), nightly and entire-stay prices, a hotel-branded arrival scene and itemized review.
+- Cash-on-arrival remains illustrative, no actual inventory, transactions, contact information, booking record or payment collection. No new service or customer database.
+- Responsive CSS and tests for cross-month dates, capacity, totals and landing handoff. Existing L07/L16 economics calculation remains unchanged. Browser/Fold visual acceptance and room-photo replacement remain pending.
