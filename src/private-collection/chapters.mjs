@@ -1,3 +1,4 @@
+import {arrival,identity,livingWebsite} from './renaissance-opening.mjs';
 import {qrSvg} from '../qr.mjs';
 import {designs,passport} from './hotels.mjs';
 import {economics,shiftDate,today} from './scenario.mjs';
@@ -141,28 +142,9 @@ export function presentation(c) {
     scene('split '+style,`<div class="copy"><span class="eyebrow ruled">${pad(scenes.length+1)} &nbsp; ${t(en,ru)}</span>
       <h2>${heading}</h2><p>${text}</p>${cta}</div><div class="exhibit">${content}</div>`,bg);
   }
-  const hero=`<div class="arrival-copy imperial-arrival">
-    <p class="eyebrow ruled">${t('A private presentation for','Персональная презентация для')}</p>
-    <h1 class="${h.name.length>19?'long-name':''}">${title(h.name)}</h1>
-    <p class="location">${icon('pin')}${copy(h.location)}</p>
-    <div class="imperial-hero-rule"></div>
-    <p class="hero-promise">${t('Exceptional hospitality deserves exceptional technology.','Исключительное гостеприимство заслуживает исключительных технологий.')}</p>
-    <p class="imperial-hero-detail">${t('Your identity. Your guests. Your independence.','Ваш характер. Ваши гости. Ваша независимость.')}</p>
-    <div class="start">${action('#identity',t('Begin the journey','Начать путешествие'))}${chapterButton}</div>
-    </div><aside class="imperial-cover-note"><span>ATELVIAN / PRIVATE EDITION</span><small>${publicDemo?t('Fictional hotel concept','Концепт вымышленного отеля'):t('Prepared for your property','Подготовлено для вашего отеля')}</small><div class="imperial-cover-line"></div><span>01 / ${pad(chapters.length)}</span></aside>`;
-  scene('arrival',hero,'hero');
-
-  split(t('Let the world <i>discover you.</i>','Пусть мир <i>узнает о вас.</i>'),copy(h.brand.story),
-    `<div class="print">${photo('exterior',h.city)}<div>${logo}<span>${e(h.name)}</span></div></div>`,
-    `<small>${publicDemo?t('Fictional concept · Original illustrations','Вымышленная гостиница · Авторские иллюстрации'):t('Private design study','Персональная концепция дизайна')} · ${h.roomCount} ${t('rooms','номеров')}</small>`,'portrait');
-
-  split(t('The first <i>impression.</i>','Первое <i>впечатление.</i>'),
-    t('Before a guest steps inside, they meet your hotel online. Walk through the rooms, the experiences and the path to a stay.',
-      'Знакомство начинается задолго до заселения. Пройдите путь гостя от первой фотографии до выбора номера.'),
-    `<div class="imperial-website" data-tabs><div class="imperial-browser-top"><span>● ● ●</span><small>${e(h.name)} / ${t('Website concept','Концепт сайта')}</small>${icon('globe')}</div><div class="tab-bar" role="group" aria-label="${t('Website preview','Предпросмотр сайта')}">${[t('Arrival','Главная'),t('Rooms','Номера'),t('Experiences','Впечатления'),t('Reservation','Бронирование')].map((name,i)=>`<button type="button" aria-pressed="${i===0}">${name}</button>`).join('')}</div>
-    ${[['hero',copy(h.brand.headline),copy(h.brand.story),''],[h.rooms[0].photo,e(h.rooms[0].name),copy(h.rooms[0].description),'rooms'],['dining',t('A stay to remember','Отдых, который запомнится'),copy(h.facts.breakfast),h.services.length?'experiences':'location'],['interior',t('Your next escape','Ваше следующее путешествие'),t('Choose your dates and send a direct request.','Выберите даты и отправьте прямую заявку.'),'reserve']].map(([image,headline,detail,anchor],i)=>`<article${i?' hidden':''}><figure>${photo(image)}<figcaption><span>${e(h.name)}</span><h3>${headline}</h3></figcaption></figure><div class="imperial-website-body"><p>${detail}</p>${action(url('website',{},anchor),t('Explore','Открыть'),'up','text-link')}</div></article>`).join('')}
-    <div class="imperial-website-footer"><span>ATELVIAN / ${t('Interactive preview','Интерактивный просмотр')}</span><small>${t('Open full website to interact','Откройте полноценный сайт для действий')}</small></div></div>`,
-    action(url('website'),t('Visit the website','Открыть сайт'),'up'),'flip');
+  scene('arrival rn-opening',arrival(c,chapters.length,chapterButton),'hero');
+  scene('rn-opening rn-identity-scene',identity(c));
+  scene('rn-opening rn-website-scene',livingWebsite(c));
 
   split(t('Be found. <i>Be booked.</i>','Быть найденным. <i>Быть выбранным.</i>'),
     t('SEO and GEO make reliable hotel information discoverable. An optimized direct channel helps turn discovery into a reservation request. Explore five illustrative discovery perspectives.',
