@@ -1413,3 +1413,27 @@
  .pf-immersive .pf-site-navigation button{padding:6px;font-size:11px}
 }
 @media(max-height:480px){.renaissance .sg-viewer-dialog .pf-immersive .pf-site-viewport{max-height:260px}}
+
+/* P03 Discovery 2.0: seven-frame film, not a live search or network signal. */
+.pf-discovery .pf-discovery-film{display:grid;gap:14px;padding:clamp(14px,2.5vw,26px);background:#15191e;color:#edf1f4;border:1px solid #526171;border-radius:9px;min-width:0}
+.pf-film-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.pf-film-head>div{display:grid;gap:6px}
+.pf-film-head .rn-kicker{color:#a6bfd7}
+.pf-film-head strong{font:500 clamp(19px,2.5vw,28px)/1.2 var(--rn-sans);color:#edf1f4}
+.pf-film-head small{font-size:12px;line-height:1.5;color:#bac6cf}
+.pf-film-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pf-film-controls button{display:inline-flex;justify-content:center;align-items:center;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #667888;border-radius:5px;background:#202831;color:#e5edf4;font-size:13px}
+.pf-film-controls [data-pf-play]{background:#b4cce2;color:#17232d;border-color:#b4cce2;font-weight:600}
+.pf-film-controls button:disabled{opacity:.5;cursor:default}
+.pf-film-controls .icon{width:18px;height:18px}
+.pf-film-controls [data-pf-frame-number]{margin-left:auto;font-size:13px;color:#c7dff5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-film-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pf-film-track button{display:grid;align-content:start;gap:9px;text-align:left;padding:10px 8px;min-height:70px;border:1px solid #465563;border-top:3px solid #465563;background:#202831;color:#d4dfe8;min-width:0;border-radius:4px}
+.pf-film-track button span{font-size:11px;font-variant-numeric:tabular-nums;color:#a6bfd7}
+.pf-film-track button strong{font-size:12px;font-weight:500;line-height:1.3;overflow-wrap:break-word}
+.pf-film-track button[aria-pressed=true]{background:#344657;border-color:#b4cce2;color:#fff}
+.pf-film-caption{color:#d4dfe8;font-size:14px;line-height:1.6;min-height:3.2em;margin:0}
+.pf-discovery-film button:focus-visible{outline:2px solid #d9c59d;outline-offset:3px}
+@media(max-width:1100px){.pf-film-track{grid-template-columns:repeat(4,minmax(0,1fr))}.pf-film-track button{min-height:58px}}
+@media(max-width:600px){.pf-film-track{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-film-track button:last-child{grid-column:1/-1}.pf-film-controls{gap:4px}.pf-film-controls button{padding:8px;font-size:12px}.pf-film-caption{min-height:4.8em}}
+@media(prefers-reduced-motion:reduce){.pf-discovery-film *{transition:none!important;animation:none!important}}
