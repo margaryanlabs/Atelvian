@@ -5,21 +5,28 @@ const sources=Object.freeze({
  sea:['1776876648949-63ccabf63b10','Natacha Missakian','elegant-hotel-room-with-a-view-of-the-sea-3gdMevwmb1U'],
  mountain:['1766852287368-01975b8ad3d9','Shalev Cohen','modern-hotel-building-nestled-in-a-mountain-landscape-J92PMp8R124'],
  suite:['1776763018821-8feeaeeee0a5','Antonio Araujo','a-well-lit-hotel-room-with-seating-and-a-desk-xQbmc2FnK3Y'],
- abstract:['1772010005112-95fb9c49231f','Ricardo Gomez Angel','modern-architecture-with-dramatic-lighting-and-sharp-angles-5Zh-yLUu98Y']
+ abstract:['1772010005112-95fb9c49231f','Ricardo Gomez Angel','modern-architecture-with-dramatic-lighting-and-sharp-angles-5Zh-yLUu98Y'],
+ imperialHall:['1677129667171-92abd8740fa3','Quang Nguyen Vinh','a-hotel-lobby-with-a-chandelier-hanging-from-the-ceiling-WR1bkBstInw'],
+ mediterraneanCourt:['1756249199103-6d1844b6b88a','MiguelPhoto','courtyard-with-terracotta-tiles-and-lush-green-plants-R51gXFq6vfs'],
+ nordicRoom:['1610307522657-8c0304960189','Erika Osberg','white-wooden-bed-frame-with-white-bed-linen-ipwPdhT1S6k'],
+ loftBrick:['1773069459487-3d2d7bb4532e','Kai Damm-Jonas','loft-interior-with-exposed-brick-walls-and-modern-furniture-8o6Z2j1XX6U'],
+ wellnessPool:['1776761731034-248be1b3184d','Antonio Araujo','tropical-resort-with-pool-beside-a-calm-ocean-bVNB68XJwqk'],
+ desertArrival:['1749649815248-c021405f13ba','Salman Sidheek','entrance-of-al-wathba-desert-resort-spa-8kHPU9261Rs'],
+ sculpturalCurve:['1774802035606-590915c872ff','Adrien Olichon','curving-concrete-architecture-with-dramatic-shadows-HOrhjQISKY4']
 });
 const directions=Object.freeze({
  signature:['lounge','suite','The art of quiet arrivals.','Natural textures · Warm light','split'],
  metropolitan:['abstract','suite','A city in a different rhythm.','Precise lines · Urban character','offset'],
  heritage:['stone','suite','A story worth staying in.','Stone · Craft · Memory','center'],
- mediterranean:['stone','sea','Days filled with light.','Sunlit courtyards · Natural stone','split'],
+ mediterranean:['mediterraneanCourt','sea','Days filled with light.','Sunlit courtyards · Natural stone','split'],
  alpine:['mountain','suite','Closer to the quiet.','Mountain setting · Timber tones','wide'],
- nordic:['lounge','suite','Less, but considered.','Clean lines · Functional calm','offset'],
- imperial:['suite','sea','An arrival to remember.','Formal elegance · Rich textures','center'],
+ nordic:['nordicRoom','suite','Less, but considered.','Clean lines · Functional calm','offset'],
+ imperial:['imperialHall','suite','An arrival to remember.','Formal elegance · Rich textures','center'],
  coastal:['sea','stone','Where the sea slows time.','Blue horizons · Airy details','wide'],
- 'urban-loft':['abstract','lounge','Stay outside the ordinary.','Industrial form · Warm contrast','offset'],
- wellness:['lounge','stone','Return to yourself.','Restful space · Natural materials','split'],
- desert:['stone','suite','Silence has a landscape.','Earth tones · Sculptural form','wide'],
- 'avant-garde':['abstract','lounge','A stay like no other.','Sculptural forms · Bold contrasts','offset']
+ 'urban-loft':['loftBrick','lounge','Stay outside the ordinary.','Industrial form · Warm contrast','offset'],
+ wellness:['wellnessPool','stone','Return to yourself.','Restful space · Natural materials','split'],
+ desert:['desertArrival','suite','Silence has a landscape.','Earth tones · Sculptural form','wide'],
+ 'avant-garde':['sculpturalCurve','lounge','A stay like no other.','Sculptural forms · Bold contrasts','offset']
 });
 const e=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function royaleDirection(id){if(!Object.hasOwn(directions,id))throw Error('Unknown collection');const [hero,interior,headline,materials,composition]=directions[id];return {hero,interior,headline,materials,composition}}
