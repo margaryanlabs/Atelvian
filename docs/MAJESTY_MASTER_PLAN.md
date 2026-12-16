@@ -113,3 +113,8 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - M06.1 commit 17448e831b319af7b88991fb0e82df8c1a4aaf6d live 09:03:07 UTC; native suite 363/363.
 - Twelve authored recipes across editorial, reverse, gallery and panorama families, collection palette, per-world crops and focal points. Mobile keeps image-first layout, full-width actions. Character visible without opening details. Original native controls, two reference images, links and disclaimers preserved.
 - Return to collection section from each world. Existing direct fragment behavior retained (deep-linked target may coexist with selected world until fragment cleared). Browser and physical acceptance pending; no new media or paid resources.
+
+## M06 third increment — Premium Reserve guided date and review experience
+- M06.2 commit cf24a34aee73b3ecdfdca0b1134e29ddfc8bfbf6 deployed live 09:22:19 UTC; native suite 365/365.
+- Three sample stay entry points generated from current UTC date plus seven days, 2/4/5 nights and 2/3/4 guests. Existing manual date form retained. Calendar adds check-in/check-out state and independent change links, supports partial date selection without a false error.
+- Rooms/review use compact heading rather than repeating large arrival imagery. Review displays nightly-rate multiplication and an independent restart link. No personal data, actual booking or payment. Existing date, capacity and cents-based arithmetic retained. Native tests added; browser and physical acceptance pending.

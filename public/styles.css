@@ -3095,3 +3095,30 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-actions{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
  .sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-actions a{justify-content:center;text-align:center;min-height:48px}
 }
+
+/* MAJESTY M06.3 — compact stages and transparent sample reservation. */
+.im-reserve-page .mj-reserve-scenarios{margin:1.5rem 0 0;padding:1.15rem 0 0;border-top:1px solid #c9bba6}
+.im-reserve-page .mj-reserve-scenarios h3{font:400 clamp(1.4rem,3vw,2rem)/1.2 Georgia,serif;margin:.4rem 0 .8rem}
+.im-reserve-page .mj-reserve-scenarios>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.im-reserve-page .mj-reserve-scenarios a{display:grid;gap:.4rem;min-width:0;min-height:112px;padding:.85rem;border:1px solid #c9bba6;background:#fffdf8;color:#142c25;text-decoration:none}
+.im-reserve-page .mj-reserve-scenarios a:hover{background:#e8ede5}
+.im-reserve-page .mj-reserve-scenarios a span{font-size:.8125rem;line-height:1.45;color:#526157}
+.im-reserve-page .mj-calendar-selection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.75rem 0}
+.im-reserve-page .mj-calendar-selection>div{display:grid;gap:.3rem;padding:.65rem;border:1px solid #c9bba6;background:#fffdf8;color:#142c25;min-width:0}
+.im-reserve-page .mj-calendar-selection small{font-size:.7rem;color:#526157}
+.im-reserve-page .mj-calendar-selection strong{font-size:.875rem;overflow-wrap:anywhere}
+.im-reserve-page .mj-calendar-selection a{min-height:44px;display:flex;align-items:center;font-size:.875rem;color:#142c25;text-decoration:underline}
+.im-reserve-page :is(.mj-reserve-scenarios a,.mj-calendar-selection a,.sv-calendar-day,.sv-calendar-toolbar a):focus-visible{outline:3px solid #937657;outline-offset:2px}
+.im-reserve-page[data-reserve-stage="rooms"] .sv-reserve-hero,.im-reserve-page[data-reserve-stage="review"] .sv-reserve-hero{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);background:#142c25;color:#fffdf8}
+.im-reserve-page[data-reserve-stage="rooms"] .sv-reserve-hero>.royale-photo,.im-reserve-page[data-reserve-stage="review"] .sv-reserve-hero>.royale-photo{display:none}
+.im-reserve-page[data-reserve-stage="rooms"] .sv-reserve-hero>div,.im-reserve-page[data-reserve-stage="review"] .sv-reserve-hero>div{position:relative;inset:auto;padding:1.2rem;background:none}
+.im-reserve-page[data-reserve-stage="rooms"] .sv-reserve-hero h1,.im-reserve-page[data-reserve-stage="review"] .sv-reserve-hero h1{font-size:clamp(1.8rem,3.4vw,3rem);line-height:1.15}
+.im-reserve-page .mj-review-boundary{font-size:.875rem;line-height:1.5}
+.im-reserve-page .mj-reserve-restart{display:flex;min-height:48px;align-items:center;margin-top:.6rem}
+@media(max-width:699px){
+ .im-reserve-page .mj-reserve-scenarios>div{grid-template-columns:minmax(0,1fr)}
+ .im-reserve-page .mj-reserve-scenarios a{min-height:80px}
+ .im-reserve-page .sv-stay-summary small{font-size:.75rem}
+ .im-reserve-page .sv-stay-summary strong{font-size:.9375rem}
+ .im-reserve-page .reserve-review>aside .ga-button{width:100%;justify-content:center}
+}
