@@ -1909,3 +1909,61 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 @media(max-width:760px){.sovereign .sovereign-core .sv-core-map{aspect-ratio:.9}.sovereign .sovereign-core .r2-core-node{min-height:58px;width:29%;padding:.4rem .15rem;gap:.2rem}.sovereign .sovereign-core .r2-core-node strong{font-size:.84rem}.sovereign .sovereign-core .r2-core-node small{font-size:.58rem}.sovereign .sovereign-core .sv-core-icon{font-size:1rem}.sovereign .sovereign-core .r2-core-center{width:33%;padding:.3rem;gap:.25rem}.sv-core-legend{font-size:.65rem}.sv-core-specimen dl>div{font-size:.75rem}}
 @media(max-width:390px){.sovereign .sovereign-core .r2-core-node strong{font-size:.76rem}.sovereign .sovereign-core .r2-core-center strong{font-size:.68rem}.sovereign .sovereign-core .r2-core-center small{font-size:.4rem}.sv-core-trace-steps li strong{font-size:.65rem}}
 @media(prefers-reduced-motion:reduce){.sovereign .sovereign-core .sv-core-connection{animation:none!important;transition:none!important;stroke-dasharray:none!important}}
+
+/* SOVEREIGN S12 — editorial property briefs, commercial clarity and final arrival. */
+.sovereign .sovereign-stories .r2-stories-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:start}
+.sovereign .sovereign-stories .r2-story{display:flex;flex-direction:column;min-width:0;grid-row:auto;border:1px solid #c9bba6;background:#fffdf8;border-radius:4px;overflow:hidden}
+.sovereign .sovereign-stories .r2-story-image{position:relative}
+.sovereign .sovereign-stories .r2-story-image>.royale-photo{aspect-ratio:4/3}
+.sv-story-number{position:absolute;top:.75rem;left:.75rem;padding:.45rem .7rem;background:#142c25;color:#f6f3ed;font-size:.68rem;letter-spacing:.1em}
+.sovereign .sovereign-stories .r2-story-copy{padding:1.2rem}
+.sovereign .sovereign-stories .r2-story-copy h3{font-size:clamp(1.8rem,3vw,2.9rem)}
+.sovereign .sovereign-stories .r2-story-copy>.ga-link{display:flex;min-height:44px}
+.sovereign .sovereign-stories .r2-story-copy>.ga-button{display:flex;justify-content:center;margin:.6rem 0}
+.sovereign .sovereign-membership{align-items:stretch}
+.sovereign .sovereign-membership .r2-member-card{border:1px solid #c5aa7d;border-radius:4px}
+.sv-membership-journey{display:grid;gap:.5rem;list-style:none;padding:0;margin:1rem 0}
+.sv-membership-journey li{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);align-items:center;gap:.7rem;padding:.8rem;border:1px solid #c9bba6;background:#fffdf8;color:#142c25}
+.sv-membership-journey strong{font-size:.8rem}
+.sv-membership-journey span{font-size:.77rem;color:#526157}
+.sv-member-year{display:grid;gap:.4rem;padding:1rem;margin:1rem 0;background:#f6f3ed;color:#142c25;border:1px solid #c5aa7d}
+.sv-member-year small{font-size:.65rem;letter-spacing:.08em;color:#526157}
+.sv-member-year strong{font:400 2.2rem Georgia,serif;color:#142c25}
+.sv-member-year span{font-size:.73rem;color:#526157}
+.sv-offer-total{display:grid;gap:.4rem;border:1px solid #c9bba6;padding:.8rem;margin:.2rem 0 .7rem;background:#f6f3ed;color:#142c25}
+.sv-offer-total small{font-size:.7rem;color:#526157}
+.sv-offer-total strong{font:400 1.5rem Georgia,serif;color:#142c25}
+.sovereign .ga-featured .sv-offer-total{background:#203c31;border-color:#c5aa7d66}
+.sovereign .ga-featured .sv-offer-total small,.sovereign .ga-featured .sv-offer-total strong{color:#f6f3ed}
+.sovereign .sovereign-finale{display:grid;position:relative;isolation:isolate;min-height:clamp(470px,56vw,720px);grid-template-columns:1fr;align-items:center;overflow:hidden;border-radius:4px;background:#142c25}
+.sovereign .sovereign-finale .r2-finale-photo{position:absolute;inset:0;z-index:-2}
+.sovereign .sovereign-finale .r2-finale-photo .royale-photo{height:100%;width:100%;min-height:0;aspect-ratio:auto;margin:0}
+.sovereign .sovereign-finale .r2-finale-photo .royale-photo img{height:100%;width:100%;object-fit:cover}
+.sovereign .sovereign-finale:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#101412f0 0%,#101412c7 35%,#10141255 78%),linear-gradient(0deg,#10141299,transparent 50%)}
+.sovereign .sovereign-finale .r2-finale-copy{padding:clamp(1.4rem,6vw,5rem);padding-bottom:4rem;max-width:850px;color:#fffdf8}
+.sovereign .sovereign-finale .r2-finale-copy h3{font:400 clamp(2.7rem,6vw,6rem)/1.02 Georgia,serif;letter-spacing:-.04em;color:#fffdf8}
+.sovereign .sovereign-finale .r2-finale-copy p{color:#f6f3ed}
+.sovereign .sovereign-finale .r2-finale-copy .ga-index,.sovereign .sovereign-finale .r2-finale-copy .ga-note{color:#e4cda5}
+.sovereign .sovereign-finale .r2-finale-copy .ga-actions{display:flex;flex-wrap:wrap;gap:.7rem}
+.sovereign .sovereign-finale .r2-finale-copy .ga-button{background:#c5aa7d;color:#142c25;border-color:#c5aa7d}
+.sovereign .sovereign-finale .r2-finale-copy .ga-secondary{background:transparent;color:#fffdf8;border-color:#e4cda5}
+.sovereign .sovereign-finale .royale-photo figcaption{position:absolute;bottom:0;right:0;background:#101412cc;color:#fffdf8;padding:.5rem .7rem;font-size:.7rem;z-index:1}
+.sovereign .sovereign-finale .royale-photo figcaption a{color:#fffdf8}
+.sovereign .sovereign-faq{padding:clamp(1rem,3vw,2rem);border:1px solid #c9bba6;background:#f6f3ed;gap:1.5rem}
+.sovereign .sovereign-faq details{padding:0;border-top:1px solid #c9bba6}
+.sovereign .sovereign-faq summary{min-height:48px;padding:.85rem 0;line-height:1.5}
+.sovereign .sovereign-faq details p{margin:.4rem 0 1rem;line-height:1.6}
+.sovereign .sovereign-faq details[open] summary{color:#142c25}
+.sovereign .sovereign-footer{display:block;background:#101412;color:#f6f3ed}
+.sovereign .sv-footer-main{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:1.8rem}
+.sovereign .sv-footer-main nav{display:flex;flex-direction:column;gap:.35rem;min-width:0}
+.sovereign .sv-footer-main nav strong{font-size:.7rem;color:#c5aa7d;letter-spacing:.1em;margin-bottom:.6rem}
+.sovereign .sv-footer-main nav a{font-size:.86rem;color:#f6f3ed;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.sovereign .sv-footer-identity .ga-wordmark{color:#f6f3ed}
+.sovereign .sv-footer-identity p{color:#ddd1bf;line-height:1.6}
+.sovereign .sv-footer-identity .ga-link,.sovereign .sv-footer-bottom a{color:#e4cda5}
+.sovereign .sv-footer-bottom{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:2rem;padding-top:1rem;border-top:1px solid #c5aa7d55;align-items:center}
+.sovereign .sv-footer-bottom p{font-size:.75rem;color:#ddd1bf;margin:0}
+@media(max-width:960px){.sovereign .sovereign-stories .r2-stories-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sovereign .sv-footer-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.sovereign .sovereign-stories .r2-stories-grid{grid-template-columns:1fr}.sovereign .sovereign-finale{min-height:540px;align-items:end}.sovereign .sovereign-finale:after{background:linear-gradient(0deg,#101412fa,#101412ad 52%,#10141233)}.sovereign .sovereign-finale .r2-finale-copy h3{font-size:clamp(2.4rem,9vw,4.2rem)}.sovereign .sovereign-finale .r2-finale-copy .ga-actions{display:grid;grid-template-columns:1fr}.sovereign .sovereign-faq{grid-template-columns:1fr}.sovereign .sv-footer-identity{grid-column:1/-1}}
+@media(max-width:390px){.sovereign .sv-footer-main{gap:1.1rem .7rem}.sovereign .sv-footer-main nav a{font-size:.76rem}.sv-membership-journey li{grid-template-columns:1fr;gap:.35rem}}
