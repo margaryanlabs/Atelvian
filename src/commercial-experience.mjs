@@ -23,10 +23,18 @@ const experiences=[
 const tiles=items=>'<div class="ga-experiences">'+items.map(([num,title,copy,url,cta])=>'<article><span class="ga-index">'+num+'</span><h3>'+esc(title)+'</h3><p>'+esc(copy)+'</p>'+link(url,cta)+'</article>').join('')+'</div>';
 // SOVEREIGN S01: visual chapters, without changing public scene IDs or routes.
 const sceneChapter=id=>{const n=Number(id.slice(1));return n<=7?'Create':n<=14?'Operate':n<=16?'Grow':'Discover';};
+// IMPERIAL I02: semantic editorial rhythms; the original anchors and interaction markup stay intact.
+const sceneRhythm=Object.freeze({
+ l01:'cinematic',l02:'statement',l03:'product',l04:'product',l05:'editorial',
+ l06:'product',l07:'statement',l08:'product',l09:'product',l10:'editorial',
+ l11:'editorial',l12:'product',l13:'product',l14:'editorial',l15:'product',
+ l16:'statement',l17:'product',l18:'editorial',l19:'editorial',l20:'cinematic',
+ membership:'editorial',experience:'product'
+});
 const scene=(id,kicker,title,body,kind='')=>{
  const numbered=/^l(?:0[2-9]|1[0-9]|20)$/.test(id);
  const heading=numbered?'<header class="sovereign-scene-heading"><div class="sovereign-scene-index"><span>'+esc(sceneChapter(id))+'</span><span>'+esc(id.slice(1))+' / 20</span></div><div class="ga-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2></header>':'<div class="ga-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2>';
- return '<section id="'+id+'" class="ga-scene '+kind+'"><div class="ga-wrap">'+heading+body+'</div></section>';
+ return '<section id="'+id+'" class="ga-scene '+kind+'" data-imperial-rhythm="'+sceneRhythm[id]+'"><div class="ga-wrap">'+heading+body+'</div></section>';
 };
 const flow=items=>'<ol class="ga-flow">'+items.map((v,i)=>'<li><span>'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(v)+'</strong></li>').join('')+'</ol>';
 const priceCards=()=>'<div class="magnum-offers-intro"><p class="ga-index">ONE-TIME IMPLEMENTATION + MONTHLY MEMBERSHIP</p><h3>Choose your hotel’s next chapter.</h3><p>Explore the proposed scope. A free guided concept is available before any commercial commitment.</p>'+link('/welcome','Explore a free concept')+'</div><div class="ga-prices magnum-price-grid">'+plans.map(p=>'<article class="'+(p.id==='professional'?'ga-featured':'')+'"><span class="ga-index">'+esc(p.name)+'</span>'+(p.id==='professional'?'<span class="magnum-plan-focus">CORE OFFER</span>':'')+'<h3>$'+p.monthly+'<small> / month</small></h3><p class="magnum-setup-price">$'+p.setup+' one-time implementation</p><div class="sv-offer-total"><small>First 12 months</small><strong>$'+(p.setup+12*p.monthly)+'</strong></div><p>'+esc(p.description)+'</p><ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+link('/request-demo','Discuss '+p.name,'ga-button ga-secondary')+'</article>').join('')+'</div><p class="ga-note">'+esc(offerDisclaimer)+'</p><div class="magnum-offer-compare"><table><caption>Proposed price comparison · USD</caption><thead><tr><th scope="col">Plan</th><th scope="col">Setup</th><th scope="col">Monthly</th><th scope="col">First 12 months</th></tr></thead><tbody>'+plans.map(p=>'<tr><th scope="row">'+esc(p.name)+'</th><td>$'+p.setup+'</td><td>$'+p.monthly+'</td><td>$'+(p.setup+12*p.monthly)+'</td></tr>').join('')+'</tbody></table><p class="ga-note">Arithmetic comparison only. Excludes taxes and third-party costs; no annual contract is implied.</p></div>';
