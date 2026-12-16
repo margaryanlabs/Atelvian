@@ -62,3 +62,10 @@ No SOMI INN changes, no real customer data, no paid infrastructure, no schema ch
 - L13: four housekeeping stages from the existing reference engine plus privacy mode; one registered sample room, no invented inventory. In privacy mode staff replay retains an accepted task while the guest replay blocks a new cleaning request; these are independent scenarios.
 - L14: shared fictional service catalog used by guest and staff adapters, commerce cards use reference engine prices and currency, sample order queue and order value shown separately from payment or revenue. Existing one breakfast order retained; no additional orders or live transactions.
 - Added test/magnum-command.test.mjs. Execution, full browser and real-device acceptance pending. No production deployment or changes to authorization, payments or hotel integrations.
+
+
+## M07 implementation — code submitted, acceptance pending
+- L15: shared AURORA search-result anatomy and HORIZON AI-discovery presentation in the landing and Growth Workspace. Provider names identify measurement targets only; no provider was queried, no actual SERP or recommendation is reproduced.
+- Explicit observation fields and unverified-import boundary, no live PROMPTENCE connection. Readiness checks and fictional attribution counts come from the existing engines; direct booking count is not revenue share.
+- L16: modeled break-even OTA booking-value shift for $49 monthly subscription and $499 setup plus 12 subscription months; unreachable thresholds shown explicitly. Existing ROI model assumptions retained.
+- Added test/magnum-growth.test.mjs. Test execution, browser and device acceptance pending. No live analytics, external provider calls, deployment or production changes.
