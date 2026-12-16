@@ -1901,3 +1901,19 @@
 .rn-guest-body .rn-guest-request:target{outline:2px solid #806841;outline-offset:3px}
 .rn-guest-body .pf-guest-status-hint{font-size:13px;line-height:1.55;margin:8px 0;color:inherit;overflow-wrap:anywhere}
 @media(max-width:740px){.rn-guest-body .pf-guest-request-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* P12.3 — action center before executive analytics, scoped to owner workspace. */
+.rn-owner-body .pf-owner-actions{display:grid;gap:16px;padding:clamp(16px,2.5vw,28px);min-width:0;margin-block:18px}
+.pf-owner-actions header,.pf-owner-actions footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pf-owner-actions h2{margin:6px 0 0}
+.pf-owner-actions>small,.pf-owner-actions footer>span{font-size:12px;line-height:1.5}
+.pf-owner-action-list{display:grid;gap:8px}
+.pf-owner-action-list>a{display:grid;grid-template-columns:40px minmax(0,1fr) auto 18px;align-items:center;gap:12px;min-height:72px;padding:12px;border:1px solid #8194a04d;background:#8194a012;color:inherit;min-width:0}
+.pf-owner-action-list>a>span:nth-child(2){display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.pf-owner-action-list>a small{font-size:12px;line-height:1.5}
+.pf-owner-action-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #8194a066}
+.pf-owner-action-icon .icon{width:20px;height:20px}
+.pf-owner-action-count{font-size:25px;font-variant-numeric:tabular-nums;line-height:1}
+.pf-owner-action-list>a:focus-visible,.pf-owner-actions .text-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:600px){.pf-owner-action-list>a{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:10px}.pf-owner-action-icon{width:32px;height:32px}.pf-owner-action-list>a>.icon{display:none}.pf-owner-actions footer{align-items:flex-start;flex-direction:column}}
