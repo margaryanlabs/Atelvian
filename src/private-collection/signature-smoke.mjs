@@ -31,6 +31,13 @@ export async function verifySignaturePreview(handler,profile){
    check(p.headers.get('cache-control')==='no-store','HTML not cached');
    check(!/undefined|NaN/.test(p.body),'complete presentation');
   }
+  check(!a.body.includes('data-pf-visual-qa')&&!b.body.includes('data-pf-visual-qa'),'normal preview excludes diagnostic overlay');
+  for(const lang of ['en','ru']){
+   const qa=await get('/preview?qa=visual&lang='+lang,cookie);
+   check(qa.status===200&&qa.body.includes('data-pf-visual-qa')&&qa.body.includes('data-pf-qa-output'),'opt-in visual QA '+lang);
+   check((qa.body.match(/class="scene /g)||[]).length===15,'QA retains all scenes '+lang);
+  }
+  check(!(await get('/preview/guest?qa=visual',cookie)).body.includes('data-pf-visual-qa'),'QA restricted to presentation');
   const css=a.body.match(/href="\/private-collection\/assets\/(collection\.css\?v=[a-f0-9]{16})"/)?.[1];
   check(Boolean(css),'versioned CSS');
   const asset=await get('/assets/'+css);
