@@ -62,6 +62,17 @@ async function audit(browser,origin,code) {
   assert.ok(await page.locator('.imperial-search article').first().isVisible());
   await page.locator('.imperial-search .tab-bar button').first().press('End');
   assert.ok(await page.locator('.imperial-search article').last().isVisible());
+  for(const step of [1,2,0]){
+    await page.locator('[data-rn-step="'+step+'"]').click();
+    assert.ok(await page.locator('#rn-discovery-stage-'+step).isVisible());
+    assert.equal(await page.locator('[data-rn-panel]:visible').count(),1);
+  }
+  await page.locator('[data-rn-next="1"]').click();
+  await page.locator('[data-rn-next="2"]').click();
+  assert.match(await page.locator('#rn-discovery-stage-2 a.cta').getAttribute('href'),/#reserve$/);
+  await page.locator('[data-rn-next="0"]').click();
+  assert.ok(await page.locator('.imperial-search article').last().isVisible());
+  await shot('renaissance-discovery');
   await click('.counter');
   await click('#chapters a[href="#invisible"]');
   for(let i=0;i<4;i++){
