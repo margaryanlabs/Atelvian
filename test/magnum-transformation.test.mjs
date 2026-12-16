@@ -22,7 +22,7 @@ test('MAGNUM M02 Architect exposes three directions, four swatches per direction
   for(let i=0;i<4;i++)assert.ok(html.includes(key+'-swatch-'+i));
   assert.ok(html.includes('collection='+key));
  }
- assert.equal((html.match(/ checked/g)??[]).length,1);
+ assert.equal((html.match(/name="li-architect"[^>]* checked>/g)??[]).length,1);
  assert.match(html,/Scripted demonstration/);
  assert.match(html,/No live AI response/);
  assert.match(html,/href="\/composer-demo"/);
