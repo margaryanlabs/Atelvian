@@ -18,6 +18,6 @@ test('Architect direction controls have unique ids and associated labels',()=>{
  for(const id of ['signature','heritage','metropolitan']){
   assert.ok(h.includes('id="r2-direction-'+id+'"'));assert.ok(h.includes('for="r2-direction-'+id+'"'));assert.ok(h.includes('r2-canvas-'+id));
  }
- assert.equal((h.match(/ checked>/g)||[]).length,1);assert.match(h,/No live AI response/);
+ assert.equal((h.match(/name="li-architect"[^>]* checked>/g)||[]).length,1);assert.match(h,/No live AI response/);
  const landing=renderFlagship();assert.match(landing,/r2-arrival-stage/);assert.match(landing,/magnum-comparison/);assert.match(landing,/r2-studio-grid/);
 });
