@@ -1,0 +1,28 @@
+# ATELVIAN — PROJECT MAGNUM
+Status: engineering preview; production gates unchanged.
+Base: genesis/cycle-001 (Renaissance 2.0). Keep Private Collection work independent until integration is reviewed.
+
+## Delivery sequence
+| Cycle | Scope | Acceptance |
+|---|---|---|
+| M01 | L01 and scoped visual foundations | Full-bleed photographic arrival, separate linked product showcase, accessible CTAs, mobile sequential layout, reduced motion. |
+| M02 | L02–L03 Transformation and Architect | Keyboard-accessible comparison, live concept selection; guided setup remains available. Clearly distinguish scripted demo from provider-backed studio. |
+| M03 | L04–L05 Website and Twelve Worlds | Native page/device controls; twelve distinct visual systems, assets with provenance, existing demo routes preserved. |
+| M04 | L06–L07 Reserve and Independence | End-to-end synthetic booking; transparent commission and costs, no real reservation or payment. |
+| M05 | L08–L11 Guest, Synapse, Physical, Brand | Readable guest phone, synchronized sample service progress, branded print/QR material with existing security gates. |
+| M06 | L12–L14 Command, Living Hotel, Aurora | Owner workspace, room state dimensions, catalog and staff-task demo; sample data clearly labeled. |
+| M07 | L15–L16 Horizon and economics | Distinguish readiness, measured SEO, AI observations and outcomes; illustrative Google/AI display; correct bounded financial scenarios. |
+| M08 | L17–L18 Core and Stories | Event paths connecting modules, fictional concepts until customer permission and verified results; private preview proposal. |
+| M09 | L19–L20 Membership and Finale | Proposed Starter $99 setup + $19/mo; Essential $249 + $29/mo; Professional $499 + $49/mo; Signature $999 + $99/mo. Final limits/third-party costs require approval. No live checkout. |
+| M10 | Release QA | Native release suite, browser screenshots, real-device review, contrast, keyboard, reduced motion, no horizontal overflow, route and asset checks; explicit production approval. |
+
+## M01 implementation
+- Reuse existing credited Unsplash architectural reference and illustration fallback. Source shows a modern home; do not represent it as a real client hotel. Final hospitality-specific licensed asset remains an open task.
+- Full-bleed hero with restrained CSS camera movement; no audio, no new script permissions.
+- Preserve /welcome, /experience, /demo/ivory-house, /guest-demo, /composer-demo and L03/L08/L15 anchors.
+- Make devices sequential on narrow viewports; no tiny overlapping device mockups on phones.
+- Scope CSS to .magnum-arrival, keep all operational routes and security boundaries.
+- Visual acceptance remains pending until actual browser review; do not report M01 as fully accepted.
+
+## Invariants
+No SOMI INN changes, no real customer data, no paid infrastructure, no schema changes, no production unlock. Keep all 20 scene IDs and native controls. Test at 360, 390, 430, 600, 768, 1024 and 1440 CSS px plus Fold and reduced-motion. Aim for WCAG AA contrast; measure rather than claim. Never present illustrative hotel images, ratings, pricing models or AI outputs as live results.
