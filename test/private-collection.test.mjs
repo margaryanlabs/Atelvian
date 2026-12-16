@@ -442,7 +442,7 @@ test('Renaissance commercial scenes distinguish readiness, sample data and the a
  for(const lang of ['en','ru']){
    const r=await request('/preview?lang='+lang);
    assert.equal(r.status,200);
-   for(const cls of ['rn-growth-readiness','rn-proposal-layout','rn-activation-stages','rn-finale'])assert.ok(r.body.includes('class="'+cls+'"'));
+   for(const cls of ['rn-growth-readiness','rn-proposal-layout','rn-activation-stages','rn-finale sg-finale'])assert.ok(r.body.includes('class="'+cls+'"'));
    const growth=await request('/preview/growth?lang='+lang,r.cookie);
    assert.equal(growth.status,200);
    assert.equal((growth.body.match(/class="rn-growth-source"/g)||[]).length,5);
@@ -577,5 +577,37 @@ test('Signature connected universe exposes six modules and three read-only journ
   assert.match(html,/view=reservations#inquiries/);
   assert.match(html,/view=services#requests/);
   assert.doesNotMatch(html,/<form|<iframe|https?:\/\//);
+ }
+});
+
+test('Signature commercial edition keeps catalogue and private offer separate',async t=>{
+ const request=await serve(t,createServer());
+ for(const lang of ['en','ru']){
+  const r=await request('/preview?lang='+lang);
+  assert.equal(r.status,200);
+  assert.equal((r.body.match(/class="sg-activation-point"/g)||[]).length,6);
+  assert.match(r.body,/class="sg-public-plans"/);
+  const invitation=await request('/preview/invitation?lang='+lang,r.cookie);
+  assert.equal(invitation.status,200);
+  assert.match(invitation.body,/data-sg-print/);
+  assert.match(invitation.body,/aria-current="step" class="current"/);
+  const csrf=field(invitation.body,'csrf');
+  const prepared=await request('/preview/action',r.cookie,{csrf,op:'prepare',collection:'heritage',goal:'service',meeting:'email'});
+  assert.equal(prepared.status,303);
+  const edit=await request('/preview/invitation?lang='+lang,r.cookie);
+  assert.match(edit.body,/<option value="heritage" selected>/);
+  assert.match(edit.body,/<option value="service" selected>/);
+  const review=await request('/preview/invitation?stage=review&lang='+lang,r.cookie);
+  const nonce=field(review.body,'nonce');
+  assert.ok(nonce);
+  assert.equal((await request('/preview/action',r.cookie,{csrf,op:'accept',nonce,consent:'on',monthly:'1',setup:'0'})).status,303);
+  const saved=JSON.parse((await request('/preview/receipt',r.cookie)).body);
+  assert.equal(saved.monthly,preview.offer.monthly);
+  assert.equal(saved.setup,preview.offer.setup);
+  assert.equal(saved.currency,preview.offer.currency);
+  assert.equal(saved.intent,'nonbinding_project_discussion');
+  const response=await request('/preview/invitation?lang='+lang,r.cookie);
+  assert.match(response.body,/sg-snapshot-note/);
+  assert.doesNotMatch(response.body,/class="sg-public-plans"/);
  }
 });
