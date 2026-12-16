@@ -1770,3 +1770,28 @@
 @media(prefers-reduced-motion:reduce){
  .rn-concept-body .pf-concept-enter{animation:none;transform:none}
 }
+
+
+/* P10.3 — independent fictional brand studies. No changes to real hotel logos. */
+.rn-concept-body .pf-brand-mark{border:0;width:clamp(64px,7vw,96px);height:auto;aspect-ratio:1;display:block;flex:none}
+.rn-concept-body .pf-type-serif{font-family:var(--rn-serif)}
+.rn-concept-body .pf-type-sans{font-family:var(--rn-sans)}
+.rn-concept-body .pf-brand-mark text{font-family:inherit}
+.rn-concept-body #concept-brand{scroll-margin-top:24px}
+.rn-concept-body .pf-brand-specimen{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start;gap:clamp(24px,5vw,72px);border-top:1px solid var(--hotel-metal,#c9ad7f);padding-top:clamp(24px,4vw,52px)}
+.pf-brand-specimen>div{min-width:0}
+.pf-brand-specimen h2{font:400 clamp(30px,4vw,62px)/1.05 var(--rn-serif);text-wrap:balance;margin:12px 0}
+.pf-brand-specimen p{font-size:14px;line-height:1.7;max-width:42ch}
+.pf-brand-board{display:grid;gap:16px}
+.pf-brand-wordmark{display:grid;justify-items:center;align-content:center;gap:12px;padding:clamp(24px,4vw,52px);background:var(--hotel-ink,#18231e);color:var(--hotel-paper,#f4f0e7);text-align:center;min-width:0}
+.pf-brand-wordmark strong{font-size:clamp(28px,4vw,60px);font-weight:400;line-height:1.04;overflow-wrap:anywhere}
+.pf-brand-wordmark small{font:400 11px/1.5 var(--rn-sans)}
+.pf-brand-palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pf-brand-palette>div{min-width:0;display:grid;gap:6px}
+.pf-brand-color{display:block;border:1px solid currentColor}
+.pf-brand-color svg{display:block;width:100%;height:auto}
+.pf-brand-palette strong,.pf-brand-palette code{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:740px){
+ .rn-concept-body .pf-brand-specimen{grid-template-columns:minmax(0,1fr)}
+ .pf-brand-palette{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
