@@ -57,3 +57,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Consolidated each of the 19 numbered headings into one metadata band (chapter/scene index and product label) and one headline. Removed the repeated separator inside the masthead while preserving both metadata fields, their source order, all anchors and native interactions.
 - Scoped 1440px content maximum to flagship/commercial scenes; explicit differentiated headline scales and 12px metadata at default root size; editorial and product intros have distinct reading measures. No change to nested device skins or hotel templates.
 - Native regression and browser geometry/font-size gate added. Source implementation only; actual screenshots and browser/physical device acceptance remain open. M01 remains in progress until visual review. No production activation or paid resources.
+
+## M02 first increment — Grand Arrival
+- M01.2 commit d84ceb91e9df609eb66d2772fd2af95a4d05ac36 went live on Render at 07:42:43 UTC; visual acceptance remains pending.
+- Clearer platform proposition (digital presence, guest care, direct business) while preserving the original H1 and both primary routes. Preserve credited hero image until M04 media audit.
+- Three explicit product handoffs with larger readable text; below 700px the active native product selector determines the matching handoff, with older-browser fallback. Guest specimen expanded with larger service labels, sample room-ready state and no simulated phone clock.
+- Compact hero spacing and responsive headline adjusted. Desktop original composition retained. New browser/native regression gates; actual browser checks still pending. M02 Transformation not yet changed. No paid resources or production activation.

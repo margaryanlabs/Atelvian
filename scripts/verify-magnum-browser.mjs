@@ -148,6 +148,15 @@ try{
      }
      await evaluate("document.querySelector('label[for=im-product-website]').click()");
     }
+    // MAJESTY M02: product handoff follows the native mobile selector.
+    if(width<700){
+     for(const [id,route] of [['website','/demo/ivory-house'],['guest','/guest-demo'],['architect','/composer-demo']]){
+      await evaluate('document.querySelector('+JSON.stringify('label[for="im-product-'+id+'"]')+').click()');
+      const links=await evaluate("([...document.querySelectorAll('.mj-arrival-handoffs a')].filter(x=>x.getClientRects().length).map(x=>({href:x.getAttribute('href'),height:x.getBoundingClientRect().height})))");
+      check(links.length===1&&links[0].href===route&&links[0].height>=48,label+' MAJESTY M02 arrival handoff '+id,links);
+     }
+     await evaluate("document.querySelector('label[for=im-product-website]').click()");
+    }
     // I06: the mobile mode changes presentation, not the direction choice.
     if(width<700){
      await evaluate("document.querySelector('label[for=r2-direction-heritage]').click()");
