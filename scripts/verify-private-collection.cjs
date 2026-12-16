@@ -157,6 +157,31 @@ async function audit(browser,origin,code) {
     assert.equal(await page.locator('[data-sg-dialog] [data-sg-viewer]').count(),0);
     assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
   }
+  // P13.3: resize in a single session instead of resetting Auto at each size.
+  await page.setViewportSize({width:829,height:690});
+  await page.locator('[data-pf-auto-mode]').click();
+  await page.locator('.rn-device-tabs button').nth(1).click();
+  const studio=page.locator('[data-sg-viewer]');
+  const activeBrowser=page.locator('.rn-device-pair:visible .rn-browser .pf-site-viewport');
+  const activePhone=page.locator('.rn-device-pair:visible .rn-phone .pf-site-viewport');
+  const rememberScroll=el=>{el.scrollTop=Math.min(80,el.scrollHeight-el.clientHeight);el.dispatchEvent(new Event('scroll'));return el.scrollTop};
+  const foldOffset=await activeBrowser.evaluate(rememberScroll);
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>document.querySelector('[data-sg-viewer]').dataset.sgMode==='mobile');
+  assert.ok(await page.locator('.rn-device-pair').nth(1).isVisible());
+  const mobileOffset=await activePhone.evaluate(rememberScroll);
+  await page.setViewportSize({width:829,height:690});
+  await page.waitForFunction(()=>document.querySelector('[data-sg-viewer]').dataset.sgMode==='fold');
+  assert.equal(await activeBrowser.evaluate(el=>el.scrollTop),foldOffset);
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>document.querySelector('[data-sg-viewer]').dataset.sgMode==='mobile');
+  assert.equal(await activePhone.evaluate(el=>el.scrollTop),mobileOffset);
+  await page.locator('[data-sg-mode-button="mobile"]').click();
+  await page.setViewportSize({width:829,height:690});
+  assert.equal(await studio.getAttribute('data-sg-mode'),'mobile');
+  await page.locator('[data-pf-auto-mode]').click();
+  assert.equal(await studio.getAttribute('data-sg-mode'),'fold');
+  assert.ok(await page.locator('.rn-device-pair').nth(1).isVisible());
   await page.setViewportSize({width:1440,height:900});
   await click('.counter');
   await click('#chapters a[href="#discovery"]');
