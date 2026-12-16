@@ -2807,3 +2807,17 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .sovereign-core .sv-core-trace-steps{grid-template-columns:minmax(0,1fr)}
  .sovereign .sovereign-core .sv-core-trace-steps li{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:center}
 }
+
+/* MAJESTY M01 — first editorial hierarchy increment; product controls untouched. */
+.sovereign main>.ga-scene[data-imperial-rhythm="editorial"] .sovereign-scene-heading{margin-bottom:clamp(1.1rem,2.5vw,2rem);border-bottom:0}
+.sovereign main>.ga-scene[data-imperial-rhythm="statement"] .sovereign-scene-heading{margin-bottom:clamp(1.25rem,3vw,2.5rem);border-bottom:0}
+.sovereign main>.ga-scene[data-imperial-rhythm="product"] .sovereign-scene-heading{margin-bottom:1rem}
+.sovereign main>.ga-scene .sovereign-scene-heading h2{text-wrap:balance}
+.sovereign main>.ga-scene .ga-intro{font-size:clamp(1rem,1.2vw,1.125rem);line-height:1.65}
+@media(min-width:1101px){
+ .sovereign main>.ga-scene[data-imperial-rhythm="editorial"]{padding-block:clamp(4rem,7vw,9rem)}
+ .sovereign main>.ga-scene[data-imperial-rhythm="statement"]{padding-block:clamp(4rem,7.5vw,9rem)}
+}
+@media(max-width:699px){
+ .sovereign main>.ga-scene .sovereign-scene-heading .ga-kicker{font-size:.75rem;letter-spacing:.09em}
+}
