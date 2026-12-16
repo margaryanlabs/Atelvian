@@ -1,4 +1,4 @@
-import {createAssetDelivery} from './asset-delivery.mjs';
+import {createAssetDelivery,sendPublicFile} from './asset-delivery.mjs';
 import {conceptAsset} from './signature-media.mjs';
 import {collectionPage} from './renaissance-design.mjs';
 import {readFile} from 'node:fs/promises';
@@ -89,8 +89,9 @@ export function createCollection({root=process.env.ATELVIAN_COLLECTION_DIR,now=D
     const file=async(path,cache=false)=>{
       try {
         const body=await readFile(path);
-        if(cache) res.setHeader('Cache-Control','public, max-age=3600');
-        send(200,body,mime[path.split('.').pop()]);
+        const type=mime[path.split('.').pop()];
+        if(cache)return sendPublicFile(req,res,body,type);
+        send(200,body,type);
       } catch { notFound() }
     };
     const [path,query]=req.url.split('?');
@@ -115,6 +116,12 @@ export function createCollection({root=process.env.ATELVIAN_COLLECTION_DIR,now=D
     if(!first && second!==undefined || !demo && !validSlug(slug) ||
       page!=='media' && rest.length || page==='media' && rest.length!==1 ||
       !Object.hasOwn(pages,page) && !['media','brand.css','receipt','action'].includes(page)) return notFound();
+    // Public fictional media cannot depend on a viewer session. Avoid scanning session pools.
+    if(demo&&!isPost&&page==='media'){
+      const name=/^([a-z][a-z0-9-]{0,50})\.webp$/.exec(rest[0])?.[1];
+      if(!name||!preview.media.has(name))return notFound();
+      return file(join(assets,name+'.webp'),true);
+    }
     const time=now();
     const {sessions,viewers}=demo?publicPool:privatePool;
     expire(publicPool.viewers,time);
