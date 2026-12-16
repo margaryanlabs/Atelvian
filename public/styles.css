@@ -2448,3 +2448,46 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 /* I07 gallery is a first-class page control, including keyboard focus. */
 .sovereign #r2-web-gallery:checked~.r2-web-toolbar label[for="r2-web-gallery"]{background:#16342d;color:#fffdf8;border-color:#16342d}
 .sovereign #r2-web-gallery:focus-visible~.r2-web-toolbar label[for="r2-web-gallery"]{outline:3px solid #937657;outline-offset:2px}
+
+/* IMPERIAL I08 — sequential reservation screens and compact direct independence. */
+.im-reserve-page .reserve-shell{max-width:1440px;margin-inline:auto}
+.im-reserve-page .reserve-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.im-reserve-page .reserve-progress li{min-width:0;line-height:1.35;min-height:48px}
+.im-reserve-page .reserve-progress li a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.im-reserve-page .reserve-progress li[aria-current="step"]{background:#142c25;color:#fffdf8}
+.im-reserve-page .im-reserve-content{min-width:0;scroll-margin-top:1rem}
+.im-reserve-page:not([data-reserve-stage="dates"]) .sv-reserve-hero{min-height:0;max-height:none;display:block;background:#142c25;color:#fffdf8}
+.im-reserve-page:not([data-reserve-stage="dates"]) .sv-reserve-hero>.royale-photo{display:none}
+.im-reserve-page:not([data-reserve-stage="dates"]) .sv-reserve-hero>div{position:relative;inset:auto;padding:1.35rem 1.5rem;background:#142c25;color:#fffdf8}
+.im-reserve-page:not([data-reserve-stage="dates"]) .sv-reserve-hero h1{font-size:clamp(2rem,4vw,3.4rem);margin:.3em 0}
+.im-reserve-page .im-reserve-retained{padding:.7rem .9rem;background:#e9eee6;color:#142c25;border-left:3px solid #937657;font-size:.85rem}
+.im-reserve-page .im-reserve-quote{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:1.25rem 0 0;padding:1rem 1.25rem;background:#142c25;color:#fffdf8;border-radius:6px}
+.im-reserve-page .im-reserve-quote>div{display:grid;gap:.2rem;min-width:0}
+.im-reserve-page .im-reserve-quote small{font-size:.65rem;letter-spacing:.08em;color:#e4cda5}
+.im-reserve-page .im-reserve-quote strong{font:400 2rem/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+.im-reserve-page .im-reserve-quote span{font-size:.8rem;color:#f6f3ed}
+.im-reserve-page .im-reserve-quote .ga-button{background:#c5aa7d;color:#101412;border-color:#c5aa7d;min-height:48px;white-space:normal}
+.im-reserve-page .reserve-review>aside{align-self:start}
+.im-reserve-page .reserve-review dl dd,.im-reserve-page .sv-room-price strong{font-variant-numeric:tabular-nums}
+.sovereign .im-independence{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(1rem,5vw,4rem);align-items:center;padding:clamp(1.25rem,4vw,3.5rem);border-top:1px solid #c5aa7d77;border-bottom:1px solid #c5aa7d77;color:#fffdf8}
+.sovereign .im-independence-lead>strong{display:block;font:400 clamp(6rem,16vw,13rem)/.9 Georgia,serif;letter-spacing:-.09em;color:#e4cda5;margin:.15em 0}
+.sovereign .im-independence-lead>strong small{font-size:.45em;letter-spacing:0}
+.sovereign .im-independence h3{font:400 clamp(2rem,4vw,3.6rem)/1.12 Georgia,serif;color:#fffdf8}
+.sovereign .im-independence p{color:#f6f3ed;line-height:1.6}
+.sovereign .im-independence .ga-note{color:#ddd1bf}
+.sovereign .im-independence dl{margin:1.3rem 0}
+.sovereign .im-independence dl>div{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.8rem 0;border-top:1px solid #c5aa7d55}
+.sovereign .im-independence dt{color:#ddd1bf;font-size:.88rem}
+.sovereign .im-independence dd{margin:0;color:#fffdf8;font-weight:600;text-align:right}
+.sovereign .im-independence .ga-button{background:#c5aa7d;color:#101412;border-color:#c5aa7d}
+@media(min-width:1000px){.im-reserve-page .reserve-review>aside{position:sticky;top:1rem}}
+@media(max-width:699px){
+ .im-reserve-page .reserve-progress li{font-size:.75rem;padding:.55rem .3rem}
+ .im-reserve-page .im-reserve-quote{position:sticky;bottom:0;z-index:10;padding:.7rem .8rem calc(.7rem + env(safe-area-inset-bottom,0px));gap:.5rem;border-radius:6px 6px 0 0}
+ .im-reserve-page .im-reserve-quote strong{font-size:1.65rem}
+ .im-reserve-page .im-reserve-quote .ga-button{font-size:.8rem;padding:.5rem .65rem}
+ .im-reserve-page .reserve-review>aside{position:static}
+ .sovereign .im-independence{grid-template-columns:minmax(0,1fr);padding:1rem 0;gap:1.25rem}
+ .sovereign .im-independence-lead>strong{font-size:clamp(6rem,24vw,9rem)}
+}
+@media(max-height:500px){.im-reserve-page .im-reserve-quote,.im-reserve-page .reserve-review>aside{position:static}}
