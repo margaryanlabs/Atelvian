@@ -433,6 +433,17 @@ test('Renaissance owner workspaces route one synthetic request through reception
   }
   const complete=await request('/preview/guest?view=services',guest.cookie);
   assert.match(complete.body,/Completed/);
+  const closed=await request('/preview/guest?view=requests&filter=completed&lang=en',guest.cookie);
+  assert.match(closed.body,/class="pf-guest-request-filters"/);
+  assert.match(closed.body,/id="guest-request-0"/);
+  assert.match(closed.body,/The service is marked complete/);
+  const active=await request('/preview/guest?view=requests&filter=open&lang=en',guest.cookie);
+  assert.match(active.body,/No requests match this filter/);
+  assert.doesNotMatch(active.body,/id="guest-request-0"/);
+  const updates=await request('/preview/guest?view=notifications&lang=en',guest.cookie);
+  assert.match(updates.body,/#guest-request-0/);
+  const foreign=await request('/preview/guest?view=requests&filter=completed&lang=en');
+  assert.doesNotMatch(foreign.body,/id="guest-request-0"/);
   assert.match(await snapshot(),/Review guest request status/);
   const other=await request('/preview/owner?view=housekeeping');
   assert.doesNotMatch(other.body,/name="version"/);
