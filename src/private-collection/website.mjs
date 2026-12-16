@@ -46,7 +46,7 @@ function hotelHero(c) {
     <h1>${copy(h.brand.headline)}</h1>${action('#rooms',t('Explore rooms','Выбрать номер'),'down')}</div>`;
   const cover=photo('hero',name,'cover',true);
   const nav=`<div class="hotel-nav"><a class="hotel-brand" href="#content">${logo}${name}</a>
-    <nav aria-label="${t('Hotel navigation','Навигация по отелю')}"><a href="#rooms">${t('Rooms','Номера')}</a>${h.services.length?`<a href="#experiences">${t('Experiences','Впечатления')}</a>`:''}<a href="#location">${t('Location','Расположение')}</a></nav>
+    <nav aria-label="${t('Hotel navigation','Навигация по отелю')}"><a href="#story">${t('About','Об отеле')}</a><a href="#rooms">${t('Rooms','Номера')}</a>${h.services.length?`<a href="#experiences">${t('Experiences','Впечатления')}</a>`:''}<a href="#location">${t('Location','Расположение')}</a></nav>
     <a href="#reserve">${t('Plan a stay','Выбрать даты')} ${icon('up')}</a></div>`;
   const layouts={
     signature:()=>heading+cover,
@@ -79,7 +79,7 @@ export function website(c) {
     <span>${t('Concept website','Макет сайта')} · ${name}</span>
     <a href="#styles">${t('Change design','Выбрать стиль')} ${icon('grid')}</a></div>
     <div class="hotel">${hotelHero(c)}
-    <section class="hotel-story"><span class="eyebrow">${e(h.name)}</span><p>${copy(h.brand.story)}</p></section>
+    <section class="hotel-story" id="story" aria-label="${t('About the hotel','Об отеле')}"><span class="eyebrow">${e(h.name)}</span><p>${copy(h.brand.story)}</p></section>
     <section class="rooms" id="rooms"><h2>${t('Rooms & suites','Номера и люксы')}</h2><div>${rooms.join('')}</div></section>
     ${extras.length?`<section class="experiences" id="experiences"><h2>${t('Experiences','Впечатления')}</h2><div>${extras.join('')}</div></section>`:''}
     <section id="location" class="location-panel">${photo('exterior',h.city)}
