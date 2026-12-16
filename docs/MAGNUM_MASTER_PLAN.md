@@ -26,3 +26,10 @@ Base: genesis/cycle-001 (Renaissance 2.0). Keep Private Collection work independ
 
 ## Invariants
 No SOMI INN changes, no real customer data, no paid infrastructure, no schema changes, no production unlock. Keep all 20 scene IDs and native controls. Test at 360, 390, 430, 600, 768, 1024 and 1440 CSS px plus Fold and reduced-motion. Aim for WCAG AA contrast; measure rather than claim. Never present illustrative hotel images, ratings, pricing models or AI outputs as live results.
+
+
+## M02 implementation — code submitted, acceptance pending
+- L02: native Before / With ATELVIAN radio selector; same reference hotel, distinct fragmented and connected compositions, retained booking, guest and owner demo routes. This is a two-state comparison, not a draggable divider.
+- L03: editorial scripted dialogue, three selectable design directions with distinct design rationale and four labelled colour swatches each; continue into the existing collection-specific composer.
+- Scoped responsive styles, keyboard focus and reduced motion. No added JavaScript, provider calls, saved data or security changes.
+- Regression tests authored in test/magnum-transformation.test.mjs. Full native test execution, visual browser QA and keyboard interaction verification pending.
