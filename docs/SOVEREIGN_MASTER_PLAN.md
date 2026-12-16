@@ -82,3 +82,10 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - L12 and the existing owner workspace now expose a status-grouped service workboard derived from reference tasks, with a retained owner ledger. Five service states, counts computed from the supplied records, no synthetic room inventory.
 - L13 displays room state and privacy policy beside service progress. Actual staff preview reuses room signals and highlights blocked privacy states. Existing replay, authorization and transition rules unchanged.
 - Responsive styles and three new regression tests. Owner and staff demo data are separate isolated projections, not a shared live hotel. Physical-device visual acceptance remains pending.
+
+
+## S09 implementation — Commerce Experience
+- Replaced unrelated property photographs in L14 with original inline SVG illustrations of breakfast, airport transfer and late checkout. These are vector concepts, not actual service photographs or promised vehicle types.
+- Shared service illustrations and descriptions with guest catalogue. Added bounded sample quantity (1–10), unit price and calculated total, plus handoff into an independent staff replay with the same service and quantity.
+- Staff replay uses existing commerce.request and scoped manager projection; default breakfast sample preserved. No real orders, payments, role changes or persistent writes. No shared live queue.
+- Existing GEL prices unchanged. Responsive styling and three regression tests added; final build and physical-device acceptance are separate.
