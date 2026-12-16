@@ -1,3 +1,4 @@
+import {connectedUniverse} from './signature-ecosystem.mjs';
 import {e,icon,action,pad,mark,documentPage} from './ui.mjs';
 import {passport} from './hotels.mjs';
 
@@ -24,11 +25,8 @@ export function growthPage(c){
  return documentPage({lang,title:h.name,cls:'renaissance rn-commercial-body sg-growth-body',renaissance:true,css:url('brand.css'),body:`<header class="rn-commercial-header"><a href="${url('',{},'growth')}">ATELVIAN / GROWTH</a><nav>${h.languages.map(l=>`<a href="${url('growth',{lang:l})}"${l===lang?' aria-current="true"':''}>${l.toUpperCase()}</a>`).join('')}</nav></header><main id="content" class="rn-commercial-page">${growthExperience(c,true)}<footer class="rn-editorial-foot">${action(url(),t('Presentation','Презентация'),'left','text-link')}${publicDemo?'':post('exit')+`<button class="text-link">${t('End session','Завершить сеанс')}</button></form>`}</footer></main>`});
 }
 export function ecosystem(c){
- const {t,url,h}=c;
- const modules=[['website',{},'', 'globe','Website','Сайт','Hotel identity and content','Айдентика и контент'],['website',{},'reserve','mail','Direct requests','Прямые заявки','Server-calculated quote','Серверный расчёт'],['guest',{view:'concierge'},'concierge','mail','Guest OS','Guest OS','Local concierge and requests','Консьерж и запросы'],['owner',{view:'reception'},'requests','check','Staff OS','Staff OS','Assignment and progress','Назначение и статусы'],['owner',{view:'overview'},'overview','grid','Owner OS','Owner OS','Synthetic session analytics','Аналитика демосессии'],['growth',{},'','globe','Growth','Рост','Structural readiness','Структурная готовность']];
- return `<div class="rn-commercial rn-ecosystem">${heading(t,'12 / CONNECTED ECOSYSTEM','One hotel. <i>One connected journey.</i>','Один отель. <i>Единый путь.</i>','Explore six connected experiences. Each opens the working demonstration, not a decorative preview.','Шесть связанных интерфейсов. Каждый открывает работающую демонстрацию, а не декоративную карточку.')}
- <div class="rn-ecosystem-map"><div class="rn-ecosystem-core">${mark}<strong>${e(h.name)}</strong><small>${t('One scoped demo session','Единая демосессия')}</small></div><div class="rn-ecosystem-nodes">${modules.map(([id,q,hash,g,a,b,p,r],i)=>`<a href="${url(id,q,hash)}"><span class="rn-kicker">${pad(i+1)} / ${icon(g)}</span><h3>${t(a,b)}</h3><p>${t(p,r)}</p><span>${t('Open workspace','Открыть интерфейс')} ${icon('up')}</span></a>`).join('')}</div></div>
- <footer class="rn-editorial-foot"><small>${t('External PMS, payments, live AI and analytics are not connected in this preview.','Внешние PMS, платежи, внешний ИИ и аналитика в демо не подключены.')}</small></footer></div>`;
+ const {t}=c;
+ return `<div class="rn-commercial rn-ecosystem">${heading(t,'12 / CONNECTED ECOSYSTEM','One hotel. <i>One connected journey.</i>','Один отель. <i>Единый путь.</i>','Explore the relationships between six hotel workspaces and try their working demo routes.','Изучите связи шести рабочих пространств и откройте действующие демоинтерфейсы.')}${connectedUniverse(c)}<footer class="rn-editorial-foot"><small>${t('External PMS, payments, live AI and analytics are not connected in this preview.','Внешние PMS, платежи, внешний ИИ и аналитика в демо не подключены.')}</small></footer></div>`;
 }
 export function proposal(c,card){
  const {t,h,url,photo}=c;
