@@ -268,7 +268,7 @@ test('Imperial website preview, revenue inputs, growth evidence and atelier pres
     const website=r.body.match(/<div class="imperial-website rn-device-stage" data-tabs>[\s\S]*?<footer class="rn-editorial-foot">/)?.[0];
     assert.ok(website);
     assert.equal((website.match(/<article class="rn-device-pair"(?: hidden)?>/g)||[]).length,4);
-    assert.match(r.body,/class="imperial-reservation"/);
+    assert.match(r.body,/class="rn-reservation"/);
     for(const key of ['adr','occupancy','otaShare','commission','shift'])assert.match(r.body,new RegExp('data-roi-field="'+key+'"'));
     assert.match(r.body,/data-direct-after/);
     assert.match(r.body,/class="imperial-growth paper readiness"/);
@@ -323,5 +323,25 @@ test('Renaissance opening and discovery use four stable chapters and three local
     const css=await request('/assets/renaissance.css');
     assert.equal(css.status,200);
     assert.match(css.headers.get('content-type'),/text\/css/);
+  }
+});
+
+test('Renaissance commerce keeps the authoritative quote route and transparent scenario model',async t=>{
+  const request=await serve(t,createServer());
+  for(const lang of ['en','ru']){
+    const r=await request('/preview?lang='+lang);
+    assert.equal(r.status,200);
+    assert.match(r.body,/data-rn-booking/);
+    assert.equal((r.body.match(/data-rn-room="/g)||[]).length,preview.rooms.length);
+    assert.match(r.body,/action="\/private-collection\/preview\/website#reserve"/);
+    assert.match(r.body,/name="extra" value="1"/);
+    for(const attr of ['data-rn-current-fee','data-rn-modeled-fee','data-rn-gross','data-rn-before','data-direct-progress'])assert.ok(r.body.includes(attr));
+    assert.equal((r.body.match(/data-rn-preset="/g)||[]).length,4);
+    assert.match(r.body,lang==='en'?/Illustrative scenario, not a forecast/:/Расчётный сценарий, не прогноз/);
+    const quote=await request('/preview/website?lang='+lang+'&view=quote&arrival=2080-03-05&departure=2080-03-07&guests=2&room=1&extra=1',r.cookie);
+    assert.equal(quote.status,200);
+    assert.match(quote.body,/id="review"/);
+    assert.match(quote.body,/name="room" value="1"/);
+    assert.match(quote.body,/name="extra" value="1"/);
   }
 });
