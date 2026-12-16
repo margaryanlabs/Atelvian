@@ -519,6 +519,13 @@ test('Renaissance commercial scenes distinguish readiness, sample data and the a
    assert.equal((growth.body.match(/class="rn-growth-source"/g)||[]).length,5);
    assert.match(growth.body,lang==='en'?/Not connected/:/Не подключено/);
    assert.match(growth.body,/class="rn-growth-audit"/);
+   assert.match(growth.body,/id="growth-evidence"/);
+   assert.match(growth.body,/02 \/ AURORA/);
+   assert.match(growth.body,/03 \/ HORIZON/);
+   assert.match(growth.body,lang==='en'?/Suggested responsibilities, not assigned work/:/Предлагаемые ответственные, не назначенные задачи/);
+   const lab=await request('/preview/growth?mode=lab&lang='+lang,r.cookie);
+   assert.equal(lab.status,200);
+   assert.doesNotMatch(lab.body,/id="growth-evidence"/);
    assert.match(r.body,/view=reception#requests/);
    assert.match(r.body,/view=concierge#concierge/);
  }
