@@ -439,3 +439,63 @@
 @media(min-width:1101px){.rn-owner-footer{display:none}}
 @media(max-width:1100px){.rn-owner-app{grid-template-columns:minmax(0,1fr);gap:20px}.rn-owner-sidebar{position:static;gap:10px}.rn-owner-sidebar nav{grid-template-columns:repeat(3,minmax(0,1fr))}.rn-owner-sidebar-foot{display:none}.rn-owner-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.rn-owner-header{padding:10px 14px}.rn-owner-brand>span:last-child{font-size:19px}.rn-owner-demo{display:none}.rn-owner-app{width:calc(100% - 28px);padding-top:16px}.rn-owner-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.rn-owner-sidebar nav a{background:#19261e;padding:9px;font-size:11px}.rn-owner-heading h1{font-size:42px}.rn-owner-analysis,.rn-owner-queues{grid-template-columns:minmax(0,1fr)}.rn-owner-stage-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.rn-owner-task{grid-template-columns:minmax(0,1fr);gap:12px}.rn-owner-bar{grid-template-rows:auto 100px auto;gap:4px}.rn-owner-bar svg{height:100px}.rn-owner-bars{gap:4px}.rn-owner-table-head,.rn-owner-table article{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);padding:12px;gap:8px}.rn-owner-table-head span:last-child{display:none}.rn-owner-table article>strong{grid-column:2;text-align:left}.rn-owner-kpis strong{font-size:27px}}
+
+/* R07 / Design Universe: architectural studies, not property photography. */
+.renaissance.presentation #atelier.rn-opening{background:#f4f0e7;color:#18231e;padding:calc(var(--rn-header) + 36px) 0 86px}
+.rn-design{display:grid;gap:clamp(20px,3vw,42px);min-width:0}
+.rn-concept-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,26px)}
+.rn-concept-card{display:flex;flex-direction:column;background:#fafaf7;border:1px solid #d4cbbc;color:#18231e;min-width:0;text-decoration:none;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease}
+.rn-concept-card:hover{transform:translateY(-4px);box-shadow:0 15px 35px #18231e18}
+.rn-concept-card:focus-visible{outline:2px solid #75603d;outline-offset:3px}
+.rn-concept-art{display:block;width:100%;height:auto;aspect-ratio:720/430}
+.rn-concept-card>div{display:grid;gap:8px;padding:clamp(14px,2vw,24px);flex:1}
+.rn-concept-card .rn-kicker{color:#745c3e}
+.rn-concept-card h3{font:400 clamp(26px,3vw,47px)/1 var(--rn-serif);letter-spacing:-.035em}
+.rn-concept-card p{font-size:12px;line-height:1.6;color:#596558}
+.rn-concept-open{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;border-top:1px solid #ded7ca;padding-top:12px;font-size:11px}
+.rn-concept-open .icon{width:16px;height:16px;flex:none}
+.rn-concept-card.rn-concept-grid h3,.rn-concept-card.rn-concept-minimal h3,.rn-concept-card.rn-concept-offset h3{font-family:var(--rn-sans);font-weight:500;letter-spacing:-.06em}
+.rn-concept-card.rn-concept-monument{text-align:center}
+.rn-concept-card.rn-concept-arches .rn-concept-art{border-radius:45% 45% 0 0}
+.rn-concept-card.rn-concept-organic .rn-concept-art{border-radius:0 0 40% 0}
+.rn-concept-body{min-height:100svh;background:var(--hotel-paper,#f4f0e7);color:var(--hotel-ink,#18231e);font-family:var(--rn-sans)}
+.rn-concept-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(18px,4vw,64px);border-bottom:1px solid currentColor}
+.rn-concept-header>a{font-size:11px;letter-spacing:.12em;line-height:1.5}
+.rn-concept-header nav{display:flex;gap:10px}
+.rn-concept-header nav a{display:grid;place-items:center;min-height:44px;font-size:12px}
+.rn-concept-header nav a[aria-current]{font-weight:700;text-decoration:underline}
+.rn-concept-page{width:min(92%,1480px);margin:auto;padding:clamp(24px,4vw,64px) 0;display:grid;gap:clamp(28px,5vw,75px)}
+.rn-concept-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(18px,4vw,65px);align-items:center}
+.rn-concept-title{display:grid;gap:16px;align-content:center;min-width:0}
+.rn-concept-title .rn-kicker{color:var(--hotel-primary)}
+.rn-concept-monogram{font:400 46px/1 var(--rn-serif);display:grid;place-items:center;width:80px;height:80px;border:1px solid currentColor}
+.rn-concept-title h1{font:400 clamp(48px,7.6vw,132px)/.9 var(--rn-serif);letter-spacing:-.05em;overflow-wrap:anywhere}
+.rn-concept-title p{font:400 clamp(23px,3.2vw,48px)/1.15 var(--rn-serif)}
+.rn-concept-title small,.rn-concept-hero figcaption{font-size:11px;line-height:1.5}
+.rn-concept-hero figure{margin:0;min-width:0}
+.rn-concept-hero figcaption{padding:10px 0}
+.rn-concept-body.rn-concept-monument .rn-concept-hero{grid-template-columns:minmax(0,1fr);text-align:center}
+.rn-concept-body.rn-concept-monument .rn-concept-title{justify-items:center}
+.rn-concept-body.rn-concept-monument .rn-concept-hero figure{max-width:1050px;margin:auto;width:100%}
+.rn-concept-body.rn-concept-wide .rn-concept-hero{grid-template-columns:minmax(0,1fr)}
+.rn-concept-body.rn-concept-wide .rn-concept-title{grid-template-columns:90px minmax(0,1fr);align-items:center}
+.rn-concept-body.rn-concept-wide .rn-concept-title .rn-kicker,.rn-concept-body.rn-concept-wide .rn-concept-title p,.rn-concept-body.rn-concept-wide .rn-concept-title small{grid-column:1/-1}
+.rn-concept-body.rn-concept-wide .rn-concept-hero figure svg{max-height:510px}
+.rn-concept-body.rn-concept-grid .rn-concept-title h1,.rn-concept-body.rn-concept-minimal .rn-concept-title h1,.rn-concept-body.rn-concept-offset .rn-concept-title h1{font-family:var(--rn-sans);font-size:clamp(42px,6.5vw,100px);font-weight:500}
+.rn-concept-body.rn-concept-grid .rn-concept-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rn-concept-body.rn-concept-minimal .rn-concept-hero figure{order:-1}
+.rn-concept-body.rn-concept-offset .rn-concept-hero figure{transform:translateY(20px)}
+.rn-concept-body.rn-concept-arches .rn-concept-hero figure svg{border-radius:45% 45% 0 0}
+.rn-concept-body.rn-concept-organic .rn-concept-hero figure svg{border-radius:0 0 45% 0}
+.rn-concept-materials,.rn-concept-apply{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,4vw,60px);border-top:1px solid currentColor;padding-top:24px;align-items:start}
+.rn-concept-materials h2,.rn-concept-apply h2{font:400 clamp(30px,4vw,58px)/1.05 var(--rn-serif);margin:12px 0}
+.rn-concept-materials p,.rn-concept-apply p{font-size:14px;line-height:1.7;max-width:55ch}
+.rn-concept-colors{display:block;width:min(100%,340px);height:auto;border:1px solid currentColor}
+.rn-concept-apply .cta{background:var(--hotel-ink);color:var(--hotel-paper);justify-self:start;align-self:center;min-height:48px;padding:14px 20px}
+.rn-concept-paging{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-block:1px solid currentColor;padding:16px 0}
+.rn-concept-paging a{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;text-align:center;min-height:44px}
+.rn-concept-paging .icon{width:14px;height:14px;flex:none}
+@media(max-width:900px){.rn-concept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rn-concept-card h3{font-size:32px}}
+@media(max-width:600px){.renaissance.presentation #atelier.rn-opening{padding:calc(var(--rn-header) + 18px) 0 78px}.rn-concept-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rn-concept-card>div{padding:12px}.rn-concept-card h3{font-size:25px}.rn-concept-card .rn-kicker{font-size:9px}.rn-concept-card p{font-size:11px}.rn-concept-open{font-size:10px}.rn-concept-body .rn-concept-hero,.rn-concept-body.rn-concept-grid .rn-concept-hero,.rn-concept-materials,.rn-concept-apply{grid-template-columns:minmax(0,1fr)}.rn-concept-body.rn-concept-minimal .rn-concept-hero figure{order:0}.rn-concept-body.rn-concept-offset .rn-concept-hero figure{transform:none}.rn-concept-title h1{font-size:58px}.rn-concept-body.rn-concept-wide .rn-concept-title{grid-template-columns:60px minmax(0,1fr)}.rn-concept-monogram{width:60px;height:60px;font-size:30px}.rn-concept-paging a{font-size:11px}}
+@media(max-width:340px){.rn-concept-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.rn-concept-card{transition:none}}
