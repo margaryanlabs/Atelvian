@@ -202,6 +202,11 @@ try{
      }
      await evaluate("document.querySelector('label[for=r2-growth-overview]').click()");
     }
+    // Final Polish: compact engine directory must remain readable and non-overlapping.
+    if(width<=1100){
+     const compact=await evaluate("(()=>{const map=document.querySelector('.sv-core-map'),r=map.getBoundingClientRect(),nodes=[...map.querySelectorAll('.r2-core-node')],rects=nodes.map(n=>n.getBoundingClientRect());return {grid:getComputedStyle(map).display==='grid',nodes:nodes.map((n,i)=>({width:rects[i].width,height:rects[i].height,inside:rects[i].left>=r.left-1&&rects[i].right<=r.right+1,title:parseFloat(getComputedStyle(n.querySelector('strong')).fontSize),group:parseFloat(getComputedStyle(n.querySelector('small')).fontSize)})),overlap:rects.some((a,i)=>rects.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top))}})()");
+     check(compact.grid&&compact.nodes.length===6&&!compact.overlap&&compact.nodes.every(n=>n.inside&&n.height>=48&&n.title>=16&&n.group>=12),label+' Polish compact core directory',compact);
+    }
     // I14: every engine has one visible boundary panel and every commercial row expands.
     for(const id of ['architect','reserve','synapse','command','aurora','horizon']){
      await evaluate('document.querySelector('+JSON.stringify('label[for="r2-core-'+id+'"]')+').click()');
