@@ -13,7 +13,6 @@ async function main(){
    const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce'});
    try{
     const page=await context.newPage();
-    await page.route('**/*',route=>new URL(route.request().url()).origin===target.origin?route.continue():route.abort());
     await page.addInitScript(()=>{
      const m={lcp:null,cls:0,windowStart:null,lastShift:null,windowValue:0};
      window.__pcLab=m;
@@ -24,7 +23,6 @@ async function main(){
      }}).observe({type:'layout-shift',buffered:true})}catch{}
     });
     // Do not use route interception during the cache measurement: Playwright routing disables HTTP cache.
-    await page.unroute('**/*');
     for(const visit of ['first-navigation','repeat-navigation']){
      const response=await page.goto(target.href+'?lang=ru',{waitUntil:'load',timeout:90000});
      assert.equal(response.status(),200);
