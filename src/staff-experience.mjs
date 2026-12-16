@@ -1,3 +1,4 @@
+import {sampleQuantity} from './commerce-presentation.mjs';
 import {serviceProgress,roomSignal} from './command-reborn.mjs';
 // Role-focused, fictional staff experience; not a login or role-switch for real data.
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,7 +9,7 @@ const service={cleaning:'Refresh the room',maintenance:'Check the room',towels:'
 export function staffState(query=''){
  const q=new URLSearchParams(query),role=roles.some(x=>x[0]===q.get('role'))?q.get('role'):'reception';
  const raw=Number(q.get('step')??0),step=Number.isFinite(raw)?Math.max(0,Math.min(3,Math.floor(raw))):0;
- return {role,step,dnd:q.get('dnd')==='1'};
+ return {role,step,dnd:q.get('dnd')==='1',item:['breakfast','transfer','late_checkout'].includes(q.get('item'))?q.get('item'):'breakfast',quantity:sampleQuantity(q.get('quantity'))};
 }
 const href=(s,p={})=>'/staff-demo?'+new URLSearchParams({role:p.role??s.role,step:String(p.step??s.step),dnd:(p.dnd??s.dnd)?'1':'0'}).toString();
 const link=(u,t,cls='ga-button')=>'<a class="'+cls+'" href="'+e(u)+'">'+e(t)+' <span aria-hidden="true">↗</span></a>';
@@ -24,7 +25,7 @@ export function renderStaffExperience(s,d){
  }else if(s.role==='housekeeping'||s.role==='maintenance'){
  body='<div class="team-metrics">'+metric('Assigned to you',d.tasks.length)+metric('Open tasks',d.tasks.filter(t=>t.status!=='completed').length)+metric('Completed',d.tasks.filter(t=>t.status==='completed').length)+'</div>'+panel('Your work',d.tasks.length?d.tasks.map(t=>taskCard(t,s)).join(''):'<p>No assigned tasks.</p>')+panel('Guest privacy','<p>'+(s.dnd?'Privacy mode prevents the start of work.':'Try how guest privacy changes the service workflow.')+'</p>'+link(href(s,{dnd:!s.dnd,step:s.dnd?0:1}),s.dnd?'Preview privacy off':'Preview privacy on','ga-button ga-secondary')+' '+link(href(s,{step:0,dnd:false}),'Restart sample','ga-link'));
  }else if(s.role==='restaurant'){
- body=panel('Dining requests',d.orders.map(o=>'<article class="team-line"><div><strong>'+e(o.name)+'</strong><p>'+e(o.quantity)+' × '+e(o.currency)+' '+(o.unitPrice/100).toFixed(2)+'</p></div>'+status(o.status)+'</article>').join('')+'<p class="team-note">Read-only sample of a dining queue. The current reference engine delegates order updates to reception or management.</p>')+panel('Guest experience','<p>Discover how guests browse the hotel’s service catalogue.</p>'+link('/guest-demo?view=dining','Explore dining'));
+ body='<div class="sv-staff-commerce-intro"><p class="ga-index">REFERENCE SERVICE QUEUE</p><h2>Guest selection, team visibility.</h2><p>Independent sample replay. No order was received from a real guest.</p></div>'+panel('Dining requests',d.orders.map(o=>'<article class="team-line sv-commerce-ticket"><div><p class="ga-index">SAMPLE ORDER / ROOM 204</p><strong>'+e(o.name)+'</strong><p>'+e(o.quantity)+' × '+e(o.currency)+' '+(o.unitPrice/100).toFixed(2)+'</p><p>Illustrative total: '+e(o.currency)+' '+(o.quantity*o.unitPrice/100).toFixed(2)+'</p></div>'+status(o.status)+'</article>').join('')+'<p class="team-note">Read-only sample of a dining queue. The current reference engine delegates order updates to reception or management.</p>')+panel('Guest experience','<p>Discover how guests browse the hotel’s service catalogue.</p>'+link('/guest-demo?view=dining','Explore dining'));
  }else{
  body='<div class="team-metrics">'+metric('Open requests',d.summary.open)+metric('Completed',d.summary.completed)+metric('Overdue',d.summary.overdue)+'</div>'+panel('Service coordination',d.tasks.map(t=>taskCard(t,s)).join('')||'<p>No requests.</p>')+panel('Hotel overview','<p>See the reservation ledger, room readiness and operational totals.</p>'+link('/workspace-demo?view=operations','Open Owner Command'));
  }
