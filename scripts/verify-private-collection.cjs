@@ -95,6 +95,14 @@ async function audit(browser,origin,code) {
       assert.equal(await page.locator('.rn-phone:visible').count(),mode==='mobile'?1:0);
       await verify();
     }
+    await page.locator('[data-sg-mode-button="mobile"]').click();
+    await page.locator('.rn-device-pair:visible .rn-phone [data-pf-slide="2"]').click();
+    assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
+    await page.locator('[data-sg-mode-button="fold"]').click();
+    assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
+    const geometry=await page.locator('.rn-device-pair:visible .rn-browser .pf-site-viewport').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,scroll:getComputedStyle(el).overflowY}));
+    assert.equal(geometry.columns,width>600?2:1);
+    assert.equal(geometry.scroll,'auto');
     await page.locator('.rn-device-tabs button').nth(2).click();
     await page.locator('[data-sg-expand]').click();
     assert.ok(await page.locator('[data-sg-dialog]').isVisible());
