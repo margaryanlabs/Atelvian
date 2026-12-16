@@ -1,3 +1,4 @@
+import {searchStudio} from './signature-discovery.mjs';
 import {guestExperience,operationsExperience,ownerExperience} from './renaissance-experience.mjs';
 import {growthExperience,ecosystem,proposal,activation,finale} from './renaissance-commercial.mjs';
 import {designUniverse} from './renaissance-design.mjs';
@@ -60,38 +61,7 @@ export function offerCard(c) {
     <div class="imperial-proposal-foot">${icon('lock')}<small>${t('Private discussion · No paid commitment','Персональное обсуждение · Без финансовых обязательств')}</small></div></div>`;
 }
 
-export function discovery(c) {
-  const {t,h,copy,url,photo}=c; const d=h.discovery;
-  const query=t('Find a boutique hotel in','Найти бутик-отель в')+' '+e(h.city);
-  const label=t('Illustrative preview','Демонстрационный пример');
-  const tabNames=['Google',t('AI Overview','Обзор ИИ'),'ChatGPT','Perplexity',t('Local','Карта')];
-  const searchHeader=(name,style='')=>`<div class="search-mast imperial-mast ${style}"><span>${name}</span><small>${label}</small></div>`;
-  const source=`<div class="imperial-source">${icon('globe')}<div><strong>${t('Hotel website concept','Концепт сайта отеля')}</strong><small>${copy(d.source)}</small></div></div>`;
-  const google='<span class="google-word" aria-label="Google"><b>G</b><b>o</b><b>o</b><b>g</b><b>l</b><b>e</b></span>';
-  return `<div class="discovery-experience imperial-discovery">
-    <div class="imperial-discovery-intro"><span>ATELVIAN / DISCOVERY LAB</span><small>${t('Five discovery perspectives','Пять способов поиска')}</small></div>
-    <div class="paper search imperial-search" data-tabs>
-      <div class="tab-bar" role="group" aria-label="${t('Discovery modes','Режимы поиска')}">${tabNames.map((name,i)=>`<button type="button" aria-pressed="${i===0}">${name}</button>`).join('')}</div>
-      <article>${searchHeader(google,'google-mode')}<div class="query-line">${icon('search')}${query}</div>
-      <div class="imperial-search-nav"><strong>${t('All','Все')}</strong><span>${t('Hotels','Отели')}</span><span>${t('Images','Фото')}</span></div>
-      <div class="result-layout"><div><small>${t('Official website concept','Концепт официального сайта')}</small><h3>${copy(d.title)}</h3><p>${copy(d.description)}</p></div>${photo('hero')}</div>
-      </article>
-      <article hidden>${searchHeader(google,'google-mode')}<div class="query-line">${icon('search')}${copy(d.query)}</div>
-      <div class="imperial-answer overview"><div class="imperial-answer-label">✧ ${t('AI Overview','Обзор ИИ')}</div><p>${copy(d.answer)}</p>${source}</div></article>
-      <article hidden>${searchHeader('ChatGPT','chat-mode')}<div class="imperial-prompt">${copy(d.query)}</div>
-      <div class="imperial-answer"><div class="imperial-answer-label">✧ ${t('Example assistant response','Пример ответа ассистента')}</div><p>${copy(d.answer)}</p>${source}</div></article>
-      <article hidden>${searchHeader('Perplexity','perplexity-mode')}<div class="query-line">${icon('search')}${copy(d.query)}</div>
-      <div class="imperial-answer"><div class="imperial-answer-label">${t('Example answer with source','Пример ответа с источником')}</div><p>${copy(d.answer)}</p>${source}</div></article>
-      <article hidden>${searchHeader(t('Local Discovery','Локальный поиск'),'local-mode')}
-      <div class="imperial-local-photo">${photo('exterior')}<span>${icon('pin')} ${e(h.city)}</span></div>
-      <div class="imperial-local-details"><h3>${e(h.name)}</h3><p>${copy(h.location)}</p><small>${t('Profile concept · No verified map listing','Концепт профиля · Без подтверждённой карточки на карте')}</small></div></article>
-      <div class="imperial-evidence-note">${icon('globe')}<small>${t('Simulated interfaces, not live results. No affiliation, verified rankings, referrals or AI citations.','Симуляции интерфейсов, не реальная выдача. Без связи с сервисами, подтверждённых позиций, переходов или цитирования ИИ.')}</small></div>
-      <div class="discovery-actions">${action(url('website'),t('Explore website','Изучить сайт'),'up')}${action(url('website',{},'reserve'),t('Try direct booking','Попробовать бронирование'),'arrow','text-link')}</div>
-    </div>
-    <div class="discovery-path"><span><small>01 · DISCOVER</small>${t('Search & AI','Поиск и ИИ')}</span><span><small>02 · EXPLORE</small>${t('Official website','Официальный сайт')}</span><span><small>03 · RESERVE</small>${t('Direct request','Прямая заявка')}</span></div>
-    <div class="discovery-foundation"><span>Technical SEO</span><span>Local discovery</span><span>Structured data</span><span>GEO</span></div>
-  </div>`;
-}
+export function discovery(c) { return searchStudio(c); }
 
 export function bookingFields(c,room=0,params=new URLSearchParams()) {
   const {h,t,now}=c;
