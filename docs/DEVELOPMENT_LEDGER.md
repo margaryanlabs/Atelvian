@@ -320,3 +320,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - 0166d62 adds localized previous/next controls, current page counter and explicit scroll reset. 8ae5549 synchronizes these controls with existing page tabs, internal navigation and active device mode, using the shared viewer DOM. 13909aa adds responsive controls and focus styling.
 - Ten deterministic checks passed on the exact controller function with mocked nodes: initialization, both directions, boundaries, keyboard sync, desktop and mobile reset and preservation of another page's scroll state. Real browser regression additions could not be saved in this cycle; browser acceptance and preview release remain pending.
 - No production, SOMI, database, new media or paid-resource changes.
+
+
+### P11.2 — immersive fullscreen studio
+- fbedc29 introduces fullscreen grid height allocation, compact mobile mode controls, wider Fold frame and scrollable short-screen fallback. 13ea13a adds active preview scroll snapshot/restore when moving the same viewer; 4305b14 caches visible offsets before native dialog close to avoid reading a hidden viewport. The browser can clamp offsets when dimensions change.
+- Seven deterministic checks passed on the snapshot/restore helpers (mock viewports); five structural checks passed on committed CSS (balanced braces, open-only grid, short-screen fallback, safe-area and mode selectors). The follow-up native-close cache was inspected in source, not exercised in a browser. Real layout, rotation, fold/unfold and dialog lifecycle verification remain pending.
+- No preview deploy, approved media, production, SOMI, database or paid-resource changes.
