@@ -1631,3 +1631,19 @@
 @media(min-width:741px) and (max-width:1100px){.pf-connected .sg-universe-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.pf-connected .sg-universe-orbit svg{max-width:520px}.pf-connected .sg-universe-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-connected .sg-universe-journeys{grid-template-columns:minmax(0,1fr)}.pf-connected .sg-universe-detail{padding:12px}.pf-connected .sg-universe-controls button{font-size:12px;padding:8px}}
 @media(max-width:740px){.pf-universe-routebar{grid-template-columns:minmax(0,1fr) auto;gap:10px}.pf-universe-routebar>div:first-child{grid-column:1/-1}.pf-activation details summary{grid-template-columns:minmax(0,1fr) 20px;gap:5px;padding:12px}.pf-activation details summary .icon{grid-column:2;grid-row:1/3}.pf-activation-gate{grid-column:1;font-size:12px}.pf-activation-body{padding:12px}.renaissance .sg-finale .rn-finale-center h2{font-size:clamp(42px,12vw,76px)}}
 @media(prefers-reduced-motion:reduce){.pf-route-segment,.pf-activation summary .icon{animation:none!important;transition:none!important}}
+
+/* Opt-in visual QA only; no geometry changes to ordinary presentation. */
+.pf-visual-qa{position:fixed;z-index:45;right:max(12px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:min(390px,calc(100% - 24px));color:#edf1f4;font-family:var(--rn-sans);background:#15191e;border:1px solid #667888;border-radius:7px;box-shadow:0 8px 30px #0006}
+.pf-visual-qa:not([open]){width:auto;max-width:calc(100% - 24px)}
+.pf-visual-qa summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px;font-size:13px;cursor:pointer;list-style:none}
+.pf-visual-qa summary::-webkit-details-marker{display:none}
+.pf-visual-qa summary .icon{width:16px;height:16px}
+.pf-qa-panel{display:grid;gap:12px;padding:14px;border-top:1px solid #526171;max-height:min(55dvh,480px);overflow:auto;overscroll-behavior:contain}
+.pf-qa-panel h2{font:500 19px/1.2 var(--rn-sans);color:#edf1f4}
+.pf-qa-panel p,.pf-qa-panel small,.pf-qa-panel label{font:400 12px/1.6 var(--rn-sans);color:#bac6cf}
+.pf-qa-panel label{display:grid;gap:6px}
+.pf-qa-actions{display:flex;flex-wrap:wrap;gap:7px}
+.pf-qa-actions button,.pf-qa-actions a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;color:#edf1f4;background:#202831;border:1px solid #667888;border-radius:4px;font-size:12px}
+.pf-qa-actions button:disabled{opacity:.5}
+.pf-qa-panel textarea{width:100%;min-width:0;resize:vertical;max-height:210px;background:#10171e;color:#d5e6f5;border:1px solid #667888;font:12px/1.45 monospace;padding:8px}
+@media(max-height:480px){.pf-visual-qa{bottom:60px}.pf-qa-panel{max-height:42dvh}}
