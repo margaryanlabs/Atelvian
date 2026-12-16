@@ -2958,3 +2958,11 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .mj-chapter-list{gap:.8rem .55rem}
  .sovereign .mj-act-entry{gap:.25rem .65rem}
 }
+
+/* MAJESTY M04.2 — readable photographic moodboards on individual reference hotels. */
+.royale-hotel .mj-editorial-board .royale-room-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.royale-hotel .mj-editorial-board .royale-room-grid>article{min-width:0}
+.royale-hotel .mj-editorial-board .royale-room-grid>article h3{font-size:1rem;margin:0 0 .6rem;line-height:1.4}
+.royale-hotel .mj-editorial-board>p:not(.eyebrow){max-width:65ch;line-height:1.6}
+.royale-hotel .mj-room-reference-note{padding:1rem;margin:0;line-height:1.5;font-size:.875rem;border-bottom:1px solid currentColor}
+@media(max-width:760px){.royale-hotel .mj-editorial-board .royale-room-grid{grid-template-columns:minmax(0,1fr)}}

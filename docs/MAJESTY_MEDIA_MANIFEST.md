@@ -11,3 +11,6 @@
 | wellness | Alef Morais | [source](https://unsplash.com/photos/bedroom-with-view-of-tropical-beach-fypjVxy73i4) | Bedroom overlooking tropical beach | Pending |
 | desert | Chloé Lefleur | [source](https://unsplash.com/photos/a-bedroom-with-two-beds-and-a-rug-on-the-floor-2zJlQUp_-ZQ) | Twin beds and rug in Agafay, Morocco | Pending |
 | avant-garde | nad Assa | [source](https://unsplash.com/photos/modern-bedroom-with-concrete-wall-avjbwwV72M0) | Contemporary residential bedroom with concrete wall | Pending |
+
+## M04.2 editorial usage
+Each world now has a role-specific board: identity, interior, dining inspiration, architectural setting. These are independent visual references, not a single real property. Dining and setting references are intentionally shared; no new source pages were added in M04.2. Source and asset checks from M04.1 remain pending where stated. The gallery hero shows the setting and the gallery body shows the three other references without duplication. 
