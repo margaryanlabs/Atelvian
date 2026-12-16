@@ -53,8 +53,9 @@ export async function verifySignaturePreview(handler,profile){
    for(const view of ['home','stay','concierge','dining','experiences','services','requests','guide','notifications','feedback']){
     const r=await get('/preview/guest?view='+view+'&lang='+lang,cookie);
     check(r.status===200&&r.body.includes('data-guest-view="'+view+'">'),'guest destination '+view+' '+lang);
-    check((r.body.match(/data-guest-view="[^"]+">/g)||[]).length===1,'single guest panel '+view);
-    check((r.body.match(/id="requests"/g)||[]).length===1&&!/undefined|NaN/.test(r.body),'complete guest markup '+view);
+    check((r.body.match(/data-guest-view="/g)||[]).length===1,'only selected guest panel '+view);
+    check((r.body.match(/id="requests"/g)||[]).length===Number(['requests','services'].includes(view))&&!/undefined|NaN/.test(r.body),'complete guest markup '+view);
+    check(view==='concierge'||!r.body.includes('rn-guest-chat'),'no off-route chat '+view);
    }
    for(const [period,count] of [[3,3],[7,7],[30,7]]){
     const r=await get('/preview/owner?view=analytics&period='+period+'&lang='+lang,cookie);
@@ -82,6 +83,8 @@ export async function verifySignaturePreview(handler,profile){
   check((await send('ask',{question:'towels'})).status===303,'supersede proposal');
   const second=field((await get('/preview/guest?view=concierge',cookie)).body,'proposal');
   check(Boolean(second)&&second!==first,'new proposal');
+  check(!(await get('/preview/guest?view=home',cookie)).body.includes('name="proposal"'),'no off-route actionable proposal');
+  check(!(await get('/preview/guest?view=dining',cookie)).body.includes('name="proposal"'),'dining excludes actionable proposal');
   check((await send('request',{proposal:first})).status===422,'stale proposal denied');
   check((await send('ask',{question:'cleaning'})).status===303,'cleaning proposal');
   const proposal=field((await get('/preview/guest?view=concierge',cookie)).body,'proposal');
@@ -95,6 +98,7 @@ export async function verifySignaturePreview(handler,profile){
   check((await get('/preview/guest?view=services&lang=en',cookie)).body.includes('sg-cleaning-complete'),'guest sees completed cleaning');
   check(!(await get('/preview/guest?view=services',other)).body.includes('sg-cleaning-complete'),'other guest isolated');
   check((await get('/preview/guest?view=requests&lang=en',cookie)).body.includes('sg-cleaning-complete'),'new requests destination reflects completion');
+  check((await get('/preview/guest?view=requests&lang=en',cookie)).body.includes('view=requests#requests'),'refresh preserves requests route');
   const updates=await get('/preview/guest?view=notifications&lang=en',cookie);
   check(updates.status===200&&updates.body.includes('pf-guest-updates')&&updates.body.includes('Completed'),'new updates destination reflects completion');
   check((await get('/preview/guest?view=notifications&lang=en',other)).body.includes('No recorded updates yet.'),'new updates isolated');
