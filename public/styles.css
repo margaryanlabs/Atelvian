@@ -2012,3 +2012,89 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .grand-arrival.sovereign .ren-header-actions .ga-link{font-size:.67rem}
  .grand-arrival.sovereign .ren-header .ga-wordmark span{font-size:.37rem;letter-spacing:.035em}
 }
+
+/* IMPERIAL I02 — semantic visual system. Scoped to ATELVIAN reference surfaces.
+   Native system fonts until licensed webfont files and performance are verified. */
+:where(.sovereign,.sovereign-growth-page,.sovereign-owner,.sovereign-team,.sovereign-stay){
+ --im-obsidian:#101412;--im-forest:#142c25;--im-champagne:#c5aa7d;
+ --im-porcelain:#f6f3ed;--im-travertine:#ddd1bf;--im-ink:#20241f;
+ --im-bronze:#937657;--im-ivory:#fffcf6;--im-olive:#788273;
+ --im-muted:#526157;--im-botanical:#e9eee6;--im-night:#0c1d17;
+ --im-display:Georgia,"Times New Roman",serif;
+ --im-ui:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+ --im-space-1:.25rem;--im-space-2:.5rem;--im-space-3:.75rem;
+ --im-space-4:1rem;--im-space-6:1.5rem;--im-space-8:2rem;--im-space-12:3rem;
+ --im-radius:6px;--im-rule:#c9bba6;--im-focus:#937657;
+ --im-body:clamp(.9375rem,1.15vw,1.0625rem);
+ --im-heading:clamp(2.25rem,5vw,4.75rem);
+ --im-control:48px;--im-gutter:clamp(1rem,4vw,4.5rem);
+ --im-quiet-shadow:0 12px 36px #1014120a;
+ font-family:var(--im-ui);
+}
+.sovereign{
+ --sv-heading:var(--im-display);--sv-ink:var(--im-forest);--sv-muted:var(--im-muted);
+ --sv-paper:var(--im-porcelain);--sv-stone:var(--im-travertine);
+ --sv-dark:var(--im-night);--sv-gold:var(--im-champagne);--sv-rule:var(--im-rule);
+}
+/* Rhythm is independent of section order and does not alter the nested hotel identities. */
+.sovereign main>.ga-scene[data-imperial-rhythm]{padding-inline:var(--im-gutter)}
+.sovereign main>.ga-scene[data-imperial-rhythm="editorial"]{padding-block:clamp(3rem,7vw,6.5rem);border-top-color:transparent}
+.sovereign main>.ga-scene[data-imperial-rhythm="product"]{padding-block:clamp(2.75rem,5.8vw,5rem);border-top-color:var(--im-travertine)}
+.sovereign main>.ga-scene[data-imperial-rhythm="statement"]{padding-block:clamp(3rem,7.5vw,7rem)}
+.sovereign main>.ga-scene[data-imperial-rhythm="cinematic"]{padding-block:clamp(2.5rem,5.5vw,5rem)}
+.sovereign .ga-scene[data-imperial-rhythm="editorial"]:not(.ga-dark){background:var(--im-ivory)}
+.sovereign .ga-scene[data-imperial-rhythm="product"]:not(.ga-dark){background:var(--im-porcelain)}
+.sovereign .ga-scene[data-imperial-rhythm="statement"].ga-dark{background:var(--im-night)}
+.sovereign .sovereign-scene-heading{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:var(--im-space-3);
+ padding:0;border:0;letter-spacing:normal;align-items:start;
+ margin-bottom:clamp(1.25rem,2.5vw,2.25rem);
+}
+.sovereign .sovereign-scene-index{
+ margin:0 0 var(--im-space-2);padding-bottom:var(--im-space-3);
+ font-family:var(--im-ui);font-size:.75rem;letter-spacing:.1em;
+}
+.sovereign .sovereign-scene-heading .ga-kicker{font-family:var(--im-ui);font-size:.75rem;line-height:1.5;letter-spacing:.14em}
+.sovereign .sovereign-scene-heading h2{font-family:var(--im-display);font-size:var(--im-heading);line-height:1.06;letter-spacing:-.037em;margin:0;max-width:22ch}
+.sovereign [data-imperial-rhythm="product"] .sovereign-scene-heading h2{font-size:clamp(2.125rem,4.35vw,4.1rem);max-width:24ch}
+.sovereign [data-imperial-rhythm="statement"] .sovereign-scene-heading h2{font-size:clamp(2.5rem,5.7vw,5.3rem);max-width:18ch}
+.sovereign .ga-intro{font-family:var(--im-ui);font-size:clamp(1rem,1.35vw,1.125rem);line-height:1.7;max-width:66ch}
+.sovereign .ga-scene .ga-note{font-size:.8125rem;line-height:1.65}
+.sovereign .ga-button,.sovereign .ga-nav-cta{
+ font-family:var(--im-ui);font-size:.875rem;font-weight:600;letter-spacing:0;
+ min-height:var(--im-control);border-radius:var(--im-radius);
+ transition:background-color .18s ease,border-color .18s ease,color .18s ease;
+}
+.sovereign .ga-link{font-family:var(--im-ui);font-size:.875rem;letter-spacing:0;line-height:1.5}
+.sovereign .ga-scene .ga-link{min-height:44px}
+.sovereign .ga-button:not(.ga-secondary):not([aria-disabled="true"]):active{filter:brightness(.92)}
+.sovereign :is(.r2-choice-tabs,.r2-web-tabs,.r2-studio-tabs,.r2-service-tabs,.magnum-compare-tabs) label{
+ font-family:var(--im-ui);font-size:.8125rem;font-weight:600;letter-spacing:0;
+ min-height:var(--im-control);border-radius:var(--im-radius);line-height:1.4;
+}
+.sovereign :is(.magnum-compare-stage,.magnum-website,.sovereign-reserve-showcase,.magnum-guest-stage,.magnum-synapse,.magnum-command,.magnum-operations,.magnum-growth,.magnum-core){
+ border-radius:var(--im-radius);box-shadow:var(--im-quiet-shadow);
+}
+/* Only top-level demonstration frames receive the shared treatment; nested device and brand surfaces retain their own palette. */
+.sovereign .ga-scene .ga-wrap>:is(.magnum-compare-stage,.magnum-website,.magnum-guest-stage,.magnum-synapse,.magnum-command,.magnum-operations,.magnum-growth,.magnum-core){margin-block:var(--im-space-6)}
+.sovereign .magnum-price-grid>article{border-radius:var(--im-radius)}
+.sovereign .magnum-price-grid>article p,.sovereign .magnum-price-grid>article ul{font-size:.875rem;line-height:1.6}
+.sovereign .magnum-offer-compare th,.sovereign .magnum-offer-compare td{font-variant-numeric:tabular-nums}
+:where(.sovereign-growth-page,.sovereign-owner,.sovereign-team,.sovereign-stay) :is(button,select,input,textarea){font-family:var(--im-ui)}
+:where(.sovereign-growth-page,.sovereign-owner,.sovereign-team,.sovereign-stay) :is(.growth-panel,.owner-panel,.stay-panel,.team-task){border-radius:var(--im-radius)}
+:where(.sovereign-growth-page,.sovereign-owner,.sovereign-team,.sovereign-stay) :is(.growth-nav a,.stay-button,.ga-button){min-height:var(--im-control);font-family:var(--im-ui);font-weight:600}
+@media(max-width:760px){
+ .sovereign{--im-gutter:1rem;--im-heading:clamp(2.125rem,8.4vw,2.75rem)}
+ .sovereign main>.ga-scene[data-imperial-rhythm="editorial"]{padding-block:3rem}
+ .sovereign main>.ga-scene[data-imperial-rhythm="product"]{padding-block:2.5rem}
+ .sovereign main>.ga-scene[data-imperial-rhythm="statement"]{padding-block:3.5rem}
+ .sovereign main>.ga-scene[data-imperial-rhythm="cinematic"]{padding-block:2.5rem}
+ .sovereign .sovereign-scene-heading{gap:.6rem}
+ .sovereign .sovereign-scene-heading h2,.sovereign [data-imperial-rhythm="product"] .sovereign-scene-heading h2{font-size:var(--im-heading);max-width:none}
+ .sovereign [data-imperial-rhythm="statement"] .sovereign-scene-heading h2{font-size:clamp(2.3rem,9vw,3.15rem);max-width:none}
+ .sovereign .sovereign-scene-index{font-size:.6875rem}
+ .sovereign .ga-button{font-size:.9375rem}
+ .sovereign .ga-intro{font-size:1rem;line-height:1.65}
+}
+@media(max-width:390px){.sovereign{--im-gutter:.85rem}.sovereign .sovereign-scene-heading .ga-kicker{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){.sovereign .ga-button,.sovereign .ga-nav-cta{transition:none}}
