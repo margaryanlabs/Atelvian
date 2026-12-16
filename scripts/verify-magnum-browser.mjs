@@ -31,7 +31,7 @@ try{
  const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method))},30000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}))});
  const evaluate=async expression=>{const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation failed: '+JSON.stringify(r.exceptionDetails));return r.result.value};
  await cdp('Page.enable');await cdp('Runtime.enable');
- const routes=['/','/pricing','/experience','/welcome','/booking-demo','/guest-demo','/workspace-demo','/staff-demo','/growth-demo?view=discovery','/brand-demo','/demo/ivory-house'];
+ const routes=['/','/pricing','/experience','/welcome','/booking-demo','/guest-demo','/workspace-demo','/staff-demo','/growth-demo?view=discovery','/brand-demo','/composer-demo','/demo/ivory-house'];
  const groups=['magnum-transformation','li-architect','r2-web-page','r2-web-device','r2-guest','r2-service','r2-brand','r2-command','r2-ops','r2-growth','r2-core'];
  const metrics=()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,ids:[...document.querySelectorAll('[id]')].map(x=>x.id),missingAnchors:[...document.querySelectorAll('a[href^="#"]')].map(x=>x.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id)),badLabels:[...document.querySelectorAll('label[for]')].map(x=>x.htmlFor).filter(id=>!document.getElementById(id)),missingAlt:[...document.images].filter(x=>!x.hasAttribute('alt')).length});
  for(const width of report.widths){
@@ -89,6 +89,14 @@ try{
     const navLinks=await audit(navSelector,null,navContainer);
     check(navLinks.length===5&&navLinks.every(x=>x.inside),label+' I03 all role or guest actions visible',navLinks);
    }
+   if(route==='/composer-demo'&&width<700){
+    const selectors={brief:'.studio-tools',preview:'.studio-canvas',design:'.im-studio-inspector'};
+    for(const id of ['brief','design','preview']){
+     await evaluate('document.querySelector('+JSON.stringify('label[for="im-full-'+id+'"]')+').click()');
+     const visible=await evaluate('('+((sel)=>Object.entries(sel).filter(([k,v])=>document.querySelector(v)?.getClientRects().length).map(([k])=>k)).toString()+')('+JSON.stringify(selectors)+')');
+     check(visible.length===1&&visible[0]===id,label+' I06 full studio mode '+id,visible);
+    }
+   }
    if(route==='/'){
     check(Array.from({length:20},(_,i)=>'l'+String(i+1).padStart(2,'0')).every(id=>m.ids.includes(id)),label+' 20 scenes');
     const controls=await evaluate('(groups=>groups.map(name=>{const items=[...document.querySelectorAll(\'input[type="radio"]\')].filter(x=>x.name===name);return {name,count:items.length,results:items.map(input=>{const label=document.querySelector(\'label[for="\'+input.id+\'"]\');if(!label)return false;label.click();return input.checked})}}))('+JSON.stringify(groups)+')');
@@ -108,6 +116,15 @@ try{
       check(visible.length===1&&visible[0].includes(cls),label+' I04 product '+id,visible);
      }
      await evaluate("document.querySelector('label[for=im-product-website]').click()");
+    }
+    // I06: the mobile mode changes presentation, not the direction choice.
+    if(width<700){
+     await evaluate("document.querySelector('label[for=r2-direction-heritage]').click()");
+     for(const id of ['brief','design','preview']){
+      await evaluate('document.querySelector('+JSON.stringify('label[for="im-architect-'+id+'"]')+').click()');
+      const visible=await evaluate("(()=>{const v=s=>[...document.querySelectorAll(s)].some(x=>x.getClientRects().length);return {brief:v('.im-architect .r2-dialog'),preview:v('.im-architect .im-design-canvas'),design:v('.im-architect .sovereign-design-board'),direction:document.querySelector('input[name=li-architect]:checked').id}})()");
+      check(visible[id]&&['brief','design','preview'].filter(x=>x!==id).every(x=>!visible[x])&&visible.direction==='r2-direction-heritage',label+' I06 landing mode '+id,visible);
+     }
     }
     // I03: verify reflow of visible paired regions and preserve selected native radio state on resize.
     const pairs=['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.r2-choice-panel:not([hidden]) .sv-synapse-pair','.sovereign-operations .r2-ops-pair','.sovereign-core .r2-core-choice'];
