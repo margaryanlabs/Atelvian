@@ -525,6 +525,7 @@ if(scenes.length) {
   const progress=get('.counter progress');
   const next=get('[data-next]'),prev=get('[data-prev]');
   const scroll=get('.scroll');
+  const languageLinks=all('.language a');
   let current=-1;
   function select(i) {
     if(current===i) return;
@@ -536,43 +537,75 @@ if(scenes.length) {
     next.hash=scroll.hash=scenes[(i+1)%scenes.length].id;
     prev.hash=scenes[(i+scenes.length-1)%scenes.length].id;
     scroll.hidden=i!==0;
-    for(const link of all('.language a')) link.hash=scenes[i].id;
+    for(const link of languageLinks) link.hash=scenes[i].id;
   }
   select(Math.max(0,scenes.findIndex(scene=>'#'+scene.id===location.hash)));
   const transport=get('.transport');
   const compact=matchMedia('(max-width: 1100px) and (pointer: coarse)');
-  let lastY=Math.max(0,window.scrollY), accumulated=0, framePending=false;
-  function updateTransport(){
-    framePending=false;
-    const y=Math.max(0,window.scrollY),delta=y-lastY;lastY=y;
-    if(!compact.matches || y<100 || get('dialog[open]') || transport.matches(':focus-within')){transport.classList.remove('imperial-transport-hidden');accumulated=0;return;}
-    accumulated=Math.sign(delta)===Math.sign(accumulated)?accumulated+delta:delta;
-    if(accumulated>40){transport.classList.add('imperial-transport-hidden');accumulated=0;}
-    if(accumulated< -20){transport.classList.remove('imperial-transport-hidden');accumulated=0;}
-  }
-  window.addEventListener('scroll',()=>{if(!framePending){framePending=true;requestAnimationFrame(updateTransport)}},{passive:true});
-  window.addEventListener('resize',updateTransport,{passive:true});
-  transport.addEventListener('focusin',()=>transport.classList.remove('imperial-transport-hidden'));
-  window.addEventListener('hashchange',()=>transport.classList.remove('imperial-transport-hidden'));
-  // Scroll position, not an observer callback's partial entry list, owns chapter selection.
-  let chapterFrame=false;
-  function syncChapter(){
-    chapterFrame=false;
-    if(get('dialog[open]'))return;
-    const line=window.innerHeight*.5;
+  // P07: one scheduled frame for both transport and chapter; geometry reads before writes.
+  let lastY=Math.max(0,window.scrollY),accumulated=0,frame=null,active=true;
+  const dialogs=all('dialog');
+  function chapterAt(line){
+    // The current chapter normally contains the midpoint. Strict bounds preserve
+    // the original first-match rule at shared boundaries and on discontinuous jumps.
+    if(current>=0){
+      const r=scenes[current].getBoundingClientRect();
+      if(line>r.top&&line<r.bottom)return current;
+    }
     let best=0,distance=Infinity;
-    scenes.forEach((scene,i)=>{
+    for(const [i,scene] of scenes.entries()){
       const r=scene.getBoundingClientRect();
       const d=line<r.top?r.top-line:line>r.bottom?line-r.bottom:0;
-      if(d<distance){distance=d;best=i;}
-    });
-    select(best);
+      if(d<distance){distance=d;best=i}
+      if(d===0)break;
+    }
+    return best;
   }
-  function scheduleChapter(){if(!chapterFrame){chapterFrame=true;requestAnimationFrame(syncChapter)}}
+  function flush(){
+    frame=null;
+    if(!active||document.hidden)return;
+    const y=Math.max(0,window.scrollY),delta=y-lastY;
+    const modal=dialogs.some(d=>d.open);
+    const pinned=!compact.matches||y<100||modal||transport.matches(':focus-within');
+    const chapter=modal?current:chapterAt(window.innerHeight*.5);
+    lastY=y;
+    if(pinned){
+      transport.classList.remove('imperial-transport-hidden');accumulated=0;
+    }else{
+      accumulated=Math.sign(delta)===Math.sign(accumulated)?accumulated+delta:delta;
+      if(accumulated>40){transport.classList.add('imperial-transport-hidden');accumulated=0}
+      if(accumulated< -20){transport.classList.remove('imperial-transport-hidden');accumulated=0}
+    }
+    if(chapter>=0)select(chapter);
+  }
+  function scheduleChapter(){
+    if(active&&!document.hidden&&frame===null)frame=requestAnimationFrame(flush);
+  }
+  function syncMotion(){
+    const suspended=!active||document.hidden||dialogs.some(d=>d.open);
+    document.body.classList.toggle('pf-motion-suspended',suspended);
+  }
+  function cancelFrame(){if(frame!==null){cancelAnimationFrame(frame);frame=null}}
+  function resume(){
+    active=true;lastY=Math.max(0,window.scrollY);accumulated=0;
+    syncMotion();scheduleChapter();
+  }
   window.addEventListener('scroll',scheduleChapter,{passive:true});
   window.addEventListener('resize',scheduleChapter,{passive:true});
-  window.addEventListener('hashchange',scheduleChapter);
-  for(const dialog of all('dialog'))dialog.addEventListener('close',scheduleChapter);
+  compact.addEventListener('change',scheduleChapter);
+  transport.addEventListener('focusin',()=>transport.classList.remove('imperial-transport-hidden'));
+  window.addEventListener('hashchange',()=>{transport.classList.remove('imperial-transport-hidden');scheduleChapter()});
+  for(const dialog of dialogs)dialog.addEventListener('close',()=>{syncMotion();scheduleChapter()});
+  if('MutationObserver' in window){
+    const observer=new MutationObserver(()=>{syncMotion();scheduleChapter()});
+    for(const dialog of dialogs)observer.observe(dialog,{attributes:true,attributeFilter:['open']});
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){cancelFrame();syncMotion()}else resume();
+  });
+  window.addEventListener('pagehide',()=>{active=false;cancelFrame();syncMotion()});
+  window.addEventListener('pageshow',resume);
+  syncMotion();
   if('IntersectionObserver' in window){
     const motion=new IntersectionObserver(entries=>{
       for(const entry of entries){
