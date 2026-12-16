@@ -13,6 +13,26 @@ export const guestSpaces=Object.freeze([
  ['feedback','Feedback','Отзывы','chat','Feedback availability','Возможность оставить отзыв']
 ].map(Object.freeze));
 
+export function guestRequestOverview(records,requested){
+ const filter=['all','open','completed','cancelled'].includes(requested)?requested:'all';
+ const open=r=>['requested','assigned','accepted','in_progress'].includes(r.status);
+ const entries=records.map((record,index)=>({record,index})).sort((a,b)=>(Number.isFinite(b.record.updatedAt)?b.record.updatedAt:0)-(Number.isFinite(a.record.updatedAt)?a.record.updatedAt:0)||b.index-a.index);
+ const counts={all:records.length,open:records.filter(open).length,completed:records.filter(r=>r.status==='completed').length,cancelled:records.filter(r=>r.status==='cancelled').length};
+ return {filter,counts,entries:entries.filter(({record:r})=>filter==='all'||(filter==='open'?open(r):r.status===filter))};
+}
+export function guestRequestHint(c,record){
+ const {t}=c;
+ const hints={
+  requested:t('Waiting for reception to assign the request.','Ожидается назначение заявки ресепшеном.'),
+  assigned:t('Assigned to the service team; awaiting acceptance.','Передано службе; ожидается принятие.'),
+  accepted:t('The team accepted the request; work has not started.','Служба приняла заявку; работа ещё не началась.'),
+  in_progress:t('The service is in progress.','Услуга выполняется.'),
+  completed:t('The service is marked complete.','Услуга отмечена выполненной.'),
+  cancelled:t('This request is cancelled.','Запрос отменён.')
+ };
+ return Object.hasOwn(hints,record.status)?hints[record.status]:t('Review the recorded status.','Проверьте зафиксированный статус.');
+}
+
 export function guestDirectory(c,link){
  const {t}=c;
  return `<section id="guest-directory" class="pf-guest-directory"><div class="rn-guest-section-title"><h2>${t('Discover your hotel','Ваш отель')}</h2><small>${t('Your digital companion','Ваш цифровой помощник')}</small></div><div class="pf-guest-grid">${guestSpaces.slice(1).map(([id,a,b,g,p,r])=>`<a href="${link(id)}">${icon(g)}<strong>${t(a,b)}</strong><small>${t(p,r)}</small></a>`).join('')}</div></section>`;
