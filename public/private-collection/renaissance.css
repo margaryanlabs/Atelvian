@@ -1668,3 +1668,66 @@
 .pf-immersive .pf-mode-readout{white-space:normal;overflow-wrap:break-word;min-width:0}
 .pf-immersive .sg-viewer-modes button[data-pf-auto-mode]{font-weight:600}
 @media(max-width:600px){.pf-immersive .sg-viewer-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.pf-immersive .sg-viewer-modes button{min-width:0;padding:8px 5px}}
+
+
+/* P09.1 — Cinematic editorial composition. Sketches remain explicitly labeled.
+   Scope: Design Universe and standalone concept pages only. */
+.rn-concept-body .rn-concept-page{width:min(90%,1560px);gap:clamp(38px,6vw,96px);padding-block:clamp(30px,5vw,76px)}
+.rn-concept-body .rn-concept-title{gap:clamp(12px,1.6vw,24px)}
+.rn-concept-body .rn-concept-title h1{font-size:clamp(44px,7vw,126px);line-height:.96;overflow-wrap:normal}
+.rn-concept-body :is(.rn-concept-title p,.rn-concept-materials h2,.rn-concept-apply h2){text-wrap:balance}
+.rn-concept-body .rn-concept-title small{max-width:36ch;line-height:1.65}
+.rn-concept-body .rn-concept-hero figure{position:relative;min-width:0}
+.rn-concept-body .rn-concept-hero figure>.rn-concept-art{border:1px solid var(--hotel-accent,#c9ad7f)}
+.rn-concept-body .rn-concept-hero figcaption{display:flex;align-items:baseline;gap:12px;padding:14px 0;letter-spacing:.045em}
+.rn-concept-body .rn-concept-hero figcaption::before{content:"";width:26px;height:1px;background:currentColor;flex:none;align-self:center}
+.rn-concept-body .rn-concept-materials,.rn-concept-body .rn-concept-apply{border-top:1px solid var(--hotel-accent,#c9ad7f);padding-top:clamp(24px,4vw,52px)}
+.rn-concept-body .rn-concept-materials>div,.rn-concept-body .rn-concept-apply>div{min-width:0}
+.rn-concept-body .rn-concept-paging a:focus-visible,.rn-concept-body .rn-concept-apply a:focus-visible,.rn-concept-body .rn-concept-header a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.rn-concept-body .rn-concept-header nav a{min-width:44px}
+.rn-design .rn-concept-grid{gap:clamp(12px,2vw,28px)}
+.rn-design .rn-concept-card{border-radius:0;position:relative;min-width:0}
+.rn-design .rn-concept-card>div{gap:12px;align-content:start}
+.rn-design .rn-concept-card .rn-concept-open{margin-top:auto;padding-top:12px;border-top:1px solid #d4cbbc}
+.rn-design .rn-concept-card .pf-collection-label{line-height:1.5}
+@media(min-width:1101px){
+ .rn-design .rn-concept-grid{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .rn-design .rn-concept-card{grid-column:span 4}
+ .rn-design .rn-concept-card:nth-child(6n+1),.rn-design .rn-concept-card:nth-child(6n+2){grid-column:span 6}
+ .rn-design .rn-concept-card:nth-child(6n+3),.rn-design .rn-concept-card:nth-child(6n+4),.rn-design .rn-concept-card:nth-child(6n+5),.rn-design .rn-concept-card:nth-child(6n+6){grid-column:span 3}
+ .rn-design .rn-concept-card:nth-child(6n+1) h3,.rn-design .rn-concept-card:nth-child(6n+2) h3{font-size:clamp(38px,4vw,64px)}
+ .rn-design .rn-concept-card:nth-child(n) .rn-concept-art{aspect-ratio:720/430}
+ .rn-concept-body:not(.sg-photographic).rn-layout-editorial .rn-concept-hero{grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr)}
+ .rn-concept-body:not(.sg-photographic).rn-layout-grid .rn-concept-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,80px)}
+ .rn-concept-body:not(.sg-photographic).rn-layout-minimal .rn-concept-hero{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}
+ .rn-concept-body:not(.sg-photographic).rn-layout-wide .rn-concept-hero figure svg{max-height:none}
+ .rn-concept-body:not(.sg-photographic).rn-layout-offset .rn-concept-hero figure{transform:none;margin-top:clamp(30px,5vw,80px)}
+ .rn-concept-body.sg-photographic .rn-concept-hero .sg-concept-photo{aspect-ratio:4/3}
+}
+@media(min-width:601px) and (max-width:1100px){
+ .rn-concept-body .rn-concept-page{width:min(92%,960px)}
+ .rn-concept-body .rn-concept-title h1{font-size:clamp(44px,7.4vw,84px)}
+ .rn-concept-body:not(.sg-photographic):is(.rn-layout-editorial,.rn-layout-grid,.rn-layout-minimal,.rn-layout-arches,.rn-layout-organic,.rn-layout-offset) .rn-concept-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}
+ .rn-concept-body:not(.sg-photographic).rn-layout-offset .rn-concept-hero figure{transform:none}
+}
+@media(max-width:600px){
+ .rn-design .rn-concept-grid{grid-template-columns:minmax(0,1fr)}
+ .rn-design .rn-concept-card h3{font-size:clamp(30px,9vw,44px)}
+ .rn-design .rn-concept-card>div{padding:18px}
+ .rn-design .rn-concept-card p{font-size:13px}
+ .rn-concept-body .rn-concept-page{width:90%;gap:36px}
+ .rn-concept-body .rn-concept-title h1{font-size:clamp(42px,12vw,70px);overflow-wrap:anywhere}
+ .rn-concept-body .rn-concept-title p{font-size:clamp(23px,6.4vw,34px)}
+ .rn-concept-body.rn-layout-wide .rn-concept-title{grid-template-columns:minmax(0,1fr)}
+ .rn-concept-body .rn-concept-header{padding:12px 5%}
+ .rn-concept-body .rn-concept-paging{gap:6px}
+ .rn-concept-body .rn-concept-paging a{overflow-wrap:anywhere}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .rn-design .rn-concept-card :is(.rn-concept-art,.sg-concept-photo){transition:filter .32s ease}
+ .rn-design .rn-concept-card:hover :is(.rn-concept-art,.sg-concept-photo){filter:contrast(1.035)}
+}
+@media(prefers-reduced-motion:reduce){
+ .rn-design .rn-concept-card,.rn-design .rn-concept-card :is(.rn-concept-art,.sg-concept-photo){transition:none}
+ .rn-design .rn-concept-card:hover{transform:none}
+}
