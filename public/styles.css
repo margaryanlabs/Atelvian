@@ -1739,3 +1739,45 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign-owner .owner-panel .owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:390px){.sv-task-board{grid-template-columns:1fr}.sv-task-lane{min-height:0}.sv-task-lane>div{padding:.4rem}.sv-task-empty{margin:.2rem 0}.sovereign-owner .owner-panel .owner-metrics{grid-template-columns:1fr}}
+
+/* SOVEREIGN S09 — service commerce / explicit reference order totals */
+.sv-commerce-art{margin:0;min-width:0;background:#e7dfd0;overflow:hidden}
+.sv-commerce-art svg{display:block;width:100%;height:auto;aspect-ratio:5/3}
+.sv-commerce-art figcaption{padding:.45rem .65rem;font-size:.61rem;letter-spacing:.035em;color:#526157;background:#f6f3ed}
+.sovereign .sovereign-commerce .r2-commerce-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.sovereign .sovereign-commerce .r2-commerce-grid>article{display:flex;flex-direction:column;min-width:0;border:1px solid #c9bba6;background:#fffdf8;border-radius:4px;overflow:hidden}
+.sovereign .sovereign-commerce .r2-commerce-grid>article>div{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:1.2rem}
+.sovereign .sovereign-commerce .r2-commerce-grid h3{font:400 clamp(1.6rem,2.7vw,2.4rem)/1.1 Georgia,serif;color:#142c25;margin:.4rem 0}
+.sovereign .sovereign-commerce .magnum-commerce-price{display:block;margin:auto 0 1rem;padding-top:1rem;font:400 1.65rem Georgia,serif;color:#142c25}
+.sovereign .sovereign-commerce .magnum-commerce-price small{display:block;font:400 .73rem Arial,sans-serif;color:#526157;margin-top:.4rem}
+.sovereign .sovereign-commerce .r2-commerce-grid .ga-button{width:100%;justify-content:center;min-height:48px}
+.sovereign .sovereign-commerce .r2-commerce-queue{background:#142c25;color:#fffdf8;border:1px solid #c5aa7d66;padding:clamp(1rem,3vw,2.4rem);border-radius:4px;gap:1.2rem}
+.sovereign .sovereign-commerce .r2-commerce-queue h3,.sovereign .sovereign-commerce .r2-commerce-queue p{color:#fffdf8}
+.sovereign .sovereign-commerce .r2-commerce-queue .ga-index{color:#e4cda5}
+.sovereign .sovereign-commerce .r2-commerce-queue>div:last-child{background:#fffdf8;color:#142c25;padding:1rem;border-radius:3px}
+.sovereign .sovereign-commerce .r2-commerce-queue>div:last-child p{color:#526157}
+.sovereign .sovereign-commerce .r2-commerce-queue>div:last-child .ga-index{color:#786244}
+.sovereign .sv-commerce-flow{display:grid;gap:.5rem;padding:0;list-style:none}
+.sovereign .sv-commerce-flow li{padding:.7rem;border:1px solid #c5aa7d66;color:#fffdf8;font-size:.83rem}
+.sovereign .sovereign-commerce .r2-commerce-queue .ga-button{background:#c5aa7d;color:#142c25;border-color:#c5aa7d}
+.sv-stay-commerce .stay-catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.sv-stay-commerce .stay-catalog>article{min-width:0;padding:0;border:1px solid #c9bba6;border-radius:4px;overflow:hidden;background:#fffdf8}
+.sv-stay-service-copy{padding:1rem}
+.sv-stay-service-copy h3{font:400 1.5rem/1.15 Georgia,serif;color:#142c25}
+.sv-stay-service-copy p{font-size:.84rem;line-height:1.5}
+.sv-stay-service-copy strong{font:400 1.45rem Georgia,serif;color:#142c25}
+.sv-commerce-quantity{display:flex;align-items:end;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+.sv-commerce-quantity label{display:grid;gap:.5rem;min-width:120px;flex:1;font-size:.82rem;color:#526157}
+.sv-commerce-quantity select{min-height:48px;border:1px solid #c9bba6;background:#f6f3ed;color:#142c25;padding:.65rem;font-size:16px}
+.sv-commerce-quantity button{min-height:48px;cursor:pointer}
+.sv-commerce-total{margin:1rem 0;border:1px solid #d8cdbc}
+.sv-commerce-total>div{display:flex;justify-content:space-between;align-items:center;gap:.7rem;padding:.85rem;border-bottom:1px solid #d8cdbc;color:#142c25}
+.sv-commerce-total dd{margin:0;font-weight:600;text-align:right}
+.sv-commerce-total>div:last-child{background:#142c25;color:#fffdf8;border:0}
+.sv-commerce-total>div:last-child dd{font:400 1.5rem Georgia,serif}
+.sv-service-review{scroll-margin-top:1rem}
+.sv-staff-commerce-intro{background:#142c25;color:#fffdf8;padding:1.2rem;border-radius:4px;margin-bottom:1rem}
+.sv-staff-commerce-intro h2{font:400 clamp(1.8rem,4vw,3rem) Georgia,serif;color:#fffdf8}
+.sv-staff-commerce-intro .ga-index{color:#e4cda5}
+.sv-commerce-ticket{border:1px solid #c9bba6!important;border-left:4px solid #56715e!important;background:#f6f3ed;padding:1rem!important}
+@media(max-width:760px){.sovereign .sovereign-commerce .r2-commerce-grid,.sv-stay-commerce .stay-catalog{grid-template-columns:1fr}.sovereign .sovereign-commerce .r2-commerce-queue{grid-template-columns:1fr}.sv-commerce-quantity button{width:100%}}
