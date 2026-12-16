@@ -73,6 +73,12 @@ try{
     const links=await audit('.growth-nav a',null,'.growth-nav');
     check(links.length===5&&links.every(x=>x.inside&&x.ratio>=4.5),label+' I01 all growth views visible',links);
    }
+   if(route==='/staff-demo'||route==='/guest-demo'){
+    const navSelector=route==='/staff-demo'?'.team-nav a':'.stay-nav a';
+    const navContainer=route==='/staff-demo'?'.team-nav':'.stay-nav';
+    const navLinks=await audit(navSelector,null,navContainer);
+    check(navLinks.length===5&&navLinks.every(x=>x.inside),label+' I03 all role or guest actions visible',navLinks);
+   }
    if(route==='/'){
     check(Array.from({length:20},(_,i)=>'l'+String(i+1).padStart(2,'0')).every(id=>m.ids.includes(id)),label+' 20 scenes');
     const controls=await evaluate('(groups=>groups.map(name=>{const items=[...document.querySelectorAll(\'input[type="radio"]\')].filter(x=>x.name===name);return {name,count:items.length,results:items.map(input=>{const label=document.querySelector(\'label[for="\'+input.id+\'"]\');if(!label)return false;label.click();return input.checked})}}))('+JSON.stringify(groups)+')');
@@ -84,6 +90,26 @@ try{
     }
     const growthTabs=await audit('.sovereign-growth .r2-choice-tabs label',null,'.r2-choice-tabs');
     check(growthTabs.length===4&&growthTabs.every(x=>x.inside&&x.ratio>=4.5),label+' I01 landing growth navigation',growthTabs);
+    // I03: verify reflow of visible paired regions and preserve selected native radio state on resize.
+    const pairs=['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.r2-choice-panel:not([hidden]) .sv-synapse-pair','.sovereign-operations .r2-ops-pair','.sovereign-core .r2-core-choice'];
+    const inspectPairs=selectors=>selectors.map(selector=>{
+     const el=[...document.querySelectorAll(selector)].find(x=>x.getClientRects().length);
+     if(!el)return {selector,columns:0};
+     const style=getComputedStyle(el);
+     return {selector,columns:style.gridTemplateColumns.trim().split(/\s+/).length,width:el.getBoundingClientRect().width,scroll:el.scrollWidth};
+    });
+    const pairMetrics=await evaluate('('+inspectPairs.toString()+')('+JSON.stringify(pairs)+')');
+    if(width>=700&&width<=1100)check(pairMetrics.every(x=>x.columns>=2&&x.scroll<=x.width+2),label+' I03 paired layouts',pairMetrics);
+    if(width<700)check(pairMetrics.every(x=>x.columns===1&&x.scroll<=x.width+2),label+' I03 narrow layouts',pairMetrics);
+    if(width===390){
+     const selection=()=>[...document.querySelectorAll('input[type="radio"]:checked')].map(x=>x.id).sort();
+     const before=await evaluate('('+selection.toString()+')()');
+     for(const resizedWidth of [829,390]){
+      await cdp('Emulation.setDeviceMetricsOverride',{width:resizedWidth,height,deviceScaleFactor:1,mobile:false});
+      const after=await evaluate('('+selection.toString()+')()');
+      check(JSON.stringify(before)===JSON.stringify(after),label+' I03 preserve state at '+resizedWidth+'px',after);
+     }
+    }
     await evaluate('window.scrollTo(0,0)');
     if(width===390||width===1440){
      const snap=await cdp('Page.captureScreenshot',{format:'png'});
