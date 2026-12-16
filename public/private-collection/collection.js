@@ -421,3 +421,6 @@ if(scenes.length) {
     if(event.key==='ArrowLeft'){event.preventDefault();prev.click()}
   });
 }
+
+// S09: use the browser's native print dialog; never send or store a proposal externally.
+for(const button of all('[data-sg-print]'))button.addEventListener('click',()=>window.print());
