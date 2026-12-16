@@ -33,3 +33,10 @@ No SOMI INN changes, no real customer data, no paid infrastructure, no schema ch
 - L03: editorial scripted dialogue, three selectable design directions with distinct design rationale and four labelled colour swatches each; continue into the existing collection-specific composer.
 - Scoped responsive styles, keyboard focus and reduced motion. No added JavaScript, provider calls, saved data or security changes.
 - Regression tests authored in test/magnum-transformation.test.mjs. Full native test execution, visual browser QA and keyboard interaction verification pending.
+
+
+## M03 implementation — code submitted, acceptance pending
+- L04: five native page selections including Reserve, two device modes, differentiated page compositions and a framed website preview. Existing fourteen-page fictional property and sample booking routes retained.
+- L05: twelve indexed editorial collection entries in the approved order, individual palette, character, composition and guided setup handoff. Existing hotel renderer receives twelve collection-specific hero hooks; alternate composition modes retained.
+- Existing six credited photographs remain shared across collections. Twelve unique licensed photo sets and individual guest/booking designs are not completed. Sample booking still uses the common Ivory House demo; no property-specific live transactions.
+- Added test/magnum-worlds.test.mjs. Native execution, browser visual acceptance, real device checks and existing regression suite pending. Grid with indexed jumps replaces the prior horizontal gallery in this iteration.
