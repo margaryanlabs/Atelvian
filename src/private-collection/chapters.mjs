@@ -1,3 +1,4 @@
+import {designUniverse} from './renaissance-design.mjs';
 import {reservationExperience,revenueExperience} from './renaissance-commerce.mjs';
 import {discoveryJourney} from './renaissance-discovery.mjs';
 import {arrival,identity,livingWebsite} from './renaissance-opening.mjs';
@@ -201,9 +202,7 @@ export function presentation(c) {
       'Проверьте готовность будущего сайта и узнайте, как после подключения можно измерять видимость, источники трафика и конверсию прямых бронирований. Приватное демо не индексируется.'),
     growthChecks(c),action(url('growth'),t('Open observatory','Открыть обзор')),'','exterior');
 
-  scene('atelier',`<div class="section-heading"><span class="eyebrow ruled">11 &nbsp; ${t('Design Atelier','Дизайн-ателье')}</span>
-    <h2>${t('One address, <i>twelve expressions.</i>','Один отель, <i>двенадцать стилей.</i>')}</h2></div>
-    ${designSelector(c)}`);
+  scene('rn-opening rn-design-scene',designUniverse(c));
 
   split(t('Each request, <i>connected.</i>','Одна заявка, <i>вся команда.</i>'),
     t('One connected experience, from the first discovery to the last moment of a stay. Explore the working demo modules and their boundaries.','Единый путь от первого знакомства до завершения отдыха. Изучите работающие демомодули и их границы.'),
