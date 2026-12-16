@@ -46,7 +46,7 @@ function hotelHero(c) {
     <h1>${copy(h.brand.headline)}</h1>${action('#rooms',t('Explore rooms','Выбрать номер'),'down')}</div>`;
   const cover=photo('hero',name,'cover',true);
   const nav=`<div class="hotel-nav"><a class="hotel-brand" href="#content">${logo}${name}</a>
-    <nav><a href="#rooms">${t('Rooms','Номера')}</a>${h.services.length?`<a href="#experiences">${t('Experiences','Впечатления')}</a>`:''}<a href="#location">${t('Location','Расположение')}</a></nav>
+    <nav aria-label="${t('Hotel navigation','Навигация по отелю')}"><a href="#rooms">${t('Rooms','Номера')}</a>${h.services.length?`<a href="#experiences">${t('Experiences','Впечатления')}</a>`:''}<a href="#location">${t('Location','Расположение')}</a></nav>
     <a href="#reserve">${t('Plan a stay','Выбрать даты')} ${icon('up')}</a></div>`;
   const layouts={
     signature:()=>heading+cover,
