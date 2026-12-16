@@ -46,6 +46,54 @@ for (const group of all('[data-tabs]')) {
   });
 }
 
+// S08: interactive explanation only, no network or state-changing requests.
+for(const root of all('[data-sg-ecosystem]')){
+  const modules=[...root.querySelectorAll('[data-sg-module]')];
+  const details=[...root.querySelectorAll('[data-sg-module-detail]')];
+  const journeys=[...root.querySelectorAll('[data-sg-journey]')];
+  const routes=[...root.querySelectorAll('[data-sg-route]')];
+  const next=root.querySelector('[data-sg-route-next]');
+  const reset=root.querySelector('[data-sg-route-reset]');
+  let route=routes[0],index=0;
+  if(!route||!next||!reset)continue;
+  const steps=()=>[...route.querySelectorAll('[data-sg-step]')];
+  function selectModule(id){
+    if(!modules.some(b=>b.dataset.sgModule===id))return;
+    root.dataset.active=id;
+    modules.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sgModule===id)));
+    details.forEach(p=>p.hidden=p.dataset.sgModuleDetail!==id);
+    root.querySelectorAll('[data-sg-spoke],[data-sg-orbit-node]').forEach(n=>n.classList.toggle('active',(n.dataset.sgSpoke??n.dataset.sgOrbitNode)===id));
+  }
+  function selectStep(i){
+    const list=steps();
+    if(!Number.isInteger(i)||i<0||i>=list.length)return;
+    index=i;
+    list.forEach((b,j)=>{
+      const li=b.closest('li');
+      if(j===i)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
+      li.querySelector('.sg-step-detail').hidden=j!==i;
+    });
+    next.disabled=i===list.length-1;
+    reset.disabled=i===0;
+    selectModule(list[i].dataset.sgNode);
+  }
+  function selectRoute(id){
+    const selected=routes.find(r=>r.dataset.sgRoute===id);
+    if(!selected)return;
+    route=selected;
+    routes.forEach(r=>r.hidden=r!==route);
+    journeys.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sgJourney===id)));
+    selectStep(0);
+  }
+  modules.forEach(b=>b.addEventListener('click',()=>selectModule(b.dataset.sgModule)));
+  journeys.forEach(b=>b.addEventListener('click',()=>selectRoute(b.dataset.sgJourney)));
+  routes.forEach(r=>r.querySelectorAll('[data-sg-step]').forEach(b=>b.addEventListener('click',()=>{if(r===route)selectStep(Number(b.dataset.sgStep))})));
+  next.addEventListener('click',()=>selectStep(index+1));
+  reset.addEventListener('click',()=>selectStep(0));
+  selectRoute(route.dataset.sgRoute);
+  document.addEventListener('visibilitychange',()=>root.classList.toggle('sg-document-hidden',document.hidden));
+}
+
 // S06 rehearsal controls reuse the tab controller; no state-changing HTTP calls.
 for(const studio of all('[data-sg-operations]')){
   const tabs=[...studio.querySelectorAll('.tab-bar button')];
