@@ -350,3 +350,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - 6102308 derives nonempty operational queues from scoped demo records; de06712 inserts the action center before overview charts, with links to reception, maintenance, housekeeping, inquiries and existing booking analytics. Suggested workflow ordering is explicitly not measured urgency or an SLA. Empty states and completed counts use session records, not fabricated metrics.
 - 54ff4a0 adds responsive styling and focus states. 0e37129 extends HTTP lifecycle assertions for empty, requested, assigned and completed states. Six deterministic cases passed on the exact queue helper before commit. Full HTTP/browser suite not executed in this cycle; CI query: [{"id":49767041555,"status":"completed","conclusion":"startup_failure"}].
 - No preview deployment, approved photo packs, production, SOMI, database or paid-resource changes.
+
+
+### P12.4 — Operations Intelligence queue controls
+- d22de72 adds deterministic staff queue ordering, role-specific actionable counts and active counts. The default sorts actionable items first, then other open items, then closed records; creation time is used within groups. The alternate view sorts by recorded update time. No measured urgency or SLA is inferred. Ten deterministic checks of the exact queue function passed before commit, including filtering, role distinctions, empty input and nonmutation.
+- 43f2184 integrates counters, ordering controls, preserved filter/order on refresh and language switching, and next available action labels. 9dd97d5 styles responsive controls. Existing state transitions, task version checks and shared scoped demo records are unchanged. This is not production staff authorization.
+- 57f46b4 extends HTTP lifecycle assertions. Full HTTP/browser regression not executed; workflow status: []. No preview deploy, production, SOMI, database or paid resource changes.
