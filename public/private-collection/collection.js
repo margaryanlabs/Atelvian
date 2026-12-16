@@ -148,6 +148,33 @@ for(const studio of all('[data-sg-operations]')){
   sync();
 }
 
+function bindStudioTransport(viewer,pageTabs,previews){
+ const prev=viewer.querySelector('[data-pf-studio-prev]'),next=viewer.querySelector('[data-pf-studio-next]'),top=viewer.querySelector('[data-pf-studio-top]'),position=viewer.querySelector('[data-pf-studio-position]');
+ if(!prev||!next||!top||!position||!pageTabs.length)return;
+ const current=()=>pageTabs.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+ const pad=n=>String(n).padStart(2,'0');
+ function sync(){
+  const i=current();
+  if(i<0)return;
+  prev.disabled=i===0;next.disabled=i===pageTabs.length-1;
+  const label=previews[i]?.querySelector('.pf-site-navigation [aria-current="page"]')?.textContent.trim()||'';
+  position.textContent=pad(i+1)+' / '+pad(pageTabs.length)+(label?' · '+label:'');
+ }
+ function step(delta){
+  const i=current(),j=i+delta;
+  if(i>=0&&j>=0&&j<pageTabs.length){pageTabs[j].click();sync()}
+ }
+ prev.addEventListener('click',()=>step(-1));
+ next.addEventListener('click',()=>step(1));
+ top.addEventListener('click',()=>{
+  const panel=previews[current()],device=viewer.dataset.sgMode==='mobile'?'.rn-phone':'.rn-browser';
+  const viewport=panel?.querySelector(device+' .pf-site-viewport');
+  if(viewport)viewport.scrollTop=0;
+ });
+ for(const tab of pageTabs){tab.addEventListener('click',sync);tab.addEventListener('keydown',sync)}
+ sync();
+}
+
 // Signature viewer: one readable device at a time, same tab state in expanded mode.
 for(const host of all('[data-sg-viewer-host]')){
   const viewer=host.querySelector('[data-sg-viewer]');
@@ -177,6 +204,7 @@ for(const host of all('[data-sg-viewer-host]')){
   autoButton?.addEventListener('click',()=>{manual=false;auto()});
   const pageTabs=[...viewer.querySelectorAll(':scope > .rn-device-tabs button')];
   const previews=[...viewer.querySelectorAll(':scope > .rn-device-pair')];
+  bindStudioTransport(viewer,pageTabs,previews);
   // Internal site navigation delegates to the existing page switcher, preserving
   // the same DOM/state when the device mode changes or the dialog opens.
   for(const button of viewer.querySelectorAll('[data-pf-slide]')){
