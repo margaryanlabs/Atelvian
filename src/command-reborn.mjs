@@ -31,3 +31,13 @@ export function taskBoard(tasks,{roomLabel=t=>t.room,link=null}={}){
  const card=t=>'<article class="sv-task-ticket"><small>ROOM '+e(roomLabel(t)??'—')+'</small><strong>'+e(({cleaning:'Housekeeping',towels:'Fresh towels',maintenance:'Maintenance'})[t.kind]??'Service request')+'</strong>'+(t.dnd===true?'<span class="sv-task-privacy">Do not disturb</span>':'')+(link?link(t):'')+'</article>';
  return '<div class="sv-task-board" aria-label="Service work by status">'+[...stages,...(tasks.some(t=>!known.has(t.status))?[['other','Other']]:[])].map(([id,label])=>{const rows=tasks.filter(t=>id==='other'?!known.has(t.status):t.status===id);return '<section class="sv-task-lane"><header><h4>'+e(label)+'</h4><span>'+rows.length+'</span></header><div>'+ (rows.length?rows.map(card).join(''):'<p class="sv-task-empty">No sample tasks</p>')+'</div></section>'}).join('')+'</div>';
 }
+
+// I11: compact operational focus. Use supplied room/task projections, never infer full hotel occupancy.
+export function operationalFocus(rooms,tasks,{roomLabel=t=>t.room}={}){
+ const occupied=rooms.filter(r=>typeof r.occupied==='boolean'?r.occupied:!!r.stayId).length;
+ const privateCount=rooms.filter(r=>r.dnd===true).length;
+ const unknown=rooms.filter(r=>typeof r.dnd!=='boolean').length;
+ const open=tasks.filter(t=>['requested','assigned','accepted','in_progress'].includes(t.status));
+ const rows=[['Registered rooms',rooms.length],['Active stays',occupied],['Open service tasks',open.length],['Privacy active',unknown===rooms.length&&rooms.length?'Not reported':privateCount+(unknown?' · partial coverage':'')]];
+ return '<div class="im-operational-focus"><div class="im-operation-metrics">'+rows.map(([k,v])=>'<div><small>'+e(k)+'</small><strong>'+e(v)+'</strong></div>').join('')+'</div><section class="im-attention"><h3>Service attention</h3>'+(open.length?'<ul>'+open.map(t=>'<li><div><strong>'+e(({cleaning:'Housekeeping',towels:'Fresh towels',maintenance:'Maintenance'})[t.kind]??'Service request')+'</strong><small>Room '+e(roomLabel(t)??'—')+'</small></div><span>'+e(t.status.replaceAll('_',' '))+'</span></li>').join('')+'</ul>':'<p>No open service tasks in this snapshot.</p>')+'</section><p class="im-operation-note">Registered rooms only. Room readiness, guest privacy and service status are independent.</p></div>';
+}
