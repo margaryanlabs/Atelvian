@@ -1186,3 +1186,50 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .magnum-faq summary{min-height:44px;line-height:1.45}
 @media(max-width:1020px){.magnum-price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.magnum-price-grid{grid-template-columns:1fr}.magnum-offer-compare th,.magnum-offer-compare td{padding:.55rem .3rem;font-size:.72rem}.magnum-offer-compare th:first-child{width:29%}.magnum-finale .r2-finale-copy h3{font-size:clamp(2.3rem,9vw,3.6rem)}}
+
+/* SOVEREIGN S01 — stable interaction, editorial rhythm and readable commercial surfaces.
+   Scope to public commercial shell; hotel concepts, guest/staff/owner routes are unchanged. */
+.sovereign{--sv-ink:#14251f;--sv-muted:#46574e;--sv-paper:#f8f5ee;--sv-stone:#ddd1bf;--sv-dark:#101b17;--sv-gold:#c5aa7d;--sv-rule:#b7a88f;--sv-heading:Georgia,"Times New Roman",serif;background:var(--sv-paper);color:var(--sv-ink)}
+.sovereign .ga-wrap{width:100%;max-width:1280px;min-width:0}
+.sovereign main>.ga-scene{padding:clamp(3rem,7vw,6.5rem) clamp(1rem,5vw,5rem);border-top:1px solid var(--sv-stone)}
+.sovereign .sovereign-scene-heading{margin:0 0 clamp(1.4rem,3vw,2.5rem);max-width:100%}
+.sovereign .sovereign-scene-index{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--sv-rule);padding:0 0 .7rem;margin:0 0 1.2rem;font:600 .7rem/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5f513b}
+.sovereign .sovereign-scene-heading .ga-kicker{font-size:.76rem;letter-spacing:.16em;font-weight:600;color:#725b3b}
+.sovereign .sovereign-scene-heading h2{font:400 clamp(2.5rem,5.2vw,5.2rem)/1.04 var(--sv-heading);letter-spacing:-.035em;max-width:19ch;margin:.55rem 0 0;text-wrap:balance;color:var(--sv-ink)}
+.sovereign .ga-intro{max-width:58ch;font-size:clamp(1rem,1.4vw,1.18rem);line-height:1.65;color:var(--sv-muted);margin:0 0 1.8rem}
+.sovereign .ga-dark .sovereign-scene-heading h2{color:#fffaf0}
+.sovereign .ga-dark .sovereign-scene-index,.sovereign .ga-dark .sovereign-scene-heading .ga-kicker{color:#e4cda5;border-color:#c5aa7d66}
+.sovereign .ga-dark .ga-intro{color:#ddd1bf}
+.sovereign .ga-scene:not(.ga-dark) .ga-note{color:#526157;line-height:1.6}
+.sovereign .ga-button,.sovereign .ga-nav-cta{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;white-space:normal;line-height:1.35;text-align:center}
+.sovereign .ga-button:focus-visible,.sovereign .ga-link:focus-visible,.sovereign .ren-navigation a:focus-visible,.sovereign .ga-nav-cta:focus-visible{outline:3px solid #a4773c;outline-offset:4px}
+.sovereign .ga-dark .ga-button:focus-visible,.sovereign .ga-dark .ga-link:focus-visible{outline-color:#fff5d9}
+.sovereign .r2-choice-tabs label,.sovereign .r2-web-tabs label,.sovereign .r2-studio-tabs label,.sovereign .magnum-compare-tabs label,.sovereign .r2-service-tabs label,.sovereign .r2-core-node{min-height:48px;line-height:1.35;overflow-wrap:anywhere}
+.sovereign .r2-choice-tabs,.sovereign .r2-web-tabs,.sovereign .r2-studio-tabs,.sovereign .r2-service-tabs{gap:.5rem}
+/* A selected panel must be readable immediately, including repeated rapid selection.
+   Preserve existing display rules, keyboard selectors and non-panel cinematic motion. */
+.sovereign .r2-choice-panel,.sovereign .r2-web-page,.sovereign .r2-canvas-panel,.sovereign .magnum-compare-panel{animation:none!important;transition:none!important;opacity:1!important;translate:none!important}
+.sovereign .r2-choice-content,.sovereign .r2-core-detail,.sovereign .r2-web-browser,.sovereign .r2-canvas,.sovereign .magnum-compare-stage{min-width:0}
+.sovereign .r2-choice-content>.r2-choice-panel,.sovereign .r2-core-detail>.r2-choice-panel{color:#14251f}
+.sovereign .r2-core-detail>.r2-choice-panel h3,.sovereign .r2-core-detail>.r2-choice-panel p{color:#14251f}
+.sovereign .magnum-core .r2-core-detail{min-height:300px}
+.sovereign .magnum-growth .r2-command-top,.sovereign .magnum-ops-header{font-size:.78rem;letter-spacing:.08em}
+.sovereign .magnum-core-path,.sovereign .magnum-faq details{max-width:none}
+.sovereign .ga-scene .ga-wrap>p,.sovereign .ga-scene .ga-wrap>div{min-width:0}
+.sovereign .ga-footer{padding:clamp(2rem,5vw,4.5rem) clamp(1rem,5vw,5rem);border-top:1px solid #c5aa7d55}
+@media(max-width:760px){
+ .sovereign main>.ga-scene{padding:2.7rem 1rem}
+ .sovereign .sovereign-scene-heading{margin-bottom:1.3rem}
+ .sovereign .sovereign-scene-heading h2{font-size:clamp(2.15rem,7.7vw,3.4rem);max-width:none}
+ .sovereign .sovereign-scene-heading .ga-kicker{font-size:.71rem;letter-spacing:.12em}
+ .sovereign .sovereign-scene-index{font-size:.68rem;margin-bottom:1rem}
+ .sovereign .ga-intro{font-size:1rem;line-height:1.6;margin-bottom:1.25rem}
+ .sovereign .r2-choice-tabs,.sovereign .r2-web-tabs,.sovereign .r2-service-tabs{flex-wrap:wrap}
+ .sovereign .r2-choice-tabs label,.sovereign .r2-web-tabs label,.sovereign .r2-service-tabs label{font-size:.84rem;padding:.6rem .55rem}
+ .sovereign .r2-guest-device{max-width:min(100%,410px);width:100%}
+ .sovereign .magnum-core .r2-core-detail{min-height:220px}
+ .sovereign .ga-button{font-size:.9rem}
+ .sovereign .ga-note{font-size:.79rem}
+}
+@media(max-width:390px){.sovereign main>.ga-scene{padding-inline:.85rem}.sovereign .r2-choice-tabs label,.sovereign .r2-web-tabs label,.sovereign .r2-service-tabs label{font-size:.79rem}}
+@media(prefers-reduced-motion:reduce){.sovereign *, .sovereign *::before,.sovereign *::after{scroll-behavior:auto!important}.sovereign .magnum-arrival .r2-arrival-image picture,.sovereign .magnum-arrival .r2-arrival-copy{animation:none!important}}
