@@ -18,7 +18,10 @@ const sources=Object.freeze({
  urbanRoom:['1743410976738-180b1f15f339','niraj golhar','a-modern-hotel-room-with-a-bed-and-bathroom-thb9M2F4QTs'],
  classicRoom:['1702675303021-896a006e5e97','Mohamed Jamil Latrach','a-view-of-a-hotel-room-through-a-doorway-7pyGzYhVSGc'],
  minimalRoom:['1772476361154-e894ba10d757','Meklay YOTKHAMSAY','a-neatly-made-bed-in-a-modern-hotel-room-mNdhu5gl_P4']
-
+,
+ resortSunset:['1561501900-3701fa6a0864','Roberto Nickson','building-with-infinity-pool-MA82mPIZeGI'],
+ quietCourt:['1760262645776-633204d88ded','Agnieszka Stankiewicz','courtyard-with-a-pool-and-modern-architecture-tQSOaloFQmo'],
+ transferArrival:['1762599107234-6373d3467d25','Josh Marty','elegant-hotel-entrance-at-night-with-a-car-8iDVTjCL94c']
 });
 const directions=Object.freeze({
  signature:['lounge','suite','The art of quiet arrivals.','Natural textures · Warm light','split'],
@@ -31,13 +34,13 @@ const directions=Object.freeze({
  coastal:['sea','suite','Where the sea slows time.','Blue horizons · Airy details','wide'],
  'urban-loft':['loftBrick','urbanRoom','Stay outside the ordinary.','Industrial form · Warm contrast','offset'],
  wellness:['wellnessPool','minimalRoom','Return to yourself.','Restful space · Natural materials','split'],
- desert:['desertArrival','suite','Silence has a landscape.','Earth tones · Sculptural form','wide'],
+ desert:['desertArrival','quietCourt','Silence has a landscape.','Earth tones · Sculptural form','wide'],
  'avant-garde':['sculpturalCurve','urbanRoom','A stay like no other.','Sculptural forms · Bold contrasts','offset']
 });
 const e=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function royaleDirection(id){if(!Object.hasOwn(directions,id))throw Error('Unknown collection');const [hero,interior,headline,materials,composition]=directions[id];return {hero,interior,headline,materials,composition}}
 // Metadata is provenance, not certification of third-party property or trademark rights.
-const reviewedKeys=new Set(['diningHall','morningTable','urbanRoom','classicRoom','minimalRoom']);
+const reviewedKeys=new Set(['diningHall','morningTable','urbanRoom','classicRoom','minimalRoom','resortSunset','quietCourt','transferArrival']);
 export function editorialMediaCatalog(){return Object.entries(sources).map(([key,[id,author,slug]])=>({key,id,author,source:'https://unsplash.com/photos/'+slug,review:reviewedKeys.has(key)?'source-and-image-reviewed':'legacy-reference',usage:'illustrative editorial reference'}))}
 export function reserveRoomPhoto(key){return key==='terrace'?'sea':key==='residence'?'urbanRoom':'suite'}
 export function royalePhoto(key,{width=1000,eager=false,credit=true}={}){
