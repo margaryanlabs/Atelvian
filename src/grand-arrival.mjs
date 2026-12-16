@@ -1,10 +1,10 @@
 import {royalePhoto} from './collections-royale.mjs';
 // Renaissance 050. Fixed editorial asset, not a customer hotel.
 export const arrivalPhoto=Object.freeze({
- url:'https://images.unsplash.com/photo-1743510935745-b0cd869db5e8?auto=format&fit=crop&w=1920&q=82',
- mobile:'https://images.unsplash.com/photo-1743510935745-b0cd869db5e8?auto=format&fit=crop&w=900&q=80',
- credit:'Diego Marín / Unsplash',
- source:'https://unsplash.com/photos/a-modern-home-with-a-pool-at-dusk-eG3YGzIPjjg'
+ url:'https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=1920&q=82',
+ mobile:'https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=900&q=80',
+ credit:'Roberto Nickson / Unsplash',
+ source:'https://unsplash.com/photos/building-with-infinity-pool-MA82mPIZeGI'
 });
 const e=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // RENAISSANCE 2.0 — cinematic editorial arrival, with real routes into reference experiences.
