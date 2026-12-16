@@ -7,7 +7,7 @@ test('website preview switches known pages and viewport modes using native radio
  const h=renderWebsiteShowcase();
  for(const id of ['home','rooms','restaurant','experiences','desktop','mobile']){assert.ok(h.includes('id="r2-web-'+id+'"'));assert.ok(h.includes('for="r2-web-'+id+'"'))}
  for(const p of ['home','rooms','restaurant','experiences'])assert.ok(h.includes('/demo/ivory-house?page='+p));
- assert.equal((h.match(/ checked>/g)||[]).length,2);assert.doesNotMatch(h,/<script|<iframe/);
+ assert.equal((h.match(/ checked>/g)||[]).length,3);assert.doesNotMatch(h,/<script|<iframe/);
 });
 test('all twelve collections remain linked and disclose shared photography',()=>{
  const h=renderWorlds(collections);assert.equal((h.match(/id="world-/g)||[]).length,12);
