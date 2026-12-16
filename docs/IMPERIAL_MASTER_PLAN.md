@@ -100,3 +100,10 @@ No critical contrast, clipping, interaction or broken image defects. All routes 
 - L12 Today and Operations use the focus panel alongside the existing reference ledger, room cards and workboard. Mobile secondary workspace links remain available through native details. Owner workspace adds Today / Rooms / Operations / More quick navigation; all nine modules remain accessible.
 - L13 adds a room-care status summary alongside independent occupancy, readiness and privacy axes. Staff task cards expose the recorded privacy flag without changing domain transitions. Empty workboard lanes are compact, with no invented tasks. Removed unsupported external integration statement in the owner growth view; no change to Growth functionality.
 - Three regression tests. Landing staff and owner snapshots remain independently seeded, not one shared live hotel. Physical Fold and Chromium acceptance still pending. No production, database, authorization or billing changes.
+
+
+## I12 implementation — Commerce Luxury
+- Three service cards now include consistent editorial media, service-specific unit descriptions and conditions requiring hotel confirmation. Images remain illustrative, original vectors remain available; no new photography or real service offers.
+- Shared integer-cent quote and three-stage Choose / Review / Inspect team queue presentation across L14, Guest Space and staff preview. Guest selection and quantity are preserved in the review and reverse staff-to-guest link. Quantity updates preserve the existing guest care scenario; staff role navigation retains item and quantity. A return from staff reconstructs the service selection, not the full earlier guest session.
+- The dining role is a read-only synthetic projection through the existing authorized manager adapter. No actual orders, payment, approval, department routing or fiscal receipt. Existing catalog prices and bounded 1–10 quantity behavior unchanged.
+- Three native regression tests. Responsive media and browser acceptance remain open. No production, data, authorization or billing changes.
