@@ -1,6 +1,6 @@
 import {commerceMedia,commercePresentation,serviceQueueHref,serviceDetailsFor,guestServiceHref,commerceJourney} from './commerce-presentation.mjs';
 import {roomSignal,taskBoard,operationalFocus} from './command-reborn.mjs';
-import {renderSearchAnatomy,renderDiscoveryAnatomy,renderEvidenceContract,renderGrowthJourney} from './magnum-growth-evidence.mjs';
+import {renderSearchAnatomy,renderDiscoveryAnatomy,renderEvidenceContract,renderGrowthJourney,renderGrowthActions} from './magnum-growth-evidence.mjs';
 // RENAISSANCE 2.0 L12–L16: projections of isolated reference engines, never production data.
 import {replayStaffExperience} from './staff-experience-adapter.mjs';
 import {growthPreviewData} from './growth-experience.mjs';
@@ -44,12 +44,13 @@ export function renderGrowthShowcase(){
  const {passport:p,distribution:d}=growthPreviewData(),checks='<div class="r2-evidence-list">'+p.checks.map(x=>'<div><span class="r2-evidence-mark">'+(x.ready?'✓':'○')+'</span><span><strong>'+e(x.title)+'</strong><small>'+e(x.detail)+'</small></span><span>'+ (x.ready?'Ready in sample':'Needs attention')+'</span></div>').join('')+'</div>';
  const metrics='<div class="r2-command-metrics">'+metric('Website readiness',p.readyCount+' / '+p.totalChecks,'Structural checklist')+metric('Reviewed pages',p.audit.pageCount,'Sample SiteSpec')+metric('Direct share',d.directShare===null?'Not measured':Math.round(d.directShare*100)+'%','Fictional ledger')+metric('Live visibility','Not connected','No verified provider observations')+'</div>';
  const channels='<div class="r2-channel-bars">'+d.channels.filter(x=>x.count>0).map(x=>'<div><span>'+e(state(x.channel))+'</span><meter min="0" max="'+Math.max(1,d.confirmedCount)+'" value="'+x.count+'">'+x.count+'</meter><strong>'+x.count+'</strong></div>').join('')+'</div>';
- const tabs=[['search','Search / SEO'],['ai','AI Discovery / GEO'],['direct','Direct business'],['actions','Action plan']];
+ const tabs=[['overview','Overview'],['search','AURORA / SEO'],['ai','HORIZON / GEO'],['direct','Direct business'],['actions','Action plan']];
  const panels=[
- ['search',renderSearchAnatomy()+checks+a('/growth-demo?view=seo','Explore technical audit','ga-button')],
+ ['overview','<div class="im-growth-overview"><div><p class="ga-index">HOTEL AI PASSPORT / IVORY HOUSE</p><h3>Build the foundation. Then measure discovery.</h3><p>Three sample pages reviewed. No live search data or AI observations.</p>'+a('/growth-demo?view=overview','Open Growth Intelligence','ga-button')+'</div><div class="im-growth-readiness"><small>STRUCTURAL READINESS</small><strong>'+p.readyCount+' / '+p.totalChecks+'</strong><meter min="0" max="'+p.totalChecks+'" value="'+p.readyCount+'">'+p.readyCount+'</meter><p>Checklist only · not a ranking</p></div></div>'+metrics+renderGrowthJourney(p)],
+ ['search',renderSearchAnatomy()+a('/growth-demo?view=seo','Explore technical audit','ga-button')],
  ['ai',renderDiscoveryAnatomy()+renderEvidenceContract()+a('/growth-demo?view=discovery','Explore AI Discovery','ga-button')],
  ['direct','<div class="magnum-direct-heading"><h3>Where reservations originate.</h3><p>Count of confirmed reservations, not share of revenue.</p></div>'+channels+'<div class="magnum-attribution-summary">'+metric('Direct reservations',d.directCount,'Website, phone and walk-in')+metric('Unknown source',d.unknownCount,'Attribution incomplete')+'</div><p>'+d.confirmedCount+' fictional confirmed reservations. No actual conversion rate measured.</p>'+a('/growth-demo?view=direct','Explore attribution','ga-button')],
- ['actions','<h3>What to improve before publication.</h3>'+checks+a('/growth-demo?view=report','Review action plan','ga-button')]
+ ['actions','<h3>What to improve before publication.</h3>'+renderGrowthActions(p)+a('/growth-demo?view=report','Review action plan','ga-button')]
  ];
- return '<div class="r2-growth-stage magnum-growth sovereign-growth"><div class="r2-command-top"><strong>AURORA + HORIZON / GROWTH INTELLIGENCE</strong><span>SAMPLE AUDIT · NO LIVE CONNECTION</span></div><div class="r2-growth-inner">'+renderGrowthJourney(p)+metrics+choices('growth',tabs,panels)+'</div></div><p class="ga-note">Readiness is not ranking. Search and AI examples explain evidence requirements, not actual provider results or endorsements.</p>';
+ return '<div class="r2-growth-stage magnum-growth sovereign-growth im-growth-command"><div class="r2-command-top"><strong>AURORA + HORIZON / GROWTH INTELLIGENCE</strong><span>SAMPLE AUDIT · NO LIVE CONNECTION</span></div><div class="r2-growth-inner">'+choices('growth',tabs,panels)+'</div></div><p class="ga-note">Readiness is not ranking. Search and AI examples explain evidence requirements, not actual provider results or endorsements.</p>';
 }
