@@ -14,3 +14,20 @@ export function readinessMeter(ready,total){
  if(!Number.isSafeInteger(ready)||!Number.isSafeInteger(total)||total<1||ready<0||ready>total)throw Error('Invalid readiness');
  return '<meter class="command-readiness" min="0" max="'+total+'" value="'+ready+'" aria-label="Completed structural readiness checks">'+ready+' / '+total+'</meter>';
 }
+
+
+// Shared S08 presentation: occupancy, readiness and privacy are independent axes.
+// Unknown privacy is explicitly not measured; never infer availability from occupancy.
+const roomReadiness={ready:'Ready',dirty:'Needs cleaning',clean:'Clean',inspection_required:'Inspection required',occupied:'Occupied',out_of_service:'Out of service'};
+export function roomSignal(room,{taskStatus=null}={}){
+ const occupied=typeof room.occupied==='boolean'?room.occupied:!!room.stayId;
+ const privacy=typeof room.dnd==='boolean'?(room.dnd?'Do not disturb':'Off'):'Not reported';
+ const readiness=Object.hasOwn(roomReadiness,room.readiness)?roomReadiness[room.readiness]:'Not reported';
+ const label=taskStatus&&steps.find(([id])=>id===taskStatus)?.[1];
+ return '<article class="sv-room-signal'+(room.dnd===true?' sv-room-private':'')+'"><div class="sv-room-signal-head"><div><small>REGISTERED ROOM</small><strong>'+e(room.label)+'</strong></div><span class="sv-room-occupancy">'+(occupied?'Active stay':'No active stay')+'</span></div><dl><div><dt>Readiness</dt><dd>'+e(readiness)+'</dd></div><div><dt>Guest privacy</dt><dd>'+e(privacy)+'</dd></div>'+(label?'<div><dt>Service task</dt><dd>'+e(label)+'</dd></div>':'')+'</dl></article>';
+}
+export function taskBoard(tasks,{roomLabel=t=>t.room,link=null}={}){
+ const stages=[['requested','Received'],...steps],known=new Set(stages.map(([id])=>id));
+ const card=t=>'<article class="sv-task-ticket"><small>ROOM '+e(roomLabel(t)??'—')+'</small><strong>'+e(({cleaning:'Housekeeping',towels:'Fresh towels',maintenance:'Maintenance'})[t.kind]??'Service request')+'</strong>'+(t.dnd===true?'<span class="sv-task-privacy">Do not disturb</span>':'')+(link?link(t):'')+'</article>';
+ return '<div class="sv-task-board" aria-label="Service work by status">'+[...stages,...(tasks.some(t=>!known.has(t.status))?[['other','Other']]:[])].map(([id,label])=>{const rows=tasks.filter(t=>id==='other'?!known.has(t.status):t.status===id);return '<section class="sv-task-lane"><header><h4>'+e(label)+'</h4><span>'+rows.length+'</span></header><div>'+ (rows.length?rows.map(card).join(''):'<p class="sv-task-empty">No sample tasks</p>')+'</div></section>'}).join('')+'</div>';
+}
