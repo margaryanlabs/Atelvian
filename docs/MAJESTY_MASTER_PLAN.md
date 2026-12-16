@@ -153,3 +153,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Added shared room-care review guidance: active privacy and unknown privacy take precedence; task completion is not room readiness or availability. Five original operational states and independent replay links preserved.
 - Landing commerce supports all three sample items and quantities 1–10 through existing read-only GET review route; shared integer-cent quote presentation in reference ledger. No real order, payment, receipt, dispatch or production changes.
 - Native regressions added. Full browser/physical acceptance and new release verification pending.
+
+## M09 first increment — research coverage and attribution
+- M08.4 commit a95f71b3a37cb2b918fcfeaecef68d51af1f6e5a live 13:22:27 UTC; native suite 378/378.
+- HORIZON research coverage: 36 distinct planned provider/intent/locale combinations, 0 collected and 0 verified observations; links configure existing bounded research setup. English templates only. No provider calls, claimed rankings, citations or live translations.
+- Shared source coverage panel for Direct Business: known/total, source coverage and direct share of all confirmed records. Unknown remains in denominator, not counted as direct. Fixture: 4/5 known, 80% coverage, 3/5 direct (60%).
+- Added responsive styling and native regressions. Browser/device acceptance pending; no external integration or production changes.

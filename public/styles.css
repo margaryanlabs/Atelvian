@@ -3225,3 +3225,21 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .sovereign .mj-commerce-selection :is(select,button):focus-visible{outline:3px solid #937657;outline-offset:2px}
 .sovereign .r2-commerce-queue .im-service-quote{margin:.6rem 0}
 @media(max-width:699px){.sovereign .mj-commerce-selection{grid-template-columns:minmax(0,1fr)}.sovereign .r2-commerce-queue .ga-button{min-height:48px;width:100%;justify-content:center}}
+
+/* MAJESTY M09.1 — planned research coverage and honest source attribution. */
+:is(.sovereign,.growth-experience) :is(.mj-discovery-plan,.mj-attribution){background:#fffdf8;color:#142c25;border:1px solid #c9bba6;border-left:3px solid #937657;padding:clamp(1rem,3vw,1.5rem);margin:1rem 0}
+:is(.sovereign,.growth-experience) :is(.mj-discovery-plan,.mj-attribution) h4{font:400 clamp(1.3rem,3vw,1.9rem)/1.25 Georgia,serif;margin:.5rem 0}
+:is(.sovereign,.growth-experience) .mj-research-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:1rem 0}
+:is(.sovereign,.growth-experience) .mj-research-counts>div{display:grid;gap:.35rem;min-width:0;padding:.85rem;background:#f2f3eb;border:1px solid #d5dcd1}
+:is(.sovereign,.growth-experience) .mj-research-counts small{font-size:.8125rem;line-height:1.4;color:#526157}
+:is(.sovereign,.growth-experience) .mj-research-counts strong{font:400 clamp(1.45rem,3vw,2rem)/1.2 Georgia,serif;color:#142c25}
+:is(.sovereign,.growth-experience) .mj-discovery-plan summary{min-height:48px;display:flex;align-items:center;cursor:pointer;color:#142c25;font-weight:600;font-size:.9375rem}
+:is(.sovereign,.growth-experience) .mj-research-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.75rem 0}
+:is(.sovereign,.growth-experience) .mj-research-grid>section{min-width:0;padding:.85rem;border:1px solid #c9bba6}
+:is(.sovereign,.growth-experience) .mj-research-grid h5{font-size:1rem;margin:0 0 .65rem;color:#142c25}
+:is(.sovereign,.growth-experience) .mj-research-grid section>div{padding:.45rem 0;border-top:1px solid #e2d9ca}
+:is(.sovereign,.growth-experience) .mj-research-grid section>div>strong{font-size:.875rem}
+:is(.sovereign,.growth-experience) .mj-research-grid section>div>div{display:flex;flex-wrap:wrap;gap:.3rem .8rem}
+:is(.sovereign,.growth-experience) .mj-research-grid a{display:inline-flex;align-items:center;min-height:44px;font-size:.8125rem;color:#142c25}
+:is(.sovereign,.growth-experience) .mj-attribution p{font-size:.875rem;line-height:1.5}
+@media(max-width:699px){:is(.sovereign,.growth-experience) .mj-research-grid{grid-template-columns:minmax(0,1fr)}:is(.sovereign,.growth-experience) .mj-research-counts{grid-template-columns:minmax(0,1fr)}:is(.sovereign,.growth-experience) .mj-research-counts>div{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
