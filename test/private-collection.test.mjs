@@ -293,7 +293,7 @@ test('Imperial guest and owner workspaces retain the localized session controls 
   for(const lang of ['en','ru']){
     const landing=await request('/preview?lang='+lang);
     assert.equal(landing.status,200);
-    assert.match(landing.body,/class="rn-ecosystem-map"/);
+    assert.match(landing.body,/class="rn-ecosystem-map" data-sg-ecosystem/);
     assert.match(landing.body,/class="rn-finale"/);
     const guest=await request('/preview/guest?lang='+lang,landing.cookie);
     assert.equal(guest.status,200);
@@ -442,7 +442,7 @@ test('Renaissance commercial scenes distinguish readiness, sample data and the a
  for(const lang of ['en','ru']){
    const r=await request('/preview?lang='+lang);
    assert.equal(r.status,200);
-   for(const cls of ['rn-growth-readiness','rn-ecosystem-map','rn-proposal-layout','rn-activation-stages','rn-finale'])assert.ok(r.body.includes('class="'+cls+'"'));
+   for(const cls of ['rn-growth-readiness','rn-proposal-layout','rn-activation-stages','rn-finale'])assert.ok(r.body.includes('class="'+cls+'"'));
    const growth=await request('/preview/growth?lang='+lang,r.cookie);
    assert.equal(growth.status,200);
    assert.equal((growth.body.match(/class="rn-growth-source"/g)||[]).length,5);
@@ -561,4 +561,21 @@ test('Signature executive overview and Growth distinguish model records from una
  assert.equal((done.body.match(/class="rn-owner-card rn-owner-task"/g)||[]).length,0);
  const invalid=await request('/preview/owner?view=reception&filter=constructor',owner.cookie);
  assert.equal((invalid.body.match(/class="rn-owner-card rn-owner-task"/g)||[]).length,1);
+});
+
+test('Signature connected universe exposes six modules and three read-only journeys',async t=>{
+ const request=await serve(t,createServer());
+ for(const lang of ['en','ru']){
+  const r=await request('/preview?lang='+lang);
+  assert.equal(r.status,200);
+  const html=r.body.match(/<div class="rn-ecosystem-map" data-sg-ecosystem[\s\S]*?<small class="sg-universe-note">/)?.[0];
+  assert.ok(html);
+  assert.equal((html.match(/data-sg-module="/g)||[]).length,6);
+  assert.equal((html.match(/data-sg-orbit-node="/g)||[]).length,6);
+  assert.equal((html.match(/data-sg-journey="/g)||[]).length,3);
+  assert.equal((html.match(/data-sg-step="/g)||[]).length,11);
+  assert.match(html,/view=reservations#inquiries/);
+  assert.match(html,/view=services#requests/);
+  assert.doesNotMatch(html,/<form|<iframe|https?:\/\//);
+ }
 });
