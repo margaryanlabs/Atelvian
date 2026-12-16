@@ -3159,3 +3159,21 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .im-team-command .mj-staff-guest-return a{display:inline-flex;align-items:center;min-height:48px}
 .im-team-command .mj-staff-guest-return small{font-size:.8125rem;line-height:1.5}
 @media(max-width:699px){.im-guest-space .mj-current-request{grid-template-columns:minmax(0,1fr);gap:.6rem}.im-guest-space .mj-current-request .stay-button{width:100%}.im-guest-space .stay-panel>.stay-button{min-height:48px;width:100%;text-align:center}}
+
+/* MAJESTY M08.1 — guided service replay, legible compact perspectives. */
+.sovereign .im-synapse .mj-synapse-explanation{font-size:.9375rem;line-height:1.55;padding:.85rem 1rem;margin:.65rem 0;background:#e8ede5;color:#142c25;border-left:3px solid #35594a}
+.sovereign .im-synapse .mj-synapse-navigation{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.6rem 0 1rem}
+.sovereign .im-synapse .mj-synapse-navigation>span:first-child{font-size:.8125rem;color:#526157;margin-right:auto}
+.sovereign .im-synapse :is(.mj-synapse-navigation label,.mj-synapse-assign){display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.65rem .85rem;border:1px solid #937657;background:#142c25;color:#fffdf8;cursor:pointer;font-size:.875rem;font-weight:600;line-height:1.4;text-align:center}
+.sovereign .im-synapse .mj-synapse-navigation .mj-stage-disabled{font-size:.8125rem;color:#526157;padding:.65rem}
+.sovereign .im-synapse .sv-synapse-progress small{font-size:.75rem;line-height:1.4}
+.sovereign .im-synapse .r2-service-track li{font-size:.875rem;line-height:1.45}
+.sovereign .im-synapse .r2-service-current span{font-size:.875rem;line-height:1.5}
+@media(max-width:699px){
+ .sovereign .im-synapse .r2-service-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sovereign .im-synapse .r2-service-tabs label{font-size:.8rem;min-height:48px}
+ .sovereign .im-synapse .mj-synapse-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sovereign .im-synapse .mj-synapse-navigation>span:first-child{grid-column:1/-1}
+ .sovereign .im-synapse .sv-synapse-progress small{font-size:.7rem}
+ .sovereign .im-synapse .r2-service-pair :is(.ga-button,.ga-link,.mj-synapse-assign){width:100%;justify-content:center;text-align:center;min-height:48px}
+}

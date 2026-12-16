@@ -130,3 +130,8 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Current request card on guest home and concierge preserves the existing URL replay when tracking. Starting a new sample request replaces the replay, explicitly disclosed. Added contextual messages for each actual service stage, not fabricated ETA.
 - Bidirectional corresponding-stage links for housekeeping and maintenance from assigned through completed. No handoff when unassigned, blocked, DND active or unsupported towels workflow. Staff and guest are independent isolated replays, not synchronized tasks. Existing domain engine unchanged. No real notifications, identity, tenant mutations or paid resources.
 - Native regressions added. Browser/device review remains pending.
+
+## M08 first increment — guided Synapse stage replay
+- M07.2 commit 13accb07d616d488038edf3cea6039748ead519e live 09:54:38 UTC; native suite 371/371.
+- Added previous/next/restart labels bound to existing native stage radios; stage explanation shared with guest request status. First unassigned stage no longer misleadingly opens an assigned staff task. It explicitly advances to assignment, then offers matching staff replay using M07.2 shared mapping. Guest and staff views stay independently selectable on mobile, both visible on desktop.
+- Improved compact stage controls and mobile action sizes. No live communication, notifications, AI generation, tenant mutation or paid resources. Native regressions added; browser/device acceptance pending.
