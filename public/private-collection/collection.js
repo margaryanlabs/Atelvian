@@ -216,6 +216,16 @@ for(const host of all('[data-sg-viewer-host]')){
   const pageTabs=[...viewer.querySelectorAll(':scope > .rn-device-tabs button')];
   const previews=[...viewer.querySelectorAll(':scope > .rn-device-pair')];
   bindStudioTransport(viewer,pageTabs,previews);
+  // Native close hides the dialog before its close event; cache visible offsets first.
+  const expandedOffsets=new WeakMap();
+  function rememberViewport(){
+    if(!dialog.open)return;
+    const state=studioViewportState(viewer);
+    if(state&&state.node.getClientRects().length)expandedOffsets.set(state.node,state);
+  }
+  viewer.addEventListener('scroll',rememberViewport,true);
+  dialog.addEventListener('click',rememberViewport,true);
+  dialog.addEventListener('cancel',rememberViewport);
   // Internal site navigation delegates to the existing page switcher, preserving
   // the same DOM/state when the device mode changes or the dialog opens.
   for(const button of viewer.querySelectorAll('[data-pf-slide]')){
@@ -236,11 +246,12 @@ for(const host of all('[data-sg-viewer-host]')){
     host.style.minHeight=host.getBoundingClientRect().height+'px';
     host.classList.add('sg-expanded');
     slot.append(viewer);
-    try{dialog.showModal();expand.setAttribute('aria-expanded','true');expand.hidden=true;dialog.querySelector('[data-close]').focus({preventScroll:true});revealImages(viewer);restoreStudioViewport(viewportState)}
+    try{dialog.showModal();expand.setAttribute('aria-expanded','true');expand.hidden=true;dialog.querySelector('[data-close]').focus({preventScroll:true});revealImages(viewer);restoreStudioViewport(viewportState);rememberViewport()}
     catch{host.insertBefore(viewer,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height');expand.hidden=false;expand.setAttribute('aria-expanded','false');restoreStudioViewport(viewportState)}
   });
   dialog.addEventListener('close',()=>{
-    const viewportState=studioViewportState(viewer);
+    const current=studioViewportState(viewer);
+    const viewportState=current?(expandedOffsets.get(current.node)??current):null;
     host.insertBefore(viewer,dialog);
     host.classList.remove('sg-expanded');
     host.style.removeProperty('min-height');
