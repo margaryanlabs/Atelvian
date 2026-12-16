@@ -280,6 +280,20 @@ async function audit(browser,origin,code) {
   assert.equal(await page.locator('[data-sg-ecosystem]').getAttribute('data-active'),'staff');
   await page.locator('[data-sg-route-reset]').click();
   assert.equal(await page.locator('[data-sg-ecosystem]').getAttribute('data-active'),'guest');
+  await page.locator('[data-sg-route-next]').click();
+  assert.equal(await page.locator('[data-pf-route-count]').textContent(),'2 / 4');
+  assert.ok(await page.locator('[data-pf-segment="service:1"]').evaluate(el=>el.classList.contains('current')));
+  await page.locator('[data-pf-route-prev]').click();
+  assert.equal(await page.locator('[data-pf-route-count]').textContent(),'1 / 4');
+  assert.equal(await page.locator('.pf-route-segment.current').count(),0);
+  await page.setViewportSize({width:829,height:690});
+  await verify();
+  await page.locator('.pf-activation details').nth(4).locator('summary').click();
+  assert.ok(await page.locator('.pf-activation details').nth(4).evaluate(el=>el.open));
+  assert.equal(await page.locator('.pf-activation details[open]').count(),1);
+  assert.equal(await page.locator('.pf-activation-gate:visible').count(),6);
+  await verify();
+  await shot('perfection-activation-fold');
   await shot('renaissance-commercial');
   for(const width of [1440,829,390]){
     await page.setViewportSize({width,height:900});
