@@ -75,7 +75,7 @@ export function createScenario(h,now=Date.now) {
     const deps={foundation,reservations};
     const rows=reservations.ledger(owner,p);
     return {
-      guest:operations.guestView(token),
+      guest:{...operations.guestView(token),sampleCategory:{name:h.rooms[0].name,photo:h.rooms[0].photo}},
       tasks:operations.staffView(owner,p).tasks,
       inquiries:rows.filter(b=>b.status==='requested').map(b=>({...b,room:h.rooms[types.findIndex(t=>t.id===b.typeId)].name})),
       week:rows.filter(b=>b.status==='confirmed'),
