@@ -10,9 +10,9 @@ test('website preview switches known pages and viewport modes using native radio
  assert.equal((h.match(/ checked>/g)||[]).length,2);assert.doesNotMatch(h,/<script|<iframe/);
 });
 test('all twelve collections remain linked and disclose shared photography',()=>{
- const h=renderWorlds(collections);assert.equal((h.match(/class="ga-collection"/g)||[]).length,12);
+ const h=renderWorlds(collections);assert.equal((h.match(/id="world-/g)||[]).length,12);
  for(const c of collections){assert.ok(h.includes('/demo/'+c.slug));assert.ok(h.includes('/welcome?collection='+c.id))}
- assert.match(h,/shared across some directions/);
+ assert.match(h,/reused across some directions/);
 });
 test('reserve entry submits only sample dates and party size to existing validated quote flow',()=>{
  const h=renderReserveShowcase();assert.match(h,/method="get" action="\/booking-demo"/);for(const field of ['arrival','departure','guests'])assert.ok(h.includes('name="'+field+'"'));
@@ -24,5 +24,5 @@ test('direct economics reuse existing calculations and anchor to correct section
  assert.equal(r.saving,450);assert.equal(r.net,401);
  assert.match(renderROI('','l07'),/action="\/#l07"/);assert.match(renderROI(),/action="\/#l16"/);
  const h=renderFlagship();for(let i=1;i<=20;i++)assert.equal(h.split('id="l'+String(i).padStart(2,'0')+'"').length,2);
- assert.match(h,/r2-web-showcase/);assert.match(h,/r2-world-gallery/);assert.match(h,/r2-reserve-stage/);assert.match(h,/r2-independence-scene/);
+ assert.match(h,/r2-web-showcase/);assert.match(h,/magnum-world-gallery/);assert.match(h,/r2-reserve-stage/);assert.match(h,/r2-independence-scene/);
 });
