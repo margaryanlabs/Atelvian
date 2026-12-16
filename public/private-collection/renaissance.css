@@ -1535,3 +1535,51 @@
  .renaissance .sg-operations-studio .sg-ops-devices section>footer a{font-size:11px;overflow-wrap:break-word}
  .renaissance .sg-operations-studio .sg-ops-devices :is(h3,strong,p,small){overflow-wrap:break-word}
 }
+
+/* P05 — expanded owner intelligence and segregated hypothetical growth lab. */
+.pf-executive-expanded .rn-owner-app{grid-template-columns:minmax(0,1fr);width:min(96%,1600px);gap:0}
+.pf-executive-expanded .rn-owner-sidebar{display:none}
+.pf-executive-expanded .rn-owner-main{max-width:none;width:100%;min-width:0}
+.pf-executive-workspace{display:grid;gap:20px;min-width:0}
+.pf-exec-expand{display:flex;justify-content:flex-end;margin:12px 0 20px}
+.pf-exec-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;background:#202831;border:1px solid #526171;border-radius:6px}
+.pf-exec-toolbar nav,.pf-growth-switch{display:flex;flex-wrap:wrap;gap:6px}
+.pf-exec-toolbar nav a,.pf-growth-switch a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border:1px solid #667888;color:#e5edf4;background:#202831;border-radius:4px;font-size:13px}
+.pf-exec-toolbar nav a[aria-current],.pf-growth-switch a[aria-current]{background:#b4cce2;color:#17232d;border-color:#b4cce2;font-weight:600}
+.pf-exec-toolbar>span,.pf-exec-coverage{font-size:12px;color:#bac6cf;line-height:1.6}
+.pf-exec-toolbar>.text-link{margin-left:auto;color:#edf1f4;font-size:13px}
+.pf-exec-detail{min-width:0}
+.pf-exec-detail h2{margin-bottom:14px}
+.pf-exec-table{overflow-x:auto;max-width:100%;min-width:0}
+.pf-exec-table table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px;font-variant-numeric:tabular-nums}
+.pf-exec-table :is(th,td){text-align:left;padding:14px 10px;border-bottom:1px solid #465563}
+.pf-exec-table :is(th,td):nth-last-child(-n+2){text-align:right}
+.pf-exec-table thead{color:#bac6cf}
+.pf-exec-table tfoot{color:#c7dff5;background:#202831}
+.pf-growth-switch{margin-bottom:24px}
+.pf-growth-mode{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px;border:1px solid #526171;background:#202831}
+.pf-growth-mode>span{display:grid;gap:6px}
+.pf-growth-mode strong{font-size:13px;letter-spacing:.08em;color:#c7dff5}
+.pf-growth-mode small{font-size:12px;color:#bac6cf;line-height:1.5}
+.pf-growth-mode a{color:#edf1f4}
+.pf-growth-lab{display:grid;gap:20px;color:#edf1f4;min-width:0}
+.pf-growth-lab .rn-editorial-head h2{color:#edf1f4}
+.pf-growth-lab .rn-editorial-head .rn-kicker{color:#a6bfd7}
+.pf-growth-lab .rn-editorial-head>p{color:#bac6cf}
+.pf-lab-disclosure{padding:14px 16px;border:1px solid #b69b70;color:#efdbb9;font-size:12px;line-height:1.6;letter-spacing:.035em}
+.pf-lab-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px}
+.pf-lab-inputs,.pf-lab-result{display:grid;align-content:start;gap:16px;min-width:0;background:#202831;border:1px solid #526171;padding:clamp(16px,3vw,32px)}
+.pf-lab-layout h3{font:500 20px/1.3 var(--rn-sans);color:#edf1f4}
+.pf-lab-inputs label{display:grid;gap:8px;font-size:13px;color:#bac6cf}
+.pf-lab-inputs input{min-height:46px;width:100%;min-width:0;padding:10px 12px;border:1px solid #657989;background:#15191e;color:#edf1f4;font-size:16px}
+.pf-lab-inputs button{min-height:44px;background:#b4cce2;color:#17232d;padding:10px}
+.pf-lab-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:13px}
+.pf-lab-row strong{font-variant-numeric:tabular-nums;color:#c7dff5}
+.pf-lab-row progress{grid-column:1/-1;width:100%;accent-color:#87a9cc;height:9px}
+.pf-lab-rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pf-lab-rates article{display:grid;gap:10px;border:1px solid #526171;background:#15191e;padding:14px}
+.pf-lab-rates small,.pf-lab-result p{color:#bac6cf;font-size:12px;line-height:1.6}
+.pf-lab-rates strong{font:500 clamp(28px,4vw,48px)/1 var(--rn-sans);color:#c7dff5}
+.pf-growth-lab .rn-editorial-foot small,.pf-growth-lab .rn-editorial-foot a{color:#bac6cf}
+.pf-executive-workspace :is(a,div[tabindex]):focus-visible,.pf-growth-lab :is(a,input,button):focus-visible,.pf-growth-switch a:focus-visible{outline:2px solid #d9c59d;outline-offset:3px}
+@media(max-width:740px){.pf-lab-layout{grid-template-columns:minmax(0,1fr)}.pf-exec-toolbar>.text-link{margin-left:0}.pf-executive-workspace .sg-exec-analysis{grid-template-columns:minmax(0,1fr)}.pf-exec-table :is(th,td){padding:10px 7px}.pf-growth-switch a{flex:1 1 auto}.pf-lab-rates article{padding:10px}}
