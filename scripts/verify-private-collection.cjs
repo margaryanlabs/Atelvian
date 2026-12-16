@@ -92,7 +92,18 @@ async function audit(browser,origin,code) {
   await page.goto(root+'/preview?lang=ru');
   assert.equal(await page.locator('[data-pf-visual-qa]').count(),0);
   await page.setViewportSize({width:1440,height:900});
+  // P07: real-browser chapter jumps and background animation suspension.
   await page.goto(root+'/preview#arrival');
+  await page.evaluate(()=>document.getElementById('chapters').showModal());
+  await page.waitForFunction(()=>document.body.classList.contains('pf-motion-suspended'));
+  assert.equal(await page.locator('#arrival .backdrop').evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>!document.body.classList.contains('pf-motion-suspended'));
+  await page.locator('#owner').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='09');
+  await page.locator('#arrival').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='01');
+
   await click('.start .cta');
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='02');
   await page.evaluate(()=>document.activeElement?.blur());
