@@ -3,26 +3,38 @@ import {royalePhoto,royaleDirection} from './collections-royale.mjs';
 import {collections} from './collections.mjs';
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const a=(href,label,cls='ga-link')=>'<a class="'+cls+'" href="'+e(href)+'">'+e(label)+' <span aria-hidden="true">↗</span></a>';
+// Product names match the public scenes. Flow and Commerce remain operational capabilities.
 const engines=[
- ['architect','Architect','Create','Hotel identity and website','Choose a design direction and continue in the guided studio.','/composer-demo','Explore Architect'],
- ['reserve','Reserve','Create','Direct reservations','Explore dates, room selection and the sample reservation review.','/booking-demo','Explore Reserve'],
- ['synapse','Synapse','Operate','Guest concierge','Review approved sample hotel facts and guided service requests.','/guest-demo?view=concierge','Explore concierge'],
- ['flow','Flow','Operate','Service coordination','Follow the housekeeping team’s isolated service scenario.','/staff-demo?role=housekeeping','Explore operations'],
- ['aurora','Aurora','Operate','Additional services','Browse the fictional hotel’s service catalogue.','/guest-demo?view=dining','Explore commerce'],
- ['horizon','Horizon','Grow','Growth intelligence','Review structural readiness and sample direct booking attribution.','/growth-demo','Explore Growth']
+ ['architect','Architect','Create','Hotel identity and website','Choose a design direction and continue in the guided studio.','/composer-demo','Explore Architect','Concept brief → design direction → website preview'],
+ ['reserve','Reserve','Create','Direct reservations','Explore dates, room selection and the sample reservation review.','/booking-demo','Explore Reserve','Stay dates → room selection → illustrative review'],
+ ['synapse','Synapse','Operate','Guest concierge','Review approved sample hotel facts and guided service requests.','/guest-demo?view=concierge','Explore concierge','Guest request → service selection → sample status'],
+ ['command','Command','Operate','Hotel operations','Review sample reservations, room readiness and service work.','/workspace-demo','Explore Command','Reference ledger → room state → staff attention'],
+ ['aurora','Aurora','Grow','Search intelligence','Review website structure and publication readiness.','/growth-demo?view=seo','Explore Aurora','SiteSpec → structural audit → action plan'],
+ ['horizon','Horizon','Grow','AI discovery','Explore the evidence required to assess AI mentions and citations.','/growth-demo?view=discovery','Explore Horizon','Provider query → evidence capture → verification (planned)']
+];
+const paths=[
+ ['create','Create a digital hotel',['Hotel brief','Architect concept','Website preview','Reserve review'],'/welcome','Start a guided concept','Illustrative design-to-booking journey; publication is not active.'],
+ ['care','Care for a guest',['Guest request','Synapse','Staff task / Flow','Guest status'],'/guest-demo?view=requests&service=cleaning&step=0','Explore service journey','Independent sample replays; no live synchronization or notification.'],
+ ['grow','Grow direct business',['Website audit','Aurora readiness','Horizon evidence','Owner action plan'],'/growth-demo?view=report','Explore action plan','AI evidence collection is planned; readiness is not ranking or revenue.']
 ];
 export function renderIntelligenceCore(){
  const inputs=engines.map(([id],i)=>'<input type="radio" name="r2-core" id="r2-core-'+id+'"'+(i===0?' checked':'')+'>').join('');
  const map='<div class="r2-core-map"><div class="r2-core-orbit" aria-hidden="true"></div><div class="r2-core-center"><small>THE INTELLIGENCE OF HOSPITALITY</small><strong>ATELVIAN</strong><span>One connected hotel</span></div>'+engines.map(([id,title,group],i)=>'<label class="r2-core-node r2-core-node-'+i+'" for="r2-core-'+id+'"><small>'+e(group)+'</small><strong>'+e(title)+'</strong></label>').join('')+'</div>';
- const panels=engines.map(([id,title,group,heading,copy,url,cta])=>'<article class="r2-choice-panel r2-core-'+id+'"><p class="ga-index">'+e(group.toUpperCase()+' / '+title.toUpperCase())+'</p><h3>'+e(heading)+'</h3><p>'+e(copy)+'</p>'+a(url,cta,'ga-button')+'</article>').join('');
- return '<div class="r2-core-stage"><fieldset class="r2-choice r2-core-choice"><legend>Choose an engine to explore its reference experience</legend>'+inputs+map+'<div class="r2-core-detail">'+panels+'</div></fieldset><div class="r2-core-sequence"><span>Guest request</span><span>Service coordination</span><span>Team progress</span><span>Guest update</span></div><p class="ga-note">Conceptual relationship map. These links open existing isolated reference experiences; live model orchestration, notifications and provider integration require activation.</p></div>';
+ const panels=engines.map(([id,title,group,heading,copy,url,cta,trace])=>'<article class="r2-choice-panel r2-core-'+id+'"><p class="ga-index">'+e(group.toUpperCase()+' / '+title.toUpperCase())+'</p><h3>'+e(heading)+'</h3><p>'+e(copy)+'</p><div class="magnum-core-trace"><small>REFERENCE JOURNEY</small><p>'+e(trace)+'</p></div>'+a(url,cta,'ga-button')+'</article>').join('');
+ const journeys='<div class="magnum-core-paths"><p class="ga-index">THREE CONNECTED JOURNEYS / CONCEPTUAL</p>'+paths.map(([id,title,steps,url,cta,note],i)=>'<details class="magnum-core-path" name="magnum-core-path"'+(i===0?' open':'')+'><summary>'+e(title)+'</summary><ol class="magnum-core-flow">'+steps.map((step,j)=>'<li><small>0'+(j+1)+'</small><strong>'+e(step)+'</strong></li>').join('')+'</ol><p>'+e(note)+'</p>'+a(url,cta)+'</details>').join('')+'</div>';
+ return '<div class="r2-core-stage magnum-core"><div class="magnum-core-head"><span>ATELVIAN / INTELLIGENCE CORE</span><span>CONCEPTUAL ARCHITECTURE</span></div><fieldset class="r2-choice r2-core-choice"><legend>Choose an engine to explore its reference experience</legend>'+inputs+map+'<div class="r2-core-detail">'+panels+'</div></fieldset>'+journeys+'<p class="ga-note">Conceptual relationship map. These links open existing isolated reference experiences; live model orchestration, notifications and provider integration require activation. Flow and Commerce are operational capabilities, not separate nodes in this map.</p></div>';
 }
+const storyBriefs={
+ signature:['Independent boutique hotel','Give the property a distinctive identity and a more personal stay.','Website, direct reservation review and guest service preview.'],
+ heritage:['Heritage property','Preserve architectural character in the digital experience.','Editorial website, brand specimens and guided reservation preview.'],
+ coastal:['Coastal retreat','Present the destination and help guests explore the stay.','Visual collection, accommodation concept and guest service catalogue.']
+};
 export function renderHotelStories(){
  const ids=['signature','heritage','coastal'];
- return '<div class="r2-stories-grid">'+ids.map((id,i)=>{
-  const c=collections.find(x=>x.id===id),d=royaleDirection(id);
-  return '<article class="r2-story r2-story-'+i+'">'+'<a class="r2-story-image" href="/demo/'+e(c.slug)+'" aria-label="Explore '+e(c.hotel)+'">'+royalePhoto(d.hero,{width:1000,credit:false})+'</a>'+'<div class="r2-story-copy"><p class="ga-index">DESIGN CONCEPT / '+e(c.name.toUpperCase())+'</p><h3>'+e(c.hotel)+'</h3><p>'+e(c.description)+'</p>'+a('/demo/'+c.slug,'Explore the concept')+'</div></article>';
- }).join('')+'</div><p class="ga-note">Fictional hotel design references, not customer case studies. Photography is editorial inspiration. Verified client stories will appear only with permission and measured evidence.</p>';
+ return '<div class="magnum-stories"><div class="magnum-story-intro"><p class="ga-kicker">THE PRIVATE COLLECTION / DESIGN REFERENCES</p><h3>Different hotels. A distinct point of view.</h3><p>Explore fictional property briefs and the reference experience created for each. No customer results are claimed.</p></div><div class="r2-stories-grid">'+ids.map((id,i)=>{
+  const c=collections.find(x=>x.id===id),d=royaleDirection(id),[type,brief,scope]=storyBriefs[id];
+  return '<article class="r2-story r2-story-'+i+'"><a class="r2-story-image" href="/demo/'+e(c.slug)+'" aria-label="Explore '+e(c.hotel)+'">'+royalePhoto(d.hero,{width:1000,credit:true})+'</a><div class="r2-story-copy"><p class="ga-index">DESIGN CONCEPT / '+e(c.name.toUpperCase())+'</p><h3>'+e(c.hotel)+'</h3><p>'+e(c.description)+'</p><dl class="magnum-story-brief"><div><dt>Property type</dt><dd>'+e(type)+'</dd></div><div><dt>Design brief</dt><dd>'+e(brief)+'</dd></div><div><dt>Reference scope</dt><dd>'+e(scope)+'</dd></div></dl>'+a('/demo/'+c.slug,'Explore the concept','ga-button')+' '+a('/welcome?collection='+encodeURIComponent(id),'Explore this direction')+'</div></article>';
+ }).join('')+'</div><div class="magnum-private-preview"><div><p class="ga-index">YOUR HOTEL / PRIVATE PRESENTATION</p><h3>Imagine your own property here.</h3><p>Explore a guided concept or the presentation request process. Publication, delivery terms and verified property details require separate agreement.</p></div><div>'+a('/welcome','Explore a guided concept','ga-button')+a('/request-demo','Request a private presentation')+'</div></div><p class="ga-note">Fictional hotel design references, not customer case studies. Photography is editorial inspiration. Verified client stories will appear only with permission and measured evidence.</p></div>';
 }
 export function renderMembershipShowcase(plans,priceCards){
  const p=plans.find(x=>x[0]==='Professional');
