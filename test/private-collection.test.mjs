@@ -256,13 +256,15 @@ test('Imperial cover, service journey and owner overview preserve the demo bound
     assert.equal(r.status,200);
     assert.match(r.body,/class="arrival-copy imperial-arrival rn-arrival-title"/);
     assert.match(r.body,/class="rn-owner-preview"/);
-    const operations=r.body.match(/<div class="imperial-operations" data-tabs>[\s\S]*?<small class="imperial-ops-note">/)?.[0];
+    const operations=r.body.match(/<div class="imperial-operations sg-operations-studio" data-tabs data-sg-operations>[\s\S]*?<small class="sg-ops-notice">/)?.[0];
     assert.ok(operations);
-    assert.equal((operations.match(/<article(?: hidden)?>/g)||[]).length,4);
-    assert.equal((operations.match(/class="imperial-ops-device"/g)||[]).length,12);
+    assert.equal((operations.match(/<article class="sg-ops-panel"(?: hidden)?>/g)||[]).length,5);
+    for(const cls of ['sg-ops-guest','sg-ops-desk','sg-ops-worker'])assert.equal((operations.match(new RegExp('class="'+cls+'"','g'))||[]).length,5);
     assert.equal((operations.match(/aria-pressed="true"/g)||[]).length,1);
+    assert.match(operations,/data-sg-ops-next/);
+    assert.match(operations,/data-sg-ops-reset/);
     assert.match(r.body,lang==='en'?/Synthetic records only/:/Условные записи/);
-    assert.match(r.body,lang==='en'?/Illustration only. Open the guest and owner demos/:/Иллюстрация. Откройте демо гостя и владельца/);
+    assert.match(r.body,lang==='en'?/The buttons above change the illustration/:/Кнопки выше меняют только демонстрацию/);
   }
 });
 
@@ -510,4 +512,26 @@ test('Signature guest uses sample room media, retains bounded local dialogue and
  for(let i=0;i<10;i++)await ask('wifi');
  const bounded=await read();
  assert.equal((bounded.body.match(/class="sg-chat-question"/g)||[]).length,8);
+});
+
+test('Signature cleaning timeline follows real scoped task timestamps',async t=>{
+ const request=await serve(t,createServer());
+ const guest=await request('/preview/guest?lang=en');
+ const csrf=field(guest.body,'csrf');
+ const send=(op,values)=>request('/preview/action',guest.cookie,{csrf,op,...values});
+ assert.equal((await send('ask',{question:'cleaning'})).status,303);
+ const concierge=await request('/preview/guest?view=concierge',guest.cookie);
+ assert.equal((await send('request',{proposal:field(concierge.body,'proposal')})).status,303);
+ for(const view of ['reception','housekeeping','housekeeping','housekeeping']){
+   const page=await request('/preview/owner?view='+view,guest.cookie);
+   assert.match(page.body,/sg-service-timeline/);
+   assert.equal((await send('advance',{id:field(page.body,'id'),version:field(page.body,'version'),returnView:view})).status,303);
+ }
+ const done=await request('/preview/guest?view=services&lang=en',guest.cookie);
+ assert.match(done.body,/sg-cleaning-complete/);
+ assert.match(done.body,/Your requested cleaning is complete/);
+ assert.match(done.body,/sg-service-timeline/);
+ assert.doesNotMatch(done.body,/Not reached/);
+ const other=await request('/preview/guest?view=services&lang=en');
+ assert.doesNotMatch(other.body,/sg-cleaning-complete/);
 });
