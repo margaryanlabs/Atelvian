@@ -2637,3 +2637,12 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .im-command-center .r2-choice-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
  .sovereign .im-command-center .r2-choice-tabs label{font-size:.76rem;padding:.4rem .25rem}
 }
+
+.sovereign .im-command-center .im-command-more{display:none}
+@media(max-width:699px){
+ .sovereign .im-command-center .im-command-more{display:block;padding:.5rem;background:#142c25;color:#fffdf8}
+ .sovereign .im-command-more summary{cursor:pointer;padding:.8rem;min-height:44px;font-size:.82rem}
+ .sovereign .im-command-more>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+ .sovereign .im-command-more a{color:#fffdf8;display:flex;align-items:center;min-height:44px;padding:.6rem;border:1px solid #c5aa7d66;font-size:.75rem}
+ .sovereign .im-command-more :is(a,summary):focus-visible{outline:2px solid #c5aa7d;outline-offset:2px}
+}
