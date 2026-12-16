@@ -84,6 +84,12 @@ async function audit(browser,origin,code) {
   }
   await click('.counter');
   await click('#chapters a[href="#revenue"]');
+  await page.locator('[data-rn-preset="0"]').click();
+  assert.equal(await page.locator('[data-rn-gross]').textContent(),new Intl.NumberFormat('en',{style:'currency',currency:'EUR'}).format(0));
+  await page.locator('[data-rn-preset="40"]').click();
+  assert.equal(await page.locator('[data-rn-preset="40"]').getAttribute('aria-pressed'),'true');
+  await page.locator('[data-rn-preset="20"]').click();
+  await shot('renaissance-revenue');
   const rate=page.locator('[data-roi-field="adr"]');
   await rate.fill('100');
   const initial=await page.locator('[data-savings]').textContent();
@@ -100,6 +106,12 @@ async function audit(browser,origin,code) {
   assert.notEqual(await page.locator('[data-savings]').textContent(),old);
   await click('.counter');
   await click('#chapters a[href="#booking"]');
+  await page.locator('[data-rn-booking] select[name=room]').selectOption('1');
+  assert.ok(await page.locator('[data-rn-room="1"]').isVisible());
+  assert.equal(await page.locator('[data-rn-room]:visible').count(),1);
+  await page.locator('[data-rn-booking] select[name=room]').selectOption('0');
+  await page.locator('[data-rn-booking] input[name=extra][value="1"]').check();
+  await shot('renaissance-booking');
   await submit('.booking button');
   await page.locator('#review').waitFor();
   await page.locator('#review input[type=checkbox]').check();
