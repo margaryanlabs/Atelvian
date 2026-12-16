@@ -1,3 +1,4 @@
+import {sampleQuantity} from './commerce-presentation.mjs';
 import {sampleServices} from './sample-services.mjs';
 import {createFoundation} from './foundation.mjs';
 import {createOperations} from './operations.mjs';
@@ -26,8 +27,9 @@ export function replayStaffExperience(s){
  }
  if(s.dnd)operations.setDND(raw,true,operations.guestView(raw).room.version);
  const items=sampleServices.map(({name,category,unitPrice})=>commerce.addService(owner,p,{name,category,unitPrice}));
- const item=items[0];
- commerce.request(raw,{serviceId:item.id,quantity:1,requestKey:'sample-breakfast'});
+ const index=s.role==='restaurant'?sampleServices.findIndex(x=>x.key===s.item):-1;
+ const item=items[index>=0?index:0];
+ commerce.request(raw,{serviceId:item.id,quantity:s.role==='restaurant'?sampleQuantity(s.quantity):1,requestKey:'sample-service'});
  const out={tasks:[],rooms:[],bookings:[],orders:[],catalog:[],summary:null};
  const taskView=(actor)=>operations.staffView(actor,p).tasks.map(t=>({kind:t.kind,status:t.status,room:'204',dnd:s.dnd}));
  if(s.role==='housekeeping'||s.role==='maintenance')out.tasks=taskView(actors[s.role]);
