@@ -2491,3 +2491,43 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .im-independence-lead>strong{font-size:clamp(6rem,24vw,9rem)}
 }
 @media(max-height:500px){.im-reserve-page .im-reserve-quote,.im-reserve-page .reserve-review>aside{position:static}}
+
+/* IMPERIAL I09 — guest presentation and independent service perspectives. */
+:is(.sovereign,.im-guest-space) .im-guest-context{display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:1px;background:#c9bba6;border:1px solid #c9bba6;border-radius:6px;overflow:hidden}
+:is(.sovereign,.im-guest-space) .im-guest-context>div{display:grid;gap:.35rem;padding:.85rem;background:#fffdf8;color:#142c25;min-width:0}
+:is(.sovereign,.im-guest-space) .im-guest-context small{font-size:.64rem;line-height:1.35;letter-spacing:.06em;color:#526157}
+:is(.sovereign,.im-guest-space) .im-guest-context strong{font:600 .9rem/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+.im-guest-space .im-guest-context{margin:1rem 0}
+.im-guest-space .im-stay-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:1rem 0}
+.im-guest-space .im-stay-shortcuts>a{min-height:48px;justify-content:center;text-align:center;white-space:normal}
+.im-guest-space .im-care-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem;margin:1rem 0;padding:.8rem .4rem;background:#f6f3ed;border:1px solid #ddd1bf;border-radius:6px}
+.im-guest-space .im-care-progress>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.45rem;color:#526157;min-width:0}
+.im-guest-space .im-care-progress span{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;border:1px solid #937657;background:#fffdf8;color:#142c25;font-size:.75rem}
+.im-guest-space .im-care-progress .im-care-reached span{background:#142c25;color:#fffdf8;border-color:#142c25}
+.im-guest-space .im-care-progress [aria-current="step"] span{outline:2px solid #937657;outline-offset:2px}
+.im-guest-space .im-care-progress small{font-size:.68rem;line-height:1.3;overflow-wrap:anywhere}
+.im-guest-space .stay-track{margin-top:.8rem}
+.im-guest-space .stay-nav a{min-height:52px}
+.sovereign .im-synapse .im-synapse-perspectives{display:none}
+.sovereign .im-synapse input[name="im-synapse-perspective"]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);display:none}
+.sovereign .im-synapse .sv-synapse-event{border-radius:6px 6px 0 0}
+.sovereign .im-synapse .sv-synapse-event strong{color:#fffdf8}
+.sovereign .im-synapse .r2-service-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
+.sovereign .im-synapse .r2-service-tabs label{text-align:center;justify-content:center;min-width:0;white-space:normal}
+.sovereign .im-synapse .sv-synapse-role strong,.sovereign .im-synapse .sv-staff-task h3{color:#142c25}
+.sovereign .im-synapse .r2-service-pair .ga-link{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:699px){
+ .sovereign .im-synapse input[name="im-synapse-perspective"]{display:block}
+ .sovereign .im-synapse .im-synapse-perspectives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.65rem 0}
+ .sovereign .im-synapse .im-synapse-perspectives label{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid #937657;border-radius:4px;background:#fffdf8;color:#142c25;font-size:.84rem;font-weight:600;cursor:pointer}
+ .sovereign #im-synapse-perspective-guest:checked~.im-synapse-perspectives label[for="im-synapse-perspective-guest"],.sovereign #im-synapse-perspective-team:checked~.im-synapse-perspectives label[for="im-synapse-perspective-team"]{background:#142c25;color:#fffdf8;border-color:#142c25}
+ .sovereign #im-synapse-perspective-guest:focus-visible~.im-synapse-perspectives label[for="im-synapse-perspective-guest"],.sovereign #im-synapse-perspective-team:focus-visible~.im-synapse-perspectives label[for="im-synapse-perspective-team"]{outline:3px solid #937657;outline-offset:2px}
+ .sovereign #im-synapse-perspective-guest:checked~.r2-choice-content .r2-service-staff,.sovereign #im-synapse-perspective-team:checked~.r2-choice-content .r2-service-guest,.sovereign .im-synapse .sv-synapse-bridge{display:none}
+ .sovereign .im-synapse .r2-service-tabs label{padding:.4rem .15rem;font-size:.68rem;line-height:1.3}
+ .sovereign .im-synapse .sv-synapse-event{padding:.85rem}
+ .sovereign .im-synapse .sv-synapse-pair{grid-template-columns:minmax(0,1fr)}
+ .im-guest-space .im-care-progress small{font-size:.62rem}
+ .im-guest-space .im-stay-shortcuts>a{font-size:.82rem}
+ .im-guest-space .stay-nav a small{font-size:.67rem}
+}
+@media(max-width:365px){.sovereign .im-synapse .r2-service-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.sovereign .im-guest-context>div{padding:.6rem}.sovereign .im-guest-context strong{font-size:.8rem}}
