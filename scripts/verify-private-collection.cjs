@@ -195,6 +195,10 @@ async function audit(browser,origin,code) {
   await page.locator('[data-rn-preset="40"]').click();
   assert.equal(await page.locator('[data-rn-preset="40"]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-rn-preset="20"]').click();
+  assert.equal(await page.locator('[data-pf-scenario="20"] [data-pf-net]').textContent(),await page.locator('[data-savings]').evaluate(el=>el.value));
+  await page.locator('[data-roi-field="otaShare"]').fill('0');
+  assert.equal(await page.locator('[data-pf-break-even]').textContent(),'—');
+  await page.locator('[data-roi-field="otaShare"]').fill('50');
   await shot('renaissance-revenue');
   const rate=page.locator('[data-roi-field="adr"]');
   await rate.fill('100');
@@ -212,11 +216,16 @@ async function audit(browser,origin,code) {
   assert.notEqual(await page.locator('[data-savings]').textContent(),old);
   await click('.counter');
   await click('#chapters a[href="#booking"]');
+  await page.locator('[data-pf-room="1"]').click();
+  assert.equal(await page.locator('[data-rn-booking] select[name=room]').inputValue(),'1');
+  assert.equal(await page.locator('[data-pf-nights]').textContent(),'2');
+  assert.equal(await page.locator('[data-pf-stay-total]').textContent(),new Intl.NumberFormat('en',{style:'currency',currency:'EUR'}).format(680));
   await page.locator('[data-rn-booking] select[name=room]').selectOption('1');
   assert.ok(await page.locator('[data-rn-room="1"]').isVisible());
   assert.equal(await page.locator('[data-rn-room]:visible').count(),1);
   await page.locator('[data-rn-booking] select[name=room]').selectOption('0');
   await page.locator('[data-rn-booking] input[name=extra][value="1"]').check();
+  assert.equal(await page.locator('[data-pf-stay-total]').textContent(),new Intl.NumberFormat('en',{style:'currency',currency:'EUR'}).format(1400));
   await shot('renaissance-booking');
   await submit('.booking button');
   await page.locator('#review').waitFor();
