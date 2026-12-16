@@ -335,6 +335,21 @@ async function audit(browser,origin,code) {
   await verify();
   await shot('perfection-activation-fold');
   await shot('renaissance-commercial');
+  // P09.3: standalone concepts respect live motion preferences and retain content.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(root+'/preview/collection?concept=signature&lang=en');
+  const material=page.locator('#concept-materials');
+  await material.scrollIntoViewIfNeeded();
+  assert.ok(await material.isVisible());
+  assert.equal(await page.locator('.pf-concept-enter').count(),0);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('.pf-concept-next').scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>[...document.querySelectorAll('.pf-concept-enter')].every(el=>getComputedStyle(el).animationName==='pf-concept-arrive'));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>!document.querySelector('.pf-concept-enter'));
+  assert.ok(await page.locator('.pf-concept-next a').isVisible());
+  await page.locator('.pf-concept-story-nav a').first().click();
+  assert.ok(page.url().endsWith('#concept-materials'));
   for(const width of [1440,829,390]){
     await page.setViewportSize({width,height:900});
     await page.goto(root+'/preview#atelier');
