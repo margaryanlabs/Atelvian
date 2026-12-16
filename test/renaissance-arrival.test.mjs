@@ -15,5 +15,5 @@ test('transformation links to actual preview experiences',()=>{
 test('all twenty existing scenes and twelve collection links survive renaissance',()=>{
  const h=renderFlagship();for(let i=1;i<=20;i++)assert.equal(h.split('id="l'+String(i).padStart(2,'0')+'"').length,2);
  assert.equal((h.match(/id="world-/g)||[]).length,12);
- assert.match(h,/ren-header-actions/);assert.match(h,/ren-transform/);assert.match(h,/PROMPTENCE/);assert.match(h,/noindex,nofollow/);
+ assert.match(h,/ren-header-actions/);assert.match(h,/ren-transform/);assert.match(h,/External evidence source not connected/);assert.match(h,/noindex,nofollow/);
 });
