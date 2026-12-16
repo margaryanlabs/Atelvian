@@ -1259,3 +1259,94 @@
 @media(prefers-reduced-motion:reduce){
  .renaissance .sg-viewer-dialog,.renaissance .sg-viewer-dialog *,.renaissance .sg-orbit-pulse,.renaissance .sg-ops-flow i:after{animation:none!important;transition:none!important}
 }
+
+/* PERFECTION P01 — scene-specific visual foundation. Keep legacy theme palettes
+   on the actual hotel website; these are presentation and intelligence surfaces. */
+.renaissance.presentation :is(#owner,#growth).rn-opening,
+.renaissance.rn-owner-body.sg-executive,
+.renaissance.sg-growth-body{
+ --pf-surface:#15191e;--pf-panel:#202831;--pf-ink:#edf1f4;
+ --pf-muted:#bac6cf;--pf-accent:#a6bfd7;--pf-value:#c7dff5;
+ --pf-rule:#526171;
+ --gold:var(--pf-accent);--muted:var(--pf-muted);--border:1px solid var(--pf-rule);
+ background:var(--pf-surface);color:var(--pf-ink);
+}
+.renaissance.presentation :is(#revenue,#ecosystem).rn-opening{
+ --pf-surface:#101c15;--pf-ink:#f4f0e7;--pf-muted:#c8d0c7;--pf-accent:#dfcba5;--pf-rule:#647568;
+ --gold:var(--pf-accent);--muted:var(--pf-muted);--border:1px solid var(--pf-rule);
+ color:var(--pf-ink);
+}
+/* The earlier generic .renaissance.presentation ... h2 i selector outranked
+   the local dark headings. Explicitly scope both heading and accent by scene. */
+.renaissance.presentation :is(#owner,#growth,#revenue,#ecosystem).rn-opening .rn-editorial-head h2,
+.renaissance.sg-growth-body .rn-editorial-head h2{color:var(--pf-ink)}
+.renaissance.presentation :is(#owner,#growth,#revenue,#ecosystem).rn-opening .rn-editorial-head h2 i,
+.renaissance.presentation :is(#owner,#growth,#revenue,#ecosystem).rn-opening .rn-editorial-head .rn-kicker,
+.renaissance.sg-growth-body .rn-editorial-head h2 i,
+.renaissance.sg-growth-body .rn-editorial-head .rn-kicker{color:var(--pf-accent)}
+.renaissance.presentation :is(#owner,#growth,#revenue,#ecosystem).rn-opening .rn-editorial-head>p,
+.renaissance.presentation :is(#owner,#growth,#revenue,#ecosystem).rn-opening .rn-editorial-foot>small,
+.renaissance.sg-growth-body .rn-editorial-head>p,
+.renaissance.sg-growth-body .rn-editorial-foot>small{color:var(--pf-muted)}
+.renaissance.presentation :is(#owner,#growth,#revenue,#ecosystem).rn-opening :is(.rn-editorial-head,.rn-editorial-foot),
+.renaissance.sg-growth-body :is(.rn-editorial-head,.rn-editorial-foot){border-color:var(--pf-rule)}
+.renaissance.presentation :is(#owner,#growth,#revenue,#ecosystem).rn-opening .rn-editorial-foot .cta,
+.renaissance.sg-growth-body .rn-editorial-foot .cta{background:var(--pf-accent);color:#15191e;border-color:var(--pf-accent)}
+.renaissance.presentation :is(#owner,#growth,#revenue,#ecosystem).rn-opening .rn-editorial-foot .text-link,
+.renaissance.sg-growth-body .rn-editorial-foot .text-link{color:var(--pf-ink)}
+.renaissance .sg-growth-intelligence :is(.rn-growth-readiness,.rn-growth-measurements>section,.rn-growth-audit,.sg-growth-actions,.sg-growth-kpis article){background:var(--pf-panel);color:var(--pf-ink);border-color:var(--pf-rule)}
+.renaissance .sg-growth-intelligence :is(h3,.rn-growth-checklist article strong,.rn-growth-source strong,.rn-growth-source b){color:var(--pf-ink)}
+.renaissance .sg-growth-intelligence :is(.rn-growth-readiness .rn-kicker,.rn-growth-measurements .rn-kicker){color:var(--pf-accent)}
+.renaissance .sg-growth-intelligence .rn-growth-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;min-width:0}
+.renaissance .sg-growth-intelligence .rn-growth-score>strong{display:inline-flex;align-items:baseline;flex:0 0 auto;gap:3px;white-space:nowrap;word-break:normal;overflow-wrap:normal;font:500 clamp(44px,5vw,76px)/1 var(--rn-sans);letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:var(--pf-value)}
+.renaissance .sg-growth-intelligence .pf-score-denominator{font-size:.58em;white-space:nowrap;color:var(--pf-muted);letter-spacing:-.025em}
+.renaissance .sg-growth-intelligence .rn-growth-score>p{flex:1 1 100px;min-width:0;color:var(--pf-muted);font-size:13px}
+.renaissance .sg-growth-intelligence .sg-growth-kpis strong{white-space:nowrap;word-break:normal;overflow-wrap:normal;font-size:clamp(28px,3.5vw,48px);letter-spacing:-.04em;color:var(--pf-value)}
+.renaissance .sg-growth-intelligence .rn-growth-source>div:first-child,.renaissance .sg-growth-intelligence .rn-growth-checklist article>div{min-width:0;overflow-wrap:break-word}
+.renaissance .sg-growth-intelligence .rn-growth-source>div:last-child{flex:0 0 auto;min-width:72px}
+.renaissance .sg-growth-intelligence .rn-growth-checklist article>span{white-space:nowrap}
+.renaissance .sg-growth-intelligence :is(.rn-growth-checklist article small,.rn-growth-source small,.rn-growth-measurements p,.rn-growth-audit p,.sg-growth-actions article small){font-size:13px;line-height:1.5;color:var(--pf-muted)}
+/* Separate visual grammar: editorial hospitality, clinical product demo and
+   dense intelligence. No changes to the original flagship landing IDs. */
+.renaissance.presentation .scene.rn-opening .rn-editorial-head h2{overflow-wrap:break-word;word-break:normal;line-height:1.03}
+.renaissance.presentation :is(#identity,#atelier,#proposal,#activation).rn-opening .rn-editorial-head{align-items:end}
+.renaissance.presentation :is(#website,#discovery,#guest,#invisible).rn-opening .rn-editorial-head h2{font-size:clamp(40px,5.4vw,82px);line-height:1.02}
+.renaissance.presentation :is(#owner,#growth,#revenue).rn-opening .rn-editorial-head h2{font-family:var(--rn-sans);font-weight:500;font-size:clamp(34px,4.6vw,70px);line-height:1.08;letter-spacing:-.045em}
+.renaissance.presentation :is(#owner,#growth,#revenue).rn-opening .rn-editorial-head h2 i{font-style:normal}
+.renaissance.presentation .rn-editorial-head>p{font-size:clamp(15px,1.3vw,18px);line-height:1.6}
+.renaissance.presentation .rn-editorial-head .rn-kicker{font-size:11px;line-height:1.5;letter-spacing:.12em}
+.renaissance.presentation .rn-editorial-foot>small{font-size:13px;line-height:1.5}
+.renaissance .rn-owner-preview.sg-executive{border-color:#526171;background:#526171}
+.renaissance .rn-owner-preview.sg-executive .rn-owner-kpis article{padding:clamp(12px,1.6vw,20px)}
+.renaissance .rn-owner-preview.sg-executive .rn-owner-kpis small{font-size:12px;min-height:2.8em}
+.renaissance .rn-owner-preview.sg-executive .rn-owner-kpis strong{font-size:clamp(22px,2.3vw,34px);overflow-wrap:normal;word-break:normal;letter-spacing:-.045em}
+.renaissance .rn-owner-preview.sg-executive .sg-exec-analysis{grid-template-columns:minmax(0,1.35fr) minmax(220px,1fr)}
+@media(min-width:741px) and (max-width:1100px){
+ .renaissance.presentation .scene.rn-opening:not(.arrival):not(.finale)>.frame{width:calc(100% - 40px)}
+ .renaissance.presentation :is(#owner,#growth,#revenue,#website,#discovery,#invisible).rn-opening .rn-editorial-head{grid-template-columns:minmax(0,1fr);gap:10px}
+ .renaissance.presentation :is(#owner,#growth,#revenue,#website,#discovery,#invisible).rn-opening .rn-editorial-head>p{max-width:70ch}
+ .renaissance .rn-owner-preview.sg-executive{grid-template-columns:minmax(0,1fr)}
+ .renaissance .rn-owner-preview.sg-executive .rn-owner-preview-side{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px}
+ .renaissance .rn-owner-preview.sg-executive .rn-owner-preview-side>.rn-kicker,
+ .renaissance .rn-owner-preview.sg-executive .rn-owner-preview-side>strong{grid-column:1/-1}
+ .renaissance .rn-owner-preview.sg-executive .rn-owner-preview-side>a{min-height:44px;padding:6px 10px;background:#202831;border:1px solid #526171;border-radius:4px;font-size:13px}
+ .renaissance .rn-owner-preview.sg-executive .rn-owner-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .renaissance .rn-owner-preview.sg-executive .rn-owner-kpis strong{font-size:clamp(19px,2.6vw,28px)}
+ .renaissance .rn-owner-preview.sg-executive .sg-exec-analysis{grid-template-columns:minmax(0,1.35fr) minmax(200px,1fr)}
+ .renaissance .sg-growth-intelligence .rn-growth-layout{grid-template-columns:minmax(0,1fr)}
+ .renaissance .sg-growth-intelligence .rn-growth-measurements{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+}
+@media(max-width:740px){
+ .renaissance.presentation .scene.rn-opening:not(.arrival):not(.finale)>.frame{width:calc(100% - 28px)}
+ .renaissance.presentation .rn-editorial-head{grid-template-columns:minmax(0,1fr);gap:12px}
+ .renaissance.presentation :is(#owner,#growth,#revenue).rn-opening .rn-editorial-head h2{font-size:clamp(30px,8.5vw,48px)}
+ .renaissance .rn-owner-preview.sg-executive{grid-template-columns:minmax(0,1fr)}
+ .renaissance .rn-owner-preview.sg-executive .rn-owner-preview-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .renaissance .rn-owner-preview.sg-executive .rn-owner-preview-side>.rn-kicker,
+ .renaissance .rn-owner-preview.sg-executive .rn-owner-preview-side>strong{grid-column:1/-1}
+ .renaissance .rn-owner-preview.sg-executive .sg-exec-analysis,
+ .renaissance .sg-growth-intelligence .rn-growth-layout{grid-template-columns:minmax(0,1fr)}
+ .renaissance .sg-growth-intelligence .rn-growth-readiness,
+ .renaissance .sg-growth-intelligence .rn-growth-measurements>section{padding:16px}
+ .renaissance .sg-growth-intelligence .sg-growth-kpis strong{font-size:32px}
+}
