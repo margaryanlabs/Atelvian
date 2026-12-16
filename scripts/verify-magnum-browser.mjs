@@ -10,7 +10,7 @@ const profile=await mkdtemp(join(tmpdir(),'magnum-browser-'));
 const server=createServer();
 let child,ws;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const report={widths:[320,360,390,430,600,768,829,1024,1440,1920],checks:[],failures:[],images:[]};
+const report={widths:[320,360,390,430,600,768,829,1024,1440,1920],checks:[],failures:[],images:[],scenes:[],lab:[],errors:[]};
 function check(ok,label,detail){report.checks.push({ok:Boolean(ok),label,detail});if(!ok)report.failures.push({label,detail})}
 try{
  await mkdir(output,{recursive:true});
@@ -26,25 +26,51 @@ try{
  if(!target?.webSocketDebuggerUrl)throw Error('No Chromium page target');
  ws=new WebSocket(target.webSocketDebuggerUrl);
  await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})});
- let next=0;const pending=new Map();
- ws.addEventListener('message',event=>{const msg=JSON.parse(event.data);const p=pending.get(msg.id);if(p){pending.delete(msg.id);clearTimeout(p.timer);msg.error?p.reject(Error(msg.error.message)):p.resolve(msg.result)}});
+ let next=0;const pending=new Map();let currentPage='';
+ ws.addEventListener('message',event=>{const msg=JSON.parse(event.data);if(msg.method==='Runtime.exceptionThrown')report.errors.push({page:currentPage,detail:msg.params.exceptionDetails.text});const p=pending.get(msg.id);if(p){pending.delete(msg.id);clearTimeout(p.timer);msg.error?p.reject(Error(msg.error.message)):p.resolve(msg.result)}});
  const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method))},30000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}))});
  const evaluate=async expression=>{const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation failed: '+JSON.stringify(r.exceptionDetails));return r.result.value};
  await cdp('Page.enable');await cdp('Runtime.enable');
+ await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`window.__imperialLab={lcp:null,cls:0};try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__imperialLab.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true})}catch{}try{let start=0,last=0,session=0;new PerformanceObserver(list=>{for(const e of list.getEntries()){if(e.hadRecentInput)continue;if(!session||e.startTime-last>1000||e.startTime-start>5000){start=e.startTime;session=0}session+=e.value;last=e.startTime;window.__imperialLab.cls=Math.max(window.__imperialLab.cls,session)}}).observe({type:'layout-shift',buffered:true})}catch{}`});
+ const sceneAudit=async(width,height,label)=>{
+  for(let i=1;i<=20;i++){
+   const id='l'+String(i).padStart(2,'0');
+   const region=await evaluate(`(async()=>{const el=document.getElementById('${id}');if(!el)return null;el.scrollIntoView({block:'start',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const images=[...el.querySelectorAll('img')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden');for(const x of images)x.loading='eager';await Promise.race([Promise.allSettled(images.map(x=>x.decode())),new Promise(r=>setTimeout(r,2500))]);const b=el.getBoundingClientRect();return {x:b.left+scrollX,y:b.top+scrollY,width:b.width,height:b.height,heading:el.querySelector('h1,h2,h3')?.textContent.trim()||'',images:images.map(x=>({src:x.currentSrc||x.src,state:!x.complete?'pending':x.naturalWidth?'loaded':'broken'}))}})()`);
+   check(!!region&&region.width>0&&region.height>0&&!!region.heading,label+' I15 '+id+' scene geometry',region&&{width:region.width,height:region.height,heading:region.heading});
+   if(!region)continue;
+   const failures=region.images.filter(x=>x.state!=='loaded');check(failures.length===0,label+' I15 '+id+' visible media',failures);
+   const captures=[];
+   // Clip each complete scene into bounded tiles, including below-the-fold content.
+   const x=Math.max(0,Math.floor(region.x)),y=Math.max(0,Math.floor(region.y)),w=Math.min(width-x,Math.ceil(region.width)),h=Math.ceil(region.height);
+   if(w>0&&h>0)for(let offset=0,tile=1;offset<h;offset+=1600,tile++){
+    const file='scene-'+width+'x'+height+'-'+id+'-'+String(tile).padStart(2,'0')+'.png';
+    const snap=await cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x,y:y+offset,width:w,height:Math.min(1600,h-offset),scale:1}});
+    await writeFile(join(output,file),Buffer.from(snap.data,'base64'));captures.push(file);
+   }
+   report.scenes.push({width,height,id,heading:region.heading,images:region.images,captures});
+  }
+  await evaluate("window.scrollTo({top:0,behavior:'instant'})");
+ };
  const routes=['/','/pricing','/experience','/welcome','/booking-demo','/guest-demo','/workspace-demo','/staff-demo','/growth-demo?view=discovery','/brand-demo','/composer-demo','/demo/ivory-house'];
  const groups=['magnum-transformation','li-architect','r2-web-page','r2-web-device','r2-guest','r2-service','r2-brand','r2-command','r2-ops','r2-growth','r2-core'];
  const metrics=()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,ids:[...document.querySelectorAll('[id]')].map(x=>x.id),missingAnchors:[...document.querySelectorAll('a[href^="#"]')].map(x=>x.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id)),badLabels:[...document.querySelectorAll('label[for]')].map(x=>x.htmlFor).filter(id=>!document.getElementById(id)),missingAlt:[...document.images].filter(x=>!x.hasAttribute('alt')).length});
  for(const width of report.widths){
-  const height=width<768?900:1000;
+  const height=width===829?690:width===390?844:width===320?640:width<768?900:1000;
   await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   for(const route of routes){
+   currentPage=width+'x'+height+' '+route;
    const navigation=await cdp('Page.navigate',{url:base+route});
    if(navigation.errorText)throw Error(navigation.errorText);
    let ready=false;
-   for(let i=0;i<60;i++){try{ready=await evaluate("location.href==="+JSON.stringify(base+route)+" && document.readyState==='complete'");if(ready)break}catch{}await wait(100)}
+   for(let i=0;i<60;i++){try{ready=await evaluate("location.href==="+JSON.stringify(base+route)+" && document.readyState!=='loading'");if(ready)break}catch{}await wait(100)}
    if(!ready)throw Error('Page not ready: '+route);
+   await evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
    const label=width+'px '+route,m=await evaluate('('+metrics.toString()+')()');
+   if(route==='/'&&[390,829,1440].includes(width)){
+    await sceneAudit(width,height,label);
+    report.lab.push({width,height,route,...await evaluate("({...window.__imperialLab,scope:'local browser diagnostics, not field Core Web Vitals; no INP claim'})")});
+   }
    check(m.width===width,label+' viewport',m.width);
    check(m.scrollWidth<=width+1,label+' overflow',m.scrollWidth);
    check(new Set(m.ids).size===m.ids.length,label+' unique IDs');
@@ -99,6 +125,11 @@ try{
    }
    if(route==='/'){
     check(Array.from({length:20},(_,i)=>'l'+String(i+1).padStart(2,'0')).every(id=>m.ids.includes(id)),label+' 20 scenes');
+    // Real keyboard input: native radio navigation, not only programmatic label.click().
+    await evaluate("document.getElementById('r2-core-architect').focus()");
+    await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});
+    await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});
+    check(await evaluate("document.getElementById('r2-core-reserve').checked"),label+' I15 keyboard core navigation');
     const controls=await evaluate('(groups=>groups.map(name=>{const items=[...document.querySelectorAll(\'input[type="radio"]\')].filter(x=>x.name===name);return {name,count:items.length,results:items.map(input=>{const label=document.querySelector(\'label[for="\'+input.id+\'"]\');if(!label)return false;label.click();return input.checked})}}))('+JSON.stringify(groups)+')');
     for(const g of controls)check(g.count>1&&g.results.every(Boolean),label+' radio '+g.name,g.count);
     for(const id of ['assigned','privacy']){
@@ -210,10 +241,11 @@ try{
   }
  }
 }finally{
+ check(report.errors.length===0,'I15 browser runtime exceptions',report.errors);
  if(ws)ws.close();if(child&&child.exitCode===null)child.kill();
  if(server.listening)await new Promise(r=>server.close(r));
  await rm(profile,{recursive:true,force:true}).catch(()=>{});
  await mkdir(output,{recursive:true});await writeFile(join(output,'report.json'),JSON.stringify(report,null,2));
 }
-console.log(JSON.stringify({checks:report.checks.length,failures:report.failures,images:report.images},null,2));
+console.log(JSON.stringify({checks:report.checks.length,failures:report.failures,images:report.images,sceneCaptures:report.scenes.reduce((n,s)=>n+s.captures.length,0),lab:report.lab},null,2));
 if(report.failures.length)process.exitCode=1;
