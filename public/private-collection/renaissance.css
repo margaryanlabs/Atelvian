@@ -1809,3 +1809,40 @@
  .pf-studio-transport [data-pf-studio-top]{grid-column:1/-1}
  .renaissance .sg-viewer-dialog .pf-immersive .pf-site-viewport{max-height:max(200px,calc(100dvh - 350px))}
 }
+
+
+/* P11.2 — full-screen studio uses available space rather than guessed toolbar heights.
+   On short screens, the dialog remains scrollable and controls never disappear. */
+.renaissance .sg-viewer-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;align-content:start;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.renaissance .sg-viewer-dialog .sg-dialog-top{margin:0;min-width:0;flex-wrap:wrap}
+.renaissance .sg-viewer-dialog [data-sg-dialog-slot]{min-width:0;min-height:0;display:grid}
+.renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive{display:grid;grid-template-rows:auto auto auto minmax(220px,1fr);gap:8px;min-width:0;min-height:0;width:100%;max-width:1600px;margin:0 auto;padding:0;align-content:start}
+.renaissance .sg-viewer-dialog .sg-viewer-toolbar{padding:0;gap:8px}
+.renaissance .sg-viewer-dialog .rn-device-stage .rn-device-tabs{margin:0;padding-bottom:6px;gap:6px}
+.renaissance .sg-viewer-dialog .pf-immersive .pf-studio-transport{margin:0;padding:4px;gap:6px}
+.renaissance .sg-viewer-dialog [data-sg-viewer] .rn-device-pair:not([hidden]){display:grid;min-height:0;height:100%;align-items:stretch}
+.renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive:is([data-sg-mode=desktop],[data-sg-mode=fold],[data-sg-mode=auto]) .rn-browser{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%;min-height:0;margin-block:0}
+.renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser{max-width:min(100%,1100px)}
+.renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive[data-sg-mode=mobile] .rn-phone{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%;min-height:0;margin-block:0;padding-bottom:0}
+.renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive .rn-browser .pf-site-viewport,.renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive .rn-phone .pf-site-viewport{min-height:0;max-height:none;height:100%;overscroll-behavior:contain}
+.renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser .pf-site-viewport{min-height:0;max-height:none}
+.renaissance .sg-viewer-dialog .rn-browser-nav{min-width:0;overflow-wrap:anywhere}
+.renaissance .sg-viewer-dialog .pf-site-navigation{min-width:0}
+@media(max-width:600px){
+ .renaissance .sg-viewer-dialog[open]{gap:8px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+ .renaissance .sg-viewer-dialog .sg-dialog-top{padding-bottom:6px}
+ .renaissance .sg-viewer-dialog .sg-viewer-modes{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .renaissance .sg-viewer-dialog .sg-viewer-modes button{font-size:11px;padding-inline:3px}
+ .renaissance .sg-viewer-dialog .pf-studio-transport{grid-template-columns:44px minmax(0,1fr) 44px}
+ .renaissance .sg-viewer-dialog .pf-studio-transport [data-pf-studio-top]{min-height:44px}
+ .renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive[data-sg-mode=auto] .rn-browser{display:none}
+ .renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive[data-sg-mode=auto] .rn-phone{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0;height:100%}
+}
+/* Small landscape or enlarged text: scroll the outer dialog instead of clipping its chrome. */
+@media(max-height:620px){
+ .renaissance .sg-viewer-dialog[open]{grid-template-rows:auto auto}
+ .renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive{grid-template-rows:auto auto auto auto}
+ .renaissance .sg-viewer-dialog [data-sg-viewer] .rn-device-pair:not([hidden]){height:auto;min-height:280px}
+ .renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive .rn-browser,.renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive .rn-phone{height:auto}
+ .renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive .rn-browser .pf-site-viewport,.renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive .rn-phone .pf-site-viewport,.renaissance .sg-viewer-dialog [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser .pf-site-viewport{height:auto;max-height:clamp(220px,55dvh,420px)}
+}
