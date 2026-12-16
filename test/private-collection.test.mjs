@@ -82,6 +82,14 @@ test('a hotel is built from data, supports twelve designs and fails on unsafe or
   for (const {collection} of designs) {
     const r=await request('/preview/website?design='+collection);
     assert.match(r.body,new RegExp('theme-'+collection));
+    assert.match(r.body,/aria-label="Hotel navigation"/);
+    for(const id of ['rooms','location','reserve']){
+      assert.ok(r.body.includes('href="#'+id+'"'));
+      assert.equal(r.body.split('id="'+id+'"').length-1,1);
+    }
+    const ru=await request('/preview/website?lang=ru&design='+collection);
+    assert.equal(ru.status,200);
+    assert.match(ru.body,/aria-label="Навигация по отелю"/);
     assert.match(r.body,/id="reserve"/);
     assert.doesNotMatch(r.body,/undefined\.webp|>undefined</);
     assert.equal(r.status,200);
