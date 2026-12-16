@@ -400,17 +400,28 @@ test('Renaissance owner workspaces route one synthetic request through reception
   const request=await serve(t,createServer());
   const guest=await request('/preview/guest');
   const csrf=field(guest.body,'csrf');
+  const snapshot=async(cookie=guest.cookie)=>{
+    const page=await request('/preview?lang=en',cookie);
+    assert.equal(page.status,200);
+    const section=page.body.match(/<section class="pf-session-journey"[^>]*>[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section);
+    return section;
+  };
+  assert.match(await snapshot(),/Start with concierge/);
   const ask=await request('/preview/action',guest.cookie,{csrf,op:'ask',question:'towels'});
   assert.equal(ask.status,303);
   const answer=await request(ask.headers.get('location').slice(base.length),guest.cookie);
   const confirmation=await request('/preview/action',guest.cookie,{csrf,op:'request',proposal:field(answer.body,'proposal')});
   assert.equal(confirmation.status,303);
+  assert.match(await snapshot(),/Assign at reception/);
+  assert.match(await snapshot(''),/Start with concierge/);
   const desk=await request('/preview/owner?view=reception',guest.cookie);
   assert.equal(desk.status,200);
   assert.match(desk.body,/id="requests"/);
   assert.match(desk.body,/name="returnView" value="reception"/);
   const assign=await request('/preview/action',guest.cookie,{csrf,op:'advance',id:field(desk.body,'id'),version:field(desk.body,'version'),returnView:'reception'});
   assert.equal(assign.status,303);
+  assert.match(await snapshot(),/Continue in housekeeping/);
   assert.match(assign.headers.get('location'),/view=reception#requests$/);
   for(const expected of ['assigned','accepted','in_progress']){
     const staff=await request('/preview/owner?view=housekeeping',guest.cookie);
@@ -422,6 +433,7 @@ test('Renaissance owner workspaces route one synthetic request through reception
   }
   const complete=await request('/preview/guest?view=services',guest.cookie);
   assert.match(complete.body,/Completed/);
+  assert.match(await snapshot(),/Review guest request status/);
   const other=await request('/preview/owner?view=housekeeping');
   assert.doesNotMatch(other.body,/name="version"/);
   for(const view of ['overview','reservations','reception','housekeeping','maintenance','economics']){
