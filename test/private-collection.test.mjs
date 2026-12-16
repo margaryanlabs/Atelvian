@@ -273,7 +273,7 @@ test('Imperial website preview, revenue inputs, growth evidence and atelier pres
     assert.match(r.body,/data-direct-after/);
     assert.match(r.body,/class="imperial-growth paper readiness"/);
     assert.match(r.body,lang==='en'?/Not connected/:/Не подключено/);
-    for(const design of designs)assert.match(r.body,new RegExp('class="sample '+design.collection+'"'));
+    for(const design of designs)assert.match(r.body,new RegExp('concept='+design.collection+'(?:&amp;|"|#)'));
     const growth=await request('/preview/growth?lang='+lang,r.cookie);
     assert.equal(growth.status,200);
     assert.match(growth.body,/imperial-growth-measure/);
@@ -407,4 +407,24 @@ test('Renaissance owner workspaces route one synthetic request through reception
     assert.equal(r.status,200);
     assert.match(r.body,/class="rn-owner-app"/);
   }
+});
+
+test('Renaissance Design Universe keeps fictional studies separate from the hotel session',async t=>{
+  const request=await serve(t,createServer());
+  const landing=await request('/preview');
+  assert.equal(landing.status,200);
+  assert.equal((landing.body.match(/class="rn-concept-card rn-layout-/g)||[]).length,12);
+  for(const lang of ['en','ru'])for(const design of designs){
+    const page=await request('/preview/collection?concept='+design.collection+'&lang='+lang,landing.cookie);
+    assert.equal(page.status,200);
+    assert.match(page.body,/class="rn-concept-art"/);
+    assert.match(page.body,lang==='en'?/Not a real hotel/:/Не реальный отель/);
+    assert.match(page.body,new RegExp('website\\?[^"]*design='+design.collection));
+    assert.doesNotMatch(page.body,/name="op" value="inquiry"|<iframe|https?:\/\/(?!www.w3.org)/);
+    const own=await request('/preview/website?design='+design.collection,landing.cookie);
+    assert.match(own.body,/Villa Aurelia/);
+    assert.match(own.body,/Suite Bellagio/);
+  }
+  const bad=await request('/preview/collection?concept=constructor',landing.cookie);
+  assert.match(bad.body,/Ivory House/);
 });
