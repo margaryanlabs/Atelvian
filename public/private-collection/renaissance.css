@@ -1647,3 +1647,17 @@
 .pf-qa-actions button:disabled{opacity:.5}
 .pf-qa-panel textarea{width:100%;min-width:0;resize:vertical;max-height:210px;background:#10171e;color:#d5e6f5;border:1px solid #667888;font:12px/1.45 monospace;padding:8px}
 @media(max-height:480px){.pf-visual-qa{bottom:60px}.pf-qa-panel{max-height:42dvh}}
+
+/* P07: stop background scene motion while the document is inactive or a modal
+   covers the presentation. Dialog content remains independently usable. */
+.renaissance.presentation.pf-motion-suspended .scene,
+.renaissance.presentation.pf-motion-suspended .scene *,
+.renaissance.presentation.pf-motion-suspended .scene *::before,
+.renaissance.presentation.pf-motion-suspended .scene *::after,
+.renaissance.presentation.pf-motion-suspended .transport .scroll .icon{
+ animation-play-state:paused!important;
+}
+.renaissance.presentation .scene:not(.rn-in-view) .arrival-copy>*{
+ animation-play-state:paused;
+}
+.renaissance.presentation.reading .transport .scroll .icon{animation-play-state:paused}
