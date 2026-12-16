@@ -1326,3 +1326,70 @@ html:has(.presentation){scroll-snap-type:none;scroll-padding-top:var(--top)}
  .presentation .scene.imperial-revealed:not(.arrival) .exhibit{animation:imperial-exhibit-in .65s var(--ease) both}
  @keyframes imperial-exhibit-in{from{transform:translateY(14px)}to{transform:translateY(0)}}
 }
+
+
+/* P10.1 — Twelve Worlds / working hotel website, not fictional hotel data.
+   Keep DOM order and reservation contracts identical across collections. */
+.inside.website .hotel :is(.rooms,.experiences) article{min-width:0}
+.inside.website .hotel :is(.rooms,.experiences) article>div{min-width:0}
+.inside.website .hotel :is(.rooms,.experiences) h3{overflow-wrap:anywhere;text-wrap:balance}
+.inside.website .hotel :is(.hotel-nav,.rooms,.experiences,.location-panel,.reserve) a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.inside.website .hotel :is(#rooms,#experiences,#location,#reserve){scroll-margin-top:24px}
+@media(min-width:1101px){
+ /* Signature: staggered editorial gallery. Heritage: symmetrical arch gallery. */
+ .theme-signature.inside.website .rooms>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:5vw}
+ .theme-signature.inside.website .rooms article:nth-child(2n){margin-top:clamp(30px,5vw,84px)}
+ .theme-heritage.inside.website .rooms>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px)}
+ /* Imperial: ceremonial alternating salon spreads. */
+ .theme-imperial.inside.website .rooms>div{grid-template-columns:minmax(0,1fr);gap:clamp(32px,5vw,80px)}
+ .theme-imperial.inside.website .rooms article{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:5vw}
+ .theme-imperial.inside.website .rooms article:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+ .theme-imperial.inside.website .rooms article:nth-child(even)>img{grid-column:2;grid-row:1}
+ .theme-imperial.inside.website .rooms article:nth-child(even)>div{grid-column:1;grid-row:1}
+ /* Metropolitan: gallery of horizontal urban residences. */
+ .theme-metropolitan.inside.website .rooms article{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:4vw}
+ .theme-metropolitan.inside.website .rooms article>div{margin-top:0}
+ /* Mediterranean: courtyard-scale tiles, alternating portrait and landscape. */
+ .theme-mediterranean.inside.website .rooms>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:4vw}
+ .theme-mediterranean.inside.website .rooms article:nth-child(odd) img{height:clamp(300px,34vw,580px)}
+ .theme-mediterranean.inside.website .rooms article:nth-child(even){padding-top:5vw}
+ /* Alpine: generous lodge panorama followed by two smaller retreats. */
+ .theme-alpine.inside.website .rooms>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .theme-alpine.inside.website .rooms article:nth-child(3n+1){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center;gap:4vw}
+ .theme-alpine.inside.website .rooms article:nth-child(3n+1) img{height:clamp(300px,32vw,600px)}
+ /* Nordic: disciplined, equal image ratios. */
+ .theme-nordic.inside.website .rooms>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+ .theme-nordic.inside.website .rooms article img{height:auto;aspect-ratio:4/3}
+ .theme-nordic.inside.website .rooms article>div{margin-top:18px}
+ /* Coastal: airy, tall images with space between rooms. */
+ .theme-coastal.inside.website .rooms>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:6vw}
+ .theme-coastal.inside.website .rooms article img{height:auto;aspect-ratio:4/5}
+ /* Urban Loft: industrial inventory rhythm with offset rule. */
+ .theme-urban-loft.inside.website .rooms>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+ .theme-urban-loft.inside.website .rooms article{border-top:3px solid var(--hotel-primary);padding-top:12px}
+ .theme-urban-loft.inside.website .rooms article img{height:auto;aspect-ratio:1}
+ /* Wellness: calm two-column organic compositions. */
+ .theme-wellness.inside.website .rooms>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:5vw}
+ .theme-wellness.inside.website .rooms article img{height:auto;aspect-ratio:5/4}
+ /* Desert: long horizontal pavilions with quiet negative space. */
+ .theme-desert.inside.website .rooms>div{grid-template-columns:minmax(0,1fr);gap:5vw}
+ .theme-desert.inside.website .rooms article{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:7vw}
+ /* Avant-Garde: asymmetrical exhibition wall, no content reordering. */
+ .theme-avant-garde.inside.website .rooms>div{grid-template-columns:repeat(6,minmax(0,1fr));gap:3vw}
+ .theme-avant-garde.inside.website .rooms article{grid-column:span 2}
+ .theme-avant-garde.inside.website .rooms article:nth-child(4n+1){grid-column:span 4}
+ .theme-avant-garde.inside.website .rooms article img{height:auto;aspect-ratio:4/3}
+}
+@media(min-width:741px) and (max-width:1100px){
+ .inside.website .hotel :is(.rooms,.experiences)>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+ .theme-metropolitan.inside.website .rooms>div,.theme-coastal.inside.website .experiences>div{grid-template-columns:minmax(0,1fr)}
+ .inside.website .hotel :is(.rooms,.experiences) article img{height:auto;aspect-ratio:4/3}
+ .inside.website .hotel .rooms article:nth-child(2){margin-top:0}
+}
+@media(max-width:740px){
+ .inside.website .hotel :is(.rooms,.experiences)>div{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:28px}
+ .inside.website .hotel :is(.rooms,.experiences) article img{height:auto;aspect-ratio:4/3}
+ .inside.website .hotel .hotel-nav{flex-wrap:wrap}
+ .inside.website .hotel .hotel-nav nav{display:flex;order:3;flex-basis:100%;gap:8px 18px;flex-wrap:wrap;border-top:var(--border);padding-top:6px}
+ .inside.website .hotel .hotel-nav nav a{min-height:44px;font-size:13px}
+}
