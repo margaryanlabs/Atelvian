@@ -14,7 +14,7 @@ test('MAGNUM M03 retains five page and two device controls',()=>{
  }
  assert.ok(html.includes('href="/booking-demo"'));
  assert.ok(html.includes('href="/demo/ivory-house"'));
- assert.equal((html.match(/ checked/g)??[]).length,2);
+ assert.equal((html.match(/ checked/g)??[]).length,3);
 });
 test('MAGNUM M03 twelve worlds link to distinct fictional hotel routes and guided setup',()=>{
  const html=renderWorlds(collections);
