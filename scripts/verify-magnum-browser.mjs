@@ -126,6 +126,24 @@ try{
       check(visible[id]&&['brief','design','preview'].filter(x=>x!==id).every(x=>!visible[x])&&visible.direction==='r2-direction-heritage',label+' I06 landing mode '+id,visible);
      }
     }
+    // I07: all world choices show their matching panel; theme/device/page are independent.
+    const worlds=await evaluate("([...document.querySelectorAll('input[name=im-world]')].map(x=>x.id))");
+    check(worlds.length===12,label+' I07 twelve collection controls');
+    for(const id of worlds){
+     await evaluate('document.querySelector('+JSON.stringify('label[for="'+id+'"]')+').click()');
+     const visible=await evaluate("([...document.querySelectorAll('.im-world-library .magnum-world')].filter(x=>x.getClientRects().length).map(x=>x.id))");
+     check(visible.length===1&&visible[0]===id.replace('im-world-','world-'),label+' I07 '+id,visible);
+    }
+    for(const theme of ['signature','heritage','metropolitan']){
+     await evaluate('document.querySelector('+JSON.stringify('label[for="im-web-'+theme+'"]')+').click()');
+     for(const page of ['home','rooms','restaurant','experiences','gallery','reservations']){
+      await evaluate('document.querySelector('+JSON.stringify('label[for="r2-web-'+page+'"]')+').click()');
+      const selected=await evaluate("(()=>{const p=[...document.querySelectorAll('.im-web-property')].filter(x=>x.getClientRects().length);return {properties:p.map(x=>x.className),pages:p.flatMap(x=>[...x.querySelectorAll('.r2-web-page')].filter(y=>y.getClientRects().length).map(y=>y.className))}})()");
+      check(selected.properties.length===1&&selected.properties[0].includes('im-web-property-'+theme)&&selected.pages.length===1&&selected.pages[0].includes('r2-web-'+page),label+' I07 '+theme+' '+page,selected);
+     }
+    }
+    await evaluate("document.querySelector('label[for=r2-web-mobile]').click()");
+    check(await evaluate("document.getElementById('im-web-metropolitan').checked&&document.getElementById('r2-web-reservations').checked"),label+' I07 device preserves theme and page');
     // I03: verify reflow of visible paired regions and preserve selected native radio state on resize.
     const pairs=['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.r2-choice-panel:not([hidden]) .sv-synapse-pair','.sovereign-operations .r2-ops-pair','.sovereign-core .r2-core-choice'];
     const inspectPairs=selectors=>selectors.map(selector=>{
