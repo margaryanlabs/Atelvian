@@ -344,3 +344,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - 9cbda8c implements request counts, validated read-only filters and sorting by recorded update time, plus explicit status guidance; 712a08b adds filter navigation, specific request anchors and preserved language/refresh filters. c1fade7 links recorded updates to their corresponding requests. fd98b7a adds responsive filter controls and focus/target styling. No inferred completion times or real-time push claims.
 - Eight deterministic tests passed on the exact overview helper before commit (empty state, invalid filter, counts, open/completed/cancelled filtering, ordering and assigned/accepted classification). 9d141be adds HTTP regression coverage for completed/open filters, request deep links and session isolation. Full browser and HTTP tests not executed in this cycle; CI status: [{"id":49762761033,"status":"completed","conclusion":"startup_failure"}].
 - No preview deploy, production, SOMI, database, paid resources or new photo packs changed.
+
+
+### P12.3 — Owner Intelligence action center
+- 6102308 derives nonempty operational queues from scoped demo records; de06712 inserts the action center before overview charts, with links to reception, maintenance, housekeeping, inquiries and existing booking analytics. Suggested workflow ordering is explicitly not measured urgency or an SLA. Empty states and completed counts use session records, not fabricated metrics.
+- 54ff4a0 adds responsive styling and focus states. 0e37129 extends HTTP lifecycle assertions for empty, requested, assigned and completed states. Six deterministic cases passed on the exact queue helper before commit. Full HTTP/browser suite not executed in this cycle; CI query: [{"id":49767041555,"status":"completed","conclusion":"startup_failure"}].
+- No preview deployment, approved photo packs, production, SOMI, database or paid-resource changes.
