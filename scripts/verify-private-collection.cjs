@@ -85,6 +85,19 @@ async function audit(browser,origin,code) {
     assert.ok(await page.locator('.imperial-search article').nth(i).isVisible());
     assert.equal(await page.locator('.imperial-search article:visible').count(),1);
   }
+  await page.locator('[data-sg-search-expand]').click();
+  assert.ok(await page.locator('[data-sg-search-dialog]').isVisible());
+  assert.equal(await page.locator('[data-sg-search-dialog] [data-sg-search]').count(),1);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('[data-sg-replay]').click();
+  await page.locator('[data-sg-skip]').click();
+  assert.ok(await page.locator('.sg-provider:visible [data-sg-result]').isVisible());
+  await shot('signature-discovery-expanded');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>!document.querySelector('[data-sg-search-dialog]').open);
+  assert.equal(await page.locator('[data-sg-search-dialog] [data-sg-search]').count(),0);
+  assert.ok(await page.locator('.sg-provider-4').isVisible());
+  await page.emulateMedia({reducedMotion:'reduce'});
   const lastDiscovery=page.locator('.imperial-search .tab-bar button').last();
   await lastDiscovery.press('ArrowRight');
   assert.ok(await page.locator('.imperial-search article').first().isVisible());
