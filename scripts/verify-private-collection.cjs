@@ -139,6 +139,20 @@ async function audit(browser,origin,code) {
   await submit('#requests a[href*="/guest?"]');
   assert.match(await page.locator('#requests').innerText(),/Completed/);
   console.log('Browser: chapters, SEO/GEO, calculator, booking → owner, guest → staff → guest');
+  for(const width of [1440,829,390]){
+    await page.setViewportSize({width,height:900});
+    await page.goto(root+'/preview#atelier');
+    assert.equal(await page.locator('.rn-concept-card').count(),12);
+    const links=await page.locator('.rn-concept-card').evaluateAll(nodes=>nodes.map(a=>a.href));
+    for(const href of links){
+      await page.goto(href);
+      await verify();
+      assert.equal(await page.locator('.rn-concept-hero .rn-concept-art').count(),1);
+      assert.ok(await page.locator('.rn-concept-apply a').isVisible());
+      assert.equal(await page.locator('input[name=op][value=inquiry]').count(),0);
+    }
+    console.log('Browser: 12 fictional concepts at '+width);
+  }
   for(const [width,height] of [[1440,900],[829,690],[768,1024],[390,844],[320,620],[884,400]]) {
     await page.setViewportSize({width,height});
     for(const suffix of ['','?lang=ru','/website?design=signature','/website?design=heritage','/website?design=metropolitan&lang=ru',
