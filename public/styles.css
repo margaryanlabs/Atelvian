@@ -1452,3 +1452,85 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .sovereign-worlds .magnum-world-copy{padding:1.1rem}
  .sovereign .sovereign-worlds .magnum-world-actions{gap:.5rem}
 }
+
+/* SOVEREIGN S05 — Ivory House reservation journey; demo only. */
+.sovereign-reserve-page{background:#f8f5ee;color:#142c25}
+.sovereign-reserve-page main>.reserve-shell{max-width:1320px;padding:clamp(1rem,4vw,4rem)}
+.sovereign-reserve-page .sv-reserve-hero{position:relative;isolation:isolate;display:grid;align-items:end;min-height:clamp(300px,34vw,480px);background:#142c25;color:#fffdf8;overflow:hidden;border-radius:3px}
+.sovereign-reserve-page .sv-reserve-hero>.royale-photo{position:absolute;inset:0;z-index:-2;width:100%;height:100%;margin:0;aspect-ratio:auto}
+.sovereign-reserve-page .sv-reserve-hero>.royale-photo img{width:100%;height:100%;object-fit:cover}
+.sovereign-reserve-page .sv-reserve-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1813e8,#0b181355 85%),linear-gradient(0deg,#0b181399,transparent 55%);z-index:-1;pointer-events:none}
+.sovereign-reserve-page .sv-reserve-hero>div{padding:clamp(1.25rem,4vw,3rem);padding-bottom:3.5rem;max-width:680px}
+.sovereign-reserve-page .sv-reserve-hero h1{font:400 clamp(2.5rem,6vw,5.6rem)/1.02 Georgia,serif;color:#fffdf8;margin:.4rem 0 .7rem}
+.sovereign-reserve-page .sv-reserve-hero p{color:#f6f3ed;line-height:1.55;margin:.4rem 0}
+.sovereign-reserve-page .sv-reserve-hero .ga-kicker{color:#e4cda5}
+.sovereign-reserve-page .reserve-progress{gap:.6rem;margin:1.4rem 0 1.8rem}
+.sovereign-reserve-page .reserve-progress li{padding:.75rem;border-top:2px solid #c9bba6;background:#ece6da;min-height:58px}
+.sovereign-reserve-page .reserve-progress li[aria-current]{border-color:#142c25;background:#142c25;color:#fffdf8}
+.sovereign-reserve-page .reserve-progress li[aria-current] span{color:#e4cda5}
+.sv-reserve-dates{background:#fffdf8;border:1px solid #c9bba6;padding:clamp(1rem,2.8vw,2rem);scroll-margin-top:1rem}
+.sv-reserve-form-heading h2{font:400 clamp(1.7rem,3vw,2.8rem)/1.1 Georgia,serif;margin:.4rem 0 1.2rem}
+.sovereign-reserve-page .reserve-search.sovereign-reserve-form{padding:0;border:0;background:none;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:.7rem}
+.sovereign-reserve-form label{min-width:0}
+.sovereign-reserve-form label span{font-size:.73rem;letter-spacing:.05em;text-transform:uppercase;color:#42554b}
+.sovereign-reserve-page .sovereign-reserve-form input,.sovereign-reserve-page .sovereign-reserve-form select,.sovereign .sovereign-reserve-showcase .sovereign-reserve-form input,.sovereign .sovereign-reserve-showcase .sovereign-reserve-form select{background:#f8f5ee;border:1px solid #b9ad99;color:#142c25;min-height:54px;border-radius:3px}
+.sovereign-reserve-page .sovereign-reserve-form .ga-button,.sovereign .sovereign-reserve-showcase .sovereign-reserve-form .ga-button{min-height:54px;background:#142c25;color:#fffdf8;border-color:#142c25;border-radius:3px;white-space:normal}
+.sovereign-reserve-page :is(a,input,select,button,summary):focus-visible{outline:3px solid #a4773c;outline-offset:3px}
+.sv-reserve-calendar{margin:1.2rem 0 0;border-top:1px solid #c9bba6;max-width:520px;scroll-margin-top:1rem}
+.sv-reserve-calendar summary,.sv-room-comparison summary{cursor:pointer;font-weight:600;padding:.85rem 0;min-height:44px;color:#142c25}
+.sv-calendar-toolbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;gap:.4rem;margin:.2rem 0 .65rem}
+.sv-calendar-toolbar strong{font:400 1.35rem Georgia,serif}
+.sv-calendar-toolbar a{display:grid;place-items:center;min-height:44px;border:1px solid #c9bba6;border-radius:3px;text-decoration:none;font-size:1.5rem;color:#142c25;background:#f8f5ee}
+.sv-calendar-mode{background:#e8ede5;color:#142c25;padding:.65rem .8rem;font-size:.82rem;line-height:1.5}
+.sv-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:.8rem 0}
+.sv-calendar-weekday{text-align:center;font-size:.7rem;color:#526157;padding:.55rem .1rem}
+.sv-calendar-day,.sv-calendar-empty{min-height:44px;display:grid;place-items:center;text-decoration:none;font-size:.85rem;background:#f8f5ee;color:#142c25;border:1px solid #e2d9ca;border-radius:2px}
+.sv-calendar-empty{background:none;border:0}
+.sv-calendar-day.sv-calendar-between{background:#e4ece2}
+.sv-calendar-day.sv-calendar-selected{background:#142c25;color:#fffdf8;border-color:#142c25;font-weight:700}
+.sv-calendar-day.sv-calendar-disabled{color:#777d72;background:#edeae4;border-color:transparent}
+.sv-calendar-day.sv-calendar-disabled.sv-calendar-selected{color:#142c25;background:#e4d4b8}
+.sv-stay-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:1rem;background:#142c25;color:#fffdf8;padding:1.2rem;margin:1.6rem 0;align-items:center}
+.sv-stay-summary>div{display:grid;gap:.45rem;min-width:0}
+.sv-stay-summary small{font-size:.65rem;letter-spacing:.1em;color:#e4cda5}
+.sv-stay-summary strong{font-size:.9rem;color:#fffdf8}
+.sv-stay-summary a{color:#fffdf8}
+.sv-reserve-section-title{margin:2rem 0 1rem}
+.sovereign-reserve-page .sv-reserve-section-title .reserve-heading{margin:.4rem 0!important}
+.sv-room-comparison{border:1px solid #c9bba6;background:#fffdf8;padding:0 1rem;margin:1rem 0 1.5rem}
+.sv-room-comparison-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;padding:.7rem 0}
+.sv-room-comparison-grid article{padding:.85rem;background:#f8f5ee;border:1px solid #d8cdbc;min-width:0}
+.sv-room-comparison-grid h3{font:400 1.3rem Georgia,serif;margin:.2rem 0 1rem}
+.sv-room-comparison-grid dl{font-size:.83rem;margin:0 0 .8rem}
+.sv-room-comparison-grid dl>div{display:flex;justify-content:space-between;gap:.5rem;padding:.5rem 0;border-top:1px solid #d8cdbc}
+.sv-room-comparison-grid dd{margin:0;text-align:right;font-weight:600}
+.sv-room-comparison-grid .ga-button{min-height:44px;font-size:.8rem}
+.sovereign-reserve-page .reserve-room{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);border-radius:4px}
+.sovereign-reserve-page .reserve-room>.royale-photo{margin:0;height:100%;min-height:280px;aspect-ratio:auto}
+.sv-room-facts{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1rem}
+.sv-room-facts span{padding:.5rem .7rem;border:1px solid #d8cdbc;background:#f8f5ee;color:#142c25;font-size:.82rem}
+.sv-room-price{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:0 0 1.2rem;padding:.85rem 0;border-block:1px solid #d8cdbc}
+.sv-room-price>div{display:grid;gap:.45rem;min-width:0}
+.sv-room-price small{font-size:.64rem;line-height:1.4;letter-spacing:.06em;color:#526157}
+.sv-room-price strong{font:400 clamp(1.35rem,3vw,2.1rem)/1.1 Georgia,serif;color:#142c25}
+.sovereign-reserve-page .reserve-review{align-items:start;gap:1.3rem}
+.sovereign-reserve-page .reserve-review>article{padding:0;background:#fffdf8;border:1px solid #c9bba6;border-radius:4px;overflow:hidden}
+.sovereign-reserve-page .reserve-review>article>.royale-photo{margin:0}
+.sv-reserve-selected{padding:1.4rem}
+.sv-reserve-total{background:#142c25!important;color:#fffdf8!important;padding:1rem!important;border:0!important}
+.sv-reserve-total dd{color:#fffdf8!important;font:400 1.8rem Georgia,serif}
+.sovereign .sovereign-reserve-showcase .r2-reserve-panel{background:#fffdf8}
+.sovereign .sovereign-reserve-showcase .sv-calendar-link{min-height:44px;margin-top:.5rem}
+@media(max-width:960px){.sovereign-reserve-page .reserve-search.sovereign-reserve-form{grid-template-columns:repeat(2,minmax(0,1fr))}.sv-stay-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .sovereign-reserve-page main>.reserve-shell{padding:1rem}
+ .sovereign-reserve-page .sv-reserve-hero{min-height:320px}
+ .sovereign-reserve-page .sv-reserve-hero:after{background:linear-gradient(0deg,#0b1813eb,#0b181335)}
+ .sovereign-reserve-page .sv-reserve-hero h1{font-size:clamp(2.3rem,8vw,3.6rem)}
+ .sovereign-reserve-page .reserve-room{grid-template-columns:1fr}
+ .sovereign-reserve-page .reserve-room>.royale-photo{height:auto;min-height:0;aspect-ratio:16/10}
+ .sv-room-comparison-grid{grid-template-columns:1fr}
+ .sv-reserve-total dd{font-size:1.45rem}
+ .sv-stay-summary{gap:.8rem;padding:1rem}
+}
+@media(max-width:420px){.sovereign-reserve-page .reserve-search.sovereign-reserve-form{grid-template-columns:1fr}.sv-calendar-grid{gap:2px}.sv-calendar-day,.sv-calendar-empty{min-height:40px}.sv-calendar-weekday{font-size:.65rem}.sovereign-reserve-page .reserve-progress li{font-size:.7rem;padding:.5rem}.sv-room-price small{font-size:.59rem}}
