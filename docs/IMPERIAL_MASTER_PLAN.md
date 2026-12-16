@@ -114,3 +114,10 @@ No critical contrast, clipping, interaction or broken image defects. All routes 
 - AURORA presents an illustrative search interface with fictional .example snippets and a technical inspector; HORIZON retains bounded provider, intent and locale controls with uncollected response/evidence. Below 700 CSS pixels, native controls switch between the specimen and inspector. No provider query or actual ranking. Removed unsupported public claim about PROMPTENCE integration; legacy validation contract is unchanged and no provider selected.
 - L16 remains the single flagship calculator. Monthly cost bridge includes modeled OTA commission plus proposed subscription. Sensitivity varies only OTA shift (including zero and full theoretical shift), with monthly and first-year net results derived from directEconomics. Existing tariff, exclusions and break-even calculations preserved.
 - Three new native regression tests and updated optional Chromium gate for mobile inspectors and five-view navigation. Browser/physical Fold acceptance and real data connections remain pending. No changes to production, data, billing or external service accounts.
+
+## I14 implementation — Core & Commercial Finale
+- L17: six reference engine panels each distinguish current preview capability from separate activation; the conceptual map, existing links and native selection remain intact.
+- L18: three fictional commercial scenarios connect design briefs to existing reference experiences; no client results, live orders or real property claims.
+- L19 and /pricing: shared five-capability proposed scope comparison, native expandable rows, explicit non-entitlement semantics. Four prices and legacy runtime entitlements unchanged.
+- L20: credited editorial finale and three clear next steps (explore, review, agree), with existing guided concept, pricing and presentation routes. Responsive one/two/four-column decision layouts, no additional JavaScript or provider calls.
+- Added native regression tests and optional browser checks. Full Node/browser/device verification and preview deployment remain unconfirmed at this commit. No production, paid service, database or billing changes.

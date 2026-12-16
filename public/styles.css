@@ -2752,3 +2752,36 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .im-sensitivity-table table{font-size:.75rem}
  .im-sensitivity-table :is(th,td){padding:.65rem .25rem}
 }
+
+/* IMPERIAL I14 — core evidence, commercial decisions and closing journey. */
+.sovereign .im-core-boundary{display:grid;gap:.4rem;margin:1rem 0;padding:0;border-top:1px solid #c9bba6;color:#142c25}
+.sovereign .im-core-boundary>div{padding:.65rem 0;border-bottom:1px solid #ddd1bf}
+.sovereign .im-core-boundary dt{font-size:.72rem;font-weight:600;color:#526157}
+.sovereign .im-core-boundary dd{margin:.25rem 0 0;line-height:1.5;font-size:.88rem;overflow-wrap:anywhere;color:#142c25}
+.sovereign .im-core-principle{padding:1rem 1.2rem;margin:.25rem 0 1rem;border:1px solid #c5aa7d66;background:#142c25;color:#fffdf8}
+.sovereign .im-core-principle strong{font:400 clamp(1.25rem,2vw,1.8rem)/1.25 Georgia,serif;color:#fffdf8}
+.sovereign .im-core-principle p{color:#e9eee6;font-size:.86rem;line-height:1.55;margin:.5rem 0 0}
+.sovereign .im-story-commercial{border-top:1px solid #c9bba6;padding:1rem 0;color:#142c25}
+.sovereign .im-story-commercial h4{font:400 1.35rem/1.25 Georgia,serif;color:#142c25;margin:.4rem 0}
+.sovereign .im-story-commercial p:not(.ga-index){font-size:.88rem;line-height:1.55;color:#526157}
+.sovereign .im-story-commercial .ga-link{display:inline-flex;align-items:center;min-height:48px}
+.sovereign .im-offer-guidance{margin:clamp(1.5rem,4vw,3rem) 0;padding:clamp(1rem,3vw,2rem);border:1px solid #c9bba6;background:#fffdf8;color:#142c25;min-width:0}
+.sovereign .im-offer-guidance h3{font:400 clamp(1.7rem,3vw,2.5rem)/1.15 Georgia,serif;color:#142c25}
+.sovereign .im-offer-guidance p{color:#526157;line-height:1.55}
+.sovereign .im-offer-capabilities details{border-top:1px solid #c9bba6}
+.sovereign .im-offer-capabilities summary{min-height:48px;padding:.8rem .2rem;cursor:pointer;font-weight:600;color:#142c25;line-height:1.5}
+.sovereign .im-offer-capabilities dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:0 0 .9rem}
+.sovereign .im-offer-capabilities dl>div{padding:.7rem;background:#f0eee7;min-width:0;overflow-wrap:anywhere}
+.sovereign .im-offer-capabilities dt{font-size:.78rem;color:#526157}
+.sovereign .im-offer-capabilities dd{font-size:.87rem;font-weight:600;margin:.3rem 0 0;color:#142c25}
+.sovereign .im-finale-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#c9bba6;margin:1.2rem 0;padding:1px;color:#142c25}
+.sovereign .im-finale-steps li{min-width:0;background:#fffdf8;padding:clamp(1rem,2vw,1.5rem);display:flex;flex-direction:column;gap:.5rem}
+.sovereign .im-finale-steps small{color:#526157;font-size:.72rem;letter-spacing:.06em}
+.sovereign .im-finale-steps strong{font:400 1.4rem/1.25 Georgia,serif;color:#142c25}
+.sovereign .im-finale-steps p{color:#526157;font-size:.85rem;line-height:1.5}
+.sovereign .im-finale-steps .ga-link{margin-top:auto;min-height:48px;display:flex;align-items:center}
+.sovereign .im-offer-capabilities summary:focus-visible{outline:2px solid #142c25;outline-offset:3px}
+@media(max-width:699px){
+ .sovereign .im-offer-capabilities dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sovereign .im-finale-steps{grid-template-columns:minmax(0,1fr)}
+}
