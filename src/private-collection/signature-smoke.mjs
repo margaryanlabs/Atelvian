@@ -1,0 +1,93 @@
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import assert from 'node:assert/strict';
+
+// The release gate runs against an isolated synthetic session pool on loopback.
+// No customer records, external network, payments or persistent writes.
+export async function verifySignaturePreview(handler,profile){
+ const server=createServer(async(req,res)=>{
+  try{await handler(req,res)}catch(err){console.error('SIGNATURE smoke renderer error:',err.name,err.message);if(!res.headersSent)res.writeHead(500);res.end()}
+ });
+ server.listen(0,'127.0.0.1');
+ await once(server,'listening');
+ const origin='http://127.0.0.1:'+server.address().port,base='/private-collection';
+ let checks=0;
+ const check=(value,label)=>{assert.ok(value,'Signature smoke: '+label);checks++};
+ const field=(body,name)=>body.match(new RegExp('name="'+name+'" value="([^"]+)"'))?.[1];
+ async function get(path,cookie='',data=null){
+  const r=await fetch(origin+base+path,{redirect:'manual',signal:AbortSignal.timeout(10000),
+   headers:{cookie,'sec-fetch-site':'same-origin'},...(data?{method:'POST',body:new URLSearchParams(data)}:{})});
+  return {status:r.status,body:await r.text(),headers:r.headers,cookie:r.headers.get('set-cookie')?.split(';')[0]};
+ }
+ try{
+  let a=await get('/preview?lang=en'), b=await get('/preview?lang=ru');
+  const cookie=a.cookie,other=b.cookie;
+  check(a.status===200&&b.status===200&&cookie&&other&&cookie!==other,'two independent sessions');
+  for(const p of [a,b]){
+   check((p.body.match(/class="scene /g)||[]).length===15,'15 scenes');
+   for(const marker of ['data-sg-viewer','data-sg-search','data-sg-operations','sg-exec-analysis','sg-growth-actions','data-sg-ecosystem','sg-public-plans','data-sg-activation'])check(p.body.includes(marker),'scene '+marker);
+   check(p.headers.get('cache-control')==='no-store','HTML not cached');
+   check(!/undefined|NaN/.test(p.body),'complete presentation');
+  }
+  const css=a.body.match(/href="\/private-collection\/assets\/(collection\.css\?v=[a-f0-9]{16})"/)?.[1];
+  check(Boolean(css),'versioned CSS');
+  const asset=await get('/assets/'+css);
+  check(asset.status===200&&asset.headers.get('cache-control').includes('immutable'),'release asset caching');
+  check((await get('/preview/media/'+profile.photos.hero+'.webp')).status===200,'hero file');
+  for(const lang of ['en','ru']){
+   for(const suffix of ['/website','/guest?view=home','/guest?view=services','/guest?view=concierge','/guest?view=stay','/owner?view=overview','/owner?view=reservations','/owner?view=reception','/owner?view=housekeeping','/owner?view=maintenance','/owner?view=economics','/growth','/invitation']){
+    const r=await get('/preview'+suffix+(suffix.includes('?')?'&':'?')+'lang='+lang,cookie);
+    check(r.status===200&&r.body.includes('<html lang="'+lang+'"'),'route '+suffix+' '+lang);
+   }
+  }
+  for(const design of ['signature','imperial','metropolitan','mediterranean','alpine','nordic','heritage','coastal','urban-loft','wellness','desert','avant-garde']){
+   check((await get('/preview/collection?concept='+design,cookie)).status===200,'collection '+design);
+   check((await get('/preview/website?design='+design,cookie)).status===200,'website '+design);
+  }
+  const guest=await get('/preview/guest',cookie),csrf=field(guest.body,'csrf');
+  check(Boolean(csrf),'CSRF token');
+  const send=(op,values={},session=cookie)=>get('/preview/action',session,{op,csrf,...values});
+  check((await send('ask',{question:'cleaning'},other)).status===403,'cross-session CSRF');
+  check((await send('ask',{question:'cleaning'})).status===303,'ask service');
+  const first=field((await get('/preview/guest?view=concierge',cookie)).body,'proposal');
+  check(Boolean(first),'confirmation proposal');
+  check((await send('ask',{question:'towels'})).status===303,'supersede proposal');
+  const second=field((await get('/preview/guest?view=concierge',cookie)).body,'proposal');
+  check(Boolean(second)&&second!==first,'new proposal');
+  check((await send('request',{proposal:first})).status===422,'stale proposal denied');
+  check((await send('ask',{question:'cleaning'})).status===303,'cleaning proposal');
+  const proposal=field((await get('/preview/guest?view=concierge',cookie)).body,'proposal');
+  check((await send('request',{proposal})).status===303,'confirm cleaning');
+  for(const view of ['reception','housekeeping','housekeeping','housekeeping']){
+   const r=await get('/preview/owner?view='+view,cookie);
+   const id=field(r.body,'id'),version=field(r.body,'version');
+   check(Boolean(id&&version)&&r.body.includes('sg-service-timeline'),'scoped task '+view);
+   check((await send('advance',{id,version,returnView:view})).status===303,'advance '+view);
+  }
+  check((await get('/preview/guest?view=services&lang=en',cookie)).body.includes('sg-cleaning-complete'),'guest sees completed cleaning');
+  check(!(await get('/preview/guest?view=services',other)).body.includes('sg-cleaning-complete'),'other guest isolated');
+  const arrival=new Date(Date.now()+30*86400000).toISOString().slice(0,10),departure=new Date(Date.now()+32*86400000).toISOString().slice(0,10);
+  const booking={arrival,departure,guests:'1',room:'0'};
+  check((await get('/preview/website?view=quote&'+new URLSearchParams(booking),cookie)).body.includes('id="review"'),'quote review');
+  check((await send('inquiry',booking)).status===422,'booking consent required');
+  check((await send('inquiry',{...booking,consent:'on'})).status===303,'direct inquiry');
+  check((await get('/preview/owner?view=reservations',cookie)).body.includes(arrival),'owner sees inquiry');
+  check(!(await get('/preview/owner?view=reservations',other)).body.includes(arrival),'inquiry isolated');
+  check((await send('prepare',{collection:'heritage',goal:'service',meeting:'email'})).status===303,'prepare invitation');
+  const review=await get('/preview/invitation?stage=review',cookie),nonce=field(review.body,'nonce');
+  check(Boolean(nonce),'review nonce');
+  check((await send('accept',{nonce})).status===422,'invitation consent required');
+  check((await send('accept',{nonce,consent:'on',monthly:'1',setup:'0'})).status===303,'accept nonbinding invitation');
+  const receipt=await get('/preview/receipt',cookie),saved=JSON.parse(receipt.body);
+  check(saved.monthly===profile.offer.monthly&&saved.setup===profile.offer.setup&&saved.currency===profile.offer.currency&&saved.intent==='nonbinding_project_discussion','server-controlled terms');
+  check((await get('/preview/invitation',cookie)).body.includes('sg-snapshot-note'),'saved invitation display');
+  check((await get('/preview/receipt',other)).status===404,'receipt isolated');
+  check((await get('/unissued/media/exclusive.webp')).status===403,'private media denied');
+  check((await get('/assets/preview.json')).status===404,'unknown asset denied');
+  console.log('SIGNATURE_RELEASE_GATE passed '+checks+' HTTP checks');
+  return checks;
+ }finally{
+  server.closeAllConnections();
+  await new Promise(resolve=>server.close(resolve));
+ }
+}
