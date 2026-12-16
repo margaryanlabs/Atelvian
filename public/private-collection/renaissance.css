@@ -1437,3 +1437,44 @@
 @media(max-width:1100px){.pf-film-track{grid-template-columns:repeat(4,minmax(0,1fr))}.pf-film-track button{min-height:58px}}
 @media(max-width:600px){.pf-film-track{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-film-track button:last-child{grid-column:1/-1}.pf-film-controls{gap:4px}.pf-film-controls button{padding:8px;font-size:12px}.pf-film-caption{min-height:4.8em}}
 @media(prefers-reduced-motion:reduce){.pf-discovery-film *{transition:none!important;animation:none!important}}
+
+/* P03: hospitality reservation canvas and institutional scenario comparison. */
+.pf-reservation .pf-room-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-bottom:12px}
+.pf-room-picker button{display:grid;gap:6px;text-align:left;min-width:0;background:#fafaf7;color:#263b31;border:1px solid #cfc8ba;padding:5px;min-height:44px}
+.pf-room-picker button[aria-pressed=true]{border:2px solid #234338;padding:4px;background:#e7ece3}
+.pf-room-picker button img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.pf-room-picker button span{display:grid;gap:4px;padding:5px;min-width:0}
+.pf-room-picker button strong{font-size:13px;font-weight:600;overflow-wrap:break-word;line-height:1.3}
+.pf-room-picker button small{font-size:11px;line-height:1.4;color:#465b4e}
+.pf-stay-summary{display:grid;gap:10px;padding:16px;background:#f0eee5;border:1px solid #c7bda9;margin-top:20px}
+.pf-stay-summary>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px}
+.pf-stay-summary>div strong{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-stay-summary>.pf-stay-total{border-top:1px solid #c7bda9;padding-top:12px;flex-wrap:wrap}
+.pf-stay-total output{font:500 clamp(23px,3vw,36px)/1.1 var(--rn-sans);letter-spacing:-.045em;color:#10251e;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pf-stay-summary>small{color:#526459;font-size:12px;line-height:1.5}
+.pf-revenue .rn-revenue-lab{background:#526171;border-color:#526171}
+.pf-revenue .rn-revenue-controls,.pf-revenue .rn-revenue-result{background:#202831;color:#edf1f4}
+.pf-revenue .rn-revenue-result{background:#15191e}
+.pf-revenue .rn-revenue-lab .rn-kicker{color:#a6bfd7}
+.pf-revenue .rn-finance-total{color:#c7dff5}
+.pf-revenue .rn-finance-fields input{background:#15191e;border-color:#657989}
+.pf-revenue .rn-finance-shift output{color:#c7dff5}
+.pf-revenue .rn-finance-presets button{border-color:#657989;color:#e5edf4}
+.pf-revenue .rn-finance-presets button[aria-pressed=true]{background:#b4cce2;color:#17232d;border-color:#b4cce2}
+.pf-revenue :is(.rn-finance-shift input,.rn-channel-row progress){accent-color:#87a9cc}
+.pf-finance-comparison{display:grid;gap:12px;padding:18px 0;border-top:1px solid #526171}
+.pf-finance-comparison h3{font:500 18px/1.3 var(--rn-sans);color:#edf1f4}
+.pf-finance-comparison p,.pf-finance-threshold small{font-size:12px;line-height:1.6;color:#bac6cf}
+.pf-finance-table{overflow-x:auto;max-width:100%;min-width:0}
+.pf-finance-table table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;text-align:right;color:#edf1f4}
+.pf-finance-table :is(th,td){padding:12px 7px;border-bottom:1px solid #394650}
+.pf-finance-table th:first-child{text-align:left}
+.pf-finance-table thead th{font-size:11px;color:#bac6cf;font-weight:500}
+.pf-finance-table tr.selected{background:#344657;color:#fff}
+.pf-finance-threshold{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:14px;border:1px solid #526171;background:#202831}
+.pf-finance-threshold span{font-size:13px;line-height:1.45}
+.pf-finance-threshold strong{font:500 24px/1 var(--rn-sans);color:#c7dff5;white-space:nowrap}
+.pf-finance-threshold small{grid-column:1/-1}
+.pf-reservation button:focus-visible,.pf-finance-table:focus-visible{outline:2px solid #a6bfd7;outline-offset:3px}
+@media(min-width:741px) and (max-width:1100px){.pf-reservation .rn-booking-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.pf-reservation .pf-room-picker{grid-template-columns:repeat(3,minmax(0,1fr))}.pf-room-picker button span{padding:2px}.pf-revenue .rn-revenue-lab{grid-template-columns:minmax(0,1fr)}.pf-revenue .rn-finance-breakdown{grid-template-columns:repeat(3,minmax(0,1fr))}.pf-revenue .rn-finance-breakdown div{display:grid}}
+@media(max-width:740px){.pf-reservation .rn-booking-layout,.pf-revenue .rn-revenue-lab{grid-template-columns:minmax(0,1fr)}.pf-reservation .pf-room-picker{grid-template-columns:repeat(3,minmax(0,1fr))}.pf-room-picker button strong{font-size:11px}.pf-room-picker button small{font-size:10px}.pf-finance-table :is(th,td){padding:10px 5px;font-size:12px}}
