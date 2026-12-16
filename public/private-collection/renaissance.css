@@ -1661,3 +1661,10 @@
  animation-play-state:paused;
 }
 .renaissance.presentation.reading .transport .scroll .icon{animation-play-state:paused}
+
+/* P07: distinguish explicit adaptive mode and the current chapter. */
+.renaissance #chapters nav a[aria-current="location"]{outline:1px solid #c7ac7c;outline-offset:-1px;background:#c7ac7c16}
+.renaissance #chapters nav a:focus-visible{outline:2px solid #c7ac7c;outline-offset:2px}
+.pf-immersive .pf-mode-readout{white-space:normal;overflow-wrap:break-word;min-width:0}
+.pf-immersive .sg-viewer-modes button[data-pf-auto-mode]{font-weight:600}
+@media(max-width:600px){.pf-immersive .sg-viewer-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.pf-immersive .sg-viewer-modes button{min-width:0;padding:8px 5px}}
