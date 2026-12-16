@@ -12,28 +12,38 @@ const sources=Object.freeze({
  loftBrick:['1773069459487-3d2d7bb4532e','Kai Damm-Jonas','loft-interior-with-exposed-brick-walls-and-modern-furniture-8o6Z2j1XX6U'],
  wellnessPool:['1776761731034-248be1b3184d','Antonio Araujo','tropical-resort-with-pool-beside-a-calm-ocean-bVNB68XJwqk'],
  desertArrival:['1749649815248-c021405f13ba','Salman Sidheek','entrance-of-al-wathba-desert-resort-spa-8kHPU9261Rs'],
- sculpturalCurve:['1774802035606-590915c872ff','Adrien Olichon','curving-concrete-architecture-with-dramatic-shadows-HOrhjQISKY4']
+ sculpturalCurve:['1774802035606-590915c872ff','Adrien Olichon','curving-concrete-architecture-with-dramatic-shadows-HOrhjQISKY4'],
+ diningHall:['1711906449524-833a8a0bfd88','Stefan Lehner','a-dining-room-filled-with-lots-of-tables-and-chairs-Afiwcf1QXsk'],
+ morningTable:['1687783451933-ce93aa1687c9','Olga Pukhalskaya','a-wooden-table-topped-with-a-cup-of-coffee-and-a-croissant-t3fml85WJv4'],
+ urbanRoom:['1743410976738-180b1f15f339','niraj golhar','a-modern-hotel-room-with-a-bed-and-bathroom-thb9M2F4QTs'],
+ classicRoom:['1702675303021-896a006e5e97','Mohamed Jamil Latrach','a-view-of-a-hotel-room-through-a-doorway-7pyGzYhVSGc'],
+ minimalRoom:['1772476361154-e894ba10d757','Meklay YOTKHAMSAY','a-neatly-made-bed-in-a-modern-hotel-room-mNdhu5gl_P4']
+
 });
 const directions=Object.freeze({
  signature:['lounge','suite','The art of quiet arrivals.','Natural textures · Warm light','split'],
- metropolitan:['abstract','suite','A city in a different rhythm.','Precise lines · Urban character','offset'],
- heritage:['stone','suite','A story worth staying in.','Stone · Craft · Memory','center'],
+ metropolitan:['abstract','urbanRoom','A city in a different rhythm.','Precise lines · Urban character','offset'],
+ heritage:['stone','classicRoom','A story worth staying in.','Stone · Craft · Memory','center'],
  mediterranean:['mediterraneanCourt','sea','Days filled with light.','Sunlit courtyards · Natural stone','split'],
  alpine:['mountain','suite','Closer to the quiet.','Mountain setting · Timber tones','wide'],
- nordic:['nordicRoom','suite','Less, but considered.','Clean lines · Functional calm','offset'],
- imperial:['imperialHall','suite','An arrival to remember.','Formal elegance · Rich textures','center'],
- coastal:['sea','stone','Where the sea slows time.','Blue horizons · Airy details','wide'],
- 'urban-loft':['loftBrick','lounge','Stay outside the ordinary.','Industrial form · Warm contrast','offset'],
- wellness:['wellnessPool','stone','Return to yourself.','Restful space · Natural materials','split'],
+ nordic:['nordicRoom','minimalRoom','Less, but considered.','Clean lines · Functional calm','offset'],
+ imperial:['imperialHall','classicRoom','An arrival to remember.','Formal elegance · Rich textures','center'],
+ coastal:['sea','suite','Where the sea slows time.','Blue horizons · Airy details','wide'],
+ 'urban-loft':['loftBrick','urbanRoom','Stay outside the ordinary.','Industrial form · Warm contrast','offset'],
+ wellness:['wellnessPool','minimalRoom','Return to yourself.','Restful space · Natural materials','split'],
  desert:['desertArrival','suite','Silence has a landscape.','Earth tones · Sculptural form','wide'],
- 'avant-garde':['sculpturalCurve','lounge','A stay like no other.','Sculptural forms · Bold contrasts','offset']
+ 'avant-garde':['sculpturalCurve','urbanRoom','A stay like no other.','Sculptural forms · Bold contrasts','offset']
 });
 const e=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function royaleDirection(id){if(!Object.hasOwn(directions,id))throw Error('Unknown collection');const [hero,interior,headline,materials,composition]=directions[id];return {hero,interior,headline,materials,composition}}
+// Metadata is provenance, not certification of third-party property or trademark rights.
+const reviewedKeys=new Set(['diningHall','morningTable','urbanRoom','classicRoom','minimalRoom']);
+export function editorialMediaCatalog(){return Object.entries(sources).map(([key,[id,author,slug]])=>({key,id,author,source:'https://unsplash.com/photos/'+slug,review:reviewedKeys.has(key)?'source-and-image-reviewed':'legacy-reference',usage:'illustrative editorial reference'}))}
+export function reserveRoomPhoto(key){return key==='terrace'?'sea':key==='residence'?'urbanRoom':'suite'}
 export function royalePhoto(key,{width=1000,eager=false,credit=true}={}){
  if(!Object.hasOwn(sources,key))throw Error('Unknown editorial asset');
  const [id,author,slug]=sources[key],url=w=>'https://images.unsplash.com/photo-'+id+'?auto=format&fit=crop&w='+w+'&q=80';
- return '<figure class="royale-photo"><img src="'+e(url(width))+'" srcset="'+e(url(480))+' 480w, '+e(url(1000))+' 1000w, '+e(url(1600))+' 1600w" sizes="'+(eager?'(max-width: 760px) 100vw, 65vw':'(max-width: 760px) 100vw, 40vw')+'" width="1000" height="750" alt="" '+(eager?'fetchpriority="high"':'loading="lazy"')+' decoding="async" referrerpolicy="no-referrer">'+(credit?'<figcaption>Editorial inspiration · <a href="https://unsplash.com/photos/'+e(slug)+'" rel="noopener noreferrer">'+e(author)+' / Unsplash</a></figcaption>':'<figcaption>Editorial inspiration · '+e(author)+' / Unsplash</figcaption>')+'</figure>';
+ return '<figure class="royale-photo" data-media-key="'+e(key)+'"><img src="'+e(url(width))+'" srcset="'+e(url(480))+' 480w, '+e(url(1000))+' 1000w, '+e(url(1600))+' 1600w" sizes="'+(eager?'(max-width: 760px) 100vw, 65vw':'(max-width: 760px) 100vw, 40vw')+'" width="1000" height="750" alt="" '+(eager?'fetchpriority="high"':'loading="lazy"')+' decoding="async" referrerpolicy="no-referrer">'+(credit?'<figcaption>Editorial inspiration · <a href="https://unsplash.com/photos/'+e(slug)+'" rel="noopener noreferrer">'+e(author)+' / Unsplash</a></figcaption>':'<figcaption>Editorial inspiration · '+e(author)+' / Unsplash</figcaption>')+'</figure>';
 }
 export function royaleCollectionCard(c,i){
  const d=royaleDirection(c.id);
@@ -46,7 +56,7 @@ export function renderRoyaleHotel(h,{pages,current,variant}){
  const variants='<nav class="royale-variants" aria-label="Composition">'+['editorial','immersive','gallery'].map(v=>'<a href="/demo/'+e(h.slug)+'?page='+e(current.slug)+'&amp;variant='+v+'"'+(v===variant?' aria-current="page"':'')+'>'+v+'</a>').join('')+'</nav>';
  const home=current.slug==='home', roomPage=current.slug==='rooms', gallery=current.slug==='gallery';
  const copy='<div class="royale-copy"><p class="eyebrow">'+e(h.city)+' · FICTIONAL CONCEPT</p><h1>'+e(home?d.headline:current.title)+'</h1><p class="royale-lead">'+e(home?h.tagline:roomPage?'Discover the accommodation concept. Images are editorial references, not actual rooms.':gallery?'Explore the visual direction of this fictional property.':current.body)+'</p><div class="royale-actions"><a class="royale-button" href="'+url(home?'rooms':'home')+'">'+(home?'Explore rooms':'Return to hotel')+' ↗</a><a href="/booking-demo" class="royale-text-link">Try sample booking ↗</a></div></div>';
- const hero='<section class="royale-hero royale-'+d.composition+' magnum-hotel-'+e(h.style)+'">'+copy+royalePhoto(roomPage?d.interior:d.hero,{width:1600,eager:true})+'</section>';
- const rooms='<section class="royale-rooms"><p class="eyebrow">THE ACCOMMODATION CONCEPT</p><h2>Find your space.</h2><div class="royale-room-grid">'+h.rooms.map((r,i)=>'<article>'+royalePhoto(i%2===0?d.interior:'suite',{width:1000})+'<div><h3>'+e(r.name)+'</h3><p>'+e(r.description)+'</p><a class="royale-text-link" href="/booking-demo">Explore sample booking ↗</a></div></article>').join('')+'</div></section>';
+ const hero='<section class="royale-hero royale-'+d.composition+' magnum-hotel-'+e(h.style)+'">'+copy+royalePhoto(roomPage?d.interior:current.slug==='restaurant'?'diningHall':d.hero,{width:1600,eager:true})+'</section>';
+ const rooms='<section class="royale-rooms"><p class="eyebrow">THE ACCOMMODATION CONCEPT</p><h2>Find your space.</h2><div class="royale-room-grid">'+h.rooms.map((r,i)=>'<article>'+royalePhoto(i%2===0?d.interior:(d.interior==='suite'?'urbanRoom':'suite'),{width:1000})+'<div><h3>'+e(r.name)+'</h3><p>'+e(r.description)+'</p><a class="royale-text-link" href="/booking-demo">Explore sample booking ↗</a></div></article>').join('')+'</div></section>';
  return '<header class="royale-header"><a href="'+url('home')+'" class="royale-brand">'+e(h.name)+'</a>'+nav+'<a class="royale-text-link" href="/#l05">All collections ↗</a></header><main class="royale-hotel variant-'+variant+'"><div class="royale-controls"><span>DESIGN CONCEPT · '+e(d.materials)+'</span>'+variants+all+'</div>'+hero+(home||roomPage?rooms:gallery?'<section class="royale-rooms"><h2>The visual language.</h2><div class="royale-room-grid">'+royalePhoto(d.hero)+royalePhoto(d.interior)+'</div></section>':'')+'<section class="royale-end"><p class="eyebrow">A CONCEPT BY ATELVIAN</p><h2>Make it yours.</h2><p>Fictional hotel, editorial inspiration only. No real reservations or payments. The sample booking opens the Ivory House demonstration, not this property’s live availability.</p><a href="/welcome?collection='+e(h.style)+'" class="royale-button">Create your own hotel concept ↗</a></section></main><footer class="royale-footer"><a href="/">ATELVIAN</a><span>Synthetic reference property · No live transactions</span></footer>';
 }
