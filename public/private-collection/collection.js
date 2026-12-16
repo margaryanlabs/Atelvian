@@ -586,3 +586,26 @@ if(document.body.classList.contains('sg-guest-luxury')){
   document.addEventListener('focusout',()=>requestAnimationFrame(keyboard));
   window.addEventListener('pageshow',keyboard);
 }
+
+// P05: local hypothetical funnel, isolated from real readiness.
+for(const lab of all('[data-pf-growth-lab]')){
+  const fields=Object.fromEntries([...lab.querySelectorAll('[data-pf-lab-field]')].map(el=>[el.dataset.pfLabField,el]));
+  const fmt=new Intl.NumberFormat(document.documentElement.lang);
+  const bound=(value,max)=>{const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(max,Math.floor(n))):0};
+  function update(commit=false){
+    const i=bound(fields.impressions.value,10000000),c=bound(fields.clicks.value,i),q=bound(fields.inquiries.value,c);
+    fields.clicks.max=String(i);fields.inquiries.max=String(c);
+    const values={impressions:i,clicks:c,inquiries:q};
+    for(const [key,n] of Object.entries(values)){
+      if(commit)fields[key].value=String(n);
+      lab.querySelector('[data-pf-lab-value="'+key+'"]').textContent=fmt.format(n);
+      const bar=lab.querySelector('[data-pf-lab-bar="'+key+'"]');
+      bar.max=Math.max(1,i);bar.value=n;
+    }
+    lab.querySelector('[data-pf-lab-ctr]').textContent=i?(100*c/i).toFixed(1)+'%':'—';
+    lab.querySelector('[data-pf-lab-conversion]').textContent=c?(100*q/c).toFixed(1)+'%':'—';
+  }
+  for(const el of Object.values(fields)){el.addEventListener('input',()=>update());el.addEventListener('change',()=>update(true))}
+  lab.querySelector('[data-pf-lab-reset]').addEventListener('click',()=>{fields.impressions.value='10000';fields.clicks.value='500';fields.inquiries.value='25';update(true)});
+  update(true);
+}
