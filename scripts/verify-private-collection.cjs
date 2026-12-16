@@ -150,6 +150,28 @@ async function audit(browser,origin,code) {
   assert.match(await page.locator('#rn-discovery-stage-2 a.cta').getAttribute('href'),/#reserve$/);
   await page.locator('[data-rn-next="0"]').click();
   assert.ok(await page.locator('.imperial-search article').last().isVisible());
+  // P03: deliberate playback, manual seek and interruption, preserving nested tabs.
+  await page.locator('[data-pf-reset]').click();
+  assert.equal(await page.locator('[data-pf-frame-number]').textContent(),'1 / 7');
+  assert.ok(await page.locator('[data-pf-play]').isDisabled());
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('[data-pf-play]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-pf-frame-number]').textContent==='2 / 7',{},{timeout:8000});
+  await page.locator('[data-pf-play]').click();
+  assert.equal(await page.locator('[data-pf-film]').getAttribute('data-playing'),'false');
+  await page.locator('[data-pf-next]').click();
+  assert.equal(await page.locator('[data-pf-frame-number]').textContent(),'3 / 7');
+  await page.locator('[data-pf-frame="5"]').click();
+  assert.ok(await page.locator('#rn-discovery-stage-1').isVisible());
+  await page.locator('[data-pf-next]').click();
+  assert.ok(await page.locator('#rn-discovery-stage-2').isVisible());
+  assert.ok(await page.locator('[data-pf-next]').isDisabled());
+  await page.locator('[data-pf-prev]').click();
+  assert.ok(await page.locator('#rn-discovery-stage-1').isVisible());
+  await page.locator('[data-pf-frame="4"]').click();
+  assert.ok(await page.locator('.sg-provider-4').isVisible());
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await verify();
   await shot('renaissance-discovery');
   await click('.counter');
   await click('#chapters a[href="#invisible"]');
