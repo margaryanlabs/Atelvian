@@ -90,6 +90,14 @@ for (const form of all('form.booking')) {
   syncDates();
 }
 get('.review>a')?.addEventListener('click',()=>{get('#edit').open=true});
+// Keep selected room photography aligned with the same form used by the server.
+for(const form of all('[data-rn-booking]')){
+  const room=form.elements.room;
+  const cards=[...form.closest('.rn-booking-layout').querySelectorAll('[data-rn-room]')];
+  const sync=()=>{for(const card of cards)card.hidden=card.dataset.rnRoom!==room.value};
+  room.addEventListener('change',sync);
+  sync();
+}
 const imperialROI=get('[data-imperial-roi]');
 if(imperialROI) {
   const fields=Object.fromEntries([...imperialROI.querySelectorAll('[data-roi-field]')].map(el=>[el.dataset.roiField,el]));
@@ -105,8 +113,19 @@ if(imperialROI) {
     imperialROI.querySelector('[data-direct-before]').textContent=before.toFixed(1)+'%';
     imperialROI.querySelector('[data-direct-after]').textContent=after.toFixed(1)+'%';
     imperialROI.querySelector('[data-direct-progress]').value=after;
+    if(imperialROI.hasAttribute('data-rn-revenue')){
+      const revenue=Number(imperialROI.dataset.rooms)*30*adr*occupancy/100;
+      const current=revenue*otaShare/100*commission/100;
+      const saving=current*shift/100;
+      imperialROI.querySelector('[data-rn-before]').value=before;
+      imperialROI.querySelector('[data-rn-current-fee]').textContent=money.format(current);
+      imperialROI.querySelector('[data-rn-modeled-fee]').textContent=money.format(current-saving);
+      imperialROI.querySelector('[data-rn-gross]').textContent=money.format(saving);
+      for(const button of imperialROI.querySelectorAll('[data-rn-preset]'))button.setAttribute('aria-pressed',String(Number(button.dataset.rnPreset)===shift));
+    }
   };
   for(const el of Object.values(fields)){el.addEventListener('input',update);el.addEventListener('change',()=>{el.value=val(el.dataset.roiField);update()})}
+  for(const button of imperialROI.querySelectorAll('[data-rn-preset]'))button.addEventListener('click',()=>{fields.shift.value=button.dataset.rnPreset;update()});
   update();
 }
 const shift=get('[data-shift]');
