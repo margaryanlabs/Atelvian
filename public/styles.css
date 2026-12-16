@@ -2444,3 +2444,7 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .im-website .r2-web-story h3{font-size:2rem}
  .sovereign .im-website .r2-web-tabs label{padding:.4rem .2rem;font-size:.75rem}
 }
+
+/* I07 gallery is a first-class page control, including keyboard focus. */
+.sovereign #r2-web-gallery:checked~.r2-web-toolbar label[for="r2-web-gallery"]{background:#16342d;color:#fffdf8;border-color:#16342d}
+.sovereign #r2-web-gallery:focus-visible~.r2-web-toolbar label[for="r2-web-gallery"]{outline:3px solid #937657;outline-offset:2px}
