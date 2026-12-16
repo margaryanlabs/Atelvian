@@ -122,6 +122,6 @@ export function shell(c,body,chapters='') {
     <dialog id="menu" aria-label="${t('Menu','Меню')}">${close}<nav>${nav}${invite}${exit}</nav></dialog>`;
   const footer=page?`<footer class="colophon">${action(url(),t('Presentation','Презентация'),'left','text-link reverse')}
     <small>${publicDemo?t('Fictional hotel','Вымышленный отель'):t('Private concept','Закрытая концепция')} · Markarian Technologies</small>${exit}</footer>`:'';
-  return documentPage({lang,title:h.name,cls:(page?'inside '+page:'presentation renaissance')+' theme-'+design,
-    css:url('brand.css'),preload:!page,renaissance:!page,body:header+body+chapters+footer});
+  return documentPage({lang,title:h.name,cls:(page?'inside '+page+(page==='invitation'?' renaissance sg-invitation-body':''):'presentation renaissance')+' theme-'+design,
+    css:url('brand.css'),preload:!page,renaissance:!page||page==='invitation',body:header+body+chapters+footer});
 }
