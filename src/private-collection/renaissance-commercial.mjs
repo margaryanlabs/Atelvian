@@ -1,3 +1,4 @@
+import {proposalEdition,activationEdition} from './signature-commercial.mjs';
 import {connectedUniverse} from './signature-ecosystem.mjs';
 import {e,icon,action,pad,mark,documentPage} from './ui.mjs';
 import {passport} from './hotels.mjs';
@@ -31,19 +32,14 @@ export function ecosystem(c){
 export function proposal(c,card){
  const {t,h,url,photo}=c;
  return `<div class="rn-commercial rn-proposal">${heading(t,'13 / PRIVATE PROPOSAL','An edition <i>made for you.</i>','Предложение <i>для вашего отеля.</i>','A transparent proposal based on this hotel profile. Review the scope, implementation and recurring subscription before making a decision.','Прозрачное предложение из профиля отеля. Изучите объём работ, внедрение и подписку перед принятием решения.')}
- <div class="rn-proposal-layout"><figure>${photo('interior')}<figcaption>${e(h.name)} / ATELVIAN</figcaption></figure>${card}</div><footer class="rn-editorial-foot"><small>${t('No payment or contract is created by reviewing the invitation.','Просмотр приглашения не создаёт платёж или договор.')}</small>${action(url('invitation'),t('Review private invitation','Посмотреть приглашение'),'mail')}</footer></div>`;
+ ${proposalEdition(c,card)}<footer class="rn-editorial-foot"><small>${t('No payment or contract is created by reviewing the invitation.','Просмотр приглашения не создаёт платёж или договор.')}</small>${action(url('invitation'),t('Review private invitation','Посмотреть приглашение'),'mail')}</footer></div>`;
 }
 export function activation(c){
  const {t}=c;
- const stages=[
- ['Discovery','Знакомство','Goals, languages, preferred style','Цели, языки, выбранный стиль','Agreed brief','Согласованное задание'],
- ['First edition','Первый макет','Rooms, photos, rates and approved facts','Номера, фото, цены и согласованные факты','Owner review','Проверка владельцем'],
- ['Rehearsal','Репетиция','Demo request, reception and housekeeping','Демозаявка, ресепшен и уборка','Scenario acceptance','Приёмка сценариев'],
- ['Opening','Открытие','Verify domain, integrations and permission','Проверка домена, интеграций и разрешения','Explicit publication approval','Явное согласие на публикацию']];
- return `<div class="rn-commercial rn-activation">${heading(t,'14 / ACTIVATION JOURNEY','From vision <i>to opening.</i>','От идеи <i>к открытию.</i>','Four proposed milestones. Publication follows evidence and your explicit sign-off, not an automatic schedule.','Четыре предлагаемых этапа. Публикация после проверок и вашего явного согласия, без автоматического запуска.')}
- <div class="rn-activation-stages">${stages.map(([a,b,p,r,g,s],i)=>`<article><span class="rn-activation-num">${pad(i+1)}</span><h3>${t(a,b)}</h3><p>${t(p,r)}</p><div><small>${t('Approval gate','Критерий приёмки')}</small><strong>${t(g,s)}</strong></div></article>`).join('')}</div><footer class="rn-editorial-foot"><small>${t('Proposed workflow · No dates or completion claims.','Предлагаемый процесс · Без обещанных сроков и статусов выполнения.')}</small>${action('#invitation',t('Continue to invitation','К приглашению'))}</footer></div>`;
+ return `<div class="rn-commercial rn-activation">${heading(t,'14 / ACTIVATION JOURNEY','From vision <i>to opening.</i>','От идеи <i>к открытию.</i>','Six proposed milestones. Publication follows evidence and your explicit sign-off, not an automatic schedule.','Шесть предлагаемых этапов. Публикация после проверок и вашего явного согласия, без автоматического запуска.')}
+ ${activationEdition(c)}<footer class="rn-editorial-foot"><small>${t('Proposed workflow · No dates or completion claims.','Предлагаемый процесс · Без обещанных сроков и статусов выполнения.')}</small>${action('#invitation',t('Continue to invitation','К приглашению'))}</footer></div>`;
 }
 export function finale(c){
  const {t,h,url,publicDemo}=c;
- return `<div class="rn-finale"><div class="rn-finale-top"><span>ATELVIAN / PRIVATE COLLECTION</span><span>15 / 15</span></div><div class="rn-finale-center">${mark}<p>${e(h.name)} × ATELVIAN</p><h2>${t('Your next chapter <i>starts here.</i>','Ваша новая глава <i>начинается здесь.</i>')}</h2><p>${t('Your identity. Your guests. Your own digital address.','Ваш характер. Ваши гости. Ваш собственный цифровой адрес.')}</p>${action(url('invitation'),t('Open private invitation','Открыть приглашение'),'mail')}<small>${publicDemo?t('Fictional preview · No commitment','Демонстрация без обязательств'):t('Private discussion · No paid commitment','Персональное обсуждение · Без оплаты')}</small></div><div class="rn-finale-bottom"><span>MARKARIAN TECHNOLOGIES</span><a href="#arrival">${t('Return to arrival','В начало')} ${icon('up')}</a></div></div>`;
+ return `<div class="rn-finale sg-finale"><div class="rn-finale-top"><span>ATELVIAN / SIGNATURE</span><span>15 / 15</span></div><div class="rn-finale-center">${mark}<p>${e(h.name)} × ATELVIAN</p><h2>${t('Your identity. <i>Your future.</i>','Ваш характер. <i>Ваше будущее.</i>')}</h2><p>${t('Your identity. Your guests. Your own digital address.','Ваш характер. Ваши гости. Ваш собственный цифровой адрес.')}</p>${action(url('invitation'),t('Open private invitation','Открыть приглашение'),'mail')}<small>${publicDemo?t('Fictional preview · No commitment','Демонстрация без обязательств'):t('Private discussion · No paid commitment','Персональное обсуждение · Без оплаты')}</small></div><div class="rn-finale-bottom"><span>MARKARIAN TECHNOLOGIES</span><a href="#arrival">${t('Return to arrival','В начало')} ${icon('up')}</a></div></div>`;
 }
