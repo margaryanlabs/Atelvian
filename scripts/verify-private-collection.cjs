@@ -140,6 +140,9 @@ async function audit(browser,origin,code) {
     await page.locator('.rn-device-tabs button').nth(2).click();
     await page.locator('[data-sg-expand]').click();
     assert.ok(await page.locator('[data-sg-dialog]').isVisible());
+    assert.equal(await page.locator('[data-sg-dialog]').evaluate(el=>getComputedStyle(el).display),'grid');
+    const frame=await page.locator('[data-sg-dialog] .rn-device-pair:visible .rn-browser').evaluate(el=>({width:el.getBoundingClientRect().width,overflow:el.scrollWidth-el.clientWidth}));
+    assert.ok(frame.width>0&&frame.overflow<=2);
     assert.equal(await page.locator('[data-sg-expand]').getAttribute('aria-expanded'),'true');
     assert.ok(await page.locator('[data-sg-expand]').isHidden());
     await page.locator('[data-sg-dialog]').evaluate(d=>{const r=d.getBoundingClientRect();d.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+5,clientY:r.top+5,button:0}))});
@@ -164,6 +167,7 @@ async function audit(browser,origin,code) {
   }
   await page.locator('[data-sg-search-expand]').click();
   assert.ok(await page.locator('[data-sg-search-dialog]').isVisible());
+  assert.notEqual(await page.locator('[data-sg-search-dialog]').evaluate(el=>getComputedStyle(el).display),'grid');
   assert.equal(await page.locator('[data-sg-search-dialog] [data-sg-search]').count(),1);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('[data-sg-replay]').click();
