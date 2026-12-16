@@ -229,16 +229,22 @@ test('QR entry accepts only a short configured HTTPS origin and targets the publ
   }
 });
 
-test('Imperial discovery renders five labeled simulated modes in both languages', async t=>{
+test('Signature discovery renders five labeled simulated modes in both languages', async t=>{
   const request=await serve(t,createServer());
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
-    const panel=r.body.match(/<div class="paper search imperial-search" data-tabs>[\s\S]*?<div class="imperial-evidence-note">/)[0];
-    assert.equal((panel.match(/<article(?: hidden)?>/g)||[]).length,5);
+    const panel=r.body.match(/<div class="imperial-search sg-search-studio" data-tabs data-sg-search>[\s\S]*?<dialog class="sg-viewer-dialog sg-search-dialog"/)?.[0];
+    assert.ok(panel);
+    assert.equal((panel.match(/<article class="sg-provider sg-provider-[0-4]"(?: hidden)?>/g)||[]).length,5);
     assert.equal((panel.match(/aria-pressed="true"/g)||[]).length,1);
-    for(const name of ['Google','ChatGPT','Perplexity']) assert.ok(panel.includes(name));
-    assert.match(r.body,lang==='en'?/Simulated interfaces, not live results/:/Симуляции интерфейсов, не реальная выдача/);
+    assert.equal((panel.match(/data-sg-query data-query=/g)||[]).length,5);
+    assert.equal((panel.match(/data-sg-result>/g)||[]).length,5);
+    for(const name of ['Google','ChatGPT','Perplexity'])assert.ok(panel.includes(name));
+    assert.match(panel,lang==='en'?/Simulation · Not live search/:/Симуляция · Не реальная выдача/);
+    assert.match(panel,/data-sg-replay/);
+    assert.match(panel,/data-sg-skip/);
+    assert.match(panel,/data-sg-search-expand/);
     assert.doesNotMatch(panel,/<iframe|https?:\/\/(?!www.w3.org)/);
   }
 });
