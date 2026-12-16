@@ -40,3 +40,17 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - Signature is an editorial split, Heritage a framed courtyard with centered classical typography, Metropolitan a dark asymmetric gallery. Existing radio selection remains native and immediately readable. All three use credited existing reference images; no new photography.
 - Every concept links to actual /composer-demo with collection, direction, page and selected headline, plus a dedicated mobile-preview URL. Studio remains stateless and guided; no live generative AI, account write or publication.
 - Added test/sovereign-architect.test.mjs for handoff state, markup and visual CSS contracts. Browser and physical-device verification remain separate. Production unchanged.
+
+
+## S04 implementation — Twelve Architectural Worlds
+- All 12 collection cover keys are now distinct. Seven new Unsplash reference sources, each with source-page credit and exact CDN photo identifier retrieved from the source page:
+  - Imperial: Quang Nguyen Vinh — WR1bkBstInw.
+  - Mediterranean: MiguelPhoto — R51gXFq6vfs.
+  - Nordic: Erika Osberg — ipwPdhT1S6k.
+  - Urban Loft: Kai Damm-Jonas — 8o6Z2j1XX6U.
+  - Wellness: Antonio Araujo — bVNB68XJwqk.
+  - Desert: Salman Sidheek — 8kHPU9261Rs.
+  - Avant-Garde: Adrien Olichon — HOrhjQISKY4.
+- Source pages indicate free Unsplash License; not a commissioned property shoot. Some CDN image requests could not be opened by the inspection tool, so all media availability/crop/rights suitability remain acceptance gates. No assertion that the depicted properties belong to ATELVIAN. Images remain externally hosted, not downloaded to this repository.
+- Existing gallery now uses shorter cards with optional design notes and palette, responsive collection index and varied full-width, panoramic and portrait layouts. Twelve hotel routes and setup links preserved. Full concept pages inherit their respective new cover.
+- Secondary interior references remain shared; full independent image sets pending. Added test/sovereign-worlds.test.mjs for distinct source keys, actual route hero consistency and retained controls. Native tests and visual review are separate.
