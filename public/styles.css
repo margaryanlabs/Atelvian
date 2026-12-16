@@ -954,3 +954,64 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 @media(max-width:760px){.magnum-reserve-showcase .r2-reserve-editorial{min-height:340px}.magnum-reserve-catalog,.magnum-reserve-welcome{grid-template-columns:1fr}.magnum-reserve-welcome>div:first-child .royale-photo{height:auto;aspect-ratio:16/10}.magnum-reserve-category>.royale-photo{aspect-ratio:16/10}.magnum-roi-fields{gap:.6rem}.magnum-roi-breakdown>div{grid-template-columns:minmax(0,1fr) minmax(0,.7fr)}}
 @media(max-width:390px){.magnum-roi-fields{grid-template-columns:1fr}.magnum-roi-breakdown>div{grid-template-columns:1fr;gap:.25rem}.magnum-roi-breakdown dd{text-align:left}}
 @media(prefers-reduced-motion:reduce){.magnum-reserve-showcase .royale-photo img,.magnum-reserve-page .royale-photo img{transition:none!important}}
+
+/* MAGNUM M05 — Guest Renaissance, Synapse, physical and brand identity. */
+.magnum-guest-stage{align-items:center;gap:clamp(1.5rem,5vw,5rem)}
+.magnum-guest-stage .r2-guest-editorial{background:#142c25}
+.magnum-guest-stage .r2-guest-editorial h3{color:#fffdf8;font:400 clamp(2.3rem,5vw,5rem)/1 Georgia,serif;letter-spacing:-.035em}
+.magnum-guest-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:1.6rem}
+.magnum-guest-benefits>div{display:grid;gap:.3rem;border-top:1px solid #c5aa7d66;padding:.7rem 0}
+.magnum-guest-benefits strong{font-size:.88rem;color:#fffdf8}.magnum-guest-benefits small{font-size:.72rem;color:#ddd1bf}
+.magnum-guest-stage .r2-guest-device{max-width:390px;border:8px solid #101412;border-radius:34px;box-shadow:0 22px 55px #10141235;background:#f6f3ed}
+.magnum-device-status{display:flex;justify-content:space-between;padding:.85rem 1rem .5rem;color:#142c25;font-size:.65rem;font-weight:700;letter-spacing:.12em}
+.magnum-guest-stage .r2-phone-top{background:#f6f3ed;color:#142c25;border-bottom:1px solid #ddd1bf;padding:.8rem 1rem}
+.magnum-guest-stage .r2-guest-welcome h3{font:400 clamp(1.8rem,4vw,2.6rem)/1.05 Georgia,serif;letter-spacing:-.03em}
+.magnum-guest-stage .r2-guest-content>.royale-photo{aspect-ratio:16/10;border-radius:4px}
+.magnum-guest-stage .r2-guest-action{background:#fffdf8;border-radius:4px;min-height:48px}
+.magnum-guest-stage .r2-guest-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:.15rem}
+.magnum-guest-stage .r2-guest-nav label{font-size:.63rem;padding:.4rem .1rem;min-height:48px}
+.magnum-guest-stage .r2-choice-content{min-height:435px}
+.magnum-guest-privacy{display:grid;gap:.35rem;padding:.7rem;background:#e7dfd2}
+.magnum-guest-privacy small{font-size:.65rem;letter-spacing:.1em;color:#52615b}
+.magnum-guest-privacy strong{font-size:.9rem;color:#142c25}
+#r2-guest-hotel:checked~.r2-choice-tabs label[for="r2-guest-hotel"]{background:#16342d;color:#fffdf8;border-color:#16342d}
+#r2-guest-hotel:focus-visible~.r2-choice-tabs label[for="r2-guest-hotel"]{outline:3px solid #946b37;outline-offset:2px}
+#r2-guest-hotel:checked~.r2-choice-content .r2-guest-hotel{display:block;animation:r2-enter .3s both}
+.magnum-synapse{border-radius:2px;overflow:hidden;box-shadow:0 16px 45px #10141212}
+.magnum-synapse-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:#142c25;color:#fffdf8;padding:clamp(1rem,3vw,2rem)}
+.magnum-synapse-head small,.magnum-synapse-head>span{font-size:.67rem;letter-spacing:.12em;color:#e4cda5}
+.magnum-synapse-head h3{font:400 clamp(1.7rem,3.5vw,3.5rem)/1.1 Georgia,serif;color:#fffdf8;margin:.45rem 0 0}
+.magnum-synapse .r2-service-tabs{gap:.25rem}
+.magnum-synapse .r2-service-guest blockquote{border-radius:0 9px 9px 9px;border:1px solid #ddd1bf;background:#f6f3ed}
+.magnum-synapse .r2-response{border-radius:9px 0 9px 9px;background:#e6ece1}
+.magnum-synapse .r2-service-current{background:#f6f3ed;padding:1rem}
+.magnum-synapse .r2-service-current small{font-size:.64rem;color:#52615b;letter-spacing:.1em}
+.magnum-synapse .r2-service-staff{background:#eee8dc}
+.magnum-synapse .r2-service-track li[aria-current]{background:#142c25;color:#fffdf8}
+.magnum-physical-intro{margin:2rem 0 1rem}
+.magnum-physical-intro h3{font:400 clamp(1.8rem,4vw,3.7rem)/1.05 Georgia,serif}
+.magnum-physical-gallery .r2-physical-art{aspect-ratio:4/5;min-height:0;background:linear-gradient(145deg,#e1d6c4,#a28f76)}
+.magnum-physical-gallery .r2-object-room-sign .r2-physical-art{background:linear-gradient(145deg,#50635a,#142c25)}
+.magnum-physical-gallery .r2-object-reception .r2-physical-art{background:linear-gradient(145deg,#d8cebd,#786b5c)}
+.magnum-physical-gallery .r2-physical-art svg{width:78%;max-width:245px}
+.magnum-entry-specimen{border:1px solid #c9bba6;margin-top:2rem}
+.magnum-entry-steps{padding-left:1.2rem;font-size:.86rem;line-height:1.7;color:#52615b}
+.magnum-brand-stage .r2-brand-symbol{font-size:clamp(3.3rem,6vw,6rem);letter-spacing:-.05em}
+.magnum-brand-stage .r2-brand-materials>.royale-photo{aspect-ratio:16/9}
+.magnum-brand-downloads{display:grid;gap:.2rem;margin-top:1rem;width:100%}
+.magnum-brand-downloads a{min-height:44px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #c5aa7d80}
+.magnum-brand-stage .r2-brand-metropolitan .magnum-brand-downloads a{color:#fffdf8}
+.magnum-stay .stay-header{max-width:none;background:#142c25;color:#fffdf8}
+.magnum-stay .stay-header .ga-wordmark,.magnum-stay .stay-header .ga-link{color:#fffdf8}
+.magnum-stay .stay-header .ga-wordmark span{color:#e4cda5}
+.magnum-stay-context{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.magnum-stay-context>span{font-size:.72rem;color:#142c25;border:1px solid #c9bba6;padding:.45rem .65rem}
+.magnum-stay .stay-hero{background:#142c25}
+.magnum-stay .stay-hero h2{color:#fffdf8}
+.magnum-stay .stay-tile,.magnum-stay .stay-panel{border-radius:4px;background:#fffdf8}
+.magnum-stay .stay-nav{background:#142c25}
+.magnum-stay .stay-nav a[aria-current]{color:#e4cda5;border-color:#e4cda5}
+.magnum-stay .magnum-stay-status{padding:1rem;border-left:3px solid #142c25;background:#e6ece1;font-weight:600}
+.magnum-stay .magnum-dnd-on{background:#e7dfd2;border-color:#937657}
+@media(max-width:760px){.magnum-guest-stage .r2-guest-device{max-width:390px}.magnum-guest-stage .r2-choice-content{min-height:0}.magnum-guest-benefits{gap:.6rem}.magnum-synapse .r2-service-tabs label{flex:1 1 29%;font-size:.74rem}.magnum-physical-gallery .r2-physical-art{aspect-ratio:4/3}.magnum-stay .stay-hero .royale-photo{aspect-ratio:16/10}.magnum-stay .stay-nav{justify-content:flex-start}.magnum-stay .stay-nav a{flex:1 0 auto;justify-content:center;min-height:48px}}
+@media(prefers-reduced-motion:reduce){.magnum-guest-stage .r2-choice-panel,.magnum-synapse .r2-choice-panel,.magnum-brand-stage .r2-choice-panel{animation:none!important;transition:none!important}}
