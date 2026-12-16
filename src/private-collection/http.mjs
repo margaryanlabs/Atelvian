@@ -1,3 +1,4 @@
+import {createAssetDelivery} from './asset-delivery.mjs';
 import {conceptAsset} from './signature-media.mjs';
 import {collectionPage} from './renaissance-design.mjs';
 import {readFile} from 'node:fs/promises';
@@ -13,6 +14,7 @@ import {owner,guest,growth} from './perspectives.mjs';
 import {prepare,confirm,invitation,responseFor} from './invitation.mjs';
 
 const assets=fileURLToPath(new URL('../../public/private-collection/',import.meta.url));
+const releaseAsset=createAssetDelivery(new URL('../../public/private-collection/',import.meta.url));
 const pages={'':presentation,website,owner,guest,growth,invitation,collection:collectionPage};
 const mime={js:'text/javascript',css:'text/css',woff2:'font/woff2',svg:'image/svg+xml',webp:'image/webp'};
 const html='text/html; charset=utf-8';
@@ -102,7 +104,10 @@ export function createCollection({root=process.env.ATELVIAN_COLLECTION_DIR,now=D
         return image?file(image,true):notFound();
       }
       if(isPost||rest.length||!types.test(second)) return notFound();
-      return file(join(assets,second), !['collection.css','collection.js','renaissance.css'].includes(second));
+      if(['collection.css','collection.js','renaissance.css'].includes(second)){
+        try{return await releaseAsset(req,res,second,new URLSearchParams(query))}catch{return notFound()}
+      }
+      return file(join(assets,second),true);
     }
     const slug=first||'preview';
     const page=second||'';
