@@ -47,3 +47,11 @@ No SOMI INN changes, no real customer data, no paid infrastructure, no schema ch
 - Reservation route: welcome catalog, room capacity filtering, stay review and illustrative total. Existing 1–30-night validation and no-write/no-payment behavior retained. Editorial photos are not actual sellable rooms.
 - L07: current vs modeled direct share, OTA commission before and after a shift, monthly net after $49, first-year net after proposed $499 setup, and setup payback only when monthly net is positive. Existing estimateROI contract retained. Non-OTA revenue is treated as direct in this simplified 30-day model; excludes payment, marketing, tax, refund and other costs.
 - Added test/magnum-reserve-economics.test.mjs covering valid review, invalid dates, capacity, zero-shift and default arithmetic. Test execution and browser/device acceptance pending. No PMS, checkout, payments, customer data or production changes.
+
+
+## M05 implementation — code submitted, acceptance pending
+- L08: five native guest navigation options including Hotel Guide; hotel-branded mobile frame, service benefits and privacy shortcut; existing guest preview has room context, distinct privacy and service-status styles.
+- L09: Synapse presentation pairs the scripted guest conversation with the staff scenario and five selectable stages. Existing independent replay links retained; no live AI, synchronization or real notifications.
+- L10: editorial print specimen presentation and staged entry explanation; fixed localhost QR and vector assets retained. Production HTTPS QR, verified stay pairing, NFC and physical device scans remain pending.
+- L11: three interactive brand previews with collection initials and direct links to welcome card, room plaque and reception SVGs; all twelve collections remain accessible through existing Brand Studio.
+- Added test/magnum-guest.test.mjs. Test execution, keyboard and browser/device acceptance pending. No production, access-control, data or external service changes.
