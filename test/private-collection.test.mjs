@@ -271,12 +271,12 @@ test('Imperial website preview, revenue inputs, growth evidence and atelier pres
     assert.match(r.body,/class="rn-reservation"/);
     for(const key of ['adr','occupancy','otaShare','commission','shift'])assert.match(r.body,new RegExp('data-roi-field="'+key+'"'));
     assert.match(r.body,/data-direct-after/);
-    assert.match(r.body,/class="imperial-growth paper readiness"/);
+    assert.match(r.body,/class="rn-growth-readiness"/);
     assert.match(r.body,lang==='en'?/Not connected/:/Не подключено/);
     for(const design of designs)assert.match(r.body,new RegExp('concept='+design.collection+'(?:&amp;|"|#)'));
     const growth=await request('/preview/growth?lang='+lang,r.cookie);
     assert.equal(growth.status,200);
-    assert.match(growth.body,/imperial-growth-measure/);
+    assert.match(growth.body,/rn-growth-measurements/);
   }
 });
 
@@ -285,8 +285,8 @@ test('Imperial guest and owner workspaces retain the localized session controls 
   for(const lang of ['en','ru']){
     const landing=await request('/preview?lang='+lang);
     assert.equal(landing.status,200);
-    assert.match(landing.body,/class="imperial-ecosystem"/);
-    assert.match(landing.body,/class="imperial-finale"/);
+    assert.match(landing.body,/class="rn-ecosystem-map"/);
+    assert.match(landing.body,/class="rn-finale"/);
     const guest=await request('/preview/guest?lang='+lang,landing.cookie);
     assert.equal(guest.status,200);
     assert.match(guest.body,/class="rn-guest-app"/);
@@ -427,4 +427,20 @@ test('Renaissance Design Universe keeps fictional studies separate from the hote
   }
   const bad=await request('/preview/collection?concept=constructor',landing.cookie);
   assert.match(bad.body,/Ivory House/);
+});
+
+test('Renaissance commercial scenes distinguish readiness, sample data and the actual proposal',async t=>{
+ const request=await serve(t,createServer());
+ for(const lang of ['en','ru']){
+   const r=await request('/preview?lang='+lang);
+   assert.equal(r.status,200);
+   for(const cls of ['rn-growth-readiness','rn-ecosystem-map','rn-proposal-layout','rn-activation-stages','rn-finale'])assert.ok(r.body.includes('class="'+cls+'"'));
+   const growth=await request('/preview/growth?lang='+lang,r.cookie);
+   assert.equal(growth.status,200);
+   assert.equal((growth.body.match(/class="rn-growth-source"/g)||[]).length,3);
+   assert.match(growth.body,lang==='en'?/Not connected/:/Не подключено/);
+   assert.match(growth.body,/class="rn-growth-audit"/);
+   assert.match(r.body,/view=reception#requests/);
+   assert.match(r.body,/view=concierge#concierge/);
+ }
 });
