@@ -302,3 +302,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - ff267e1 adds design-specific desktop room gallery rules for all 12 collections in the working private hotel website, intermediate Fold-width gallery and mobile single-column rules, restored phone section navigation, and visible focus. c83f5db localizes the hotel navigation accessible label. Existing room data, media, reservation flow and profile remain unchanged.
 - d3c88ec expands bilingual HTTP regression coverage of navigation and stable anchors. Committed CSS inspected: all twelve theme selectors present, balanced braces in added block, mobile and intermediate breakpoints, focus rule (5/5 structural checks). HTTP/browser tests not executed; push workflow query returned no runs. No visual or physical Fold acceptance claim.
 - No preview deployment, photographic approval, database, production, SOMI or paid-resource changes.
+
+
+### P10.2 — distinct hotel identities / beyond room galleries
+- 53f44e1 exposes the existing hotel story with a stable anchor and bilingual navigation. ccc5611 extends style-specific editorial story, experience and reservation layouts for all twelve collections; responsive navigation wraps at Fold widths, forms remain single-column on phones, and focus remains visible. No new service facts or changes to booking logic.
+- 358c874 extends bilingual story-navigation regression coverage. Six structural checks passed on the committed changes: twelve theme selectors, balanced braces, intermediate breakpoint, mobile breakpoint, focus rule and scoped file diff. These are not browser or HTTP tests. GitHub Actions run 49751875624 returned startup_failure; full regression results unavailable. Browser verification and preview deployment remain pending.
+- No approved photography, database changes, production/SOMI or paid-resource changes.
