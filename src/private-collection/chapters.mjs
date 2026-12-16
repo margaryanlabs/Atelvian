@@ -1,3 +1,4 @@
+import {reservationExperience,revenueExperience} from './renaissance-commerce.mjs';
 import {discoveryJourney} from './renaissance-discovery.mjs';
 import {arrival,identity,livingWebsite} from './renaissance-opening.mjs';
 import {qrSvg} from '../qr.mjs';
@@ -149,25 +150,8 @@ export function presentation(c) {
 
   scene('rn-opening rn-discovery-scene',discoveryJourney(c,discovery(c)));
 
-  split(t('A direct <i>request.</i>','Напрямую <i>в отель.</i>'),
-    t('Choose a room and dates to build a sample stay. The hotel makes the final decision.','Выберите даты и номер. Решение по заявке принимает отель.'),
-    `<div class="imperial-reservation"><div class="imperial-reservation-photo">${photo(h.rooms[0].photo)}<div><span class="eyebrow">${t('DIRECT RESERVATIONS','ПРЯМЫЕ ЗАЯВКИ')}</span><h3>${e(h.name)}</h3></div></div><form class="paper booking" method="get" action="${c.path}/website#reserve">${c.params}<input type="hidden" name="view" value="quote">
-    <div class="imperial-booking-head"><span class="eyebrow">${t('Sample stay','Пример проживания')}</span><small>${t('No real availability','Без реального наличия')}</small></div>${bookingFields(c)}
-    ${submit(t('Review stay','Посмотреть расчёт'))}<small>${t('No payment · Request only','Без оплаты · Только заявка')}</small></form></div>`,
-    `<small>${t('Demo only · No payment or real reservation','Демонстрация без оплаты и реальной брони')}</small>`,'flip','suite');
-
-  split(t('The value of <i>direct.</i>','Ценность прямых <i>заявок.</i>'),
-    t('Move a share of agency sales to your website. See how the estimated monthly commission changes.',
-      'Перенесите часть продаж с агрегаторов на сайт. Посмотрите, как изменится расчётная экономия на комиссии.'),
-    `<div class="paper projection imperial-roi" data-imperial-roi data-rooms="${h.roomCount}" data-cost="${h.offer.monthly}" data-setup="${h.offer.setup}" data-currency="${h.currency}">
-      <span class="eyebrow">ATELVIAN / DIRECT REVENUE SIMULATOR</span><small>${t('Estimated monthly saving, less subscription','Расчётная экономия в месяц за вычетом подписки')}</small>
-      <output class="figure" data-savings aria-live="polite">${money(model.net)}</output>
-      <div class="revenue-annual"><small>${t('First-year difference after setup','Разница за первый год после внедрения')}</small><strong data-year>${money(model.net*12-h.offer.setup)}</strong></div>
-      <div class="imperial-roi-fields">${[['adr',t('Nightly rate','Цена ночи'),model.adr,0,100000],['occupancy',t('Occupancy %','Загрузка %'),model.occupancy,0,100],['otaShare',t('OTA share %','Доля OTA %'),model.otaShare,0,100],['commission',t('OTA fee %','Комиссия OTA %'),model.commission,0,100]].map(([key,label,value,min,max])=>`<label>${label}<input type="number" data-roi-field="${key}" value="${value}" min="${min}" max="${max}" step="any"></label>`).join('')}</div>
-      <label>${t('Agency sales shifted','Доля переноса')} <output>${model.shift}%</output><input type="range" value="${model.shift}" min="0" max="100" data-shift data-roi-field="shift"></label>
-      <div class="imperial-roi-share"><small>${t('Direct booking share','Доля прямых бронирований')}</small><div><strong data-direct-before>${100-model.otaShare}%</strong><span>→</span><strong data-direct-after>${(100-model.otaShare+model.otaShare*model.shift/100).toFixed(1)}%</strong></div><progress data-direct-progress max="100" value="${100-model.otaShare+model.otaShare*model.shift/100}" aria-label="${t('Modeled direct share','Расчётная доля прямых броней')}"></progress></div>
-      <small>${h.roomCount} ${t('rooms · 30-day model','номеров · модель на 30 дней')}</small><small class="model-note">${t('Scenario, not a forecast. Unchanged occupancy and rate. Excludes marketing, taxes and payment costs.','Сценарий, не прогноз. Загрузка и цена неизменны. Без маркетинга, налогов и платёжных затрат.')}</small></div>`,
-    action(url('owner',{},'model'),t('Change assumptions','Изменить расчёт')),'numbers');
+  scene('rn-opening rn-reservation-scene',reservationExperience(c,bookingFields(c)));
+  scene('rn-opening rn-revenue-scene',revenueExperience(c,model));
 
   split(t('Already <i>at home.</i>','Уже <i>как дома.</i>'),
     t('When is breakfast? Can I have fresh towels? Open the guest view to try the concierge and follow a request.',
