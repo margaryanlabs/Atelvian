@@ -1,3 +1,4 @@
+import {guestOS} from './renaissance-guest.mjs';
 import {e,action,hidden,submit,shell,icon} from './ui.mjs';
 import {passport} from './hotels.mjs';
 import {economics} from './scenario.mjs';
@@ -6,38 +7,7 @@ import {discovery,growthChecks} from './chapters.mjs';
 function heading({photo,h},label,title,bg) {
   return `<section class="feature">${photo(bg,'','backdrop',true)}<div><span class="eyebrow ruled">${e(h.name)} · ${label}</span><h1>${title}</h1></div></section>`;
 }
-export function guest(c) {
-  const {h,t,copy,session,post,url,status,task,logo}=c;
-  const {guest}=session.scenario.view();
-  const result=session.answer;
-  const response=result?`<div class="answer" id="answer" role="status"><span class="eyebrow">${t('Concierge','Консьерж')}</span>
-    ${result.kind==='answer'?`<p>${e(result.answer)}</p><small>${t('Source · Hotel guide','Источник · Справочник отеля')}</small>`:
-      result.kind==='confirmation_required'?`<p>${task(result.service)} · ${t('Confirm this sample request?','Подтвердить демозапрос?')}</p>
-      ${post('request')}${hidden('proposal',result.proposalId)}${submit(t('Confirm request','Подтвердить'))}</form>`:
-      result.kind==='status'?action('#requests',t('Check status','Посмотреть статус'),'down','text-link'):
-      `<p>${t('Please ask reception. This guide has no verified answer.','Обратитесь на стойку регистрации. В справочнике нет проверенного ответа.')}</p>`}</div>`:'';
-  const buttons=[['breakfast',t('Breakfast','Завтрак')],['wifi','Wi-Fi'],['check out',t('Check-out','Выезд')],
-    ...['towels','cleaning','maintenance'].map(k=>[k,task(k)])];
-  const stages=['requested','assigned','accepted','in_progress','completed'];
-  return shell(c,`<main id="content" class="imperial-guest-app">
-    ${heading(c,t('Sample stay','Демопроживание'),status('guest'),'dining')}
-    <div class="work"><nav class="imperial-app-nav" aria-label="${t('Guest navigation','Навигация гостя')}"><a href="#concierge">${icon('mail')}${t('Concierge','Консьерж')}</a><a href="#requests">${icon('check')}${t('My requests','Мои запросы')}</a><a href="#stay-guide">${icon('globe')}${t('Stay guide','Путеводитель')}</a></nav>
-    <section class="work-row imperial-concierge-room" id="concierge"><div class="imperial-stay-card">${logo}<span class="eyebrow">ATELVIAN / PRIVATE GUEST</span>
-      <h2>${t('Your concierge.','Ваш консьерж.')}</h2><p>${t('Room','Номер')} ${e(guest.room.label)} · ${copy(h.location)}</p>
-      <div class="imperial-stay-image">${c.photo('dining')}</div><small>${t('AI Concierge demo · Local hotel guide and preset questions. No live staff or external AI.','Демо ИИ-консьержа · Справочник и типовые вопросы без реального персонала и внешнего ИИ.')}</small></div>
-      <div class="paper imperial-concierge-chat"><div class="imperial-chat-head"><div class="imperial-chat-mark">${icon('mail')}</div><div><strong>${t('Private concierge','Личный консьерж')}</strong><small>${t('Hotel guide · Demo','Справочник отеля · Демо')}</small></div></div>
-      <div class="imperial-chat-greeting"><span class="eyebrow">${e(h.name)}</span><p>${t('Welcome. How may we make your stay exceptional?','Добро пожаловать. Как сделать ваш отдых особенным?')}</p></div>
-      <span class="eyebrow">${t('How can we help?','Чем помочь?')}</span>
-      ${post('ask','quick')}${buttons.map(([key,name],i)=>`<button name="question" value="${key}">${icon(['globe','globe','arrow','check','check','grid'][i])}<span>${name}</span></button>`).join('')}</form>
-      ${response}
-      ${post('ask','ask')}<label>${t('Ask about your stay','Вопрос о проживании')}<input required maxlength="180" name="question" placeholder="${t('Try “breakfast”','Например, «завтрак»')}" autocomplete="off"></label>
-      <button aria-label="${t('Ask','Спросить')}">${icon('arrow')}</button></form></div></section>
-    <section class="work-row imperial-request-section" id="requests"><div><span class="eyebrow">ATELVIAN / SERVICE</span><h2>${t('My requests','Мои запросы')}</h2><p>${t('Follow the progress of your service requests in this demo stay.','Следите за выполнением запросов в этом демопроживании.')}</p></div>
-      <div class="imperial-request-list">${guest.requests.length?guest.requests.toReversed().map(r=>`<article class="imperial-request-card"><div class="row"><strong>${task(r.kind)}</strong><span>${status(r.status)}</span></div><div class="imperial-request-progress" aria-label="${status(r.status)}">${stages.map((key,i)=>`<span class="${i<=stages.indexOf(r.status)?'done':''}"></span>`).join('')}</div><small>${t('Status in your demo session','Статус в вашей демосессии')}</small></article>`).join(''):
-        `<div class="imperial-request-card"><p>${t('Confirm a request with the concierge to see its progress.','Подтвердите запрос у консьержа, чтобы увидеть его статус.')}</p></div>`}
-      ${action(url('owner',{},'requests'),t('Continue as staff','Перейти к персоналу'),'up','text-link')}</div>
-    </section><section class="work-row" id="stay-guide"><div><span class="eyebrow">${e(h.name)}</span><h2>${t('Your stay guide.','Ваш путеводитель.')}</h2></div><div class="imperial-stay-guide">${[['breakfast',t('Breakfast','Завтрак')],['checkout',t('Check-out','Выезд')],['wifi_help','Wi-Fi']].map(([key,label])=>`<article><h3>${label}</h3><p>${copy(h.facts[key])}</p></article>`).join('')}</div></section></div></main>`);
-}
+export function guest(c) { return guestOS(c); }
 
 function model(c) {
   const {h,t,q,params,money,path}=c;
@@ -81,7 +51,7 @@ export function owner(c) {
       <small>${t('Room','Номер')} 01 · ${status(r.status)}</small></span>${steps[r.status]?
       post('advance')+hidden('id',r.id)+hidden('version',r.version)+submit(steps[r.status])+'</form>':icon('check')}</div>`).join(''):
       `<p>${t('Ask for towels in the guest view to start.','Запросите полотенца в режиме гостя.')}</p>`}
-      ${action(url('guest',{},tasks.length?'requests':'concierge'),t('Return to guest','Открыть режим гостя'),'up','text-link')}</div></section>
+      ${action(url('guest',{view:tasks.length?'services':'concierge'},tasks.length?'requests':'concierge'),t('Return to guest','Открыть режим гостя'),'up','text-link')}</div></section>
     ${model(c)}</div></main>`);
 }
 
