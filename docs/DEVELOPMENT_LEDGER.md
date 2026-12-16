@@ -108,3 +108,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - Source commits: 8a3a1a3, ebe31bc, 56fe860, e736c65, 361b38e, c03d060.
 - Executed 51/51 source assertions with actual executive, owner, presentation and growth renderers and actual readiness audit; fixture ledger and mock UI adapters. Confirmed aggregate dates, null share, queue counts, EN/RU output, allowlisted filters, missing metrics. Added HTTP regression; full HTTP and browser runs not executed.
 - Pending: visual/browser acceptance, original photo packs, live analytics connections, production accounts, S08 connected ecosystem. Current hosted preview, production, SOMI and paid resources unchanged.
+
+## SIGNATURE S08 — Connected Universe
+- IMPLEMENTED: six-node orbit with selected-module explanation and direct workspace links; three read-only journeys (discovery, service, management), eleven route steps, next/reset controls, accessible button selection, responsive layout and scene-visible/reduced-motion signal pulses. Stable ecosystem anchor retained.
+- No automatic booking, task mutation, real external integration or telemetry: each step explains the flow and links to existing demo workspaces. Signal animation illustrates a selected connection, not live network traffic.
+- Source commits: 661864c, 1723098, 06fd128, 188dbb2, e3b2de8. Executed 33/33 source assertions with actual bilingual renderer and client controller using mock UI/DOM adapters; checked six nodes, three routes, eleven steps, next/reset, boundaries, module selection, document visibility and JS syntax. Added HTTP regression; full HTTP/browser suite not executed.
+- Pending S09 commercial experience, S03 photographic packs, visual/browser acceptance and release. Current hosted preview, production, SOMI and paid resources unchanged.
