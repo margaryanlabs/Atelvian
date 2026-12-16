@@ -1,5 +1,5 @@
 // Fictional reservation experience; never writes bookings or collects personal information.
-import {royalePhoto} from './collections-royale.mjs';
+import {royalePhoto,reserveRoomPhoto} from './collections-royale.mjs';
 const e=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rooms=Object.freeze([
  Object.freeze({id:'courtyard',name:'Courtyard Room',rate:8900,capacity:2,area:'28 m²',description:'A quiet retreat with a courtyard outlook.'}),
@@ -18,7 +18,7 @@ export function reservePreview(query=''){
  return {arrival,departure,guests,nights,submitted,valid,eligible,selected,stage:!valid?'dates':selected?'review':'rooms',total:selected?selected.rate*nights:null,invalidSelection:valid&&q.has('room')&&!selected};
 }
 const url=(s,r)=>'/booking-demo?'+new URLSearchParams({arrival:s.arrival,departure:s.departure,guests:String(s.guests),...(r?{room:r}:{})}).toString();
-const art=r=>royalePhoto(r.id==='terrace'?'sea':r.id==='residence'?'lounge':'suite',{width:1000});
+const art=r=>royalePhoto(reserveRoomPhoto(r.id),{width:1000});
 const dayMs=86400000;
 const iso=d=>d.toISOString().slice(0,10);
 const addDays=(v,n)=>iso(new Date(Date.parse(v)+n*dayMs));
