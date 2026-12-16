@@ -6,7 +6,7 @@ export const careStages=Object.freeze([['requested','Received','Request received
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function guestNavContent(id,label){return '<span aria-hidden="true">'+e(guestIcons[id])+'</span><small>'+e(label)+'</small>'}
 export function guestStayContext(room,{dnd=false,known=true}={}){
- return '<div class="im-guest-context"><div><small>YOUR ROOM / SAMPLE</small><strong>'+e(room)+'</strong></div><div><small>PRIVACY</small><strong>'+(known?(dnd?'Do not disturb':'Available for requests'):'Explore privacy')+'</strong></div></div>';
+ return '<div class="im-guest-context"><div><small>YOUR ROOM / SAMPLE</small><strong>'+e(room)+'</strong></div><div><small>PRIVACY</small><strong>'+(known?(dnd?'Do not disturb':'Do not disturb off'):'Explore privacy')+'</strong></div></div>';
 }
 export function careProgress(stage){
  const index=Number.isInteger(stage)?Math.max(-1,Math.min(4,stage)):-1;
