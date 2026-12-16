@@ -186,6 +186,18 @@ function restoreStudioViewport(state){
  state.node.scrollLeft=state.left;
 }
 
+function createStudioScrollMemory(){
+ const offsets=new WeakMap();
+ return {
+  remember(state){
+   if(state&&state.node.getClientRects().length)offsets.set(state.node,state);
+  },
+  get(state){
+   return state?(offsets.get(state.node)??state):null;
+  }
+ };
+}
+
 // Signature viewer: one readable device at a time, same tab state in expanded mode.
 for(const host of all('[data-sg-viewer-host]')){
   const viewer=host.querySelector('[data-sg-viewer]');
@@ -198,14 +210,20 @@ for(const host of all('[data-sg-viewer-host]')){
   const phone=matchMedia('(max-width: 600px)');
   const fold=matchMedia('(max-width: 1100px)');
   let manual=false,savedY=0;
+  const scrollMemory=createStudioScrollMemory();
+  function rememberViewport(){scrollMemory.remember(studioViewportState(viewer))}
+  function restoreViewport(){restoreStudioViewport(scrollMemory.get(studioViewportState(viewer)))}
   function mode(value){
     if(!['desktop','fold','mobile'].includes(value))return;
+    const changed=viewer.dataset.sgMode!==value;
+    if(changed)rememberViewport();
     viewer.dataset.sgMode=value;
     const readout=viewer.querySelector('[data-pf-mode-readout]');
     if(readout)readout.textContent=(manual?'':readout.dataset.auto+' · ')+readout.dataset[value];
     autoButton?.setAttribute('aria-pressed',String(!manual));
     for(const button of modes)button.setAttribute('aria-pressed',String(manual&&button.dataset.sgModeButton===value));
     revealImages(viewer);
+    if(changed){restoreViewport();rememberViewport()}
   }
   function auto(){if(!manual)mode(phone.matches?'mobile':fold.matches?'fold':'desktop')}
   auto();
@@ -216,14 +234,14 @@ for(const host of all('[data-sg-viewer-host]')){
   const pageTabs=[...viewer.querySelectorAll(':scope > .rn-device-tabs button')];
   const previews=[...viewer.querySelectorAll(':scope > .rn-device-pair')];
   bindStudioTransport(viewer,pageTabs,previews);
-  // Native close hides the dialog before its close event; cache visible offsets first.
-  const expandedOffsets=new WeakMap();
-  function rememberViewport(){
-    if(!dialog.open)return;
-    const state=studioViewportState(viewer);
-    if(state&&state.node.getClientRects().length)expandedOffsets.set(state.node,state);
-  }
+  // Capture before a tab hides its viewport; restore the destination after activation.
   viewer.addEventListener('scroll',rememberViewport,true);
+  for(const tab of pageTabs){
+    tab.addEventListener('click',rememberViewport,true);
+    tab.addEventListener('click',()=>{restoreViewport();rememberViewport()});
+    tab.addEventListener('keydown',rememberViewport,true);
+    tab.addEventListener('keydown',()=>{restoreViewport();rememberViewport()});
+  }
   dialog.addEventListener('click',rememberViewport,true);
   dialog.addEventListener('cancel',rememberViewport);
   // Internal site navigation delegates to the existing page switcher, preserving
@@ -241,7 +259,8 @@ for(const host of all('[data-sg-viewer-host]')){
   expand.addEventListener('click',()=>{
     if(dialog.open||typeof dialog.showModal!=='function')return;
     savedY=window.scrollY;
-    const viewportState=studioViewportState(viewer);
+    rememberViewport();
+    const viewportState=scrollMemory.get(studioViewportState(viewer));
     // Preserve the original document height while moving the interactive node.
     host.style.minHeight=host.getBoundingClientRect().height+'px';
     host.classList.add('sg-expanded');
@@ -251,7 +270,7 @@ for(const host of all('[data-sg-viewer-host]')){
   });
   dialog.addEventListener('close',()=>{
     const current=studioViewportState(viewer);
-    const viewportState=current?(expandedOffsets.get(current.node)??current):null;
+    const viewportState=scrollMemory.get(current);
     host.insertBefore(viewer,dialog);
     host.classList.remove('sg-expanded');
     host.style.removeProperty('min-height');
@@ -260,6 +279,7 @@ for(const host of all('[data-sg-viewer-host]')){
     expand.setAttribute('aria-expanded','false');
     expand.focus({preventScroll:true});
     restoreStudioViewport(viewportState);
+    rememberViewport();
   });
 }
 // Signature Discovery Studio: replay only on deliberate input; no external search.
