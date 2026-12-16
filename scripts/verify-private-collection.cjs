@@ -187,6 +187,14 @@ async function audit(browser,origin,code) {
   assert.ok(await page.locator('.sg-ops-panel').first().isVisible());
   await page.locator('[data-sg-ops-next]').click();
   assert.ok(await page.locator('.sg-ops-panel').nth(1).isVisible());
+  await page.setViewportSize({width:829,height:690});
+  const roles=await page.locator('.sg-ops-panel:visible .sg-ops-devices > section').evaluateAll(els=>els.map(e=>({top:e.getBoundingClientRect().top,left:e.getBoundingClientRect().left,width:e.getBoundingClientRect().width})));
+  assert.equal(roles.length,3);
+  assert.ok(roles.every(r=>r.width>0&&Math.abs(r.top-roles[0].top)<2),'All three roles share one row on Fold');
+  assert.ok(roles[0].left<roles[1].left&&roles[1].left<roles[2].left);
+  await verify();
+  await shot('perfection-operations-fold');
+  await page.setViewportSize({width:1440,height:900});
   await shot('signature-living-operations');
   await click('.counter');
   await click('#chapters a[href="#revenue"]');
@@ -290,7 +298,7 @@ async function audit(browser,origin,code) {
   for(const [width,height] of [[1920,1080],[1440,900],[1100,800],[1024,768],[884,690],[829,690],[768,1024],[740,900],[600,800],[390,844],[320,620],[884,400]]) {
     await page.setViewportSize({width,height});
     for(const suffix of ['','?lang=ru','/website?design=signature','/website?design=heritage','/website?design=metropolitan&lang=ru',
-      '/website?design=coastal',...['imperial','mediterranean','alpine','nordic','urban-loft','wellness','desert','avant-garde'].map(id=>'/website?design='+id+'&lang=ru'),'/guest?lang=ru','/guest?view=concierge&lang=ru','/guest?view=services&lang=ru','/guest?view=stay&lang=ru','/owner?lang=ru','/owner?view=reception&lang=ru','/owner?view=housekeeping&lang=ru','/owner?view=maintenance&lang=ru','/owner?view=economics&lang=ru','/owner?view=reservations&lang=ru','/growth?lang=ru','/invitation?lang=ru']) {
+      '/website?design=coastal',...['imperial','mediterranean','alpine','nordic','urban-loft','wellness','desert','avant-garde'].map(id=>'/website?design='+id+'&lang=ru'),'/guest?lang=ru','/guest?view=concierge&lang=ru','/guest?view=services&lang=ru','/guest?view=stay&lang=ru',...['dining','experiences','requests','guide','notifications','feedback'].map(id=>'/guest?view='+id+'&lang=ru'),'/owner?lang=ru','/owner?view=reception&lang=ru','/owner?view=housekeeping&lang=ru','/owner?view=maintenance&lang=ru','/owner?view=economics&lang=ru','/owner?view=reservations&lang=ru','/growth?lang=ru','/invitation?lang=ru']) {
       await page.goto(root+'/preview'+suffix);
       await verify();
       if(width===390||width===1440) await shot(width+'-'+suffix.replace(/[^a-z]/gi,''));
