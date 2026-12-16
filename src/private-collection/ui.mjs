@@ -70,12 +70,12 @@ export function context({h,slug,page,q,session,now}) {
     const params=new URLSearchParams({lang,design,...values});
     return path+(part?'/'+part:'')+'?'+e(params)+(hash?'#'+hash:'');
   };
-  const photo=(key,alt='',cls='',eager=false)=>{
+  const photo=(key,alt='',cls='',eager=false,defer=false)=>{
     const name=Object.hasOwn(h.photos,key)?h.photos[key]:key;
     const src=path+'/media/';
     const dims=slug==='preview'?imageDimensions(name):null;
     const intrinsic=dims?' width="'+dims[0]+'" height="'+dims[1]+'"':'';
-    return '<img class="'+cls+'" src="'+src+name+'.webp"'+intrinsic+' alt="'+e(alt)+'" decoding="async" '+
+    return '<img class="'+cls+'" '+(defer&&!eager?'data-pf-src':'src')+'="'+src+name+'.webp"'+intrinsic+' alt="'+e(alt)+'" decoding="async" '+
       (eager?'loading="eager" fetchpriority="high"':'loading="lazy"')+'>';
   };
   const post=(op,cls='')=>'<form class="'+cls+'" method="post" action="'+url('action')+'">'+
