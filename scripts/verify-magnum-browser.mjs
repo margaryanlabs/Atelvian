@@ -144,6 +144,15 @@ try{
     }
     await evaluate("document.querySelector('label[for=r2-web-mobile]').click()");
     check(await evaluate("document.getElementById('im-web-metropolitan').checked&&document.getElementById('r2-web-reservations').checked"),label+' I07 device preserves theme and page');
+    // I09: stage and perspective are independent, with exactly one visible role on narrow screens.
+    if(width<700){
+     await evaluate("document.querySelector('label[for=r2-service-progress]').click()");
+     for(const id of ['guest','team']){
+      await evaluate('document.querySelector('+JSON.stringify('label[for="im-synapse-perspective-'+id+'"]')+').click()');
+      const roles=await evaluate("(()=>{const v=s=>[...document.querySelectorAll(s)].filter(x=>x.getClientRects().length).length;return {guest:v('.im-synapse .r2-service-guest'),team:v('.im-synapse .r2-service-staff'),stage:document.querySelector('input[name=r2-service]:checked').id}})()");
+      check(roles[id]===1&&roles[id==='guest'?'team':'guest']===0&&roles.stage==='r2-service-progress',label+' I09 perspective '+id,roles);
+     }
+    }
     // I03: verify reflow of visible paired regions and preserve selected native radio state on resize.
     const pairs=['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.r2-choice-panel:not([hidden]) .sv-synapse-pair','.sovereign-operations .r2-ops-pair','.sovereign-core .r2-core-choice'];
     const inspectPairs=selectors=>selectors.map(selector=>{
