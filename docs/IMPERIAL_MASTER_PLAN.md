@@ -86,3 +86,10 @@ No critical contrast, clipping, interaction or broken image defects. All routes 
 - Guest request progress is derived from the isolated domain replay, with a compact five-step view and optional full timeline. Blocked requests never display completion. Existing DND behavior, ratings, service catalog, isolated adapter, authorization and data contracts are unchanged.
 - Synapse adds independent native Guest Space / Hotel Team perspective controls below 700 CSS pixels, keeping the selected service stage and its summary/progress. Wider screens retain both role panels. No actual delivery, staff communication or AI execution is implied.
 - Three native tests plus Chromium acceptance checks for perspective switching and stage retention. Real browser/device acceptance still pending. No production changes, external services or real guest data.
+
+
+## I10 implementation — Physical & Brand
+- All twelve fictional identities now have distinct geometric monograms, typography direction, material descriptors and character. SVG print specimens use the same geometry as the displayed mark and select readable foreground colors on the primary surface. Four palette swatches use the actual profile values, not a generic display color.
+- Five physical contexts (bedside card, door plaque, reception sign, dining card, guide) use original SVG artwork and CSS-built contextual props. They are explicitly digital mockups, not photographs or fabricated physical objects. All 60 original A5 SVG routes remain available, with print-specific removal of contextual props.
+- L11 now exposes all twelve collection choices with existing native selection and five download links per collection; standalone Brand Studio includes monogram, materials, typography and credited architectural reference.
+- Four regression tests, plus browser selection checks for all twelve panels. Existing local/public QR matrices remain verified against independent vectors; physical scan, print proofing, NFC, property-specific production credentials and actual browser QA remain pending. No new asset categories or paid services added; no claim of manufactured objects.
