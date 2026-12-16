@@ -248,7 +248,7 @@ test('Imperial cover, service journey and owner overview preserve the demo bound
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
-    assert.match(r.body,/class="arrival-copy imperial-arrival"/);
+    assert.match(r.body,/class="arrival-copy imperial-arrival rn-arrival-title"/);
     assert.match(r.body,/class="imperial-owner"/);
     const operations=r.body.match(/<div class="imperial-operations" data-tabs>[\s\S]*?<small class="imperial-ops-note">/)?.[0];
     assert.ok(operations);
@@ -265,9 +265,9 @@ test('Imperial website preview, revenue inputs, growth evidence and atelier pres
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
-    const website=r.body.match(/<div class="imperial-website" data-tabs>[\s\S]*?<div class="imperial-website-footer">/)?.[0];
+    const website=r.body.match(/<div class="imperial-website rn-device-stage" data-tabs>[\s\S]*?<footer class="rn-editorial-foot">/)?.[0];
     assert.ok(website);
-    assert.equal((website.match(/<article(?: hidden)?>/g)||[]).length,4);
+    assert.equal((website.match(/<article class="rn-device-pair"(?: hidden)?>/g)||[]).length,4);
     assert.match(r.body,/class="imperial-reservation"/);
     for(const key of ['adr','occupancy','otaShare','commission','shift'])assert.match(r.body,new RegExp('data-roi-field="'+key+'"'));
     assert.match(r.body,/data-direct-after/);
@@ -303,5 +303,25 @@ test('Imperial guest and owner workspaces retain the localized session controls 
     assert.match(invitation.body,/class="paper proposal-card imperial-proposal"/);
     assert.match(invitation.body,/name="collection"/);
     assert.match(invitation.body,lang==='en'?/No paid commitment/:/Без финансовых обязательств/);
+  }
+});
+
+test('Renaissance opening and discovery use four stable chapters and three local journey stages',async t=>{
+  const request=await serve(t,createServer());
+  for(const lang of ['en','ru']){
+    const r=await request('/preview?lang='+lang);
+    assert.equal(r.status,200);
+    assert.match(r.body,/renaissance\.css\?v=[a-f0-9]{16}/);
+    for(const cls of ['rn-arrival','rn-identity-gallery','rn-device-stage','rn-discovery'])assert.ok(r.body.includes(cls));
+    const journey=r.body.match(/<div class="rn-journey" data-rn-journey>[\s\S]*?<p class="rn-journey-notice"/)?.[0];
+    assert.ok(journey);
+    assert.equal((journey.match(/data-rn-step="/g)||[]).length,3);
+    assert.equal((journey.match(/data-rn-panel(?: hidden)?>/g)||[]).length,3);
+    assert.match(journey,/\/website\?[^"]+#reserve/);
+    assert.doesNotMatch(journey,/<iframe|https?:\/\/(?!www.w3.org)/);
+    assert.match(r.body,lang==='en'?/No live search results/:/Без реальной поисковой выдачи/);
+    const css=await request('/assets/renaissance.css');
+    assert.equal(css.status,200);
+    assert.match(css.headers.get('content-type'),/text\/css/);
   }
 });
