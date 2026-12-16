@@ -61,3 +61,10 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - Existing 3 fictional room categories, capacity rules and nightly rates unchanged. Added stay summary, expandable comparison of all categories (unsuitable rooms cannot be selected), nightly and entire-stay prices, a hotel-branded arrival scene and itemized review.
 - Cash-on-arrival remains illustrative, no actual inventory, transactions, contact information, booking record or payment collection. No new service or customer database.
 - Responsive CSS and tests for cross-month dates, capacity, totals and landing handoff. Existing L07/L16 economics calculation remains unchanged. Browser/Fold visual acceptance and room-photo replacement remain pending.
+
+
+## S06 implementation — Guest Intelligence & Synapse
+- L08: wider guest handset specimen with five icon navigation choices, privacy link, illustrative notice and service progress. Existing native radio controls and actual guest links remain.
+- L09: paired guest/staff perspectives with stage header, five-step progress and explicit sample notification, including completion. These are independent replays, not real synchronization or notifications.
+- Actual /guest-demo: icon navigation, progress meter based on existing replay state, completion notice only for completed request; cleaning-specific language is not used for towels/maintenance. Do not disturb enforcement unchanged.
+- S06 CSS, markup and three regression tests added. No changes to role authorization, guest access, real database, production or AI provider. Physical device visual acceptance pending.
