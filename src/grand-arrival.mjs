@@ -36,9 +36,12 @@ export function renderTransformationComparison(){
 }
 export function renderTransformation(){
  const paths=[
- ['01','CREATE','A website that belongs to you.','Design your hotel’s identity, rooms and direct booking journey.','/composer-demo','Explore Architect'],
- ['02','OPERATE','A stay that feels effortless.','Connect guest requests with your hotel team.','/guest-demo','Explore Guest Intelligence'],
- ['03','GROW','A business that moves forward.','Explore search readiness, guest relationships and direct booking opportunities.','/growth-demo','Explore Growth']
+ ['create','01','CREATE','A website that belongs to you.','Begin with your hotel identity, preview its website and explore a direct reservation journey.',['Hotel brief','Website & brand','Reserve review'],'/composer-demo','Explore Architect','/booking-demo','Explore Reserve'],
+ ['operate','02','OPERATE','A stay that feels effortless.','See a guest request and its corresponding team workflow in guided reference experiences.',['Guest request','Team handoff','Service status'],'/guest-demo','Explore Guest Intelligence','/workspace-demo','Explore Hotel Command'],
+ ['grow','03','GROW','A business that moves forward.','Review search readiness, AI discovery research targets and modeled direct booking economics.',['Site readiness','Discovery research','Economics model'],'/growth-demo','Explore Growth','#l16','Explore Economics']
  ];
- return '<div class="ren-transform">'+paths.map(([n,k,title,copy,url,cta])=>'<article><div class="ren-card-index"><span>'+n+'</span><span>'+k+'</span></div><h3>'+e(title)+'</h3><p>'+e(copy)+'</p><a href="'+url+'" class="ga-link">'+e(cta)+' <span aria-hidden="true">↗</span></a></article>').join('')+'</div>';
+ const controls=paths.map(([id],i)=>'<input type="radio" name="mj-transform-direction" id="mj-transform-'+id+'"'+(i===0?' checked':'')+'>').join('');
+ const tabs='<div class="mj-transform-tabs">'+paths.map(([id,n,k])=>'<label for="mj-transform-'+id+'"><small>'+n+'</small><strong>'+k+'</strong></label>').join('')+'</div>';
+ const panels=paths.map(([id,n,k,title,copy,steps,url,cta,alt,altCta])=>'<article class="mj-transform-panel mj-transform-'+id+'"><div class="mj-transform-copy"><p class="ga-kicker">'+k+' / REFERENCE JOURNEY</p><h3>'+e(title)+'</h3><p>'+e(copy)+'</p></div><ol class="mj-transform-steps">'+steps.map((step,i)=>'<li><span>'+String(i+1).padStart(2,'0')+'</span><strong>'+e(step)+'</strong></li>').join('')+'</ol><div class="mj-transform-actions"><a href="'+e(url)+'" class="ga-button">'+e(cta)+' <span aria-hidden="true">↗</span></a><a href="'+e(alt)+'" class="ga-link">'+e(altCta)+' <span aria-hidden="true">↗</span></a></div></article>').join('');
+ return '<fieldset class="ren-transform mj-transform"><legend>Choose your hotel journey</legend>'+controls+tabs+'<div class="mj-transform-panels">'+panels+'</div><p class="ga-note">Guided reference scenarios, not live connected hotel activity or measured results.</p></fieldset>';
 }

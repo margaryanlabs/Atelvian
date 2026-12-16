@@ -63,3 +63,8 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Clearer platform proposition (digital presence, guest care, direct business) while preserving the original H1 and both primary routes. Preserve credited hero image until M04 media audit.
 - Three explicit product handoffs with larger readable text; below 700px the active native product selector determines the matching handoff, with older-browser fallback. Guest specimen expanded with larger service labels, sample room-ready state and no simulated phone clock.
 - Compact hero spacing and responsive headline adjusted. Desktop original composition retained. New browser/native regression gates; actual browser checks still pending. M02 Transformation not yet changed. No paid resources or production activation.
+
+## M02 second increment — Transformation
+- M02.1 build failed: prior M01 masthead test searched all subsequent CSS and incorrectly treated intentional hidden inactive product handoffs as a masthead defect. Restrict assertion to the masthead CSS block; retain existing prohibition against hidden masthead content.
+- Replace three simultaneous commercial cards and duplicate six-step flow on L02 with a native three-choice CREATE / OPERATE / GROW journey. Each retains a three-step reference workflow and two real destinations. Existing before/after comparison remains independent; no changes to its original controls or reference evidence.
+- Added native regression and browser selection checks. No scripts, live integration, tenant changes, paid services or new billing. Browser/physical acceptance pending.

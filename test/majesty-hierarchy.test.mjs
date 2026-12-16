@@ -12,7 +12,9 @@ test('MAJESTY M01 preserves separate editorial, statement and product hierarchy'
 
 test('MAJESTY mastheads share one metadata band without hiding chapter or label',async()=>{
  const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
- const scope=css.slice(css.indexOf('/* MAJESTY M01 — editorial masthead'));
+ const start=css.indexOf('/* MAJESTY M01 — editorial masthead');
+ const end=css.indexOf('/* MAJESTY M02',start);
+ const scope=css.slice(start,end<0?undefined:end);
  assert.match(scope,/grid-template-areas:"chapter label" "headline headline"/);
  assert.match(scope,/max-width:1440px/);
  assert.match(scope,/grid-area:chapter/);

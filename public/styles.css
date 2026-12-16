@@ -2886,3 +2886,30 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  /* Older browsers without :has keep all three links visible. */
  @supports not selector(:has(*)){.sovereign .mj-arrival-handoffs a{display:flex}}
 }
+
+/* MAJESTY M02.2 — a single selected journey instead of three repeated commercial cards. */
+.sovereign .mj-transform{display:block;min-width:0;min-inline-size:0;border:0;background:transparent;padding:0;margin:2rem 0 0}
+.sovereign .mj-transform>legend{font:400 clamp(1.4rem,2.5vw,2rem)/1.2 Georgia,serif;color:#142c25;margin-bottom:1rem}
+.sovereign .mj-transform>input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.sovereign .mj-transform-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-bottom:.6rem}
+.sovereign .mj-transform-tabs label{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:56px;padding:.6rem .3rem;background:#fffdf8;color:#142c25;border:1px solid #937657;border-radius:4px;cursor:pointer;font-size:.875rem;overflow-wrap:anywhere}
+.sovereign .mj-transform-tabs small{font-size:.75rem;font-weight:400}
+.sovereign #mj-transform-create:checked~.mj-transform-tabs label[for="mj-transform-create"],.sovereign #mj-transform-operate:checked~.mj-transform-tabs label[for="mj-transform-operate"],.sovereign #mj-transform-grow:checked~.mj-transform-tabs label[for="mj-transform-grow"]{background:#142c25;color:#fffdf8}
+.sovereign #mj-transform-create:focus-visible~.mj-transform-tabs label[for="mj-transform-create"],.sovereign #mj-transform-operate:focus-visible~.mj-transform-tabs label[for="mj-transform-operate"],.sovereign #mj-transform-grow:focus-visible~.mj-transform-tabs label[for="mj-transform-grow"]{outline:3px solid #142c25;outline-offset:3px}
+.sovereign .mj-transform .mj-transform-panel{display:none;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:1rem 2rem;align-items:start;background:#fffdf8;border:1px solid #c9bba6;padding:clamp(1rem,3vw,2.5rem);border-radius:4px}
+.sovereign #mj-transform-create:checked~.mj-transform-panels .mj-transform-create,.sovereign #mj-transform-operate:checked~.mj-transform-panels .mj-transform-operate,.sovereign #mj-transform-grow:checked~.mj-transform-panels .mj-transform-grow{display:grid}
+.sovereign .mj-transform-copy h3{font-size:clamp(1.9rem,3.2vw,3rem);line-height:1.1;margin:.5rem 0}
+.sovereign .mj-transform-copy p:not(.ga-kicker){font-size:1rem;line-height:1.6;margin:.65rem 0}
+.sovereign .mj-transform-steps{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.sovereign .mj-transform-steps li{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:center;gap:.7rem;min-height:48px;padding:.7rem;background:#e9eee6;color:#142c25;border-left:2px solid #937657}
+.sovereign .mj-transform-steps span{font-size:.75rem;color:#526157}
+.sovereign .mj-transform-steps strong{font-size:.9375rem;overflow-wrap:anywhere}
+.sovereign .mj-transform-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem}
+.sovereign .mj-transform-actions a{margin:0;min-height:48px}
+.sovereign .mj-transform>.ga-note{margin-top:.75rem;font-size:.8125rem;line-height:1.5}
+@media(max-width:699px){
+ .sovereign .mj-transform .mj-transform-panel{grid-template-columns:minmax(0,1fr)}
+ .sovereign .mj-transform-tabs label{flex-direction:column;gap:.15rem}
+ .sovereign .mj-transform-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .sovereign .mj-transform-actions a{justify-content:center;text-align:center;white-space:normal}
+}

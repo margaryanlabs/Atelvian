@@ -211,6 +211,13 @@ try{
      }
      await evaluate("document.querySelector('label[for=r2-growth-overview]').click()");
     }
+    // MAJESTY M02.2: independent journey and comparison choices.
+    for(const [id,route] of [['create','/composer-demo'],['operate','/guest-demo'],['grow','/growth-demo']]){
+     await evaluate('document.querySelector('+JSON.stringify('label[for="mj-transform-'+id+'"]')+').click()');
+     const state=await evaluate("({panels:[...document.querySelectorAll('.mj-transform-panel')].filter(x=>x.getClientRects().length).map(x=>({route:x.querySelector('.ga-button').getAttribute('href'),steps:x.querySelectorAll('li').length})),before:document.getElementById('magnum-compare-before').checked})");
+     check(state.panels.length===1&&state.panels[0].route===route&&state.panels[0].steps===3,label+' MAJESTY M02.2 journey '+id,state);
+    }
+    await evaluate("document.querySelector('label[for=mj-transform-create]').click()");
     // MAJESTY M01: measure the 19 numbered mastheads, excluding the separate hero.
     const mastheads=await evaluate("([...document.querySelectorAll('.sovereign-scene-heading')].map(h=>{const a=h.querySelector('.sovereign-scene-index'),b=h.querySelector('.ga-kicker'),t=h.querySelector('h2'),r=h.getBoundingClientRect(),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect(),tr=t.getBoundingClientRect();return {label:b.textContent,inside:ar.left>=r.left-1&&br.right<=r.right+1&&tr.right<=r.right+1,above:Math.max(ar.bottom,br.bottom)<=tr.top+1,overlap:ar.right>br.left+1,fontA:parseFloat(getComputedStyle(a).fontSize),fontB:parseFloat(getComputedStyle(b).fontSize),title:parseFloat(getComputedStyle(t).fontSize)}}))");
     check(mastheads.length===19&&mastheads.every(x=>x.inside&&x.above&&!x.overlap&&x.fontA>=12&&x.fontB>=12&&x.title>=30),label+' MAJESTY M01 editorial mastheads',mastheads);

@@ -54,7 +54,7 @@ export function renderCommercialFlagship(query,collections,renderROI){
  const hero=renderArrival({fallback:architecture(),link});
  const sections=[
  hero,
- scene('l02','THE TRANSFORMATION','One idea. An entire world.','<p class="ga-intro">From the first impression online to the last moment of a stay: a single hotel identity connects every experience.</p>'+renderTransformationComparison()+renderTransformation()+flow(['Hotel identity','Website & brand','Direct bookings','Guest experience','Hotel operations','Business growth'])),
+ scene('l02','THE TRANSFORMATION','One idea. An entire world.','<p class="ga-intro">From the first impression online to the last moment of a stay: a single hotel identity connects every experience.</p>'+renderTransformationComparison()+renderTransformation()),
  scene('l03','ARCHITECT','Imagine it. Describe it. Make it yours.','<p class="ga-intro">Meet your guided design environment. Explore three directions, then continue into the studio.</p>'+renderLivingArchitect(),'r2-architect-scene'),
  scene('l04','PREMIUM WEBSITES','A website worthy of your hotel.','<p class="ga-intro">Your own brand, your own digital presence, your own guest relationship. Switch the page and screen size to explore.</p>'+renderWebsiteShowcase(),'r2-website-scene'),
  scene('l05','THE COLLECTIONS','Twelve worlds. One unmistakable identity.','<p class="ga-intro">Twelve architectural directions. Explore individual concept properties and find a direction for yours.</p>'+gallery,'r2-worlds-scene'),
