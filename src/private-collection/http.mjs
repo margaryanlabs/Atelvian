@@ -1,3 +1,4 @@
+import {conceptAsset} from './signature-media.mjs';
 import {collectionPage} from './renaissance-design.mjs';
 import {readFile} from 'node:fs/promises';
 import {join,isAbsolute} from 'node:path';
@@ -90,6 +91,11 @@ export function createCollection({root=process.env.ATELVIAN_COLLECTION_DIR,now=D
     const isPost=req.method==='POST';
     if(!isPost && req.method!=='GET') return send(405,'Method not allowed','text/plain');
     if(first==='assets') {
+      if(second==='concept-media'){
+        if(isPost||rest.length!==2)return notFound();
+        const image=conceptAsset(rest[0],rest[1]);
+        return image?file(image,true):notFound();
+      }
       if(isPost||rest.length||!types.test(second)) return notFound();
       return file(join(assets,second), !['collection.css','collection.js','renaissance.css'].includes(second));
     }
