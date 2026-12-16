@@ -1,3 +1,4 @@
+import {livingOperations} from './signature-operations.mjs';
 import {searchStudio} from './signature-discovery.mjs';
 import {guestExperience,operationsExperience,ownerExperience} from './renaissance-experience.mjs';
 import {growthExperience,ecosystem,proposal,activation,finale} from './renaissance-commercial.mjs';
@@ -127,18 +128,7 @@ export function presentation(c) {
   scene('rn-opening rn-revenue-scene',revenueExperience(c,model));
 
   scene('rn-opening rn-guest-scene',guestExperience(c));
-  scene('rn-opening rn-operations-scene',operationsExperience(c,`<div class="imperial-operations" data-tabs>
-      <div class="imperial-ops-head"><span>ATELVIAN / SERVICE ORCHESTRATION</span><small>${t('Interactive simulation','Интерактивная симуляция')}</small></div>
-      <div class="tab-bar" role="group" aria-label="${t('Service journey','Путь запроса')}">${[t('Requested','Запрос'),t('Assigned','Назначен'),t('Cleaning','Уборка'),t('Ready','Готов')].map((label,i)=>`<button type="button" aria-pressed="${i===0}"><small>${pad(i+1)}</small>${label}</button>`).join('')}</div>
-      ${[
-        [t('Cleaning requested','Уборка запрошена'),t('New request','Новая заявка'),t('Awaiting assignment','Ожидает назначения')],
-        [t('Request confirmed','Запрос подтверждён'),t('Assigned to team','Передано службе уборки'),t('Task received','Задача получена')],
-        [t('Your room is being cleaned','Ваш номер убирают'),t('Service in progress','Услуга выполняется'),t('Cleaning in progress','Идёт уборка')],
-        [t('Your room is ready','Ваш номер готов'),t('Request completed','Заявка выполнена'),t('Room ready','Номер готов')]
-      ].map((state,i)=>`<article${i?' hidden':''}><div class="imperial-ops-progress" aria-hidden="true">${Array.from({length:4},(_,j)=>`<span class="${j<=i?'done':''}"></span>`).join('')}</div>
-      <div class="imperial-ops-devices">${[[t('Guest','Гость'),'globe',url('guest',{view:'services'},'requests')],[t('Reception','Ресепшен'),'grid',url('owner',{view:'reception'},'requests')],[t('Housekeeping','Уборка'),'check',url('owner',{view:'housekeeping'},'requests')]].map(([role,glyph,href],j)=>`<a class="imperial-ops-device" href="${href}"><div class="imperial-ops-role">${icon(glyph)}<span>${role}</span></div><small>${t('Room','Номер')} ${e(guest.room.label)}</small><h3>${state[j]}</h3><span class="imperial-ops-state"><i></i>${i===3?t('Complete','Готово'):t('Step','Этап')+' '+pad(i+1)}</span><span class="imperial-ops-link">${t('Open demo','Открыть демо')} ${icon('up')}</span></a>`).join('')}</div>
-      <p class="imperial-ops-caption">${[t('A guest asks for cleaning from their phone.','Гость запрашивает уборку со смартфона.'),t('Reception assigns the request to the team.','Ресепшен назначает заявку сотруднику.'),t('The team updates progress; the guest can follow it.','Команда обновляет статус, а гость видит ход уборки.'),t('The team marks the task complete.','Команда отмечает задачу выполненной.')][i]}</p></article>`).join('')}
-      <small class="imperial-ops-note">${t('Illustration only. Open the guest and owner demos to change actual session state.','Иллюстрация. Откройте демо гостя и владельца, чтобы изменить состояние текущей сессии.')}</small></div>`));
+  scene('rn-opening rn-operations-scene',operationsExperience(c,livingOperations(c)));
   scene('rn-opening rn-owner-scene',ownerExperience(c));
 
   scene('rn-opening rn-growth-scene',growthExperience(c));
