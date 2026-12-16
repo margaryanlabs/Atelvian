@@ -1870,3 +1870,21 @@
  .pf-studio-items>div{grid-template-columns:minmax(0,1fr)}
  .renaissance [data-sg-viewer].pf-immersive[data-sg-mode=fold] .rn-browser figure img{height:240px}
 }
+
+
+/* P12.1 — session snapshot, separate from illustrative route animation. */
+.pf-session-journey{display:grid;gap:16px;padding:clamp(16px,2.8vw,32px);background:#152a23;color:#f4f0e7;border:1px solid #617468;min-width:0}
+.pf-session-journey header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pf-session-journey header>div{display:grid;gap:6px;min-width:0}
+.pf-session-journey .rn-kicker{color:#d4bc92}
+.pf-session-journey h4{font:400 clamp(24px,3vw,38px)/1.1 var(--rn-serif);margin:0;color:inherit}
+.pf-session-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pf-session-stats>div{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid #617468;min-width:0}
+.pf-session-stats strong{font:500 clamp(24px,3vw,40px)/1 var(--rn-sans);font-variant-numeric:tabular-nums}
+.pf-session-stats small,.pf-session-journey>small{font-size:12px;line-height:1.5;color:#cdd8cc;overflow-wrap:anywhere}
+.pf-session-next{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pf-session-next>span{font-size:13px;color:#d4bc92}
+.pf-session-journey .text-link{color:#f4f0e7;min-height:44px}
+.pf-session-journey .cta{background:#f4f0e7;color:#152a23;min-height:44px;white-space:normal}
+.pf-session-journey a:focus-visible{outline:2px solid #e3cda5;outline-offset:3px}
+@media(max-width:740px){.pf-session-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-session-next{align-items:flex-start;flex-direction:column}.pf-session-next .cta{width:100%;justify-content:center}}
