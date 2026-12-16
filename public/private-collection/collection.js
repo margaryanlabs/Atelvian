@@ -46,6 +46,33 @@ for (const group of all('[data-tabs]')) {
   });
 }
 
+// Renaissance: independently controlled journey, with nested provider tabs untouched.
+for(const journey of all('[data-rn-journey]')){
+  const steps=[...journey.querySelectorAll('[data-rn-step]')];
+  const panels=[...journey.querySelectorAll('[data-rn-panel]')];
+  const status=journey.querySelector('[data-rn-status]');
+  if(steps.length!==3||panels.length!==3||!status) continue;
+  function move(index,focus=false){
+    if(!Number.isInteger(index)||index<0||index>=panels.length) return;
+    for(const [i,button] of steps.entries()){
+      button.setAttribute('aria-pressed',String(i===index));
+      panels[i].hidden=i!==index;
+    }
+    status.textContent=steps[index].querySelector('strong').textContent+' · '+(index+1)+' / '+steps.length;
+    if(focus)steps[index].focus({preventScroll:true});
+  }
+  for(const button of steps){
+    button.addEventListener('click',()=>move(Number(button.dataset.rnStep)));
+    button.addEventListener('keydown',event=>{
+      const i=Number(button.dataset.rnStep);
+      const n=event.key==='ArrowRight'?(i+1)%3:event.key==='ArrowLeft'?(i+2)%3:event.key==='Home'?0:event.key==='End'?2:-1;
+      if(n<0)return;
+      event.preventDefault();event.stopPropagation();move(n,true);
+    });
+  }
+  for(const button of journey.querySelectorAll('[data-rn-next]'))button.addEventListener('click',()=>move(Number(button.dataset.rnNext),true));
+}
+
 for (const form of all('form.booking')) {
   const {room,guests,arrival,departure}=form.elements;
   room.addEventListener('change',()=>{
