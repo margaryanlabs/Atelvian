@@ -175,6 +175,17 @@ function bindStudioTransport(viewer,pageTabs,previews){
  sync();
 }
 
+function studioViewportState(viewer){
+ const device=viewer.dataset.sgMode==='mobile'?'.rn-phone':'.rn-browser';
+ const node=viewer.querySelector('.rn-device-pair:not([hidden]) '+device+' .pf-site-viewport');
+ return node?{node,top:node.scrollTop,left:node.scrollLeft}:null;
+}
+function restoreStudioViewport(state){
+ if(!state)return;
+ state.node.scrollTop=state.top;
+ state.node.scrollLeft=state.left;
+}
+
 // Signature viewer: one readable device at a time, same tab state in expanded mode.
 for(const host of all('[data-sg-viewer-host]')){
   const viewer=host.querySelector('[data-sg-viewer]');
@@ -220,14 +231,16 @@ for(const host of all('[data-sg-viewer-host]')){
   expand.addEventListener('click',()=>{
     if(dialog.open||typeof dialog.showModal!=='function')return;
     savedY=window.scrollY;
+    const viewportState=studioViewportState(viewer);
     // Preserve the original document height while moving the interactive node.
     host.style.minHeight=host.getBoundingClientRect().height+'px';
     host.classList.add('sg-expanded');
     slot.append(viewer);
-    try{dialog.showModal();expand.setAttribute('aria-expanded','true');expand.hidden=true;dialog.querySelector('[data-close]').focus({preventScroll:true});revealImages(viewer)}
-    catch{host.insertBefore(viewer,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height');expand.hidden=false;expand.setAttribute('aria-expanded','false')}
+    try{dialog.showModal();expand.setAttribute('aria-expanded','true');expand.hidden=true;dialog.querySelector('[data-close]').focus({preventScroll:true});revealImages(viewer);restoreStudioViewport(viewportState)}
+    catch{host.insertBefore(viewer,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height');expand.hidden=false;expand.setAttribute('aria-expanded','false');restoreStudioViewport(viewportState)}
   });
   dialog.addEventListener('close',()=>{
+    const viewportState=studioViewportState(viewer);
     host.insertBefore(viewer,dialog);
     host.classList.remove('sg-expanded');
     host.style.removeProperty('min-height');
@@ -235,6 +248,7 @@ for(const host of all('[data-sg-viewer-host]')){
     expand.hidden=false;
     expand.setAttribute('aria-expanded','false');
     expand.focus({preventScroll:true});
+    restoreStudioViewport(viewportState);
   });
 }
 // Signature Discovery Studio: replay only on deliberate input; no external search.
