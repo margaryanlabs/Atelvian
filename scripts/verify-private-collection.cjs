@@ -55,6 +55,29 @@ async function audit(browser,origin,code) {
     assert.ok(await page.locator('.imperial-website article').nth(i).isVisible());
     assert.equal(await page.locator('.imperial-website article:visible').count(),1);
   }
+  for(const [width,height] of [[1440,900],[829,690],[390,844]]){
+    await page.setViewportSize({width,height});
+    await page.locator('#website').scrollIntoViewIfNeeded();
+    for(const mode of ['desktop','fold','mobile']){
+      await page.locator('[data-sg-mode-button="'+mode+'"]').click();
+      assert.equal(await page.locator('[data-sg-viewer]').getAttribute('data-sg-mode'),mode);
+      assert.equal(await page.locator('.rn-device-pair:visible').count(),1);
+      assert.equal(await page.locator('.rn-browser:visible').count(),mode==='mobile'?0:1);
+      assert.equal(await page.locator('.rn-phone:visible').count(),mode==='mobile'?1:0);
+      await verify();
+    }
+    await page.locator('.rn-device-tabs button').nth(2).click();
+    await page.locator('[data-sg-expand]').click();
+    assert.ok(await page.locator('[data-sg-dialog]').isVisible());
+    assert.equal(await page.locator('[data-sg-dialog] [data-sg-viewer]').count(),1);
+    assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
+    await shot('signature-viewer-'+width);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>!document.querySelector('[data-sg-dialog]').open);
+    assert.equal(await page.locator('[data-sg-dialog] [data-sg-viewer]').count(),0);
+    assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
+  }
+  await page.setViewportSize({width:1440,height:900});
   await click('.counter');
   await click('#chapters a[href="#discovery"]');
   for(let i=0;i<5;i++){
