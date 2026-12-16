@@ -141,3 +141,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - Five specimen guides shared by landing and Brand Studio, with placement, proposed medium, actual A5 SVG size, required approval. All twelve collection links directly selectable. Existing 60 vector files unchanged; added production proof disclaimer (dimensions, bleed, CMYK, fonts, material and accessibility).
 - Public QR, reception verification and private credential clearly separated on landing and entry page. Original QR matrices and destinations untouched. No live pairing, digital key issuance, NFC or manufacturing claims.
 - Native regression tests added; physical scan, print proof and visual device acceptance remain pending.
+
+## M08 third increment — Owner Command review priorities
+- M08.2 commit a3a94b32aadabbccc2d5a8e4e043578e17faaa44 live 13:10:38 UTC; native suite 374/374.
+- Shared operational priorities derived from supplied room/task records: active privacy, missing privacy coverage, inspection required, rooms needing cleaning, new and assigned tasks. Stable review order, counts may overlap; no urgency score or automated dispatch. Unknown privacy is not off.
+- Added responsive review panel to flagship Today/Operations and isolated standalone owner overview/operations. Links to corresponding existing workspace pages. Existing ledger, independent room readiness and payment states preserved. No mutations or production resources.
+- Native regressions added; browser and physical acceptance pending.

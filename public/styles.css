@@ -3195,3 +3195,17 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .guest-entry .mj-entry-boundary ol{display:grid;gap:.7rem;padding-left:1.3rem}
 .guest-entry .mj-entry-boundary li p{font-size:.875rem;line-height:1.5;margin:.3rem 0}
 @media(max-width:699px){.im-brand-studio .mj-brand-directory{grid-template-columns:repeat(3,minmax(0,1fr))}.im-brand-studio .mj-brand-directory a{font-size:.8125rem}.im-brand-studio .sv-brand-assets .ga-link{display:flex;align-items:center;min-height:48px}}
+
+/* MAJESTY M08.3 — actionable review without invented urgency or live alerts. */
+:is(.sovereign,.im-owner-command) .mj-command-priorities{margin:1rem 0;padding:clamp(1rem,3vw,1.4rem);background:#fffdf8;color:#142c25;border:1px solid #c9bba6;border-left:4px solid #937657;border-radius:4px}
+:is(.sovereign,.im-owner-command) .mj-priority-heading h3{font:400 clamp(1.45rem,3vw,2rem)/1.2 Georgia,serif;margin:.4rem 0}
+:is(.sovereign,.im-owner-command) .mj-priority-heading p,:is(.sovereign,.im-owner-command) .mj-priority-note{font-size:.875rem;line-height:1.5;color:#526157}
+:is(.sovereign,.im-owner-command) .mj-priority-list{display:grid;gap:.5rem;margin:.85rem 0}
+:is(.sovereign,.im-owner-command) .mj-priority-list article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem .9rem;align-items:start;padding:.85rem;border:1px solid #ded5c6;background:#f8f5ee}
+:is(.sovereign,.im-owner-command) .mj-priority-list article[data-priority="privacy"]{border-left:3px solid #937657;background:#f5e9d9}
+:is(.sovereign,.im-owner-command) .mj-priority-list article small{font-size:.75rem;line-height:1.4;letter-spacing:.05em;color:#526157}
+:is(.sovereign,.im-owner-command) .mj-priority-list article h4{font:600 1rem/1.4 system-ui,sans-serif;margin:.25rem 0;color:#142c25}
+:is(.sovereign,.im-owner-command) .mj-priority-list article p{font-size:.875rem;line-height:1.5;color:#35483d;margin:.2rem 0}
+:is(.sovereign,.im-owner-command) .mj-priority-count{font:400 1.75rem/1.2 Georgia,serif;color:#142c25;min-width:2ch;text-align:center}
+:is(.sovereign,.im-owner-command) .mj-priority-list article a{grid-column:1/-1;min-height:44px;display:inline-flex;align-items:center;color:#142c25;font-size:.875rem}
+@media(max-width:699px){:is(.sovereign,.im-owner-command) .mj-command-priorities{padding:.85rem}:is(.sovereign,.im-owner-command) .mj-priority-list article a{min-height:48px}}
