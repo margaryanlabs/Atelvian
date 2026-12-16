@@ -290,3 +290,9 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - IMPLEMENTED: 53adab9 adds localized in-page concept chapter navigation (materials, gallery only for an approved pack, apply), stable anchors and a next-world editorial teaser with a clearly identified architectural study. d975c69 adds scoped responsive styles, contrast inherited from hotel ink/paper, visible focus and reduced-motion behavior.
 - 93547ad extends the existing 24-page bilingual HTTP regression loop with chapter target uniqueness, teaser and gallery-boundary assertions. Tests added, not executed: push workflow query returned no runs. Browser and deployment acceptance remain pending.
 - No media pack approved, no changes to reservation, guest or private session logic, production, SOMI or paid resources.
+
+
+### P09.3 — Signature Motion
+- d14082f adds an isolated standalone-concept intersection observer for one-shot chapter motion. It disconnects on pagehide/hidden/reduced-motion, resumes unseen targets, clears animation on focus and animationend, and does not intercept scrolling or hide content. 15/15 deterministic assertions executed on the exact function committed (mock DOM, observer, media preference and page lifecycle; not a real browser).
+- 7bb9e14 adds transform-only 12px entrance (480ms desktop/Fold, 320ms narrow mobile), with reduced-motion and focus safeguards. f3d7591 adds optional browser regression for motion preference and chapter anchor navigation; not executed. No frame-rate, physical Fold or visual acceptance claim.
+- No preview deployment, approved media, production, SOMI, database or paid-resource change.
