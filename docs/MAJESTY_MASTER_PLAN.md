@@ -164,3 +164,9 @@ Scoped heading rhythm and readable intros, no new product features. Keep existin
 - M09.1 commit df092b6fe0e77c5a1e99d68c8b2a9f82e5215eab live 13:33:52 UTC; native suite 380/380.
 - AURORA now groups recorded structural findings by severity and affected page, shared across landing and standalone SEO. Links to independent Architect reference pages, explicitly not the audited draft. Existing flat audit retained. No crawl, indexing verification, ranking, external provider connection or production changes.
 - Native tests added; browser/device review pending.
+
+## M10 — incremental direct booking costs and break-even
+- M09.2 commit fd4051f773b826d83f4d5d655b9f1b2e739b2a8b live 13:37:28 UTC; native suite 382/382.
+- Optional directCostRate (0–100% of shifted booking value) and extraMonthlyCost (0–100000 USD) are included in monthly and first-year net, setup payback, break-even and sensitivity. Both default to zero. Gross commission saving remains distinct from net benefit.
+- Baseline: $756 gross monthly savings, $707 net, $7985 first-year net. At 3% incremental variable cost and $100 extra monthly cost: $151.20 variable cost, $455.80 monthly net, $4970.60 first-year net. Break-even can be unreachable. Conditional scenarios, not forecasts.
+- Shared GET form and cost bridge updated; no subscription or billing changes. Native regressions added; visual acceptance pending.

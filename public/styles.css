@@ -3256,3 +3256,11 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 :is(.sovereign,.growth-experience) .mj-page-review li small{font-size:.75rem;color:#526157}
 :is(.sovereign,.growth-experience) .mj-page-review a{min-height:48px;display:inline-flex;align-items:center;color:#142c25;font-size:.875rem}
 @media(max-width:699px){:is(.sovereign,.growth-experience) .mj-page-review{grid-template-columns:minmax(0,1fr)}}
+
+/* MAJESTY M10 — optional incremental cost assumptions. */
+.sovereign .mj-roi-costs{margin:1rem 0;padding:.85rem;border:1px solid #937657;background:#fffdf8;color:#142c25}
+.sovereign .mj-roi-costs summary{display:flex;align-items:center;min-height:48px;font-size:.9375rem;font-weight:600;cursor:pointer}
+.sovereign .mj-roi-costs .magnum-roi-fields{margin:.6rem 0}
+.sovereign .mj-roi-costs p{font-size:.8125rem;line-height:1.55;color:#526157}
+.sovereign .mj-roi-costs input{min-height:48px}
+.sovereign .mj-roi-costs :is(summary,input):focus-visible{outline:3px solid #937657;outline-offset:2px}
