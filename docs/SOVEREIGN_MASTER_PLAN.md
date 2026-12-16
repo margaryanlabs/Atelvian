@@ -89,3 +89,10 @@ Source: owner mobile recording 1000072680.mp4 and subsequent visual review. Subj
 - Shared service illustrations and descriptions with guest catalogue. Added bounded sample quantity (1–10), unit price and calculated total, plus handoff into an independent staff replay with the same service and quantity.
 - Staff replay uses existing commerce.request and scoped manager projection; default breakfast sample preserved. No real orders, payments, role changes or persistent writes. No shared live queue.
 - Existing GEL prices unchanged. Responsive styling and three regression tests added; final build and physical-device acceptance are separate.
+
+
+## S10 implementation — AURORA & HORIZON
+- Shared illustrative search browser includes page snippets, navigation labels, an empty AI answer area and a technical inspection panel. Explicitly not an actual Google result or observed indexing/placement.
+- HORIZON offers bounded provider, research intent and target locale controls. The English template and selected locale are displayed distinctly. The controls configure a research specimen only; no provider queries, translated results, mentions, citations or observations are generated.
+- Evidence inspector explicitly marks missing measurements. Existing PROMPTENCE observation contract unchanged. Shared four-step growth evidence journey connects structural readiness, search, AI discovery and illustrative reservation attribution without implying causality or rankings.
+- Dedicated growth preview and L15 use the same components. Responsive styles and three regression tests added. Production integrations, credentials and provider data remain untouched; browser/device acceptance pending.
