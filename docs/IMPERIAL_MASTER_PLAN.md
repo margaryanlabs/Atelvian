@@ -37,3 +37,10 @@ No critical contrast, clipping, interaction or broken image defects. All routes 
 - Established twelve approved color tokens, display/UI font stacks, seven spacing tokens, shared 48px control size, radius, focus/rule and subdued shadow. Native Georgia and system UI remain until licensed font files and real loading measurements are available.
 - Applied differentiated scene spacing, hierarchy, ivory editorial and porcelain product surfaces, dark statement surfaces, consistent control typography, top-level frame treatment and commercial price-card alignment. Scoped shared tokens to existing sovereign owner, team, guest and growth previews; no hotel collection palette replacement.
 - Added three native regression tests. Actual screenshots, font licensing, exact component contrast and responsive visual acceptance remain open. I03 will address adaptive layout behavior rather than duplicate the design system.
+
+
+## I03 implementation — Adaptive Architecture
+- Added scoped 700–1100 CSS-pixel dual-pane layouts for Architect, guest preview, Synapse, Command, room operations, Growth evidence and Intelligence Core. Owner preview restores a compact persistent rail where height permits. Width-based breakpoints are not device identification.
+- Below 700px, single-column workspace presentation remains; staff navigation is a visible two-column grid, guest navigation wraps labels and respects safe-area padding. Short-height guest navigation and owner rail no longer remain sticky. Form controls retain readable sizes on narrow screens.
+- Native input markup and URLs unchanged. Browser acceptance now checks computed pair geometry, navigation bounds and selected radio state when resizing 390 → 829 → 390. Three regression tests protect the implementation contract.
+- Actual browser and physical Fold testing remain pending. No claim of device-specific acceptance, keyboard detection or persistence across reloads. I04 will focus on cinematic identity. No production, data, billing or security changes.
