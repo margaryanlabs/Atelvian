@@ -6,6 +6,29 @@ export const journeys=Object.freeze({
  service:Object.freeze(['guest','staff','owner','guest']),
  management:Object.freeze(['owner','growth','website'])
 });
+function sessionJourneyState({tasks,inquiries}){
+ const active=tasks.filter(r=>['requested','assigned','accepted','in_progress'].includes(r.status));
+ const awaiting=active.filter(r=>r.status==='requested');
+ const finished=tasks.filter(r=>r.status==='completed');
+ const next=awaiting[0]??active[0];
+ return {open:active.length,awaiting:awaiting.length,completed:finished.length,inquiries:inquiries.length,
+  destination:next?(next.status==='requested'?'reception':next.kind==='maintenance'?'maintenance':'housekeeping'):finished.length?'guest':'concierge'};
+}
+function sessionJourneyPanel(c){
+ const {t,url,session}=c;
+ const state=sessionJourneyState(session.scenario.view());
+ const routes={
+  concierge:[url('guest',{view:'concierge'},'concierge'),t('Start with concierge','Начать с консьержа')],
+  reception:[url('owner',{view:'reception',filter:'requested'},'requests'),t('Assign at reception','Назначить на ресепшене')],
+  maintenance:[url('owner',{view:'maintenance'},'requests'),t('Continue in maintenance','Продолжить в техслужбе')],
+  housekeeping:[url('owner',{view:'housekeeping'},'requests'),t('Continue in housekeeping','Продолжить в службе уборки')],
+  guest:[url('guest',{view:'services'},'requests'),t('Review guest request status','Проверить статус у гостя')]
+ };
+ const [href,label]=routes[state.destination];
+ const stats=[[state.inquiries,t('Direct inquiries','Прямые заявки')],[state.open,t('Open service requests','Открытые запросы')],[state.awaiting,t('Awaiting assignment','Ожидают назначения')],[state.completed,t('Completed requests','Выполненные запросы')]];
+ return `<section class="pf-session-journey" data-pf-session-journey><header><div><span class="rn-kicker">${t('Shared demo session','Общая демосессия')}</span><h4>${t('Continue your actual demo','Продолжите вашу демосессию')}</h4></div>${action(url('',{},'ecosystem'),t('Refresh snapshot','Обновить состояние'),'arrow','text-link')}</header><div class="pf-session-stats">${stats.map(([value,name])=>`<div><strong>${value}</strong><small>${name}</small></div>`).join('')}</div><div class="pf-session-next"><span>${t('Suggested next action','Следующее действие')}</span>${action(href,label,'up')}${action(url('owner',{view:'reservations'},'inquiries'),t('Review direct inquiries','Посмотреть прямые заявки'),'arrow','text-link')}</div><small>${t('Snapshot of this demo session at page load. Refresh to see changes. No real guest or hotel records.','Состояние текущей демосессии при загрузке страницы. Обновите для просмотра изменений. Без реальных записей гостей или отеля.')}</small></section>`;
+}
+
 export function connectedUniverse(c){
  const {h,t,url}=c;
  const modules=[
@@ -27,6 +50,7 @@ export function connectedUniverse(c){
  const label=id=>{const m=modules.find(m=>m[0]===id);return t(m[2],m[3])};
  return `<div class="rn-ecosystem-map pf-connected" data-sg-ecosystem data-active="growth">
  <header class="sg-universe-head"><div><span class="rn-kicker">ATELVIAN / CONNECTED UNIVERSE</span><h3>${t('One connected operating layer','Единая операционная среда')}</h3></div><small>${t('Illustrative flows · Shared demo session','Иллюстрация потоков · Общая демосессия')}</small></header>
+ ${sessionJourneyPanel(c)}
  <div class="pf-universe-routebar"><div><span class="rn-kicker">${t('Active journey','Активный сценарий')}</span><strong data-pf-route-title>${names.discovery}</strong></div><div class="pf-universe-transfer"><span data-pf-from>—</span>${icon('arrow')}<strong data-pf-to>${label('growth')}</strong></div><span data-pf-route-count role="status">1 / 4</span><progress data-pf-route-progress max="4" value="1" aria-label="${t('Journey progress','Ход сценария')}"></progress></div>
  <div class="sg-universe-layout">
  <div class="sg-universe-orbit"><svg viewBox="0 0 600 570" role="img" aria-label="${t('Six connected modules around one hotel','Шесть связанных модулей вокруг отеля')}">
