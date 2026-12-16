@@ -200,3 +200,12 @@ export function createCollection({root=process.env.ATELVIAN_COLLECTION_DIR,now=D
     return send(200,await pages[page](c,pass));
   };
 }
+
+
+// Only the existing public, fictional Render preview runs the release gate before
+// the service entrypoint can bind its health port. Production and other services
+// are deliberately excluded; the temporary pool is discarded after verification.
+if(process.env.RENDER_SERVICE_ID==='srv-dcgsgis0916s7394dkh0'&&process.env.RENDER_GIT_BRANCH==='feature/private-collection'){
+  const {verifySignaturePreview}=await import('./signature-smoke.mjs');
+  await verifySignaturePreview(createCollection({root:''}),preview);
+}
