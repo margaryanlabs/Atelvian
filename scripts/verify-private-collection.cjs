@@ -295,10 +295,31 @@ async function audit(browser,origin,code) {
     }
     console.log('Browser: 12 fictional concepts at '+width);
   }
+  await page.setViewportSize({width:829,height:690});
+  for(const [period,count] of [[3,3],[7,7],[30,7]]){
+    await page.goto(root+'/preview/owner?view=analytics&period='+period+'&lang=en');
+    assert.ok(await page.locator('.pf-executive-workspace').isVisible());
+    assert.equal(await page.locator('.rn-owner-sidebar').isVisible(),false);
+    assert.equal(await page.locator('.pf-exec-table tbody tr').count(),count);
+    assert.match(await page.locator('.pf-exec-toolbar nav [aria-current]').textContent(),new RegExp('^'+period+' '));
+    await verify();
+  }
+  await page.goto(root+'/preview/growth?mode=lab&lang=en');
+  assert.ok(await page.locator('[data-pf-growth-lab]').isVisible());
+  assert.equal(await page.locator('.sg-growth-actions').count(),0);
+  assert.equal(await page.locator('[data-pf-lab-ctr]').textContent(),'5.0%');
+  await page.locator('[data-pf-lab-field="impressions"]').fill('0');
+  assert.equal(await page.locator('[data-pf-lab-ctr]').textContent(),'—');
+  await page.locator('[data-pf-lab-reset]').click();
+  assert.equal(await page.locator('[data-pf-lab-conversion]').textContent(),'5.0%');
+  await verify();
+  await page.goto(root+'/preview/growth?lang=en');
+  assert.equal(await page.locator('[data-pf-growth-lab]').count(),0);
+  assert.ok(await page.locator('.sg-growth-actions').isVisible());
   for(const [width,height] of [[1920,1080],[1440,900],[1100,800],[1024,768],[884,690],[829,690],[768,1024],[740,900],[600,800],[390,844],[320,620],[884,400]]) {
     await page.setViewportSize({width,height});
     for(const suffix of ['','?lang=ru','/website?design=signature','/website?design=heritage','/website?design=metropolitan&lang=ru',
-      '/website?design=coastal',...['imperial','mediterranean','alpine','nordic','urban-loft','wellness','desert','avant-garde'].map(id=>'/website?design='+id+'&lang=ru'),'/guest?lang=ru','/guest?view=concierge&lang=ru','/guest?view=services&lang=ru','/guest?view=stay&lang=ru',...['dining','experiences','requests','guide','notifications','feedback'].map(id=>'/guest?view='+id+'&lang=ru'),'/owner?lang=ru','/owner?view=reception&lang=ru','/owner?view=housekeeping&lang=ru','/owner?view=maintenance&lang=ru','/owner?view=economics&lang=ru','/owner?view=reservations&lang=ru','/growth?lang=ru','/invitation?lang=ru']) {
+      '/website?design=coastal',...['imperial','mediterranean','alpine','nordic','urban-loft','wellness','desert','avant-garde'].map(id=>'/website?design='+id+'&lang=ru'),'/guest?lang=ru','/guest?view=concierge&lang=ru','/guest?view=services&lang=ru','/guest?view=stay&lang=ru',...['dining','experiences','requests','guide','notifications','feedback'].map(id=>'/guest?view='+id+'&lang=ru'),'/owner?lang=ru','/owner?view=reception&lang=ru','/owner?view=housekeeping&lang=ru','/owner?view=maintenance&lang=ru','/owner?view=economics&lang=ru','/owner?view=reservations&lang=ru','/owner?view=analytics&period=3&lang=ru','/owner?view=analytics&period=30&lang=ru','/growth?lang=ru','/growth?mode=lab&lang=ru','/invitation?lang=ru']) {
       await page.goto(root+'/preview'+suffix);
       await verify();
       if(width===390||width===1440) await shot(width+'-'+suffix.replace(/[^a-z]/gi,''));
