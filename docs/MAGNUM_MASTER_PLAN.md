@@ -55,3 +55,10 @@ No SOMI INN changes, no real customer data, no paid infrastructure, no schema ch
 - L10: editorial print specimen presentation and staged entry explanation; fixed localhost QR and vector assets retained. Production HTTPS QR, verified stay pairing, NFC and physical device scans remain pending.
 - L11: three interactive brand previews with collection initials and direct links to welcome card, room plaque and reception SVGs; all twelve collections remain accessible through existing Brand Studio.
 - Added test/magnum-guest.test.mjs. Test execution, keyboard and browser/device acceptance pending. No production, access-control, data or external service changes.
+
+
+## M06 implementation — code submitted, acceptance pending
+- L12: owner dashboard overview, confirmed booking value separated from received cash and revenue, five workspace tabs retained, mobile links to website, growth, membership and staff workspace.
+- L13: four housekeeping stages from the existing reference engine plus privacy mode; one registered sample room, no invented inventory. In privacy mode staff replay retains an accepted task while the guest replay blocks a new cleaning request; these are independent scenarios.
+- L14: shared fictional service catalog used by guest and staff adapters, commerce cards use reference engine prices and currency, sample order queue and order value shown separately from payment or revenue. Existing one breakfast order retained; no additional orders or live transactions.
+- Added test/magnum-command.test.mjs. Execution, full browser and real-device acceptance pending. No production deployment or changes to authorization, payments or hotel integrations.
