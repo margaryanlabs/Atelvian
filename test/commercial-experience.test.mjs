@@ -9,7 +9,7 @@ test('commercial landing keeps all scenes, unique ids and truthful preview state
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(ids.length,new Set(ids).size);
  assert.equal((html.match(/id="world-/g)||[]).length,12);
- assert.match(html,/Fictional hotels/);assert.match(html,/PROMPTENCE/);assert.match(html,/noindex,nofollow/);
+ assert.match(html,/Fictional hotels/);assert.match(html,/External evidence source not connected/);assert.match(html,/noindex,nofollow/);
 });
 test('commercial pages explain provisional pricing and expose working demo destinations',()=>{
  const pricing=renderCommercialPage('/pricing'),demo=renderCommercialPage('/experience');
