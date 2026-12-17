@@ -505,3 +505,9 @@ Baseline W02 `c354986e7315579cf5ac9be301915cabc2da71f8` (PR #9); W03 on isolated
 | W14 QA and controlled release | Not started in this audit cycle |
 
 Prior entries preserved. No business calculation, pricing, hotel profile, booking/payment action, shared session, database, API, external provider, or production changes.
+
+### W04 · A09–A11 · Discovery journey
+
+Consolidated seven frames into one controller with phase and channel selection, disclosure, manual replay and motion stops. Updated stale W02/W03 markup assertions. Baseline c2b4da1 had 289 passing tests and three outdated selectors, plus an outdated smoke label check. Corrected gate passed 479 HTTP checks. Baseline screenshots captured on 15 Chromium viewports.
+
+Parent `c2b4da1`. Candidate on `feature/signature-ux-w04-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.

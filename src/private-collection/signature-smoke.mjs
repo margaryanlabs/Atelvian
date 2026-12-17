@@ -31,7 +31,7 @@ export async function verifySignaturePreview(handler,profile){
    check(p.body.includes('pf-site-viewport')&&p.body.includes('pf-collection-state')&&p.body.includes('pf-growth-mode'),'perfection studios');
    check((p.body.match(/data-pf-auto-mode aria-pressed="true"/g)||[]).length===1,'adaptive mode initial control');
    check((p.body.match(/aria-haspopup="dialog" aria-expanded="false"/g)||[]).length>=2,'fullscreen controls initially collapsed');
-   check(/data-pf-mode-readout data-auto="[^"]+" data-desktop="[^"]+" data-fold="[^"]+" data-mobile="[^"]+"/.test(p.body),'localized mode labels');
+   check(/data-pf-mode-readout data-auto="[^"]+" data-desktop="[^"]+" data-tablet="[^"]+" data-fold="[^"]+" data-fold-compact="[^"]+" data-mobile="[^"]+"/.test(p.body),'localized mode labels');
    const deferred=[...p.body.matchAll(/<img\b[^>]*\bdata-pf-src="([^"]+)"[^>]*>/g)];
    check(deferred.length===6+4+profile.rooms.length-1,'deferred inactive image count');
    check(deferred.every(m=>! /\ssrc=/.test(m[0])&&m[1].startsWith(base+'/preview/media/')&&/\bwidth="\d+"[^>]*\bheight="\d+"/.test(m[0])),'deferred media dimensions and scope');

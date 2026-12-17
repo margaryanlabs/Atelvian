@@ -244,7 +244,7 @@ test('Signature discovery renders five labeled simulated modes in both languages
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
-    const panel=r.body.match(/<div class="imperial-search sg-search-studio" data-tabs data-sg-search>[\s\S]*?<dialog class="sg-viewer-dialog sg-search-dialog"/)?.[0];
+    const panel=r.body.match(/<div class="imperial-search sg-search-studio" data-sg-search>[\s\S]*?<dialog class="sg-viewer-dialog sg-search-dialog"/)?.[0];
     assert.ok(panel);
     assert.equal((panel.match(/<article class="sg-provider sg-provider-[0-4]"(?: hidden)?>/g)||[]).length,5);
     assert.equal((panel.match(/aria-pressed="true"/g)||[]).length,1);
@@ -283,10 +283,10 @@ test('Imperial website preview, revenue inputs, growth evidence and atelier pres
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
-    const website=r.body.match(/<div class="imperial-website rn-device-stage pf-immersive" data-tabs data-sg-viewer data-sg-mode="auto">[\s\S]*?<footer class="rn-editorial-foot">/)?.[0];
+    const website=r.body.match(/<div class="imperial-website rn-device-stage pf-immersive pc-studio" data-sg-viewer data-sg-mode="auto" data-sg-requested="auto" data-pf-active-page="0">[\s\S]*?<footer class="rn-editorial-foot">/)?.[0];
     assert.ok(website);
-    assert.equal((website.match(/<article class="rn-device-pair"(?: hidden)?>/g)||[]).length,4);
-    assert.match(r.body,/class="rn-reservation"/);
+    assert.equal((website.match(/<article class="rn-device-pair" data-pf-page-label="[^"]+"(?: hidden)?>/g)||[]).length,4);
+    assert.match(r.body,/class="rn-reservation pf-reservation"/);
     for(const key of ['adr','occupancy','otaShare','commission','shift'])assert.match(r.body,new RegExp('data-roi-field="'+key+'"'));
     assert.match(r.body,/data-direct-after/);
     assert.match(r.body,/class="rn-growth-readiness"/);
@@ -513,7 +513,7 @@ test('Renaissance commercial scenes distinguish readiness, sample data and the a
  for(const lang of ['en','ru']){
    const r=await request('/preview?lang='+lang);
    assert.equal(r.status,200);
-   for(const cls of ['rn-growth-readiness','rn-proposal-layout','rn-activation-stages','rn-finale sg-finale'])assert.ok(r.body.includes('class="'+cls+'"'));
+   for(const cls of ['rn-growth-readiness','rn-proposal-layout pf-proposal-edition','rn-activation-stages pf-activation','rn-finale sg-finale'])assert.ok(r.body.includes('class="'+cls+'"'));
    const growth=await request('/preview/growth?lang='+lang,r.cookie);
    assert.equal(growth.status,200);
    assert.equal((growth.body.match(/class="rn-growth-source"/g)||[]).length,5);
@@ -544,7 +544,7 @@ test('Renaissance uses fifteen stable scene anchors without legacy split frames'
   }
 });
 
-test('Signature website studio exposes one shared preview with three modes and expandable view',async t=>{
+test('Signature website studio exposes one shared preview with four manual modes and expandable view',async t=>{
   const request=await serve(t,createServer());
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
@@ -552,10 +552,10 @@ test('Signature website studio exposes one shared preview with three modes and e
     assert.match(r.body,/class="rn-arrival sg-arrival"/);
     assert.match(r.body,/class="sg-type-specimen"/);
     assert.equal((r.body.match(/data-sg-viewer data-sg-mode=/g)||[]).length,1);
-    assert.equal((r.body.match(/data-sg-mode-button="/g)||[]).length,3);
+    assert.equal((r.body.match(/data-sg-mode-button="/g)||[]).length,4);
     assert.match(r.body,/data-sg-dialog aria-label=/);
     assert.match(r.body,/data-sg-dialog-slot/);
-    assert.equal((r.body.match(/class="rn-device-pair"(?: hidden)?>/g)||[]).length,4);
+    assert.equal((r.body.match(/class="rn-device-pair" data-pf-page-label="[^"]+"(?: hidden)?>/g)||[]).length,4);
     assert.equal((r.body.match(/class="pf-studio-content"/g)||[]).length,8);
     assert.equal((r.body.match(/class="pf-studio-facts"/g)||[]).length,2);
     assert.equal((r.body.match(/class="pf-studio-steps"/g)||[]).length,2);
