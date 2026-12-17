@@ -1,4 +1,4 @@
-import {createAssetDelivery,sendPublicFile} from './asset-delivery.mjs';
+import {createAssetDelivery,createPublicFileDelivery} from './asset-delivery.mjs';
 import {conceptAsset} from './signature-media.mjs';
 import {collectionPage} from './renaissance-design.mjs';
 import {readFile} from 'node:fs/promises';
@@ -15,6 +15,7 @@ import {prepare,confirm,invitation,responseFor} from './invitation.mjs';
 
 const assets=fileURLToPath(new URL('../../public/private-collection/',import.meta.url));
 const releaseAsset=createAssetDelivery(new URL('../../public/private-collection/',import.meta.url));
+const publicFile=createPublicFileDelivery(assets);
 const pages={'':presentation,website,owner,guest,growth,invitation,collection:collectionPage};
 const mime={js:'text/javascript',css:'text/css',woff2:'font/woff2',svg:'image/svg+xml',webp:'image/webp'};
 const html='text/html; charset=utf-8';
@@ -88,10 +89,9 @@ export function createCollection({root=process.env.ATELVIAN_COLLECTION_DIR,now=D
     };
     const file=async(path,cache=false)=>{
       try {
-        const body=await readFile(path);
         const type=mime[path.split('.').pop()];
-        if(cache)return sendPublicFile(req,res,body,type);
-        send(200,body,type);
+        if(cache)return await publicFile(req,res,path,type);
+        send(200,await readFile(path),type);
       } catch { notFound() }
     };
     const [path,query]=req.url.split('?');
