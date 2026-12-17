@@ -180,32 +180,52 @@ function bindStudioImageSwipe(viewer,previews,step){
  }
 }
 
-function bindStudioTransport(viewer,pageTabs,previews){
- const prev=viewer.querySelector('[data-pf-studio-prev]'),next=viewer.querySelector('[data-pf-studio-next]'),top=viewer.querySelector('[data-pf-studio-top]'),position=viewer.querySelector('[data-pf-studio-position]');
- if(!prev||!next||!top||!position||!pageTabs.length)return;
- const current=()=>pageTabs.findIndex(b=>b.getAttribute('aria-pressed')==='true');
- const pad=n=>String(n).padStart(2,'0');
- function sync(){
-  const i=current();
-  if(i<0)return;
-  prev.disabled=i===0;next.disabled=i===pageTabs.length-1;
-  const label=previews[i]?.querySelector('.pf-site-navigation [aria-current="page"]')?.textContent.trim()||'';
-  position.textContent=pad(i+1)+' / '+pad(pageTabs.length)+(label?' · '+label:'');
+// W03 — a single presentation-only state. Auto measures the preview container;
+// Fold is a width-based composition, never a physical hinge/device assertion.
+function studioModeForWidth(width){
+ return width<560?'mobile':width<720?'fold':width<1040?'tablet':'desktop';
+}
+function createStudioSelection(count,initialWidth){
+ const modes=['auto','desktop','tablet','fold','mobile'];
+ let page=0,requested='auto',width=initialWidth>0?initialWidth:320;
+ function read(){
+  const mode=requested==='auto'?studioModeForWidth(width):requested;
+  return {page,requested,mode,split:mode==='fold'&&width>=580,narrow:width<780};
  }
- function step(delta){
-  const i=current(),j=i+delta;
-  if(i>=0&&j>=0&&j<pageTabs.length){pageTabs[j].click();sync()}
- }
- prev.addEventListener('click',()=>step(-1));
- next.addEventListener('click',()=>step(1));
- bindStudioImageSwipe(viewer,previews,step);
- top.addEventListener('click',()=>{
-  const panel=previews[current()],device=viewer.dataset.sgMode==='mobile'?'.rn-phone':'.rn-browser';
-  const viewport=panel?.querySelector(device+' .pf-site-viewport');
-  if(viewport)viewport.scrollTop=0;
- });
- for(const tab of pageTabs){tab.addEventListener('click',sync);tab.addEventListener('keydown',sync)}
- sync();
+ return {
+  read,
+  selectPage(i){if(Number.isInteger(i)&&i>=0&&i<count)page=i;return read()},
+  selectMode(value){if(modes.includes(value))requested=value;return read()},
+  resize(value){if(Number.isFinite(value)&&value>0)width=value;return read()}
+ };
+}
+
+// Own one history entry only while expanded. Back closes the preview without
+// leaving the presentation; a real link is still allowed to navigate normally.
+function createStudioHistory(history,id,closeModal){
+ const key='atelvianStudioPreview';
+ let owned=false,pending=false,previous=null;
+ return {
+  get pending(){return pending},
+  open(){
+   if(owned||pending)return false;
+   previous=history.state;
+   try{history.pushState({...((previous&&typeof previous==='object')?previous:{}),[key]:id},'');owned=true;return true}
+   catch{return false}
+  },
+  pop(){
+   if(pending){pending=false;return "closed"}
+   if(owned&&history.state?.[key]!==id){owned=false;closeModal()}
+  },
+  close(navigating=false){
+   if(!owned)return;
+   owned=false;
+   if(history.state?.[key]!==id)return;
+   if(navigating){history.replaceState(previous,'');return}
+   pending=true;
+   try{history.back()}catch{pending=false;history.replaceState(previous,'')}
+  }
+ };
 }
 
 // P13.5 — short editorial transitions; all content is visible without JavaScript.
@@ -243,21 +263,21 @@ function playStudioImageTransition(viewer,preference,activeImage,env){
  if(image.complete)play();
  else{activeImage.pending={image,play};image.addEventListener('load',play,{once:true})}
 }
-function bindStudioMotion(viewer,dialog,pageTabs,env){
+function bindStudioMotion(viewer,dialog,readPage,env){
  const {document,window}=env;
  if(!window.matchMedia)return;
  const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
  const activeImage={animation:null,pending:null};
- const current=()=>pageTabs.findIndex(tab=>tab.getAttribute('aria-pressed')==='true');
- let selected=current();
+ let selected=readPage();
  const stop=()=>stopStudioImageTransition(activeImage);
  function change(){
-  const index=current();
+  const index=readPage();
   if(index<0||index===selected)return;
   selected=index;
   playStudioImageTransition(viewer,preference,activeImage,env);
  }
- for(const tab of pageTabs){tab.addEventListener('click',change);tab.addEventListener('keydown',change)}
+ viewer.addEventListener('pc-studio-page',change);
+ viewer.addEventListener('pc-studio-mode',stop);
  for(const button of viewer.querySelectorAll('[data-sg-mode-button],[data-pf-auto-mode],[data-sg-expand]'))button.addEventListener('click',stop);
  preference.addEventListener?.('change',stop);
  document.addEventListener('visibilitychange',stop);
@@ -326,110 +346,179 @@ function installEditorialMotion(root,env){
 function studioViewportState(viewer){
  const device=viewer.dataset.sgMode==='mobile'?'.rn-phone':'.rn-browser';
  const node=viewer.querySelector('.rn-device-pair:not([hidden]) '+device+' .pf-site-viewport');
- return node?{node,top:node.scrollTop,left:node.scrollLeft}:null;
+ if(!node)return null;
+ const range=Math.max(0,node.scrollHeight-node.clientHeight);
+ return {node,top:node.scrollTop,ratio:range?node.scrollTop/range:0};
 }
 function restoreStudioViewport(state){
  if(!state)return;
  state.node.scrollTop=state.top;
- state.node.scrollLeft=state.left;
+ state.node.scrollLeft=0;
 }
-
 function createStudioScrollMemory(){
  const offsets=new WeakMap();
  return {
   remember(state){
    if(state&&state.node.getClientRects().length)offsets.set(state.node,state);
   },
-  get(state){
-   return state?(offsets.get(state.node)??state):null;
+  get(state,fallback=null){
+   if(!state)return null;
+   const remembered=offsets.get(state.node);
+   if(remembered)return remembered;
+   if(fallback&&fallback.node!==state.node){
+    const range=Math.max(0,state.node.scrollHeight-state.node.clientHeight);
+    return {...state,top:Math.round(Math.max(0,Math.min(1,fallback.ratio))*range)};
+   }
+   return state;
   }
  };
 }
+function studioContentWidth(viewer){
+ const style=window.getComputedStyle(viewer);
+ return Math.max(0,viewer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0));
+}
 
-// Signature viewer: one readable device at a time, same tab state in expanded mode.
+// W03 Website Studio: one page and one requested mode, two existing device DOM
+// presentations. Reparent the same node for fullscreen; never recreate forms or
+// touch the shared hotel session, property URLs, prices, media or booking flow.
 for(const host of all('[data-sg-viewer-host]')){
-  const viewer=host.querySelector('[data-sg-viewer]');
-  const dialog=host.querySelector('[data-sg-dialog]');
-  const slot=dialog?.querySelector('[data-sg-dialog-slot]');
-  const expand=viewer?.querySelector('[data-sg-expand]');
-  if(!viewer||!dialog||!slot||!expand)continue;
-  const modes=[...viewer.querySelectorAll('[data-sg-mode-button]')];
-  const autoButton=viewer.querySelector('[data-pf-auto-mode]');
-  const phone=matchMedia('(max-width: 600px)');
-  const fold=matchMedia('(max-width: 1100px)');
-  let manual=false,savedY=0;
-  const scrollMemory=createStudioScrollMemory();
-  function rememberViewport(){scrollMemory.remember(studioViewportState(viewer))}
-  function restoreViewport(){restoreStudioViewport(scrollMemory.get(studioViewportState(viewer)))}
-  function mode(value){
-    if(!['desktop','fold','mobile'].includes(value))return;
-    const changed=viewer.dataset.sgMode!==value;
-    if(changed)rememberViewport();
-    viewer.dataset.sgMode=value;
-    const readout=viewer.querySelector('[data-pf-mode-readout]');
-    if(readout)readout.textContent=(manual?'':readout.dataset.auto+' · ')+readout.dataset[value];
-    autoButton?.setAttribute('aria-pressed',String(!manual));
-    for(const button of modes)button.setAttribute('aria-pressed',String(manual&&button.dataset.sgModeButton===value));
-    revealImages(viewer);
-    if(changed){restoreViewport();rememberViewport()}
+ const viewer=host.querySelector('[data-sg-viewer]');
+ const dialog=host.querySelector('[data-sg-dialog]');
+ const slot=dialog?.querySelector('[data-sg-dialog-slot]');
+ const expand=viewer?.querySelector('[data-sg-expand]');
+ if(!viewer||!dialog||!slot||!expand)continue;
+ const modes=[...viewer.querySelectorAll('[data-sg-mode-button]')];
+ const autoButton=viewer.querySelector('[data-pf-auto-mode]');
+ const picker=viewer.querySelector('[data-sg-mode-select]');
+ const modeGroup=viewer.querySelector('.sg-viewer-modes');
+ const previews=[...viewer.querySelectorAll(':scope > .rn-device-pair')];
+ const pageLinks=[...viewer.querySelectorAll('[data-pf-slide]')];
+ const status=viewer.querySelector('[data-pf-studio-position]');
+ const readout=viewer.querySelector('[data-pf-mode-readout]');
+ if(!previews.length||!picker||!status||!readout)continue;
+ const selection=createStudioSelection(previews.length,studioContentWidth(viewer)||window.innerWidth);
+ const scrollMemory=createStudioScrollMemory();
+ let savedY=0,leaving=false,rendered=null;
+ const historyGuard=createStudioHistory(window.history,'studio-'+Date.now()+'-'+Math.random(),()=>{
+  rememberViewport();
+  if(dialog.open)dialog.close();
+ });
+ function rememberViewport(){scrollMemory.remember(studioViewportState(viewer))}
+ function restoreViewport(fallback=null){restoreStudioViewport(scrollMemory.get(studioViewportState(viewer),fallback))}
+ function focusPage(){
+  const device=selection.read().mode==='mobile'?'.rn-phone':'.rn-browser';
+  previews[selection.read().page]?.querySelector(device+' [aria-current="page"]')?.focus({preventScroll:true});
+ }
+ function render(next,focus=false){
+  const old=rendered;
+  const pageChanged=old&&old.page!==next.page;
+  const modeChanged=old&&old.mode!==next.mode;
+  const layoutChanged=old&&old.split!==next.split;
+  const narrowChanged=old&&old.narrow!==next.narrow;
+  if(old&&!pageChanged&&!modeChanged&&!layoutChanged&&!narrowChanged&&old.requested===next.requested){
+   if(focus)focusPage();
+   return;
   }
-  function auto(){if(!manual)mode(phone.matches?'mobile':fold.matches?'fold':'desktop')}
-  auto();
-  phone.addEventListener('change',auto);
-  fold.addEventListener('change',auto);
-  for(const button of modes)button.addEventListener('click',()=>{manual=true;mode(button.dataset.sgModeButton)});
-  autoButton?.addEventListener('click',()=>{manual=false;auto()});
-  const pageTabs=[...viewer.querySelectorAll(':scope > .rn-device-tabs button')];
-  const previews=[...viewer.querySelectorAll(':scope > .rn-device-pair')];
-  bindStudioTransport(viewer,pageTabs,previews);
-  // Capture before a tab hides its viewport; restore the destination after activation.
-  viewer.addEventListener('scroll',rememberViewport,true);
-  for(const tab of pageTabs){
-    tab.addEventListener('click',rememberViewport,true);
-    tab.addEventListener('click',()=>{restoreViewport();rememberViewport()});
-    tab.addEventListener('keydown',rememberViewport,true);
-    tab.addEventListener('keydown',()=>{restoreViewport();rememberViewport()});
-  }
-  bindStudioMotion(viewer,dialog,pageTabs,{document,window});
-  dialog.addEventListener('click',rememberViewport,true);
-  dialog.addEventListener('cancel',rememberViewport);
-  // Internal site navigation delegates to the existing page switcher, preserving
-  // the same DOM/state when the device mode changes or the dialog opens.
-  for(const button of viewer.querySelectorAll('[data-pf-slide]')){
-    button.addEventListener('click',()=>{
-      const i=Number(button.dataset.pfSlide);
-      if(!Number.isInteger(i)||i<0||i>=pageTabs.length)return;
-      pageTabs[i].click();
-      const visible=previews[i];
-      const device=viewer.dataset.sgMode==='mobile'?'.rn-phone':'.rn-browser';
-      visible?.querySelector(device+' [aria-current="page"]')?.focus({preventScroll:true});
-    });
-  }
-  expand.addEventListener('click',()=>{
-    if(dialog.open||typeof dialog.showModal!=='function')return;
-    savedY=window.scrollY;
-    rememberViewport();
-    const viewportState=scrollMemory.get(studioViewportState(viewer));
-    // Preserve the original document height while moving the interactive node.
-    host.style.minHeight=host.getBoundingClientRect().height+'px';
-    host.classList.add('sg-expanded');
-    slot.append(viewer);
-    try{dialog.showModal();expand.setAttribute('aria-expanded','true');expand.hidden=true;dialog.querySelector('[data-close]').focus({preventScroll:true});revealImages(viewer);restoreStudioViewport(viewportState);rememberViewport()}
-    catch{host.insertBefore(viewer,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height');expand.hidden=false;expand.setAttribute('aria-expanded','false');restoreStudioViewport(viewportState)}
+  const active=document.activeElement;
+  const saved=studioViewportState(viewer);
+  scrollMemory.remember(saved);
+  viewer.dataset.sgMode=next.mode;
+  viewer.dataset.sgRequested=next.requested;
+  viewer.dataset.sgSplit=String(next.split);
+  viewer.dataset.sgNarrow=String(next.narrow);
+  viewer.dataset.pfActivePage=String(next.page);
+  previews.forEach((panel,i)=>{panel.hidden=i!==next.page});
+  pageLinks.forEach(button=>{
+   if(Number(button.dataset.pfSlide)===next.page)button.setAttribute('aria-current','page');
+   else button.removeAttribute('aria-current');
   });
-  dialog.addEventListener('close',()=>{
-    const current=studioViewportState(viewer);
-    const viewportState=scrollMemory.get(current);
-    host.insertBefore(viewer,dialog);
-    host.classList.remove('sg-expanded');
-    host.style.removeProperty('min-height');
-    window.scrollTo({top:savedY,behavior:'instant'});
-    expand.hidden=false;
-    expand.setAttribute('aria-expanded','false');
-    expand.focus({preventScroll:true});
-    restoreStudioViewport(viewportState);
-    rememberViewport();
+  autoButton?.setAttribute('aria-pressed',String(next.requested==='auto'));
+  for(const button of modes)button.setAttribute('aria-pressed',String(next.requested===button.dataset.sgModeButton));
+  picker.value=next.requested;
+  const modeLabel=next.mode==='fold'&&!next.split?readout.dataset.foldCompact:readout.dataset[next.mode];
+  readout.textContent=(next.requested==='auto'?readout.dataset.auto+' · ':'')+modeLabel;
+  status.textContent=previews[next.page].dataset.pfPageLabel;
+  rendered=next;
+  revealImages(previews[next.page]);
+  if(pageChanged||modeChanged||layoutChanged){restoreViewport(!pageChanged?saved:null);rememberViewport()}
+  if(narrowChanged&&next.narrow&&modeGroup?.contains(active))picker.focus({preventScroll:true});
+  if(narrowChanged&&!next.narrow&&active===picker)(next.requested==='auto'?autoButton:modes.find(b=>b.dataset.sgModeButton===next.requested))?.focus({preventScroll:true});
+  if(focus||(modeChanged&&previews[next.page].contains(active)))focusPage();
+  if(modeChanged||layoutChanged)viewer.dispatchEvent(new Event('pc-studio-mode'));
+  if(pageChanged)viewer.dispatchEvent(new Event('pc-studio-page'));
+ }
+ function page(i,focus=false){render(selection.selectPage(i),focus)}
+ function choose(value){render(selection.selectMode(value))}
+ function measure(){render(selection.resize(studioContentWidth(viewer)))}
+ for(const button of modes)button.addEventListener('click',()=>choose(button.dataset.sgModeButton));
+ autoButton?.addEventListener('click',()=>choose('auto'));
+ picker.addEventListener('change',()=>choose(picker.value));
+ for(const button of pageLinks){
+  button.addEventListener('click',()=>page(Number(button.dataset.pfSlide),true));
+  button.addEventListener('keydown',event=>{
+   const i=selection.read().page;
+   const next=event.key==='ArrowRight'?(i+1)%previews.length:event.key==='ArrowLeft'?(i+previews.length-1)%previews.length:event.key==='Home'?0:event.key==='End'?previews.length-1:-1;
+   if(next<0)return;
+   event.preventDefault();event.stopPropagation();page(next,true);
   });
+ }
+ bindStudioImageSwipe(viewer,previews,delta=>page(selection.read().page+delta));
+ viewer.querySelector('[data-pf-studio-top]')?.addEventListener('click',()=>{
+  const target=studioViewportState(viewer);
+  if(target){
+   if(dialog.open&&target.node.scrollHeight<=target.node.clientHeight+1)dialog.scrollTop=0;
+   else target.node.scrollTop=0;
+   rememberViewport();
+  }
+ });
+ viewer.addEventListener('scroll',rememberViewport,true);
+ render(selection.read());
+ if(window.ResizeObserver){
+  // The same viewer remains observed as it moves into and out of the dialog.
+  const observer=new ResizeObserver(entries=>{
+   const width=entries[0]?.contentRect.width;
+   render(selection.resize(width));
+  });
+  observer.observe(viewer);
+ }else window.addEventListener('resize',measure,{passive:true});
+ bindStudioMotion(viewer,dialog,()=>selection.read().page,{document,window});
+ window.addEventListener('popstate',()=>{
+  if(historyGuard.pop()==='closed')window.requestAnimationFrame(()=>window.scrollTo({top:savedY,behavior:'instant'}));
+ });
+ dialog.addEventListener('click',event=>{
+  rememberViewport();
+  const link=event.target?.closest?.('a[href]');
+  if(link&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&(!link.target||link.target==='_self')&&!link.hasAttribute('download'))leaving=true;
+ },true);
+ dialog.addEventListener('cancel',rememberViewport);
+ expand.addEventListener('click',()=>{
+  if(dialog.open||historyGuard.pending||typeof dialog.showModal!=='function')return;
+  savedY=window.scrollY;leaving=false;
+  rememberViewport();
+  const before=studioViewportState(viewer);
+  host.style.minHeight=host.getBoundingClientRect().height+'px';
+  host.classList.add('sg-expanded');
+  slot.append(viewer);
+  try{dialog.showModal()}catch{
+   host.insertBefore(viewer,dialog);host.classList.remove('sg-expanded');host.style.removeProperty('min-height');
+   expand.hidden=false;expand.setAttribute('aria-expanded','false');measure();restoreViewport(before);
+   return;
+  }
+  historyGuard.open();
+  expand.setAttribute('aria-expanded','true');expand.hidden=true;
+  measure();revealImages(viewer);restoreViewport(before);rememberViewport();
+  dialog.querySelector('[data-close]')?.focus({preventScroll:true});
+ });
+ dialog.addEventListener('close',()=>{
+  const before=studioViewportState(viewer);
+  scrollMemory.remember(before);
+  host.insertBefore(viewer,dialog);
+  host.classList.remove('sg-expanded');host.style.removeProperty('min-height');
+  expand.hidden=false;expand.setAttribute('aria-expanded','false');
+  measure();restoreViewport(before);rememberViewport();
+  historyGuard.close(leaving);
+  if(!leaving){window.scrollTo({top:savedY,behavior:'instant'});expand.focus({preventScroll:true})}
+ });
 }
 // Signature Discovery Studio: replay only on deliberate input; no external search.
 for(const host of all('[data-sg-search-host]')){
