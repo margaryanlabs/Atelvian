@@ -147,6 +147,7 @@ for(const studio of all('[data-sg-operations]')){
   const roles=studio.querySelectorAll('[data-role-view]');
   function chooseRole(role){
     studio.dataset.role=role;
+    revealImages(studio.querySelector('.sg-ops-panel:not([hidden])'));
     for(const button of roles)button.setAttribute('aria-pressed',String(button.dataset.roleView===role));
   }
   for(const button of roles)button.addEventListener('click',()=>chooseRole(button.dataset.roleView));
@@ -417,7 +418,7 @@ for(const host of all('[data-sg-viewer-host]')){
  if(!previews.length||!picker||!status||!readout)continue;
  const selection=createStudioSelection(previews.length,studioContentWidth(viewer)||window.innerWidth);
  const scrollMemory=createStudioScrollMemory();
- let savedY=0,leaving=false,rendered=null;
+ let savedY=0,savedWidth=0,leaving=false,rendered=null;
  const historyGuard=createStudioHistory(window.history,'studio-'+Date.now()+'-'+Math.random(),()=>{
   rememberViewport();
   if(dialog.open)dialog.close();
@@ -502,7 +503,11 @@ for(const host of all('[data-sg-viewer-host]')){
  }else window.addEventListener('resize',measure,{passive:true});
  bindStudioMotion(viewer,dialog,()=>selection.read().page,{document,window});
  window.addEventListener('popstate',()=>{
-  if(historyGuard.pop()==='closed')window.requestAnimationFrame(()=>window.scrollTo({top:savedY,behavior:'instant'}));
+  if(historyGuard.pop()==='closed')window.requestAnimationFrame(()=>{
+   window.scrollTo({top:savedY,behavior:'instant'});
+   // Chromium can clear the focus after traversal to a fragment.
+   if(!dialog.open&&document.activeElement===document.body)expand.focus({preventScroll:true});
+  });
  });
  dialog.addEventListener('click',event=>{
   rememberViewport();
@@ -512,7 +517,7 @@ for(const host of all('[data-sg-viewer-host]')){
  dialog.addEventListener('cancel',rememberViewport);
  expand.addEventListener('click',()=>{
   if(dialog.open||historyGuard.pending||typeof dialog.showModal!=='function')return;
-  savedY=window.scrollY;leaving=false;
+  savedY=window.scrollY;savedWidth=window.innerWidth;leaving=false;
   rememberViewport();
   const before=studioViewportState(viewer);
   host.style.minHeight=host.getBoundingClientRect().height+'px';
@@ -535,6 +540,9 @@ for(const host of all('[data-sg-viewer-host]')){
   host.classList.remove('sg-expanded');host.style.removeProperty('min-height');
   expand.hidden=false;expand.setAttribute('aria-expanded','false');
   measure();restoreViewport(before);rememberViewport();
+  if(window.innerWidth!==savedWidth){
+   savedY=window.scrollY+expand.getBoundingClientRect().top-window.innerHeight*.35;
+  }
   historyGuard.close(leaving);
   if(!leaving){window.scrollTo({top:savedY,behavior:'instant'});expand.focus({preventScroll:true})}
  });
@@ -698,7 +706,7 @@ for(const journey of all('[data-rn-journey]')){
     });
   }
   prev.addEventListener('click',()=>{stop();select(frame-1)});
-  next.addEventListener('click',()=>{stop();select(frame+1);if(reset.hidden===false)reset.focus({preventScroll:true})});
+  next.addEventListener('click',()=>{stop();select(frame+1);if(!reset.hidden)reset.focus({preventScroll:true})});
   reset.addEventListener('click',()=>{stop();select(0);next.focus({preventScroll:true})});
   play.addEventListener('click',()=>{
     if(playing){stop();return}
@@ -906,6 +914,26 @@ if(scenes.length) {
   // P07: one scheduled frame for both transport and chapter; geometry reads before writes.
   let lastY=Math.max(0,window.scrollY),accumulated=0,frame=null,active=true;
   const dialogs=all('dialog');
+  // Save a reading position before a width change. A height-only change
+  // (keyboard, browser controls) should never reposition the document.
+  let reading=null;
+  function rememberReading(index){
+    const scene=scenes[index];
+    const rect=scene.getBoundingClientRect();
+    const focus=document.activeElement;
+    const field=scene.contains(focus)&&focus.matches('input,select,textarea')?focus:null;
+    reading={scene,width:window.innerWidth,top:rect.top,height:rect.height,field};
+  }
+  function restoreReading(){
+    const {scene,top,height,field}=reading;
+    const rect=scene.getBoundingClientRect();
+    let offset=rect.top-top;
+    if(top < -100&&height>0)offset=rect.top-top*rect.height/height;
+    if(field&&field.getClientRects().length){
+      offset=field.getBoundingClientRect().top-window.innerHeight*.4;
+    }
+    window.scrollBy({top:offset,behavior:'instant'});
+  }
   function chapterAt(line){
     // The current chapter normally contains the midpoint. Strict bounds preserve
     // the original first-match rule at shared boundaries and on discontinuous jumps.
@@ -925,8 +953,10 @@ if(scenes.length) {
   function flush(){
     frame=null;
     if(!active||document.hidden)return;
-    const y=Math.max(0,window.scrollY),delta=y-lastY;
     const modal=dialogs.some(d=>d.open);
+    if(modal)reading=null;
+    if(reading&&reading.width!==window.innerWidth)restoreReading();
+    const y=Math.max(0,window.scrollY),delta=y-lastY;
     const pinned=!compact.matches||y<100||modal||transport.matches(':focus-within');
     const chapter=modal?current:chapterAt(window.innerHeight*.5);
     lastY=y;
@@ -937,7 +967,7 @@ if(scenes.length) {
       if(accumulated>40){transport.classList.add('imperial-transport-hidden');accumulated=0}
       if(accumulated< -20){transport.classList.remove('imperial-transport-hidden');accumulated=0}
     }
-    if(chapter>=0)select(chapter);
+    if(chapter>=0&&!modal){rememberReading(chapter);select(chapter)}
   }
   function scheduleChapter(){
     if(active&&!document.hidden&&frame===null)frame=requestAnimationFrame(flush);

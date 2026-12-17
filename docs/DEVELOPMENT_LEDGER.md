@@ -565,3 +565,36 @@ Parent `8349222`. Candidate on `feature/signature-ux-w12-20261217`. Local `npm r
 Show scoped currency, existing terms, primary review link before secondary catalogue and six proposed approval gates. Added scoped price and invalid configuration tests.
 
 Parent `a8a2ff6`. Candidate on `feature/signature-ux-w13-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 44,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
+
+## 2026-12-17 · W14 · A01–A30 · Preview verification
+
+**Candidate for owner review. Publication withheld.** Based on W03 `c2b4da1261aaccd79259ea72987fffeb29af8eba`. Reviewed #7, #9, #10. Baseline full suite 289/292. Three outdated markup assertions and the mode-readout HTTP assertion were updated for the existing W02/W03 markup. No change to deployment branches, data contracts, sessions, consent, economics, providers or the service state machine.
+
+|Package|Draft PR|Code revision|Primary files under src/private-collection|
+|---|---|---|---|
+|W04|#11|6cfd2cb|renaissance-discovery, signature-discovery, signature-smoke|
+|W05|#12|25e83cd|renaissance-commerce|
+|W06|#13|19f35b4|renaissance-commerce|
+|W07|#14|43890f4|renaissance-experience|
+|W08|#15|d865555|signature-operations|
+|W09|#16|dac490c|renaissance-experience, signature-executive|
+|W10|#17|2d48504|renaissance-commercial|
+|W11|#18|8349222|renaissance-design|
+|W12|#19|a8a2ff6|signature-ecosystem|
+|W13|#20|be95066|chapters, signature-commercial, renaissance-commercial|
+
+W14 uses `public/private-collection/{collection.js,renaissance.css}`, `src/private-collection/renaissance-discovery.mjs`, `scripts/{preview-collection,verify-collection-browser,verify-signature-preview}.mjs` and [visual evidence](signature-w14/). For exact package diffs use `git show --stat <revision>`. PRs are stacked, review oldest first. To withdraw the candidate, close the drafts and use W03. If integrated later, revert newest first. No migration required.
+
+### Executed checks
+
+- Node 24.22, `npm test` 293/293 with zero skipped. `npm run verify:signature` 451 public and 32 isolated private HTTP checks. W14 expanded the synthetic business and resort fixtures with a single media reference, no extras, a long localized headline and separate GBP terms. Checked scoped access, no cross-hotel key reuse, stale service state rejection and receipt isolation. Synthetic private cases tested on HTTP only. No build, lint or typecheck script defined in package.json.
+- Run `node scripts/preview-collection.mjs` and then `node scripts/verify-collection-browser.mjs`. The optional harness uses playwright-core 1.66.0, with PLAYWRIGHT_MODULE pointing to its external index.mjs and CHROMIUM_PATH pointing to the browser binary. No runtime dependency added. [66 scenario groups](signature-w14/browser-final.log) passed on Chromium. Reached all 15 chapters, verified all 4 × 5 Studio page/mode choices, five Esc/Back cycles per viewport with focus and scroll restoration, seven Discovery steps, roles, destinations, fee presets, checklists, catalogue, invitation and explicit quote review.
+- La Mansarda, two nights, two guests and no extras returned €820.00 locally and on the GET review page. No POST on review. The unchanged model returned €2,146.51/month, €25,758.06 first year and +10 percentage points. Sample chart 580/340/410/580/340/410/580 and 57% direct. Readiness 1/6, five evidence gaps and two unmeasured channels. The twelve studies retain their original media approval gate.
+- Matched screenshots from W03 and candidate on /private-collection/preview?lang=en. 15 chapters × 15 CSS viewport sizes for each version. 320×568, 344×800, 360×740, 390×844, 412×915, 673×841, 720×900, 768×960, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080, 800×344 and 900×720. No page-level horizontal overflow observed. Selected states reviewed visually, including photo crops, navigation and typographic hierarchy. See [desktop](signature-w14/1440x900.jpg), [tablet](signature-w14/1024x768.jpg), [mobile](signature-w14/390x844.jpg), [cover](signature-w14/344x800.jpg), [inner](signature-w14/720x900.jpg). Full before/after pairs and three recordings supplied alongside the review. Recordings precede the final narrow-label and hover contrast refinements.
+- Browser findings fixed during W14 included the stale Studio focus after Esc, white-on-light Expand hover, duplicate Discovery restart, broken narrow Expand labels, low contrast QR caption, inherited 12-column spans in the new gallery, staff status overlap, delayed image reveal on role changes and position loss during width changes. [344→720→344](signature-w14/fold2.log) held six chapter starts within 1px. [Additional checks](signature-w14/extra.log) covered play, pause, manual interruption, exit, modal resizing and form state. [Tap checks](signature-w14/touch.log) at 640×400 DPR 2 with disclosures open. [Word wrap](signature-w14/words-final.log) sampled visible words of four or more letters/digits in EN/RU at eight widths.
+- [Firefox](signature-w14/firefox.log) and [WebKit](signature-w14/webkit2.log) RU smoke at 344/720/1440 verified page width, 15 sections, Studio chapter, €820 selection and Guest module. Linux browser engines only. [axe-core 4.14.1](signature-w14/axe-final.log) returned no violations for the selected WCAG A/AA rule tags on initial English presentation at 344/720/1440 × 900. No WCAG certification.
+- [Local cold runs](signature-w14/perf.log) 390×844, Chromium, 4× CPU throttling, 80 ms latency, 500 kB/s down. Baseline port 3100 median LCP 1328 ms, candidate port 3101 median 1312 ms, observed load CLS 0 in all six runs. Ten resource entries, median transfer excluding navigation 552480 → 556587 bytes before final CSS corrections. Raw collection.js 58270 → 61016 bytes (+4.7%). No field p75 or INP evidence.
+
+### Open acceptance
+
+Physical Samsung Z Fold 5, Safari on device, keyboard and hinge behavior, 200% browser zoom, assistive technology, field performance and five-owner usability validation remain open. Real hotel agreement, media rights and offer approval must be confirmed per property. No new approved photographic editions. No live integrations, commercial acceptance, 10/10 score or production readiness claimed. Refresh uses the existing server-rendered page and browser navigation errors. Manual review of offline recovery and all disclosure combinations remains open.
