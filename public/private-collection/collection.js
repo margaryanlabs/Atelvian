@@ -778,6 +778,7 @@ if(imperialROI) {
     imperialROI.querySelector('[data-direct-after]').textContent=after.toFixed(1)+'%';
     imperialROI.querySelector('[data-direct-progress]').value=after;
     if(imperialROI.hasAttribute('data-rn-revenue')){
+      imperialROI.querySelector('[data-share-change]').textContent='+'+Number((after-before).toFixed(2));
       const revenue=Number(imperialROI.dataset.rooms)*30*adr*occupancy/100;
       const current=revenue*otaShare/100*commission/100;
       const saving=current*shift/100;
