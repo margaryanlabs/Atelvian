@@ -415,7 +415,6 @@ for(const host of all('[data-sg-viewer-host]')){
  const modes=[...viewer.querySelectorAll('[data-sg-mode-button]')];
  const autoButton=viewer.querySelector('[data-pf-auto-mode]');
  const picker=viewer.querySelector('[data-sg-mode-select]');
- const modeGroup=viewer.querySelector('.sg-viewer-modes');
  const previews=[...viewer.querySelectorAll(':scope > .rn-device-pair')];
  const pageLinks=[...viewer.querySelectorAll('[data-pf-slide]')];
  const status=viewer.querySelector('[data-pf-studio-position]');
@@ -466,8 +465,7 @@ for(const host of all('[data-sg-viewer-host]')){
   rendered=next;
   revealImages(previews[next.page]);
   if(pageChanged||modeChanged||layoutChanged){restoreViewport(!pageChanged?saved:null);rememberViewport()}
-  if(narrowChanged&&next.narrow&&modeGroup?.contains(active))picker.focus({preventScroll:true});
-  if(narrowChanged&&!next.narrow&&active===picker)(next.requested==='auto'?autoButton:modes.find(b=>b.dataset.sgModeButton===next.requested))?.focus({preventScroll:true});
+  // The compact studio now keeps the same accessible segmented controls; no focus transfer to a hidden native picker.
   if(focus||(modeChanged&&previews[next.page].contains(active)))focusPage();
   if(modeChanged||layoutChanged)viewer.dispatchEvent(new Event('pc-studio-mode'));
   if(pageChanged)viewer.dispatchEvent(new Event('pc-studio-page'));
@@ -665,8 +663,9 @@ for(const journey of all('[data-rn-journey]')){
       button.setAttribute('aria-pressed',String(i===frame));
       results[i].hidden=i!==frame;
     });
-    reset.hidden=frame===0;
-    next.hidden=frame===6;
+    reset.disabled=frame===0;
+    const filmName=film.querySelector('[data-pf-film-name]');
+    if(filmName)filmName.textContent=frames[frame].dataset.frameName;
     number.textContent=(frame+1)+' / '+frames.length;
     caption.textContent=frames[frame].dataset.frameDetail;
     prev.disabled=frame===0;next.disabled=frame===frames.length-1;
@@ -727,7 +726,7 @@ for(const journey of all('[data-rn-journey]')){
     });
   }
   prev.addEventListener('click',()=>{stop();select(frame-1)});
-  next.addEventListener('click',()=>{stop();select(frame+1);if(next.hidden)reset.focus({preventScroll:true})});
+  next.addEventListener('click',()=>{stop();select(frame+1);if(next.disabled)reset.focus({preventScroll:true})});
   reset.addEventListener('click',()=>{stop();select(0);next.focus({preventScroll:true})});
   play.addEventListener('click',()=>{
     if(playing){stop();return}
