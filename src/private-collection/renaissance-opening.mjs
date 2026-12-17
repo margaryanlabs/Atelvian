@@ -1,32 +1,39 @@
 import {e,icon,action,pad} from './ui.mjs';
 
 // The hotel remains the subject. All imagery and facts derive from its scoped profile.
-export function arrival(c,chapterCount,chapterButton) {
+export function arrival(c,chapterButton) {
   const {h,t,copy,publicDemo}=c;
   const words=h.name.trim().split(/\s+/);
   const name=words.length>1?e(words.slice(0,-1).join(' '))+' <i>'+e(words.at(-1))+'</i>':e(h.name);
   return `<div class="rn-arrival sg-arrival">
-    <div class="rn-edition"><span>ATELVIAN · SIGNATURE</span><span>01 / ${pad(chapterCount)}</span></div>
     <div class="arrival-copy imperial-arrival rn-arrival-title">
       <p class="rn-kicker">${copy(h.location)}</p>
       <h1 class="${h.name.length>19?'long-name':''}">${name}</h1>
       <p class="sg-arrival-line">${copy(h.brand.headline)}</p>
     </div>
-    <div class="rn-arrival-end"><div class="rn-arrival-statement"><p>${t('Your hotel. A new digital chapter.','Ваш отель. Новая цифровая глава.')}</p></div>
-      <div class="start rn-arrival-actions">${action('#identity',t('Begin the journey','Начать путешествие'))}${chapterButton}</div></div>
-    <small class="rn-arrival-disclosure">${publicDemo?t('Fictional hotel · Illustrative concept','Вымышленный отель · Дизайн-концепция'):t('Private concept · For your review','Персональная концепция · Для согласования')}</small>
+    <div class="rn-arrival-end">
+      <div class="pc-arrival-context"><p>${t('A digital concept for your hotel.','Цифровая концепция для вашего отеля.')}</p>
+        <small class="rn-arrival-disclosure">${publicDemo?t('Fictional hotel · Illustrative concept','Вымышленный отель · Дизайн-концепция'):t('Private concept · For your review','Персональная концепция · Для согласования')}</small></div>
+      <div class="start rn-arrival-actions">${action('#identity',t('Explore the concept','Посмотреть концепцию'))}${chapterButton}</div>
+    </div>
   </div>`;
 }
 
 export function identity(c) {
   const {h,t,copy,photo,logo,url,publicDemo}=c;
+  const swatches=[t('Obsidian','Обсидиан'),t('Forest','Лесной'),t('Champagne','Шампань'),t('Ivory','Айвори')];
+  const photograph=(cls,key,alt,caption)=>`<figure class="${cls}"><div class="pc-identity-media">${photo(key,alt)}</div><figcaption>${caption}</figcaption></figure>`;
   return `<div class="rn-identity sg-identity">
     <header class="rn-editorial-head"><div><span class="rn-kicker">02 / ${t('Hotel identity','Характер отеля')}</span><h2>${t('A place with <i>a point of view.</i>','Место со <i>своим характером.</i>')}</h2></div><p>${copy(h.brand.story)}</p></header>
     <div class="rn-identity-gallery">
-      <figure class="rn-identity-primary">${photo('hero',h.city)}<figcaption>01 / ${t('Sense of place','Чувство места')}</figcaption></figure>
-      <div class="rn-identity-brand">${logo}<strong>${e(h.name)}</strong><small>${copy(h.location)}</small><div class="rn-identity-swatches" aria-label="${t('Presentation palette','Палитра презентации')}"><span></span><span></span><span></span><span></span></div><small>${t('Concept palette','Концептуальная палитра')}</small><div class="sg-type-specimen"><span>Aa</span><small>Cormorant Garamond / Manrope</small></div></div>
-      <figure class="rn-identity-secondary">${photo('interior')}<figcaption>02 / ${t('Interior language','Язык интерьера')}</figcaption></figure>
-      <figure class="rn-identity-detail">${photo('welcome')}<figcaption>03 / ${t('The arrival ritual','Ритуал прибытия')}</figcaption></figure>
+      ${photograph('rn-identity-primary','hero',h.city,t('Sense of place','Чувство места'))}
+      <section class="rn-identity-brand" aria-label="${t('Hotel identity board','Дизайн-концепция отеля')}">
+        <div class="pc-identity-signature">${logo}<strong>${e(h.name)}</strong><small>${copy(h.location)}</small></div>
+        <div class="pc-identity-palette"><h3>${t('Concept palette','Концептуальная палитра')}</h3><div class="rn-identity-swatches">${swatches.map(label=>`<div><span aria-hidden="true"></span><small>${label}</small></div>`).join('')}</div></div>
+        <div class="sg-type-specimen"><div><span aria-hidden="true">Aa</span><small>Cormorant Garamond</small></div><div class="pc-sans-specimen"><span aria-hidden="true">Aa</span><small>Manrope</small></div></div>
+      </section>
+      ${photograph('rn-identity-secondary','interior','',t('Interior language','Язык интерьера'))}
+      ${photograph('rn-identity-detail','welcome','',t('The arrival ritual','Ритуал прибытия'))}
     </div>
     <footer class="rn-editorial-foot"><small>${h.roomCount} ${t('rooms','номеров')} · ${publicDemo?t('Fictional concept · Illustrations','Вымышленная концепция · Иллюстрации'):t('Private design study','Персональная концепция')}</small>${action(url('website'),t('Discover the website','Увидеть сайт'),'up','text-link')}</footer>
   </div>`;
