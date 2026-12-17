@@ -2142,3 +2142,22 @@
  .renaissance.presentation :is(.mast,.transport,.sg-viewer-dialog) *{animation:none!important;transition:none!important}
  html:has(body.renaissance.presentation){scroll-behavior:auto}
 }
+
+
+/* P15.08 — explicit interaction states, preserving provider-specific demo colors. */
+.renaissance.presentation :is(.rn-journey-steps,.rn-finance-presets,.sg-ops-stages,.sg-universe-modules,.sg-universe-journeys,.pf-film-track,.pf-room-picker) button[aria-pressed=true]{
+ box-shadow:inset 0 -3px 0 currentColor;
+}
+.renaissance.presentation :is(.sg-ops-controls,.sg-universe-controls,.pf-film-controls,.pf-studio-transport,.pf-qa-actions) button:disabled{
+ opacity:.55;cursor:not-allowed;box-shadow:none;
+}
+.renaissance.presentation :is(.rn-journey-steps,.rn-finance-presets,.sg-ops-stages,.sg-universe-modules,.sg-universe-journeys,.pf-film-track,.pf-room-picker,.pf-film-controls) button:focus-visible{
+ outline:2px solid currentColor;outline-offset:3px;
+}
+.renaissance.presentation :is(button,a)[aria-disabled=true]{cursor:not-allowed;opacity:.55}
+.renaissance.presentation button[aria-busy=true]{cursor:progress}
+.renaissance.presentation :is(input,select,textarea)[aria-invalid=true]{outline:2px solid #b84b43;outline-offset:2px}
+@media(forced-colors:active){
+ .renaissance.presentation button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+ .renaissance.presentation button:disabled{color:GrayText;opacity:1}
+}
