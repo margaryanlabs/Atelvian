@@ -1,0 +1,8 @@
+Hover [ 'rgb(16, 28, 25)', 'rgb(229, 225, 214)' ]
+Resize modal { x: 209.890625, y: 279.984375, width: 111.109375, height: 44 } sg-expand
+width 320 320
+width 344 344
+width 390 390
+width 720 720
+play, pause, manual, exit OK
+Fold form state OK

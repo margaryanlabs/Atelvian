@@ -1,0 +1,6 @@
+3100 { lcp: 1468, cls: 0, requests: 10, bytes: 552480 }
+3101 { lcp: 1312, cls: 0, requests: 10, bytes: 556587 }
+3100 { lcp: 1304, cls: 0, requests: 10, bytes: 552480 }
+3101 { lcp: 1360, cls: 0, requests: 10, bytes: 556587 }
+3100 { lcp: 1328, cls: 0, requests: 10, bytes: 552480 }
+3101 { lcp: 1244, cls: 0, requests: 10, bytes: 556587 }

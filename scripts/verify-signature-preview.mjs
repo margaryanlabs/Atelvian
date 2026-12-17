@@ -16,10 +16,25 @@ async function verifyPrivateFixtures(){
  const profile=JSON.parse(await readFile(new URL('../src/private-collection/preview.json',import.meta.url),'utf8'));
  const field=(body,name)=>body.match(new RegExp('name="'+name+'" value="([^"]+)"'))?.[1];
  try{
-  for(const [slug,name] of [['qa-alpha','QA Alpha Hotel'],['qa-beta','QA Beta Hotel']]){
+  for(const [slug,name] of [['qa-alpha','QA Alpha International Business Hotel and Conference Centre by the Central Station'],['qa-beta','QA Beta Resort and Mountain Retreat']]){
    const folder=join(root,slug);
    await mkdir(join(folder,'media'),{recursive:true});
-   await writeFile(join(folder,'profile.json'),JSON.stringify({...profile,name}));
+   const fixture=structuredClone(profile);
+   fixture.name=name;
+   fixture.logo=slug==='qa-alpha'?'QA':'QB';
+   if(slug==='qa-alpha'){
+    fixture.rooms=[{...fixture.rooms[0],count:6,photo:fixture.photos.hero}];
+    fixture.services=[];
+    for(const key of Object.keys(fixture.photos))fixture.photos[key]=fixture.photos.hero;
+   }else{
+    fixture.currency='GBP';
+    fixture.offer={...fixture.offer,currency:'GBP',setup:125,monthly:82};
+    fixture.brand.headline.ru='Загородная резиденция для продолжительного отдыха и семейных путешествий';
+   }
+   for(const field of Object.values(fixture.discovery)){
+    for(const lang of fixture.languages)field[lang]=field[lang].replaceAll(profile.name,name);
+   }
+   await writeFile(join(folder,'profile.json'),JSON.stringify(fixture));
    // Use a different valid repository photo to prove this is the scoped file rather than fallback.
    await copyFile(new URL('../public/private-collection/lake.webp',import.meta.url),join(folder,'media',profile.photos.hero+'.webp'));
   }
@@ -47,6 +62,11 @@ async function verifyPrivateFixtures(){
   const ap=await get('qa-alpha?lang=ru',{cookie:a.cookie}),bp=await get('qa-beta?lang=en',{cookie:b.cookie});
   check(ap.status===200&&ap.body.includes('QA Alpha')&&!ap.body.includes('QA Beta')&&ap.headers.get('cache-control')==='no-store','scoped bilingual private presentation');
   check(bp.status===200&&bp.body.includes('QA Beta')&&!bp.body.includes('QA Alpha'),'other hotel scoped presentation');
+  check(ap.body.includes('PRIVATE PROPOSAL · EUR')&&!ap.body.includes('£82.00'),'scoped EUR proposal');
+  check(bp.body.includes('PRIVATE PROPOSAL · GBP')&&bp.body.includes('£82.00')&&bp.body.includes('£125.00'),'independent GBP terms');
+  check((ap.body.match(/data-pf-room="/g)||[]).length===1&&!ap.body.includes('data-pf-price='),'small property without extras');
+  const resort=await get('qa-beta?lang=ru',{cookie:b.cookie});
+  check(resort.body.includes('семейных путешествий')&&!resort.body.includes('QA Alpha'),'localized resort headline');
   check(!ap.body.includes('data-pf-visual-qa')&&!(await get('qa-alpha?qa=visual',{cookie:a.cookie})).body.includes('data-pf-visual-qa'),'public-only visual diagnostic');
   check((await get('qa-beta',{cookie:a.cookie})).status===401,'cross-hotel presentation denied');
   check((await get(media,{cookie:b.cookie})).status===403,'cross-hotel media denied');
