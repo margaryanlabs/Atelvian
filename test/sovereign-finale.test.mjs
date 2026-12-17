@@ -10,8 +10,8 @@ test('S12 property concepts preserve fiction disclosure and offer guided studio 
  for(const id of ['signature','heritage','coastal'])assert.ok(h.includes('href="/composer-demo?collection='+id+'"'));
  assert.match(h,/not customer case studies/);
 });
-test('S12 all four proposed plans show exact first-year cost and retain preview scope',()=>{
- for(const h of [renderFlagship(),renderCommercialPage('/pricing')]){
+test('M12 dedicated pricing: all four proposed plans show exact first-year cost and retain preview scope',()=>{
+ for(const h of [renderCommercialPage('/pricing')]){
   const totals=[...h.matchAll(/class="sv-offer-total"><small>First 12 months<\/small><strong>\$(\d+)/g)].map(x=>Number(x[1]));
   assert.deepEqual(totals,publicPlans.map(p=>p.setup+12*p.monthly));
   assert.match(h,/No live subscription checkout/);

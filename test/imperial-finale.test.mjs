@@ -18,15 +18,16 @@ test('I14 commercial stories remain fictional and link to reference experiences'
  assert.match(h,/href="\/booking-demo"/);
  assert.match(h,/href="\/guest-demo"/);
 });
-test('I14 scope comparison shared between landing and pricing, not entitlements',()=>{
+test('M12 full scope comparison belongs to pricing, not entitlements',()=>{
  assert.equal(commercialComparison.length,5);
  assert.ok(commercialComparison.every(x=>x.values.length===4));
  const h=renderCommercialGuidance();
  assert.match(h,/None of these labels activates a feature/);
- for(const html of [renderFlagship(),renderCommercialPage('/pricing')]){
-  assert.ok(html.includes(h));
-  assert.match(html,/No live subscription checkout/);
- }
+ const pricing=renderCommercialPage('/pricing'),landing=renderFlagship();
+ assert.ok(pricing.includes(h));
+ assert.ok(!landing.includes(h));
+ assert.match(landing,/href="\/pricing"/);
+ for(const html of [landing,pricing])assert.match(html,/No live subscription checkout/);
 });
 test('I14 finale preserves routes and transparent next steps',async()=>{
  const h=renderFinale();

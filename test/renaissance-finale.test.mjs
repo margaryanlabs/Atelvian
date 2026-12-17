@@ -12,8 +12,8 @@ test('stories are fictional concepts with honest editorial attribution',()=>{
  assert.match(h,/not customer case studies/);assert.match(h,/Editorial inspiration/);assert.doesNotMatch(h,/<a[^>]+>[^<]*&lt;figure/);
 });
 test('membership reuses source plan and contains no checkout',()=>{
- const h=renderMembershipShowcase(publicPlans,()=>'<p>Compare</p>');
- assert.match(h,/\$49/);assert.match(h,/No live subscription checkout/);assert.match(h,/one-time implementation/);assert.match(h,/href="\/request-demo"/);assert.doesNotMatch(h,/method="post"/);
+ const h=renderMembershipShowcase(publicPlans);
+ assert.match(h,/\$49/);assert.match(h,/No live subscription checkout/);assert.match(h,/one-time implementation/i);assert.match(h,/href="\/request-demo"/);assert.doesNotMatch(h,/method="post"/);
 });
 test('finale and complete landing preserve destinations and stable scene identifiers',()=>{
  const h=renderFinale();assert.match(h,/href="\/welcome"/);assert.match(h,/href="\/request-demo"/);assert.match(h,/payment services are not enabled/);

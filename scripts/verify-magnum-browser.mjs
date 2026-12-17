@@ -115,6 +115,12 @@ try{
     const navLinks=await audit(navSelector,null,navContainer);
     check(navLinks.length===5&&navLinks.every(x=>x.inside),label+' I03 all role or guest actions visible',navLinks);
    }
+   if(route==='/pricing'){
+    const scope=await evaluate("(()=>{const rows=[...document.querySelectorAll('.im-offer-capabilities details')];rows.forEach(x=>x.open=true);return rows.map(x=>({count:x.querySelectorAll('dl>div').length,width:x.clientWidth,scroll:x.scrollWidth}))})()");
+    check(scope.length===5&&scope.every(x=>x.count===4&&x.scroll<=x.width+2),label+' M12 full scope comparison',scope);
+    const cards=await evaluate("([...document.querySelectorAll('.magnum-price-grid article[id]')].map(x=>x.id))");
+    check(cards.join(',')==='offer-starter,offer-essential,offer-professional,offer-signature',label+' M12 four plan anchors',cards);
+   }
    if(route==='/composer-demo'&&width<1200){
     const selectors={brief:'.studio-tools',preview:'.studio-canvas',design:'.im-studio-inspector'};
     for(const id of ['brief','design','preview']){
@@ -245,8 +251,8 @@ try{
      const core=await evaluate("([...document.querySelectorAll('.sovereign-core .r2-choice-panel')].filter(x=>x.getClientRects().length).map(x=>({name:x.className,boundary:!!x.querySelector('.im-core-boundary')})))");
      check(core.length===1&&core[0].name.includes('r2-core-'+id)&&core[0].boundary,label+' I14 core '+id,core);
     }
-    const scope=await evaluate("(()=>{const rows=[...document.querySelectorAll('.im-offer-capabilities details')];rows.forEach(x=>x.open=true);return rows.map(x=>({count:x.querySelectorAll('dl>div').length,width:x.clientWidth,scroll:x.scrollWidth}))})()");
-    check(scope.length===5&&scope.every(x=>x.count===4&&x.scroll<=x.width+2),label+' I14 scope comparison',scope);
+    const offer=await evaluate("(()=>{const s=document.querySelector('#l19');return {primary:s.querySelectorAll('.r2-member-card').length,alts:s.querySelectorAll('.mj-membership-alternatives li a').length,comparison:!!s.querySelector('.mj-alternatives-heading a[href=\"/pricing\"]'),duplicate:!!s.querySelector('.magnum-price-grid,.magnum-offer-compare,.im-offer-capabilities'),overflow:s.scrollWidth>s.clientWidth+2}})()");
+    check(offer.primary===1&&offer.alts===3&&offer.comparison&&!offer.duplicate&&!offer.overflow,label+' M12 focused membership',offer);
     // I03: verify reflow of visible paired regions and preserve selected native radio state on resize.
     const pairs=['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.r2-choice-panel:not([hidden]) .sv-synapse-pair','.sovereign-operations .r2-ops-pair','.sovereign-core .r2-core-choice'];
     const inspectPairs=selectors=>selectors.map(selector=>{
