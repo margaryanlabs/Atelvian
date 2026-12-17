@@ -511,3 +511,9 @@ Prior entries preserved. No business calculation, pricing, hotel profile, bookin
 Consolidated seven frames into one controller with phase and channel selection, disclosure, manual replay and motion stops. Updated stale W02/W03 markup assertions. Baseline c2b4da1 had 289 passing tests and three outdated selectors, plus an outdated smoke label check. Corrected gate passed 479 HTTP checks. Baseline screenshots captured on 15 Chromium viewports.
 
 Parent `c2b4da1`. Candidate on `feature/signature-ux-w04-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
+
+### W05 · A12–A13 · Direct reservations
+
+Room selection, accessible service targets, per-stay extras and validation. Preserved GET quote and separate explicit confirmation. Suppress repeat review until return.
+
+Parent `6cfd2cb`. Candidate on `feature/signature-ux-w05-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
