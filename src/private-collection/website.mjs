@@ -1,4 +1,4 @@
-import {e,icon,action,pad,hidden,submit,shell} from './ui.mjs';
+import {hotelContacts,bookingLink,e,icon,action,pad,hidden,submit,shell} from './ui.mjs';
 import {bookingFields,designSelector} from './chapters.mjs';
 import {designs} from './hotels.mjs';
 
@@ -23,7 +23,7 @@ function booking(c) {
     <a href="#edit">${t('Edit stay','Изменить параметры')}</a></div>`:'';
   const requested=c.session.scenario.view().inquiries;
   const done=q.get('view')==='sent' && requested.length;
-  return `<section id="reserve" class="reserve"><div><span class="eyebrow">${t('Direct booking · Demo','Прямые заявки · Демо')}</span>
+  return `<section id="reserve" class="reserve"><div>${bookingLink(c)}<span class="eyebrow">${t('Direct booking · Demo','Прямые заявки · Демо')}</span>
     <h2>${t('Plan a stay.','Планы на отдых.')}</h2>
     <p>${t('Try the request flow. No real availability, reservations or payments.','Пример заявки без проверки реального наличия, бронирования и оплаты.')}</p>
     ${done?`<div class="notice" role="status">${icon('check')} ${t('Demo request created. No stay confirmed.','Демозаявка создана. Бронь не подтверждена.')}
@@ -84,7 +84,7 @@ export function website(c) {
     ${extras.length?`<section class="experiences" id="experiences"><h2>${t('Experiences','Впечатления')}</h2><div>${extras.join('')}</div></section>`:''}
     <section id="location" class="location-panel">${photo('exterior',h.city)}
       <div><span class="eyebrow">${icon('pin')} ${copy(h.location)}</span><h2>${e(h.city)}</h2>
-      <p>${copy(h.facts.checkout)}</p>${action(url('guest'),t('Explore guest services','Сервисы для гостей'),'up','text-link')}</div></section>
+      <p>${copy(h.facts.checkout)}</p>${hotelContacts(c)}${action(url('guest'),t('Explore guest services','Сервисы для гостей'),'up','text-link')}</div></section>
     ${booking(c)}</div>
     <section class="styles" id="styles"><p class="eyebrow">ATELVIAN · Design Atelier</p>
       <h2>${t('Choose a direction.','Выберите стиль.')}</h2>${designSelector(c,true)}

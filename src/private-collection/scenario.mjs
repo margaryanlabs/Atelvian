@@ -19,7 +19,7 @@ export function economics(h,params) {
   const model=estimateROI({rooms:h.roomCount,adr,occupancy:65,otaShare:50,shift:20,commission:15,
     ...Object.fromEntries(['adr','occupancy','otaShare','shift','commission'].filter(k=>params.has(k))
       .map(k=>[k,params.get(k)]))});
-  return {...model,net:model.saving-h.offer.monthly};
+  return {...model,net:h.offer.currency&&h.offer.currency!==h.currency?null:model.saving-h.offer.monthly};
 }
 
 // One ephemeral foundation per viewer. Never accept a platform actor, stay or property ID.

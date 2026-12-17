@@ -244,7 +244,7 @@ test('Signature discovery renders five labeled simulated modes in both languages
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
-    const panel=r.body.match(/<div class="imperial-search sg-search-studio" data-sg-search>[\s\S]*?<dialog class="sg-viewer-dialog sg-search-dialog"/)?.[0];
+    const panel=r.body.match(/<div class="imperial-search sg-search-studio" data-sg-search>[\s\S]*?<p class="sg-search-notice"/)?.[0];
     assert.ok(panel);
     assert.equal((panel.match(/<article class="sg-provider sg-provider-[0-4]"(?: hidden)?>/g)||[]).length,5);
     assert.equal((panel.match(/aria-pressed="true"/g)||[]).length,1);
@@ -254,7 +254,8 @@ test('Signature discovery renders five labeled simulated modes in both languages
     assert.match(panel,lang==='en'?/Simulation · Not live search/:/Симуляция · Не реальная выдача/);
     assert.match(panel,/data-sg-replay/);
     assert.match(panel,/data-sg-skip/);
-    assert.match(panel,/data-sg-search-expand/);
+    assert.match(r.body,/data-sg-search-expand/);
+    assert.match(r.body,/data-sg-search-dialog/);
     assert.doesNotMatch(panel,/<iframe|https?:\/\/(?!www.w3.org)/);
   }
 });
@@ -487,7 +488,7 @@ test('Renaissance Design Universe keeps fictional studies separate from the hote
   for(const lang of ['en','ru'])for(const design of designs){
     const page=await request('/preview/collection?concept='+design.collection+'&lang='+lang,landing.cookie);
     assert.equal(page.status,200);
-    assert.match(page.body,/class="rn-concept-art"/);
+    assert.match(page.body,/class="rn-study"/);
     assert.match(page.body,/class="pf-concept-story-nav"/);
     for(const id of ['concept-brand','concept-materials','concept-apply']){
       assert.ok(page.body.includes('href="#'+id+'"'));

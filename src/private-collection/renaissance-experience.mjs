@@ -8,6 +8,9 @@ const heading=(t,k,a,b,p,r)=>`<header class="rn-editorial-head"><div><span class
 export function guestExperience(c){
  const {h,t,copy,photo,url,logo,session}=c;
  const {guest}=session.scenario.view();
+ // Private QR destinations never contain the access key or point to the demo hotel.
+ const entry=c.publicDemo?h.qrEntry:(h.qrOrigin||'')+c.path+'/guest';
+ const scannable=h.qrOrigin&&entry.length<=53;
  const category=guest.sampleCategory??{name:h.rooms[0].name,photo:h.rooms[0].photo};
  const modules=guestSpaces.slice(1).map(([id,a,b,g,p,r])=>[id,g,a,b,p,r]);
  const primary=new Set(['stay','concierge','services']);
@@ -17,7 +20,7 @@ export function guestExperience(c){
  <div class="rn-guest-showcase"><div class="rn-guest-specimen"><div class="rn-guest-specimen-head">${logo}<span>${e(h.name)}</span></div><figure>${photo(category.photo,category.name)}<figcaption><small>${t('Sample room','Демонстрационный номер')} ${e(guest.room.label)}</small><h3>${e(category.name)}</h3></figcaption></figure><div class="rn-guest-specimen-body"><strong>${t('Welcome to your stay.','Добро пожаловать.')}</strong><a href="${url('guest',{view:'concierge'})}">${icon('spark')}${t('Private concierge','Личный консьерж')}${icon('arrow')}</a><div class="rn-guest-specimen-nav">${featured.map(([id,g,a,b])=>`<a href="${url('guest',{view:id})}">${icon(g)}<small>${t(a,b)}</small></a>`).join('')}</div></div></div>
  <div class="rn-guest-showcase-content">
  ${links(true)}
- <details><summary>${t('More guest services','Другие возможности')} · 6</summary>${links(false)}</details><div class="rn-guest-qr">${qrSvg(h.qrEntry).replace('<svg ','<svg width="104" height="104" ')}<div><h3>${t('Arrive. Scan. Explore.','Прибыть. Сканировать. Открыть.')}</h3><p>${h.qrOrigin?t('Scan to open the public demo.','Сканируйте для открытия публичного демо.'):t('Illustrative QR specimen.','Демонстрационный QR-макет.')}</p><small>${t('No installation required','Без установки приложения')}</small>${action(url('guest'),t('Enter Guest OS','Открыть Guest OS'),'up')}</div></div></div></div><footer class="rn-editorial-foot"><small>${t('Demo guest session · No live AI or real hotel staff.','Демосессия гостя · Без внешнего ИИ и реального персонала.')}</small></footer></div>`;
+ <details><summary>${t('More guest services','Другие возможности')} · 6</summary>${links(false)}</details><div class="rn-guest-qr">${entry.length<=53?qrSvg(entry).replace('<svg ','<svg width="104" height="104" '):icon('bed')}<div><h3>${entry.length<=53?t('Arrive. Scan. Explore.','Прибыть. Сканировать. Открыть.'):e(h.name)}</h3><p>${scannable?(c.publicDemo?t('Scan to open the public demo.','Сканируйте для открытия публичного демо.'):t('Private access required.','Требуется частный доступ.')):entry.length<=53?t('Illustrative QR specimen.','Демонстрационный QR-макет.'):''}</p><small>${t('No installation required','Без установки приложения')}</small>${action(url('guest'),t('Enter Guest OS','Открыть Guest OS'),'up')}</div></div></div></div><footer class="rn-editorial-foot"><small>${t('Demo guest session · No live AI or real hotel staff.','Демосессия гостя · Без внешнего ИИ и реального персонала.')}</small></footer></div>`;
 }
 export function operationsExperience(c,operations){
  const {t,url}=c;

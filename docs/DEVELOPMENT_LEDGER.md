@@ -598,3 +598,51 @@ W14 uses `public/private-collection/{collection.js,renaissance.css}`, `src/priva
 ### Open acceptance
 
 Physical Samsung Z Fold 5, Safari on device, keyboard and hinge behavior, 200% browser zoom, assistive technology, field performance and five-owner usability validation remain open. Real hotel agreement, media rights and offer approval must be confirmed per property. No new approved photographic editions. No live integrations, commercial acceptance, 10/10 score or production readiness claimed. Refresh uses the existing server-rendered page and browser navigation errors. Manual review of offline recovery and all disclosure combinations remains open.
+
+### W15.01 · Chapter rhythm and touch navigation
+
+Move fixed-header clearance to scroll margins, align chapter boundaries and extend the existing one-shot motion controller with reduced-motion safeguards.
+
+Base `1df439b`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 30). No production release.
+
+### W15.02 · Discovery journey
+
+Keep all seven scenes together in a native dialog, distinguish providers, sequence the query and result, and respect reduced motion. Use channel names and house icons pending documented logo rights.
+
+Base `fd52789`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 30). No production release.
+
+### W15.03 · Design Atelier
+
+Add twelve original AI studies, palette samples and material captions. Separate verified digest and provenance checks for illustrations and licensed channel assets. Keep full photo packs independent and move counts to media notes.
+
+Base `831b1a2`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 31). No production release.
+
+### W15.04 · Connected interactions
+
+Pair the hotel map with active journeys and make each orbit node a shortcut. Follow service handoffs on compact screens. Refine identity, device controls, room selection, charts, guest, growth and activation states.
+
+Base `444441b`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 31). No production release.
+
+### W15.05 · Private proposal and currency integrity
+
+Show Professional at USD 499 plus USD 49 monthly. Keep guest rates in EUR. Preserve explicit offers, support catalogue defaults, and show savings before fees until a manual exchange rate is entered.
+
+Base `e3fd254`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 45,58 deterministic assertions passed,ℹ pass 31). No production release.
+
+### W15.06 · Fold and browser checks
+
+Keep one chapter shortcut on the cover at compact widths, retain the provider when returning to search, size the connected controls and defer studio resize writes. Add an EN/RU Playwright matrix. The initial WebKit run exposed a resize observer warning at 768px. Final rerun recorded separately.
+
+Base `f6f2c25`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 45,58 deterministic assertions passed,ℹ pass 31). No production release.
+
+### W15.07 · Hotel personalization
+
+Render validated contact channels and optional external booking links in the scoped profile. Keep guest QR paths tenant-specific. Test three independent private fixtures and both languages across presentation, website, guest, owner, growth, invitation and collection. Full suite 296 passing. Signature smoke 451 public and 127 private HTTP checks.
+
+Base `a7947c0`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 46,58 deterministic assertions passed,ℹ pass 31). No production release.
+
+### W15 · Visual acceptance candidate
+
+Final pass after `94decfb` on the W14 branch lineage. [Report, comparison images and browser evidence](signature-w15/README.md). Fixed the paused Discovery dialog animation and isolated the chapter menu styles. Verified the opacity after playback and captured all seven frames again.
+
+The final Node run passed 296 tests with no skips. HTTP checks passed 451 public and 127 private assertions. Chromium passed 71 interaction groups. Chromium, WebKit and Firefox passed the bilingual six-size matrix covering 540 chapter entries. An additional motion check after the dialog change passed at 344, 720 and 1440 in each engine. The personal preview on port 3000 serves all twelve studies and the current JS and CSS in both languages. Production is unchanged. Official channel marks await commercial authorization. Physical Fold, Android Chrome and Safari remain outstanding.

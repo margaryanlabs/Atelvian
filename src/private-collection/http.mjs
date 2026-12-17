@@ -1,3 +1,4 @@
+import {editionData} from './editions.mjs';
 import {createAssetDelivery,createPublicFileDelivery} from './asset-delivery.mjs';
 import {conceptAsset} from './signature-media.mjs';
 import {collectionPage} from './renaissance-design.mjs';
@@ -99,6 +100,12 @@ export function createCollection({root=process.env.ATELVIAN_COLLECTION_DIR,now=D
     const isPost=req.method==='POST';
     if(!isPost && req.method!=='GET') return send(405,'Method not allowed','text/plain');
     if(first==='assets') {
+      if(second==='studies'){
+        const bytes=!isPost&&rest.length===1&&editionData(rest[0]);
+        if(!bytes)return notFound();
+        res.setHeader('Cache-Control','public, max-age=3600');
+        return send(200,bytes,'image/webp');
+      }
       if(second==='concept-media'){
         if(isPost||rest.length!==2)return notFound();
         const image=conceptAsset(rest[0],rest[1]);

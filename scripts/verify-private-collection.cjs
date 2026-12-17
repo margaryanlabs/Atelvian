@@ -293,14 +293,14 @@ async function audit(browser,origin,code) {
   assert.equal(await page.locator('[data-pf-film]').getAttribute('data-playing'),'false');
   await page.locator('[data-pf-next]').click();
   assert.equal(await page.locator('[data-pf-frame-number]').textContent(),'3 / 7');
-  await page.locator('[data-pf-frame="5"]').click();
+  await page.locator('[data-rn-step="1"]').click();
   assert.ok(await page.locator('#rn-discovery-stage-1').isVisible());
   await page.locator('[data-pf-next]').click();
   assert.ok(await page.locator('#rn-discovery-stage-2').isVisible());
   assert.ok(await page.locator('[data-pf-next]').isDisabled());
   await page.locator('[data-pf-prev]').click();
   assert.ok(await page.locator('#rn-discovery-stage-1').isVisible());
-  await page.locator('[data-pf-frame="4"]').click();
+  await page.locator('[data-pf-prev]').click();
   assert.ok(await page.locator('.sg-provider-4').isVisible());
   await page.emulateMedia({reducedMotion:'reduce'});
   await verify();
@@ -450,7 +450,7 @@ async function audit(browser,origin,code) {
     for(const href of links){
       await page.goto(href);
       await verify();
-      assert.equal(await page.locator('.rn-concept-hero .rn-concept-art, .rn-concept-hero .sg-concept-photo').count(),1);
+      assert.equal(await page.locator('.rn-concept-hero .rn-study, .rn-concept-hero .rn-concept-art, .rn-concept-hero .sg-concept-photo').count(),1);
       assert.ok(await page.locator('.rn-concept-apply a').isVisible());
       assert.equal(await page.locator('.pf-brand-mark').count(),2);
       assert.equal(await page.locator('.pf-brand-palette>div').count(),4);

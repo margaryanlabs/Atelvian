@@ -1,12 +1,8 @@
 import {e,icon,action,pad} from './ui.mjs';
 
-// Public catalogue is illustrative; it never modifies the scoped private offer.
-export const commercialPlans=Object.freeze([
- Object.freeze({id:'starter',name:'Starter',setup:99,monthly:19}),
- Object.freeze({id:'essential',name:'Essential',setup:249,monthly:29}),
- Object.freeze({id:'professional',name:'Professional',setup:499,monthly:49}),
- Object.freeze({id:'signature',name:'Signature',setup:999,monthly:99})
-]);
+import {commercialPlans} from './plans.mjs';
+export {commercialPlans};
+
 export function publicPlans(c){
  const {t}=c;
  return `<details class="sg-public-plans"><summary>${t('Compare general ATELVIAN pricing','Сравнить общие тарифы ATELVIAN')}</summary><p>${t('General catalogue in USD. Your private proposal above is separate; these prices do not replace its terms or select a paid subscription. Scope is agreed individually.','Общая тарифная сетка в USD. Персональное предложение выше действует отдельно; эти цены не заменяют его условия и не подключают платную подписку. Объём работ согласовывается индивидуально.')}</p><div class="sg-plan-grid">${commercialPlans.map(p=>`<article><h4>${p.name}</h4><strong>\$${p.monthly}<small> / ${t('mo','мес.')}</small></strong><span>\$${p.setup} · ${t('implementation','внедрение')}</span></article>`).join('')}</div></details>`;

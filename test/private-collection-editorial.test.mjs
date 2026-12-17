@@ -9,7 +9,7 @@ const context=(lang='en',publicDemo=false)=>{
  const h={name:'Hôtel & <Retreat> Пример ОченьДлинноеНазваниеОтеля',city:'Example City',
   location:{en:'Example coast',ru:'Пример побережья'},roomCount:17,
   brand:{headline:{en:'A distinctive stay',ru:'Особенный отдых'},story:{en:'Property-specific story',ru:'История именно этого отеля'}}};
- return {h,publicDemo,t:(en,ru)=>lang==='ru'?ru:en,copy:obj=>e(obj[lang]),
+ return {h,lang,publicDemo,t:(en,ru)=>lang==='ru'?ru:en,copy:obj=>e(obj[lang]),
   photo:(key,alt='')=>`<img src="/hotel/media/${key}.webp" alt="${e(alt)}">`,
   logo:'<span class="monogram">HR</span>',url:page=>'/private-collection/example/'+page+'?lang='+lang};
 };
@@ -90,7 +90,29 @@ test('Private terms are scoped to the validated property and currency',()=>{
   for(const text of [name,money(setup),money(monthly),h.offer.terms.ru])assert.ok(card.includes(text));
   if(name!==profile.name)assert.ok(!card.includes(profile.name));
  }
- for(const offer of [undefined,{...profile.offer,monthly:null},{...profile.offer,currency:'USD'}]){
+ for(const offer of [undefined,{...profile.offer,monthly:null},{...profile.offer,currency:'US1'}]){
   assert.throws(()=>hotel({...profile,offer}));
+ }
+});
+
+test('Standard plans default to USD independently of guest rates and preserve negotiated zero',()=>{
+ const {terms,scope}=profile.offer;
+ for(const [plan,setup,monthly] of [['Starter',99,19],['Essential',249,29],['Professional',499,49],['Signature',999,99]]){
+  const h=hotel({...profile,offer:{plan,terms,scope}});
+  assert.deepEqual(h.offer,{plan,terms,scope,currency:'USD',setup,monthly});
+  assert.equal(h.currency,'EUR');
+ }
+ const offer={...profile.offer,currency:'GBP',setup:0,monthly:12};
+ const h=hotel({...profile,offer});
+ assert.deepEqual(h.offer,offer);
+ assert.match(offerCard({...context('en'),h}),/£12.00/);
+ assert.throws(()=>hotel({...profile,offer:{terms,scope,plan:'Professional',setup:0}}));
+});
+
+test('Property links are opt-in, scoped to HTTPS and do not change demo booking semantics',()=>{
+ const contacts={email:'hotel@example.org',phone:'+44 123 4567',website:'https://example.org/'};
+ assert.equal(hotel({...profile,contacts}).bookingMode,'direct_inquiry');
+ for(const invalid of [{bookingMode:'native'},{bookingMode:'external'},{bookingMode:'external',bookingUrl:'javascript:alert(1)'},{contacts:{phone:'12345?bad'}},{contacts:{email:'a@example.org?bcc=x'}},{contacts:{website:'https://user:pass@example.org'}}]){
+  assert.throws(()=>hotel({...profile,...invalid}));
  }
 });

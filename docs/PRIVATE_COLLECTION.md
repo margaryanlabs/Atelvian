@@ -40,10 +40,12 @@ Edit `$ATELVIAN_COLLECTION_DIR/example-villa/profile.json`. The initializer copi
 | `rooms` | Names, floor area in m², capacity, inventory, nightly rates and descriptions. Inventory determines the room count. |
 | `services`, `facts`, `policy` | Optional extras priced once per stay, approved concierge answers and cancellation terms |
 | `discovery` | Proposed title, description, traveller question, answer and its source |
-| `offer` | Plan, setup, monthly rate, included work and terms. Prices are whole currency units. Keep the same currency as the hotel for the fee model. |
-| Optional `qrOrigin` | A verified short HTTPS origin without trailing slash. The complete URL ending in `/private-collection/preview/guest` must fit the platform encoder's 53-byte limit. Without it, the card is a relative-path specimen. |
+| `offer` | Keep plan, localized scope and terms. For catalogue pricing omit setup, monthly and currency together. For a private price specify all three in whole currency units. An explicit zero is preserved. |
+| Optional `qrOrigin` | A verified short HTTPS origin without trailing slash. Only this origin and the scoped guest path can be encoded. Private links still need authorization. Without the origin the card is a relative-path specimen. Longer than 53 bytes, it uses the direct guest link only. |
+| Optional `contacts` | Supply hotel-approved `email`, `phone` or HTTPS `website`. Only supplied fields appear on the identity board and hotel location panel. |
+| Optional `bookingMode` | Default `direct_inquiry` keeps the demo estimate and request. With `external`, also provide an approved HTTPS `bookingUrl`. This adds a clearly marked external link. The demo never forwards guest data or confirms a reservation. |
 
-Keep the bundled file stems to use the illustrated fixtures. Replace them before presenting a real property. Use local WebP derivatives for all private material. The sample uses €49 monthly and €0 setup for illustration. Confirm all commercial terms and image rights with the team before issuing a key.
+Keep the bundled file stems to use the illustrated fixtures. Replace them before presenting a real property. Use local WebP derivatives for all private material. The sample uses Professional with USD 499 setup and USD 49 monthly, while guest rates stay in EUR. The revenue model shows commission savings before costs until a user supplies a manual exchange rate when currencies differ. Confirm all commercial terms and image rights with the team before issuing a key.
 
 ```sh
 node scripts/private-collection.mjs issue example-villa
@@ -77,6 +79,12 @@ The fifteen chapter anchors are independent of the L01–L20 flagship IDs.
 The server reuses Hotel DNA, design profiles, SiteSpec and Growth Passport, native AI routing, knowledge, concierge, operations, reservations, revenue, distribution, ROI, locale, sessions and QR. Each visitor gets a fresh in-memory foundation and seven clearly labelled sample nights. No production adapters, live guest identities, lead intake, external requests, ranking data, real availability or external AI are involved. The saved offer is independent of the operational demo.
 
 All artwork is original generated editorial imagery for a fictional concept. Local WebP files include a smaller cover. The bundled Latin and Cyrillic WOFF2 subsets use Cormorant Garamond 400 and Manrope 500 from Fontsource 5.3.1 and 5.3.2 respectively. Both SIL Open Font Licenses are in `public/private-collection/`.
+
+### Artwork and channel permissions
+
+The twelve files in `public/private-collection/studies` are fictional AI studies created for W15. Their SHA-256 manifest is separate from the approved photo packs. Never use these illustrations as photographs of a client hotel. The full photographic workflow in `signature-media.mjs` still requires every role and rendition.
+
+Channel labels use house symbols by default. To supply an approved logo, record the rights reference, scope and approval in the review record before shipping the authorized WebP file. Use `mark-google.webp`, `mark-overview.webp`, `mark-chatgpt.webp`, `mark-perplexity.webp` or `mark-local.webp`. The manifest entry must contain `origin` set to `licensed`, `approved` set to true, a nonempty `rights` reference and the lowercase `sha256` digest. Do not include confidential license text in a public asset. A registry entry records a review and cannot itself grant trademark rights.
 
 ## Verification and rollback
 
