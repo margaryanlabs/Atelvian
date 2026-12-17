@@ -159,7 +159,9 @@ for(let [width,height] of [[344,800],[720,900],[1440,900],[768,1024],[390,844]])
    for(const viewport of [{width:720,height:900},{width,height}]){
     await p.setViewportSize(viewport)
     await wait(400)
-    assert(Math.abs((await target.boundingBox()).y)<=16,id)
+    const top=(await target.boundingBox()).y
+    const header=(await l('.mast').boundingBox()).height
+    assert(Math.abs(top-header)<=16,id)
    }
   }
  })

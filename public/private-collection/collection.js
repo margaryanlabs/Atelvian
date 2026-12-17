@@ -313,7 +313,7 @@ function installEditorialMotion(root,env){
  const {document,window}=env;
  if(!root||!window.IntersectionObserver||!window.matchMedia)return;
  const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
- const targets=[...root.querySelectorAll('.scene:not(.arrival) .rn-editorial-head,.rn-identity-gallery figure img,.rn-proposal-layout figure img,.rn-finale-center h2')];
+ const targets=[...root.querySelectorAll('.scene:not(.arrival) .rn-editorial-head,.rn-identity-gallery figure img,.rn-proposal-layout figure img,.rn-finale-center h2,.rn-concept-grid img,.rn-owner-analysis,.rn-guest-specimen,.rn-booking-rooms')];
  if(!targets.length)return;
  const dialogs=[...document.querySelectorAll('dialog')];
  const seen=new Set(),running=new Map();
@@ -339,7 +339,7 @@ function installEditorialMotion(root,env){
    const compact=window.matchMedia('(max-width: 600px)').matches;
    const from=photo?(compact?'scale(1.02)':'scale(1.045)'):(compact?'translateY(6px)':'translateY(10px)');
    const duration=photo?(compact?340:720):(compact?260:480);
-   const animation=node.animate([{transform:from},{transform:photo?'scale(1)':'translateY(0)'}],{duration,easing:'cubic-bezier(.2,.72,.22,1)'});
+   const animation=node.animate([{opacity:.64,transform:from},{opacity:1,transform:photo?'scale(1)':'translateY(0)'}],{duration,easing:'cubic-bezier(.2,.72,.22,1)'});
    running.set(node,animation);
    const clear=()=>{if(running.get(node)===animation){running.delete(node);observer.unobserve(node)}};
    animation.onfinish=clear;animation.oncancel=clear;

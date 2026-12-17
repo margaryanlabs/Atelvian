@@ -598,3 +598,9 @@ W14 uses `public/private-collection/{collection.js,renaissance.css}`, `src/priva
 ### Open acceptance
 
 Physical Samsung Z Fold 5, Safari on device, keyboard and hinge behavior, 200% browser zoom, assistive technology, field performance and five-owner usability validation remain open. Real hotel agreement, media rights and offer approval must be confirmed per property. No new approved photographic editions. No live integrations, commercial acceptance, 10/10 score or production readiness claimed. Refresh uses the existing server-rendered page and browser navigation errors. Manual review of offline recovery and all disclosure combinations remains open.
+
+### W15.01 · Chapter rhythm and touch navigation
+
+Move fixed-header clearance to scroll margins, align chapter boundaries and extend the existing one-shot motion controller with reduced-motion safeguards.
+
+Base `1df439b`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 30). No production release.
