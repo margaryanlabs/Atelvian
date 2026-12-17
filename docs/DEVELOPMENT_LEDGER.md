@@ -604,3 +604,9 @@ Physical Samsung Z Fold 5, Safari on device, keyboard and hinge behavior, 200% b
 Move fixed-header clearance to scroll margins, align chapter boundaries and extend the existing one-shot motion controller with reduced-motion safeguards.
 
 Base `1df439b`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 30). No production release.
+
+### W15.02 · Discovery journey
+
+Keep all seven scenes together in a native dialog, distinguish providers, sequence the query and result, and respect reduced motion. Use channel names and house icons pending documented logo rights.
+
+Base `fd52789`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 30). No production release.
