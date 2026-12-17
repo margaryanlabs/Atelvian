@@ -553,3 +553,9 @@ Parent `dac490c`. Candidate on `feature/signature-ux-w10-20261217`. Local `npm r
 Show four directions first, prioritizing the selected design. All twelve remain keyboard accessible and photographic approval still requires complete packs.
 
 Parent `2d48504`. Candidate on `feature/signature-ux-w11-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
+
+### W12 · A24–A25 · Connected Ecosystem
+
+Link module selection with journey, step, diagram and destination. Prioritize the active workspace over the session snapshot. Empty state uses session records. Refresh requests a fresh document.
+
+Parent `8349222`. Candidate on `feature/signature-ux-w12-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.

@@ -2843,3 +2843,21 @@ html:has(body.renaissance.presentation){
 #atelier .pc-collection-all{margin-top:24px;border-block:1px solid var(--rule)}
 #atelier summary{min-height:64px;font-size:18px}
 @media(min-width:900px) and (max-width:1230px){#atelier .rn-concept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* W12 · one selection and a separate session snapshot */
+#ecosystem .sg-universe-head{padding-block:0 10px}
+#ecosystem .sg-universe-head h3{display:none}
+#ecosystem .sg-universe-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+#ecosystem .sg-universe-orbit svg{max-height:390px}
+#ecosystem .sg-universe-detail{padding:20px}
+#ecosystem .sg-universe-detail p,#ecosystem .sg-universe-modules button{font-size:15px}
+#ecosystem .sg-universe-route{display:grid;gap:12px}
+#ecosystem .sg-universe-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+#ecosystem .pf-session-journey{margin-top:28px;scroll-margin-top:calc(var(--rn-header) + 20px)}
+#ecosystem .pf-session-journey small{font-size:14px}
+#ecosystem details summary{color:var(--gold)}
+@media(max-width:850px){
+ #ecosystem .sg-universe-layout{grid-template-columns:minmax(0,1fr)}
+ #ecosystem .sg-universe-orbit{display:none}
+ #ecosystem .sg-universe-modules{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+}
