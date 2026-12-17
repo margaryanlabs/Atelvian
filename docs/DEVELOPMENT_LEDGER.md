@@ -411,3 +411,33 @@ Baseline: deployed Renaissance `d7af81c190b12f1376350ddc8ee59af3dcfc9899`; indep
 - Five existing Ivory House reference files were materialized and visually reviewed, read-only. Three separate images are 1672x941 (villa courtyard golden hour, villa daylight and luxury suite with small brand mark), plus 1536x1024 signature collection contact sheet and 1440x544 side-by-side comparison. None is a 2400px master; contact sheets are not individual role photographs. Original-photo manifest remains empty (0 approved editions; 0 of 12 Ivory House roles published). These references are NOT promoted or upscaled; rights/creative approval and missing masters remain open. Existing fictional preview images are separate from Ivory House.
 - Browser test attempted on the reconstructed candidate: local Chromium launcher exists but /usr/lib/chromium/chromium does not, so it fails before viewing the page. GitHub Actions query: [{"id":49940396347,"status":"completed","conclusion":"startup_failure"}]. Actual browser rendering, all responsive/device interactions, physical Galaxy Z Fold review, measured speed and visual quality are not accepted. Preview deployment and P15 Grand Release not executed; production/SOMI/database/paid resources unchanged.
 - Release decision: scoped HTTP and isolated unit acceptance passed; visual, original photography and deployed-candidate gates remain open. Do not represent this as 10/10 or a completed Grand Release. A guarded fictional preview candidate may be considered separately once its deployment gate and scope are checked.
+
+
+## 2026-12-17 — Master-template UX audit, W00 / W01 candidate (not released)
+
+Scope: ATELVIAN Signature private proposal master template, not the company marketing site. Audit: ATELVIAN_Master_Template_Codex_Audit.md, work packages W00–W14. Baseline: `feature/signature-perfection` at `3388db25800622bd7dfe2e4b9057c564c2e57eab` (P15.08). The existing Render service `atelvian-signature-p14` tracked that branch with automatic deployment enabled at inventory time. Candidate is isolated on `feature/signature-ux-w01-20261217`; no merge, production release, provider changes, paid resources or real guest/payment operations.
+
+- W00 — Verified source inventory and baseline local HTTP 200; reviewed canonical 15 scene IDs, page registry, SSR and chapter controller, session/security boundaries and existing asset delivery. Exact original blob hashes matched the local source snapshot. Baseline 16/16 Node tests and 58/58 deterministic motion assertions passed. Browser baseline screenshots remain blocked: installed Chromium launcher has no working executable. W00 visual acceptance is open.
+- W01 — Changed only presentation markup and scoped CSS: five editorial navigation groups, preserved 15 canonical ordered IDs and anchors, retained existing chapter controller selectors, current chapter name in compact transport, safe-area-aware header/dock/arrival/finale, stable approved header background and labelled sound control; 44px minimum sound control. EN/RU navigation and five existing pages in both locales re-rendered locally. Added a regression test to the standard unit command. No changes to pricing, proposal forms, auth, languages, booking modes, databases, business computations or JS controller; no new autoplay.
+- Automated evidence: `npm run verify:signature:unit` → 29/29 Node tests (including 12 locale/route subtests and their parent), 58/58 deterministic assertions. All new route tests use a loopback synthetic instance. Existing live service was not changed.
+- Pending W01 acceptance: before/after screenshots and real viewport interaction matrix (Desktop 1440/1920, Tablet 768/1024, phone 320/360/390/430, Fold cover/open and landscape); verify header/hero CTA overlap, dock readability and safe-area fit, body overflow, tap targets, keyboard Tab/Esc, current chapter after click, scrolling and browser history, and whether the two existing menu entry points need consolidation. HTML assertions are not proof of browser behavior or visual quality. Do not merge or claim 10/10 while these are unverified.
+
+| Audit package | Status |
+|---|---|
+| W00 Repository baseline | Source and tests verified; visual baseline pending |
+| W01 Global shell and navigation | Candidate implemented; automated checks passed; visual/interaction acceptance pending |
+| W02 Visual system/editorial | Not started in this audit cycle |
+| W03 Website Studio | Not started in this audit cycle |
+| W04 Discovery | Not started in this audit cycle |
+| W05 Direct reservations | Not started in this audit cycle |
+| W06 Revenue Intelligence | Not started in this audit cycle |
+| W07 Guest OS | Not started in this audit cycle |
+| W08 Service journey | Not started in this audit cycle |
+| W09 Owner Command Center | Not started in this audit cycle |
+| W10 Growth Observatory | Not started in this audit cycle |
+| W11 Design Universe | Not started in this audit cycle |
+| W12 Connected Ecosystem | Not started in this audit cycle |
+| W13 Commercial proposal/activation/finale | Not started in this audit cycle |
+| W14 QA and controlled release | Not started in this audit cycle |
+
+Prior P/I release status entries above remain unchanged; "not started" refers only to this new audit-review cycle, not whether the previous product features exist.
