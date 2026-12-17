@@ -28,6 +28,9 @@ export async function verifySignaturePreview(handler,profile){
    check((p.body.match(/class="scene /g)||[]).length===15,'15 scenes');
    for(const marker of ['data-sg-viewer','data-sg-search','data-sg-operations','sg-exec-analysis','sg-growth-actions','data-sg-ecosystem','sg-public-plans','data-sg-activation'])check(p.body.includes(marker),'scene '+marker);
    for(const [pattern,expected,label] of [[/data-pf-frame="/g,7,'discovery frames'],[/data-pf-room="/g,profile.rooms.length,'room picker'],[/data-pf-scenario="/g,4,'finance scenarios'],[/data-pf-segment="/g,8,'universe paths'],[/<details name="pf-activation-milestone"/g,6,'approval gates']])check((p.body.match(pattern)||[]).length===expected,label);
+   check((p.body.match(/data-provider-mark="/g)||[]).length===5,'five provider mark slots');
+   check((p.body.match(/data-mark-state="(?:approved|fallback)"/g)||[]).length===5,'provider marks preserve reviewed-artwork gate');
+   check(p.body.includes('pc-film-nav')&&p.body.includes('data-pf-film-name')&&p.body.includes('data-pf-reset disabled'),'stable discovery transport');
    check(p.body.includes('pf-site-viewport')&&p.body.includes('pf-collection-state')&&p.body.includes('pf-growth-mode'),'perfection studios');
    check((p.body.match(/data-pf-auto-mode aria-pressed="true"/g)||[]).length===1,'adaptive mode initial control');
    check((p.body.match(/aria-haspopup="dialog" aria-expanded="false"/g)||[]).length>=2,'fullscreen controls initially collapsed');
