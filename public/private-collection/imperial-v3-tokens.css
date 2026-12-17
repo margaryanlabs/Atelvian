@@ -124,3 +124,19 @@
 .iv3-swatches [data-color="#52645A"]{--swatch:#52645A;}
 .iv3-architect footer{border-top:1px solid var(--iv3-stone);font-size:.8rem;}
 @media(max-width:600px){.iv3-architect-photo{aspect-ratio:4/3;}.iv3-architect header,.iv3-architect-detail,.iv3-architect footer{padding:1rem;}}
+
+/* IMP-06B: Website Studio preview shell. */
+.presentation .iv3-website-studio{background:var(--iv3-porcelain);color:var(--iv3-ink);border:1px solid var(--iv3-stone);min-width:0;overflow:hidden;}
+.presentation .iv3-website-studio .imperial-browser-top{background:var(--iv3-midnight);color:var(--iv3-ivory);padding:1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;}
+.presentation .iv3-website-studio .tab-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:0;margin:0;}
+.presentation .iv3-website-studio .tab-bar button{min-height:44px;background:var(--iv3-ivory);color:var(--iv3-ink);white-space:normal;overflow-wrap:anywhere;border:0;padding:.5rem;}
+.presentation .iv3-website-studio .tab-bar button[aria-pressed=true]{background:var(--iv3-forest);color:var(--iv3-porcelain);}
+.iv3-website-studio article[hidden]{display:none!important;}
+.presentation .iv3-website-studio article figure{position:relative;aspect-ratio:16/10;margin:0;overflow:hidden;}
+.iv3-website-studio article figure img{width:100%;height:100%;object-fit:cover;display:block;}
+.presentation .iv3-website-studio article figcaption{position:absolute;inset:auto 0 0;padding:clamp(1rem,4vw,2.5rem);background:linear-gradient(transparent,#101c17ed);color:var(--iv3-ivory);}
+.presentation .iv3-website-studio article figcaption h3{font-family:var(--iv3-display);font-size:clamp(1.7rem,4vw,3.5rem);line-height:1.08;color:var(--iv3-ivory);}
+.presentation .iv3-website-studio .imperial-website-body{padding:clamp(1rem,3vw,2rem);color:var(--iv3-ink);}
+.presentation .iv3-website-studio .imperial-website-body a{color:var(--iv3-forest);}
+.presentation .iv3-website-studio .imperial-website-footer{background:var(--iv3-ivory);color:var(--iv3-muted);padding:1rem;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;}
+@media(max-width:600px){.presentation .iv3-website-studio .tab-bar{grid-template-columns:repeat(2,minmax(0,1fr));}.presentation .iv3-website-studio article figure{aspect-ratio:4/3;}}
