@@ -473,3 +473,35 @@ Baseline: W01 candidate `d25c03b094cd5b344356b684cd2ba27c2d0a5a0a`, PR #7. Work 
 | W14 QA and controlled release | Not started in this audit cycle |
 
 Earlier project and W00/W01 status entries are preserved above. No business-state, price, route registry, API, auth, database, external provider, real guest, payment or production changes.
+
+
+## 2026-12-17 — W03 Website Studio candidate (stacked on W02, not released)
+
+Baseline W02 `c354986e7315579cf5ac9be301915cabc2da71f8` (PR #9); W03 on isolated `feature/signature-ux-w03-20261217`. No changes to the production/deployment branch. Scope audit A06–A08.
+
+- One `createStudioSelection` for four existing pages and requested mode. Removed redundant outer tab and previous/next bars, fake browser lock/dots and inert mobile hamburger; retained the internal four-page navigation in both actual preview DOM layouts, actual hotel website/page links and all property-driven details. Only the selected preview is exposed. Compact outer device/status/top/expand controls, accessible native select on narrow containers and five mode buttons on wide ones.
+- Auto uses measured viewer content width (ResizeObserver with window resize fallback): below 560 mobile; 560–719 Fold composition; 720–1039 Tablet; 1040+ Desktop. These are composition thresholds, not detected physical hardware or hinge geometry. Manual selection survives resize, page changes, and reparenting. Fold split at sufficient width (580px+) and single-pane fallback otherwise, with explicit compact readout. Tablet uses its own portrait-oriented browser frame; existing browser/mobile DOM and original content sources retained.
+- Flexible grid, wrapped long labels, separate scrollable concept content, warm neutral stage, no fictitious browser security indicator, photo title overlay in normal content flow, no simulated hinge. Fold split uses a contained sticky image and paper surface rather than an empty green column.
+- Expanded view moves the same viewer node. Native modal close/Esc, one owned history entry for Back, original page/selection retained, per-node offsets remembered, relative offset transfer to previously unvisited layout; focus and original presentation scroll are restored by the controller. Short-height dialog uses its own scroll rather than a nested clipped device.
+- Verification: `npm run verify:signature:unit` → 43/43 Node tests and 58/58 deterministic animation assertions. Seven added tests exercise exact browser-controller pure functions, 20 page/requested-mode combinations at four measured widths, invalid selection and compact Fold, per-layout scroll offsets, swipe threshold, five simulated Back/close cycles, and loopback EN/RU markup (four panels, two internal device navs per panel, five choices, live-page links, preserved property details). Motion regression now listens to the authoritative page event and retains the existing 58 assertions. The prior existing HTTP route tests pass; this is not a rendered browser interaction test.
+- Acceptance remains open: local Chromium launcher still has no executable. Before merging, test actual Desktop/Tablet/Mobile/Fold cover and inner in portrait/landscape, all 20 combinations, no horizontal overflow or cropped text, real ResizeObserver/viewport and keyboard focus, native modal Esc/Android Back and five repeated expand/close cycles, real working-site navigation and no state loss. Check preview-photo crops and measured scroll restoration. No claim of an actual visual or device pass, production readiness, or 10/10 rating. Run full repository Signature smoke in an environment with the complete media pack; this snapshot has only selected assets.
+
+| Audit package | Status after W03 |
+|---|---|
+| W00 Repository baseline | Source/tests verified; visual baseline pending |
+| W01 Global shell and navigation | Candidate implemented in PR #7; browser acceptance pending |
+| W02 Visual system/editorial | Candidate implemented in PR #9; visual/media acceptance pending |
+| W03 Website Studio | Candidate implemented; isolated tests 43/43 + 58 motion assertions; browser/device acceptance pending |
+| W04 Discovery | Not started in this audit cycle |
+| W05 Direct reservations | Not started in this audit cycle |
+| W06 Revenue Intelligence | Not started in this audit cycle |
+| W07 Guest OS | Not started in this audit cycle |
+| W08 Service journey | Not started in this audit cycle |
+| W09 Owner Command Center | Not started in this audit cycle |
+| W10 Growth Observatory | Not started in this audit cycle |
+| W11 Design Universe | Not started in this audit cycle |
+| W12 Connected Ecosystem | Not started in this audit cycle |
+| W13 Commercial proposal/activation/finale | Dedicated package not started |
+| W14 QA and controlled release | Not started in this audit cycle |
+
+Prior entries preserved. No business calculation, pricing, hotel profile, booking/payment action, shared session, database, API, external provider, or production changes.
