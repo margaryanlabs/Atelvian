@@ -84,3 +84,18 @@
 .presentation .iv3-transform-copy p,.presentation .iv3-transform-copy small{color:var(--iv3-muted);line-height:1.55;}
 .presentation .iv3-transform-copy a{color:var(--iv3-forest);}
 @media(max-width:600px){.iv3-transform-image{aspect-ratio:4/3;}.iv3-transform-head{padding:.75rem;}.iv3-transform-copy{padding:1rem;}}
+
+/* IMP-04: guided journey and existing module links. */
+.presentation .iv3-ecosystem{background:var(--iv3-midnight);color:var(--iv3-ivory);min-width:0;}
+.iv3-journey{border-block:1px solid #82948766;margin-block:1rem;}
+.presentation .iv3-journey .tab-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:0;}
+.presentation .iv3-journey .tab-bar button{min-height:44px;white-space:normal;overflow-wrap:anywhere;color:var(--iv3-ivory);background:var(--iv3-forest);border:0;padding:.5rem;}
+.presentation .iv3-journey .tab-bar button[aria-pressed=true]{background:var(--iv3-champagne);color:var(--iv3-midnight);}
+.iv3-journey article{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;padding:clamp(1rem,3vw,2rem);align-items:start;}
+.iv3-journey article[hidden]{display:none!important;}
+.iv3-journey-icon{color:var(--iv3-champagne);padding:.75rem;border:1px solid #82948766;}
+.iv3-journey-icon svg{width:24px;height:24px;}
+.presentation .iv3-journey h3{font-family:var(--iv3-display);font-size:clamp(1.6rem,3vw,2.8rem);line-height:1.1;color:var(--iv3-ivory);margin:.4rem 0;}
+.presentation .iv3-journey p{color:var(--iv3-ivory);line-height:1.55;}
+.iv3-journey small,.iv3-journey a{color:var(--iv3-champagne);}
+@media(max-width:480px){.presentation .iv3-journey .tab-bar{grid-template-columns:repeat(2,minmax(0,1fr));}.iv3-journey article{grid-template-columns:1fr;}.iv3-journey-icon{justify-self:start;}}
