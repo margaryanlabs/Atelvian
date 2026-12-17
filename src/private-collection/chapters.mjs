@@ -37,11 +37,11 @@ export function designSelector(c,active=false) {
     desert:['journey','Sculptural silence','Скульптурная тишина','Warm earth · Expansive space','Тёплая земля · Простор'],
     'avant-garde':['dining','Artful contrast','Художественный контраст','Asymmetry · Expressive geometry','Асимметрия · Выразительная геометрия']
   };
-  return `<div class="directions imperial-atelier">${designs.map(({collection,name},i)=>{
+  return `<div class="imperial-v3 iv3-worlds"><header class="iv3-worlds-heading"><small>ATELVIAN / TWELVE WORLDS</small><h3>${t('Twelve distinct identities','Двенадцать уникальных идентичностей')}</h3><p>${t('Explore the collection and open a website concept in your chosen direction.','Изучите коллекцию и откройте концепцию сайта в выбранном направлении.')}</p></header><div class="directions imperial-atelier">${designs.map(({collection,name},i)=>{
     const [image,en,ru,descriptionEn,descriptionRu]=directions[collection];
     return `<a class="sample ${collection}" href="${url('website',{design:collection})}" ${design===collection&&active?'aria-current="true"':''}>
     ${photo(image,'','atelier-photo')}<span>${pad(i+1)} ${icon('up')}</span>
-    <div><small>ATELVIAN / ${t(en,ru)}</small><strong>${name}</strong><small class="atelier-description">${t(descriptionEn,descriptionRu)}</small><span class="atelier-open">${t('Explore design','Изучить дизайн')} ${icon('arrow')}</span></div></a>`;}).join('')}</div>`;
+    <div><small>ATELVIAN / ${t(en,ru)}</small><strong>${name}</strong><small class="atelier-description">${t(descriptionEn,descriptionRu)}</small><span class="atelier-open">${t('Explore design','Изучить дизайн')} ${icon('arrow')}</span></div></a>`;}).join('')}</div></div>`;
 }
 
 export function offerCard(c) {
