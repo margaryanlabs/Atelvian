@@ -1,0 +1,32 @@
+/* IMP-01: opt-in design foundation; existing collection remains unchanged. */
+.imperial-v3 {
+  --iv3-midnight: #101c17;
+  --iv3-forest: #17382e;
+  --iv3-champagne: #c4ae83;
+  --iv3-ivory: #f3f0e7;
+  --iv3-porcelain: #faf9f5;
+  --iv3-ink: #202c26;
+  --iv3-sage: #829487;
+  --iv3-stone: #d9d5ca;
+  --iv3-muted: #52645a;
+  --iv3-display: Collection, Georgia, serif;
+  --iv3-ui: Manrope, Arial, sans-serif;
+  --iv3-gutter: clamp(1rem, 4vw, 5rem);
+  --iv3-section: clamp(3rem, 8vw, 9rem);
+  --iv3-hero: clamp(2.5rem, 7vw, 7rem);
+  --iv3-heading: clamp(2rem, 4.5vw, 4.5rem);
+  --iv3-touch: 44px;
+  --iv3-columns: 12;
+  --iv3-motion: 240ms;
+  color: var(--iv3-ink);
+  background: var(--iv3-ivory);
+  font-family: var(--iv3-ui);
+}
+.imperial-v3 .iv3-editorial {font-family:var(--iv3-display);font-weight:400;line-height:1.04;letter-spacing:-.035em;}
+.imperial-v3 .iv3-grid {display:grid;grid-template-columns:repeat(var(--iv3-columns),minmax(0,1fr));gap:clamp(.75rem,2vw,2rem);}
+.imperial-v3 .iv3-action {min-height:var(--iv3-touch);min-width:var(--iv3-touch);display:inline-flex;align-items:center;justify-content:center;}
+.imperial-v3 :focus-visible {outline:3px solid #8b6835;outline-offset:4px;}
+.imperial-v3 .iv3-dark :focus-visible {outline-color:var(--iv3-champagne);}
+@media(max-width:1024px){.imperial-v3{--iv3-columns:8;}}
+@media(max-width:600px){.imperial-v3{--iv3-columns:4;--iv3-hero:clamp(2.5rem,10vw,3.25rem);}}
+@media(prefers-reduced-motion:reduce){.imperial-v3{--iv3-motion:0ms;}.imperial-v3 .iv3-animated{animation:none!important;transition:none!important;}}
