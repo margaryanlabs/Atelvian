@@ -150,7 +150,7 @@ export function presentation(c) {
     <p class="imperial-hero-detail">${t('Your identity. Your guests. Your independence.','Ваш характер. Ваши гости. Ваша независимость.')}</p>
     <div class="start">${action('#identity',t('Begin the journey','Начать путешествие'))}${chapterButton}</div>
     </div><aside class="imperial-cover-note"><span>ATELVIAN / PRIVATE EDITION</span><small>${publicDemo?t('Fictional hotel concept','Концепт вымышленного отеля'):t('Prepared for your property','Подготовлено для вашего отеля')}</small><div class="imperial-cover-line"></div><span>01 / ${pad(chapters.length)}</span></aside>`;
-  scene('arrival',hero,'hero');
+  scene('arrival iv3-arrival-scene',hero,'hero');
 
   split(t('Let the world <i>discover you.</i>','Пусть мир <i>узнает о вас.</i>'),copy(h.brand.story),
     `<div class="print">${photo('exterior',h.city)}<div>${logo}<span>${e(h.name)}</span></div></div>`,
