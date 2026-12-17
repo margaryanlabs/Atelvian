@@ -153,7 +153,12 @@ export function presentation(c) {
   scene('arrival iv3-arrival-scene',hero,'hero');
 
   split(t('Let the world <i>discover you.</i>','Пусть мир <i>узнает о вас.</i>'),copy(h.brand.story),
-    `<div class="print">${photo('exterior',h.city)}<div>${logo}<span>${e(h.name)}</span></div></div>`,
+    `<div class="iv3-transformation imperial-v3" data-tabs>
+      <div class="iv3-transform-head"><span>ATELVIAN / 02</span><small>${t('Illustrative comparison','Демонстрационное сравнение')}</small></div>
+      <div class="tab-bar" role="group" aria-label="${t('Transformation comparison','Сравнение трансформации')}"><button type="button" aria-pressed="true">${t('Before','До')}</button><button type="button" aria-pressed="false">${t('After','После')}</button></div>
+      <article class="iv3-before"><div class="iv3-transform-image">${photo('exterior',h.city)}</div><div class="iv3-transform-copy"><small>${t('Conventional digital presence','Обычное цифровое присутствие')}</small><h3>${e(h.name)}</h3><p>${t('A basic listing with fragmented guest information.','Базовая карточка с разрозненной информацией для гостя.')}</p></div></article>
+      <article class="iv3-after" hidden><div class="iv3-transform-image">${photo('exterior',h.city)}<div class="iv3-transform-brand">${logo}<span>${e(h.name)}</span></div></div><div class="iv3-transform-copy"><small>${t('ATELVIAN digital identity','Цифровая идентичность ATELVIAN')}</small><h3>${t('One connected experience','Единое цифровое пространство')}</h3><p>${t('A branded website, direct contact and connected guest services.','Фирменный сайт, прямой контакт и связанные гостевые сервисы.')}</p>${action(url('website'),t('Explore the concept','Открыть концепт'),'up','text-link')}</div></article>
+      </div>`,
     `<small>${publicDemo?t('Fictional concept · Original illustrations','Вымышленная гостиница · Авторские иллюстрации'):t('Private design study','Персональная концепция дизайна')} · ${h.roomCount} ${t('rooms','номеров')}</small>`,'portrait');
 
   split(t('The first <i>impression.</i>','Первое <i>впечатление.</i>'),
