@@ -66,3 +66,21 @@
  .presentation .iv3-arrival-scene .imperial-v3 h1,.presentation .iv3-arrival-scene .imperial-v3 h1.long-name{font-size:clamp(2rem,9vh,3.5rem);margin-block:.5rem;}
  .presentation .iv3-arrival-scene .imperial-v3 .hero-promise{font-size:1.35rem;}
 }
+
+/* IMP-03: accessible comparison, using existing tab controller. */
+.presentation .iv3-transformation{width:100%;min-width:0;background:var(--iv3-porcelain);color:var(--iv3-ink);border:1px solid var(--iv3-stone);overflow:hidden;text-align:left;}
+.iv3-transform-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1rem 1.25rem;font-size:.75rem;letter-spacing:.08em;}
+.presentation .iv3-transformation .tab-bar{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;margin:0;border-block:1px solid var(--iv3-stone);}
+.presentation .iv3-transformation .tab-bar button{min-height:44px;color:var(--iv3-ink);background:var(--iv3-ivory);border:0;border-radius:0;}
+.presentation .iv3-transformation .tab-bar button[aria-pressed=true]{background:var(--iv3-forest);color:var(--iv3-porcelain);}
+.iv3-transformation article[hidden]{display:none!important;}
+.iv3-transform-image{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--iv3-forest);}
+.iv3-transform-image img{display:block;width:100%;height:100%;object-fit:cover;}
+.iv3-before .iv3-transform-image img{filter:saturate(.65);}
+.iv3-transform-brand{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:.75rem;padding:1.25rem;background:linear-gradient(transparent,#101c17e8);color:#fff;font-family:var(--iv3-display);font-size:clamp(1.3rem,3vw,2.5rem);}
+.iv3-transform-brand svg,.iv3-transform-brand img{width:36px;height:36px;object-fit:contain;}
+.iv3-transform-copy{padding:clamp(1rem,3vw,2rem);}
+.presentation .iv3-transform-copy h3{font-family:var(--iv3-display);font-size:clamp(1.7rem,3vw,3rem);line-height:1.1;margin:.5rem 0;color:var(--iv3-ink);}
+.presentation .iv3-transform-copy p,.presentation .iv3-transform-copy small{color:var(--iv3-muted);line-height:1.55;}
+.presentation .iv3-transform-copy a{color:var(--iv3-forest);}
+@media(max-width:600px){.iv3-transform-image{aspect-ratio:4/3;}.iv3-transform-head{padding:.75rem;}.iv3-transform-copy{padding:1rem;}}
