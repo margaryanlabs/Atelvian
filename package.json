@@ -16,7 +16,9 @@
     "test:staging": "node --test test/staging-runtime.test.mjs",
     "test:release-smoke": "node --test test/release-smoke.test.mjs",
     "verify:db:isolated": "node scripts/verify-isolated-db.mjs",
-    "verify:sql:source": "node scripts/sql-source-check.mjs"
+    "verify:sql:source": "node scripts/sql-source-check.mjs",
+    "verify:signature": "node scripts/verify-signature-preview.mjs",
+    "verify:signature:unit": "node --test test/private-collection-assets.test.mjs test/private-collection-performance.test.mjs && node scripts/verify-cinematic-motion.cjs"
   },
   "dependencies": {
     "pg": "8.23.1",
