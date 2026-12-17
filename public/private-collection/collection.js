@@ -141,7 +141,23 @@ for(const studio of all('[data-sg-operations]')){
   const reset=studio.querySelector('[data-sg-ops-reset]');
   if(!tabs.length||!next||!reset)continue;
   const current=()=>tabs.findIndex(b=>b.getAttribute('aria-pressed')==='true');
-  const sync=()=>{next.disabled=current()===tabs.length-1;reset.disabled=current()===0};
+  const roles=studio.querySelectorAll('[data-role-view]');
+  function chooseRole(role){
+    studio.dataset.role=role;
+    for(const button of roles)button.setAttribute('aria-pressed',String(button.dataset.roleView===role));
+  }
+  for(const button of roles)button.addEventListener('click',()=>chooseRole(button.dataset.roleView));
+  const compact=matchMedia('(max-width:639px)');
+  compact.addEventListener('change',()=>{
+    if(!compact.matches&&studio.dataset.role==='guest')chooseRole('desk');
+  });
+  chooseRole(compact.matches?'guest':'desk');
+  const sync=()=>{
+    const index=current();
+    next.disabled=index===tabs.length-1;
+    reset.disabled=index===0;
+    studio.querySelector('.pc-service-state').textContent=(next.disabled?'✓ ':'◷ ')+tabs[index].textContent.trim().slice(2);
+  };
   for(const tab of tabs){tab.addEventListener('click',sync);tab.addEventListener('keydown',sync)}
   next.addEventListener('click',()=>{const i=current();if(i>=0&&i<tabs.length-1)tabs[i+1].click()});
   reset.addEventListener('click',()=>tabs[0].click());
