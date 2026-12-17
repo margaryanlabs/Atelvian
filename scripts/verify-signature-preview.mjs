@@ -16,30 +16,49 @@ async function verifyPrivateFixtures(){
  const profile=JSON.parse(await readFile(new URL('../src/private-collection/preview.json',import.meta.url),'utf8'));
  const field=(body,name)=>body.match(new RegExp('name="'+name+'" value="([^"]+)"'))?.[1];
  try{
-  for(const [slug,name] of [['qa-alpha','QA Alpha International Business Hotel and Conference Centre by the Central Station'],['qa-beta','QA Beta Resort and Mountain Retreat']]){
+  for(const [slug,name] of [['qa-alpha','QA Alpha International Business Hotel and Conference Centre by the Central Station'],['qa-beta','QA Beta Resort and Mountain Retreat'],['qa-gamma','QA Gamma Courtyard']]){
    const folder=join(root,slug);
    await mkdir(join(folder,'media'),{recursive:true});
    const fixture=structuredClone(profile);
    fixture.name=name;
-   fixture.logo=slug==='qa-alpha'?'QA':'QB';
-   if(slug==='qa-alpha'){
+   const alpha=slug==='qa-alpha',beta=slug==='qa-beta';
+   fixture.logo=alpha?'QA':beta?'QB':'QG';
+   fixture.logoPhoto=beta?'badge':undefined;
+   fixture.contacts={email:slug+'@example.org',website:'https://'+slug+'.example.org',phone:'+1 202 555 0110'};
+   fixture.city=alpha?'Berlin':beta?'Aviemore':'Lisbon';
+   fixture.country=alpha?'DE':beta?'GB':'PT';
+   fixture.timezone=alpha?'Europe/Berlin':beta?'Europe/London':'Europe/Lisbon';
+   fixture.location={en:fixture.city,ru:alpha?'Берлин':beta?'Авимор':'Лиссабон'};
+   fixture.brand.design=alpha?'metropolitan':beta?'alpine':'heritage';
+   fixture.brand.headline={en:alpha?'At the central station.':beta?'In the mountains.':'An open courtyard.',ru:alpha?'У центрального вокзала.':beta?'Загородная резиденция для продолжительного отдыха и семейных путешествий':'Открытый дворик.'};
+   fixture.brand.story={en:'Welcome to '+fixture.city,ru:'Добро пожаловать · '+fixture.location.ru};
+   fixture.discovery={title:{en:name,ru:name},description:fixture.brand.story,
+    query:{en:'Where can I stay in '+fixture.city+'?',ru:'Где остановиться · '+fixture.location.ru+'?'},
+    answer:fixture.brand.headline,source:{en:'Stay guide',ru:'Справочник гостя'}};
+   fixture.facts.wifi_help={en:'Ask reception about Wi-Fi.',ru:'Спросите о Wi-Fi на ресепшене.'};
+   fixture.rooms=fixture.rooms.slice(0,alpha?1:beta?3:2).map((r,i)=>({...r,name:fixture.logo+' Room '+(i+1),night:(alpha?90:beta?160:110)+20*i,count:6,description:fixture.brand.headline}));
+   fixture.services=alpha?[]:fixture.services.slice(0,1);
+   if(alpha){
     fixture.offer={...fixture.offer,setup:0,currency:'EUR'};
-    fixture.rooms=[{...fixture.rooms[0],count:6,photo:fixture.photos.hero}];
-    fixture.services=[];
     for(const key of Object.keys(fixture.photos))fixture.photos[key]=fixture.photos.hero;
-   }else{
+    fixture.rooms[0].photo=fixture.photos.hero;
+   }else if(beta){
+    fixture.bookingMode='external';
+    fixture.bookingUrl='https://qa-beta.example.org/book';
     fixture.currency='GBP';
     fixture.offer={...fixture.offer,currency:'GBP',setup:125,monthly:82};
-    fixture.brand.headline.ru='Загородная резиденция для продолжительного отдыха и семейных путешествий';
-   }
-   for(const field of Object.values(fixture.discovery)){
-    for(const lang of fixture.languages)field[lang]=field[lang].replaceAll(profile.name,name);
+   }else{
+    fixture.languages=['ru','en'];
+    fixture.offer={scope:fixture.offer.scope,terms:fixture.offer.terms,plan:'Starter'};
    }
    await writeFile(join(folder,'profile.json'),JSON.stringify(fixture));
-   // Use a different valid repository photo to prove this is the scoped file rather than fallback.
-   await copyFile(new URL('../public/private-collection/lake.webp',import.meta.url),join(folder,'media',profile.photos.hero+'.webp'));
+   const files=new Set([...Object.values(fixture.photos),...fixture.rooms.map(r=>r.photo),...fixture.services.map(s=>s.photo),fixture.logoPhoto].filter(Boolean));
+   for(const stem of files){
+    const source=alpha?'lake':stem==='badge'?'key':stem;
+    await copyFile(new URL('../public/private-collection/'+source+'.webp',import.meta.url),join(folder,'media',stem+'.webp'));
+   }
   }
-  const alphaKey=await issue(join(root,'qa-alpha')),betaKey=await issue(join(root,'qa-beta'));
+  const alphaKey=await issue(join(root,'qa-alpha')),betaKey=await issue(join(root,'qa-beta')),gammaKey=await issue(join(root,'qa-gamma'));
   const handler=createCollection({root});
   server=createServer(async(req,res)=>{
    try{await handler(req,res)}catch(err){if(!res.headersSent)res.writeHead(500);res.end();console.error(err.name,err.message)}
@@ -58,6 +77,30 @@ async function verifyPrivateFixtures(){
   check((await get('qa-alpha',{data:{key:alphaKey},headers:{'sec-fetch-site':'cross-site'}})).status===403,'cross-site key redemption denied');
   const a=await get('qa-alpha',{data:{key:alphaKey}}),b=await get('qa-beta',{data:{key:betaKey}});
   check(a.status===303&&b.status===303&&a.cookie&&b.cookie&&a.cookie!==b.cookie,'independent invitation sessions');
+  const g=await get('qa-gamma',{data:{key:gammaKey}});
+  check(g.status===303&&g.cookie,'third independent profile');
+  for(const [slug,session,label] of [['qa-alpha',a,'QA Alpha'],['qa-beta',b,'QA Beta'],['qa-gamma',g,'QA Gamma']]){
+   const cookie=session.cookie;
+   for(const lang of ['en','ru']){
+    for(const page of ['','/website','/guest','/owner','/growth','/invitation','/collection']){
+     const r=await get(slug+page+'?lang='+lang,{cookie});
+     check(r.status===200&&r.body.includes('<html lang="'+lang+'"')&&!/Aurelia|Bellagio|Camera Oliva|Mansarda|Varenna|Варенн|Lake Como|Комо|Villa Guest|private-collection\/preview\//i.test(r.body),'scoped content '+slug+page+' '+lang);
+     if(!page){
+      check((r.body.match(/class="scene /g)||[]).length===15&&r.body.includes(label),'all chapters '+slug);
+      if(slug==='qa-gamma')check(r.body.includes('PRIVATE PROPOSAL · USD')&&r.body.includes('Starter')&&r.body.includes('data-exchange'),'standard USD on EUR property');
+     }
+     if(!page||page==='/website'){
+      check(r.body.includes('mailto:'+slug+'@example.org')&&r.body.includes('tel:+12025550110'),'scoped contacts');
+      check(r.body.includes('https://qa-beta.example.org/book')===(slug==='qa-beta'),'external mode opt-in');
+     }
+     if(!page&&lang==='en'){
+      const files=new Set([...r.body.matchAll(/(?:src|data-pf-src)="(\/private-collection\/qa-[a-z]+\/media\/[^"]+)"/g)].map(m=>m[1]));
+      check(files.size>0,'private media references');
+      for(const path of files)check(path.startsWith('/private-collection/'+slug+'/')&&(await get(path.slice('/private-collection/'.length),{cookie})).status===200,'scoped asset '+path);
+     }
+    }
+   }
+  }
   const header=a.headers.get('set-cookie');
   check(header.includes('Path=/private-collection/qa-alpha;')&&header.includes('HttpOnly')&&header.includes('SameSite=Strict')&&header.includes('Secure'),'private cookie scope and flags');
   const ap=await get('qa-alpha?lang=ru',{cookie:a.cookie}),bp=await get('qa-beta?lang=en',{cookie:b.cookie});

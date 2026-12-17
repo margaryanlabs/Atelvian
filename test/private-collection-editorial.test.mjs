@@ -108,3 +108,11 @@ test('Standard plans default to USD independently of guest rates and preserve ne
  assert.match(offerCard({...context('en'),h}),/£12.00/);
  assert.throws(()=>hotel({...profile,offer:{terms,scope,plan:'Professional',setup:0}}));
 });
+
+test('Property links are opt-in, scoped to HTTPS and do not change demo booking semantics',()=>{
+ const contacts={email:'hotel@example.org',phone:'+44 123 4567',website:'https://example.org/'};
+ assert.equal(hotel({...profile,contacts}).bookingMode,'direct_inquiry');
+ for(const invalid of [{bookingMode:'native'},{bookingMode:'external'},{bookingMode:'external',bookingUrl:'javascript:alert(1)'},{contacts:{phone:'12345?bad'}},{contacts:{email:'a@example.org?bcc=x'}},{contacts:{website:'https://user:pass@example.org'}}]){
+  assert.throws(()=>hotel({...profile,...invalid}));
+ }
+});

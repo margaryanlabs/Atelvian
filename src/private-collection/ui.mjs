@@ -59,6 +59,20 @@ export const hidden=(name,value)=>'<input type="hidden" name="'+name+'" value="'
 export const action=(href,label,glyph='arrow',tone='cta')=>'<a class="'+tone+'" href="'+href+'">'+label+' '+icon(glyph)+'</a>';
 export const submit=(label,glyph='arrow')=>'<button class="cta">'+label+icon(glyph)+'</button>';
 
+export function hotelContacts({h,t}){
+  const {phone,email,website}=h.contacts??{};
+  const links=[];
+  if(phone)links.push(`<a href="tel:${phone.replace(/[^+0-9]/g,'')}">${e(phone)}</a>`);
+  if(email)links.push(`<a href="mailto:${e(email)}">${e(email)}</a>`);
+  if(website)links.push(`<a href="${e(website)}" rel="noreferrer noopener" target="_blank">${t('Hotel website','Сайт гостиницы')} ${icon('up')}</a>`);
+  return links.length?`<address class="pc-hotel-contacts">${links.join('')}</address>`:'';
+}
+
+export function bookingLink({h,t}){
+  if(h.bookingMode!=='external')return '';
+  return `<a class="text-link pc-booking-link" href="${e(h.bookingUrl)}" target="_blank" rel="noreferrer noopener">${t('Book on the hotel’s external site','Бронировать на внешнем сайте отеля')} ${icon('up')}</a>`;
+}
+
 export function context({h,slug,page,q,session,now}) {
   const lang=h.languages.includes(q.get('lang'))?q.get('lang'):h.locale;
   const design=designs.find(d=>d.collection===q.get('design'))?.collection??h.brand.design;

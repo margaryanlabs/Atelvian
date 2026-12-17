@@ -1,4 +1,4 @@
-import {e,icon,action,pad} from './ui.mjs';
+import {hotelContacts,e,icon,action,pad} from './ui.mjs';
 
 // The hotel remains the subject. All imagery and facts derive from its scoped profile.
 export function arrival(c,chapterButton) {
@@ -35,7 +35,7 @@ export function identity(c) {
       ${photograph('rn-identity-secondary','interior','',t('Interior language','Язык интерьера'))}
       ${photograph('rn-identity-detail','welcome','',t('The arrival ritual','Ритуал прибытия'))}
     </div>
-    <footer class="rn-editorial-foot"><small>${h.roomCount} ${t('rooms','номеров')} · ${publicDemo?t('Fictional concept · Illustrations','Вымышленная концепция · Иллюстрации'):t('Private design study','Персональная концепция')}</small>${action(url('website'),t('Discover the website','Увидеть сайт'),'up','text-link')}</footer>
+    ${hotelContacts(c)}<footer class="rn-editorial-foot"><small>${h.roomCount} ${t('rooms','номеров')} · ${publicDemo?t('Fictional concept · Illustrations','Вымышленная концепция · Иллюстрации'):t('Private design study','Персональная концепция')}</small>${action(url('website'),t('Discover the website','Увидеть сайт'),'up','text-link')}</footer>
   </div>`;
 }
 

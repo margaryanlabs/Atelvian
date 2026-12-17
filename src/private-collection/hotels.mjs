@@ -28,6 +28,29 @@ export function hotel(config) {
     for (const lang of languages) label(o[lang],max);
   };
   label(h.logo,16);
+  const httpsLink=value=>{
+    label(value,2048);
+    check(/^https:\/\/[^\s\\]+$/i.test(value));
+    const link=new URL(value);
+    check(!link.username&&!link.password);
+    return link.href;
+  };
+  if(h.contacts!==undefined){
+    const info=h.contacts;
+    check(info&&typeof info==='object'&&!Array.isArray(info));
+    if(info.email!==undefined){
+      label(info.email,254);
+      check(/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(info.email));
+    }
+    if(info.phone!==undefined){
+      label(info.phone,36);
+      check(/^\+?[0-9 ()-]+$/.test(info.phone)&&/^[0-9]{5,15}$/.test(info.phone.replace(/\D/g,'')));
+    }
+    if(info.website!==undefined)info.website=httpsLink(info.website);
+  }
+  if(h.bookingMode===undefined)h.bookingMode='direct_inquiry';
+  check(['direct_inquiry','external'].includes(h.bookingMode));
+  if(h.bookingMode==='external')h.bookingUrl=httpsLink(h.bookingUrl);
   if(h.qrOrigin) check(typeof h.qrOrigin==='string' && /^https:\/\/[a-z0-9.-]+$/.test(h.qrOrigin) &&
     new URL(h.qrOrigin).origin===h.qrOrigin);
   h.qrEntry=(h.qrOrigin||'')+'/private-collection/preview/guest';

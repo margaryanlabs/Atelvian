@@ -634,3 +634,9 @@ Base `e3fd254`. Local candidate. Ran `npm run verify:signature:unit` and `node -
 Keep one chapter shortcut on the cover at compact widths, retain the provider when returning to search, size the connected controls and defer studio resize writes. Add an EN/RU Playwright matrix. The initial WebKit run exposed a resize observer warning at 768px. Final rerun recorded separately.
 
 Base `f6f2c25`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 45,58 deterministic assertions passed,ℹ pass 31). No production release.
+
+### W15.07 · Hotel personalization
+
+Render validated contact channels and optional external booking links in the scoped profile. Keep guest QR paths tenant-specific. Test three independent private fixtures and both languages across presentation, website, guest, owner, growth, invitation and collection. Full suite 296 passing. Signature smoke 451 public and 127 private HTTP checks.
+
+Base `a7947c0`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 46,58 deterministic assertions passed,ℹ pass 31). No production release.
