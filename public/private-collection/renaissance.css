@@ -2086,3 +2086,25 @@
 @media(prefers-reduced-motion:reduce){
  .renaissance.presentation :is(.sg-viewer-modes button,.sg-expand,.sg-dialog-top button,.pf-studio-transport button,.rn-device-tabs button){transition:none}
 }
+
+
+/* P15.05 — editorial spacing and composition, without changing viewer geometry. */
+.renaissance.presentation{
+ --rn-space:clamp(24px,3.8vw,64px);
+ --rn-editorial-gap:clamp(20px,3vw,48px);
+ --rn-editorial-bottom:clamp(16px,2vw,28px);
+}
+.renaissance.presentation .scene.rn-opening>.frame{width:min(calc(100% - var(--rn-space)*2),1600px)}
+.renaissance.presentation .scene .rn-editorial-head{
+ gap:var(--rn-editorial-gap);padding-bottom:var(--rn-editorial-bottom);
+}
+.renaissance.presentation .scene .rn-editorial-head>*{min-width:0}
+.renaissance.presentation .scene .rn-editorial-head p{margin-block:0}
+.renaissance.presentation .rn-arrival-end{gap:var(--rn-editorial-gap)}
+@media(max-width:899px){
+ .renaissance.presentation{--rn-space:clamp(18px,3vw,28px);--rn-editorial-gap:20px;--rn-editorial-bottom:18px}
+}
+@media(max-width:599px){
+ .renaissance.presentation{--rn-space:clamp(14px,4vw,22px);--rn-editorial-gap:12px;--rn-editorial-bottom:14px}
+ .renaissance.presentation .scene .rn-editorial-head{grid-template-columns:minmax(0,1fr)}
+}
