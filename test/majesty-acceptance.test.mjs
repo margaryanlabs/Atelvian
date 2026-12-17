@@ -32,6 +32,7 @@ test('M13: all published flagship local links resolve, including fragment destin
 test('M13: economics layout is scoped, input order is before results and model remains read-only',async()=>{
  const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
  assert.match(css,/\.sovereign #l16 \.magnum-roi\{align-items:start\}/);
+ assert.match(css,/\.sovereign #l16 \.magnum-roi \.roi-form\{grid-template-columns:minmax\(0,1fr\);align-items:start;/);
  const {renderROI}=await import('../src/experience.mjs');
  const html=renderROI('rooms=25&occupancy=70&adr=80&otaShare=60&shift=20&commission=15&directCostRate=3&extraMonthlyCost=100');
  assert.match(html,/<form action="\/#l16" method="get" class="roi-form"/);

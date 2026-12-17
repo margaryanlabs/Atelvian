@@ -256,6 +256,8 @@ try{
     // M13: the first scenario input and results must begin together on a two-column layout.
     const economics=await evaluate("(()=>{const grid=document.querySelector('#l16 .magnum-roi'),form=grid.querySelector('.roi-form'),result=grid.querySelector('.roi-result'),a=form.getBoundingClientRect(),b=result.getBoundingClientRect(),g=grid.getBoundingClientRect();return {formTop:a.top,resultTop:b.top,gridTop:g.top,formBottom:a.bottom,resultBottom:b.bottom,sideBySide:b.left>=a.right-1,columns:getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length}})()");
     check(Math.abs(economics.formTop-economics.gridTop)<=2&&(economics.columns>1?economics.sideBySide&&Math.abs(economics.formTop-economics.resultTop)<=2:economics.resultTop>=economics.formBottom-1),label+' M13 economics input/result alignment',economics);
+    const fieldGeometry=await evaluate("(()=>{const f=document.querySelector('#l16 .roi-form'),b=f.getBoundingClientRect();return [...f.children].map(x=>({class:x.className,width:x.getBoundingClientRect().width,formWidth:b.width,top:x.getBoundingClientRect().top,bottom:x.getBoundingClientRect().bottom}))})()");
+    check(fieldGeometry.length===5&&fieldGeometry.every((x,i)=>Math.abs(x.width-x.formWidth)<=2&&(i===0||x.top>=fieldGeometry[i-1].bottom-1)),label+' M13 full-width sequential scenario controls',fieldGeometry);
     // I03: verify reflow of visible paired regions and preserve selected native radio state on resize.
     const pairs=['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.r2-choice-panel:not([hidden]) .sv-synapse-pair','.sovereign-operations .r2-ops-pair','.sovereign-core .r2-core-choice'];
     const inspectPairs=selectors=>selectors.map(selector=>{

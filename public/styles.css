@@ -3359,3 +3359,7 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 
 /* MAJESTY M13 — keep scenario inputs aligned with their results. */
 .sovereign #l16 .magnum-roi{align-items:start}
+.sovereign #l16 .magnum-roi .roi-form{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+.sovereign #l16 .magnum-roi-fields>label{grid-template-rows:1fr auto;align-items:end}
+.sovereign #l16 .roi-form>.ga-index,.sovereign #l16 .roi-form>.ga-note{margin:0}
+.sovereign #l16 .roi-form>.mj-roi-costs{margin:0}
