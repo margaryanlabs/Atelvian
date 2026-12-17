@@ -40,3 +40,29 @@
 .imperial-v3.imperial-arrival .start{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;}
 .imperial-v3.imperial-arrival .start :is(a,button){min-height:44px;}
 @media(max-width:600px){.imperial-v3.imperial-arrival .start{align-items:stretch;}.imperial-v3.imperial-arrival .hero-promise{font-size:1.5rem;}}
+
+/* IMP-02B: scene-scoped photographic composition. */
+.presentation .arrival.iv3-arrival-scene:after {
+ background:linear-gradient(90deg,rgba(10,23,18,.94),rgba(10,23,18,.76) 35%,rgba(10,23,18,.18) 75%),linear-gradient(0deg,rgba(10,23,18,.86),transparent 40%);
+}
+.presentation .arrival.iv3-arrival-scene .frame{gap:clamp(1rem,4vw,4rem);min-height:100svh;}
+.presentation .iv3-arrival-scene .imperial-v3 h1{font-size:clamp(3rem,8vw,8rem);max-width:14ch;}
+.presentation .iv3-arrival-scene .imperial-v3 h1.long-name{font-size:clamp(2.5rem,6vw,6rem);}
+.presentation .iv3-arrival-scene .imperial-v3 .hero-promise{font-size:clamp(1.6rem,3vw,2.75rem);color:var(--iv3-ivory);}
+.presentation .iv3-arrival-scene .imperial-v3 .imperial-hero-detail{color:var(--iv3-ivory);}
+@media (min-width:601px) and (max-width:1100px){
+ .presentation .iv3-arrival-scene .imperial-v3{max-width:78%; }
+}
+@media(max-width:600px){
+ .presentation .arrival.iv3-arrival-scene:after{background:linear-gradient(0deg,rgba(10,23,18,.96),rgba(10,23,18,.78) 55%,rgba(10,23,18,.45));}
+ .presentation .arrival.iv3-arrival-scene .frame{align-items:flex-end;padding-inline:clamp(1rem,5vw,2rem);}
+ .presentation .iv3-arrival-scene .imperial-v3{max-width:100%;padding-block:1rem;}
+ .presentation .iv3-arrival-scene .imperial-v3 h1{font-size:clamp(2.5rem,12vw,4rem);margin-block:1rem;}
+ .presentation .iv3-arrival-scene .imperial-v3 h1.long-name{font-size:clamp(2rem,9vw,3rem);}
+ .presentation .iv3-arrival-scene .imperial-v3 .hero-promise{font-size:clamp(1.4rem,6vw,1.9rem);}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .presentation .arrival.iv3-arrival-scene .frame{min-height:100svh;height:auto;align-items:center;}
+ .presentation .iv3-arrival-scene .imperial-v3 h1,.presentation .iv3-arrival-scene .imperial-v3 h1.long-name{font-size:clamp(2rem,9vh,3.5rem);margin-block:.5rem;}
+ .presentation .iv3-arrival-scene .imperial-v3 .hero-promise{font-size:1.35rem;}
+}
