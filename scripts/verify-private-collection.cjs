@@ -89,6 +89,14 @@ async function audit(browser,origin,code) {
   assert.equal(deviceReport.operations.roles.length,3);
   assert.ok(deviceReport.operations.sameRow);
   assert.equal(deviceReport.performance.externalResourceCount,0);
+  const resourceBudget=deviceReport.performance.resourceBudget;
+  assert.equal(resourceBudget.sameOriginCount+resourceBudget.externalResourceCount,deviceReport.performance.resourceCount);
+  assert.equal(resourceBudget.totals.count,resourceBudget.sameOriginCount);
+  assert.equal(resourceBudget.totals.transferBytes,deviceReport.performance.transferredResourceBytes);
+  assert.ok(resourceBudget.groups.image.count>=1&&resourceBudget.groups.style.count>=1);
+  assert.ok(deviceReport.performance.imageInventory.deferred>0);
+  assert.ok(deviceReport.performance.imageInventory.loaded<=deviceReport.performance.imageInventory.total);
+
   await page.goto(root+'/preview?lang=ru');
   assert.equal(await page.locator('[data-pf-visual-qa]').count(),0);
   await page.setViewportSize({width:1440,height:900});
