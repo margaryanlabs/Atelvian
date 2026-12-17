@@ -9,7 +9,7 @@ export {e};
 export const base='/private-collection';
 const assets=base+'/assets';
 // HTML and mutable assets must always be from the same release.
-const assetVersion=Object.fromEntries(['collection.css','collection.js'].map(name=>[name,createHash('sha256').update(readFileSync(new URL('../../public/private-collection/'+name,import.meta.url))).digest('hex').slice(0,16)]));
+const assetVersion=Object.fromEntries(['collection.css','collection.js','imperial-v3-tokens.css'].map(name=>[name,createHash('sha256').update(readFileSync(new URL('../../public/private-collection/'+name,import.meta.url))).digest('hex').slice(0,16)]));
 const glyphs={
   arrow:'M2 12h20m-7-7 7 7-7 7',
   up:'M5 19 19 5M6 5h13v13',
@@ -73,7 +73,7 @@ export function documentPage({lang='en',title,body,cls='',css='',preload=false})
     <link rel="icon" href="${assets}/mark.svg" type="image/svg+xml">
     <link rel="preload" href="${assets}/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     ${preload?'<link rel="preload" href="'+assets+'/cormorant-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>':''}
-    <link rel="stylesheet" href="${assets}/collection.css?v=${assetVersion['collection.css']}">${css?'<link rel="stylesheet" href="'+css+'">':''}
+    <link rel="stylesheet" href="${assets}/collection.css?v=${assetVersion['collection.css']}"><link rel="stylesheet" href="${assets}/imperial-v3-tokens.css?v=${assetVersion['imperial-v3-tokens.css']}">${css?'<link rel="stylesheet" href="'+css+'">':''}
     <script src="${assets}/collection.js?v=${assetVersion['collection.js']}" defer></script></head>
     <body class="${cls}">${body}</body></html>`;
 }
