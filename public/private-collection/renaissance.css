@@ -2046,3 +2046,43 @@
 @media(max-height:620px) and (orientation:landscape){
  .renaissance.presentation{--rn-display-size:clamp(36px,9vh,62px)}
 }
+
+
+/* P15.04 — shared controls, limited to Signature presentation chrome. */
+.renaissance.presentation{
+ --rn-control-border:#84988a;
+ --rn-control-paper:#fafaf7;
+ --rn-control-ink:#17382b;
+ --rn-control-radius:6px;
+}
+.renaissance.presentation :is(.sg-viewer-modes button,.sg-expand,.sg-dialog-top button,.pf-studio-transport button),
+.renaissance.presentation [data-sg-viewer] .rn-device-tabs button{
+ min-height:var(--rn-touch);border-radius:var(--rn-control-radius);
+ transition:background-color var(--rn-motion-ui),color var(--rn-motion-ui),border-color var(--rn-motion-ui);
+}
+.renaissance.presentation :is(.sg-viewer-modes button,.sg-expand,.sg-dialog-top button,.pf-studio-transport button){
+ background:var(--rn-control-paper);color:var(--rn-control-ink);border:1px solid var(--rn-control-border);
+}
+.renaissance.presentation .rn-device-stage .rn-device-tabs button[aria-pressed=true],
+.renaissance.presentation .sg-viewer-modes button[aria-pressed=true]{
+ background:var(--rn-forest);color:var(--rn-ivory);border-color:var(--rn-forest);
+}
+.renaissance.presentation .rn-device-tabs button[aria-pressed=true] small{color:var(--rn-gold)}
+.renaissance.presentation .rn-arrival-actions .cta{
+ min-height:50px;border-radius:var(--rn-control-radius);
+ background:var(--rn-ivory);color:var(--rn-obsidian);
+}
+.renaissance.presentation .pf-immersive .pf-studio-transport{
+ border-radius:var(--rn-control-radius);background:var(--rn-ivory);border-color:var(--rn-control-border);
+}
+.renaissance.presentation :is(.sg-viewer-modes button,.sg-expand,.sg-dialog-top button,.pf-studio-transport button,.rn-device-tabs button):focus-visible{
+ outline:2px solid currentColor;outline-offset:3px;
+}
+@media(hover:hover){
+ .renaissance.presentation :is(.sg-expand,.sg-dialog-top button,.pf-studio-transport button):not(:disabled):hover{
+ background:var(--rn-stone);border-color:var(--rn-forest);
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .renaissance.presentation :is(.sg-viewer-modes button,.sg-expand,.sg-dialog-top button,.pf-studio-transport button,.rn-device-tabs button){transition:none}
+}
