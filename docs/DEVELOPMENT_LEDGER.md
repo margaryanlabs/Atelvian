@@ -628,3 +628,9 @@ Base `444441b`. Local candidate. Ran `npm run verify:signature:unit` and `node -
 Show Professional at USD 499 plus USD 49 monthly. Keep guest rates in EUR. Preserve explicit offers, support catalogue defaults, and show savings before fees until a manual exchange rate is entered.
 
 Base `e3fd254`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 45,58 deterministic assertions passed,ℹ pass 31). No production release.
+
+### W15.06 · Fold and browser checks
+
+Keep one chapter shortcut on the cover at compact widths, retain the provider when returning to search, size the connected controls and defer studio resize writes. Add an EN/RU Playwright matrix. The initial WebKit run exposed a resize observer warning at 768px. Final rerun recorded separately.
+
+Base `f6f2c25`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 45,58 deterministic assertions passed,ℹ pass 31). No production release.

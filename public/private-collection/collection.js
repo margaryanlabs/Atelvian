@@ -500,9 +500,13 @@ for(const host of all('[data-sg-viewer-host]')){
  render(selection.read());
  if(window.ResizeObserver){
   // The same viewer remains observed as it moves into and out of the dialog.
+  let measuredWidth,scheduled;
   const observer=new ResizeObserver(entries=>{
    const width=entries[0]?.contentRect.width;
-   render(selection.resize(width));
+   if(!width||width===measuredWidth)return;
+   measuredWidth=width;
+   cancelAnimationFrame(scheduled);
+   scheduled=requestAnimationFrame(measure);
   });
   observer.observe(viewer);
  }else window.addEventListener('resize',measure,{passive:true});
@@ -647,7 +651,7 @@ for(const journey of all('[data-rn-journey]')){
   const play=film?.querySelector('[data-pf-play]'),prev=film?.querySelector('[data-pf-prev]'),next=film?.querySelector('[data-pf-next]'),reset=film?.querySelector('[data-pf-reset]'),number=film?.querySelector('[data-pf-frame-number]'),caption=film?.querySelector('[data-pf-film-caption]');
   const enhanced=frames.length===7&&providers.length===5&&play&&prev&&next&&reset&&number&&caption;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let frame=0,timer=null,playing=false;
+  let frame=0,channel=0,timer=null,playing=false;
   const results=[...journey.querySelectorAll('.sg-provider')];
   function move(index,focus=false){
     if(!Number.isInteger(index)||index<0||index>=panels.length)return;
@@ -661,12 +665,12 @@ for(const journey of all('[data-rn-journey]')){
       button.setAttribute('aria-pressed',String(i===frame));
       results[i].hidden=i!==frame;
     });
-    reset.hidden=frame!==6;
+    reset.hidden=frame===0;
     next.hidden=frame===6;
     number.textContent=(frame+1)+' / '+frames.length;
     caption.textContent=frames[frame].dataset.frameDetail;
     prev.disabled=frame===0;next.disabled=frame===frames.length-1;
-    play.hidden=reduced.matches;
+    play.disabled=play.hidden=reduced.matches;
     play.textContent=playing?play.dataset.pauseLabel:play.dataset.playLabel;
     play.setAttribute('aria-pressed',String(playing));
     film.dataset.playing=String(playing);
@@ -680,6 +684,7 @@ for(const journey of all('[data-rn-journey]')){
     if(!enhanced||!Number.isInteger(i)||i<0||i>=frames.length)return;
     journey.dispatchEvent(new Event('journeychange'));
     frame=i;
+    if(i<5)channel=i;
     move(i<5?0:i-4);
     sync();
     if(playing&&i<5)journey.dispatchEvent(new Event('journeytype'));
@@ -689,7 +694,7 @@ for(const journey of all('[data-rn-journey]')){
   }
   function manualStage(i,focus=false){
     stop();
-    select(i===0?0:i+4);
+    select(i===0?channel:i+4);
     if(focus)steps[i].focus({preventScroll:true});
   }
   function schedule(){
@@ -722,7 +727,7 @@ for(const journey of all('[data-rn-journey]')){
     });
   }
   prev.addEventListener('click',()=>{stop();select(frame-1)});
-  next.addEventListener('click',()=>{stop();select(frame+1);if(!reset.hidden)reset.focus({preventScroll:true})});
+  next.addEventListener('click',()=>{stop();select(frame+1);if(next.hidden)reset.focus({preventScroll:true})});
   reset.addEventListener('click',()=>{stop();select(0);next.focus({preventScroll:true})});
   play.addEventListener('click',()=>{
     if(playing){stop();return}
