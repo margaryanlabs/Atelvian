@@ -9,7 +9,7 @@ const e=escapeHtml;
 function page(title,body,theme='brand') {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+e(title)+'</title><link rel="stylesheet" href="/styles.css"></head><body class="'+e(theme)+'">'+body+'</body></html>';
 }
-export function renderLanding(query='') { return renderFlagship(query); }
+export function renderLanding(query='',capabilities={}) { return renderFlagship(query,capabilities); }
 export function renderHotel(spec,query='') {
   const h=validateSiteSpec(spec);
   const q=new URLSearchParams(query),pages=conceptPages(h),current=pages.find(p=>p.slug===q.get('page'))??pages[0];

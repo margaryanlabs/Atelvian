@@ -6,7 +6,11 @@ import {renderLivingArchitect} from '../src/landing-intelligence.mjs';
 test('Renaissance 2 arrival connects three real preview destinations and preserves credited fallback',()=>{
  const h=renderArrival({fallback:'<svg></svg>',link:(url,label)=>'<a href="'+url+'">'+label+'</a>'});
  assert.match(h,/<h1><span>The art of <em>hospitality\.<\/em><\/span><span>The intelligence behind it\.<\/span><\/h1>/);
- for(const route of ['/demo/ivory-house','/guest-demo','/composer-demo','/welcome','/experience','#magnum-product','#l03','#l08','#l15'])assert.ok(h.includes('href="'+route+'"'),route);
+ for(const route of ['/demo/ivory-house','/guest-demo','/composer-demo','/welcome','/experience','#magnum-product'])assert.ok(h.includes('href="'+route+'"'),route);
+ // Chapter jumps moved to the single chapter directory, rather than a duplicate hero band.
+ assert.doesNotMatch(h,/r2-arrival-band/);
+ const landing=renderFlagship();
+ for(const route of ['#l03','#l08','#l15'])assert.ok(landing.includes('href="'+route+'"'),route);
  assert.match(h,/ILLUSTRATIVE CONCEPT/);assert.match(h,/fetchpriority="high"/);assert.doesNotMatch(h,/<script|method="post"/);
 });
 test('transformation is an explicitly fictional comparison and routes to the real demo pages',()=>{

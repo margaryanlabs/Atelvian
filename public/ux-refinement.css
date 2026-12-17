@@ -1,0 +1,245 @@
+/* ATELVIAN UX R01 — guided concept and editorial media.
+   Appended after the existing theme; scopes preserve all hotel-specific identities. */
+.welcome-page{
+  --ux-ink:#101917;--ux-forest:#234338;--ux-ivory:#f5f1e8;
+  --ux-paper:#fcfaf4;--ux-muted:#536159;--ux-line:#d8d3c6;--ux-champagne:#c9ad7f;
+}
+.welcome-page main>.welcome-shell:has(.ux-wizard){
+  max-width:1248px;min-height:0;padding:clamp(1.25rem,3.4vw,3.5rem) clamp(1rem,4vw,3.5rem) clamp(2rem,5vw,4.5rem);
+}
+.welcome-page .ux-wizard{min-width:0;color:var(--ux-ink)}
+.welcome-page .ux-wizard>.ga-kicker{margin:0 0 .95rem;color:var(--ux-muted);font-size:.75rem;line-height:1.4;letter-spacing:.10em}
+.welcome-page .ux-wizard>h1{font-size:clamp(2rem,4.8vw,4.1rem);line-height:1.1;letter-spacing:-.025em;max-width:26ch;margin:0 0 .625rem;text-wrap:balance}
+.welcome-page .ux-wizard>.welcome-lead{margin:0 0 clamp(1.25rem,3vw,2.25rem);font-size:1rem;line-height:1.55;color:var(--ux-muted);max-width:60ch}
+.welcome-page .ux-journey-progress{margin:0 0 clamp(1.25rem,3vw,2rem)}
+.welcome-page .ux-journey-heading{display:flex;justify-content:space-between;gap:1rem;align-items:center;color:var(--ux-forest);font-size:.875rem;line-height:1.4}
+.welcome-page .ux-journey-heading>span{color:var(--ux-muted)}
+.welcome-page .ux-wizard .welcome-progress{grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;margin:.55rem 0 0;padding:0}
+.welcome-page .ux-wizard .welcome-progress li{display:flex;gap:.35rem;align-items:center;border-top:3px solid var(--ux-line);padding:.45rem 0 0;color:var(--ux-muted);min-width:0;font-size:.75rem;line-height:1.3}
+.welcome-page .ux-wizard .welcome-progress li[data-complete]{border-color:#8da294;color:#365449}
+.welcome-page .ux-wizard .welcome-progress li[aria-current]{border-color:var(--ux-forest);color:var(--ux-forest);font-weight:700}
+.welcome-page .ux-wizard .welcome-progress li span{font:inherit;letter-spacing:0}
+.welcome-page .ux-progress-number{font-variant-numeric:tabular-nums}
+.welcome-page .ux-wizard .welcome-options{gap:.75rem;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.welcome-page .ux-wizard .welcome-options>a{display:flex;align-items:center;gap:1rem;justify-content:space-between;padding:clamp(1rem,2.2vw,1.75rem);min-height:112px;background:var(--ux-paper);border:1px solid var(--ux-line);border-radius:5px;color:var(--ux-ink);-webkit-tap-highlight-color:rgba(21,54,44,.14);transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+.welcome-page .ux-option>div{min-width:0}
+.welcome-page .ux-wizard .welcome-options h2,.welcome-page .ux-wizard .welcome-collections h2{font-size:clamp(1.3rem,2.5vw,1.85rem);line-height:1.2;margin:0 0 .35rem;text-wrap:balance;overflow-wrap:anywhere}
+.welcome-page .ux-wizard .welcome-options p,.welcome-page .ux-wizard .welcome-collections p{font-size:.9375rem;line-height:1.55;color:var(--ux-muted);margin:0;overflow-wrap:anywhere}
+.welcome-page .ux-wizard .welcome-arrow{position:static;display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid var(--ux-line);border-radius:50%;font-size:1.15rem;color:var(--ux-forest);background:var(--ux-ivory)}
+.welcome-page .ux-wizard .welcome-options>a:hover,.welcome-page .ux-wizard .welcome-collections>a:hover{border-color:var(--ux-forest);background:#edf1e9}
+.welcome-page .ux-wizard .welcome-options>a:active,.welcome-page .ux-wizard .welcome-collections>a:active{background:#dce8dd;border-color:var(--ux-forest)}
+.welcome-page .ux-wizard :is(a,button):focus-visible{outline:3px solid var(--ux-forest);outline-offset:3px}
+.welcome-page .ux-wizard .welcome-collections{gap:.8rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.welcome-page .ux-wizard .welcome-collections>a{display:flex;flex-direction:column;min-width:0;border-color:var(--ux-line);border-radius:5px;overflow:hidden;background:var(--ux-paper)}
+.welcome-page .ux-wizard .welcome-collections>a>div:last-child{display:flex;flex-direction:column;gap:.45rem;padding:1rem;flex:1}
+.welcome-page .ux-collection-action{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:auto;padding-top:.5rem;border-top:1px solid var(--ux-line);color:var(--ux-forest);font-size:.875rem;font-weight:600;min-height:44px}
+.welcome-page .ux-wizard .welcome-review{align-items:start;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.welcome-page .ux-wizard .welcome-review>article,.welcome-page .ux-wizard .welcome-review>aside{background:var(--ux-paper);border:1px solid var(--ux-line);border-radius:5px;overflow:hidden}
+.welcome-page .ux-wizard .welcome-review h2{font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.15;margin:.35rem 0 .8rem}
+.welcome-page .ux-wizard .welcome-review :is(aside,.welcome-concept>div:last-child){padding:clamp(1rem,2.5vw,1.75rem)}
+.welcome-page .ux-wizard .welcome-review dl{margin:1rem 0}
+.welcome-page .ux-wizard .welcome-review dl>div{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:.5rem;padding:.7rem 0}
+.welcome-page .ux-wizard .welcome-review dt{font-size:.875rem;color:var(--ux-muted)}
+.welcome-page .ux-wizard .welcome-review dd{font-size:.9375rem;line-height:1.5}
+.welcome-page .ux-wizard .welcome-review dl>.ux-recommended-plan{margin-top:.65rem;padding:.85rem;background:#e9eee6;border:0;border-left:3px solid var(--ux-forest)}
+.welcome-page .ux-review-actions{display:grid;gap:.5rem;margin-top:.75rem}
+.welcome-page .ux-review-actions>.ga-button{width:100%;margin:0;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;background:var(--ux-forest);color:#fffdf8;border:1px solid var(--ux-forest);text-decoration:none}
+.welcome-page .ux-review-actions>.ga-secondary{background:transparent;color:var(--ux-forest)}
+.welcome-page .ux-review-links{display:flex;flex-wrap:wrap;gap:.375rem 1rem}
+.welcome-page .ux-review-actions .ga-link{min-height:44px;display:inline-flex;align-items:center;gap:.3rem;color:var(--ux-forest)}
+.welcome-page .ux-preview-notice{font-size:.875rem;line-height:1.5;background:#f1eee3;color:#34473c;padding:.8rem;margin:.7rem 0;border-left:2px solid var(--ux-forest)}
+.welcome-page .ux-wizard .welcome-review .ga-note{font-size:.875rem;line-height:1.5;color:var(--ux-muted)}
+.welcome-page .ux-wizard .welcome-bottom{margin-top:1.25rem;gap:.6rem;justify-content:space-between}
+.welcome-page .ux-wizard .welcome-bottom>a{min-height:44px;display:inline-flex;align-items:center;gap:.35rem;color:var(--ux-forest)}
+.welcome-page .ux-wizard .welcome-bottom>a:last-child{margin-inline-start:auto}
+/* The image overlays a labeled, non-animated placeholder. No script or external
+   dependencies; the original credits remain visible. This does not claim to detect
+   network failures. It remains readable while the image has no pixels. */
+.royale-photo>.ux-media-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.25rem;padding:.65rem;text-align:center;color:#34493d;background:#e5dfd1;pointer-events:none;font:600 .75rem/1.3 Arial,sans-serif;letter-spacing:.02em}
+.royale-photo>.ux-media-placeholder>span:last-child{font-size:.6875rem;font-weight:400;color:#536159}
+.royale-photo>img{position:relative;z-index:1}
+.royale-photo>figcaption{z-index:2}
+@media(max-width:699px){
+ .welcome-page .ux-wizard .welcome-options,.welcome-page .ux-wizard .welcome-review{grid-template-columns:minmax(0,1fr)}
+ .welcome-page .ux-wizard .welcome-collections{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .welcome-page .ux-wizard .welcome-options>a{min-height:96px}
+ .welcome-page .ux-wizard .welcome-progress li{padding:.2rem 0 0;justify-content:center;min-height:4px}
+ .welcome-page .ux-wizard .welcome-progress .ux-progress-number,.welcome-page .ux-wizard .welcome-progress .ux-progress-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .welcome-page .ux-wizard .welcome-collections>a>div:last-child{padding:.8rem}
+ .welcome-page .ux-wizard .welcome-collections h2{font-size:1.3rem}
+ .welcome-page .ux-wizard .welcome-collections p{font-size:.875rem}
+}
+@media(max-width:380px){.welcome-page .ux-wizard .welcome-collections{grid-template-columns:minmax(0,1fr)}.welcome-page .ux-wizard .welcome-review dl>div{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.welcome-page .ux-wizard :is(.welcome-options>a,.welcome-collections>a){transition:none}}
+/* Keep media internals out of neighbouring editorial overlay stacking contexts. */
+.royale-photo{isolation:isolate}
+@media(min-width:961px) and (max-width:1200px){
+  .grand-arrival.sovereign .ren-header{gap:.75rem;padding-inline:clamp(1.25rem,3vw,2.5rem)}
+  .grand-arrival.sovereign .ren-header .ren-navigation{gap:clamp(.45rem,1.6vw,1.2rem)}
+  .grand-arrival.sovereign .ren-header .ren-navigation a{font-size:.825rem}
+}
+
+/* UX R02 — Grand Arrival, chapter navigation and honest, direct product previews. */
+.sovereign .sovereign-arrival .magnum-arrival-scene{
+  min-height:clamp(550px,calc(100svh - 80px),960px);
+  align-items:center;background:#142c25;
+}
+.sovereign .sovereign-arrival .magnum-arrival-scene .r2-arrival-image:after{
+  background:linear-gradient(90deg,#101917fc 0%,#101917e8 35%,#101917b5 55%,#10191730 82%,#1019170d 100%),linear-gradient(0deg,#101917b8,transparent 25%);
+}
+.sovereign .sovereign-arrival .magnum-arrival-scene .r2-arrival-copy{
+  width:min(100%,1000px);padding:clamp(2.5rem,6vw,6rem) clamp(1.25rem,6vw,7rem) clamp(3rem,6vw,6rem);
+}
+.sovereign .sovereign-arrival .r2-arrival-copy h1{
+  font-size:clamp(3rem,5.4vw,6.4rem);line-height:1.035;letter-spacing:-.035em;
+}
+.sovereign .sovereign-arrival .r2-arrival-copy h1>span{max-width:15ch;text-wrap:balance}
+.sovereign .sovereign-arrival .r2-arrival-copy h1>span:last-child{font-size:.68em;max-width:21ch;margin-top:.2em}
+.sovereign .sovereign-arrival .r2-arrival-copy>p:not(.ga-note){max-width:43ch;font-size:clamp(1rem,1.35vw,1.2rem);line-height:1.55}
+.sovereign .sovereign-arrival .r2-arrival-copy .ga-actions{gap:.65rem;align-items:stretch;margin:1.6rem 0 .6rem}
+.sovereign .sovereign-arrival .r2-arrival-copy .ga-button{min-height:52px;min-width:0;padding:.75rem 1.2rem;box-shadow:none}
+.sovereign .sovereign-arrival .r2-arrival-copy .ga-secondary{background:#101917d9}
+.sovereign .sovereign-arrival .r2-arrival-copy .ga-note{margin:.5rem 0;color:#f6f3ed}
+.sovereign .sovereign-arrival .r2-arrival-copy .ren-discover{min-height:44px;margin-top:.55rem;gap:.55rem;color:#fffdf8;border-color:#c9ad7f}
+.sovereign .magnum-arrival .r2-arrival-image figcaption{bottom:1rem;background:#101917e8;font-size:.75rem}
+.sovereign .sovereign-arrival .r2-arrival-copy a:focus-visible{outline:3px solid #fffdf8;outline-offset:4px}
+.sovereign .sovereign-arrival .magnum-product-intro h2{font-size:clamp(2.4rem,4.8vw,5rem);line-height:1.06}
+.sovereign .mj-chapter-directory{scroll-margin-top:5.5rem}
+.sovereign .mj-chapter-acts a{
+  display:flex;flex-direction:column;gap:.65rem;min-height:160px;
+  padding:clamp(1rem,2vw,1.6rem);border:1px solid #c9ad7f66;border-radius:2px;
+  background:#20382e;transition:background-color .18s ease,border-color .18s ease;
+}
+.sovereign .mj-chapter-acts strong{font:400 clamp(1.55rem,2.7vw,2.25rem)/1.15 Georgia,serif}
+.sovereign .mj-chapter-acts small{font-size:.9rem;color:#f5f1e8;line-height:1.5}
+.sovereign .mj-chapter-acts a>.ux-chapter-action{margin-top:auto;display:flex;justify-content:space-between;gap:.5rem;color:#e4cda5;font:600 .85rem/1.4 Arial,sans-serif}
+.sovereign .mj-chapter-acts a:hover{background:#345346;border-color:#e4cda5}
+.sovereign .ux-experience-link{display:inline-flex;align-items:center;gap:.65rem;min-height:48px;font-weight:600;line-height:1.4;text-decoration:none}
+.sovereign .mj-chapter-inner>.ux-experience-link{margin-top:.5rem;color:#e4cda5}
+.sovereign .mj-chapter-inner>.ux-experience-link:focus-visible,.sovereign .mj-chapter-acts a:focus-visible{outline:3px solid #e4cda5;outline-offset:3px}
+.sovereign #experience.ux-experience-hub{background:#f5f1e8;padding-block:clamp(2rem,5vw,5rem)}
+.sovereign .ux-experience-hub h1{font:400 clamp(2.5rem,5vw,4.8rem)/1.06 Georgia,serif;letter-spacing:-.04em;color:#101917;margin:.35rem 0 1rem}
+.sovereign .ux-experience-intro{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 2rem;margin-bottom:2rem}
+.sovereign .ux-experience-intro .ga-intro{margin:0;max-width:58ch;color:#536159}
+.sovereign .ux-experience-hub .ux-experience-link{color:#234338;text-decoration:underline;text-underline-offset:.28em}
+.sovereign .ux-experience-grid{display:grid;gap:clamp(1.5rem,3vw,2.5rem)}
+.sovereign .ux-experience-group>h2,.sovereign .ux-guided-tour>h2{font:400 clamp(1.7rem,3vw,2.6rem)/1.16 Georgia,serif;letter-spacing:-.02em;color:#101917;margin:0 0 .85rem}
+.sovereign .ux-experience-group>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.sovereign .ux-experience-card{display:flex;flex-direction:column;min-width:0;min-height:172px;padding:clamp(1rem,2vw,1.5rem);border:1px solid #d3c9b8;background:#fcfaf4;color:#101917;text-decoration:none;transition:background-color .18s ease,border-color .18s ease;gap:.65rem}
+.sovereign .ux-experience-card h3{font:400 clamp(1.25rem,2vw,1.65rem)/1.15 Georgia,serif;margin:0;color:#101917;overflow-wrap:anywhere}
+.sovereign .ux-experience-card p{font-size:.9375rem;line-height:1.5;color:#536159;margin:0}
+.sovereign .ux-experience-card>span{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;font:600 .875rem/1.4 Arial,sans-serif;color:#234338}
+.sovereign .ux-experience-card:hover{background:#e9eee6;border-color:#234338}
+.sovereign .ux-experience-card:active{background:#dce6db}
+.sovereign .ux-experience-card:focus-visible,.sovereign .ux-experience-hub .ux-experience-link:focus-visible{outline:3px solid #234338;outline-offset:3px}
+.sovereign .ux-guided-tour{margin-top:clamp(3rem,7vw,6rem);padding-top:2rem;border-top:1px solid #c9bba6}
+.sovereign .ux-guided-tour>p{color:#536159;margin:0 0 1.25rem}
+.sovereign .ux-guided-tour #living-hotel{scroll-margin-top:5.5rem}
+@media(min-width:961px){.sovereign .ux-experience-group:last-child>div{grid-template-columns:minmax(0,1fr)}.sovereign .ux-experience-group:last-child .ux-experience-card{min-height:0;max-width:100%}}
+@media(max-width:960px){
+  .sovereign .ux-experience-group>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sovereign .mj-chapter-acts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sovereign .sovereign-arrival .magnum-arrival-scene{min-height:clamp(520px,calc(100svh - 64px),850px)}
+}
+@media(max-width:699px){
+  .sovereign .sovereign-arrival .magnum-arrival-scene{align-items:flex-end;min-height:clamp(500px,calc(100svh - 64px),740px)}
+  .sovereign .sovereign-arrival .magnum-arrival-scene .r2-arrival-image:after{background:linear-gradient(0deg,#101917ff 0%,#101917f5 32%,#101917dc 60%,#10191755 92%,#10191722 100%)}
+  .sovereign .sovereign-arrival .magnum-arrival-scene .r2-arrival-copy{padding:clamp(2.3rem,8vw,4rem) 1.15rem 3.7rem}
+  .sovereign .sovereign-arrival .r2-arrival-copy h1{font-size:clamp(2.25rem,9.7vw,3.4rem)}
+  .sovereign .sovereign-arrival .r2-arrival-copy h1>span:last-child{font-size:.78em}
+  .sovereign .sovereign-arrival .r2-arrival-copy .ga-actions{display:grid;grid-template-columns:minmax(0,1fr);margin-top:1.25rem}
+  .sovereign .sovereign-arrival .r2-arrival-copy .ga-button{justify-content:space-between}
+  .sovereign .magnum-arrival .r2-arrival-image figcaption{bottom:.6rem;right:1rem;font-size:.675rem}
+  .sovereign .mj-chapter-acts a{min-height:150px;padding:.9rem}
+  .sovereign .mj-chapter-acts strong{font-size:1.45rem}
+  .sovereign .mj-chapter-acts small{font-size:.875rem}
+  .sovereign .ux-experience-card{min-height:150px}
+}
+@media(max-width:420px){.sovereign .ux-experience-group>div{grid-template-columns:minmax(0,1fr)}.sovereign .ux-experience-card{min-height:0}.sovereign .mj-chapter-acts a{min-height:155px;padding:.8rem}.sovereign .mj-chapter-acts a>.ux-chapter-action{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){.sovereign .sovereign-arrival .r2-arrival-image img{animation:none!important;transform:none!important}.sovereign .mj-chapter-acts a,.sovereign .ux-experience-card{transition:none}}
+@media(min-width:961px){.sovereign .ux-experience-group:nth-child(2)>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* UX R03 — dedicated, shareable studio views. No JS, overlay trap or CSP relaxation. */
+.im-full-studio .studio-shell{padding:clamp(1rem,3vw,3rem)}
+.im-full-studio .studio-heading{margin-bottom:1.2rem}
+.im-full-studio .studio-heading h1{font-size:clamp(2.15rem,4.2vw,4.3rem);line-height:1.08;margin:.25em 0}
+.im-full-studio .studio-heading>p:last-child{max-width:64ch;line-height:1.55}
+.im-full-studio .studio-workspace{gap:clamp(.65rem,1.3vw,1.2rem)}
+.im-full-studio .studio-toolbar{align-items:center;gap:.65rem;border-bottom:1px solid #d8d3c6;padding-bottom:.8rem}
+.im-full-studio .studio-toolbar .studio-tab,.im-full-studio .studio-pages .studio-tab,.im-full-studio .mj-studio-pages .studio-tab{min-height:44px;display:inline-flex;align-items:center;padding:.6rem .75rem}
+.im-full-studio .studio-toolbar .studio-tab[aria-current],.im-full-studio .studio-pages .studio-tab[aria-current],.im-full-studio .mj-studio-pages .studio-tab[aria-current]{background:#234338;color:#fffdf8;border-color:#234338}
+.im-full-studio .ux-studio-expand,.im-brand-studio .ux-studio-expand,.sovereign .ux-web-handoff button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.65rem 1rem;border:1px solid #234338;background:#fcfaf4;color:#234338;font-size:.875rem;font-weight:600;text-decoration:none;line-height:1.4;text-align:center}
+.im-full-studio .ux-studio-expand:hover,.im-brand-studio .ux-studio-expand:hover,.sovereign .ux-web-handoff button:hover{background:#e9eee6}
+.im-full-studio .studio-canvas{scroll-margin-top:1rem}
+.im-full-studio .mj-token-swatch{overflow:hidden}
+.im-full-studio .mj-token-swatch svg{display:block}
+.im-full-studio.ux-studio-focused .studio-heading{margin:0 0 1rem}
+.im-full-studio.ux-studio-focused .studio-heading h1{font-size:clamp(1.65rem,3vw,2.7rem)}
+.im-full-studio.ux-studio-focused .studio-heading>p:not(.ga-kicker){font-size:.9375rem}
+.im-full-studio.ux-studio-focused main>.studio-shell{max-width:1920px;padding:clamp(.75rem,2vw,2rem)}
+.im-full-studio.ux-studio-focused .im-full-workspace>.im-architect-tabs,.im-full-studio.ux-studio-focused .im-full-workspace>input,.im-full-studio.ux-studio-focused .studio-tools,.im-full-studio.ux-studio-focused .im-studio-inspector,.im-full-studio.ux-studio-focused .studio-readiness{display:none}
+.im-full-studio.ux-studio-focused .studio-workspace{display:grid;grid-template-columns:minmax(0,1fr)}
+.im-full-studio.ux-studio-focused .studio-canvas{display:block;grid-column:1;max-width:none;padding:clamp(.65rem,2vw,1.75rem)}
+.im-full-studio.ux-studio-focused .studio-compare{gap:1rem}
+.im-full-studio.ux-studio-focused .studio-device{max-width:100%;margin-inline:auto;width:100%}
+.im-full-studio.ux-studio-focused .studio-device.studio-mobile{max-width:400px}
+.sovereign .ux-web-handoff{display:flex;flex-wrap:wrap;gap:.5rem}
+.sovereign .im-website .ux-web-handoff{margin:.65rem 0 1rem;justify-content:flex-end}
+.sovereign .im-website .ux-web-handoff button{display:inline-flex;cursor:pointer;font-family:inherit;gap:.55rem}
+.sovereign #website-preview.ux-website-focus{padding:clamp(1rem,3vw,3rem);scroll-margin-top:5.5rem;background:#f5f1e8}
+.sovereign .ux-website-focus>.ga-wrap{max-width:1700px}
+.sovereign .ux-website-focus h1{font:400 clamp(2rem,4vw,3.65rem)/1.1 Georgia,serif;color:#101917;margin:0 0 .5rem}
+.sovereign .ux-website-focus .ga-intro{max-width:72ch;margin:0 0 1rem}
+.sovereign .im-website .r2-web-controls .mj-web-control-caption{font-size:.75rem;letter-spacing:.05em}
+.sovereign .im-website .r2-web-toolbar{gap:.6rem}
+.sovereign .im-website .r2-web-tabs label,.sovereign .im-website .im-web-themes label{min-height:48px;line-height:1.35}
+.sovereign .im-world-library .magnum-world-index{gap:.5rem}
+.sovereign .im-world-library .magnum-world-index label{font-size:.875rem;min-height:50px;justify-content:center;flex-direction:column;gap:.2rem}
+.sovereign .im-world-library .magnum-world-index label small{display:none}
+.sovereign .im-world-library .magnum-world-actions{gap:.6rem}
+.sovereign .im-world-library .magnum-world-actions a{min-height:48px;align-items:center}
+.im-brand-studio .ga-header nav{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
+.im-brand-studio .ga-header nav a{min-height:44px;display:inline-flex;align-items:center}
+.im-brand-studio .sv-brand-intro h1{font-size:clamp(2rem,4vw,4.2rem);line-height:1.08;margin:.2em 0}
+.im-brand-studio .mj-brand-directory{margin:1.3rem 0;gap:.5rem}
+.im-brand-studio .mj-brand-directory a{min-height:48px;font-size:.875rem}
+.im-brand-studio .ux-brand-material-heading{font:400 clamp(1.7rem,3vw,2.7rem)/1.2 Georgia,serif;margin:2.2rem 0 1rem}
+.im-brand-studio .ux-brand-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1rem}
+.im-brand-studio .ux-brand-actions a{min-height:48px}
+.im-brand-studio .sv-brand-object{scroll-margin-top:1.25rem}
+.im-brand-studio .ux-brand-specimen-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 1.5rem}
+.im-brand-studio .ux-brand-specimen-nav a{min-height:48px;padding:.7rem .95rem;display:inline-flex;align-items:center;border:1px solid #937657;color:#234338;background:#fcfaf4;text-decoration:none;font-size:.875rem}
+.im-brand-studio .ux-brand-specimen-nav a[aria-current]{background:#234338;color:#fffdf8;border-color:#234338}
+.im-brand-studio.ux-brand-focused .sv-brand-lab{max-width:1440px}
+.im-brand-studio.ux-brand-focused .sv-brand-assets{grid-template-columns:minmax(0,1fr)}
+.im-brand-studio.ux-brand-focused .sv-brand-object{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
+.im-brand-studio.ux-brand-focused .sv-brand-object>.sv-brand-art{min-width:0}
+:is(.im-full-studio,.im-brand-studio,.sovereign .im-website) :is(a,button,summary):focus-visible{outline:3px solid #234338;outline-offset:3px}
+@media(max-width:960px){.sovereign .im-world-library .magnum-world-index{grid-template-columns:repeat(4,minmax(0,1fr))}.im-brand-studio .mj-brand-directory{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:699px){
+ .im-full-studio .studio-heading h1{font-size:clamp(2rem,8vw,2.9rem)}
+ .im-full-studio .studio-toolbar{display:flex;flex-wrap:wrap;align-items:stretch}
+ .im-full-studio .studio-toolbar>div:first-child{flex-basis:100%}
+ .im-full-studio .studio-toolbar>nav{flex:1 1 auto;display:flex;flex-wrap:wrap}
+ .im-full-studio .studio-toolbar>nav a{flex:1}
+ .im-full-studio .studio-toolbar .ux-studio-expand{flex-basis:100%}
+ .im-full-studio.ux-studio-focused .studio-compare{grid-template-columns:minmax(0,1fr)}
+ .sovereign .im-world-library .magnum-world-index,.im-brand-studio .mj-brand-directory{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sovereign .im-world-library .magnum-world-index label,.im-brand-studio .mj-brand-directory a{font-size:.8125rem}
+ .im-brand-studio .ux-brand-specimen-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .im-brand-studio.ux-brand-focused .sv-brand-object{grid-template-columns:minmax(0,1fr)}
+ .im-brand-studio .ux-brand-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:380px){.sovereign .im-world-library .magnum-world-index,.im-brand-studio .mj-brand-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:699px){.sovereign .im-website .ux-web-handoff button{width:100%}}
+
+/* Use the authored palette but select legible text on dark primary surfaces. */
+.im-full-studio .studio-hotel .studio-hotel-head{color:var(--mj-canvas-on-primary,#f5f1e8)}
+.sovereign .im-website .im-web-property :is(.r2-web-brand,.r2-web-story .ga-button){color:var(--mj-web-on-primary,#f5f1e8)}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-copy .ga-button{color:var(--mj-world-on-primary,#f5f1e8)}
+@media(max-width:960px){.im-full-studio.ux-studio-focused .studio-compare{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.im-full-studio .ux-studio-expand,.im-brand-studio .ux-studio-expand,.sovereign .ux-web-expand{transition:none!important}}
+
+.im-brand-studio.ux-brand-focused .ga-header{position:sticky;top:0;z-index:10}
+.im-brand-studio.ux-brand-focused #brand-main{scroll-margin-top:5.5rem}

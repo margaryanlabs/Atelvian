@@ -9,7 +9,10 @@ test('only allowlisted design preferences and fixed paths cross account boundary
  assert.equal(collectionFromQuery(new URLSearchParams('collection=heritage&collection=signature')),null);
  assert.equal(collectionPath('/studio','https://evil.example'),'/studio');
  assert.throws(()=>collectionPath('https://evil.example','heritage'));
- assert.match(renderWelcome('intent=create&kind=boutique&size=medium&goal=design&collection=heritage'),/\/account\/register\?collection=heritage/);
+ const query='intent=create&kind=boutique&size=medium&goal=design&collection=heritage';
+ assert.match(renderWelcome(query,{accountEnabled:true}),/\/account\/register\?collection=heritage/);
+ assert.doesNotMatch(renderWelcome(query),/\/account\/register/);
+ assert.match(renderWelcome(query),/\/composer-demo\?collection=heritage/);
  assert.match(identityClosed('heritage'),/\/welcome\?collection=heritage/);
  assert.match(renderProjects([],'csrf','request','heritage'),/<option value="heritage" selected>/);
 });

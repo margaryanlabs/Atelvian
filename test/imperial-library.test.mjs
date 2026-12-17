@@ -24,7 +24,7 @@ test('I07 library exposes twelve native choices, two editorial photographs per d
  assert.equal((h.match(/class="im-world-interior"/g)||[]).length,12);
  for(const c of collections){
   assert.ok(h.includes('id="im-world-'+c.id+'"'));assert.ok(h.includes('for="im-world-'+c.id+'"'));
-  assert.ok(h.includes('id="world-'+c.id+'"'));assert.ok(h.includes('href="#world-'+c.id+'"'));
+  assert.ok(h.includes('id="world-'+c.id+'"'));assert.ok(h.includes('href="/?world='+c.id+'#l05"'));
   for(const href of ['/demo/'+c.slug,'/welcome?collection='+c.id,'/composer-demo?collection='+c.id])assert.ok(h.includes('href="'+href+'"'));
  }
  assert.match(h,/reused across some directions/);

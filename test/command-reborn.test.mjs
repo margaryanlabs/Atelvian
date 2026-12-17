@@ -24,7 +24,7 @@ test('readiness uses actual counts and refuses invented out of range values',()=
  assert.match(renderGrowthExperience(),/command-readiness/);
 });
 test('architect, guest and founder retain preview boundary',()=>{
- const a=renderArchitectStudio('collection=heritage&view=compare&device=mobile');assert.match(a,/Editorial inspiration/);assert.match(a,/account\/register\?collection=heritage/);assert.doesNotMatch(a,/method="post"/);
+ const a=renderArchitectStudio('collection=heritage&view=compare&device=mobile');assert.match(a,/Editorial inspiration/);assert.doesNotMatch(a,/account\/register\?collection=heritage/);assert.match(renderArchitectStudio("collection=heritage",{accountEnabled:true}),/account\/register\?collection=heritage/);assert.doesNotMatch(a,/method="post"/);
  const g=renderGuestExperience(guestPreviewState(),{room:{label:'204',dnd:false},request:null,catalog:[]});assert.match(g,/Editorial inspiration/);assert.match(g,/No live hotel or guest data/);
  const f=renderFounderSovereign([],()=>'<button>Preview</button>');assert.equal((f.match(/No concepts in this stage/g)||[]).length,4);assert.match(f,/Not connected/);
 });

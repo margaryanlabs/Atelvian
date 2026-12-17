@@ -8,7 +8,10 @@ const i04=css.slice(css.indexOf('/* IMPERIAL I04'));
 test('I04 compact native menu retains desktop and mobile routes without scripts',()=>{
  const h=renderFlagship(),menu=h.match(/<details class="im-mobile-menu">([\s\S]*?)<\/details>/)?.[1];
  assert.ok(menu);assert.match(menu,/<summary>/);
- for(const href of ['/#l04','/#l08','/#l15','/pricing','/account/login','/experience'])assert.ok(menu.includes('href="'+href+'"'));
+ for(const href of ['/#l04','/#l08','/#l15','/#l17','/pricing','/experience'])assert.ok(menu.includes('href="'+href+'"'));
+ assert.doesNotMatch(menu,/href="\/account\/login"/);
+ const enabledMenu=renderFlagship('',{accountEnabled:true}).match(/<details class="im-mobile-menu">([\s\S]*?)<\/details>/)?.[1];
+ assert.match(enabledMenu,/href="\/account\/login"/);
  assert.match(h,/href="\/welcome"/);assert.doesNotMatch(h,/<script\b/);
 });
 test('I04 three product selectors preserve real destinations and original hero image contract',()=>{

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {studioThemeCSS} from '../src/studio-theme-css.mjs';
 import {collections} from '../src/collections.mjs';
 import {designProfile} from '../src/design-engine.mjs';
 import {renderWorlds,worldComposition} from '../src/renaissance-worlds.mjs';
@@ -11,8 +12,10 @@ test('M06.2 twelve authored recipes preserve identity and two images',()=>{
  for(const c of collections){
   const start=h.indexOf('id="world-'+c.id+'"'),end=h.indexOf('</article>',start),part=h.slice(start,end),p=designProfile(c.id),recipe=worldComposition(c.id);
   assert.ok(part.includes('data-mj-world-composition="'+recipe.family+'"'));
-  assert.ok(part.includes('--mj-world-cover:'+recipe.cover));
-  for(const key of ['paper','ink','primary','accent'])assert.ok(part.includes('--mj-world-'+key+':'+p[key]));
+  const rule=studioThemeCSS().split('\n').find(x=>x.startsWith('.sovereign #world-'+c.id+'{'));
+  for(const key of ['cover','interior','focal','columns'])assert.ok(rule.includes('--mj-world-'+key+':'+recipe[key]));
+  for(const key of ['paper','ink','primary','accent'])assert.ok(rule.includes('--mj-world-'+key+':'+p[key]));
+  assert.doesNotMatch(part,/style="[^"]*--mj-world/);
   assert.equal((part.match(/data-media-key=/g)||[]).length,2);
   assert.match(part,/mj-world-character/);
   assert.ok(part.includes('href="/demo/'+c.slug+'"'));
