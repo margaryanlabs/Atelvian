@@ -918,11 +918,40 @@ for(const lab of all('[data-pf-growth-lab]')){
   update(true);
 }
 
+// P13.6: resource-timing inventory for the opt-in snapshot, not an inferred field score.
+function summarizeResourceBudget(resources,baseURL){
+ const origin=new URL(baseURL).origin;
+ const empty=()=>({count:0,transferBytes:0,encodedBytes:0,decodedBytes:0,zeroTransferKnownBody:0,unknownSize:0});
+ const groups={image:empty(),font:empty(),style:empty(),script:empty(),other:empty()};
+ let sameOriginCount=0,externalResourceCount=0;
+ const number=value=>Number.isFinite(value)&&value>0?value:0;
+ for(const entry of resources){
+  let url;try{url=new URL(entry.name,baseURL)}catch{continue}
+  if(url.origin!==origin){externalResourceCount++;continue}
+  sameOriginCount++;
+  const path=url.pathname.toLowerCase();
+  const kind=/\.(?:webp|avif|png|jpe?g|gif|svg)$/.test(path)||entry.initiatorType==='img'?'image':
+    /\.(?:woff2?|ttf|otf)$/.test(path)?'font':/\.css$/.test(path)?'style':
+    /\.(?:m?js)$/.test(path)||entry.initiatorType==='script'?'script':'other';
+  const item=groups[kind],transfer=number(entry.transferSize),encoded=number(entry.encodedBodySize),decoded=number(entry.decodedBodySize);
+  item.count++;item.transferBytes+=transfer;item.encodedBytes+=encoded;item.decodedBytes+=decoded;
+  if(transfer===0&&encoded>0)item.zeroTransferKnownBody++;
+  if(transfer===0&&encoded===0&&decoded===0)item.unknownSize++;
+ }
+ const totals=Object.values(groups).reduce((sum,item)=>{
+  for(const key of Object.keys(sum))sum[key]+=item[key];
+  return sum;
+ },empty());
+ return {sameOriginCount,externalResourceCount,groups,totals};
+}
+
 // P07: device-local visual diagnostics, explicitly opted in on the public demo.
 for(const qa of all('[data-pf-visual-qa]')){
   const out=qa.querySelector('[data-pf-qa-output]'),run=qa.querySelector('[data-pf-qa-run]'),copy=qa.querySelector('[data-pf-qa-copy]'),status=qa.querySelector('[data-pf-qa-status]');
   const message=key=>qa.querySelector('[data-pf-qa-'+key+']').textContent;
-  const lab={lcpMs:null,cls:null,start:null,last:null,value:0};
+  const lab={lcpMs:null,cls:null,start:null,last:null,value:0,longTasks:null};
+  try{performance.setResourceTimingBufferSize?.(1000)}catch{}
+  try{const monitor=new PerformanceObserver(list=>{if(!lab.longTasks)return;for(const e of list.getEntries()){lab.longTasks.count++;lab.longTasks.totalMs+=e.duration;lab.longTasks.maxMs=Math.max(lab.longTasks.maxMs,e.duration)}});if(PerformanceObserver.supportedEntryTypes?.includes('longtask')){lab.longTasks={count:0,totalMs:0,maxMs:0};monitor.observe({type:'longtask',buffered:true})}}catch{lab.longTasks=null}
   try{new PerformanceObserver(list=>{for(const e of list.getEntries())lab.lcpMs=Math.round(e.startTime)}).observe({type:'largest-contentful-paint',buffered:true})}catch{}
   try{new PerformanceObserver(list=>{if(lab.cls===null)lab.cls=0;for(const e of list.getEntries())if(!e.hadRecentInput){
     if(lab.start===null||e.startTime-lab.last>1000||e.startTime-lab.start>5000){lab.start=e.startTime;lab.value=0}
@@ -940,6 +969,9 @@ for(const qa of all('[data-pf-visual-qa]')){
   }
   function measure(){
     const nav=performance.getEntriesByType('navigation')[0],resources=performance.getEntriesByType('resource');
+    const resourceBudget=summarizeResourceBudget(resources,location.href);
+    const media=all('img');
+    const imageInventory={total:media.length,withSource:media.filter(i=>i.hasAttribute('src')).length,deferred:media.filter(i=>i.hasAttribute('data-pf-src')).length,loaded:media.filter(i=>i.complete&&i.naturalWidth>0).length};
     const scenes=all('main#content > .scene').map(scene=>{
       const nodes=[...scene.querySelectorAll('h1,h2,h3,h4,button,input,select,a.cta')].filter(visible);
       const overflow=nodes.filter(el=>{const r=el.getBoundingClientRect();return (r.left< -1||r.right>innerWidth+1)&&!clippedByScroller(el)});
@@ -948,7 +980,7 @@ for(const qa of all('[data-pf-visual-qa]')){
     });
     const roles=all('.sg-ops-panel:not([hidden]) .sg-ops-devices > section').filter(visible).map(el=>{const r=el.getBoundingClientRect();return {width:Math.round(r.width),top:Math.round(r.top),left:Math.round(r.left)}});
     const viewer=get('[data-sg-viewer]'),stage=get('.rn-device-pair:not([hidden]) .rn-browser .pf-site-viewport');
-    return {scope:'public preview / device-local snapshot / not field CWV or artistic acceptance',viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio,visualWidth:Math.round(window.visualViewport?.width??innerWidth),documentWidth:document.documentElement.scrollWidth},scenes,operations:{roles,sameRow:roles.length===3&&roles.every(r=>Math.abs(r.top-roles[0].top)<=2)},website:{mode:viewer?.dataset.sgMode??null,columns:stage&&visible(stage)?getComputedStyle(stage).gridTemplateColumns:null},performance:{lcpMs:lab.lcpMs,cls:lab.cls===null?null:Number(lab.cls.toFixed(4)),ttfbMs:nav?Math.round(nav.responseStart-nav.requestStart):null,resourceCount:resources.length,transferredResourceBytes:resources.reduce((s,r)=>s+r.transferSize,0),externalResourceCount:resources.filter(r=>new URL(r.name,location.href).origin!==location.origin).length}};
+    return {scope:'public preview / device-local snapshot / not field CWV or artistic acceptance',viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio,visualWidth:Math.round(window.visualViewport?.width??innerWidth),documentWidth:document.documentElement.scrollWidth},scenes,operations:{roles,sameRow:roles.length===3&&roles.every(r=>Math.abs(r.top-roles[0].top)<=2)},website:{mode:viewer?.dataset.sgMode??null,columns:stage&&visible(stage)?getComputedStyle(stage).gridTemplateColumns:null},performance:{lcpMs:lab.lcpMs,cls:lab.cls===null?null:Number(lab.cls.toFixed(4)),ttfbMs:nav?Math.round(nav.responseStart-nav.requestStart):null,resourceCount:resources.length,transferredResourceBytes:resources.reduce((s,r)=>s+r.transferSize,0),externalResourceCount:resourceBudget.externalResourceCount,resourceBudget,imageInventory,longTasks:lab.longTasks?{count:lab.longTasks.count,totalMs:Math.round(lab.longTasks.totalMs),maxMs:Math.round(lab.longTasks.maxMs)}:null,measurementNote:'Resource timing buffer snapshot; zero transfer with known body is not a proven cache hit. Long tasks are not INP or FPS.'}};
   }
   run.addEventListener('click',()=>{out.value=JSON.stringify(measure(),null,2);copy.disabled=false;status.textContent=message('ready')});
   copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.value);status.textContent=message('copied')}catch{out.focus();out.select();status.textContent=message('select')}});
