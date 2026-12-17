@@ -106,6 +106,16 @@ try{
      check(links.length>=8&&links.every(x=>x.ratio>=4.5&&x.inside),label+' I01 header contrast and geometry',links);
     }
    }
+   if(route==='/'){
+    const hero=await evaluate(`(()=>{const h=document.querySelector('.magnum-arrival-scene');const c=[...h.querySelectorAll('.ga-actions>a,.ren-discover')].map(a=>{const b=a.getBoundingClientRect();return {href:a.getAttribute('href'),height:b.height,inside:b.left>=-1&&b.right<=innerWidth+1,bottom:b.bottom}});return {controls:c,headings:h.querySelectorAll('h1').length,decoration:h.querySelectorAll('.sovereign-hero-coordinate,.magnum-arrival-index').length,animation:getComputedStyle(h.querySelector('img')).animationName}})()`);
+    check(hero.headings===1&&hero.decoration===0&&hero.controls.map(x=>x.href).join(',')==='/welcome,/experience,#magnum-product'&&hero.controls.every(x=>x.height>=44&&x.inside),label+' R02 arrival controls and hierarchy',hero);
+    check(hero.animation==='none',label+' R02 reduced motion hero',hero.animation);
+    if(height>=690)check(hero.controls.slice(0,2).every(x=>x.bottom<=height+1),label+' R02 primary actions above fold',hero.controls);
+   }
+   if(route==='/experience'){
+    const hub=await evaluate(`(()=>{const cards=[...document.querySelectorAll('.ux-experience-card')].map(a=>{const b=a.getBoundingClientRect();return {href:a.getAttribute('href'),height:b.height,inside:b.left>=-1&&b.right<=innerWidth+1}});return {cards,headings:document.querySelectorAll('#experience h1').length,tour:document.querySelector('#living-hotel').getBoundingClientRect().top,navBottom:document.querySelector('.ux-experience-grid').getBoundingClientRect().bottom}})()`);
+    check(hub.headings===1&&hub.cards.length===8&&new Set(hub.cards.map(x=>x.href)).size===8&&hub.cards.every(x=>x.height>=48&&x.inside)&&hub.tour>hub.navBottom,label+' R02 direct experience hub before guided tour',hub);
+   }
    if(welcomeRoutes.includes(route)){
     const step=welcomeRoutes.indexOf(route);
     const journey=await evaluate(`(()=>{const p=document.querySelector('.ux-wizard'),current=p.querySelectorAll('[aria-current="step"]'),actions=[...p.querySelectorAll('.welcome-options>a,.welcome-collections>a,.ux-review-actions>a,.welcome-bottom>a')];return {steps:p.querySelectorAll('.welcome-progress li').length,current:current.length,completed:p.querySelectorAll('[data-complete]').length,options:p.querySelectorAll('.welcome-options>a,.welcome-collections>a').length,controls:actions.map(a=>{const b=a.getBoundingClientRect();return {height:b.height,inside:b.left>=-1&&b.right<=innerWidth+1}}),firstTwo:[...p.querySelectorAll('.welcome-options>a')].slice(0,2).map(a=>a.getBoundingClientRect().bottom),primary:p.querySelector('.ux-review-actions>.ga-button:not(.ga-secondary)')?.getAttribute('href')??null,accountLinks:p.querySelectorAll('a[href^="/account/"]').length}})()`);
@@ -234,7 +244,7 @@ try{
     }
     // MAJESTY M03: native directory opens, every link resolves, and chapter entry points return.
     const chapters=await evaluate("([...document.querySelectorAll('.mj-chapter-acts a')].map(a=>({href:a.getAttribute('href'),height:a.getBoundingClientRect().height})))");
-    check(chapters.map(x=>x.href).join(',')==='#l01,#l08,#l15,#l17'&&chapters.every(x=>x.height>=48),label+' MAJESTY M03 four chapter entry points',chapters);
+    check(chapters.map(x=>x.href).join(',')==='#l03,#l08,#l15,#l17'&&chapters.every(x=>x.height>=48),label+' MAJESTY M03 four chapter entry points',chapters);
     await evaluate("document.querySelector('.mj-chapter-index summary').click()");
     const directory=await evaluate("([...document.querySelectorAll('.mj-chapter-list a')].map(a=>({href:a.getAttribute('href'),valid:!!document.querySelector(a.getAttribute('href')),height:a.getBoundingClientRect().height})))");
     check(directory.length===20&&directory.every((x,i)=>x.href==='#l'+String(i+1).padStart(2,'0')&&x.valid&&x.height>=48),label+' MAJESTY M03 complete directory',directory);

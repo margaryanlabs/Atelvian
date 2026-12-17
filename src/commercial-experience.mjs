@@ -12,17 +12,24 @@ import {renderLivingArchitect,renderLivingWebsite,renderLivingGuest,renderLiving
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label,kind='ga-link')=>'<a class="'+kind+'" href="'+esc(url)+'">'+esc(label)+' <span aria-hidden="true">↗</span></a>';
 const plans=publicPlans;
-const experiences=[
- ['01','Website Studio','Create a distinctive website, built around your property.','/composer-demo','Compose a website'],
- ['02','Premium Reserve','Explore the direct booking journey from dates to inquiry.','/booking-demo','Try booking'],
- ['03','Guest Intelligence','Experience room service requests and their progress.','/guest-demo','Explore a stay'],
- ['04','Hotel Command','Discover the owner workspace and its setup journey.','/workspace-demo','Explore Command'],
- ['05','Brand Studio','Discover printable identity and room materials.','/brand-demo','Explore the collection'],
- ['08','Growth Intelligence','Explore website readiness, AI discovery and direct business.','/growth-demo','Explore Growth'],
- ['07','Staff Workspace','Explore role-focused service and reception workspaces.','/staff-demo','Meet the team'],
- ['06','Design Collections','Explore a fictional hotel and its visual character.','/demo/ivory-house','Visit Ivory House']
+// Every preview is a real local route with its original capability boundary.
+const experienceGroups=[
+ ['Create',[
+  ['Website Studio','Create a distinctive website around your property.','/composer-demo','Compose a website'],
+  ['Design Collections','Explore a fictional hotel and its visual character.','/demo/ivory-house','Visit Ivory House'],
+  ['Premium Reserve','Explore direct booking from dates to inquiry.','/booking-demo','Try booking'],
+  ['Brand Studio','Discover printable identity and room materials.','/brand-demo','Explore the collection']
+ ]],
+ ['Operate',[
+  ['Guest Intelligence','Experience room service requests and their progress.','/guest-demo','Explore a stay'],
+  ['Hotel Command','Discover the owner workspace and its setup journey.','/workspace-demo','Explore Command'],
+  ['Staff Workspace','Explore role-focused service and reception workspaces.','/staff-demo','Meet the team']
+ ]],
+ ['Grow',[
+  ['Growth Intelligence','Explore website readiness, AI discovery and direct business.','/growth-demo','Explore Growth']
+ ]]
 ];
-const tiles=items=>'<div class="ga-experiences">'+items.map(([num,title,copy,url,cta])=>'<article><span class="ga-index">'+num+'</span><h3>'+esc(title)+'</h3><p>'+esc(copy)+'</p>'+link(url,cta)+'</article>').join('')+'</div>';
+const experienceHub=query=>'<div class="ux-experience-intro"><p class="ga-intro">Choose a working reference experience. All use fictional hotel data; no live bookings, payments or service requests.</p><a class="ux-experience-link" href="#living-hotel">Take a guided hotel tour <span aria-hidden="true">↓</span></a></div><nav class="ux-experience-grid" aria-label="Product demonstrations">'+experienceGroups.map(([category,items])=>'<section class="ux-experience-group" aria-label="'+esc(category)+'"><h2>'+esc(category)+'</h2><div>'+items.map(([title,copy,url,cta])=>'<a class="ux-experience-card" href="'+esc(url)+'"><h3>'+esc(title)+'</h3><p>'+esc(copy)+'</p><span>'+esc(cta)+' <span aria-hidden="true">↗</span></span></a>').join('')+'</div></section>').join('')+'</nav><div class="ux-guided-tour"><h2>Walk through a connected hotel.</h2><p>Follow a guided reference scenario room by room.</p>'+renderLivingHotel(query)+'</div>';
 // SOVEREIGN S01: visual chapters, without changing public scene IDs or routes.
 const sceneChapter=id=>{const n=Number(id.slice(1));return n<=7?'Create':n<=14?'Operate':n<=16?'Grow':'Discover';};
 // IMPERIAL I02: semantic editorial rhythms; the original anchors and interaction markup stay intact.
@@ -35,7 +42,7 @@ const sceneRhythm=Object.freeze({
 });
 const scene=(id,kicker,title,body,kind='')=>{
  const numbered=/^l(?:0[2-9]|1[0-9]|20)$/.test(id);
- const heading=numbered?'<header class="sovereign-scene-heading"><div class="sovereign-scene-index"><span>'+esc(sceneChapter(id))+'</span><span>'+esc(id.slice(1))+' / 20</span></div><div class="ga-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2></header>':'<div class="ga-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2>';
+ const heading=numbered?'<header class="sovereign-scene-heading"><div class="sovereign-scene-index"><span>'+esc(sceneChapter(id))+'</span><span>'+esc(id.slice(1))+' / 20</span></div><div class="ga-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2></header>':'<div class="ga-kicker">'+esc(kicker)+'</div>'+(id==='experience'?'<h1>'+esc(title)+'</h1>':'<h2>'+esc(title)+'</h2>');
  return '<section id="'+id+'" class="ga-scene '+kind+'" data-imperial-rhythm="'+sceneRhythm[id]+'"><div class="ga-wrap">'+heading+renderMajestyActEntry(id)+body+'</div></section>';
 };
 const flow=items=>'<ol class="ga-flow">'+items.map((v,i)=>'<li><span>'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(v)+'</strong></li>').join('')+'</ol>';
@@ -80,6 +87,6 @@ export function renderCommercialFlagship(query,collections,renderROI,capabilitie
 }
 export function renderCommercialPage(path,query='',capabilities={}){
  if(path==='/pricing')return shell('ATELVIAN — Membership',scene('membership','MEMBERSHIP','Invest in your own digital hotel.','<p class="ga-intro">Compare implementation and monthly membership prices before activation becomes available.</p>'+priceCards()),capabilities);
- if(path==='/experience')return shell('ATELVIAN — Product Experience',scene('experience','THE EXPERIENCE','Discover what your hotel could become.','<p class="ga-intro">Explore eight connected product experiences with fictional hotel data. No live bookings, payments or service requests.</p>'+renderLivingHotel(query)+tiles(experiences)),capabilities);
+ if(path==='/experience')return shell('ATELVIAN — Product Experience',scene('experience','PRODUCT DEMONSTRATIONS','Experience ATELVIAN.',experienceHub(query),'ux-experience-hub'),capabilities);
  return null;
 }
