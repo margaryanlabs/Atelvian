@@ -138,15 +138,24 @@ export function presentation(c) {
   scene('rn-opening rn-activation-scene',activation(c));
   scene('finale rn-opening rn-finale-scene',finale(c),'exterior');
 
+  // W01: grouping is presentation-only; retain the canonical chapter IDs, order and controller.
+  const chapterGroups=[
+    [0,2,t('Your hotel','Ваш отель')],
+    [2,5,t('Your digital presence','Цифровое присутствие')],
+    [5,9,t('Hotel performance & experience','Экономика и опыт гостей')],
+    [9,12,t('Growth & design','Рост и дизайн')],
+    [12,15,t('Your invitation','Ваше приглашение')]
+  ];
   const list=`<dialog id="chapters" aria-label="${index}"><button data-close class="circle" aria-label="${t('Close','Закрыть')}">${icon('close')}</button>
-    <h2>${index}</h2><nav>${chapters.map(([id,en,ru],i)=>`<a href="#${id}"><small>${pad(i+1)}</small>${t(en,ru)}</a>`).join('')}</nav>
+    <h2>${index}</h2><nav class="pc-chapter-index" aria-label="${index}">${chapterGroups.map(([start,end,label])=>`<section class="pc-chapter-group"><h3>${label}</h3>${chapters.slice(start,end).map(([id,en,ru],i)=>`<a href="#${id}"><small>${pad(start+i+1)}</small>${t(en,ru)}</a>`).join('')}</section>`).join('')}</nav>
     ${publicDemo?`<small>${t('Fictional concept · Markarian Technologies','Вымышленный отель · Markarian Technologies')}</small>`:
       post('exit')+'<button class="text-link">'+icon('lock')+t('End session','Завершить сеанс')+'</button></form>'}</dialog>`;
-  const foot=`<footer class="transport"><button data-show="chapters" class="counter" aria-label="${index}">
-    <span data-current>01</span><progress max="${chapters.length}" value="1"></progress><span>${chapters.length}</span>
-    <span data-caption>${t('The Arrival','Прибытие')}</span></button>
+  const foot=`<footer class="transport"><button data-show="chapters" class="counter" aria-label="${index}" aria-describedby="pc-current-chapter">
+    <span class="pc-chapter-number"><span data-current>01</span><span aria-hidden="true">/</span><span>${chapters.length}</span></span>
+    <progress max="${chapters.length}" value="1" aria-hidden="true"></progress>
+    <span id="pc-current-chapter" data-caption>${t('The Arrival','Прибытие')}</span></button>
     <a class="scroll" href="#identity">${t('Scroll to explore','Листайте дальше')}${icon('down')}</a>
-    <div class="paging"><button class="sound" aria-pressed="false" data-off="${t('Sound off','Без звука')}" data-on="${t('Sound on','Со звуком')}">
+    <div class="paging"><button class="sound" type="button" aria-label="${t('Ambient sound','Фоновый звук')}" title="${t('Ambient sound','Фоновый звук')}" aria-pressed="false" data-off="${t('Sound off','Без звука')}" data-on="${t('Sound on','Со звуком')}">
     <span class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><span>${t('Sound off','Без звука')}</span></button>
     <a class="circle" data-prev href="#invitation" aria-label="${back}">${icon('left')}</a>
     <a class="circle" data-next href="#identity" aria-label="${next}">${icon('arrow')}</a></div></footer>`;

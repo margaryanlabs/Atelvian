@@ -2161,3 +2161,99 @@
  .renaissance.presentation button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
  .renaissance.presentation button:disabled{color:GrayText;opacity:1}
 }
+
+/* W01 — private proposal navigation shell. Use the existing approved palette and
+   chapter controller. No route, hotel content, offer or business-state changes. */
+html:has(body.renaissance.presentation){
+ --pc-header-height:72px;
+ --pc-dock-height:62px;
+ /* Chapters already reserve header space inside their own box. */
+ scroll-padding-block-start:0;
+ scroll-padding-block-end:calc(var(--pc-dock-height) + env(safe-area-inset-bottom, 0px) + 8px);
+}
+.renaissance.presentation{
+ --rn-header:calc(var(--pc-header-height) + env(safe-area-inset-top,0px));
+ --bottom:calc(var(--pc-dock-height) + env(safe-area-inset-bottom,0px));
+}
+.renaissance.presentation .mast,
+.renaissance.presentation.reading .mast{
+ min-height:calc(var(--pc-header-height) + env(safe-area-inset-top, 0px));
+ padding-top:env(safe-area-inset-top, 0px);
+ background:var(--rn-obsidian);
+ border-bottom:1px solid #84988a55;
+}
+.renaissance.presentation .rn-arrival,
+.renaissance.presentation .rn-finale{
+ min-height:100svh;
+ min-height:100dvh;
+ padding-block-start:calc(var(--pc-header-height) + env(safe-area-inset-top, 0px) + clamp(18px,3vh,30px));
+ padding-block-end:calc(var(--pc-dock-height) + env(safe-area-inset-bottom, 0px) + 20px);
+}
+.renaissance.presentation .sg-arrival .rn-arrival-title{min-width:0;align-self:center}
+.renaissance.presentation .sg-arrival .rn-arrival-title .rn-kicker{position:relative;line-height:1.5;margin-block-end:4px}
+.renaissance.presentation .sg-arrival .rn-arrival-title h1{overflow-wrap:break-word;text-wrap:balance}
+.renaissance.presentation .scene .rn-arrival-actions{min-width:0}
+.renaissance.presentation .transport{
+ height:auto;min-height:calc(var(--pc-dock-height) + env(safe-area-inset-bottom, 0px));
+ padding-block:6px max(6px,env(safe-area-inset-bottom, 0px));
+ gap:10px;
+}
+.renaissance.presentation .counter{
+ display:grid;grid-template-columns:auto minmax(28px,72px) minmax(0,1fr);
+ gap:10px;min-width:0;max-width:min(52%,520px);text-align:start;
+}
+.renaissance.presentation .pc-chapter-number{
+ display:flex;align-items:baseline;gap:4px;white-space:nowrap;font-size:12px;
+}
+.renaissance.presentation .counter progress{width:100%;max-width:72px}
+.renaissance.presentation .counter [data-caption]{
+ display:block;min-width:0;max-width:100%;padding:0;margin:0;border:0;
+ font-size:12px;line-height:1.25;overflow-wrap:normal;hyphens:auto;
+}
+.renaissance.presentation .paging{flex:none;gap:8px}
+.renaissance.presentation .sound{min-width:44px;min-height:44px;margin:0 8px 0 0}
+.renaissance.presentation .sound[hidden]{display:none}
+.renaissance.presentation .scroll[hidden]{display:none}
+.renaissance.presentation #chapters{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)}
+.renaissance.presentation #chapters .pc-chapter-index{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;
+ grid-auto-flow:row;align-items:start;gap:24px;margin-block:24px;
+}
+.renaissance.presentation #chapters .pc-chapter-group{min-width:0}
+.renaissance.presentation #chapters .pc-chapter-group h3{
+ margin:0 0 9px;font:500 11px/1.4 var(--rn-sans);letter-spacing:.12em;
+ text-transform:uppercase;color:var(--rn-gold);
+}
+.renaissance.presentation #chapters .pc-chapter-group a{
+ min-height:48px;font:400 clamp(19px,2vw,24px)/1.2 var(--rn-serif);
+ gap:12px;padding:10px 8px;overflow-wrap:break-word;
+}
+.renaissance.presentation #chapters .pc-chapter-group a small{flex:none;min-width:22px}
+@media(max-width:1100px){
+ html:has(body.renaissance.presentation){--pc-header-height:68px}
+ .renaissance.presentation .scroll{display:none}
+ .renaissance.presentation .counter{max-width:none;flex:1}
+}
+@media(max-width:600px){
+ html:has(body.renaissance.presentation){--pc-header-height:64px;--pc-dock-height:62px}
+ .renaissance.presentation .mast .brand{max-width:100%;width:auto}
+ .renaissance.presentation .mast .brand>span{font-size:clamp(14px,4.2vw,19px);white-space:nowrap}
+ .renaissance.presentation .mast .tools{gap:2px}
+ .renaissance.presentation .transport{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px));gap:6px}
+ .renaissance.presentation .counter{grid-template-columns:auto minmax(0,1fr);gap:6px}
+ .renaissance.presentation .counter progress{display:none}
+ .renaissance.presentation .counter [data-caption]{font-size:11px;line-height:1.25;overflow-wrap:break-word}
+ .renaissance.presentation .paging{gap:4px}
+ .renaissance.presentation .sound{margin:0;justify-content:center;max-width:44px}
+ .renaissance.presentation .sound>span:last-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .renaissance.presentation #chapters{padding:22px;width:calc(100% - 24px)}
+ .renaissance.presentation #chapters h2{padding-inline-end:50px}
+ .renaissance.presentation #chapters .pc-chapter-index{grid-template-columns:minmax(0,1fr);gap:18px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ html:has(body.renaissance.presentation){--pc-header-height:54px;--pc-dock-height:62px}
+ .renaissance.presentation .rn-arrival,.renaissance.presentation .rn-finale{
+  padding-block-start:calc(var(--pc-header-height) + env(safe-area-inset-top,0px) + 14px);
+  padding-block-end:calc(var(--pc-dock-height) + env(safe-area-inset-bottom,0px) + 14px);
+ }
+}
