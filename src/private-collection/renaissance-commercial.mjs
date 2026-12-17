@@ -49,7 +49,7 @@ export function ecosystem(c){
 export function proposal(c,card){
  const {t,h,url,photo}=c;
  return `<div class="rn-commercial rn-proposal">${heading(t,'13 / PRIVATE PROPOSAL','An edition <i>made for you.</i>','Предложение <i>для вашего отеля.</i>','A transparent proposal based on this hotel profile. Review the scope, implementation and recurring subscription before making a decision.','Прозрачное предложение из профиля отеля. Изучите объём работ, внедрение и подписку перед принятием решения.')}
- ${proposalEdition(c,card)}<footer class="rn-editorial-foot"><small>${t('No payment or contract is created by reviewing the invitation.','Просмотр приглашения не создаёт платёж или договор.')}</small>${action(url('invitation'),t('Review private invitation','Посмотреть приглашение'),'mail')}</footer></div>`;
+ ${proposalEdition(c,card)}<footer class="rn-editorial-foot"><small>${t('No payment or contract is created by reviewing the invitation.','Просмотр приглашения не создаёт платёж или договор.')}</small></footer></div>`;
 }
 export function activation(c){
  const {t}=c;

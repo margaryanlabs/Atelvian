@@ -73,3 +73,24 @@ test('W02 editorial palette contrast targets on solid surfaces and worst-case wh
  assert.ok(contrast(ivory,overWhite)>=4.5,'ivory on the full scrim over white');
  assert.ok(contrast(gold,overWhite)>=3,'large gold text on the full scrim over white');
 });
+
+import {hotel} from '../src/private-collection/hotels.mjs';
+import {offerCard} from '../src/private-collection/chapters.mjs';
+import profile from '../src/private-collection/preview.json' with {type:'json'};
+
+test('Private terms are scoped to the validated property and currency',()=>{
+ for(const [name,currency,monthly,setup] of [
+  [profile.name,'EUR',49,0],
+  ['Business Hotel International Conference Centre','USD',81,100],
+  ['Курортный комплекс у подножия гор и побережья','GBP',92,120]
+ ]){
+  const h=hotel({...profile,name,currency,offer:{...profile.offer,currency,monthly,setup}});
+  const money=n=>new Intl.NumberFormat('ru',{style:'currency',currency}).format(n);
+  const card=offerCard({...context('ru'),h,money});
+  for(const text of [name,money(setup),money(monthly),h.offer.terms.ru])assert.ok(card.includes(text));
+  if(name!==profile.name)assert.ok(!card.includes(profile.name));
+ }
+ for(const offer of [undefined,{...profile.offer,monthly:null},{...profile.offer,currency:'USD'}]){
+  assert.throws(()=>hotel({...profile,offer}));
+ }
+});

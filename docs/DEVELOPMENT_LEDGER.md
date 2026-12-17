@@ -559,3 +559,9 @@ Parent `2d48504`. Candidate on `feature/signature-ux-w11-20261217`. Local `npm r
 Link module selection with journey, step, diagram and destination. Prioritize the active workspace over the session snapshot. Empty state uses session records. Refresh requests a fresh document.
 
 Parent `8349222`. Candidate on `feature/signature-ux-w12-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
+
+### W13 · A26–A29 · Private proposal and activation
+
+Show scoped currency, existing terms, primary review link before secondary catalogue and six proposed approval gates. Added scoped price and invalid configuration tests.
+
+Parent `a8a2ff6`. Candidate on `feature/signature-ux-w13-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 44,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
