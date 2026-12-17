@@ -141,7 +141,7 @@ export function presentation(c) {
     scene('split '+style,`<div class="copy"><span class="eyebrow ruled">${pad(scenes.length+1)} &nbsp; ${t(en,ru)}</span>
       <h2>${heading}</h2><p>${text}</p>${cta}</div><div class="exhibit">${content}</div>`,bg);
   }
-  const hero=`<div class="arrival-copy imperial-arrival">
+  const hero=`<div class="arrival-copy imperial-arrival imperial-v3">
     <p class="eyebrow ruled">${t('A private presentation for','Персональная презентация для')}</p>
     <h1 class="${h.name.length>19?'long-name':''}">${title(h.name)}</h1>
     <p class="location">${icon('pin')}${copy(h.location)}</p>
