@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {renderWebsiteShowcase} from '../src/renaissance-worlds.mjs';
+import {studioThemeCSS} from '../src/studio-theme-css.mjs';
 import {collections} from '../src/collections.mjs';
 import {designProfile} from '../src/design-engine.mjs';
 import {findPublicHotel} from '../src/hotels.mjs';
@@ -12,7 +13,9 @@ test('M06 selected fictional property has matching palette, room references and 
   const start=h.indexOf('class="im-web-property im-web-property-'+id+'"');
   const next=h.indexOf('class="im-web-property im-web-property-',start+1);
   const part=h.slice(start,next<0?undefined:next);
-  for(const k of ['paper','ink','primary','accent'])assert.ok(part.includes('--mj-web-'+k+':'+p[k]));
+  const rule=studioThemeCSS().split('\n').find(x=>x.startsWith('.sovereign .im-web-property-'+id+'{'));
+  for(const k of ['paper','ink','primary','accent'])assert.ok(rule.includes('--mj-web-'+k+':'+p[k]));
+  assert.doesNotMatch(part,/style="[^"]*--mj-web/);
   for(const room of hotel.rooms)assert.ok(part.includes(room.name));
   assert.ok(part.includes('href="/demo/'+c.slug+'">Visit '+c.hotel));
  }

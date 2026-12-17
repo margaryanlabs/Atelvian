@@ -20,7 +20,8 @@ import {findPublicHotel} from './hotels.mjs';
 import {renderLanding,renderHotel} from './render.mjs';
 import {createOwnerExperience} from './owner-experience.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
-const css=(await readFile(new URL('../public/styles.css',import.meta.url),'utf8'))+'\n'+(await readFile(new URL('../public/ux-refinement.css',import.meta.url),'utf8'));
+import {studioThemeCSS} from './studio-theme-css.mjs';
+const css=(await readFile(new URL('../public/styles.css',import.meta.url),'utf8'))+'\n'+(await readFile(new URL('../public/ux-refinement.css',import.meta.url),'utf8'))+'\n'+studioThemeCSS();
 export function createServer({application=null,imperial=null,leadIntake=null,privateStudio=null,unity=null,account=null,runtimeMode='development-preview'}={}) {
  if(!['development-preview','isolated-staging'].includes(runtimeMode))throw Error('Unsupported runtime mode');
  const ownerExperience=createOwnerExperience();
@@ -47,7 +48,7 @@ export function createServer({application=null,imperial=null,leadIntake=null,pri
   if(path==='/brand-demo')return send(200,'text/html; charset=utf-8',renderBrandStudio((req.url??'').split('?').slice(1).join('?')));
   const asset=/^\/brand-assets\/([a-z-]+)\/([a-z-]+)\.svg$/.exec(path);
   if(asset){try{const a=brandAsset(asset[1],asset[2]);res.setHeader('Content-Disposition','attachment; filename="'+a.filename+'"');return send(200,'image/svg+xml; charset=utf-8',a.svg)}catch{return send(404,'text/plain; charset=utf-8','Not found')}}
-  if(path==='/composer-demo')return send(200,'text/html; charset=utf-8',renderComposerDemo((req.url??'').split('?').slice(1).join('?')));
+  if(path==='/composer-demo')return send(200,'text/html; charset=utf-8',renderComposerDemo((req.url??'').split('?').slice(1).join('?'),{accountEnabled:!!account}));
   if(path==='/workspace-demo')return await ownerExperience.page((req.url??'').split('?').slice(1).join('?')).then(result=>send(result.status,'text/html; charset=utf-8',result.html));
   const query=(req.url??'').split('?').slice(1).join('?');
   if(path==='/welcome')return send(200,'text/html; charset=utf-8',renderWelcome(query,{accountEnabled:!!account,presentationEnabled:!!leadIntake}));

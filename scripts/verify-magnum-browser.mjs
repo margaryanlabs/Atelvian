@@ -52,7 +52,10 @@ try{
   await evaluate("window.scrollTo({top:0,behavior:'instant'})");
  };
  const welcomeRoutes=['/welcome','/welcome?intent=create','/welcome?intent=create&kind=boutique','/welcome?intent=create&kind=boutique&size=medium','/welcome?intent=create&kind=boutique&size=medium&goal=bookings','/welcome?intent=create&kind=boutique&size=medium&goal=bookings&collection=signature'];
- const routes=['/','/pricing','/experience',...welcomeRoutes,'/booking-demo','/guest-demo','/workspace-demo','/staff-demo','/growth-demo?view=discovery','/brand-demo','/composer-demo','/demo/ivory-house'];
+ const websiteFocus='/experience?studio=website&im-web-theme=heritage&r2-web-page=gallery&r2-web-device=mobile';
+ const architectFocus='/composer-demo?collection=desert&page=rooms&layout=editorial&title=Sample&device=mobile&view=compare&property=resort&goal=direct&focus=preview';
+ const brandFocus='/brand-demo?collection=alpine&specimen=room-sign';
+ const routes=['/','/pricing','/experience',websiteFocus,architectFocus,brandFocus,...welcomeRoutes,'/booking-demo','/guest-demo','/workspace-demo','/staff-demo','/growth-demo?view=discovery','/brand-demo','/composer-demo','/demo/ivory-house'];
  const groups=['magnum-transformation','li-architect','r2-web-page','r2-web-device','r2-guest','r2-service','r2-brand','r2-command','r2-ops','r2-growth','r2-core'];
  const metrics=()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,ids:[...document.querySelectorAll('[id]')].map(x=>x.id),missingAnchors:[...document.querySelectorAll('a[href^="#"]')].map(x=>x.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id)),badLabels:[...document.querySelectorAll('label[for]')].map(x=>x.htmlFor).filter(id=>!document.getElementById(id)),missingAlt:[...document.images].filter(x=>!x.hasAttribute('alt')).length});
  for(const width of report.widths){
@@ -115,6 +118,18 @@ try{
    if(route==='/experience'){
     const hub=await evaluate(`(()=>{const cards=[...document.querySelectorAll('.ux-experience-card')].map(a=>{const b=a.getBoundingClientRect();return {href:a.getAttribute('href'),height:b.height,inside:b.left>=-1&&b.right<=innerWidth+1}});return {cards,headings:document.querySelectorAll('#experience h1').length,tour:document.querySelector('#living-hotel').getBoundingClientRect().top,navBottom:document.querySelector('.ux-experience-grid').getBoundingClientRect().bottom}})()`);
     check(hub.headings===1&&hub.cards.length===8&&new Set(hub.cards.map(x=>x.href)).size===8&&hub.cards.every(x=>x.height>=48&&x.inside)&&hub.tour>hub.navBottom,label+' R02 direct experience hub before guided tour',hub);
+   }
+   if(route===websiteFocus){
+    const state=await evaluate(`(()=>{const f=document.querySelector('.ux-web-form'),b=f.querySelector('button'),d=new FormData(f);return {action:f.getAttribute('action'),theme:d.get('im-web-theme'),page:d.get('r2-web-page'),device:d.get('r2-web-device'),height:b.getBoundingClientRect().height,visible:[...f.querySelectorAll('.r2-web-page')].filter(x=>x.getClientRects().length).map(x=>x.className)}})()`);
+    check(state.action==='/#l04'&&state.theme==='heritage'&&state.page==='gallery'&&state.device==='mobile'&&state.height>=48&&state.visible.length===1&&state.visible[0].includes('r2-web-gallery'),label+' R03 website expanded state and exit',state);
+   }
+   if(route===architectFocus){
+    const state=await evaluate(`(()=>{const c=document.querySelector('.studio-canvas'),a=c.querySelector('.ux-studio-expand'),h=c.querySelector('.studio-hotel'),u=new URL(a.href);return {focused:document.body.classList.contains('ux-studio-focused'),panels:c.querySelectorAll('.studio-device').length,tools:document.querySelector('.studio-tools').getClientRects().length,inspector:document.querySelector('.im-studio-inspector').getClientRects().length,returnFocus:u.searchParams.get('focus'),title:u.searchParams.get('title'),device:u.searchParams.get('device'),palette:getComputedStyle(h).getPropertyValue('--mj-canvas-paper').trim(),height:a.getBoundingClientRect().height}})()`);
+    check(state.focused&&state.panels===2&&!state.tools&&!state.inspector&&!state.returnFocus&&state.title==='Sample'&&state.device==='mobile'&&state.palette==='#f3dfc8'&&state.height>=48,label+' R03 expanded Architect comparison and same draft exit',state);
+   }
+   if(route===brandFocus){
+    const state=await evaluate(`(()=>{const a=document.querySelector('.ux-studio-expand'),b=document.querySelector('.sv-brand-object'),u=new URL(a.href);return {focused:document.body.classList.contains('ux-brand-focused'),cards:document.querySelectorAll('.sv-brand-object').length,selected:document.querySelector('.ux-brand-specimen-nav [aria-current]').textContent,back:u.searchParams.get('collection'),hash:u.hash,download:b.querySelector('[download]').getAttribute('href')}})()`);
+    check(state.focused&&state.cards===1&&state.selected==='Room plaque'&&state.back==='alpine'&&state.hash==='#brand-room-sign'&&state.download==='/brand-assets/alpine/room-sign.svg',label+' R03 brand specimen and same collection exit',state);
    }
    if(welcomeRoutes.includes(route)){
     const step=welcomeRoutes.indexOf(route);
@@ -199,7 +214,7 @@ try{
      await evaluate('document.querySelector('+JSON.stringify('label[for="'+id+'"]')+').click()');
      const visible=await evaluate("([...document.querySelectorAll('.im-world-library .magnum-world')].filter(x=>x.getClientRects().length).map(x=>x.id))");
      check(visible.length===1&&visible[0]===id.replace('im-world-','world-'),label+' I07 '+id,visible);
-     const recipe=await evaluate("(()=>{const p=[...document.querySelectorAll('.im-world-library .magnum-world')].find(x=>x.getClientRects().length);return {family:p.dataset.mjWorldComposition,paper:p.style.getPropertyValue('--mj-world-paper'),cover:p.style.getPropertyValue('--mj-world-cover')}})()");
+     const recipe=await evaluate("(()=>{const p=[...document.querySelectorAll('.im-world-library .magnum-world')].find(x=>x.getClientRects().length);return {family:p.dataset.mjWorldComposition,paper:getComputedStyle(p).getPropertyValue('--mj-world-paper').trim(),cover:getComputedStyle(p).getPropertyValue('--mj-world-cover').trim()}})()");
      check(['editorial','reverse','gallery','panorama'].includes(recipe.family)&&/^#[0-9a-f]{6}$/i.test(recipe.paper)&&!!recipe.cover,label+' M06.2 composition '+id,recipe);
     }
     for(const theme of ['signature','heritage','metropolitan']){
@@ -212,9 +227,11 @@ try{
     }
     await evaluate("document.querySelector('label[for=r2-web-mobile]').click()");
     check(await evaluate("document.getElementById('im-web-metropolitan').checked&&document.getElementById('r2-web-reservations').checked"),label+' I07 device preserves theme and page');
-    const handoff=await evaluate("(()=>{const p=[...document.querySelectorAll('.im-web-property')].find(x=>x.getClientRects().length);return {href:p.querySelector('.im-web-site-end .ga-button').getAttribute('href'),height:p.querySelector('.im-web-site-end .ga-button').getBoundingClientRect().height,palette:p.style.getPropertyValue('--mj-web-paper')}})()");
+    const handoff=await evaluate("(()=>{const p=[...document.querySelectorAll('.im-web-property')].find(x=>x.getClientRects().length);return {href:p.querySelector('.im-web-site-end .ga-button').getAttribute('href'),height:p.querySelector('.im-web-site-end .ga-button').getBoundingClientRect().height,palette:getComputedStyle(p).getPropertyValue('--mj-web-paper').trim()}})()");
     check(handoff.href==='/demo/metro-residence'&&handoff.height>=48&&handoff.palette==='#e8ebeb',label+' MAJESTY M06 selected website handoff and palette',handoff);
 
+    const formState=await evaluate(`(()=>{const f=document.querySelector('.ux-web-form'),d=new FormData(f);return {action:f.getAttribute('action'),studio:d.get('studio'),theme:d.get('im-web-theme'),page:d.get('r2-web-page'),device:d.get('r2-web-device')}})()`);
+    check(formState.action==='/experience#website-preview'&&formState.studio==='website'&&formState.theme==='metropolitan'&&formState.page==='reservations'&&formState.device==='mobile',label+' R03 selected native GET handoff',formState);
     // I09: stage and perspective are independent, with exactly one visible role on narrow screens.
     if(width<700){
      await evaluate("document.querySelector('label[for=r2-service-progress]').click()");

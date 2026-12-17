@@ -9,4 +9,4 @@ export function renderSpecFragment(spec,slug){
  const s=normalizeSiteSpec(spec),p=s.pages.find(p=>p.slug===slug);if(!p)throw new Error('Page not found');
  return '<article class="spec-fragment '+e(s.collection)+' layout-'+e(p.layout)+'"><div class="spec-copy"><p class="eyebrow">CONCEPT / '+e(p.slug)+'</p><h2>'+e(p.title)+'</h2><p>'+e(p.body)+'</p></div><div class="architecture" aria-hidden="true"><div></div></div></article>';
 }
-export function renderComposerDemo(query=''){return renderArchitectStudio(query);}
+export function renderComposerDemo(query='',capabilities={}){return renderArchitectStudio(query,capabilities);}

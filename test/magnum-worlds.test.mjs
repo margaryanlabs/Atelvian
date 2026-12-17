@@ -20,7 +20,7 @@ test('MAGNUM M03 twelve worlds link to distinct fictional hotel routes and guide
  const html=renderWorlds(collections);
  assert.equal((html.match(/id="world-/g)??[]).length,12);
  for(const c of collections){
-  assert.ok(html.includes('href="#world-'+c.id+'"'));
+  assert.ok(html.includes('href="/?world='+c.id+'#l05"'));
   assert.ok(html.includes('href="/demo/'+c.slug+'"'));
   assert.ok(html.includes('href="/welcome?collection='+c.id+'"'));
   const hotel=findPublicHotel(c.slug);

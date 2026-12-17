@@ -158,3 +158,88 @@
 @media(max-width:420px){.sovereign .ux-experience-group>div{grid-template-columns:minmax(0,1fr)}.sovereign .ux-experience-card{min-height:0}.sovereign .mj-chapter-acts a{min-height:155px;padding:.8rem}.sovereign .mj-chapter-acts a>.ux-chapter-action{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){.sovereign .sovereign-arrival .r2-arrival-image img{animation:none!important;transform:none!important}.sovereign .mj-chapter-acts a,.sovereign .ux-experience-card{transition:none}}
 @media(min-width:961px){.sovereign .ux-experience-group:nth-child(2)>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* UX R03 — dedicated, shareable studio views. No JS, overlay trap or CSP relaxation. */
+.im-full-studio .studio-shell{padding:clamp(1rem,3vw,3rem)}
+.im-full-studio .studio-heading{margin-bottom:1.2rem}
+.im-full-studio .studio-heading h1{font-size:clamp(2.15rem,4.2vw,4.3rem);line-height:1.08;margin:.25em 0}
+.im-full-studio .studio-heading>p:last-child{max-width:64ch;line-height:1.55}
+.im-full-studio .studio-workspace{gap:clamp(.65rem,1.3vw,1.2rem)}
+.im-full-studio .studio-toolbar{align-items:center;gap:.65rem;border-bottom:1px solid #d8d3c6;padding-bottom:.8rem}
+.im-full-studio .studio-toolbar .studio-tab,.im-full-studio .studio-pages .studio-tab,.im-full-studio .mj-studio-pages .studio-tab{min-height:44px;display:inline-flex;align-items:center;padding:.6rem .75rem}
+.im-full-studio .studio-toolbar .studio-tab[aria-current],.im-full-studio .studio-pages .studio-tab[aria-current],.im-full-studio .mj-studio-pages .studio-tab[aria-current]{background:#234338;color:#fffdf8;border-color:#234338}
+.im-full-studio .ux-studio-expand,.im-brand-studio .ux-studio-expand,.sovereign .ux-web-handoff button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.65rem 1rem;border:1px solid #234338;background:#fcfaf4;color:#234338;font-size:.875rem;font-weight:600;text-decoration:none;line-height:1.4;text-align:center}
+.im-full-studio .ux-studio-expand:hover,.im-brand-studio .ux-studio-expand:hover,.sovereign .ux-web-handoff button:hover{background:#e9eee6}
+.im-full-studio .studio-canvas{scroll-margin-top:1rem}
+.im-full-studio .mj-token-swatch{overflow:hidden}
+.im-full-studio .mj-token-swatch svg{display:block}
+.im-full-studio.ux-studio-focused .studio-heading{margin:0 0 1rem}
+.im-full-studio.ux-studio-focused .studio-heading h1{font-size:clamp(1.65rem,3vw,2.7rem)}
+.im-full-studio.ux-studio-focused .studio-heading>p:not(.ga-kicker){font-size:.9375rem}
+.im-full-studio.ux-studio-focused main>.studio-shell{max-width:1920px;padding:clamp(.75rem,2vw,2rem)}
+.im-full-studio.ux-studio-focused .im-full-workspace>.im-architect-tabs,.im-full-studio.ux-studio-focused .im-full-workspace>input,.im-full-studio.ux-studio-focused .studio-tools,.im-full-studio.ux-studio-focused .im-studio-inspector,.im-full-studio.ux-studio-focused .studio-readiness{display:none}
+.im-full-studio.ux-studio-focused .studio-workspace{display:grid;grid-template-columns:minmax(0,1fr)}
+.im-full-studio.ux-studio-focused .studio-canvas{display:block;grid-column:1;max-width:none;padding:clamp(.65rem,2vw,1.75rem)}
+.im-full-studio.ux-studio-focused .studio-compare{gap:1rem}
+.im-full-studio.ux-studio-focused .studio-device{max-width:100%;margin-inline:auto;width:100%}
+.im-full-studio.ux-studio-focused .studio-device.studio-mobile{max-width:400px}
+.sovereign .ux-web-handoff{display:flex;flex-wrap:wrap;gap:.5rem}
+.sovereign .im-website .ux-web-handoff{margin:.65rem 0 1rem;justify-content:flex-end}
+.sovereign .im-website .ux-web-handoff button{display:inline-flex;cursor:pointer;font-family:inherit;gap:.55rem}
+.sovereign #website-preview.ux-website-focus{padding:clamp(1rem,3vw,3rem);scroll-margin-top:5.5rem;background:#f5f1e8}
+.sovereign .ux-website-focus>.ga-wrap{max-width:1700px}
+.sovereign .ux-website-focus h1{font:400 clamp(2rem,4vw,3.65rem)/1.1 Georgia,serif;color:#101917;margin:0 0 .5rem}
+.sovereign .ux-website-focus .ga-intro{max-width:72ch;margin:0 0 1rem}
+.sovereign .im-website .r2-web-controls .mj-web-control-caption{font-size:.75rem;letter-spacing:.05em}
+.sovereign .im-website .r2-web-toolbar{gap:.6rem}
+.sovereign .im-website .r2-web-tabs label,.sovereign .im-website .im-web-themes label{min-height:48px;line-height:1.35}
+.sovereign .im-world-library .magnum-world-index{gap:.5rem}
+.sovereign .im-world-library .magnum-world-index label{font-size:.875rem;min-height:50px;justify-content:center;flex-direction:column;gap:.2rem}
+.sovereign .im-world-library .magnum-world-index label small{display:none}
+.sovereign .im-world-library .magnum-world-actions{gap:.6rem}
+.sovereign .im-world-library .magnum-world-actions a{min-height:48px;align-items:center}
+.im-brand-studio .ga-header nav{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
+.im-brand-studio .ga-header nav a{min-height:44px;display:inline-flex;align-items:center}
+.im-brand-studio .sv-brand-intro h1{font-size:clamp(2rem,4vw,4.2rem);line-height:1.08;margin:.2em 0}
+.im-brand-studio .mj-brand-directory{margin:1.3rem 0;gap:.5rem}
+.im-brand-studio .mj-brand-directory a{min-height:48px;font-size:.875rem}
+.im-brand-studio .ux-brand-material-heading{font:400 clamp(1.7rem,3vw,2.7rem)/1.2 Georgia,serif;margin:2.2rem 0 1rem}
+.im-brand-studio .ux-brand-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1rem}
+.im-brand-studio .ux-brand-actions a{min-height:48px}
+.im-brand-studio .sv-brand-object{scroll-margin-top:1.25rem}
+.im-brand-studio .ux-brand-specimen-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 1.5rem}
+.im-brand-studio .ux-brand-specimen-nav a{min-height:48px;padding:.7rem .95rem;display:inline-flex;align-items:center;border:1px solid #937657;color:#234338;background:#fcfaf4;text-decoration:none;font-size:.875rem}
+.im-brand-studio .ux-brand-specimen-nav a[aria-current]{background:#234338;color:#fffdf8;border-color:#234338}
+.im-brand-studio.ux-brand-focused .sv-brand-lab{max-width:1440px}
+.im-brand-studio.ux-brand-focused .sv-brand-assets{grid-template-columns:minmax(0,1fr)}
+.im-brand-studio.ux-brand-focused .sv-brand-object{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
+.im-brand-studio.ux-brand-focused .sv-brand-object>.sv-brand-art{min-width:0}
+:is(.im-full-studio,.im-brand-studio,.sovereign .im-website) :is(a,button,summary):focus-visible{outline:3px solid #234338;outline-offset:3px}
+@media(max-width:960px){.sovereign .im-world-library .magnum-world-index{grid-template-columns:repeat(4,minmax(0,1fr))}.im-brand-studio .mj-brand-directory{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:699px){
+ .im-full-studio .studio-heading h1{font-size:clamp(2rem,8vw,2.9rem)}
+ .im-full-studio .studio-toolbar{display:flex;flex-wrap:wrap;align-items:stretch}
+ .im-full-studio .studio-toolbar>div:first-child{flex-basis:100%}
+ .im-full-studio .studio-toolbar>nav{flex:1 1 auto;display:flex;flex-wrap:wrap}
+ .im-full-studio .studio-toolbar>nav a{flex:1}
+ .im-full-studio .studio-toolbar .ux-studio-expand{flex-basis:100%}
+ .im-full-studio.ux-studio-focused .studio-compare{grid-template-columns:minmax(0,1fr)}
+ .sovereign .im-world-library .magnum-world-index,.im-brand-studio .mj-brand-directory{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sovereign .im-world-library .magnum-world-index label,.im-brand-studio .mj-brand-directory a{font-size:.8125rem}
+ .im-brand-studio .ux-brand-specimen-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .im-brand-studio.ux-brand-focused .sv-brand-object{grid-template-columns:minmax(0,1fr)}
+ .im-brand-studio .ux-brand-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:380px){.sovereign .im-world-library .magnum-world-index,.im-brand-studio .mj-brand-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:699px){.sovereign .im-website .ux-web-handoff button{width:100%}}
+
+/* Use the authored palette but select legible text on dark primary surfaces. */
+.im-full-studio .studio-hotel .studio-hotel-head{color:var(--mj-canvas-on-primary,#f5f1e8)}
+.sovereign .im-website .im-web-property :is(.r2-web-brand,.r2-web-story .ga-button){color:var(--mj-web-on-primary,#f5f1e8)}
+.sovereign .im-world-library .magnum-world[data-mj-world-composition] .magnum-world-copy .ga-button{color:var(--mj-world-on-primary,#f5f1e8)}
+@media(max-width:960px){.im-full-studio.ux-studio-focused .studio-compare{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.im-full-studio .ux-studio-expand,.im-brand-studio .ux-studio-expand,.sovereign .ux-web-expand{transition:none!important}}
+
+.im-brand-studio.ux-brand-focused .ga-header{position:sticky;top:0;z-index:10}
+.im-brand-studio.ux-brand-focused #brand-main{scroll-margin-top:5.5rem}

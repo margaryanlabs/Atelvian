@@ -3,11 +3,15 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {collections} from '../src/collections.mjs';
 import {designProfile} from '../src/design-engine.mjs';
+import {studioThemeCSS} from '../src/studio-theme-css.mjs';
 import {studioState,renderArchitectStudio} from '../src/architect-studio.mjs';
 test('M05.2 real canvas uses all four matching collection tokens and fictional identity',()=>{
  for(const c of collections){
   const h=renderArchitectStudio('collection='+c.id),p=designProfile(c.id,'immersive');
-  for(const k of ['paper','ink','primary','accent'])assert.ok(h.includes('--mj-canvas-'+k+':'+p[k]),c.id);
+  const rule=studioThemeCSS().split('\n').find(x=>x.startsWith('.im-full-studio .studio-hotel.'+c.id+'{'));
+  assert.ok(h.includes('class="studio-hotel '+c.id+'"'));
+  for(const k of ['paper','ink','primary','accent'])assert.ok(rule.includes('--mj-canvas-'+k+':'+p[k]),c.id);
+  assert.doesNotMatch(h,/style="[^"]*--mj-canvas/);
   assert.ok(h.includes(c.hotel.toUpperCase()));
   assert.equal((h.match(/class="mj-token-swatch"/g)||[]).length,4);
  }
