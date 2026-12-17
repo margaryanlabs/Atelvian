@@ -2709,3 +2709,26 @@ html:has(body.renaissance.presentation){
  #discovery .rn-journey-steps strong{font-size:13px}
  #discovery .rn-journey-steps svg{display:none}
 }
+
+/* W05 · stay planner */
+#booking .pf-room-picker{gap:8px}
+#booking .pf-room-picker button{border-radius:6px;overflow:hidden;border:1px solid var(--rule);color:var(--ink);background:var(--paper)}
+#booking .pf-room-picker button[aria-pressed=true]{background:var(--pine);color:white}
+#booking .pf-room-picker button[aria-pressed=true] strong:before{content:"✓ ";color:var(--gold)}
+#booking .pf-room-picker button :is(strong,small){font-size:14px;color:inherit;overflow-wrap:normal}
+#booking .rn-booking-rooms figure{min-height:0;height:clamp(240px,34vw,475px);border-radius:6px}
+#booking .rn-booking-form{background:var(--paper);border:0;border-radius:10px;padding:clamp(16px,2.4vw,40px)}
+#booking .rn-booking-form :is(small,label,legend){font-size:14px;line-height:1.5}
+#booking .rn-booking-form :is(select,input:not([type=checkbox])){min-height:48px;font-size:16px;border-radius:6px;color:var(--ink)}
+#booking .rn-booking-extras label{min-height:48px;cursor:pointer;align-items:center}
+#booking .rn-booking-extras input{width:22px;height:22px;accent-color:var(--pine)}
+#booking [data-quote-error]{color:#8a3024}
+#booking .pf-stay-summary{background:#edece1;border:0;padding:16px;border-radius:6px;font-variant-numeric:tabular-nums}
+#booking [aria-busy] button{opacity:.7;cursor:progress}
+@media(max-width:540px),(min-width:741px) and (max-width:980px){
+ #booking .pf-room-picker{grid-template-columns:1fr}
+ #booking .pf-room-picker button{display:flex;align-items:center;gap:8px;text-align:left}
+ #booking .pf-room-picker img{width:76px;height:60px}
+ #booking .rn-booking-rooms figure{height:220px}
+ #booking .field-row{grid-template-columns:minmax(0,1fr)}
+}

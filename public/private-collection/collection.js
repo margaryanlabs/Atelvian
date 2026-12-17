@@ -735,6 +735,7 @@ for(const form of all('[data-rn-booking]')){
     const nights=(departure.valueAsNumber-arrival.valueAsNumber)/86400000;
     const guestsCount=Number(guests.value),rate=Number(card?.dataset.night);
     const valid=card&&arrival.validity.valid&&departure.validity.valid&&guests.validity.valid&&Number.isInteger(guestsCount)&&guestsCount>=1&&guestsCount<=Number(guests.max)&&Number.isInteger(nights)&&nights>=1&&nights<=90&&Number.isFinite(rate)&&rate>=0;
+    form.querySelector('[data-quote-error]').hidden=valid;
     const extra=extras.filter(x=>x.checked).reduce((sum,x)=>sum+Math.round(Number(x.dataset.pfPrice)*100),0);
     const subtotal=Math.round(rate*100)*nights;
     const values=valid?[String(nights),money.format(subtotal/100),money.format(extra/100),money.format((subtotal+extra)/100)]:['—','—','—','—'];
@@ -744,6 +745,18 @@ for(const form of all('[data-rn-booking]')){
     const choice=button.dataset.pfRoom;
     if(!cards.some(c=>c.dataset.rnRoom===choice))return;
     room.value=choice;room.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  // GET review only. Keep successful controls in the query and restore on Back.
+  const review=form.querySelector('button[type=submit],button:not([type])');
+  form.addEventListener('submit',event=>{
+    if(form.hasAttribute('aria-busy')){event.preventDefault();return}
+    form.setAttribute('aria-busy','true');
+    review?.setAttribute('aria-disabled','true');
+  });
+  window.addEventListener('pageshow',()=>{
+    form.removeAttribute('aria-busy');
+    review?.removeAttribute('aria-disabled');
+    sync();
   });
   form.addEventListener('input',sync);
   form.addEventListener('change',sync);
