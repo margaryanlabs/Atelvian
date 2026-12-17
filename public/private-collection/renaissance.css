@@ -1,5 +1,5 @@
 /* RENAISSANCE / R01. A separate experience layer; legacy route styles remain intact. */
-.renaissance{--rn-obsidian:#080d0c;--rn-forest:#10251e;--rn-gold:#c7ac7c;--rn-ivory:#f4f0e7;--rn-stone:#b6aa98;--rn-paper:#fafaf7;--rn-ink:#18231e;--rn-space:clamp(20px,4vw,76px);--rn-header:72px;--rn-serif:var(--serif);--rn-sans:var(--sans)}
+.renaissance{--rn-obsidian:#101c19;--rn-forest:#17382b;--rn-gold:#c7b48c;--rn-ivory:#f3f0e7;--rn-stone:#e5e1d6;--rn-sage:#84988a;--rn-paper:#fafaf7;--rn-ink:#18231e;--rn-motion-ui:240ms;--rn-motion-scene:700ms;--rn-touch:44px;--rn-space:clamp(20px,4vw,76px);--rn-header:72px;--rn-serif:var(--serif);--rn-sans:var(--sans)}
 .renaissance.presentation .mast{min-height:var(--rn-header);padding-inline:var(--rn-space);background:linear-gradient(#080d0cc9,transparent)}
 .renaissance.presentation.reading .mast{background:#080d0cf7}
 .renaissance.presentation .mast:after{display:none}
