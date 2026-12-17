@@ -16,7 +16,9 @@ function sessionJourneyState({tasks,inquiries}){
 }
 function sessionJourneyPanel(c){
  const {t,url,session}=c;
- const state=sessionJourneyState(session.scenario.view());
+ const snapshot=session.scenario.view();
+ const state=sessionJourneyState(snapshot);
+ const empty=!snapshot.tasks.length&&!snapshot.inquiries.length;
  const routes={
   concierge:[url('guest',{view:'concierge'},'concierge'),t('Start with concierge','Начать с консьержа')],
   reception:[url('owner',{view:'reception',filter:'requested'},'requests'),t('Assign at reception','Назначить на ресепшене')],
@@ -26,7 +28,7 @@ function sessionJourneyPanel(c){
  };
  const [href,label]=routes[state.destination];
  const stats=[[state.inquiries,t('Direct inquiries','Прямые заявки')],[state.open,t('Open service requests','Открытые запросы')],[state.awaiting,t('Awaiting assignment','Ожидают назначения')],[state.completed,t('Completed requests','Выполненные запросы')]];
- return `<section class="pf-session-journey" data-pf-session-journey><header><div><span class="rn-kicker">${t('Shared demo session','Общая демосессия')}</span><h4>${t('Continue your actual demo','Продолжите вашу демосессию')}</h4></div>${action(url('',{},'ecosystem'),t('Refresh snapshot','Обновить состояние'),'arrow','text-link')}</header><div class="pf-session-stats">${stats.map(([value,name])=>`<div><strong>${value}</strong><small>${name}</small></div>`).join('')}</div><div class="pf-session-next"><span>${t('Suggested next action','Следующее действие')}</span>${action(href,label,'up')}${action(url('owner',{view:'reservations'},'inquiries'),t('Review direct inquiries','Посмотреть прямые заявки'),'arrow','text-link')}</div><small>${t('Snapshot of this demo session at page load. Refresh to see changes. No real guest or hotel records.','Состояние текущей демосессии при загрузке страницы. Обновите для просмотра изменений. Без реальных записей гостей или отеля.')}</small></section>`;
+ return `<section class="pf-session-journey" data-pf-session-journey id="demo-snapshot"><header><div><span class="rn-kicker">${t('Shared demo session','Общая демосессия')}</span><h4>${empty?t('No demo activity yet','В демосессии пока нет действий'):t('Continue your actual demo','Продолжите вашу демосессию')}</h4></div>${action(url('',{snapshot:c.q.get('snapshot')==='1'?0:1},'demo-snapshot'),t('Refresh snapshot','Обновить состояние'),'arrow','text-link')}</header><div class="pf-session-stats">${stats.map(([value,name])=>`<div><strong>${value}</strong><small>${name}</small></div>`).join('')}</div><div class="pf-session-next"><span>${t('Suggested next action','Следующее действие')}</span>${action(href,label,'up')}${action(url('owner',{view:'reservations'},'inquiries'),t('Review direct inquiries','Посмотреть прямые заявки'),'arrow','text-link')}</div><small>${t('Snapshot of this demo session at page load. Refresh to see changes. No real guest or hotel records.','Состояние текущей демосессии при загрузке страницы. Обновите для просмотра изменений. Без реальных записей гостей или отеля.')}</small></section>`;
 }
 
 export function connectedUniverse(c){
@@ -50,8 +52,6 @@ export function connectedUniverse(c){
  const label=id=>{const m=modules.find(m=>m[0]===id);return t(m[2],m[3])};
  return `<div class="rn-ecosystem-map pf-connected" data-sg-ecosystem data-active="growth">
  <header class="sg-universe-head"><div><span class="rn-kicker">ATELVIAN / CONNECTED UNIVERSE</span><h3>${t('One connected operating layer','Единая операционная среда')}</h3></div><small>${t('Illustrative flows · Shared demo session','Иллюстрация потоков · Общая демосессия')}</small></header>
- ${sessionJourneyPanel(c)}
- <div class="pf-universe-routebar"><div><span class="rn-kicker">${t('Active journey','Активный сценарий')}</span><strong data-pf-route-title>${names.discovery}</strong></div><div class="pf-universe-transfer"><span data-pf-from>—</span>${icon('arrow')}<strong data-pf-to>${label('growth')}</strong></div><span data-pf-route-count role="status">1 / 4</span><progress data-pf-route-progress max="4" value="1" aria-label="${t('Journey progress','Ход сценария')}"></progress></div>
  <div class="sg-universe-layout">
  <div class="sg-universe-orbit"><svg viewBox="0 0 600 570" role="img" aria-label="${t('Six connected modules around one hotel','Шесть связанных модулей вокруг отеля')}">
  <circle cx="300" cy="285" r="208" class="sg-orbit-ring"/><circle cx="300" cy="285" r="160" class="sg-orbit-ring"/><circle cx="300" cy="285" r="112" class="sg-orbit-ring"/>
@@ -63,10 +63,12 @@ export function connectedUniverse(c){
  <div class="sg-universe-console">
  <div class="sg-universe-modules" role="group" aria-label="${t('Select a module','Выберите модуль')}">${modules.map(([id,g,a,b])=>`<button type="button" data-sg-module="${id}" aria-pressed="${id==='growth'}">${icon(g)}${t(a,b)}</button>`).join('')}</div>
  ${modules.map(([id,g,a,b,p,r,href])=>`<section class="sg-universe-detail" data-sg-module-detail="${id}"${id==='growth'?'':' hidden'}><span class="rn-kicker">${t('Selected module','Выбранный модуль')}</span><h4>${t(a,b)}</h4><p>${t(p,r)}</p>${action(href,t('Open workspace','Открыть интерфейс'),'up')}</section>`).join('')}
+ </div></div>
+ <div class="pf-universe-routebar"><div><span class="rn-kicker">${t('Active journey','Активный сценарий')}</span><strong data-pf-route-title>${names.discovery}</strong></div><div class="pf-universe-transfer"><span data-pf-from>—</span>${icon('arrow')}<strong data-pf-to>${label('growth')}</strong></div><span data-pf-route-count role="status">1 / 4</span><progress data-pf-route-progress max="4" value="1" aria-label="${t('Journey progress','Ход сценария')}"></progress></div>
  <div class="sg-universe-route"><h4>${t('Explore a connected journey','Изучите сквозной сценарий')}</h4><div class="sg-universe-journeys" role="group" aria-label="${t('Journey','Сценарий')}">${Object.keys(journeys).map(id=>`<button type="button" data-sg-journey="${id}" data-pf-title="${e(names[id])}" aria-pressed="${id==='discovery'}">${names[id]}</button>`).join('')}</div>
  ${Object.entries(journeys).map(([id,steps])=>`<section data-sg-route="${id}"${id==='discovery'?'':' hidden'}><ol class="sg-universe-steps">${steps.map((node,i)=>`<li data-sg-route-step="${i}"${i===0?' aria-current="step"':''}><button type="button" data-sg-step="${i}" data-sg-node="${node}" data-pf-label="${e(label(node))}"><span>${pad(i+1)}</span><strong>${label(node)}</strong></button><div class="sg-step-detail"${i?' hidden':''}><p>${details[id][i]}</p>${action(routes[id][i],t('Open this step','Открыть этап'),'up','text-link')}</div></li>`).join('')}</ol></section>`).join('')}
  <div class="sg-universe-controls"><button type="button" data-pf-route-prev disabled>${icon('left')} ${t('Back','Назад')}</button><button type="button" data-sg-route-reset>${t('Start over','Сначала')}</button><button type="button" data-sg-route-next>${t('Next step','Далее')} ${icon('arrow')}</button></div></div>
- </div></div>
- <nav class="rn-ecosystem-nodes sg-universe-links" aria-label="${t('All workspaces','Все интерфейсы')}">${modules.map(([id,g,a,b,p,r,href])=>`<a href="${href}">${icon(g)}<span>${t(a,b)}</span>${icon('up')}</a>`).join('')}</nav>
+ ${sessionJourneyPanel(c)}
+ <details><summary>${t('All workspaces','Все интерфейсы')}</summary><nav class="rn-ecosystem-nodes sg-universe-links" aria-label="${t('All workspaces','Все интерфейсы')}">${modules.map(([id,g,a,b,p,r,href])=>`<a href="${href}">${icon(g)}<span>${t(a,b)}</span>${icon('up')}</a>`).join('')}</nav></details>
  <small class="sg-universe-note">${t('Selecting a route only explains the flow. It does not submit requests or change records. Use the linked interfaces to perform actual demo actions.','Выбор сценария только объясняет поток. Он не отправляет заявки и не меняет записи. Для действий откройте рабочие интерфейсы.')}</small></div>`;
 }

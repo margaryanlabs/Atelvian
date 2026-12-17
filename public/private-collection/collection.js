@@ -121,9 +121,12 @@ for(const root of all('[data-sg-ecosystem]')){
     selectStep(0);
   }
   modules.forEach(b=>b.addEventListener('click',()=>{
-    selectModule(b.dataset.sgModule);
-    // Inspecting a module is distinct from advancing the journey.
-    if(to)to.textContent=steps()[index].dataset.pfLabel;
+    const id=b.dataset.sgModule;
+    if(root.dataset.active===id)return;
+    const matching=[route,...routes].find(item=>item.querySelector(`[data-sg-node="${id}"]`));
+    if(!matching)return;
+    if(route!==matching)selectRoute(matching.dataset.sgRoute);
+    selectStep(steps().findIndex(step=>step.dataset.sgNode===id));
   }));
   journeys.forEach(b=>b.addEventListener('click',()=>selectRoute(b.dataset.sgJourney)));
   routes.forEach(r=>r.querySelectorAll('[data-sg-step]').forEach(b=>b.addEventListener('click',()=>{if(r===route)selectStep(Number(b.dataset.sgStep))})));
