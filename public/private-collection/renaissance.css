@@ -2108,3 +2108,20 @@
  .renaissance.presentation{--rn-space:clamp(14px,4vw,22px);--rn-editorial-gap:12px;--rn-editorial-bottom:14px}
  .renaissance.presentation .scene .rn-editorial-head{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* P15.06 — navigation chrome; existing chapter controller remains authoritative. */
+.renaissance.presentation .mast nav{gap:clamp(12px,1.7vw,28px);font-size:12px}
+.renaissance.presentation .mast nav a{padding-block:10px}
+.renaissance.presentation .mast nav a[aria-current]:not([aria-current=false]){color:var(--rn-gold);text-decoration:underline;text-underline-offset:5px}
+.renaissance.presentation .transport{background:var(--rn-obsidian);border-top:1px solid #84988a55}
+.renaissance.presentation .counter progress{accent-color:var(--rn-gold)}
+.renaissance.presentation .paging .circle{min-width:var(--rn-touch);min-height:var(--rn-touch);border-radius:50%}
+.renaissance.presentation :is(.mast,.transport) :is(a,button):focus-visible{outline:2px solid var(--rn-gold);outline-offset:2px}
+@media(hover:hover){
+ .renaissance.presentation .paging .circle:not(:disabled):hover{background:var(--rn-forest);color:var(--rn-ivory)}
+}
+@media(max-width:599px){
+ .renaissance.presentation .counter{gap:6px;min-width:0}
+ .renaissance.presentation .counter progress{width:clamp(32px,9vw,54px)}
+}
