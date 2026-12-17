@@ -529,3 +529,9 @@ Parent `25e83cd`. Candidate on `feature/signature-ux-w06-20261217`. Local `npm r
 Promoted stay, concierge and service requests. Six more destinations remain in native disclosure. Responsive phone labels and a direct workspace link beside the QR.
 
 Parent `19f35b4`. Candidate on `feature/signature-ux-w07-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
+
+### W08 · A17–A19 · Service journey
+
+One illustrative timeline and status announcement with three, two or one visible perspectives. Replay and disabled final step retain existing workflow boundaries. Test verifies one active button per independent group.
+
+Parent `43890f4`. Candidate on `feature/signature-ux-w08-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.

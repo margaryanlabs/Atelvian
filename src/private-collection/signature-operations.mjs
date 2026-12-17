@@ -35,6 +35,10 @@ export function livingOperations(c){
  const open=(href,label)=>action(href,label,'up','text-link');
  return `<div class="imperial-operations sg-operations-studio" data-tabs data-sg-operations><header class="sg-ops-toolbar"><span>ATELVIAN / LIVING OPERATIONS</span><small>${t('Illustrative rehearsal','Иллюстративная репетиция')}</small></header>
  <div class="tab-bar sg-ops-stages" role="group" aria-label="${t('Service stages','Этапы услуги')}">${serviceStages.map((stage,i)=>`<button type="button" aria-pressed="${i===0}"><small>${pad(i+1)}</small>${c.status(stage)}</button>`).join('')}</div>
+ <div class="pc-roles" role="group" aria-label="${t('View as','Роль')}">
+ ${[['guest',t('Guest','Гость')],['desk',t('Reception','Ресепшен')],['worker',t('Staff','Сотрудник')]].map(([id,label])=>`<button type="button" data-role-view="${id}" aria-pressed="${id==='desk'}">${label}</button>`).join('')}
+ </div>
+ <p class="pc-service-state" role="status"></p>
  ${states.map(([g,r,w,next,description],i)=>`<article class="sg-ops-panel"${i?' hidden':''}><div class="sg-ops-flow" aria-hidden="true"><span>GUEST</span><i class="${i===0?'active':''}"></i><span>RECEPTION</span><i class="${i>0&&i<4?'active':''}"></i><span>STAFF</span></div>
  <div class="sg-ops-devices">
  <section class="sg-ops-guest"><header>${icon('bed')}<span>${e(h.name)}</span><small>GUEST OS</small></header><figure>${photo(category.photo,category.name,'',false,i!==0)}<figcaption>${e(category.name)} · ${t('Room','Номер')} ${e(guest.room.label)}</figcaption></figure><div class="sg-ops-guest-status">${icon(i===4?'check':'clock')}<h3>${g}</h3><div class="sg-ops-meter">${serviceStages.map((_,j)=>`<span class="${j<=i?'done':''}"></span>`).join('')}</div><small>${t('Illustrative status','Пример статуса')}</small></div><footer>${open(routeGuest,t('Open guest','Открыть гостя'))}</footer></section>

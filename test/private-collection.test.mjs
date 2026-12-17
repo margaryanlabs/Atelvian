@@ -270,7 +270,10 @@ test('Imperial cover, service journey and owner overview preserve the demo bound
     assert.ok(operations);
     assert.equal((operations.match(/<article class="sg-ops-panel"(?: hidden)?>/g)||[]).length,5);
     for(const cls of ['sg-ops-guest','sg-ops-desk','sg-ops-worker'])assert.equal((operations.match(new RegExp('class="'+cls+'"','g'))||[]).length,5);
-    assert.equal((operations.match(/aria-pressed="true"/g)||[]).length,1);
+    for(const group of ['sg-ops-stages','pc-roles']){
+      const controls=operations.split(group)[1].split('</div>')[0];
+      assert.equal((controls.match(/aria-pressed="true"/g)||[]).length,1);
+    }
     assert.match(operations,/data-sg-ops-next/);
     assert.match(operations,/data-sg-ops-reset/);
     assert.match(r.body,lang==='en'?/Synthetic records only/:/Условные записи/);

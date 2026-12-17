@@ -2768,3 +2768,30 @@ html:has(body.renaissance.presentation){
 #guest :is(.rn-guest-specimen-nav small,.rn-guest-feature-links h3,.rn-guest-feature-links p){word-break:normal;overflow-wrap:normal;hyphens:none}
 @media(max-width:800px){#guest .rn-guest-showcase{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){#guest .rn-guest-qr{display:grid;grid-template-columns:1fr}}
+
+/* W08 · change perspective without changing the illustrative task */
+#invisible .sg-operations-studio{background:#112721;border:0;padding:clamp(12px,2vw,28px);border-radius:12px}
+#invisible .sg-ops-flow,#invisible .pc-roles{display:none}
+#invisible .sg-ops-stages button,#invisible .pc-roles button{padding:10px;color:#f9f6ed;background:#213c33;border:1px solid #748d81;border-radius:6px;font-size:14px}
+#invisible .sg-ops-stages button small{color:inherit}
+#invisible .sg-operations-studio button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#142720}
+#invisible .sg-ops-desk{background:#233e35;border-color:#577368}
+#invisible .sg-ops-guest figure{height:126px;min-height:0}
+#invisible .pc-service-state{color:var(--gold);font-size:18px;margin:12px 0}
+#invisible .sg-ops-devices section{grid-column:auto;min-width:0}
+#invisible .sg-ops-devices :is(small,p,footer a),#invisible .sg-ops-notice{font-size:14px;line-height:1.5}
+#invisible .sg-ops-description{font-size:14px;color:white}
+@media(max-width:1050px){
+ #invisible .pc-roles{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+ #invisible .pc-roles button{flex:1 1 auto}
+ #invisible .sg-ops-devices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #invisible [data-role=desk] .sg-ops-worker,#invisible [data-role=worker] .sg-ops-desk{display:none}
+}
+@media(min-width:640px){#invisible [data-role-view=guest]{display:none}}
+@media(min-width:1051px){#invisible .sg-ops-devices{grid-template-columns:1fr 1.2fr 1fr}}
+@media(max-width:639px){
+ #invisible .sg-ops-devices{grid-template-columns:minmax(0,1fr)}
+ #invisible [data-role=guest] :is(.sg-ops-desk,.sg-ops-worker),#invisible [data-role]:not([data-role=guest]) .sg-ops-guest{display:none}
+ #invisible .sg-ops-stages{display:flex;flex-wrap:wrap}
+ #invisible .sg-ops-stages button{flex:1 1 95px;padding:6px}
+}
