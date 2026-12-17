@@ -10,7 +10,7 @@ const profile=await mkdtemp(join(tmpdir(),'magnum-browser-'));
 const server=createServer();
 let child,ws;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const report={widths:[320,360,390,430,600,768,829,1024,1440,1920],checks:[],failures:[],images:[],scenes:[],lab:[],errors:[]};
+const report={status:'incomplete',fatal:null,widths:[320,360,390,430,600,768,829,1024,1440,1920],checks:[],failures:[],images:[],scenes:[],lab:[],errors:[]};
 function check(ok,label,detail){report.checks.push({ok:Boolean(ok),label,detail});if(!ok)report.failures.push({label,detail})}
 try{
  await mkdir(output,{recursive:true});
@@ -19,7 +19,7 @@ try{
  child=spawn(chrome,['--headless','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,...(process.getuid?.()===0?['--no-sandbox']:[]),'about:blank'],{stdio:'ignore'});
  let launchError;child.once('error',e=>{launchError=e});
  let port;
- for(let i=0;i<100&&!port;i++){if(launchError)throw launchError;if(child.exitCode!==null)throw Error('Chromium exited before debugging was available');try{port=(await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]}catch{await wait(100)}}
+ for(let i=0;i<100&&!port;i++){if(launchError)throw launchError;if(child.exitCode!==null)throw Error('Chromium exited before debugging was available; verify CHROME_BIN points to an installed browser');try{port=(await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]}catch{await wait(100)}}
  if(!port)throw Error('Chromium DevTools did not become available');
  const pages=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
  const target=pages.find(x=>x.type==='page');
@@ -253,6 +253,9 @@ try{
     }
     const offer=await evaluate("(()=>{const s=document.querySelector('#l19');return {primary:s.querySelectorAll('.r2-member-card').length,alts:s.querySelectorAll('.mj-membership-alternatives li a').length,comparison:!!s.querySelector('.mj-alternatives-heading a[href=\"/pricing\"]'),duplicate:!!s.querySelector('.magnum-price-grid,.magnum-offer-compare,.im-offer-capabilities'),overflow:s.scrollWidth>s.clientWidth+2}})()");
     check(offer.primary===1&&offer.alts===3&&offer.comparison&&!offer.duplicate&&!offer.overflow,label+' M12 focused membership',offer);
+    // M13: the first scenario input and results must begin together on a two-column layout.
+    const economics=await evaluate("(()=>{const grid=document.querySelector('#l16 .magnum-roi'),form=grid.querySelector('.roi-form'),result=grid.querySelector('.roi-result'),a=form.getBoundingClientRect(),b=result.getBoundingClientRect(),g=grid.getBoundingClientRect();return {formTop:a.top,resultTop:b.top,gridTop:g.top,formBottom:a.bottom,resultBottom:b.bottom,sideBySide:b.left>=a.right-1,columns:getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length}})()");
+    check(Math.abs(economics.formTop-economics.gridTop)<=2&&(economics.columns>1?economics.sideBySide&&Math.abs(economics.formTop-economics.resultTop)<=2:economics.resultTop>=economics.formBottom-1),label+' M13 economics input/result alignment',economics);
     // I03: verify reflow of visible paired regions and preserve selected native radio state on resize.
     const pairs=['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.r2-choice-panel:not([hidden]) .sv-synapse-pair','.sovereign-operations .r2-ops-pair','.sovereign-core .r2-core-choice'];
     const inspectPairs=selectors=>selectors.map(selector=>{
@@ -283,6 +286,9 @@ try{
    }
   }
  }
+ report.status=report.failures.length||report.errors.length?'failed':'passed';
+}catch(error){
+ report.status='incomplete';report.fatal=String(error?.message||error);check(false,'M13 browser acceptance incomplete',report.fatal);
 }finally{
  check(report.errors.length===0,'I15 browser runtime exceptions',report.errors);
  if(ws)ws.close();if(child&&child.exitCode===null)child.kill();
@@ -290,5 +296,6 @@ try{
  await rm(profile,{recursive:true,force:true}).catch(()=>{});
  await mkdir(output,{recursive:true});await writeFile(join(output,'report.json'),JSON.stringify(report,null,2));
 }
-console.log(JSON.stringify({checks:report.checks.length,failures:report.failures,images:report.images,sceneCaptures:report.scenes.reduce((n,s)=>n+s.captures.length,0),lab:report.lab},null,2));
-if(report.failures.length)process.exitCode=1;
+console.log(JSON.stringify({status:report.status,fatal:report.fatal,checks:report.checks.length,failures:report.failures,images:report.images,sceneCaptures:report.scenes.reduce((n,s)=>n+s.captures.length,0),lab:report.lab},null,2));
+if(report.status!=='passed'||report.failures.length)process.exitCode=1;
+

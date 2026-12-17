@@ -3355,3 +3355,7 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
  .sovereign .mj-membership .mj-member-costs>div{padding:.7rem}
  .sovereign .mj-finale .r2-finale-copy h3{font-size:clamp(2.4rem,10vw,4rem)}
 }
+
+
+/* MAJESTY M13 — keep scenario inputs aligned with their results. */
+.sovereign #l16 .magnum-roi{align-items:start}
