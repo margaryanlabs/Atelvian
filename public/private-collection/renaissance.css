@@ -2125,3 +2125,20 @@
  .renaissance.presentation .counter{gap:6px;min-width:0}
  .renaissance.presentation .counter progress{width:clamp(32px,9vw,54px)}
 }
+
+
+/* P15.07 — motion tokens for existing interactions; no new autoplay or scroll interception. */
+.renaissance.presentation{--rn-motion-ease:cubic-bezier(.22,.61,.36,1)}
+@media(prefers-reduced-motion:no-preference){
+ .renaissance.presentation :is(.mast nav a,.paging .circle,.rn-arrival-actions .cta,.sg-expand,.sg-dialog-top button,.pf-studio-transport button,.rn-device-tabs button){
+  transition:background-color var(--rn-motion-ui) var(--rn-motion-ease),color var(--rn-motion-ui) var(--rn-motion-ease),border-color var(--rn-motion-ui) var(--rn-motion-ease);
+ }
+ .renaissance.presentation .rn-design .rn-concept-card :is(.rn-concept-art,.sg-concept-photo){
+  transition:filter var(--rn-motion-scene) var(--rn-motion-ease);
+ }
+ .renaissance.presentation .rn-channel-row progress::-webkit-progress-value{transition:width var(--rn-motion-ui) var(--rn-motion-ease)}
+}
+@media(prefers-reduced-motion:reduce){
+ .renaissance.presentation :is(.mast,.transport,.sg-viewer-dialog) *{animation:none!important;transition:none!important}
+ html:has(body.renaissance.presentation){scroll-behavior:auto}
+}
