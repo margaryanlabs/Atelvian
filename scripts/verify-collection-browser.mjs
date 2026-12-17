@@ -76,6 +76,25 @@ for(let [width,height] of [[344,800],[720,900],[1440,900],[768,1024],[390,844]])
   await click('[data-rn-step="0"]')
   assert(await l('.sg-provider-3').isVisible())
  })
+ await check('expanded journey motion',async()=>{
+  await p.emulateMedia({reducedMotion:'no-preference'})
+  await click('[data-sg-search-expand]')
+  const dialog=l('[data-sg-search-dialog][open]')
+  await dialog.waitFor()
+  await click('[data-pf-play]')
+  await l('[data-sg-result][inert]').waitFor()
+  await p.waitForFunction(()=>document.querySelector('[data-sg-search-dialog] .sg-provider:not([hidden]) [data-sg-result]')?.inert===false)
+  await click('[data-pf-play]')
+  const opacity=await dialog.locator('.sg-provider:visible').evaluate(el=>{
+   let value=1
+   for(let n=el;n;n=n.parentElement)value*=Number(getComputedStyle(n).opacity)
+   return value
+  })
+  assert.equal(opacity,1)
+  await p.keyboard.press('Escape')
+  await l('[data-sg-search-expand]').waitFor()
+  await p.emulateMedia({reducedMotion:'reduce'})
+ })
  await check('booking',async()=>{
   await click('[data-pf-room="2"]')
   const total=()=>txt('[data-pf-stay-total]')

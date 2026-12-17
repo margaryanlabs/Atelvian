@@ -3123,3 +3123,14 @@ html:has(.presentation.renaissance){
  #ecosystem .sg-universe-modules button{font-size:14px;gap:6px;padding-inline:4px}
  #discovery .pf-film-controls{flex-wrap:wrap}
 }
+
+/* The dialog lives inside the chapter, but is in the foreground. Only the
+   background should pause during playback. Keep reduced motion unchanged. */
+@media(prefers-reduced-motion:no-preference){
+ #discovery .sg-search-dialog[open],
+ #discovery .sg-search-dialog[open] :is(.rn-journey-panel,.sg-provider){
+  animation-play-state:running!important;
+ }
+}
+#discovery .sg-search-dialog .rn-journey-steps{margin:0}
+#discovery .sg-search-dialog .sg-result-links{margin:0}

@@ -640,3 +640,9 @@ Base `f6f2c25`. Local candidate. Ran `npm run verify:signature:unit` and `node -
 Render validated contact channels and optional external booking links in the scoped profile. Keep guest QR paths tenant-specific. Test three independent private fixtures and both languages across presentation, website, guest, owner, growth, invitation and collection. Full suite 296 passing. Signature smoke 451 public and 127 private HTTP checks.
 
 Base `a7947c0`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 46,58 deterministic assertions passed,ℹ pass 31). No production release.
+
+### W15 · Visual acceptance candidate
+
+Final pass after `94decfb` on the W14 branch lineage. [Report, comparison images and browser evidence](signature-w15/README.md). Fixed the paused Discovery dialog animation and isolated the chapter menu styles. Verified the opacity after playback and captured all seven frames again.
+
+The final Node run passed 296 tests with no skips. HTTP checks passed 451 public and 127 private assertions. Chromium passed 71 interaction groups. Chromium, WebKit and Firefox passed the bilingual six-size matrix covering 540 chapter entries. An additional motion check after the dialog change passed at 344, 720 and 1440 in each engine. The personal preview on port 3000 serves all twelve studies and the current JS and CSS in both languages. Production is unchanged. Official channel marks await commercial authorization. Physical Fold, Android Chrome and Safari remain outstanding.
