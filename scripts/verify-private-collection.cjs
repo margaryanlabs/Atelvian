@@ -103,6 +103,27 @@ async function audit(browser,origin,code) {
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='09');
   await page.locator('#arrival').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='01');
+  // P13.5: target-local motion and dynamic reduced-motion opt-out.
+  // Pause the test animation so scheduling delays cannot hide an already-finished transition.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(root+'/preview#arrival');
+  await page.locator('#identity .rn-editorial-head').evaluate(el=>{
+    const native=el.animate.bind(el);
+    el.dataset.qaMotionCalls='0';
+    el.animate=(...args)=>{const animation=native(...args);animation.pause();el.dataset.qaMotionCalls=String(Number(el.dataset.qaMotionCalls)+1);return animation};
+  });
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#identity .rn-editorial-head').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.waitForFunction(()=>document.querySelector('#identity .rn-editorial-head').dataset.qaMotionCalls==='1');
+  assert.ok(await page.locator('#identity .rn-editorial-head').evaluate(el=>el.getAnimations().length>0));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>document.querySelector('#identity .rn-editorial-head').getAnimations().length===0);
+  assert.ok(await page.locator('#identity .rn-editorial-head').isVisible());
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#identity .rn-editorial-head').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  assert.equal(await page.locator('#identity .rn-editorial-head').getAttribute('data-qa-motion-calls'),'1');
+  await page.locator('#arrival').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='01');
 
   await click('.start .cta');
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='02');
