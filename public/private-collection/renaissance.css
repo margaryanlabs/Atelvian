@@ -3051,3 +3051,52 @@ html:has(.presentation.renaissance){
  #atelier .rn-study{transition:filter .5s}
  #atelier .rn-concept-card:is(:focus-visible,:hover) .rn-study{filter:brightness(1.08)}
 }
+
+/* W15.04 */
+#identity .rn-identity-gallery figcaption{padding-block:12px;font-size:14px;letter-spacing:.025em}
+#identity .pc-identity-media{border-radius:6px;overflow:hidden}
+#identity .rn-identity-brand{border-radius:6px}
+.pc-studio .sg-viewer-modes{background:var(--paper);padding:4px;border-radius:8px}
+.renaissance.presentation .pc-studio .sg-viewer-modes button{min-height:44px;border:0;border-radius:5px;font-size:14px;padding-inline:14px}
+.pc-studio .sg-viewer-modes button[aria-pressed=true]{box-shadow:0 3px 8px #10231e30}
+#booking .pf-room-picker button[aria-pressed=true]{box-shadow:0 0 0 2px var(--gold)}
+#booking .rn-booking-extras label:has(input:checked){background:#edece1}
+#booking .pf-stay-summary output,#owner .sg-exec-bar strong,#revenue output{font-variant-numeric:tabular-nums}
+#guest .rn-guest-feature-links a{border-block-start:2px solid var(--rule)}
+#guest .rn-guest-feature-links a:is(:focus-visible,:hover){border-color:var(--pine)}
+#invisible .sg-ops-flow{display:grid;font-size:14px;letter-spacing:.02em;color:#eff2ed;padding:6px 0 16px}
+#invisible .sg-ops-flow span{display:flex;align-items:center;gap:8px}
+#invisible .sg-ops-flow .icon{color:var(--gold);width:20px;height:20px}
+#invisible .sg-ops-flow i.active{background:var(--gold)}
+#owner .sg-exec-bars{background:repeating-linear-gradient(to top,#ffffff16 0 1px,transparent 1px 25%);border-bottom:1px solid #ffffff50}
+#owner .sg-exec-bar:hover rect{fill:#ffedcc}
+#owner .sg-exec-channel-list progress,#revenue progress{height:10px}
+#growth .sg-growth-kpis strong{font-variant-numeric:tabular-nums;line-height:1.1}
+#growth details[open] summary{color:var(--gold)}
+#activation .sg-activation-road article:has(details[open]){background:var(--paper)}
+#activation .sg-activation-road summary:is(:hover,:focus-visible){background:#edece1}
+#ecosystem .sg-universe-layout{align-items:start}
+#ecosystem .sg-universe-orbit{display:grid;gap:12px;min-width:0;position:static}
+#ecosystem .sg-universe-orbit svg:not(.icon){max-width:min(100%,420px);margin:auto}
+#ecosystem .sg-universe-orbit [data-sg-orbit-node]{cursor:pointer}
+#ecosystem .sg-orbit-label{font-size:18px}
+#ecosystem .sg-universe-detail{background:none;border:0;padding:4px;gap:10px}
+#ecosystem .sg-universe-detail .rn-kicker{display:none}
+#ecosystem .sg-universe-detail h4{font:400 32px/1.1 var(--rn-serif);color:var(--gold)}
+#ecosystem .sg-universe-steps li{background:none;border-left-color:#62756b}
+#ecosystem .sg-universe-steps li[aria-current]{background:#233e35;border-left-color:var(--gold)}
+#ecosystem .sg-universe-steps li button{min-height:44px}
+#ecosystem .sg-universe-console{border-left:1px solid #ffffff42;padding-left:clamp(16px,3vw,40px)}
+#ecosystem .pf-universe-routebar{background:none;padding:0;border:none}
+#ecosystem .sg-universe-journeys{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+#ecosystem .sg-universe-controls{display:flex;flex-wrap:wrap;gap:8px}
+#ecosystem .sg-universe-controls button{flex:auto;min-height:44px}
+@media(max-width:740px){
+ #ecosystem .sg-universe-console{border-left:0;border-top:1px solid #ffffff42;padding:16px 0 0}
+ #ecosystem .sg-universe-orbit svg:not(.icon){max-width:300px}
+ #invisible .sg-ops-flow{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ #ecosystem .sg-step-detail,#invisible .sg-ops-panel:not([hidden]){animation:pc-reveal .32s ease-out}
+ @keyframes pc-reveal{from{opacity:.55;transform:translateY(4px)}}
+}

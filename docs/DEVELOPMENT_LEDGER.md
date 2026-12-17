@@ -616,3 +616,9 @@ Base `fd52789`. Local candidate. Ran `npm run verify:signature:unit` and `node -
 Add twelve original AI studies, palette samples and material captions. Separate verified digest and provenance checks for illustrations and licensed channel assets. Keep full photo packs independent and move counts to media notes.
 
 Base `831b1a2`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 31). No production release.
+
+### W15.04 · Connected interactions
+
+Pair the hotel map with active journeys and make each orbit node a shortcut. Follow service handoffs on compact screens. Refine identity, device controls, room selection, charts, guest, growth and activation states.
+
+Base `444441b`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 31). No production release.

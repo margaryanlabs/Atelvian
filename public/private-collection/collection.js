@@ -128,6 +128,10 @@ for(const root of all('[data-sg-ecosystem]')){
     if(route!==matching)selectRoute(matching.dataset.sgRoute);
     selectStep(steps().findIndex(step=>step.dataset.sgNode===id));
   }));
+  // The SVG is a pointer shortcut for the adjacent keyboard-accessible buttons.
+  for(const node of root.querySelectorAll('[data-sg-orbit-node]')){
+    node.addEventListener('click',()=>modules.find(b=>b.dataset.sgModule===node.dataset.sgOrbitNode)?.click());
+  }
   journeys.forEach(b=>b.addEventListener('click',()=>selectRoute(b.dataset.sgJourney)));
   routes.forEach(r=>r.querySelectorAll('[data-sg-step]').forEach(b=>b.addEventListener('click',()=>{if(r===route)selectStep(Number(b.dataset.sgStep))})));
   next.addEventListener('click',()=>selectStep(index+1));
@@ -159,6 +163,7 @@ for(const studio of all('[data-sg-operations]')){
   const sync=()=>{
     const index=current();
     next.disabled=index===tabs.length-1;
+    if(compact.matches)chooseRole(['guest','desk','worker','worker','guest'][index]);
     reset.disabled=index===0;
     studio.querySelector('.pc-service-state').textContent=(next.disabled?'✓ ':'◷ ')+tabs[index].textContent.trim().slice(2);
   };
