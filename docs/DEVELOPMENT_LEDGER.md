@@ -441,3 +441,35 @@ Scope: ATELVIAN Signature private proposal master template, not the company mark
 | W14 QA and controlled release | Not started in this audit cycle |
 
 Prior P/I release status entries above remain unchanged; "not started" refers only to this new audit-review cycle, not whether the previous product features exist.
+
+
+## 2026-12-17 — W02 Quiet Luxury editorial candidate (stacked on W01, not released)
+
+Baseline: W01 candidate `d25c03b094cd5b344356b684cd2ba27c2d0a5a0a`, PR #7. Work is isolated on `feature/signature-ux-w02-20261217` for an independent stacked review; the existing Render deployment branch is unchanged.
+
+- W02 scope (audit A01/A02/A04/A05/A14/A20/A29): shared presentation typography tokens (serif/sans remain distinct), 13px labels, 16–18px editorial copy, responsive title scaling and safe wrapping; deliberately preserve operational workspace-specific colors and Website Studio dimensions until their own packages.
+- Arrival: retained profile-supplied name, location, brand headline, original photograph, fictional/private disclosure, `#identity` and Chapters action. Removed the redundant edition/count band; one clear primary action and a quiet secondary.
+- Identity: retained three original profile photographs, logo/name/location/story/room count and original website destination; captions moved onto solid readable surfaces; larger labelled four-color *concept* palette and both actual font specimens. Responsive grid: feature/secondary images/brand board on desktop, balanced two-column on Tablet/Fold inner, ordered full-width stack on narrow screens. No claim that the palette is approved hotel branding.
+- Finale: reduced repetitive copy and redundant count strip, retained original photograph and property/ATELVIAN/Markarian identities, preserved invitation and return destinations and explicit private/fictional no-commitment disclosure.
+- Candidate tests: `npm run verify:signature:unit` → 36/36 Node tests and 58/58 deterministic motion assertions. Added seven tests: long escaped personalized names, bilingual copy/disclosure, route and image-key preservation, four labelled swatches and actual names of the two fonts, one primary action, and numerical palette contrast on solid surfaces plus the specified full-strength scrim over a hypothetical white image. Existing W01 HTTP/route tests still pass.
+- Acceptance outstanding: browser-based Desktop/Tablet/Mobile/Fold cover and inner (portrait & landscape) snapshots, actual media crop/approved-photo samples, full rendered contrast including gradient edge, no overflow or dock overlap, keyboard/focus behavior, and verified long-name/locale wrapping. The prior Chromium executable blocker remains; numerical color/markup tests do not prove rendered WCAG compliance, actual visual quality or device performance. No 10/10 claim or merge/release.
+
+| Audit package | Status after W02 |
+|---|---|
+| W00 Repository baseline | Source and tests verified; visual baseline pending |
+| W01 Global shell and navigation | Candidate implemented in PR #7; visual/interaction acceptance pending |
+| W02 Visual system/editorial | Candidate implemented and 36/36 unit tests passed; visual/media acceptance pending |
+| W03 Website Studio | Not started in this audit cycle |
+| W04 Discovery | Not started in this audit cycle |
+| W05 Direct reservations | Not started in this audit cycle |
+| W06 Revenue Intelligence | Not started in this audit cycle |
+| W07 Guest OS | Not started in this audit cycle |
+| W08 Service journey | Not started in this audit cycle |
+| W09 Owner Command Center | Not started in this audit cycle |
+| W10 Growth Observatory | Not started in this audit cycle |
+| W11 Design Universe | Not started in this audit cycle |
+| W12 Connected Ecosystem | Not started in this audit cycle |
+| W13 Commercial proposal/activation/finale | Not started as a dedicated package; finale composition addressed in W02 |
+| W14 QA and controlled release | Not started in this audit cycle |
+
+Earlier project and W00/W01 status entries are preserved above. No business-state, price, route registry, API, auth, database, external provider, real guest, payment or production changes.
