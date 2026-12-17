@@ -547,3 +547,9 @@ Parent `d865555`. Candidate on `feature/signature-ux-w09-20261217`. Local `npm r
 Distinguish checklist readiness from unavailable measurement. Show the first missing evidence and link to the full plan. Preserve channel data and all five sources.
 
 Parent `dac490c`. Candidate on `feature/signature-ux-w10-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
+
+### W11 · A23 · Design Universe
+
+Show four directions first, prioritizing the selected design. All twelve remain keyboard accessible and photographic approval still requires complete packs.
+
+Parent `2d48504`. Candidate on `feature/signature-ux-w11-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.

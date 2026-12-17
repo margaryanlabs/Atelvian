@@ -2833,3 +2833,13 @@ html:has(body.renaissance.presentation){
 #growth details{border-top:1px solid #ffffff38;padding-block:6px}
 #growth .rn-growth-measurements{display:block}
 @media(max-width:380px){#growth .sg-growth-kpis{grid-template-columns:1fr}}
+
+/* W11 · lead with the current design */
+#atelier .rn-concept-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px}
+#atelier .rn-concept-card{border:0;border-radius:6px;background:var(--paper)}
+#atelier .rn-concept-card>div{padding:18px}
+#atelier .rn-concept-card h3{font-size:clamp(26px,2.4vw,40px)}
+#atelier :is(.pf-collection-label,.rn-concept-open){font-size:14px;color:var(--pine)}
+#atelier .pc-collection-all{margin-top:24px;border-block:1px solid var(--rule)}
+#atelier summary{min-height:64px;font-size:18px}
+@media(min-width:900px) and (max-width:1230px){#atelier .rn-concept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
