@@ -17,9 +17,18 @@ export function discoveryJourney(c,search) {
   <div class="pc-journey-host"><div class="rn-journey" data-rn-journey>
     <nav class="rn-journey-steps" aria-label="${t('Discovery journey','Путь гостя')}">${labels.map((label,i)=>`<button type="button" data-rn-step="${i}" aria-pressed="${i===0}" aria-controls="rn-discovery-stage-${i}"><span>${pad(i+1)}</span><strong>${label}</strong>${icon('arrow')}</button>`).join('')}</nav>
     <div class="pf-discovery-film" data-pf-film>
-      <div class="pf-film-controls"><button type="button" data-pf-play data-play-label="${t('Play journey','Запустить путь')}" data-pause-label="${t('Pause','Пауза')}" aria-pressed="false">${t('Play journey','Запустить путь')}</button><button type="button" data-pf-prev aria-label="${t('Previous frame','Предыдущий кадр')}" disabled>${icon('left')}</button><button type="button" data-pf-next aria-label="${t('Next frame','Следующий кадр')}">${icon('arrow')}</button><button type="button" data-pf-reset hidden>${t('Restart','Сначала')}</button><span data-pf-frame-number>1 / 7</span></div>
+      <div class="pf-film-controls">
+        <button type="button" data-pf-play data-play-label="${t('Play','Запустить')}" data-pause-label="${t('Pause','Пауза')}" aria-pressed="false">${t('Play','Запустить')}</button>
+        <div class="pc-film-nav" role="group" aria-label="${t('Frame navigation','Навигация по кадрам')}">
+          <button type="button" data-pf-prev aria-label="${t('Previous frame','Предыдущий кадр')}" disabled>${icon('left')}</button>
+          <span data-pf-frame-number aria-label="${t('Frame','Кадр')}">1 / 7</span>
+          <button type="button" data-pf-next aria-label="${t('Next frame','Следующий кадр')}">${icon('arrow')}</button>
+        </div>
+        <button type="button" data-pf-reset disabled>${t('Restart','Сначала')}</button>
+      </div>
+      <div class="pc-film-summary"><strong data-pf-film-name>${frames[0][0]}</strong><p class="pf-film-caption" data-pf-film-caption aria-live="polite">${frames[0][1]}</p></div>
+      <button type="button" data-sg-search-expand aria-haspopup="dialog" aria-expanded="false">${t('Expand','Развернуть')} ${icon('up')}</button>
       ${frames.map(([name,detail],i)=>`<span hidden data-pf-frame="${i}" data-frame-name="${e(name)}" data-frame-detail="${e(detail)}"></span>`).join('')}
-      <p class="pf-film-caption" data-pf-film-caption aria-live="polite">${frames[0][1]}</p><button type="button" data-sg-search-expand aria-haspopup="dialog" aria-expanded="false">${t('Expand','Развернуть')} ${icon('up')}</button>
     </div>
     <div class="rn-journey-canvas">
       <div class="rn-journey-panel sg-discovery-focus" id="rn-discovery-stage-0" data-rn-panel><div class="rn-discovery-search">${search}</div><aside class="rn-journey-side sg-discovery-source"><span class="rn-kicker">01 / ${t('DISCOVER','ПОИСК')}</span><div class="rn-source-image">${photo('exterior',h.city)}</div><h3>${e(h.name)}</h3><p>${copy(h.location)}</p><small>${t('Illustrative profile, not a verified listing.','Иллюстрация профиля, не подтверждённая карточка.')}</small><button class="cta" type="button" data-rn-next="1">${t('Follow the hotel source','Перейти к источнику')}${icon('arrow')}</button></aside></div>
