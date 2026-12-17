@@ -1,3 +1,5 @@
+import {sampleQuantity} from './commerce-presentation.mjs';
+import {sampleServices} from './sample-services.mjs';
 import {createFoundation} from './foundation.mjs';
 import {createOperations} from './operations.mjs';
 import {createReservations} from './reservations.mjs';
@@ -24,9 +26,11 @@ export function replayStaffExperience(s){
   if(s.step>=3&&!s.dnd)operations.advance(worker,p,t.id,'completed',t.version);
  }
  if(s.dnd)operations.setDND(raw,true,operations.guestView(raw).room.version);
- const item=commerce.addService(owner,p,{name:'Breakfast for two',category:'dining',unitPrice:4500});
- commerce.request(raw,{serviceId:item.id,quantity:1,requestKey:'sample-breakfast'});
- const out={tasks:[],rooms:[],bookings:[],orders:[],summary:null};
+ const items=sampleServices.map(({name,category,unitPrice})=>commerce.addService(owner,p,{name,category,unitPrice}));
+ const index=s.role==='restaurant'?sampleServices.findIndex(x=>x.key===s.item):-1;
+ const item=items[index>=0?index:0];
+ commerce.request(raw,{serviceId:item.id,quantity:s.role==='restaurant'?sampleQuantity(s.quantity):1,requestKey:'sample-service'});
+ const out={tasks:[],rooms:[],bookings:[],orders:[],catalog:[],summary:null};
  const taskView=(actor)=>operations.staffView(actor,p).tasks.map(t=>({kind:t.kind,status:t.status,room:'204',dnd:s.dnd}));
  if(s.role==='housekeeping'||s.role==='maintenance')out.tasks=taskView(actors[s.role]);
  if(s.role==='reception'){
@@ -35,7 +39,10 @@ export function replayStaffExperience(s){
  }
  if(s.role==='manager'){out.tasks=taskView(actors.manager);out.summary=pulse.snapshot(actors.manager,p).summary}
  // Explicit synthetic projection via authorized manager, NOT restaurant access authorization.
- if(s.role==='restaurant')out.orders=commerce.staffOrders(actors.manager,p).map(({name,quantity,unitPrice,currency,status})=>({name,quantity,unitPrice,currency,status}));
+ if(s.role==='restaurant'){
+  out.orders=commerce.staffOrders(actors.manager,p).map(({name,quantity,unitPrice,currency,status})=>({name,quantity,unitPrice,currency,status}));
+  out.catalog=commerce.guestCatalog(raw).map(({name,category,unitPrice,currency})=>({key:sampleServices.find(x=>x.name===name).key,name,category,unitPrice,currency}));
+ }
  return out;
 }
 export function staffExperiencePage(query=''){

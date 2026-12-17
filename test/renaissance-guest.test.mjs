@@ -5,8 +5,8 @@ import {replayGuestExperience} from '../src/guest-experience-adapter.mjs';
 import {staffState} from '../src/staff-experience.mjs';
 import {replayStaffExperience} from '../src/staff-experience-adapter.mjs';
 import {renderFlagship} from '../src/experience.mjs';
-test('guest phone provides four native navigation choices and existing guided routes',()=>{
- const h=renderGuestShowcase();for(const k of ['home','concierge','dining','requests']){assert.ok(h.includes('id="r2-guest-'+k+'"'));assert.ok(h.includes('for="r2-guest-'+k+'"'))}
+test('guest phone provides five native navigation choices and existing guided routes',()=>{
+ const h=renderGuestShowcase();for(const k of ['home','concierge','dining','requests','hotel']){assert.ok(h.includes('id="r2-guest-'+k+'"'));assert.ok(h.includes('for="r2-guest-'+k+'"'))}
  assert.match(h,/\/guest-entry/);assert.match(h,/service=cleaning/);assert.match(h,/item=transfer/);assert.doesNotMatch(h,/<script|method="post"/);
 });
 test('concierge five stages map to actual isolated guest and staff replay states',async()=>{

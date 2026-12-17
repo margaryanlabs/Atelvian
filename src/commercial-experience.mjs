@@ -1,3 +1,6 @@
+import {publicPlans,professionalOffer,offerDisclaimer} from './public-offers.mjs';
+import {renderCommercialGuidance} from './commercial-guidance.mjs';
+import {renderMajestyNavigation,renderMajestyActEntry} from './majesty-navigation.mjs';
 // Grand Arrival: public-facing, isolated product preview. No customer writes.
 import {renderLivingHotel} from './living-hotel.mjs';
 import {renderIntelligenceCore,renderHotelStories,renderMembershipShowcase,renderFinale} from './renaissance-finale.mjs';
@@ -8,12 +11,7 @@ import {renderWebsiteShowcase,renderWorlds,renderReserveShowcase} from './renais
 import {renderLivingArchitect,renderLivingWebsite,renderLivingGuest,renderLivingConcierge,renderLivingCommand,renderLivingGrowth} from './landing-intelligence.mjs';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label,kind='ga-link')=>'<a class="'+kind+'" href="'+esc(url)+'">'+esc(label)+' <span aria-hidden="true">↗</span></a>';
-const plans=[
- ['Preview','Free','Explore a private design concept.',['Interactive website concept','Guided product experiences','No card or payment'],'/welcome','Explore a concept'],
- ['Starter','$29','For properties up to 10 rooms.',['Website and own domain support','Direct booking requests','Essential SEO'],'/experience','Explore essentials'],
- ['Professional','$49','For independent hotels up to 40 rooms.',['Premium website and direct booking','Guest experience and staff operations','Brand, commerce and growth foundation'],'/experience','Explore Professional'],
- ['Intelligence','$79+','For hotels up to 100 rooms.',['Professional capabilities','Expanded analytics and automation','Extended AI allowance'],'/experience','Explore intelligence']
-];
+const plans=publicPlans;
 const experiences=[
  ['01','Website Studio','Create a distinctive website, built around your property.','/composer-demo','Compose a website'],
  ['02','Premium Reserve','Explore the direct booking journey from dates to inquiry.','/booking-demo','Try booking'],
@@ -25,11 +23,27 @@ const experiences=[
  ['06','Design Collections','Explore a fictional hotel and its visual character.','/demo/ivory-house','Visit Ivory House']
 ];
 const tiles=items=>'<div class="ga-experiences">'+items.map(([num,title,copy,url,cta])=>'<article><span class="ga-index">'+num+'</span><h3>'+esc(title)+'</h3><p>'+esc(copy)+'</p>'+link(url,cta)+'</article>').join('')+'</div>';
-const scene=(id,kicker,title,body,kind='')=>'<section id="'+id+'" class="ga-scene '+kind+'"><div class="ga-wrap"><div class="ga-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2>'+body+'</div></section>';
+// SOVEREIGN S01: visual chapters, without changing public scene IDs or routes.
+const sceneChapter=id=>{const n=Number(id.slice(1));return n<=7?'Create':n<=14?'Operate':n<=16?'Grow':'Discover';};
+// IMPERIAL I02: semantic editorial rhythms; the original anchors and interaction markup stay intact.
+const sceneRhythm=Object.freeze({
+ l01:'cinematic',l02:'statement',l03:'product',l04:'product',l05:'editorial',
+ l06:'product',l07:'statement',l08:'product',l09:'product',l10:'editorial',
+ l11:'editorial',l12:'product',l13:'product',l14:'editorial',l15:'product',
+ l16:'statement',l17:'product',l18:'editorial',l19:'editorial',l20:'cinematic',
+ membership:'editorial',experience:'product'
+});
+const scene=(id,kicker,title,body,kind='')=>{
+ const numbered=/^l(?:0[2-9]|1[0-9]|20)$/.test(id);
+ const heading=numbered?'<header class="sovereign-scene-heading"><div class="sovereign-scene-index"><span>'+esc(sceneChapter(id))+'</span><span>'+esc(id.slice(1))+' / 20</span></div><div class="ga-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2></header>':'<div class="ga-kicker">'+esc(kicker)+'</div><h2>'+esc(title)+'</h2>';
+ return '<section id="'+id+'" class="ga-scene '+kind+'" data-imperial-rhythm="'+sceneRhythm[id]+'"><div class="ga-wrap">'+heading+renderMajestyActEntry(id)+body+'</div></section>';
+};
 const flow=items=>'<ol class="ga-flow">'+items.map((v,i)=>'<li><span>'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(v)+'</strong></li>').join('')+'</ol>';
-const priceCards=()=>'<div class="ga-prices">'+plans.map(([name,price,copy,features,url,cta])=>'<article class="'+(name==='Professional'?'ga-featured':'')+'"><span class="ga-index">'+esc(name)+'</span><h3>'+esc(price)+(price==='Free'?'':'<small> / month</small>')+'</h3><p>'+esc(copy)+'</p><ul>'+features.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+link(url,cta,'ga-button ga-secondary')+'</article>').join('')+'</div><p class="ga-note">Planned membership. Professional is the target offer; Starter and Intelligence pricing is provisional. No subscription checkout is active. Third-party costs may apply.</p>';
-const nav=()=>'<header class="ga-header ren-header"><a class="ga-wordmark" href="/" aria-label="ATELVIAN home">ATELVIAN<span>HOSPITALITY INTELLIGENCE</span></a><nav class="ren-navigation" aria-label="Main navigation"><a href="/#l04">Create</a><a href="/#l08">Operate</a><a href="/#l15">Grow</a><a href="/pricing">Pricing</a></nav>'+'<div class="ren-header-actions">'+link('/account/login','Sign in','ga-link')+link('/welcome','Create your hotel','ga-nav-cta')+'</div>'+'</header>';
-const shell=(title,body)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="ATELVIAN — premium hotel websites, direct booking and intelligent guest experiences."><title>'+esc(title)+'</title><link rel="stylesheet" href="/styles.css"></head><body class="flagship grand-arrival"><a class="ga-skip" href="#main">Skip to content</a>'+nav()+'<main id="main">'+body+'</main><footer class="ga-footer"><div><a class="ga-wordmark" href="/">ATELVIAN</a><p>The Intelligence of Hospitality<br>A Markarian Technologies company.</p></div><div><a href="/experience">Product experience</a><a href="/pricing">Membership</a><a href="/#l15">Growth</a></div><p>Fictional hotels · Private product preview · No live transactions.</p></footer></body></html>';
+const priceCards=()=>'<div class="magnum-offers-intro"><p class="ga-index">ONE-TIME IMPLEMENTATION + MONTHLY MEMBERSHIP</p><h3>Choose your hotel’s next chapter.</h3><p>Explore the proposed scope. A free guided concept is available before any commercial commitment.</p>'+link('/welcome','Explore a free concept')+'</div><div class="ga-prices magnum-price-grid">'+plans.map(p=>'<article id="offer-'+esc(p.id)+'" class="'+(p.id==='professional'?'ga-featured':'')+'"><span class="ga-index">'+esc(p.name)+'</span>'+(p.id==='professional'?'<span class="magnum-plan-focus">CORE OFFER</span>':'')+'<h3>$'+p.monthly+'<small> / month</small></h3><p class="magnum-setup-price">$'+p.setup+' one-time implementation</p><div class="sv-offer-total"><small>First 12 months</small><strong>$'+(p.setup+12*p.monthly)+'</strong></div><p>'+esc(p.description)+'</p><ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+link('/request-demo','Discuss '+p.name,'ga-button ga-secondary')+'</article>').join('')+'</div><p class="ga-note">'+esc(offerDisclaimer)+'</p><div class="magnum-offer-compare"><table><caption>Proposed price comparison · USD</caption><thead><tr><th scope="col">Plan</th><th scope="col">Setup</th><th scope="col">Monthly</th><th scope="col">First 12 months</th></tr></thead><tbody>'+plans.map(p=>'<tr><th scope="row">'+esc(p.name)+'</th><td>$'+p.setup+'</td><td>$'+p.monthly+'</td><td>$'+(p.setup+12*p.monthly)+'</td></tr>').join('')+'</tbody></table><p class="ga-note">Arithmetic comparison only. Excludes taxes and third-party costs; no annual contract is implied.</p></div>'+renderCommercialGuidance();
+const navItems=[['/#l04','Create'],['/#l08','Operate'],['/#l15','Grow'],['/pricing','Pricing']];
+const navLinks=()=>navItems.map(([url,label])=>'<a href="'+esc(url)+'">'+esc(label)+'</a>').join('');
+const nav=()=>'<header class="ga-header ren-header"><a class="ga-wordmark" href="/" aria-label="ATELVIAN home">ATELVIAN<span>HOSPITALITY INTELLIGENCE</span></a><nav class="ren-navigation" aria-label="Main navigation">'+navLinks()+'</nav><div class="ren-header-actions">'+link('/account/login','Sign in','ga-link')+link('/welcome','Create your hotel','ga-nav-cta')+'</div><details class="im-mobile-menu"><summary><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Menu</span></summary><nav aria-label="Mobile navigation">'+navLinks()+link('/account/login','Sign in')+link('/experience','Explore the platform')+'</nav></details></header>';
+const shell=(title,body)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="ATELVIAN — premium hotel websites, direct booking and intelligent guest experiences."><title>'+esc(title)+'</title><link rel="stylesheet" href="/styles.css"></head><body class="flagship grand-arrival sovereign"><a class="ga-skip" href="#main">Skip to content</a>'+nav()+'<main id="main">'+body+'</main><footer class="ga-footer sovereign-footer"><div class="sv-footer-main"><div class="sv-footer-identity"><a class="ga-wordmark" href="/">ATELVIAN</a><p>The Intelligence of Hospitality.<br>A Markarian Technologies company.</p><a class="ga-link" href="/welcome">Explore a guided concept ↗</a></div><nav aria-label="Create"><strong>CREATE</strong><a href="/composer-demo">Website Studio</a><a href="/#l05">Design collections</a><a href="/booking-demo">Premium Reserve</a><a href="/brand-demo">Brand Studio</a></nav><nav aria-label="Operate"><strong>OPERATE</strong><a href="/guest-demo">Guest Intelligence</a><a href="/workspace-demo">Hotel Command</a><a href="/staff-demo">Staff workspace</a></nav><nav aria-label="Grow and discover"><strong>GROW &amp; DISCOVER</strong><a href="/growth-demo">Growth Intelligence</a><a href="/#l17">Intelligence Core</a><a href="/pricing">Membership</a><a href="/request-demo">Private presentation</a><a href="/request-privacy">Presentation privacy</a></nav></div><div class="sv-footer-bottom"><p>Fictional hotels · Private product preview · No live transactions.</p><a href="/#l01">Back to arrival ↑</a></div></footer></body></html>';
 // Original vector architectural artwork; not a photograph or an existing property.
 function architecture(){
  const fins=Array.from({length:13},(_,i)=>'<path d="M'+(495+i*31)+' 252 V515" stroke="#cbb89b" stroke-width="5" opacity=".75"/>').join('');
@@ -41,12 +55,13 @@ export function renderCommercialFlagship(query,collections,renderROI){
  const hero=renderArrival({fallback:architecture(),link});
  const sections=[
  hero,
- scene('l02','THE TRANSFORMATION','One idea. An entire world.','<p class="ga-intro">From the first impression online to the last moment of a stay: a single hotel identity connects every experience.</p>'+renderTransformationComparison()+renderTransformation()+flow(['Hotel identity','Website & brand','Direct bookings','Guest experience','Hotel operations','Business growth'])),
+ renderMajestyNavigation(),
+ scene('l02','THE TRANSFORMATION','One idea. An entire world.','<p class="ga-intro">From the first impression online to the last moment of a stay: a single hotel identity connects every experience.</p>'+renderTransformationComparison()+renderTransformation()),
  scene('l03','ARCHITECT','Imagine it. Describe it. Make it yours.','<p class="ga-intro">Meet your guided design environment. Explore three directions, then continue into the studio.</p>'+renderLivingArchitect(),'r2-architect-scene'),
  scene('l04','PREMIUM WEBSITES','A website worthy of your hotel.','<p class="ga-intro">Your own brand, your own digital presence, your own guest relationship. Switch the page and screen size to explore.</p>'+renderWebsiteShowcase(),'r2-website-scene'),
  scene('l05','THE COLLECTIONS','Twelve worlds. One unmistakable identity.','<p class="ga-intro">Twelve architectural directions. Explore individual concept properties and find a direction for yours.</p>'+gallery,'r2-worlds-scene'),
  scene('l06','PREMIUM RESERVE','Make direct booking a beautiful experience.',renderReserveShowcase(),'r2-reserve-scene'),
- scene('l07','DIRECT INDEPENDENCE','Your guests. Your relationship. Your revenue.','<div class="ga-stat"><strong>0%</strong><p>Target ATELVIAN commission on direct reservations. Subscription model; external payment or provider costs may apply.</p></div>'+renderROI(query,'l07'),'ga-dark r2-independence-scene'),
+ scene('l07','DIRECT INDEPENDENCE','Your guests. Your relationship. Your revenue.','<div class="im-independence"><div class="im-independence-lead"><p class="ga-index">DIRECT RELATIONSHIP / PROPOSED MODEL</p><strong>0<small>%</small></strong><p>Target ATELVIAN commission on direct reservations.</p><p class="ga-note">External payment, distribution and marketing costs may still apply.</p></div><div class="im-independence-detail"><h3>Keep the relationship with your guest.</h3><dl><div><dt>OTA commission</dt><dd>Varies by contract</dd></div><div><dt>ATELVIAN Professional</dt><dd>$'+professionalOffer.monthly+' / month</dd></div><div><dt>One-time implementation</dt><dd>$'+professionalOffer.setup+'</dd></div></dl>'+link('#l16','Explore your hotel economics','ga-button')+'<p class="ga-note">Illustrative financial model in the Economics section. No guaranteed savings or live subscription checkout.</p></div></div>','ga-dark r2-independence-scene'),
  scene('l08','GUEST INTELLIGENCE','A more personal stay.',renderGuestShowcase(),'r2-guest-scene'),
  scene('l09','CONCIERGE','Hospitality that listens.','<p class="ga-intro">Follow a guest request from conversation to service completion. See both sides of the experience.</p>'+renderConciergeShowcase(),'r2-concierge-scene'),
  scene('l10','PHYSICAL COLLECTION','Intelligence, beautifully placed.',renderPhysicalShowcase(),'r2-physical-scene'),
@@ -58,13 +73,13 @@ export function renderCommercialFlagship(query,collections,renderROI){
  scene('l16','THE ECONOMICS','Clarity behind every decision.','<p class="ga-intro">Explore the economics of your own property under explicit assumptions. This is a model, not a profit forecast.</p>'+renderROI(query,'l16'),'ga-dark r2-economics-scene'),
  scene('l17','THE INTELLIGENCE CORE','Everything connected.','<p class="ga-intro">Explore the systems that connect a hotel’s digital identity, guest experience and daily work.</p>'+renderIntelligenceCore(),'ga-dark r2-core-scene'),
  scene('l18','HOSPITALITY STORIES','Independent hotels. Extraordinary possibilities.',renderHotelStories(),'r2-stories-scene'),
- scene('l19','MEMBERSHIP','A considered investment in your hotel.',renderMembershipShowcase(plans,priceCards),'r2-membership-scene'),
+ scene('l19','MEMBERSHIP','A considered investment in your hotel.',renderMembershipShowcase(plans),'r2-membership-scene'),
  scene('l20','THE FUTURE','Create your hotel. Delight your guests. Own your future.',renderFinale(),'r2-finale-scene')
  ];
  return shell('ATELVIAN — The Intelligence of Hospitality',sections.join(''));
 }
 export function renderCommercialPage(path,query=''){
- if(path==='/pricing')return shell('ATELVIAN — Membership',scene('membership','MEMBERSHIP','Invest in your own digital hotel.','<p class="ga-intro">Explore the proposed membership before activation becomes available.</p>'+priceCards()));
+ if(path==='/pricing')return shell('ATELVIAN — Membership',scene('membership','MEMBERSHIP','Invest in your own digital hotel.','<p class="ga-intro">Compare implementation and monthly membership prices before activation becomes available.</p>'+priceCards()));
  if(path==='/experience')return shell('ATELVIAN — Product Experience',scene('experience','THE EXPERIENCE','Discover what your hotel could become.','<p class="ga-intro">Explore eight connected product experiences with fictional hotel data. No live bookings, payments or service requests.</p>'+renderLivingHotel(query)+tiles(experiences)));
  return null;
 }

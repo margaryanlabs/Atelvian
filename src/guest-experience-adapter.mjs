@@ -1,3 +1,4 @@
+import {sampleServices} from './sample-services.mjs';
 import {createFoundation} from './foundation.mjs';
 import {createOperations} from './operations.mjs';
 import {createKnowledge} from './knowledge.mjs';
@@ -16,10 +17,8 @@ export async function replayGuestExperience(s){
  const fact=knowledge.draft(owner,p,{topic:'breakfast',locale:'en',text:'Breakfast is served from 07:00 to 10:00 in this fictional hotel.',sourceRef:'sample hotel guide'});
  knowledge.decide(owner,p,fact.id,fact.version,'approved');
  const breakfast=(await concierge.ask(raw,'breakfast')).answer;
- const keys=['breakfast','transfer','late_checkout'];
- const sample=[['Breakfast for two','dining',4500],['Airport transfer','transfer',6500],['Late checkout request','late_checkout',3500]];
- for(const [name,category,unitPrice] of sample)commerce.addService(owner,p,{name,category,unitPrice});
- const catalog=commerce.guestCatalog(raw).map(({name,category,unitPrice,currency},i)=>({key:keys[i],name,category,unitPrice,currency}));
+ for(const {name,category,unitPrice} of sampleServices)commerce.addService(owner,p,{name,category,unitPrice});
+ const catalog=commerce.guestCatalog(raw).map(({name,category,unitPrice,currency})=>({key:sampleServices.find(x=>x.name===name).key,name,category,unitPrice,currency}));
  if(s.dnd)operations.setDND(raw,true,operations.guestView(raw).room.version);
  let blocked=false;
  if(s.step>=0){
