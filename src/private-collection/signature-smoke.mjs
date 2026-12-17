@@ -1,6 +1,7 @@
 import {createServer} from 'node:http';
 import {once} from 'node:events';
 import assert from 'node:assert/strict';
+import {conceptPack,webpSize} from './signature-media.mjs';
 
 // The release gate runs against an isolated synthetic session pool on loopback.
 // No customer records, external network, payments or persistent writes.
@@ -37,6 +38,11 @@ export async function verifySignaturePreview(handler,profile){
    check([...p.body.matchAll(/<img\b[^>]*>/g)].some(m=>m[0].includes('src="'+base+'/preview/media/'+profile.photos.hero+'.webp"')&&m[0].includes('fetchpriority="high"')),'eager hero retained');
    check(p.headers.get('cache-control')==='no-store','HTML not cached');
    check(!/undefined|NaN/.test(p.body),'complete presentation');
+   const sceneIds=[...p.body.matchAll(/<section id="([^"]+)" class="scene /g)].map(m=>m[1]);
+   check(sceneIds.length===15&&new Set(sceneIds).size===15&&sceneIds.every(id=>p.body.includes('href="#'+id+'"')),'unique and reachable scenes');
+   check((p.body.match(/class="rn-device-pair"/g)||[]).length===4&&(p.body.match(/class="pf-studio-content"/g)||[]).length===8,'four studio pages on both device layouts');
+   check(p.body.includes('data-pf-studio-transport')&&p.body.includes('data-pf-studio-top')&&p.body.includes('data-pf-session-journey'),'studio transport and shared session intelligence');
+   check((p.body.match(/class="rn-concept-card /g)||[]).length===12,'twelve concepts on presentation');
   }
   check(!a.body.includes('data-pf-visual-qa')&&!b.body.includes('data-pf-visual-qa'),'normal preview excludes diagnostic overlay');
   for(const lang of ['en','ru']){
@@ -66,6 +72,16 @@ export async function verifySignaturePreview(handler,profile){
    const stale=await fetch(origin+base+path,{headers:{'If-None-Match':'"old"'}});
    check(stale.status===200&&(await stale.arrayBuffer()).byteLength===bytes.byteLength,'stale validator returns bytes '+path);
   }
+  for(const name of profile.media){
+   const response=await fetch(origin+base+'/preview/media/'+name+'.webp');
+   const bytes=Buffer.from(await response.arrayBuffer()),size=webpSize(bytes);
+   check(response.status===200&&response.headers.get('content-type')==='image/webp'&&size&&size.every(n=>n>0)&&Number(response.headers.get('content-length'))===bytes.length,'real preview media '+name);
+  }
+  for(const font of ['cormorant-garamond-latin-400-normal','cormorant-garamond-latin-400-italic','cormorant-garamond-cyrillic-400-normal','cormorant-garamond-cyrillic-400-italic','manrope-latin-500-normal','manrope-cyrillic-500-normal']){
+   const response=await fetch(origin+base+'/assets/'+font+'.woff2');
+   const bytes=Buffer.from(await response.arrayBuffer());
+   check(response.status===200&&response.headers.get('content-type')==='font/woff2'&&bytes.toString('ascii',0,4)==='wOF2','real font '+font);
+  }
   check((await get('/preview/media/not-listed.webp')).status===404,'unlisted public media denied');
   const protectedFile=await get('/hidden/media/'+profile.photos.hero+'.webp');
   check(protectedFile.status===403&&protectedFile.headers.get('cache-control')==='no-store'&&!protectedFile.headers.get('etag'),'unauthorized private media never public cached');
@@ -92,12 +108,21 @@ export async function verifySignaturePreview(handler,profile){
    }
    const real=await get('/preview/growth?lang='+lang,cookie),lab=await get('/preview/growth?mode=lab&lang='+lang,cookie);
    check(real.status===200&&real.body.includes('sg-growth-actions')&&!real.body.includes('data-pf-growth-lab'),'real growth isolated '+lang);
+   check(real.body.includes('pf-growth-evidence')&&!lab.body.includes('pf-growth-evidence'),'evidence roadmap separated from hypothetical lab '+lang);
    check(lab.status===200&&lab.body.includes('data-pf-growth-lab')&&!lab.body.includes('sg-growth-actions'),'lab isolated '+lang);
    check(lab.body.includes('data-pf-lab-ctr>5.0%')&&!/undefined|NaN/.test(lab.body),'lab arithmetic '+lang);
   }
-  for(const design of ['signature','imperial','metropolitan','mediterranean','alpine','nordic','heritage','coastal','urban-loft','wellness','desert','avant-garde']){
-   check((await get('/preview/collection?concept='+design,cookie)).status===200,'collection '+design);
-   check((await get('/preview/website?design='+design,cookie)).status===200,'website '+design);
+  for(const lang of ['en','ru'])for(const design of ['signature','imperial','metropolitan','mediterranean','alpine','nordic','heritage','coastal','urban-loft','wellness','desert','avant-garde']){
+   const concept=await get('/preview/collection?concept='+design+'&lang='+lang,cookie);
+   const website=await get('/preview/website?design='+design+'&lang='+lang,cookie);
+   check(concept.status===200&&concept.body.includes('<html lang="'+lang+'"')&&concept.body.includes('rn-concept-body')&&!/undefined|NaN/.test(concept.body),'complete concept '+design+' '+lang);
+   check(['concept-brand','concept-materials','concept-apply'].every(id=>(concept.body.match(new RegExp('id="'+id+'"','g'))||[]).length===1&&concept.body.includes('href="#'+id+'"')),'concept chapter targets '+design+' '+lang);
+   const pack=conceptPack(design);
+   check(concept.body.includes('sg-photographic')===Boolean(pack)&&(concept.body.match(/data-photo-role="/g)||[]).length===(pack?11:0),'truthful photographic boundary '+design+' '+lang);
+   check(concept.body.includes('pf-concept-next')&&concept.body.includes('design='+design),'next concept and apply link '+design+' '+lang);
+   check(website.status===200&&website.body.includes('<html lang="'+lang+'"')&&website.body.includes('theme-'+design)&&! /undefined|NaN/.test(website.body),'complete website '+design+' '+lang);
+   check(['story','rooms','experiences','location','reserve'].every(id=>(website.body.match(new RegExp('id="'+id+'"','g'))||[]).length===1&&website.body.includes('href="#'+id+'"')),'website section targets '+design+' '+lang);
+   check(profile.rooms.every(room=>website.body.includes(room.name))&&website.body.includes('name="room"')&&website.body.includes('name="arrival"'),'profile facts and demo booking fields '+design+' '+lang);
   }
   const guest=await get('/preview/guest',cookie),csrf=field(guest.body,'csrf');
   check(Boolean(csrf),'CSRF token');
@@ -124,7 +149,14 @@ export async function verifySignaturePreview(handler,profile){
   check((await get('/preview/guest?view=services&lang=en',cookie)).body.includes('sg-cleaning-complete'),'guest sees completed cleaning');
   check(!(await get('/preview/guest?view=services',other)).body.includes('sg-cleaning-complete'),'other guest isolated');
   check((await get('/preview/guest?view=requests&lang=en',cookie)).body.includes('sg-cleaning-complete'),'new requests destination reflects completion');
-  check((await get('/preview/guest?view=requests&lang=en',cookie)).body.includes('view=requests#requests'),'refresh preserves requests route');
+  // Filter support now keeps its query parameter in the refresh URL; inspect the actual action.
+  for(const view of ['requests','services'])for(const filter of ['all','completed','open','cancelled']){
+   const page=await get('/preview/guest?view='+view+'&filter='+filter+'&lang=en',cookie);
+   const refresh=page.body.match(/<a class="text-link" href="([^"]+)">Refresh request status /)?.[1];
+   const target=refresh?new URL(refresh.replaceAll('&amp;','&'),origin):null;
+   check(page.status===200&&target?.pathname===base+'/preview/guest'&&target.searchParams.get('view')===view&&target.searchParams.get('filter')===filter&&target.searchParams.get('lang')==='en'&&target.hash==='#requests','refresh preserves '+view+' '+filter);
+   check(page.body.includes('sg-cleaning-complete')===['all','completed'].includes(filter),'completed request visibility '+view+' '+filter);
+  }
   const updates=await get('/preview/guest?view=notifications&lang=en',cookie);
   check(updates.status===200&&updates.body.includes('pf-guest-updates')&&updates.body.includes('Completed'),'new updates destination reflects completion');
   check((await get('/preview/guest?view=notifications&lang=en',other)).body.includes('No recorded updates yet.'),'new updates isolated');
