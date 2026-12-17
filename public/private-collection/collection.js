@@ -195,3 +195,14 @@ if(scenes.length) {
     if(event.key==='ArrowLeft') prev.click();
   });
 }
+
+/* IMP-06C: preview width only; does not reload or reset the selected page. */
+for(const studio of document.querySelectorAll('.iv3-website-studio[data-preview-mode]')){
+ const controls=studio.querySelectorAll('[data-preview-width]');
+ for(const control of controls) control.addEventListener('click',()=>{
+  const mode=control.dataset.previewWidth;
+  if(!['auto','desktop','fold','mobile'].includes(mode))return;
+  studio.dataset.previewMode=mode;
+  for(const button of controls)button.setAttribute('aria-pressed',String(button===control));
+ });
+}
