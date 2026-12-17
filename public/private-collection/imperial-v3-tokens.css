@@ -30,3 +30,13 @@
 @media(max-width:1024px){.imperial-v3{--iv3-columns:8;}}
 @media(max-width:600px){.imperial-v3{--iv3-columns:4;--iv3-hero:clamp(2.5rem,10vw,3.25rem);}}
 @media(prefers-reduced-motion:reduce){.imperial-v3{--iv3-motion:0ms;}.imperial-v3 .iv3-animated{animation:none!important;transition:none!important;}}
+
+/* IMP-02: first editorial scene, preserving the original image and actions. */
+.imperial-v3.imperial-arrival{background:transparent;color:var(--iv3-ivory);max-width:min(100%,48rem);padding-block:clamp(1rem,4vh,3rem);}
+.imperial-v3.imperial-arrival h1{font-family:var(--iv3-display);font-size:var(--iv3-hero);line-height:.98;letter-spacing:-.035em;overflow-wrap:anywhere;}
+.imperial-v3.imperial-arrival .hero-promise{font-family:var(--iv3-display);font-size:clamp(1.5rem,3vw,2.75rem);line-height:1.15;max-width:24ch;}
+.imperial-v3.imperial-arrival .imperial-hero-detail{font-size:clamp(.95rem,1.3vw,1.125rem);line-height:1.6;max-width:36ch;}
+.imperial-v3.imperial-arrival .imperial-hero-rule{background:var(--iv3-champagne);width:4rem;height:1px;}
+.imperial-v3.imperial-arrival .start{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;}
+.imperial-v3.imperial-arrival .start :is(a,button){min-height:44px;}
+@media(max-width:600px){.imperial-v3.imperial-arrival .start{align-items:stretch;}.imperial-v3.imperial-arrival .hero-promise{font-size:1.5rem;}}
