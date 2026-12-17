@@ -2861,3 +2861,25 @@ html:has(body.renaissance.presentation){
  #ecosystem .sg-universe-orbit{display:none}
  #ecosystem .sg-universe-modules{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
 }
+
+/* W13 · private invitation */
+#proposal .sg-proposal-cover{border-radius:6px;min-height:0}
+#proposal .sg-proposal-document{background:var(--paper);border-radius:6px}
+#proposal .imperial-proposal{border:0;padding:clamp(16px,2.3vw,32px)}
+#proposal .imperial-proposal :is(small,p){font-size:14px;line-height:1.55}
+#proposal .imperial-proposal .pair strong{font-size:clamp(30px,3vw,44px);font-variant-numeric:tabular-nums}
+#proposal .pc-offer-action{padding:0 clamp(16px,2.3vw,32px) 16px}
+#proposal .pc-offer-action a{background:var(--pine);color:white;min-height:52px;border-radius:6px}
+#proposal .pf-proposal-review{margin:0;padding:16px 24px;border:0;background:transparent}
+#proposal .pf-proposal-review li{padding:6px 0}
+#proposal .sg-public-plans{background:none;padding:0;border:0;border-top:1px solid var(--rule)}
+#activation .sg-activation-road article{background:transparent;border:0;border-top:1px solid var(--rule)}
+#activation .sg-activation-road summary{padding:16px 8px;gap:12px}
+#activation .sg-activation-road :is(small,.pf-activation-gate){font-size:14px}
+#activation .sg-activation-road li{margin:0}
+#activation .pf-activation-header{display:none}
+@media(max-width:640px){
+ #activation .sg-activation-road summary{display:grid;grid-template-columns:1fr auto}
+ #activation .sg-activation-road summary::after{grid-column:2;grid-row:1}
+ #proposal .sg-proposal-cover{height:220px}
+}
