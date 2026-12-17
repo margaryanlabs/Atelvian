@@ -18,7 +18,7 @@
     "verify:db:isolated": "node scripts/verify-isolated-db.mjs",
     "verify:sql:source": "node scripts/sql-source-check.mjs",
     "verify:signature": "node scripts/verify-signature-preview.mjs",
-    "verify:signature:unit": "node --test test/private-collection-assets.test.mjs test/private-collection-performance.test.mjs test/private-collection-chapter-navigation.test.mjs test/private-collection-editorial.test.mjs && node scripts/verify-cinematic-motion.cjs"
+    "verify:signature:unit": "node --test test/private-collection-assets.test.mjs test/private-collection-performance.test.mjs test/private-collection-chapter-navigation.test.mjs test/private-collection-editorial.test.mjs test/private-collection-website-studio.test.mjs && node scripts/verify-cinematic-motion.cjs"
   },
   "dependencies": {
     "pg": "8.23.1",
