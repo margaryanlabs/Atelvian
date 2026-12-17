@@ -99,3 +99,28 @@
 .presentation .iv3-journey p{color:var(--iv3-ivory);line-height:1.55;}
 .iv3-journey small,.iv3-journey a{color:var(--iv3-champagne);}
 @media(max-width:480px){.presentation .iv3-journey .tab-bar{grid-template-columns:repeat(2,minmax(0,1fr));}.iv3-journey article{grid-template-columns:1fr;}.iv3-journey-icon{justify-self:start;}}
+
+/* IMP-05B: curated studio presentation. */
+.presentation .iv3-architect{background:var(--iv3-porcelain);color:var(--iv3-ink);border:1px solid var(--iv3-stone);margin-block:2rem;overflow:hidden;text-align:left;}
+.iv3-architect header,.iv3-architect-detail,.iv3-architect footer{padding:clamp(1rem,3vw,2rem);}
+.presentation .iv3-architect h3,.presentation .iv3-architect h4{font-family:var(--iv3-display);font-weight:400;font-size:clamp(1.8rem,4vw,3rem);line-height:1.1;color:var(--iv3-ink);margin:.5rem 0;}
+.presentation .iv3-architect p,.iv3-architect footer{color:var(--iv3-muted);}
+.presentation .iv3-architect .tab-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0;padding:0;}
+.presentation .iv3-architect .tab-bar button{min-height:44px;background:var(--iv3-ivory);color:var(--iv3-ink);border:0;white-space:normal;}
+.presentation .iv3-architect .tab-bar button[aria-pressed=true]{background:var(--iv3-forest);color:var(--iv3-porcelain);}
+.iv3-architect article[hidden]{display:none!important;}
+.iv3-architect-photo{aspect-ratio:16/9;overflow:hidden;}
+.iv3-architect-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+.iv3-swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-block:1rem;}
+.iv3-swatches span{display:flex;flex-direction:column;gap:.5rem;font-size:.75rem;overflow-wrap:anywhere;}
+.iv3-swatches span:before{content:"";height:clamp(2rem,5vw,4rem);background:var(--swatch);border:1px solid #82948755;}
+.iv3-swatches [data-color="#F3F0E7"]{--swatch:#F3F0E7;}
+.iv3-swatches [data-color="#C4AE83"]{--swatch:#C4AE83;}
+.iv3-swatches [data-color="#202C26"]{--swatch:#202C26;}
+.iv3-swatches [data-color="#101C17"]{--swatch:#101C17;}
+.iv3-swatches [data-color="#17382E"]{--swatch:#17382E;}
+.iv3-swatches [data-color="#FAF9F5"]{--swatch:#FAF9F5;}
+.iv3-swatches [data-color="#829487"]{--swatch:#829487;}
+.iv3-swatches [data-color="#52645A"]{--swatch:#52645A;}
+.iv3-architect footer{border-top:1px solid var(--iv3-stone);font-size:.8rem;}
+@media(max-width:600px){.iv3-architect-photo{aspect-ratio:4/3;}.iv3-architect header,.iv3-architect-detail,.iv3-architect footer{padding:1rem;}}
