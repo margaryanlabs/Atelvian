@@ -2820,3 +2820,16 @@ html:has(body.renaissance.presentation){
 }
 @media(max-width:740px){#owner .rn-owner-analysis{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:410px){#owner .rn-owner-kpis{grid-template-columns:minmax(0,1fr)}#owner .rn-owner-kpis article{padding:12px}}
+
+/* W10 · readiness and measurement */
+#growth :is(.pf-growth-mode,.rn-growth-readiness,.sg-growth-actions){background:transparent;border:0;padding:0;margin:0}
+#growth .sg-growth-kpis{gap:12px;margin-block:20px}
+#growth .sg-growth-kpis article{background:#1b332b;padding:16px;border:0;border-radius:8px}
+#growth .sg-growth-kpis article:nth-child(n+3){background:transparent;border:1px solid #62756b}
+#growth .sg-growth-kpis strong{color:var(--gold)}
+#growth :is(.sg-growth-kpis small,.sg-growth-kpis span,.rn-growth-checklist small,.pf-growth-mode small){color:#dae3da;font-size:14px}
+#growth .sg-growth-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding-bottom:12px}
+#growth .sg-growth-actions p{margin:0;font-size:16px}
+#growth details{border-top:1px solid #ffffff38;padding-block:6px}
+#growth .rn-growth-measurements{display:block}
+@media(max-width:380px){#growth .sg-growth-kpis{grid-template-columns:1fr}}

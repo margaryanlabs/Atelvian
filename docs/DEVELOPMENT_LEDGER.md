@@ -541,3 +541,9 @@ Parent `43890f4`. Candidate on `feature/signature-ux-w08-20261217`. Local `npm r
 One workspace disclosure, sample KPIs and queue priority from ownerActionQueue. Added currency and scale to zero-based charts and responsive date and amount labels.
 
 Parent `d865555`. Candidate on `feature/signature-ux-w09-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
+
+### W10 · A22 · Growth Observatory
+
+Distinguish checklist readiness from unavailable measurement. Show the first missing evidence and link to the full plan. Preserve channel data and all five sources.
+
+Parent `dac490c`. Candidate on `feature/signature-ux-w10-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
