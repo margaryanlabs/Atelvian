@@ -179,3 +179,21 @@
 .iv3-worlds .sample.avant-garde{--world-bg:#29233B;--world-ink:#F2DCE5;}
 @media(max-width:1024px){.presentation .iv3-worlds .imperial-atelier{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:600px){.presentation .iv3-worlds .imperial-atelier{grid-template-columns:minmax(0,1fr);}}
+
+/* IMP-07C: distinct editorial compositions, scoped to collection cards. */
+.presentation .iv3-worlds .sample.signature .atelier-photo,
+.presentation .iv3-worlds .sample.wellness .atelier-photo{aspect-ratio:4/5;}
+.presentation .iv3-worlds .sample.heritage>div,
+.presentation .iv3-worlds .sample.imperial>div{text-align:center;align-items:center;}
+.presentation .iv3-worlds .sample.metropolitan strong,
+.presentation .iv3-worlds .sample.urban-loft strong{font-family:var(--iv3-ui);font-weight:600;letter-spacing:-.04em;}
+.presentation .iv3-worlds .sample.coastal .atelier-photo,
+.presentation .iv3-worlds .sample.desert .atelier-photo{aspect-ratio:16/9;}
+.presentation .iv3-worlds .sample.mediterranean>div{border-top:5px solid #B77952;}
+.presentation .iv3-worlds .sample.alpine>div{border-top:5px solid #B69B76;}
+.presentation .iv3-worlds .sample.nordic>div{padding-block:clamp(1.5rem,4vw,3rem);}
+.presentation .iv3-worlds .sample.avant-garde>div{border-inline-start:6px solid #C4AE83;}
+.presentation .iv3-worlds .sample.avant-garde strong{font-style:italic;}
+.presentation .iv3-worlds .sample .atelier-photo{transition:filter var(--iv3-motion),transform var(--iv3-motion);}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.presentation .iv3-worlds .sample:hover .atelier-photo{filter:brightness(1.06);}}
+@media(min-width:1025px){.presentation .iv3-worlds .imperial-atelier{align-items:start;}.presentation .iv3-worlds .sample.imperial{grid-column:span 2;}.presentation .iv3-worlds .sample.imperial .atelier-photo{aspect-ratio:16/9;}}
