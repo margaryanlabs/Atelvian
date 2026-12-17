@@ -208,6 +208,121 @@ function bindStudioTransport(viewer,pageTabs,previews){
  sync();
 }
 
+// P13.5 — short editorial transitions; all content is visible without JavaScript.
+function cinematicAllowed(document,preference,active=true){
+ return active&&!document.hidden&&!preference.matches;
+}
+function stopStudioImageTransition(activeImage){
+ activeImage.pending?.image.removeEventListener('load',activeImage.pending.play);
+ activeImage.pending=null;
+ activeImage.animation?.cancel();
+ activeImage.animation=null;
+}
+function playStudioImageTransition(viewer,preference,activeImage,env){
+ const {document}=env;
+ stopStudioImageTransition(activeImage);
+ if(!cinematicAllowed(document,preference)||!viewer.getClientRects().length)return;
+ const mode=viewer.dataset.sgMode;
+ const device=mode==='mobile'?'.rn-phone':'.rn-browser';
+ const selector='.rn-device-pair:not([hidden]) '+device+' .pf-site-viewport figure img';
+ const image=viewer.querySelector(selector);
+ if(!image?.animate)return;
+ function play(){
+  activeImage.pending=null;
+  if(!cinematicAllowed(document,preference)||viewer.dataset.sgMode!==mode||viewer.querySelector(selector)!==image||!image.complete||!image.naturalWidth)return;
+  const rect=image.getBoundingClientRect(),viewport=image.closest('.pf-site-viewport')?.getBoundingClientRect();
+  if(!viewport||!rect.width||rect.bottom<=Math.max(0,viewport.top)||rect.top>=Math.min(env.window.innerHeight,viewport.bottom))return;
+  const compact=mode==='mobile';
+  const animation=image.animate([{transform:compact?'scale(1.015)':'scale(1.035)'},{transform:'scale(1)'}],{
+   duration:compact?240:420,easing:'cubic-bezier(.2,.72,.22,1)'
+  });
+  activeImage.animation=animation;
+  const clear=()=>{if(activeImage.animation===animation)activeImage.animation=null};
+  animation.onfinish=clear;animation.oncancel=clear;
+ }
+ if(image.complete)play();
+ else{activeImage.pending={image,play};image.addEventListener('load',play,{once:true})}
+}
+function bindStudioMotion(viewer,dialog,pageTabs,env){
+ const {document,window}=env;
+ if(!window.matchMedia)return;
+ const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const activeImage={animation:null,pending:null};
+ const current=()=>pageTabs.findIndex(tab=>tab.getAttribute('aria-pressed')==='true');
+ let selected=current();
+ const stop=()=>stopStudioImageTransition(activeImage);
+ function change(){
+  const index=current();
+  if(index<0||index===selected)return;
+  selected=index;
+  playStudioImageTransition(viewer,preference,activeImage,env);
+ }
+ for(const tab of pageTabs){tab.addEventListener('click',change);tab.addEventListener('keydown',change)}
+ for(const button of viewer.querySelectorAll('[data-sg-mode-button],[data-pf-auto-mode],[data-sg-expand]'))button.addEventListener('click',stop);
+ preference.addEventListener?.('change',stop);
+ document.addEventListener('visibilitychange',stop);
+ window.addEventListener('pagehide',stop);
+ window.addEventListener('resize',stop,{passive:true});
+ dialog.addEventListener('close',stop);
+ if(window.MutationObserver){
+  const modalObserver=new window.MutationObserver(stop);
+  for(const modal of document.querySelectorAll('dialog'))modalObserver.observe(modal,{attributes:true,attributeFilter:['open']});
+ }
+}
+function installEditorialMotion(root,env){
+ const {document,window}=env;
+ if(!root||!window.IntersectionObserver||!window.matchMedia)return;
+ const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const targets=[...root.querySelectorAll('.scene:not(.arrival) .rn-editorial-head,.rn-identity-gallery figure img,.rn-proposal-layout figure img,.rn-finale-center h2')];
+ if(!targets.length)return;
+ const dialogs=[...document.querySelectorAll('dialog')];
+ const seen=new Set(),running=new Map();
+ let active=true;
+ const allowed=()=>cinematicAllowed(document,preference,active)&&!dialogs.some(dialog=>dialog.open);
+ function finish(node){
+  const animation=running.get(node);
+  if(animation){running.delete(node);animation.cancel()}
+  if(seen.has(node))observer.unobserve(node);
+ }
+ const observer=new window.IntersectionObserver(entries=>{
+  if(!allowed())return;
+  for(const entry of entries){
+   const node=entry.target;
+   if(!entry.isIntersecting||entry.intersectionRatio<.12){
+    if(running.has(node))finish(node);
+    continue;
+   }
+   if(seen.has(node))continue;
+   seen.add(node);
+   const photo=node.tagName==='IMG';
+   if(!node.animate||node.matches(':focus-within')||(photo&&(!node.complete||!node.naturalWidth))){observer.unobserve(node);continue}
+   const compact=window.matchMedia('(max-width: 600px)').matches;
+   const from=photo?(compact?'scale(1.02)':'scale(1.045)'):(compact?'translateY(6px)':'translateY(10px)');
+   const duration=photo?(compact?340:720):(compact?260:480);
+   const animation=node.animate([{transform:from},{transform:photo?'scale(1)':'translateY(0)'}],{duration,easing:'cubic-bezier(.2,.72,.22,1)'});
+   running.set(node,animation);
+   const clear=()=>{if(running.get(node)===animation){running.delete(node);observer.unobserve(node)}};
+   animation.onfinish=clear;animation.oncancel=clear;
+  }
+ },{threshold:.12});
+ function sync(){
+  observer.disconnect();
+  if(!allowed()){for(const node of running.keys())finish(node);return}
+  for(const node of targets)if(!seen.has(node)||running.has(node))observer.observe(node);
+ }
+ for(const node of targets)node.addEventListener('focusin',()=>{seen.add(node);finish(node)});
+ preference.addEventListener?.('change',sync);
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pagehide',()=>{active=false;sync()});
+ window.addEventListener('pageshow',()=>{active=true;sync()});
+ for(const dialog of dialogs)dialog.addEventListener('close',sync);
+ if(window.MutationObserver){
+  const modalObserver=new window.MutationObserver(sync);
+  for(const dialog of dialogs)modalObserver.observe(dialog,{attributes:true,attributeFilter:['open']});
+ }
+ sync();
+}
+
 function studioViewportState(viewer){
  const device=viewer.dataset.sgMode==='mobile'?'.rn-phone':'.rn-browser';
  const node=viewer.querySelector('.rn-device-pair:not([hidden]) '+device+' .pf-site-viewport');
@@ -275,6 +390,7 @@ for(const host of all('[data-sg-viewer-host]')){
     tab.addEventListener('keydown',rememberViewport,true);
     tab.addEventListener('keydown',()=>{restoreViewport();rememberViewport()});
   }
+  bindStudioMotion(viewer,dialog,pageTabs,{document,window});
   dialog.addEventListener('click',rememberViewport,true);
   dialog.addEventListener('cancel',rememberViewport);
   // Internal site navigation delegates to the existing page switcher, preserving
@@ -748,6 +864,8 @@ if(scenes.length) {
     if(event.key==='ArrowLeft'){event.preventDefault();prev.click()}
   });
 }
+
+installEditorialMotion(get('body.renaissance.presentation main#content'),{document,window});
 
 // S09: use the browser's native print dialog; never send or store a proposal externally.
 for(const button of all('[data-sg-print]'))button.addEventListener('click',()=>window.print());
