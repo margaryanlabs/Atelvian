@@ -2795,3 +2795,28 @@ html:has(body.renaissance.presentation){
  #invisible .sg-ops-stages{display:flex;flex-wrap:wrap}
  #invisible .sg-ops-stages button{flex:1 1 95px;padding:6px}
 }
+
+/* W09 · sample office */
+.renaissance.presentation :is(#owner,#growth).rn-opening{background:#10231e;color:var(--paper)}
+.presentation :is(#owner,#growth) .rn-editorial-head h2 i,.presentation :is(#owner,#growth) .rn-kicker{color:var(--gold)}
+#owner .rn-owner-preview{display:flex;flex-direction:column;background:transparent;border:0;gap:12px}
+#owner .pc-workspaces{border-bottom:1px solid #ffffff38}
+#owner .pc-workspaces summary{justify-content:flex-start;font-size:16px}
+#owner .rn-owner-preview-side{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:none;border:0}
+#owner .rn-owner-preview-side a{font-size:14px;min-height:44px}
+#owner .rn-owner-preview-main{background:none;padding:0}
+#owner :is(.rn-owner-card,.rn-owner-kpis article){background:#1b332b;border:0;border-radius:8px}
+#owner .rn-owner-kpis strong{color:var(--gold);font-variant-numeric:tabular-nums}
+#owner .pc-priority,#owner .pc-axis{font-size:14px;color:#d6dfd9;margin-block:8px}
+#owner .sg-exec-chart{container-type:inline-size}
+#owner .sg-exec-bar rect{fill:var(--gold)}
+#owner .sg-exec-donut circle[pathLength]{stroke:var(--gold)}
+#owner .sg-exec-bar strong,#owner .rn-owner-preview small{font-size:14px;color:#eff2ed}
+#owner .sg-exec-bars{padding:0}
+@container(max-width:630px){
+ #owner .sg-exec-bars{display:grid;grid-template-columns:1fr;grid-auto-flow:row;gap:6px}
+ #owner .sg-exec-bar{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff30;padding:6px 0}
+ #owner .sg-exec-bar svg{height:24px;width:36px}
+}
+@media(max-width:740px){#owner .rn-owner-analysis{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:410px){#owner .rn-owner-kpis{grid-template-columns:minmax(0,1fr)}#owner .rn-owner-kpis article{padding:12px}}
