@@ -20,7 +20,7 @@ import {findPublicHotel} from './hotels.mjs';
 import {renderLanding,renderHotel} from './render.mjs';
 import {createOwnerExperience} from './owner-experience.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
-const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');
+const css=(await readFile(new URL('../public/styles.css',import.meta.url),'utf8'))+'\n'+(await readFile(new URL('../public/ux-refinement.css',import.meta.url),'utf8'));
 export function createServer({application=null,imperial=null,leadIntake=null,privateStudio=null,unity=null,account=null,runtimeMode='development-preview'}={}) {
  if(!['development-preview','isolated-staging'].includes(runtimeMode))throw Error('Unsupported runtime mode');
  const ownerExperience=createOwnerExperience();
@@ -50,15 +50,15 @@ export function createServer({application=null,imperial=null,leadIntake=null,pri
   if(path==='/composer-demo')return send(200,'text/html; charset=utf-8',renderComposerDemo((req.url??'').split('?').slice(1).join('?')));
   if(path==='/workspace-demo')return await ownerExperience.page((req.url??'').split('?').slice(1).join('?')).then(result=>send(result.status,'text/html; charset=utf-8',result.html));
   const query=(req.url??'').split('?').slice(1).join('?');
-  if(path==='/welcome')return send(200,'text/html; charset=utf-8',renderWelcome(query));
+  if(path==='/welcome')return send(200,'text/html; charset=utf-8',renderWelcome(query,{accountEnabled:!!account,presentationEnabled:!!leadIntake}));
   if(path==='/request-demo')return send(200,'text/html; charset=utf-8',renderRequestPage({enabled:!!leadIntake,token:randomUUID()}));
   if(path==='/request-privacy')return send(200,'text/html; charset=utf-8',leadIntake?leadIntake.privacyPage():renderRequestPrivacy());
   if(path==='/growth-demo')return send(200,'text/html; charset=utf-8',renderGrowthExperience(query));
   if(path==='/staff-demo'){const result=staffExperiencePage(query);return send(result.status,'text/html; charset=utf-8',result.html)}
   if(path==='/guest-demo')return await guestExperiencePage(query).then(result=>send(result.status,'text/html; charset=utf-8',result.html));
   if(path==='/booking-demo')return send(200,'text/html; charset=utf-8',renderBookingDemo(query));
-  if(path==='/pricing'||path==='/experience')return send(200,'text/html; charset=utf-8',renderCommercialPage(path,query));
-  if(path==='/')return send(200,'text/html; charset=utf-8',renderLanding(query));
+  if(path==='/pricing'||path==='/experience')return send(200,'text/html; charset=utf-8',renderCommercialPage(path,query,{accountEnabled:!!account}));
+  if(path==='/')return send(200,'text/html; charset=utf-8',renderLanding(query,{accountEnabled:!!account}));
   const match=/^\/demo\/([a-z0-9-]+)$/.exec(path);
   if(match){const hotel=findPublicHotel(match[1]);if(hotel)return send(200,'text/html; charset=utf-8',renderHotel(hotel,query));}
   return send(404,'text/plain; charset=utf-8','Not found');

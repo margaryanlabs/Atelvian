@@ -51,7 +51,8 @@ try{
   }
   await evaluate("window.scrollTo({top:0,behavior:'instant'})");
  };
- const routes=['/','/pricing','/experience','/welcome','/booking-demo','/guest-demo','/workspace-demo','/staff-demo','/growth-demo?view=discovery','/brand-demo','/composer-demo','/demo/ivory-house'];
+ const welcomeRoutes=['/welcome','/welcome?intent=create','/welcome?intent=create&kind=boutique','/welcome?intent=create&kind=boutique&size=medium','/welcome?intent=create&kind=boutique&size=medium&goal=bookings','/welcome?intent=create&kind=boutique&size=medium&goal=bookings&collection=signature'];
+ const routes=['/','/pricing','/experience',...welcomeRoutes,'/booking-demo','/guest-demo','/workspace-demo','/staff-demo','/growth-demo?view=discovery','/brand-demo','/composer-demo','/demo/ivory-house'];
  const groups=['magnum-transformation','li-architect','r2-web-page','r2-web-device','r2-guest','r2-service','r2-brand','r2-command','r2-ops','r2-growth','r2-core'];
  const metrics=()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,ids:[...document.querySelectorAll('[id]')].map(x=>x.id),missingAnchors:[...document.querySelectorAll('a[href^="#"]')].map(x=>x.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id)),badLabels:[...document.querySelectorAll('label[for]')].map(x=>x.htmlFor).filter(id=>!document.getElementById(id)),missingAlt:[...document.images].filter(x=>!x.hasAttribute('alt')).length});
  for(const width of report.widths){
@@ -104,6 +105,15 @@ try{
      const links=await audit('.ren-header .ga-wordmark,.ren-header .ga-wordmark span,.ren-navigation a,.ren-header-actions .ga-link,.ren-header-actions .ga-nav-cta',null,'.ren-header');
      check(links.length>=8&&links.every(x=>x.ratio>=4.5&&x.inside),label+' I01 header contrast and geometry',links);
     }
+   }
+   if(welcomeRoutes.includes(route)){
+    const step=welcomeRoutes.indexOf(route);
+    const journey=await evaluate(`(()=>{const p=document.querySelector('.ux-wizard'),current=p.querySelectorAll('[aria-current="step"]'),actions=[...p.querySelectorAll('.welcome-options>a,.welcome-collections>a,.ux-review-actions>a,.welcome-bottom>a')];return {steps:p.querySelectorAll('.welcome-progress li').length,current:current.length,completed:p.querySelectorAll('[data-complete]').length,options:p.querySelectorAll('.welcome-options>a,.welcome-collections>a').length,controls:actions.map(a=>{const b=a.getBoundingClientRect();return {height:b.height,inside:b.left>=-1&&b.right<=innerWidth+1}}),firstTwo:[...p.querySelectorAll('.welcome-options>a')].slice(0,2).map(a=>a.getBoundingClientRect().bottom),primary:p.querySelector('.ux-review-actions>.ga-button:not(.ga-secondary)')?.getAttribute('href')??null,accountLinks:p.querySelectorAll('a[href^="/account/"]').length}})()`);
+    check(journey.steps===6&&journey.current===1&&journey.completed===step,label+' R01 six-step semantics',journey);
+    check(journey.controls.every(x=>x.height>=44&&x.inside),label+' R01 controls in viewport width with 44px targets',journey.controls);
+    if(step<4)check(journey.options===(step===0?3:4)&&journey.firstTwo.length===2&&journey.firstTwo.every(y=>y<=height+1),label+' R01 first two choices visible',journey.firstTwo);
+    if(step===4)check(journey.options===12,label+' R01 all design concepts',journey.options);
+    if(step===5)check(journey.primary==='/composer-demo?collection=signature'&&journey.accountLinks===0,label+' R01 review primary and preview capability boundary',journey);
    }
    if(route.startsWith('/growth-demo')){
     const links=await audit('.growth-nav a',null,'.growth-nav');

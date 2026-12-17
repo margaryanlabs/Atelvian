@@ -70,3 +70,24 @@ Original full register preserved in DEVELOPMENT_LEDGER_V1.md and MASTER_PLAN_V1.
 | RENAISSANCE 2.0 / L17–L20 | IN_PROGRESS | engine selectors, concept stories, Professional-first membership, finale and FAQ; build and browser QA pending |
 | Remaining G/A/F | NOT_STARTED | no independent implementation evidence |
 No live activation, SOMI changes or paid resources. Production gate unchanged.
+
+## UX REFINEMENT R01 — video audit follow-through (2026-12-17)
+Base: feature/magnum-grand-experience @ f207a33ea319c9d33d895eee33bca8afa4c989fb. Isolated review branch: feature/ux-renaissance-r01. No production, Render, paid resource, SOMI, data, rate, permission, database, booking, or provider changes. Stable L01–L20, room scenarios, all twelve collections, prices and calculation formulas are preserved. Current native renderer remains dependency-free and script-free on public pages.
+
+| Audit scope | Cycle status | Evidence / outstanding acceptance |
+|---|---|---|
+| S00 / baseline | TESTED (native) | Materialized actual source/tree from exact GitHub base; 389/389 original Node tests on Node v24.24.0. Git CLI checkout unavailable; repository tree and branch ref verified through connector. Full browser baseline unavailable. |
+| S01 / design system, accessibility | IN_PROGRESS | Scoped compact wizard, original brand tokens, hover/pressed/focus and reduced motion rules; 6 segment progress and responsive option grids. Need computed contrast, zoom, assistive tech and real-device verification. |
+| S02 / global navigation | IN_PROGRESS | Added Discover handoff alongside existing Create/Operate/Grow/Pricing; public navigation only advertises sign-in when account handler is present. Existing 20 anchors and link gate preserved. Landing narrative pending. |
+| S03 / guided concept and private access | TESTED (native) | F01–F05: six steps, 12 design options, concise summary, single primary action based on real runtime capability. Preview directs to existing design; enabled runtime retains collection handoff to register/login. Disabled request flows labelled honestly. Visual acceptance pending. |
+| S04 / Architect, Website Studio, 12 Worlds, Brand Studio | IN_PROGRESS | F07/F12: deliberately non-scripted labeled media placeholder, existing credits and fixed dimensions; arrival guest reference gets low-priority eager loading. Doesn't detect decode failure, offer retry, or certify external media availability; browser QA and studio restructuring pending. |
+| S05 / Reserve, accommodation, membership | NOT_STARTED | No business changes; existing native tests pass. |
+| S06 / Guest Space, Synapse, Physical Collection | NOT_STARTED | Full-screen shell and presentation pending. |
+| S07 / Command, Living Hotel, Commerce | NOT_STARTED | Existing workflow and DND semantics remain unchanged. |
+| S08 / Growth, economics | NOT_STARTED | Existing ROI/Growth native tests pass; UI redesign pending. |
+| S09 / Core, stories, finale | NOT_STARTED | Existing scenes preserved. |
+| S10 / motion, performance and device QA | BLOCKED (browser) | Browser verification script now includes all six wizard states across its 10 viewport widths. Executed but reported Chromium exited before debugging; 0 screenshots or scene captures. Actual Desktop/Tablet/Mobile/Fold open-close, WebKit, contrast and field performance remain unverified. |
+
+Native verification: `npm run verify:release` passed 217 module syntax checks, SQL delimiter guard for 32 source files, local QR reference match, 396/396 Node tests (0 failed/skipped/cancelled). Existing full 389-test baseline passed separately. Updated two existing tests to assert the intentional preview/auth-enabled branches rather than an unconditional unavailable sign-in, adding assertions for both paths; seven new R01 tests. Published-link gate checks 272 hrefs / 228 local HTTP destinations and fragments. Unchanged direct account endpoint returns 503 when disabled; public request POST remains closed by default; CSP unchanged. Native checks are not live or visual validation.
+
+Files: src/welcome-experience.mjs, src/commercial-experience.mjs, src/render.mjs, src/experience.mjs, src/server.mjs, src/collections-royale.mjs, src/grand-arrival.mjs, public/ux-refinement.css, scripts/verify-magnum-browser.mjs, test/ux-refinement.test.mjs, test/imperial-cinematic.test.mjs, test/private-world.test.mjs and this ledger. Next: secure browser runner or authorized preview environment for current visual acceptance; continue workspace shell / gallery and navigation without claiming full 10/10 or stage acceptance.

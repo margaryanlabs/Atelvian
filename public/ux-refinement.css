@@ -1,0 +1,80 @@
+/* ATELVIAN UX R01 — guided concept and editorial media.
+   Appended after the existing theme; scopes preserve all hotel-specific identities. */
+.welcome-page{
+  --ux-ink:#101917;--ux-forest:#234338;--ux-ivory:#f5f1e8;
+  --ux-paper:#fcfaf4;--ux-muted:#536159;--ux-line:#d8d3c6;--ux-champagne:#c9ad7f;
+}
+.welcome-page main>.welcome-shell:has(.ux-wizard){
+  max-width:1248px;min-height:0;padding:clamp(1.25rem,3.4vw,3.5rem) clamp(1rem,4vw,3.5rem) clamp(2rem,5vw,4.5rem);
+}
+.welcome-page .ux-wizard{min-width:0;color:var(--ux-ink)}
+.welcome-page .ux-wizard>.ga-kicker{margin:0 0 .95rem;color:var(--ux-muted);font-size:.75rem;line-height:1.4;letter-spacing:.10em}
+.welcome-page .ux-wizard>h1{font-size:clamp(2rem,4.8vw,4.1rem);line-height:1.1;letter-spacing:-.025em;max-width:26ch;margin:0 0 .625rem;text-wrap:balance}
+.welcome-page .ux-wizard>.welcome-lead{margin:0 0 clamp(1.25rem,3vw,2.25rem);font-size:1rem;line-height:1.55;color:var(--ux-muted);max-width:60ch}
+.welcome-page .ux-journey-progress{margin:0 0 clamp(1.25rem,3vw,2rem)}
+.welcome-page .ux-journey-heading{display:flex;justify-content:space-between;gap:1rem;align-items:center;color:var(--ux-forest);font-size:.875rem;line-height:1.4}
+.welcome-page .ux-journey-heading>span{color:var(--ux-muted)}
+.welcome-page .ux-wizard .welcome-progress{grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;margin:.55rem 0 0;padding:0}
+.welcome-page .ux-wizard .welcome-progress li{display:flex;gap:.35rem;align-items:center;border-top:3px solid var(--ux-line);padding:.45rem 0 0;color:var(--ux-muted);min-width:0;font-size:.75rem;line-height:1.3}
+.welcome-page .ux-wizard .welcome-progress li[data-complete]{border-color:#8da294;color:#365449}
+.welcome-page .ux-wizard .welcome-progress li[aria-current]{border-color:var(--ux-forest);color:var(--ux-forest);font-weight:700}
+.welcome-page .ux-wizard .welcome-progress li span{font:inherit;letter-spacing:0}
+.welcome-page .ux-progress-number{font-variant-numeric:tabular-nums}
+.welcome-page .ux-wizard .welcome-options{gap:.75rem;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.welcome-page .ux-wizard .welcome-options>a{display:flex;align-items:center;gap:1rem;justify-content:space-between;padding:clamp(1rem,2.2vw,1.75rem);min-height:112px;background:var(--ux-paper);border:1px solid var(--ux-line);border-radius:5px;color:var(--ux-ink);-webkit-tap-highlight-color:rgba(21,54,44,.14);transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+.welcome-page .ux-option>div{min-width:0}
+.welcome-page .ux-wizard .welcome-options h2,.welcome-page .ux-wizard .welcome-collections h2{font-size:clamp(1.3rem,2.5vw,1.85rem);line-height:1.2;margin:0 0 .35rem;text-wrap:balance;overflow-wrap:anywhere}
+.welcome-page .ux-wizard .welcome-options p,.welcome-page .ux-wizard .welcome-collections p{font-size:.9375rem;line-height:1.55;color:var(--ux-muted);margin:0;overflow-wrap:anywhere}
+.welcome-page .ux-wizard .welcome-arrow{position:static;display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid var(--ux-line);border-radius:50%;font-size:1.15rem;color:var(--ux-forest);background:var(--ux-ivory)}
+.welcome-page .ux-wizard .welcome-options>a:hover,.welcome-page .ux-wizard .welcome-collections>a:hover{border-color:var(--ux-forest);background:#edf1e9}
+.welcome-page .ux-wizard .welcome-options>a:active,.welcome-page .ux-wizard .welcome-collections>a:active{background:#dce8dd;border-color:var(--ux-forest)}
+.welcome-page .ux-wizard :is(a,button):focus-visible{outline:3px solid var(--ux-forest);outline-offset:3px}
+.welcome-page .ux-wizard .welcome-collections{gap:.8rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.welcome-page .ux-wizard .welcome-collections>a{display:flex;flex-direction:column;min-width:0;border-color:var(--ux-line);border-radius:5px;overflow:hidden;background:var(--ux-paper)}
+.welcome-page .ux-wizard .welcome-collections>a>div:last-child{display:flex;flex-direction:column;gap:.45rem;padding:1rem;flex:1}
+.welcome-page .ux-collection-action{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:auto;padding-top:.5rem;border-top:1px solid var(--ux-line);color:var(--ux-forest);font-size:.875rem;font-weight:600;min-height:44px}
+.welcome-page .ux-wizard .welcome-review{align-items:start;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.welcome-page .ux-wizard .welcome-review>article,.welcome-page .ux-wizard .welcome-review>aside{background:var(--ux-paper);border:1px solid var(--ux-line);border-radius:5px;overflow:hidden}
+.welcome-page .ux-wizard .welcome-review h2{font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.15;margin:.35rem 0 .8rem}
+.welcome-page .ux-wizard .welcome-review :is(aside,.welcome-concept>div:last-child){padding:clamp(1rem,2.5vw,1.75rem)}
+.welcome-page .ux-wizard .welcome-review dl{margin:1rem 0}
+.welcome-page .ux-wizard .welcome-review dl>div{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:.5rem;padding:.7rem 0}
+.welcome-page .ux-wizard .welcome-review dt{font-size:.875rem;color:var(--ux-muted)}
+.welcome-page .ux-wizard .welcome-review dd{font-size:.9375rem;line-height:1.5}
+.welcome-page .ux-wizard .welcome-review dl>.ux-recommended-plan{margin-top:.65rem;padding:.85rem;background:#e9eee6;border:0;border-left:3px solid var(--ux-forest)}
+.welcome-page .ux-review-actions{display:grid;gap:.5rem;margin-top:.75rem}
+.welcome-page .ux-review-actions>.ga-button{width:100%;margin:0;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;background:var(--ux-forest);color:#fffdf8;border:1px solid var(--ux-forest);text-decoration:none}
+.welcome-page .ux-review-actions>.ga-secondary{background:transparent;color:var(--ux-forest)}
+.welcome-page .ux-review-links{display:flex;flex-wrap:wrap;gap:.375rem 1rem}
+.welcome-page .ux-review-actions .ga-link{min-height:44px;display:inline-flex;align-items:center;gap:.3rem;color:var(--ux-forest)}
+.welcome-page .ux-preview-notice{font-size:.875rem;line-height:1.5;background:#f1eee3;color:#34473c;padding:.8rem;margin:.7rem 0;border-left:2px solid var(--ux-forest)}
+.welcome-page .ux-wizard .welcome-review .ga-note{font-size:.875rem;line-height:1.5;color:var(--ux-muted)}
+.welcome-page .ux-wizard .welcome-bottom{margin-top:1.25rem;gap:.6rem;justify-content:space-between}
+.welcome-page .ux-wizard .welcome-bottom>a{min-height:44px;display:inline-flex;align-items:center;gap:.35rem;color:var(--ux-forest)}
+.welcome-page .ux-wizard .welcome-bottom>a:last-child{margin-inline-start:auto}
+/* The image overlays a labeled, non-animated placeholder. No script or external
+   dependencies; the original credits remain visible. This does not claim to detect
+   network failures. It remains readable while the image has no pixels. */
+.royale-photo>.ux-media-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.25rem;padding:.65rem;text-align:center;color:#34493d;background:#e5dfd1;pointer-events:none;font:600 .75rem/1.3 Arial,sans-serif;letter-spacing:.02em}
+.royale-photo>.ux-media-placeholder>span:last-child{font-size:.6875rem;font-weight:400;color:#536159}
+.royale-photo>img{position:relative;z-index:1}
+.royale-photo>figcaption{z-index:2}
+@media(max-width:699px){
+ .welcome-page .ux-wizard .welcome-options,.welcome-page .ux-wizard .welcome-review{grid-template-columns:minmax(0,1fr)}
+ .welcome-page .ux-wizard .welcome-collections{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .welcome-page .ux-wizard .welcome-options>a{min-height:96px}
+ .welcome-page .ux-wizard .welcome-progress li{padding:.2rem 0 0;justify-content:center;min-height:4px}
+ .welcome-page .ux-wizard .welcome-progress .ux-progress-number,.welcome-page .ux-wizard .welcome-progress .ux-progress-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .welcome-page .ux-wizard .welcome-collections>a>div:last-child{padding:.8rem}
+ .welcome-page .ux-wizard .welcome-collections h2{font-size:1.3rem}
+ .welcome-page .ux-wizard .welcome-collections p{font-size:.875rem}
+}
+@media(max-width:380px){.welcome-page .ux-wizard .welcome-collections{grid-template-columns:minmax(0,1fr)}.welcome-page .ux-wizard .welcome-review dl>div{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.welcome-page .ux-wizard :is(.welcome-options>a,.welcome-collections>a){transition:none}}
+/* Keep media internals out of neighbouring editorial overlay stacking contexts. */
+.royale-photo{isolation:isolate}
+@media(min-width:961px) and (max-width:1200px){
+  .grand-arrival.sovereign .ren-header{gap:.75rem;padding-inline:clamp(1.25rem,3vw,2.5rem)}
+  .grand-arrival.sovereign .ren-header .ren-navigation{gap:clamp(.45rem,1.6vw,1.2rem)}
+  .grand-arrival.sovereign .ren-header .ren-navigation a{font-size:.825rem}
+}
