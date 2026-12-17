@@ -523,3 +523,9 @@ Parent `6cfd2cb`. Candidate on `feature/signature-ux-w05-20261217`. Local `npm r
 Read monthly and first-year estimates first, with paired scales and direct share delta. Expand assumptions and fee comparison without changing economics.
 
 Parent `25e83cd`. Candidate on `feature/signature-ux-w06-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
+
+### W07 · A16 · Guest OS
+
+Promoted stay, concierge and service requests. Six more destinations remain in native disclosure. Responsive phone labels and a direct workspace link beside the QR.
+
+Parent `19f35b4`. Candidate on `feature/signature-ux-w07-20261217`. Local `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs` passed (ℹ pass 43,58 deterministic assertions passed,ℹ pass 28). Browser matrix and outstanding gates tracked under W14. Physical Fold not tested. No release. Roll back by reverting the package commit in reverse stack order.
