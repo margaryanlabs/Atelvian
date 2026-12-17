@@ -23,6 +23,7 @@ async function verifyPrivateFixtures(){
    fixture.name=name;
    fixture.logo=slug==='qa-alpha'?'QA':'QB';
    if(slug==='qa-alpha'){
+    fixture.offer={...fixture.offer,setup:0,currency:'EUR'};
     fixture.rooms=[{...fixture.rooms[0],count:6,photo:fixture.photos.hero}];
     fixture.services=[];
     for(const key of Object.keys(fixture.photos))fixture.photos[key]=fixture.photos.hero;
@@ -94,7 +95,7 @@ async function verifyPrivateFixtures(){
   check((await send('accept',{nonce,consent:'on',monthly:'1',setup:'123'})).status===303,'private nonbinding acceptance recorded');
   const receipt=await get('qa-alpha/receipt',{cookie:a.cookie});
   const saved=JSON.parse(receipt.body);
-  check(receipt.status===200&&receipt.headers.get('cache-control')==='no-store'&&saved.demo===false&&saved.monthly===profile.offer.monthly&&saved.setup===profile.offer.setup&&saved.intent==='nonbinding_project_discussion','server controlled private acceptance, no contract or payment');
+  check(receipt.status===200&&receipt.headers.get('cache-control')==='no-store'&&saved.demo===false&&saved.monthly===profile.offer.monthly&&saved.setup===0&&saved.currency==='EUR'&&saved.intent==='nonbinding_project_discussion','server controlled private acceptance, no contract or payment');
   check((await get('qa-beta/receipt',{cookie:b.cookie})).status===404,'receipt isolated across properties');
   // A key rotation revokes the existing invitation and session.
   await issue(join(root,'qa-alpha'));

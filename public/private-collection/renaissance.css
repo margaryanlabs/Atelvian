@@ -3100,3 +3100,14 @@ html:has(.presentation.renaissance){
  #ecosystem .sg-step-detail,#invisible .sg-ops-panel:not([hidden]){animation:pc-reveal .32s ease-out}
  @keyframes pc-reveal{from{opacity:.55;transform:translateY(4px)}}
 }
+
+#revenue .pc-exchange{grid-template-columns:1fr;gap:8px;margin-top:18px}
+#revenue .pf-finance-threshold[hidden]{display:none}
+#proposal .sg-proposal-document{border:1px solid var(--rule);box-shadow:0 14px 36px #10231e0d}
+#proposal .imperial-proposal-head{padding-bottom:18px;border-bottom:1px solid var(--rn-gold)}
+#proposal .imperial-proposal-head .eyebrow{font-size:12px;letter-spacing:.14em}
+#proposal .imperial-proposal-head h3{font:400 clamp(36px,4.5vw,70px)/1.05 var(--rn-serif);margin:16px 0 10px}
+#proposal .imperial-proposal .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:18px;padding-block:20px}
+#proposal .imperial-proposal .pair strong{display:block;margin:.2em 0;letter-spacing:-.025em}
+#proposal .pf-proposal-review{border-top:1px solid var(--rule)}
+#proposal .sg-proposal-cover img{object-position:48% center}

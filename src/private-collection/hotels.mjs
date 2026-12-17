@@ -6,6 +6,7 @@ import {supportedLocales} from '../locale.mjs';
 import {collections} from '../collections.mjs';
 import {designProfile} from '../design-engine.mjs';
 import {buildGrowthPassport} from '../growth-passport.mjs';
+import {commercialPlans} from './plans.mjs';
 import sample from './preview.json' with {type:'json'};
 
 export const designs = ['signature','heritage','metropolitan','coastal','imperial','mediterranean','alpine','nordic','urban-loft','wellness','desert','avant-garde'].map(id => ({
@@ -47,8 +48,16 @@ export function hotel(config) {
   for(const k of ['breakfast','wifi_help','checkout']) localized(h.facts[k]);
   for(const k of ['title','description','query','answer','source']) localized(discovery[k],k==='title'?160:700);
   for(const s of [brand.headline,brand.story,h.policy,offer.scope,offer.terms,h.location]) localized(s);
-  label(offer.plan,60); amount(offer.setup); amount(offer.monthly);
-  check(offer.currency===h.currency && /^[A-Z]{3}$/.test(offer.currency));
+  label(offer.plan,60);
+  // A supplied price (including zero) is contractual. Never merge partial
+  // overrides with the defaults or silently switch a negotiated currency.
+  if(!['currency','monthly','setup'].some(key=>Object.hasOwn(offer,key))){
+    const plan=commercialPlans.find(item=>item.name===offer.plan);
+    check(plan);
+    Object.assign(offer,{setup:plan.setup,monthly:plan.monthly,currency:'USD'});
+  }
+  amount(offer.setup); amount(offer.monthly);
+  check(typeof offer.currency==='string' && /^[A-Z]{3}$/.test(offer.currency));
   const dna = createHotelDNA({...h, locale:languages[0],roomCount:rooms.reduce((sum,r)=>sum+r.count,0)});
   return {...h,...dna,media:new Set([...Object.values(h.photos),...rooms.map(r=>r.photo),
     ...services.map(s=>s.photo),h.logoPhoto].filter(Boolean))};

@@ -812,12 +812,18 @@ const imperialROI=get('[data-imperial-roi]');
 if(imperialROI) {
   const fields=Object.fromEntries([...imperialROI.querySelectorAll('[data-roi-field]')].map(el=>[el.dataset.roiField,el]));
   const money=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:imperialROI.dataset.currency});
+  const exchange=imperialROI.querySelector('[data-exchange]');
   const val=key=>{const el=fields[key],n=Number(el.value);return Number.isFinite(n)?Math.min(Number(el.max),Math.max(Number(el.min),n)):0};
   const update=()=>{
     const adr=val('adr'),occupancy=val('occupancy'),otaShare=val('otaShare'),commission=val('commission'),shift=val('shift');
-    const net=Number(imperialROI.dataset.rooms)*30*adr*occupancy/100*otaShare/100*shift/100*commission/100-Number(imperialROI.dataset.cost);
+    const rate=!exchange?1:exchange.validity.valid&&exchange.valueAsNumber>0?exchange.valueAsNumber:0;
+    const cost=Number(imperialROI.dataset.cost)*rate,setup=Number(imperialROI.dataset.setup)*rate;
+    for(const el of imperialROI.querySelectorAll('[data-gross-caption]')){
+      el.textContent=rate?el.dataset.netCaption:el.dataset.grossCaption;
+    }
+    const net=Number(imperialROI.dataset.rooms)*30*adr*occupancy/100*otaShare/100*shift/100*commission/100-cost;
     imperialROI.querySelector('[data-savings]').value=money.format(net);
-    imperialROI.querySelector('[data-year]').textContent=money.format(net*12-Number(imperialROI.dataset.setup));
+    imperialROI.querySelector('[data-year]').textContent=money.format(net*12-setup);
     fields.shift.previousElementSibling.value=shift+'%';
     const before=100-otaShare,after=before+otaShare*shift/100;
     imperialROI.querySelector('[data-direct-before]').textContent=before.toFixed(1)+'%';
@@ -834,17 +840,18 @@ if(imperialROI) {
       imperialROI.querySelector('[data-rn-gross]').textContent=money.format(saving);
       for(const row of imperialROI.querySelectorAll('[data-pf-scenario]')){
         const n=Number(row.dataset.pfScenario);
-        const monthly=current*n/100-Number(imperialROI.dataset.cost);
+        const monthly=current*n/100-cost;
         row.querySelector('[data-pf-net]').textContent=money.format(monthly);
-        row.querySelector('[data-pf-year]').textContent=money.format(monthly*12-Number(imperialROI.dataset.setup));
+        row.querySelector('[data-pf-year]').textContent=money.format(monthly*12-setup);
         row.classList.toggle('selected',n===shift);
       }
       const threshold=imperialROI.querySelector('[data-pf-break-even]');
-      const cost=Number(imperialROI.dataset.cost);
+      if(threshold)threshold.closest('.pf-finance-threshold').hidden=!rate;
       if(threshold)threshold.textContent=cost===0?'0%':current>0&&cost<=current?(cost/current*100).toFixed(1)+'%':'—';
       for(const button of imperialROI.querySelectorAll('[data-rn-preset]'))button.setAttribute('aria-pressed',String(Number(button.dataset.rnPreset)===shift));
     }
   };
+  exchange?.addEventListener('input',update);
   for(const el of Object.values(fields)){el.addEventListener('input',update);el.addEventListener('change',()=>{el.value=val(el.dataset.roiField);update()})}
   for(const button of imperialROI.querySelectorAll('[data-rn-preset]'))button.addEventListener('click',()=>{fields.shift.value=button.dataset.rnPreset;update()});
   update();
@@ -1082,6 +1089,7 @@ for(const lab of all('[data-pf-growth-lab]')){
     lab.querySelector('[data-pf-lab-ctr]').textContent=i?(100*c/i).toFixed(1)+'%':'—';
     lab.querySelector('[data-pf-lab-conversion]').textContent=c?(100*q/c).toFixed(1)+'%':'—';
   }
+  exchange?.addEventListener('input',update);
   for(const el of Object.values(fields)){el.addEventListener('input',()=>update());el.addEventListener('change',()=>update(true))}
   lab.querySelector('[data-pf-lab-reset]').addEventListener('click',()=>{fields.impressions.value='10000';fields.clicks.value='500';fields.inquiries.value='25';update(true)});
   update(true);

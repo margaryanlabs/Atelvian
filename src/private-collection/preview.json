@@ -58,7 +58,7 @@
     "source": { "en": "Hotel guide · Private boat tour", "ru": "Услуги отеля · Прогулка на катере" }
   },
   "offer": {
-    "plan": "Professional", "setup": 0, "monthly": 49, "currency": "EUR",
+    "plan": "Professional", "setup": 499, "monthly": 49, "currency": "USD",
     "scope": { "en": "A bespoke website in two languages, direct requests, the guest concierge, staff workspace and monthly discovery review.", "ru": "Сайт на двух языках, прямые заявки, консьерж, рабочее место персонала и ежемесячный обзор видимости." },
     "terms": { "en": "Monthly renewal. Domain, payment processing and external providers are priced separately.", "ru": "Ежемесячное продление. Домен, обработка платежей и сторонние сервисы оплачиваются отдельно." }
   }

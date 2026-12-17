@@ -622,3 +622,9 @@ Base `831b1a2`. Local candidate. Ran `npm run verify:signature:unit` and `node -
 Pair the hotel map with active journeys and make each orbit node a shortcut. Follow service handoffs on compact screens. Refine identity, device controls, room selection, charts, guest, growth and activation states.
 
 Base `444441b`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 31). No production release.
+
+### W15.05 · Private proposal and currency integrity
+
+Show Professional at USD 499 plus USD 49 monthly. Keep guest rates in EUR. Preserve explicit offers, support catalogue defaults, and show savings before fees until a manual exchange rate is entered.
+
+Base `e3fd254`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 45,58 deterministic assertions passed,ℹ pass 31). No production release.
