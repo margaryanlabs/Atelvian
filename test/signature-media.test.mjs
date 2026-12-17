@@ -41,3 +41,14 @@ test('signature media registration accepts only complete approved packs with mat
  assert.equal(conceptPack('../escape'),null);
  assert.equal(conceptAsset('signature','../manifest.json'),null);
 });
+
+import {reviewedEditions,editionData} from '../src/private-collection/editions.mjs';
+import {conceptIds} from '../src/private-collection/renaissance-design.mjs';
+test('Atelier artwork is separate from photography and requires a reviewed digest',()=>{
+ const bytes=editionData('signature.webp');
+ for(const id of conceptIds)assert.deepEqual(webpSize(editionData(id+'.webp')),[756,500]);
+ const asset={origin:'original-generated',rights:'test',approved:true,sha256:hash(bytes)};
+ assert.equal(reviewedEditions({'mark-google.webp':asset,'../a.webp':asset,'a.webp':{...asset,approved:false}},()=>bytes).size,0);
+ assert.equal(reviewedEditions({'a.webp':asset},()=>editionData('alpine.webp')).size,0);
+ assert.equal(editionData('manifest.json'),undefined);
+});

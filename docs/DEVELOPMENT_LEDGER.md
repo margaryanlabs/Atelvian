@@ -610,3 +610,9 @@ Base `1df439b`. Local candidate. Ran `npm run verify:signature:unit` and `node -
 Keep all seven scenes together in a native dialog, distinguish providers, sequence the query and result, and respect reduced motion. Use channel names and house icons pending documented logo rights.
 
 Base `fd52789`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 30). No production release.
+
+### W15.03 · Design Atelier
+
+Add twelve original AI studies, palette samples and material captions. Separate verified digest and provenance checks for illustrations and licensed channel assets. Keep full photo packs independent and move counts to media notes.
+
+Base `831b1a2`. Local candidate. Ran `npm run verify:signature:unit` and `node --test test/private-collection.test.mjs test/signature-media.test.mjs` (ℹ pass 44,58 deterministic assertions passed,ℹ pass 31). No production release.

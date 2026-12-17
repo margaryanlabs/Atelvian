@@ -450,7 +450,7 @@ async function audit(browser,origin,code) {
     for(const href of links){
       await page.goto(href);
       await verify();
-      assert.equal(await page.locator('.rn-concept-hero .rn-concept-art, .rn-concept-hero .sg-concept-photo').count(),1);
+      assert.equal(await page.locator('.rn-concept-hero .rn-study, .rn-concept-hero .rn-concept-art, .rn-concept-hero .sg-concept-photo').count(),1);
       assert.ok(await page.locator('.rn-concept-apply a').isVisible());
       assert.equal(await page.locator('.pf-brand-mark').count(),2);
       assert.equal(await page.locator('.pf-brand-palette>div').count(),4);

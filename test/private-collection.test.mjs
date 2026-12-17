@@ -488,7 +488,7 @@ test('Renaissance Design Universe keeps fictional studies separate from the hote
   for(const lang of ['en','ru'])for(const design of designs){
     const page=await request('/preview/collection?concept='+design.collection+'&lang='+lang,landing.cookie);
     assert.equal(page.status,200);
-    assert.match(page.body,/class="rn-concept-art"/);
+    assert.match(page.body,/class="rn-study"/);
     assert.match(page.body,/class="pf-concept-story-nav"/);
     for(const id of ['concept-brand','concept-materials','concept-apply']){
       assert.ok(page.body.includes('href="#'+id+'"'));

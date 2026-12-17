@@ -3036,3 +3036,18 @@ html:has(.presentation.renaissance){
  #discovery .sg-search-actions{padding:10px}
  #discovery .sg-dialog-top strong{font-size:18px}
 }
+
+.rn-study{width:100%;display:block;height:auto;object-fit:cover}
+#atelier .rn-concept-card{display:flex;flex-direction:column;overflow:hidden}
+#atelier .rn-concept-card>div{flex:1;display:flex;flex-direction:column;align-items:start}
+#atelier .rn-concept-card h3{line-height:1.08;margin:.35em 0}
+#atelier .rn-concept-card .rn-concept-colors{width:84px;margin:4px 0 10px}
+#atelier .rn-concept-card p{flex:1;margin-bottom:10px}
+#atelier .rn-concept-card .rn-concept-open{width:100%}
+#atelier .study-notes{margin-block:18px;font-size:13px}
+.rn-concept-hero figure .rn-study{aspect-ratio:756/500;height:auto}
+.sg-search-tabs button img{object-fit:contain}
+@media(prefers-reduced-motion:no-preference){
+ #atelier .rn-study{transition:filter .5s}
+ #atelier .rn-concept-card:is(:focus-visible,:hover) .rn-study{filter:brightness(1.08)}
+}
