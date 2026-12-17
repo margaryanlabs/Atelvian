@@ -2732,3 +2732,21 @@ html:has(body.renaissance.presentation){
  #booking .rn-booking-rooms figure{height:220px}
  #booking .field-row{grid-template-columns:minmax(0,1fr)}
 }
+
+/* W06 · result before assumptions in reading order */
+.renaissance.presentation #revenue.rn-opening{background:#10231e;color:#f6f1e6}
+#revenue .rn-editorial-head h2 i,#revenue .rn-kicker,#revenue .rn-revenue-lab .rn-kicker{color:var(--gold)}
+#revenue .rn-revenue-lab{background:none;gap:16px;border:0;align-items:start;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+#revenue .rn-revenue-lab>section{border-radius:12px;background:#19312a;padding:clamp(16px,2.5vw,36px)}
+#revenue .rn-revenue-result{background:#142b24}
+#revenue .rn-finance-total{color:#ffedcc;font-size:clamp(32px,5vw,76px);letter-spacing:-.035em}
+#revenue .rn-finance-fields input{background:#10231e;border:1px solid #85988b;font-size:16px;border-radius:6px}
+#revenue .rn-finance-presets button{border-color:#83968c;color:white}
+#revenue .rn-finance-presets [aria-pressed=true],#revenue .pf-finance-table tr.selected{background:var(--gold);color:#17251f}
+#revenue .pf-finance-table .selected :is(td,th){color:inherit}
+#revenue .rn-finance-shift input{accent-color:var(--gold)}
+#revenue .rn-finance-shift output,#revenue .pc-delta{color:var(--gold)}
+#revenue .rn-revenue-lab :is(label,small,p){font-size:14px;line-height:1.5}
+#revenue details{border-block:1px solid #ffffff40;margin-block:16px}
+#revenue .rn-finance-breakdown{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+@media(max-width:820px){#revenue .rn-revenue-lab{grid-template-columns:minmax(0,1fr)}}
