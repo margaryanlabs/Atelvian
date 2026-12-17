@@ -118,7 +118,7 @@ export function presentation(c) {
     scene('split '+style,`<div class="copy"><span class="eyebrow ruled">${pad(scenes.length+1)} &nbsp; ${t(en,ru)}</span>
       <h2>${heading}</h2><p>${text}</p>${cta}</div><div class="exhibit">${content}</div>`,bg);
   }
-  scene('arrival rn-opening',arrival(c,chapters.length,chapterButton),'hero');
+  scene('arrival rn-opening',arrival(c,chapterButton),'hero');
   scene('rn-opening rn-identity-scene',identity(c));
   scene('rn-opening rn-website-scene',livingWebsite(c));
 
