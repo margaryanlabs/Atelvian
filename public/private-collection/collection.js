@@ -583,7 +583,7 @@ for(const host of all('.pc-journey-host')){
     dialog.querySelector('[data-close]').focus({preventScroll:true});
   });
   dialog.addEventListener('click',e=>{
-    if(e.target.closest('a[href]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)navigating=true;
+    if(e.target.closest('a[href]:not([target="_blank"])')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)navigating=true;
   },true);
   dialog.addEventListener('close',()=>{
     journey.dispatchEvent(new Event('journeypause'));
