@@ -49,6 +49,23 @@ async function image(folder,name){
  check(size&&size.every(n=>n>0&&n<=8192)&&size[0]*size[1]<=24000000);
  return {bytes,sha256:digest(bytes),width:size[0],height:size[1]};
 }
+// This is an allowlist. In particular, do not bring guest Wi-Fi instructions,
+// booking links, sales terms or AI answers into public-facing draft content.
+function stayFields(h,lang){
+ const fields={
+  location:h.location[lang],policy:h.policy[lang],
+  breakfast:h.facts.breakfast[lang],checkout:h.facts.checkout[lang]
+ };
+ return Object.entries(fields).map(([key,value])=>({key,value})).concat(
+  h.services.map((service,i)=>({key:'service-'+i,title:service.name[lang],value:service.detail[lang],price:service.price}))
+ );
+}
+function stayDetails(h,review,t){
+ return h.languages.flatMap(lang=>stayFields(h,lang).flatMap(field=>{
+  const row=own(own(review.stay,lang),field.key);
+  return isApproved(row,t)?[{...field,lang,source:row.source,approvedAt:row.approvedAt}]:[];
+ }));
+}
 const pending=()=>({approved:false,source:'',approvedAt:null,expiresAt:null});
 export async function prepareReview(root,slug,propertyId){
  check(id(propertyId));
@@ -56,14 +73,17 @@ export async function prepareReview(root,slug,propertyId){
  const raw=await readPrivate(join(folder,'profile.json'));
  const h=hotel(JSON.parse(raw));
  const contacts=Object.fromEntries(contactFields.filter(k=>h.contacts?.[k]).map(k=>[k,pending()]));
+ const stay=Object.fromEntries(h.languages.map(lang=>[lang,
+  Object.fromEntries(stayFields(h,lang).map(x=>[x.key,pending()]))
+ ]));
  const media=Object.create(null);
  for(const name of h.media){
   try{
    const {width,height,sha256}=await image(folder,name);
-   media[name]={...pending(),width,height,sha256,alt:'',rights:'',origin:''};
-  }catch{media[name]={...pending(),sha256:null,alt:'',rights:'',origin:''}}
+   media[name]={...pending(),width,height,sha256,alt:'',rights:'',origin:'',focus:'center'};
+  }catch{media[name]={...pending(),sha256:null,alt:'',rights:'',origin:'',focus:'center'}}
  }
- return {schemaVersion:1,propertyId,profileSha256:digest(raw),inventory:pending(),contacts,media};
+ return {schemaVersion:1,propertyId,profileSha256:digest(raw),inventory:pending(),contacts,stay,media};
 }
 
 function matching(h,property,draft){
@@ -117,18 +137,21 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
    });
    const inventory=isApproved(review.inventory,t);
    const rooms=inventory?h.rooms.map(({name,count,guests,night,area})=>({name,count,guests,night,area})):[];
-   const photos=[];
+   const photos=[],seen=new Map();
    const slots=previewSlots(h);
    for(const name of new Set(Object.values(slots).filter(Boolean))){
     const r=record(review,name,t);
     if(!r)continue;
     try{
      const {width,height}=await approvedPhoto(folder,name,r);
-     photos.push({name,width,height,alt:r.alt,origin:r.origin,source:r.source,approvedAt:r.approvedAt,
+     const focus=['left','right','top','bottom'].includes(r.focus)?r.focus:'center';
+     const duplicateOf=seen.get(r.sha256)??null;
+     if(!duplicateOf)seen.set(r.sha256,name);
+     photos.push({name,width,height,focus,duplicateOf,alt:r.alt,origin:r.origin,source:r.source,approvedAt:r.approvedAt,
       url:'/studio/project/'+property.id+'/media/'+revision+'/'+name+'.webp'});
     }catch{/* Unavailable media never becomes a public fallback. */}
    }
-   return {state:'active',propertyId:property.id,expires,revision,languages:h.languages,slots,photos,
+   return {state:'active',propertyId:property.id,expires,revision,languages:h.languages,slots,photos,stay:stayDetails(h,review,t),
     required:new Set(Object.values(slots).filter(Boolean)).size,contacts,inventory,rooms,
     inventorySource:inventory?review.inventory.source:null};
   }catch{return {state:'unavailable'}}

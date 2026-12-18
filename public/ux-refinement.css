@@ -1181,3 +1181,17 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
  .profile-title .profile-expiry{font-size:.8rem}
  .profile-media ul{gap:2rem}
 }
+
+.profile-stay{margin-bottom:clamp(2.5rem,5vw,5rem)}
+.profile-stay summary{cursor:pointer;min-height:48px;padding:1.1rem 0;border-top:1px solid #c9bba6;font-weight:600}
+.profile-photo[data-focus="left"] img{object-position:left center}
+.profile-photo[data-focus="right"] img{object-position:right center}
+.profile-photo[data-focus="top"] img{object-position:center top}
+.profile-photo[data-focus="bottom"] img{object-position:center bottom}
+@media(max-width:600px){
+ .profile-photo[data-compact-focus="center"] img{object-position:center}
+ .profile-photo[data-compact-focus="left"] img{object-position:left}
+ .profile-photo[data-compact-focus="right"] img{object-position:right}
+ .profile-photo[data-compact-focus="top"] img{object-position:top}
+ .profile-photo[data-compact-focus="bottom"] img{object-position:bottom}
+}

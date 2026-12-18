@@ -220,3 +220,6 @@ From 9a0c366 after #23, #28 at 16b02f0, registry and SOV-05 review. Reuse #28 pr
 
 ### SOV-05 · G01 / G05 / G20 / G21 · Draft #31
 Following bfd708e, added optional authenticated hotel review, private editorial covers and approved details in saved previews. Guard both profile and media with the existing hotel.get and site.get. Revalidate on each request. Preserve unbound drafts, user copy and versions. Native studio and profile tests 10/10. Chromium caught a narrow cover overflow, corrected and rerun on twelve viewport sizes with three fictional properties. Expiry, withdrawal, different contacts and zero external requests during bound profile review checked. No delivery to prospects.
+
+### SOV-05 · G01 / G05 / G09 · localized stay evidence and focal points
+After c55fc47, added independent EN and RU approvals for location, policy, breakfast, checkout and each priced service. The saved preview uses only its primary language. No Wi-Fi instructions, guest data, offer terms or AI answers imported. Added responsive focus presets and byte duplicate detection across approved preview files. Node 22.24.0 release passed 554/554, 288 syntax checks, 32 SQL source guards and local QR. Chromium 156.0.8078.79 private flow passed with three fictional properties and 12 viewport sizes. Actions 50410298078 at c55fc47 reported startup_failure and zero jobs.

@@ -23,7 +23,10 @@ export async function fixtureProfile(root,property,design,at){
  h.rooms[0].count=roomCount-2;
  h.rooms[1].count=h.rooms[2].count=1;
  h.rooms.forEach((r,i)=>{r.name=['Terrace suite','Courtyard room','Loft'][i];r.photo='suite'});
- h.services=[];
+ h.location={en:city+', '+country,ru:{signature:'Тбилиси, Грузия',alpine:'Дилижан, Армения',coastal:'Лиссабон, Португалия'}[design]};
+ h.services=h.services.slice(0,1);
+ h.services[0].photo=hero;
+ h.services[0].price={signature:62,alpine:8500,coastal:34}[design];
  for(const k of Object.keys(h.photos))h.photos[k]=hero;
  h.photos.compact=compact;
  h.photos.interior='suite';
@@ -32,6 +35,7 @@ export async function fixtureProfile(root,property,design,at){
  const review=await prepareReview(root,slug,property.id);
  const stamp={source:'QA fixture · fictional property',approved:true,approvedAt:at-1000};
  Object.assign(review.inventory,stamp);
+ for(const rows of Object.values(review.stay))for(const row of Object.values(rows))Object.assign(row,stamp);
  for(const row of Object.values(review.contacts))Object.assign(row,stamp);
  for(const [name,r] of Object.entries(review.media))Object.assign(r,stamp,{
   alt:alts[name],origin:'original-generated',rights:'W15 fictional editorial study · local QA only'});

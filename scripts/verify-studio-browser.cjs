@@ -284,6 +284,14 @@ async function run(){
    assert.equal(response.headers()['content-type'],'image/webp');
    assert.equal(response.headers()['x-robots-tag'],'noindex, nofollow');
    await frames('profile-'+design,'.profile-record img');
+   await page.getByText('Stay information · RU',{exact:true}).click();
+   assert.ok(await page.getByText('Завтрак на двоих',{exact:false}).first().isVisible());
+   assert.doesNotMatch(text,/Villa Guest|welcome envelope|private jetty/);
+   if(i===0)for(const [width,height] of viewports){
+    await page.setViewportSize({width,height});
+    await check();
+    if([1440,720,344].includes(width))await page.locator('.profile-stay').screenshot({path:join(output,'stay-ru-'+width+'.jpg'),quality:90});
+   }
    await page.goto(url+'?page=contact&proof='+foundation.getDraft(actor,hotel.id).version);
    assert.ok((await page.locator('.profile-inline').textContent()).includes('qa-'+design+'@example.org'));
    assert.equal(await page.locator('.profile-inline a').count(),0);
