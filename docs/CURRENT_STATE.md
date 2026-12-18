@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · #27
+## Current implementation · [Draft #29](https://github.com/margaryanlabs/Atelvian/pull/29)
+
+ALPHA SOV-05 · feature/sovereign-factory-review · #27 base 16f5ec9. Use the remote draft head. Read [next actions](NEXT_ACTIONS.md), [registry](TASK_REGISTRY.md) and [evidence](VISUAL_ACCEPTANCE.md) before resuming. The original [execution protocol](SOVEREIGN_EXECUTION.md) describes the initial state in #24.
+
+* bf11981 restored native form POST in the private studio. 9306872 added catalogue pages, reordering and per-page checks. 9d6a7cf added authenticated preview with reversible design trials and a version check. e87b8f5 linked the saved property to the owner report with optional cost assumptions. Same application contracts and publication restrictions.
+* Local Node 22.24 release 453/453. Private TLS Chromium with a synthetic session and in-memory application boundary exercised three fictional drafts, one advanced to v5 while two stayed at v1. Saved preview, trial and owner report checked. Database and live auth remain unverified. GitHub Actions [50406008510](https://github.com/margaryanlabs/Atelvian/actions/runs/50406008510) failed at startup with zero jobs on 9d6a7cf.
+* [Draft #28](https://github.com/margaryanlabs/Atelvian/pull/28) at 16b02f0 builds on #26 independently. It contains module scenarios and Living Design. Keep its private profile CLI, authorization, assets and release evidence isolated.
+
+## Parent implementation · #27
 
 [Draft #27](https://github.com/margaryanlabs/Atelvian/pull/27) · feature/sovereign-r07-intelligence · base #25 at 31fc22e. Read this section before the historical records below. Fetch the remote head for the latest evidence.
 
