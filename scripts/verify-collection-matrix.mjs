@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 const {chromium,webkit,firefox,devices}=await import(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const base='http://127.0.0.1:'+Number(process.argv[2]||3000)+'/private-collection/preview';
 const views=[[344,800],[720,900],[390,844],[768,1024],[1280,800],[1440,900]];
-for(const engine of [webkit,chromium,firefox]){
+const engines=[webkit,chromium,firefox].filter(engine=>!process.env.PC_ENGINE||engine.name()===process.env.PC_ENGINE);
+assert.ok(engines.length,"Unknown PC_ENGINE");
+for(const engine of engines){
  const browser=await engine.launch({executablePath:engine===chromium?process.env.CHROMIUM_PATH:engine.executablePath()});
  try{
   for(const lang of ['en','ru'])for(const [width,height] of views){

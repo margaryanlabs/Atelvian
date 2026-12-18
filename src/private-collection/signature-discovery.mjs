@@ -70,8 +70,9 @@ export function searchStudio(c){
  const gallery=[['exterior',e(h.name)],['hero',copy(h.location)],[room.photo,e(room.name)]];
  const local=`<div class="dx-local" data-sg-result>
   <div class="dx-gallery" role="group" aria-label="${t('Hotel photos','Фотографии отеля')}">
-   ${gallery.map(([key,label],i)=>`<figure data-dx-shot="${i}"${i?' hidden':''}>${photo(key)}<figcaption>${label}</figcaption></figure>`).join('')}
-   <div class="dx-gallery-nav">${gallery.map(([,label],i)=>`<button type="button" data-dx-slide="${i}" aria-pressed="${i===0}" aria-label="${t('Show photo','Показать фото')} ${i+1} · ${label}"></button>`).join('')}</div>
+   ${gallery.map(([key,label],i)=>`<figure id="dx-photo-${i}" data-dx-shot="${i}"${i?' hidden':''}>${photo(key)}<figcaption>${label}</figcaption></figure>`).join('')}
+   <span class="dx-position" data-dx-position aria-hidden="true">1 / ${gallery.length}</span>
+   <div class="dx-gallery-nav">${gallery.map(([,label],i)=>`<button type="button" data-dx-slide="${i}" aria-controls="dx-photo-${i}" aria-pressed="${i===0}" aria-label="${t('Show photo','Показать фото')} ${i+1} · ${label}"></button>`).join('')}</div>
   </div>
   <div class="dx-place"><div class="dx-map">
    <svg viewBox="0 0 360 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#c7daca" d="M0 0H360V100H0Z"/><path fill="#a1c5cf" d="M0 0H137Q88 32 136 51T198 100H0Z"/><path fill="#e9e4ce" d="M153 0H330L227 100H209Q193 74 145 51T153 0Z"/><g stroke="#fffdf5" fill="none" stroke-width="4"><path d="M166 -5Q107 32 188 55T254 110M148 27L367 57M268 -10L191 105M219 -10L304 105M340 0L290 111M200 78L368 87"/></g></svg>
