@@ -89,3 +89,9 @@ The former equal panels pushed Save below the desktop fold and repeated the same
 
 * [Gallery](sovereign-05/after/gallery-1440.jpg) and [narrow stack](sovereign-05/after/gallery-344.jpg) show distinct references. [Immersive](sovereign-05/after/immersive-1440.jpg) uses the collection primary and its computed foreground. [Review](sovereign-05/after/review-1280.jpg) links to the affected page.
 * [Alpine](sovereign-05/after/alpine-1440.jpg) and [Coastal](sovereign-05/after/coastal-1440.jpg) are separate properties. No customer records. Physical Fold, WebKit, field performance, rights and owner acceptance remain open.
+
+### Authenticated saved-site preview · G07 / G12
+
+[Wide](sovereign-05/after/proof-1440.jpg) · [720](sovereign-05/after/proof-720.jpg) · [344](sovereign-05/after/proof-344.jpg). Alpine trial on Juniper Court version 4. A collapsed native disclosure keeps the image and credit in view at 344. The trial follows page navigation. Restoring Signature and returning to the editor leaves version 4 untouched. After the next edit a request for the earlier preview tells the user to reopen it. Same authorization as the editor, no public URL or historical access.
+
+Local QA uses node scripts/verify-studio-browser.cjs with preinstalled Playwright, OpenSSL and Chromium. Checked preview reflow at 1920, 1440, 1280, 1024, 768, 720, 673, 390, 360, 344, 320 and landscape 844 × 390. One intermediate run caught a responsive image decode interruption. The check now waits for two frames after resizing, then requires successful image decode. Existing public regression at 9306872 passed 4811 browser assertions. These are local checks, with no claim of physical Fold or production verification.

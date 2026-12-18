@@ -135,6 +135,41 @@ async function run(){
   await page.setViewportSize({width:1280,height:800});
   await page.locator('.factory-links a[href="#review"]').click();
   await screenshot('review-1280');
+  await page.goto(project);
+  await page.locator('.factory-open a').click();
+  await page.waitForURL('**?page=home&proof=4');
+  const savedURL=page.url();
+  assert.equal(await page.locator('[name=csrf]').count(),0);
+  await page.locator('.factory-proof-controls summary').click();
+  await page.selectOption('[name=collection]','alpine');
+  await page.click('.factory-proof-controls button');
+  await page.waitForURL('**&collection=alpine');
+  assert.equal(await page.locator('.activation-preview.alpine').count(),1);
+  const viewports=[[1920,1080],[1440,960],[1280,800],[1024,768],[768,1024],[720,900],[673,841],[390,844],[360,740],[344,882],[320,700],[844,390]];
+  for(const [width,height] of viewports){
+   await page.setViewportSize({width,height});
+   await check();
+   await page.locator('.factory-photos img').evaluate(img=>img.decode());
+   if([1440,720,344].includes(width))await screenshot('proof-'+width);
+  }
+  await page.locator('.activation-pages a[href*="page=rooms"]').click();
+  await page.waitForURL('**?page=rooms&proof=4&collection=alpine');
+  assert.equal(await page.locator('.activation-preview.alpine h2').textContent(),'Accommodation');
+  await page.locator('.factory-proof-controls summary').click();
+  await check();
+  await page.getByRole('link',{name:'Restore saved look'}).click();
+  await page.waitForURL('**?page=rooms&proof=4');
+  assert.equal(await page.locator('.activation-preview.signature').count(),1);
+  await page.getByRole('link',{name:'Return to editor'}).click();
+  await page.waitForURL('**?page=rooms');
+  assert.equal(await page.inputValue('[name=version]'),'4');
+  await page.fill('[name=title]','Rooms and suites');
+  await page.click('.activation-form .ga-button');
+  await page.waitForSelector('[name=version][value="5"]',{state:'attached'});
+  await page.goto(savedURL);
+  assert.equal(await page.locator('.activation-preview').count(),0);
+  assert.equal(await page.locator('h1').textContent(),'Reopen the saved draft.');
+  assert.equal(foundation.getDraft(actor,projects[0].id).collection,'signature');
   for(const {id} of projects.slice(1)){
    const unchanged=foundation.getDraft(actor,id);
    assert.equal(unchanged.version,1);

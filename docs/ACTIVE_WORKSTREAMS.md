@@ -4,3 +4,4 @@
 - ALPHA SOV-03 · feature/sovereign-collection from 7363b07 (#2). Separate private-collection assets and tests. Do not merge shared server, package, stylesheet or ledger histories wholesale.
 - OMEGA SOV-01B · read-only evidence in TASK_REGISTRY. No active change to SOMI or shared data contracts in this PR.
 - ALPHA SOV-02 / R07, SOV-18–21 · feature/sovereign-r07-intelligence from #25 at 31fc22e. Owns project-local design guidance, public presentation, evidence and tests. External sources are read-only. No shared API, production, credentials or billable calls.
+- ALPHA SOV-05 · feature/sovereign-factory-review from #27 at 16f5ec9 · Draft #29. Private studio, scoped CSS, native browser checks and evidence only. G01 / G11 / G20 through 9306872. G07 / G12 next on the same branch, signed-in saved proof and temporary design review through existing site.get. OMEGA shared contracts and deploy gates unchanged.

@@ -1054,3 +1054,34 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
 .activation-workspace .factory-arrow{display:inline-block;position:relative;width:.62em;height:.62em;border-top:1.5px solid;border-right:1.5px solid;margin-left:.42em;flex-shrink:0}
 .activation-workspace .factory-arrow::after{content:'';position:absolute;width:.77em;right:0;top:0;transform-origin:top right;transform:rotate(-45deg);border-top:1.5px solid}
 .activation-workspace :is(#page-editor,#review){scroll-margin-top:1.25rem}
+.factory-open a,.factory-proof-controls a{display:inline-flex;align-items:center;min-height:44px}
+.factory-open{margin-top:.7rem}
+.factory-proof-controls,.factory-proof-controls form,.factory-proof-controls label{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;min-width:0}
+.factory-proof-controls{justify-content:space-between}
+.factory-proof-controls form{gap:.65rem}
+.factory-proof-controls label{font-size:.875rem;gap:.5rem}
+.factory-proof-controls select{min-height:46px;padding:.65rem .8rem;max-width:100%;font:inherit;font-size:1rem;background:#fffdf8;border:1px solid #62594c;color:#142c25}
+.factory-proof-controls button{font:inherit;min-height:46px;cursor:pointer}
+.factory-showing .factory-photos .royale-photo{max-height:58vh}
+.factory-showing .factory-caption{padding:clamp(1.5rem,4vw,4.5rem)}
+.factory-showing .factory-caption p{max-width:64ch}
+.factory-showing [data-composition=immersive] .factory-caption p{margin-inline:auto}
+.factory-showing .factory-caption h2{font-size:clamp(2.45rem,6vw,6rem)}
+.factory-showing>p:not(.ga-kicker){line-height:1.6}
+@media(min-width:1000px){
+ .factory-showing .activation-preview[data-composition=editorial]{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .factory-showing [data-composition=editorial] .royale-photo{height:100%;min-height:440px;max-height:none;aspect-ratio:auto}
+ .factory-showing [data-composition=editorial] .factory-caption{display:flex;justify-content:center;flex-direction:column}
+ .factory-showing [data-composition=editorial] .factory-caption h2{font-size:clamp(3rem,4vw,5rem)}
+}
+.factory-proof-controls{align-items:flex-start;gap:.25rem 1rem}
+.factory-proof-controls summary{font-size:.92rem;font-weight:600;cursor:pointer;line-height:44px}
+.factory-proof-controls details{min-width:0}
+.factory-proof-controls form{margin-block:.4rem}
+.factory-proof .factory-disclosure{margin:0 0 .65rem}
+.factory-showing .activation-pages{margin-block:1rem}
+@media(max-width:600px){
+ .factory-proof-controls :is(summary,a){font-size:.79rem}
+ .factory-proof-controls{column-gap:.5rem}
+ .factory-showing h1{font-size:clamp(2.3rem,8vw,3rem)}
+}

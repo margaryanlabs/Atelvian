@@ -66,3 +66,42 @@ test('each collection uses authored references, private labels and a distinct ga
   }
  }
 });
+
+test('private proof requires authorized current property, ignores unknown directions and never writes',async t=>{
+ const {createServer}=await import('../src/server.mjs');
+ const {createPrivateStudio}=await import('../src/private-studio.mjs');
+ const id='10000000-0000-4000-8000-000000000001';
+ let handler,session=null,propertyId=id;
+ const actions=[];
+ const application={mode:'persistent_candidate',execute:async(token,{action,propertyId:target})=>{
+  assert.equal(target,id);
+  actions.push(action);
+  return action==='hotel.get'?{...hotel,id}:{...draft,propertyId};
+ }};
+ const server=createServer({privateStudio:(req,res)=>handler(req,res)});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>new Promise(r=>server.close(r)));
+ const host='127.0.0.1:'+server.address().port;
+ handler=createPrivateStudio({origin:'https://'+host,application,newRequestId:()=>id,resolveSession:async()=>session});
+ const get=q=>fetch('http://'+host+'/studio/project/'+id+'?page=home&'+q);
+ assert.equal((await get('proof=1')).status,401);
+ assert.equal(actions.length,0);
+ session={raw:'x'.repeat(43),csrf:'y'.repeat(43)};
+ for(const {id:collection} of collections){
+  const response=await get('proof=1&collection='+collection);
+  assert.equal(response.status,200);
+  const html=await response.text();
+  assert.ok(html.includes('class="activation-preview '+collection+'"'));
+  assert.doesNotMatch(html,/method="post"|name="csrf"/);
+  if(collection!=='signature')assert.match(html,/TEMPORARY DESIGN/);
+ }
+ for(const q of ['proof=1&collection=other','proof=1&collection=coastal&collection=alpine']){
+  assert.match(await (await get(q)).text(),/activation-preview signature/);
+ }
+ for(const q of ['proof=2','proof=01','proof=1&proof=2']){
+  assert.doesNotMatch(await (await get(q)).text(),/Private placeholder/);
+ }
+ propertyId='other';
+ assert.equal((await get('proof=1')).status,403);
+ assert.ok(actions.every(action=>['hotel.get','site.get'].includes(action)));
+});
