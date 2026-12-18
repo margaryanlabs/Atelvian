@@ -16,3 +16,12 @@ Expanded Discovery at 720 × 900 in Russian, ordered by frame
 [1](sovereign-collection/pc-720-1.jpg) · [2](sovereign-collection/pc-720-2.jpg) · [3](sovereign-collection/pc-720-3.jpg) · [4](sovereign-collection/pc-720-4.jpg) · [5](sovereign-collection/pc-720-5.jpg) · [6](sovereign-collection/pc-720-6.jpg) · [7](sovereign-collection/pc-720-7.jpg)
 
 Compare frame 5 at [344](sovereign-collection/pc-344-5.jpg) and [1440](sovereign-collection/pc-1440-5.jpg). The fictional profile and local assets are demonstration material. Provider representations are illustrative. No live search, customer data or commercial rights approval is implied.
+
+## SOV-04 · Your Hotel Your Control
+
+Latest work on feature/sovereign-module-scenarios from #26. Open the ecosystem section and select modules. The report describes only the hypothetical combination. Staff OS removed affects service, removing Website as well affects all three paths. Reset restores six selections. The original demonstrations remain accessible.
+
+| Language | Cover | Open | Desktop |
+|---|---|---|---|
+| en | [before](sovereign-04/sc-en-344-before.jpg) / [after](sovereign-04/sc-en-344-after.jpg) | [before](sovereign-04/sc-en-720-before.jpg) / [after](sovereign-04/sc-en-720-after.jpg) | [before](sovereign-04/sc-en-1440-before.jpg) / [after](sovereign-04/sc-en-1440-after.jpg) |
+| ru | [before](sovereign-04/sc-ru-344-before.jpg) / [after](sovereign-04/sc-ru-344-after.jpg) | [before](sovereign-04/sc-ru-720-before.jpg) / [after](sovereign-04/sc-ru-720-after.jpg) | [before](sovereign-04/sc-ru-1440-before.jpg) / [after](sovereign-04/sc-ru-1440-after.jpg) |

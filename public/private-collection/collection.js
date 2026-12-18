@@ -78,6 +78,35 @@ for(const root of all('[data-sg-ecosystem]')){
   const title=root.querySelector('[data-pf-route-title]'),from=root.querySelector('[data-pf-from]'),to=root.querySelector('[data-pf-to]'),count=root.querySelector('[data-pf-route-count]'),progress=root.querySelector('[data-pf-route-progress]');
   let route=routes[0],index=0;
   if(!route||!next||!reset)continue;
+  // Use the same rendered steps as the guided journeys, including repeated guest steps.
+  const scenario=root.querySelector('[data-sov-config]');
+  if(scenario){
+    const inputs=[...scenario.querySelectorAll('[data-sov-option]')];
+    const choices=new Map(inputs.map(input=>[input.dataset.sovOption,input]));
+    const paths=routes.map(panel=>({
+      row:scenario.querySelector('[data-sov-path="'+panel.dataset.sgRoute+'"]'),
+      required:new Set([...panel.querySelectorAll('[data-sg-step]')].map(step=>step.dataset.sgNode))
+    }));
+    function showCoverage(){
+      let complete=0;
+      for(const {row,required} of paths){
+        const missing=[...required].filter(id=>!choices.get(id).checked)
+          .map(id=>choices.get(id).closest('label').textContent.trim());
+        const description=row.querySelector('dd');
+        row.dataset.ready=String(!missing.length);
+        description.textContent=missing.length?description.dataset.gapText+' '+missing.join(', '):description.dataset.readyText;
+        if(!missing.length)complete++;
+      }
+      scenario.querySelector('[data-sov-total]').textContent=complete+' / '+paths.length;
+    }
+    scenario.addEventListener('change',showCoverage);
+    scenario.querySelector('[data-sov-restore]').addEventListener('click',()=>{
+      inputs.forEach(input=>input.checked=true);
+      showCoverage();
+    });
+    showCoverage();
+    scenario.hidden=false;
+  }
   const steps=()=>[...route.querySelectorAll('[data-sg-step]')];
   function selectModule(id){
     if(!modules.some(b=>b.dataset.sgModule===id))return;

@@ -694,6 +694,11 @@ test('Signature connected universe exposes six modules and three read-only journ
   assert.equal((html.match(/data-sg-module="/g)||[]).length,6);
   assert.equal((html.match(/data-sg-orbit-node="/g)||[]).length,6);
   assert.equal((html.match(/data-sg-journey="/g)||[]).length,3);
+  assert.equal((html.match(/data-sov-option="/g)||[]).length,6);
+  assert.equal((html.match(/data-sov-path="/g)||[]).length,3);
+  assert.match(html,/data-sov-config hidden/);
+  assert.match(html,/data-sov-restore/);
+  assert.ok(html.includes(lang==='ru'?'Подберите модули для отеля':'Choose modules for your hotel'));
   assert.equal((html.match(/data-sg-step="/g)||[]).length,11);
   assert.match(html,/view=reservations#inquiries/);
   assert.match(html,/view=services#requests/);
