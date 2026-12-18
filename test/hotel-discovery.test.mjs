@@ -71,3 +71,27 @@ test('offline command outputs projections only and never logs rejected input',()
  assert.equal(failure.stdout,'');
  assert.doesNotMatch(failure.stderr,/PRIVATE_TOKEN/);
 });
+
+import {prepareHotelAudit,reviewMeasurementQueue} from '../src/hotel-audit-preflight.mjs';
+test('audit orchestrator prepares seasonal questions, removes existing work and preserves provenance',()=>{
+ const options={season:'winter',guestSegment:'families',services:['spa hotel','spa hotel']};
+ const a=prepareHotelAudit(hotel.dna,options);
+ assert.equal(a.status,'draft_only');
+ assert.equal(a.summary.synthetic,true);
+ assert.ok(a.questions.some(x=>x.text.includes('winter')&&x.text.includes('families')));
+ const b=prepareHotelAudit(hotel.dna,{...options,existing:a.questions.map(q=>({text:q.text.toUpperCase()}))});
+ assert.deepEqual(b.newQuestions,[]);
+ assert.equal(prepareHotelAudit(hotel.dna,{services:Array.from({length:10},(_,i)=>'s'+i)}).questions.length,40);
+ const markup=ownerDraftReport({...hotel,dna:{...hotel.dna,city:'<script>city</script>'}},draft,'csrf');
+ assert.match(markup,/English research prompts/);
+ assert.doesNotMatch(markup,/<script>/);
+});
+test('offline queue review does not imply authorization',()=>{
+ const providers=[{provider_key:'openai_responses',configured:true,health_status:'healthy'},
+  {provider_key:'perplexity_sonar',configured:true,health_status:'down'}];
+ const rows=providers.concat({provider_key:'openrouter'});
+ const result=reviewMeasurementQueue({providers,rows,total:5});
+ assert.deepEqual(result,{total:5,inspected:3,uninspected:2,legacyWithoutCostGovernance:1,
+  providerUnavailable:1,capacityCandidates:1,dispatchEnabled:false});
+ assert.throws(()=>reviewMeasurementQueue({providers:[...providers,providers[0]],rows,total:3}));
+});

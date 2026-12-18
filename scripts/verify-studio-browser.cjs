@@ -203,6 +203,17 @@ async function run(){
     await page.locator('.growth-capture').screenshot({path:join(output,'aurora-'+width+'.jpg'),quality:90});
    }
   }
+  const questions=page.locator('.growth-questions');
+  await questions.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await questions.locator('li').count(),16);
+  assert.ok((await questions.textContent()).includes('Tbilisi'));
+  for(const [width,height] of viewports){
+   await page.setViewportSize({width,height});
+   await check();
+   if([1440,344].includes(width))await questions.screenshot({path:join(output,'research-'+width+'.jpg'),quality:90});
+  }
+  await questions.locator('summary').click();
   await page.emulateMedia({media:'print'});
   assert.equal(await page.locator('.factory-report form').isVisible(),false);
   assert.equal(await page.locator('.factory-report ol').isVisible(),true);

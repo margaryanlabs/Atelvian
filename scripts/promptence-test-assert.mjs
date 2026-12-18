@@ -14,6 +14,7 @@ export function expect(actual){
   toBeGreaterThanOrEqual:value=>assert.ok(actual>=value),
   toThrow:text=>assert.throws(actual,error=>error.message.includes(text)),
   not:{
+   toBe:value=>assert.notEqual(actual,value),
    toMatch:pattern=>assert.doesNotMatch(actual,pattern),
    toContain:value=>assert.ok(!actual.includes(value))
   }

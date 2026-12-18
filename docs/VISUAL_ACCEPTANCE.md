@@ -99,3 +99,17 @@ Local QA uses node scripts/verify-studio-browser.cjs with preinstalled Playwrigh
 ### G16 · saved owner report
 
 [Desktop](sovereign-05/after/report-1440.jpg) · [720](sovereign-05/after/report-720.jpg) · [344](sovereign-05/after/report-344.jpg). Same private Juniper Court fixture after the fifth save. Reflow verified at the twelve preview sizes above. In print media the controls disappear and recommendations remain. The illustrative GEL 45.25 hourly rate was entered for this QA run. It is absent on a fresh GET. A time range of 0.5–1 hours yields GEL 22.63–45.25, rounded to hundredths. External fees and measured returns are unknown.
+
+## SOV-18–21 · #30 · private owner report
+
+Juniper Court version 5 with the same illustrative GEL labour input on #29 and #30. The right-hand captures exercise the new optional evidence path with a test-only HTML document at example.org and an explicit sitemap 404 fixture. The input has six observed HTML fields plus crawler rules. The resulting 7 / 9 counts observed signals only. No client, provider, search rank, AI answer or traffic data is involved.
+
+| CSS viewport | #29 | #30 | Technical detail |
+|---|---|---|---|
+| 1440 × 960 | [Before](sovereign-18/before/report-1440.jpg) | [After](sovereign-18/after/report-1440.jpg) | [AURORA](sovereign-18/after/aurora-1440.jpg) |
+| 720 × 900 | [Before](sovereign-18/before/report-720.jpg) | [After](sovereign-18/after/report-720.jpg) | [AURORA](sovereign-18/after/aurora-720.jpg) |
+| 344 × 882 | [Before](sovereign-18/before/report-344.jpg) | [After](sovereign-18/after/report-344.jpg) | [AURORA](sovereign-18/after/aurora-344.jpg) |
+
+The saved draft stays above a separate dated first-party capture. The dark source panel anchors the observation count beside its origin. At 720 and 344 the paired technical columns become a single list. The collapsible English query portfolio remains optional in the reading order. [Wide](sovereign-18/after/research-1440.jpg) and [narrow](sovereign-18/after/research-344.jpg) show the keyboard-opened intent groups. The public R07 demo retains its original illustrative scenarios. No synthetic provider response appears in the owner report.
+
+Chromium 156 with the authenticated test double. Checked twelve viewports, keyboard disclosure, reflow and print media using scripts/verify-studio-browser.cjs. Two other fictional properties received no evidence. Physical hardware, assistive technology and owner acceptance remain open.

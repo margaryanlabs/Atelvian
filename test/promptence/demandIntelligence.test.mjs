@@ -1,6 +1,6 @@
 // Markarian Technologies · PROMPTENCE b43e2d2af51432fe292b61c6e83da898996b6169
 // src/lib/demandIntelligence.test.ts · Regenerate via scripts/import-promptence.mjs
-import { describe, expect, it } from "../promptence-assert.mjs";
+import { describe, expect, it } from "../../scripts/promptence-test-assert.mjs";
 import { buildAnswerPresenceSummary, buildDemandClusters } from "../../src/promptence/demandIntelligence.mjs";
 describe("demandIntelligence metric semantics", ()=>{
     it("keeps Answer Presence independent from the length of competitor lists", ()=>{

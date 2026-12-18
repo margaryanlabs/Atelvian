@@ -8,10 +8,10 @@ const revision='b43e2d2af51432fe292b61c6e83da898996b6169';
 const repo=process.argv[2];
 if(!repo||process.versions.node!=='24.22.3')throw Error('Pass local PROMPTENCE Git directory to Node 24.22.3');
 const read=name=>execFileSync('git',['-C',repo,'cat-file','blob',revision+':src/lib/'+name+'.ts'],{encoding:'utf8'});
-const suites=['zeroIntelligenceHtml','zeroSiteDiscovery','zeroTechnicalCoverage','zeroActionPlan',
+const suites=['paidDemandIntelligence','server/measurementQueueDiagnostics','zeroIntelligenceHtml','zeroSiteDiscovery','zeroTechnicalCoverage','zeroActionPlan',
  'measurementIntelligence','measurementUncertainty','demandIntelligence','server/measurementQuerySet',
  'server/measurementCompletionEvidence','server/measurementFailurePolicy','server/providerCapacity','providers/openRouterGroundedCitations'];
-const sources=['reportEvidence','crawlerSecurity','discovery','measurementProviders','measurementEvidence',
+const sources=['domain','queryUniverse','reportEvidence','crawlerSecurity','discovery','measurementProviders','measurementEvidence',
  'providers/openRouterUnverifiedResponseError',...suites,...suites.map(x=>x+'.test')];
 function save(name,code,from){
  const path=name.endsWith('.test')?'test':'src';
@@ -22,6 +22,7 @@ function save(name,code,from){
 }
 for(const name of sources){
  let input=read(name);
+ if(name==='domain')input=input.slice(input.indexOf('export const QUERY_ARCHETYPES'),input.indexOf('export const PRESENCE_LAYERS'));
  if(name==='reportEvidence')input=input.slice(input.indexOf('export function aggregateObservedCompetitors'),input.indexOf('export function proofPhaseState'));
  if(name==='crawlerSecurity')input=input.slice(input.indexOf('export function robotsAllows'));
  if(name==='server/providerCapacity')input=input.slice(input.indexOf('export type ProviderRuntimeCapacity'),input.indexOf('export async function loadProviderRuntimeCapacity'));
@@ -31,7 +32,7 @@ for(const name of sources){
   input=input.replace(/^import \{ readFile \}.*$/m,'').split('  test("worker ')[0]+'});';
  }
  const prefix=name.endsWith('.test')?'../../src/promptence/':'./';
- const code=stripTypeScriptTypes(input,{mode:'transform'}).replace(/from ["']bun:test["']/g,'from "../promptence-assert.mjs"')
+ const code=stripTypeScriptTypes(input,{mode:'transform'}).replace(/from ["']bun:test["']/g,'from "../../scripts/promptence-test-assert.mjs"')
   .replace(/from ["'](?:\.\/|@\/lib\/)([^"']+)["']/g,(_,path)=>'from "'+prefix+basename(path)+'.mjs"');
  if(/\b(?:fetch|require|eval|import)\s*\(|process\.|node:fs|supabaseAdmin/.test(code))throw Error(name);
  save(name,code,'src/lib/'+name+'.ts');
@@ -51,3 +52,14 @@ const entries=Array.from(registry.matchAll(/^  (\w+):/gm),([,key])=>{
 });
 if(entries.length!==6)throw Error('Registry changed');
 save('registry','export const engines = '+JSON.stringify(Object.fromEntries(entries),null,2)+';\nfor(const entry of Object.values(engines))Object.freeze(entry);\nObject.freeze(engines);','src/lib/{providers/measurementRegistry,server/auditOrchestrator,server/monitoringMeasurementWorker}.ts');
+
+// The legacy audit worker prepares an unpaid draft portfolio before dispatch.
+// Reuse those operations only, leaving entitlement and write decisions upstream.
+const block=(start,end)=>audit.slice(audit.indexOf(start),audit.indexOf(end)).trim().replace(/^        /gm,'');
+const prep=block('const geography =','const { data: existingQueries }');
+const missing=block('const existingText =','if (missing.length)').replace('(q: any)','(q)');
+save('auditPortfolio',`import {generateQueryUniverse,queryUniverseSummary} from './queryUniverse.mjs';
+export function preparePortfolio(company,audit,existingQueries){
+  ${(prep+'\n'+missing).replaceAll('\n','\n  ')}
+  return {desiredQueries,demandModel,missing};
+}`,'src/lib/server/auditOrchestrator.ts');

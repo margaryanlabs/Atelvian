@@ -30,7 +30,9 @@ function data(day=1,classes=['target_mentioned','other_companies_named','abstain
 test('comparable denominator, intent and measured absence stay distinct from no evidence',()=>{
  const x=analyzeHotelRun(data(),scope,now);
  assert.equal(x.verification,'unverified_import');
- assert.deepEqual([x.answers,x.comparable,x.mentions,x.citations,x.abstentions,x.excluded],[4,2,1,1,1,2]);
+ assert.deepEqual([x.answers,x.comparable,x.mentions,x.domainSourceMatches,x.abstentions,x.excluded],[4,2,1,1,1,2]);
+ assert.equal(x.citations,null);
+ assert.equal(analyzeHotelRun(data(1,undefined,'anthropic_messages'),scope,now).citations,1);
  assert.equal(x.interval.rate,0.5);
  assert.equal(x.perQuestion[0].interval.method,'wilson-95');
  assert.equal(x.demand.weightedPresencePercent,50);
@@ -82,4 +84,17 @@ test('monitoring rejects replay, reversed chronology, uneven coverage, changed p
  ]){
   const d=data(2);mutate(d);assert.throws(()=>compareHotelRuns(first,d,scope,now));
  }
+});
+
+import {projectHotelEvidence} from '../src/hotel-growth-intake.mjs';
+import {ownerDraftReport} from '../src/private-growth-report.mjs';
+test('owner view reports historical coverage without exposing questions, answers, sources or claiming consumer measurement',()=>{
+ const evidence=projectHotelEvidence(scope,{propertyId:'p1',current:data(2),previous:data()},now);
+ const draft={version:1,propertyId:'p1',collection:'signature',pages:[{slug:'home',title:'Hotel',body:'Text'}]};
+ const html=ownerDraftReport({id:'p1',dna:{name:scope.name}},draft,'csrf',null,evidence);
+ assert.match(html,/Unverified import/);
+ assert.match(html,/2 excluded out of 4/);
+ assert.match(html,/Explicit citations · Unavailable/);
+ assert.match(html,/inconclusive/);
+ assert.doesNotMatch(html,/TEST_TOKEN|QUERY_TOKEN|example.org|example.net|No provider observations supplied/);
 });

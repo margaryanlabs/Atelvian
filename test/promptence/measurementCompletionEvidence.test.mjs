@@ -1,7 +1,7 @@
 // Markarian Technologies · PROMPTENCE b43e2d2af51432fe292b61c6e83da898996b6169
 // src/lib/server/measurementCompletionEvidence.test.ts · Regenerate via scripts/import-promptence.mjs
 import { createHash } from "node:crypto";
-import { describe, expect, test } from "../promptence-assert.mjs";
+import { describe, expect, test } from "../../scripts/promptence-test-assert.mjs";
 import { MeasurementEvidenceVerificationError, verifyPersistedMeasurementEvidence } from "../../src/promptence/measurementCompletionEvidence.mjs";
 import { terminalMeasurementFailure } from "../../src/promptence/measurementFailurePolicy.mjs";
 const observed = (id, repeat = 1, answer = "Observed answer", urls = [

@@ -31,7 +31,7 @@ function evaluate(bundle,scope,now){
  const rule=Object.hasOwn(engines,run.provider_key)&&engines[run.provider_key];
  const mode=run.measurement_mode;
  const completed=instant(run.completed_at);
- requireThat(rule&&run.engine===rule.engine&&[run.id,run.audit_id,run.model,run.prompt_version].every(token)
+ requireThat(rule&&token(run.provider_key)&&run.engine===rule.engine&&[run.id,run.audit_id,run.model,run.prompt_version].every(token)
   &&['grounded','recall'].includes(mode)&&(!rule.recallOnly||mode==='recall')
   &&run.status==='completed'&&run.source_quality==='observed'&&Number.isSafeInteger(now)&&completed>0&&completed<=now
   &&Number.isSafeInteger(run.repeat_count)&&run.repeat_count>=1&&run.repeat_count<=10,'run');
@@ -43,7 +43,11 @@ function evaluate(bundle,scope,now){
  const rowIds=new Set();
  const strategy=observations[0]?.raw?.samplingStrategy;
  requireThat(['adaptive','fixed'].includes(strategy),'sampling');
- const hasCitations=mode==='grounded'&&run.provider_key!=='gemini_api';
+ // Upstream OpenAI and Sonar flatten search results into the citation list.
+ // Count domain-source matches separately from explicit annotations.
+ const hasSources=mode==='grounded'&&run.provider_key!=='gemini_api';
+ const hasCitations=hasSources&&(run.provider_key==='anthropic_messages'||
+  (run.provider_key==='openrouter'&&!run.model.toLowerCase().startsWith('perplexity/sonar')));
  for(const row of observations){
   const raw=row.raw,query=byId.get(row.audit_query_id);
   requireThat(query&&token(row.id)&&!rowIds.has(row.id)&&row.measurement_run_id===run.id&&row.audit_id===run.audit_id
@@ -55,6 +59,7 @@ function evaluate(bundle,scope,now){
   const classification=observationClassification(row);
   requireThat(classification&&classification===raw.answerClassification&&raw.comparable===isComparableObservation(row)
    &&row.target_mentioned===(classification==='target_mentioned')
+   &&(raw.comparable||row.competitor_mentions?.length===0)
    &&(row.target_position===null||row.target_mentioned&&Number.isSafeInteger(row.target_position)&&row.target_position>0)
    &&typeof row.raw_answer==='string'&&row.raw_answer.length<=200000
    &&Array.isArray(row.competitor_mentions)&&row.competitor_mentions.length<=100
@@ -80,7 +85,7 @@ function evaluate(bundle,scope,now){
   queryId:r.audit_query_id,targetMentioned:r.target_mentioned,competitors:r.competitor_mentions
  })));
  const presence=buildAnswerPresenceSummary(clusters);
- const summary=summarizeObservations(observations);
+ const summary=summarizeObservations([...buckets.values()].flat());
  const counts=[...buckets.values()].map(rows=>rows.filter(isComparableObservation).length);
  const perQuestion=[...buckets.values()].map(rows=>{
   const s=summarizeObservations(rows);
@@ -93,6 +98,7 @@ function evaluate(bundle,scope,now){
   completedAt:completed,mode,strategy,answers:summary.repeats,comparable:summary.comparableRepeats,
   excluded:summary.repeats-summary.comparableRepeats,abstentions:summary.abstentions,
   mentions:summary.comparableRepeats?summary.mentions:null,interval:summary.mentionInterval,
+  domainSourceMatches:hasSources&&summary.comparableRepeats?summary.citations:null,
   citations:hasCitations&&summary.comparableRepeats?summary.citations:null,
   recommendations:null,consumerVisibility:null,perQuestion,
   competitors:aggregateObservedCompetitors(comparable,scope.name),

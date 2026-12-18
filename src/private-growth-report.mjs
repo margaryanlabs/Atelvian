@@ -1,3 +1,4 @@
+import {prepareHotelAudit} from './hotel-audit-preflight.mjs';
 import {ownerActions} from './growth-observatory.mjs';
 import {buildGrowthPassport} from './growth-passport.mjs';
 
@@ -17,6 +18,14 @@ function labourCost(hours,rate,currency){
  return currency+' '+values.map(n=>(Math.round(n*rate)/100).toFixed(2)).join('–');
 }
 const date=ms=>new Date(ms).toISOString().slice(0,10);
+function paidPanel(paid){
+ if(!paid)return '<div><dt>Direct business</dt><dd>Booking attribution, acquisition cost and revenue are unavailable in this report.</dd></div>';
+ const money=value=>value===null?'Unavailable':e(paid.currency)+' '+value.toFixed(2);
+ return `<div><dt>Direct business</dt><dd>Unverified import · ${e(paid.periodStart)} to ${e(paid.periodEnd)}. ${paid.conversions} attributed direct bookings from ${paid.clicks} clicks. Spend · ${money(paid.spend)}. Attributed value · ${money(paid.attributedValue)}.</dd></div>
+ <div><dt>Booking conversion</dt><dd>Bookings ÷ clicks · ${paid.conversionRate===null?'Unavailable':(paid.conversionRate*100).toFixed(2)+'%'}. Spend ÷ bookings · ${money(paid.cpa)}.</dd></div>
+ <div><dt>Acquisition cost</dt><dd>All acquisition costs (${money(paid.allAcquisitionCosts)}) ÷ new customers (${paid.newCustomers??'unknown'}) · ${money(paid.cac)}.</dd></div>
+ <div><dt>Return on ad spend</dt><dd>Attributed value ÷ spend · ${paid.roas===null?'Unavailable':paid.roas.toFixed(2)+'×'}. Booking value does not establish revenue or profit.</dd></div>`;
+}
 function technicalPanel(site){
  if(!site)return '';
  const status={not_checked:'Not supplied',not_found:'HTTP 404',observed:'Present',invalid:'Unrecognized format'};
@@ -43,8 +52,22 @@ function measurementPanel(evidence){
  const detail=api.comparable?`${api.mentions} of ${api.comparable} comparable answers mention the hotel. Wilson 95% interval ${percent(api.interval.lower)}–${percent(api.interval.upper)}.`:'No comparable answers.';
  const trend=change?`<div><dt>Repeat assessment</dt><dd>${date(previous.completedAt)} to ${date(api.completedAt)} · ${e(change.direction)}. ${change.delta===null?'No estimate.':(change.delta*100).toFixed(1)+' percentage points.'} No causal attribution.</dd></div>`:'';
  return `<div><dt>HORIZON · API sample</dt><dd>Unverified import · ${date(api.completedAt)} UTC<br>${e(api.label)} · ${e(api.model)} · ${e(api.locale)} · ${e(api.mode)}. Consumer visibility and recommendations remain unknown.</dd></div>
-  <div><dt>Answer presence</dt><dd>${detail} ${api.excluded} excluded out of ${api.answers}. Hotel domain citations in comparable answers · ${api.citations??'Unavailable'}.</dd></div>
+  <div><dt>Answer presence</dt><dd>${detail} ${api.excluded} excluded out of ${api.answers}. Domain source matches · ${api.domainSourceMatches??'Unavailable'}. Explicit citations · ${api.citations??'Unavailable'}.</dd></div>
   <div><dt>Intent coverage</dt><dd>${api.demand.intents.map(x=>e(x.intent)+' · '+(x.comparable?x.mentions+' of '+x.comparable:'No comparable answers')).join('<br>')}<br>Intent weights do not measure demand volume.</dd></div>${trend}`;
+}
+function researchPanel(dna){
+ if(!dna.name?.trim()||!dna.city?.trim())return '';
+ const {questions,summary}=prepareHotelAudit(dna);
+ const groups=new Map();
+ for(const row of questions){
+  if(!groups.has(row.intent))groups.set(row.intent,[]);
+  const text=row.text.replace(/^how much does hotel cost/,'how much does a hotel cost')
+   .replace(/^what should I look for when choosing hotel$/,'what should I look for when choosing a hotel');
+  groups.get(row.intent).push(text);
+ }
+ return `<details class="growth-questions"><summary>Review ${summary.total} draft search queries for ${e(dna.city)}</summary>
+ <p>English research prompts prepared locally from the hotel profile. No provider was queried. Search volume and actual guest demand are unknown.</p>
+ ${[...groups].map(([intent,items])=>`<div><h3>${e(intent)}</h3><ul>${items.map(text=>`<li>${e(text)}</li>`).join('')}</ul></div>`).join('')}</details>`;
 }
 function technicalActions(site){
  return (site?.actions??[]).map(item=>({
@@ -55,10 +78,11 @@ function technicalActions(site){
  }));
 }
 export function ownerDraftReport(hotel,draft,csrf,rate=null,evidence=null){
- if(evidence&&(evidence.propertyId!==hotel.id||[evidence.site,evidence.api,evidence.previous].some(x=>x&&x.propertyId!==hotel.id)))throw Error('Evidence scope mismatch');
+ if(evidence&&(evidence.propertyId!==hotel.id||[evidence.site,evidence.api,evidence.previous,evidence.paid].some(x=>x&&x.propertyId!==hotel.id)))throw Error('Evidence scope mismatch');
  if(rate!==null&&(!Number.isSafeInteger(rate)||rate<0||rate>999999999))throw Error('Invalid rate');
  if(!hotel.id||hotel.id!==draft.propertyId)throw Error('Scope mismatch');
  const passport=buildGrowthPassport({spec:draft});
+ if(evidence?.paid&&evidence.paid.currency!==hotel.dna.currency)throw Error('Currency mismatch');
  const {dna}=hotel,base='/studio/project/'+hotel.id;
  const currency=/^[A-Z]{3}$/.test(dna.currency??'')?dna.currency:null;
  const amount=rate===null?'':(rate/100).toFixed(2);
@@ -83,8 +107,8 @@ export function ownerDraftReport(hotel,draft,csrf,rate=null,evidence=null){
    <div><dt>Pages to review</dt><dd>${[...flagged].map(slug=>`<a href="${e(base)}?${draft.pages.some(p=>p.slug===slug)?'page':'new'}=${e(slug)}#page-editor">${e(slug)}</a>`).join(' ')||'No structural findings'}</dd></div>
    <div><dt>Local search</dt><dd>No verified listing, search traffic or indexing evidence in this draft.</dd></div>
    ${measurementPanel(evidence)}
-   <div><dt>Direct business</dt><dd>Booking attribution, acquisition cost and revenue are unavailable in this report.</dd></div>
-  </dl></section>
+   ${paidPanel(evidence?.paid)}
+  </dl>${researchPanel(dna)}</section>
   ${technicalPanel(evidence?.site)}
   <section><h2>Priority actions</h2><p>Based on the saved draft${evidence?.site?' and the separate website capture':''}. Status reflects checklist evidence. Confirm checks with the owner before taking action.</p>
   <form action="${e(base)}/report" method="post">

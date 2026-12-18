@@ -1,6 +1,6 @@
 // Markarian Technologies · PROMPTENCE b43e2d2af51432fe292b61c6e83da898996b6169
 // src/lib/zeroActionPlan.test.ts · Regenerate via scripts/import-promptence.mjs
-import { describe, expect, test } from "../promptence-assert.mjs";
+import { describe, expect, test } from "../../scripts/promptence-test-assert.mjs";
 import { deriveZeroActionPlan } from "../../src/promptence/zeroActionPlan.mjs";
 const robots = {
     url: "https://example.com/robots.txt",

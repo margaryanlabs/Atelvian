@@ -208,3 +208,6 @@ Following 7b67145. Project the pinned measurement_runs and measurement_observati
 
 ### SOV-18 / SOV-20 · AURORA and private owner evidence
 Added offline approved capture review, hotel discovery ordering, local stdin command and optional precomputed evidence index. Private report uses the authenticated hotel ID on GET and rate POST. Origin checks, no requests to inspected hosts, no database writes. Unprovided discovery files excluded from ZERO checked count. Node 22 release 531/531. Chromium QA exercised the isolated private report at twelve widths and verified two other properties have no capture. Only synthetic HTML was used for this browser check.
+
+### SOV-18–21 · Audit Orchestrator and hotel acquisition economics
+Following a0bbb34, ported audit draft preparation, Query Universe, queue diagnostics and paid demand assessment. Separated source matches from mixed search and citation fields. Booking CPA, CAC and ROAS use explicit denominators. The existing OTA scenarios are unchanged. Reviewed adapted tests and maintenance import. Node 22.24 release 545/545, including 77 upstream cases and 15 ATELVIAN integration tests. Chromium private QA passed, including the 16 English draft queries on Juniper Court. Public Chromium run passed 4811 checks. See VISUAL_ACCEPTANCE and PROMPTENCE_INTEGRATION. No live provider or database acceptance.

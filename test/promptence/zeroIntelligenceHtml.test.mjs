@@ -1,6 +1,6 @@
 // Markarian Technologies · PROMPTENCE b43e2d2af51432fe292b61c6e83da898996b6169
 // src/lib/zeroIntelligenceHtml.test.ts · Regenerate via scripts/import-promptence.mjs
-import { describe, expect, test } from "../promptence-assert.mjs";
+import { describe, expect, test } from "../../scripts/promptence-test-assert.mjs";
 import { analyzeZeroHtml } from "../../src/promptence/zeroIntelligenceHtml.mjs";
 describe("ZERO deterministic HTML evidence", ()=>{
     test("reads only observed homepage tags and JSON-LD", ()=>{

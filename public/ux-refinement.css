@@ -1128,3 +1128,10 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
  .factory-report .growth-source,.factory-report .growth-source strong{color:#142c25;background:none}
  .factory-report .growth-source{padding:0;break-inside:avoid}
 }
+.factory-report .growth-questions{border-block:1px solid #c9bba6}
+.factory-report .growth-questions summary{cursor:pointer;font-weight:600;line-height:1.5;padding:1rem 0;min-height:48px}
+.factory-report .growth-questions>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:1rem;border-top:1px solid #c9bba6;padding:1rem 0}
+.factory-report .growth-questions h3{text-transform:capitalize;font-size:1.6rem}
+.factory-report .growth-questions ul{margin:0;padding:0}
+.factory-report .growth-questions li{display:block;padding:.45rem 0;border:0;line-height:1.5}
+@media(max-width:700px){.factory-report .growth-questions>div{grid-template-columns:1fr;gap:.25rem}}
