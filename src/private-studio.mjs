@@ -1,3 +1,5 @@
+import {onboardingCopy} from './acquisition.mjs';
+import {profilePhotos,profileDetails,renderFactoryProfile} from './factory-profile-view.mjs';
 import {ownerDraftReport,planningRate} from './private-growth-report.mjs';
 import {pageCatalog} from './design-engine.mjs';
 import {buildGrowthPassport} from './growth-passport.mjs';
@@ -50,18 +52,22 @@ function review(spec,base,canAdd){
   (rows?'<ul>'+rows+'</ul>':'<p>No structural issues detected. Owner review is still required.</p>')+
   '<details><summary>Publication requirements</summary><dl>'+checks.map(c=>'<div><dt>'+e(c.title)+'</dt><dd>'+e(c.detail)+'</dd></div>').join('')+'</dl></details></section>';
 }
-function pagePreview(spec,page,trial=false){
+function pagePreview(spec,page,trial=false,profile=null,currency=null){
  const key=editorialPagePhoto(spec.collection,page.slug);
  const extra=page.layout==='gallery'?editorialCollectionBoard(spec.collection).find(item=>item.key!==key):null;
- const photo=royalePhoto(key,{eager:true,describe:true})+(extra?royalePhoto(extra.key,{describe:true}):'');
+ const photo=profile?profilePhotos(profile,page):royalePhoto(key,{eager:true,describe:true})+(extra?royalePhoto(extra.key,{describe:true}):'');
+ const details=profileDetails(profile,page.slug,currency);
+ // Keep author copy intact. Only suppress the onboarding placeholder in the rendered proof.
+ const placeholder=details&&onboardingCopy[page.slug];
+ const copy=placeholder===page.body?'':'<p>'+e(page.body)+'</p>';
  return '<article class="activation-preview '+e(spec.collection)+'" data-composition="'+e(page.layout)+'">'+
   '<div class="factory-photos">'+photo+'</div><div class="factory-caption"><p class="ga-index">'+
-  e(collections.find(c=>c.id===spec.collection).name)+(trial?' · TEMPORARY PREVIEW':' · SAVED PREVIEW')+'</p><h2>'+e(page.title)+'</h2><p>'+e(page.body)+'</p></div></article>';
+  e(collections.find(c=>c.id===spec.collection).name)+(trial?' · TEMPORARY PREVIEW':' · SAVED PREVIEW')+'</p><h2>'+e(page.title)+'</h2>'+copy+details+'</div></article>';
 }
 function proofURL(base,slug,version,collection){
  return pageURL(base,slug)+'&proof='+version+(collection?'&collection='+encodeURIComponent(collection):'');
 }
-function renderProof(hotel,draft,params){
+function renderProof(hotel,draft,params,profile){
  const spec=normalizeSiteSpec(draft),base='/studio/project/'+hotel.id;
  const page=spec.pages.find(p=>p.slug===params.get('page'));
  const back=link(pageURL(base,page?.slug??spec.pages[0].slug),'Return to editor');
@@ -79,10 +85,10 @@ function renderProof(hotel,draft,params){
   (trial?link(proofURL(base,page.slug,draft.version),'Restore saved look'):'')+'</details></div>';
  return shell(page.title,'<section class="factory-showing"><p class="ga-kicker">PRIVATE PREVIEW · VERSION '+e(draft.version)+' · '+(trial?'TEMPORARY DESIGN':'SAVED DESIGN')+'</p>'+
   '<h1>'+e(hotel.dna.name)+'</h1>'+controls+'<nav class="activation-pages" aria-label="Saved pages">'+nav+'</nav>'+
-  '<div class="factory-proof"><p class="factory-disclosure">Illustrative photography · '+e(design.name)+'</p>'+pagePreview({...spec,collection},page,trial)+'</div>'+
-  '<p><strong>'+e(design.name)+'</strong> · '+e(design.description)+'</p><p>Editorial images are illustrative. Trying a direction leaves your private draft unchanged.</p></section>');
+  '<div class="factory-proof"><p class="factory-disclosure">'+(profile?'Private profile · ':'Illustrative photography · ')+e(design.name)+'</p>'+pagePreview({...spec,collection},page,trial,profile,hotel.dna.currency)+'</div>'+
+  '<p><strong>'+e(design.name)+'</strong> · '+e(design.description)+'</p><p>'+(profile?'Private review only. ':'Editorial images are illustrative. ')+'Trying a direction leaves your private draft unchanged.</p></section>');
 }
-export function renderProject(hotel,draft,csrf,slug='home',newSlug=null){
+export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=null){
  const spec=normalizeSiteSpec(draft),page=spec.pages.find(p=>p.slug===slug)??spec.pages[0];
  const index=spec.pages.indexOf(page),dna=hotel.dna,base='/studio/project/'+hotel.id;
  const available=spec.pages.length>=30?[]:pageCatalog.filter(x=>!spec.pages.some(y=>y.slug===x.slug));
@@ -104,8 +110,8 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null){
   (adding?link(pageURL(base,page.slug),'Cancel'):spec.pages.length>1?'<div class="factory-move">'+move('earlier','Save & move earlier',index===0)+move('later','Save & move later',index===spec.pages.length-1)+'</div>':'')+
   '</form></section>';
  return shell(dna.name,heading+'<nav class="activation-pages" aria-label="Website pages">'+tabs+add+'</nav>'+
-  '<div class="activation-editor"><div class="factory-proof">'+pagePreview(spec,page)+
-  '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+'</div><p>'+(adding?'Showing an existing page. ':'')+'Images are editorial references. Save to update the preview.</p></div>'+form+'</div>'+review(spec,base,available.length>0));
+  '<div class="activation-editor"><div class="factory-proof">'+pagePreview(spec,page,false,profile,dna.currency)+
+  '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+(profile?link(base+'/profile','Review hotel profile'):'')+'</div><p>'+(adding?'Showing an existing page. ':'')+(profile?'Private review only. ':'Images are editorial references. ')+'Save to update the preview.</p></div>'+form+'</div>'+review(spec,base,available.length>0));
 }
 export function parseCreation(f){
  if(f.confirm!=='yes'||!isId(f.requestKey)||!collections.some(c=>c.id===f.collection))throw Error('Invalid creation');
@@ -130,9 +136,10 @@ export function parseEdit(f,current){
  }
  return {version:current.version,spec:normalizeSiteSpec(spec)};
 }
-export function createPrivateStudio({application,resolveSession,origin,newRequestId,growthEvidence=null}={}){
+export function createPrivateStudio({application,resolveSession,origin,newRequestId,growthEvidence=null,factoryProfiles=null}={}){
  if(application?.mode!=='persistent_candidate'||typeof application.execute!=='function'||typeof resolveSession!=='function'||typeof newRequestId!=='function')throw Error('Verified persistent studio dependencies required');
  if(growthEvidence!==null&&typeof growthEvidence!=='function')throw Error('Invalid evidence reader');
+ if(factoryProfiles!==null&&(!factoryProfiles||typeof factoryProfiles.inspect!=='function'||typeof factoryProfiles.media!=='function'))throw Error('Invalid profile reader');
  const u=new URL(origin);if(u.protocol!=='https:'||u.origin!==origin)throw Error('HTTPS origin required');
  const validSession=s=>s&&typeof s.raw==='string'&&/^[A-Za-z0-9_-]{43}$/.test(s.raw)&&typeof s.csrf==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(s.csrf);
  return async function studio(req,res){
@@ -146,22 +153,35 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report))?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile))?$/i.exec(path);
   if(req.method==='GET'){
    try{
     if(path==='/studio'){const rows=await call('hotel.projects');if(!Array.isArray(rows)||rows.some(x=>!isId(x.id)))throw Error('Invalid projects');return send(200,renderProjects(rows,session.csrf,newRequestId(),collectionFromQuery(parsed.searchParams)))}
+    const media=/^\/studio\/project\/([0-9a-f-]{36})\/media\/([0-9a-f]{32})\/([a-z][a-z0-9-]{0,50})\.webp$/.exec(path);
+    if(media&&factoryProfiles&&isId(media[1])){
+     const [,p,revision,name]=media;
+     const hotel=await call('hotel.get',p),draft=await call('site.get',p);
+     if(hotel?.id!==p||draft?.propertyId!==p)throw Error('Access denied');
+     const bytes=await factoryProfiles.media(hotel,draft,revision,name);
+     if(!bytes)return send(404,'');
+     res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'private, no-store','Cross-Origin-Resource-Policy':'same-origin'});
+     return res.end(bytes);
+    }
     if(project&&project[2]?.toLowerCase()!=='/save'&&isId(project[1])){
      const p=project[1],hotel=await call('hotel.get',p),draft=await call('site.get',p);
      if(hotel?.id!==p||draft?.propertyId!==p)throw Error('Access denied');
      if(project[2]?.toLowerCase()==='/report')return send(200,shell('Owner report',ownerDraftReport(hotel,draft,session.csrf,null,growthEvidence?.(p))));
+     const profile=await factoryProfiles?.inspect(hotel,draft);
+     if(profile?.state==='active'&&profile.propertyId!==p)throw Error('Access denied');
+     if(project[2]?.toLowerCase()==='/profile')return profile?send(200,shell('Hotel profile',renderFactoryProfile(hotel,draft,profile))):failure(404,'No private profile.');
      const params=parsed.searchParams;
-     if(params.has('proof'))return send(200,renderProof(hotel,draft,params));
-     return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new')));
+     if(params.has('proof'))return send(200,renderProof(hotel,draft,params,profile));
+     return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile));
     }
     return failure(404,'Page not found.');
    }catch{return failure(403,'Project unavailable.')}
   }
-  if(req.method!=='POST'||(path!=='/studio/create'&&!(project?.[2]&&isId(project[1]))))return failure(405,'Action unavailable.');
+  if(req.method!=='POST'||(path!=='/studio/create'&&!(['/save','/report'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
   if(req.headers.origin!==origin)return failure(403,'Request not authorized.');
   if((req.headers['content-type']??'').split(';')[0]!=='application/x-www-form-urlencoded')return failure(415,'Use the studio form.');
   try{

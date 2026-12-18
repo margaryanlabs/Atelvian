@@ -114,3 +114,57 @@ test('existing CLI init, interactive-only issue, receipt, status, revoke and exp
  assert.equal(await access(dir,Date.now()),null);
  assert.match(cli('status').stdout,/closed/);
 });
+test('media approval can expire before a still active invitation',async t=>{
+ const {review,save,inspect,setTime,profiles}=await setup(t);
+ review.media.villa.expiresAt=start+1000;await save();
+ const h=await inspect(),read=name=>profiles.media(property,draft,h.revision,name);
+ assert.ok(await read('villa'));
+ setTime(start+1000);
+ assert.equal(await read('villa'),null);
+ assert.ok(await read('suite'));
+ assert.equal((await inspect()).state,'active');
+});
+test('studio session and property checks precede private profile and media reads',async t=>{
+ const {profiles,inspect,review,save}=await setup(t);
+ const {createServer}=await import('../src/server.mjs');
+ const {createPrivateStudio}=await import('../src/private-studio.mjs');
+ const {conceptFor}=await import('../src/acquisition.mjs');
+ const spec={...draft,...conceptFor(property.dna,draft.collection)};
+ const active=await inspect();
+ let signedIn=false,studio,foreign=false;
+ const calls=[];
+ const application={mode:'persistent_candidate',async execute(raw,{action,propertyId}){
+  calls.push(action);
+  if(propertyId!==id)throw Error('Access denied');
+  if(action==='hotel.get')return property;
+  if(action==='site.get')return foreign?{...spec,propertyId:'other'}:spec;
+  throw Error('Access denied');
+ }};
+ const server=createServer({privateStudio:(req,res)=>studio(req,res)});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>new Promise(r=>server.close(r)));
+ const host='127.0.0.1:'+server.address().port;
+ studio=createPrivateStudio({application,origin:'https://'+host,newRequestId:()=>id,factoryProfiles:profiles,
+  resolveSession:async()=>signedIn?{raw:'a'.repeat(43),csrf:'b'.repeat(43)}:null});
+ const base='http://'+host+'/studio/project/'+id;
+ const profile=base+'/profile',photo='http://'+host+active.photos[0].url;
+ for(const url of [profile,photo])assert.equal((await fetch(url)).status,401);
+ assert.deepEqual(calls,[]);
+ signedIn=true;
+ assert.equal((await fetch(profile,{method:'POST'})).status,405);
+ assert.deepEqual(calls,[]);
+ foreign=true;
+ for(const url of [profile,photo])assert.equal((await fetch(url)).status,403);
+ foreign=false;
+ const res=await fetch(profile);
+ assert.equal(res.status,200);
+ assert.equal(res.headers.get('cache-control'),'no-store');
+ assert.match(await res.text(),/qa-signature@example.org/);
+ assert.equal((await fetch(photo)).status,200);
+ spec.pages[1].body='Edited by the hotel';
+ assert.match(await (await fetch(base+'?page=rooms&proof=3')).text(),/Edited by the hotel/);
+ review.contacts.email.approved=false;await save();
+ assert.doesNotMatch(await (await fetch(profile)).text(),/qa-signature@example.org/);
+ assert.equal((await fetch(photo)).status,404);
+ assert.deepEqual([...new Set(calls)],['hotel.get','site.get']);
+});
