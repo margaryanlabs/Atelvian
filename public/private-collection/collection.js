@@ -562,7 +562,7 @@ for(const host of all('.pc-journey-host')){
   const dialog=host.querySelector('[data-sg-search-dialog]');
   const expand=journey.querySelector('[data-sg-search-expand]');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let savedY=0,savedWidth=0,navigating=false,typing=null;
+  let savedY=0,savedWidth=0,navigating=false,spotlightTimer=null;
   const guard=createStudioHistory(history,'discovery-'+Date.now(),()=>dialog.close());
   function restore(){
     if(dialog.open||navigating)return;
@@ -594,25 +594,41 @@ for(const host of all('.pc-journey-host')){
     guard.close(navigating);
     restore();
   });
-  // Keep the entire query readable; reveal the illustrative result, not fake typing.
-  function finish(){
-    if(!typing)return;
-    clearTimeout(typing.timer);
-    typing.result.classList.remove('pc-discovery-reveal');
-    typing=null;
+  const gallery=studio.querySelector('.dx-gallery');
+  function showPhoto(index){
+    gallery.querySelectorAll('[data-dx-shot]').forEach((el,i)=>el.hidden=i!==index);
+    gallery.querySelectorAll('[data-dx-slide]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
   }
-  function revealResult(){
+  gallery?.querySelectorAll('[data-dx-slide]').forEach((btn,i)=>btn.addEventListener('click',()=>showPhoto(i)));
+  const notes=[...studio.querySelectorAll('.dx-notes details')];
+  studio.querySelectorAll('[data-dx-cite]').forEach((button,i)=>{
+    button.addEventListener('click',()=>{
+      const open=!notes[i].open;
+      notes.forEach((note,j)=>note.open=j===i&&open);
+    });
+    notes[i].addEventListener('toggle',()=>button.setAttribute('aria-expanded',String(notes[i].open)));
+  });
+  // One short spotlight per scene. Preserve manual choices on pause.
+  function finish(){
+    clearTimeout(spotlightTimer);
+    spotlightTimer=null;
+    studio.classList.remove('dx-animating');
+  }
+  function animateExample(){
     finish();
-    const result=studio.querySelector('.sg-provider:not([hidden]) [data-sg-result]');
-    if(!result||document.hidden||reduced.matches)return;
-    result.classList.add('pc-discovery-reveal');
-    typing={result,timer:setTimeout(finish,780)};
+    const panel=studio.querySelector('.sg-provider:not([hidden])');
+    if(!panel||document.hidden||reduced.matches)return;
+    studio.classList.add('dx-animating');
+    const follow=panel.querySelector('.dx-follow');
+    if(follow)spotlightTimer=setTimeout(()=>{follow.open=true},3000);
+    if(panel.contains(gallery))spotlightTimer=setTimeout(()=>showPhoto(2),2800);
   }
   journey.addEventListener('journeychange',finish);
-  journey.addEventListener('journeytype',revealResult);
-  reduced.addEventListener('change',finish);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
-  window.addEventListener('pagehide',finish);
+  journey.addEventListener('journeyanimate',animateExample);
+  journey.addEventListener('journeyreset',()=>{
+    studio.querySelectorAll('details').forEach(el=>el.open=false);
+    if(gallery)showPhoto(0);
+  });
 }
 // P03: seven frames across the original three panels; no network or mutation.
 for(const journey of all('[data-rn-journey]')){
@@ -643,7 +659,7 @@ for(const journey of all('[data-rn-journey]')){
       button.setAttribute('aria-pressed',String(i===frame));
       results[i].hidden=i!==frame;
     });
-    reset.disabled=frame===0;
+    reset.disabled=frame===0&&!playing;
     const filmName=film.querySelector('[data-pf-film-name]');
     if(filmName)filmName.textContent=frames[frame].dataset.frameName;
     number.textContent=(frame+1)+' / '+frames.length;
@@ -652,6 +668,7 @@ for(const journey of all('[data-rn-journey]')){
     prev.disabled=frame===0;next.disabled=frame===frames.length-1;
     play.disabled=play.hidden=reduced.matches;
     play.textContent=playing?play.dataset.pauseLabel:frame===frames.length-1?play.dataset.replayLabel:play.dataset.playLabel;
+    play.setAttribute("aria-label",play.textContent);
     play.setAttribute('aria-pressed',String(playing));
     film.dataset.playing=String(playing);
   }
@@ -667,7 +684,7 @@ for(const journey of all('[data-rn-journey]')){
     if(i<5)channel=i;
     move(i<5?0:i-4);
     sync();
-    if(playing&&i<5)journey.dispatchEvent(new Event('journeytype'));
+    if(playing&&i<5)journey.dispatchEvent(new Event('journeyanimate'));
     if(focus)providers[i]?.focus({preventScroll:true});
   }
   function manualStage(i,focus=false){
@@ -683,7 +700,7 @@ for(const journey of all('[data-rn-journey]')){
       if(frame>=frames.length-1){stop();return}
       select(frame+1);
       if(frame===frames.length-1)stop();else schedule();
-    },frame<5?3800:4800);
+    },[5600,5800,7600,6200,6100,5900][frame]);
   }
   for(const button of steps){
     button.addEventListener('click',()=>manualStage(Number(button.dataset.rnStep)));
@@ -706,28 +723,31 @@ for(const journey of all('[data-rn-journey]')){
   }
   prev.addEventListener('click',()=>{stop();select(frame-1)});
   next.addEventListener('click',()=>{stop();select(frame+1);if(next.disabled)reset.focus({preventScroll:true})});
-  reset.addEventListener('click',()=>{stop();select(0);next.focus({preventScroll:true})});
+  reset.addEventListener('click',()=>{stop();journey.dispatchEvent(new Event('journeyreset'));select(0);next.focus({preventScroll:true})});
   function startPlay(){
     if(playing||document.hidden||reduced.matches)return;
-    if(frame===frames.length-1)select(0);
+    if(frame===frames.length-1){journey.dispatchEvent(new Event('journeyreset'));select(0)}
     playing=true;sync();
-    if(frame<5)journey.dispatchEvent(new Event('journeytype'));
+    if(frame<5)journey.dispatchEvent(new Event('journeyanimate'));
     schedule();
   }
   play.addEventListener('click',()=>{if(playing)stop();else startPlay()});
   journey.addEventListener('click',cancelAuto,true);
+  journey.addEventListener('focusin',event=>{
+    if(event.target.matches(':focus-visible')&&!event.target.closest('[data-pf-play]')){cancelAuto();if(playing)stop()}
+  });
   journey.addEventListener('keydown',event=>{if(event.target.closest('button,a'))cancelAuto()},true);
   journey.addEventListener('journeypause',()=>{cancelAuto();stop()});
   journey.addEventListener('click',event=>{
-    if(event.target.closest('[data-sg-search-expand],a'))stop();
+    if(event.target.closest('[data-sg-search-expand],a,summary,[data-dx-slide],[data-dx-cite]'))stop();
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clearAuto();stop()}});
   window.addEventListener('pagehide',()=>{clearAuto();stop()});
   reduced.addEventListener('change',()=>{clearAuto();stop()});
   const scene=journey.closest('.scene');
   if(scene&&'IntersectionObserver' in window){
-    const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>!entry.isIntersecting))stop()});
-    observer.observe(scene);
+    const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>!entry.isIntersecting)&&!journey.closest('dialog[open]')){clearAuto();stop()}});
+    observer.observe(journey);
     // Run once on a meaningful visit. Never hijack manual navigation or reduced motion.
     const autoObserver=new IntersectionObserver(entries=>{
       clearAuto();
@@ -738,7 +758,8 @@ for(const journey of all('[data-rn-journey]')){
         autoConsumed=true;startPlay();autoObserver.disconnect();
       },800);
     },{threshold:.55});
-    autoObserver.observe(film);
+    // Wait for results to enter the visible area, including on tall mobile layouts.
+    autoObserver.observe(journey.querySelector('.sg-search-tabs'));
   }
   sync();
 }
