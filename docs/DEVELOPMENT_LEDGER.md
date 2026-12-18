@@ -202,3 +202,6 @@ Reused Growth Passport and R07 ownerActions from the independent Observatory. Pr
 
 ### SOV-18–21 · Markarian Technologies source reuse
 Owner authorized reuse of first-party PROMPTENCE code. Rechecked main b43e2d2. Pinned offline port in src/promptence and test/promptence with a local Git regeneration script. Source and destination private. Twelve upstream suites adapted to node:test, 68/68 passed. One registry for v2 and the new analytics path. No external calls, worker, migrations or new runtime dependencies.
+
+### SOV-19–20 · HORIZON evidence replay
+Following 7b67145. Project the pinned measurement_runs and measurement_observations shape into hotel-level results. Scope, model, provenance, fixed/adaptive sampling and completion are checked before demand analysis. Reused reportEvidence competitor aggregation. Comparative results require distinct ordered runs with an unchanged fixed portfolio and matching per-question coverage. Four targeted Node tests pass using non-linguistic test tokens. No live observation, forecast, query execution or provider-authentication claim.

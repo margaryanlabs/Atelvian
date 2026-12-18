@@ -11,7 +11,7 @@ const read=name=>execFileSync('git',['-C',repo,'cat-file','blob',revision+':src/
 const suites=['zeroIntelligenceHtml','zeroSiteDiscovery','zeroTechnicalCoverage','zeroActionPlan',
  'measurementIntelligence','measurementUncertainty','demandIntelligence','server/measurementQuerySet',
  'server/measurementCompletionEvidence','server/measurementFailurePolicy','server/providerCapacity','providers/openRouterGroundedCitations'];
-const sources=['crawlerSecurity','discovery','measurementProviders','measurementEvidence',
+const sources=['reportEvidence','crawlerSecurity','discovery','measurementProviders','measurementEvidence',
  'providers/openRouterUnverifiedResponseError',...suites,...suites.map(x=>x+'.test')];
 function save(name,code,from){
  const path=name.endsWith('.test')?'test':'src';
@@ -22,6 +22,7 @@ function save(name,code,from){
 }
 for(const name of sources){
  let input=read(name);
+ if(name==='reportEvidence')input=input.slice(input.indexOf('export function aggregateObservedCompetitors'),input.indexOf('export function proofPhaseState'));
  if(name==='crawlerSecurity')input=input.slice(input.indexOf('export function robotsAllows'));
  if(name==='server/providerCapacity')input=input.slice(input.indexOf('export type ProviderRuntimeCapacity'),input.indexOf('export async function loadProviderRuntimeCapacity'));
  // Omit only the two source-order checks of a worker that does not ship here.
