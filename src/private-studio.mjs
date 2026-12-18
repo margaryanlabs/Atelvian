@@ -35,7 +35,9 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
  const u=new URL(origin);if(u.protocol!=='https:'||u.origin!==origin)throw Error('HTTPS origin required');
  const validSession=s=>s&&typeof s.raw==='string'&&/^[A-Za-z0-9_-]{43}$/.test(s.raw)&&typeof s.csrf==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(s.csrf);
  return async function studio(req,res){
-  const send=(status,body)=>{res.writeHead(status,{'Content-Type':'text/html; charset=utf-8'});res.end(body)};
+  // Chromium suppresses Origin on form POST under no-referrer. Allow only
+  // same-origin referrers here. The POST still requires the exact HTTPS origin.
+  const send=(status,body)=>{res.writeHead(status,{'Referrer-Policy':'same-origin','Content-Type':'text/html; charset=utf-8'});res.end(body)};
   const redirect=path=>{res.writeHead(303,{Location:path});res.end()};
   const failure=(status,title)=>send(status,shell(title,'<h1>'+e(title)+'</h1><p>Return to your workspace to check the current state before trying again.</p>'+link('/studio','Your hotels')));
   if(req.headers.host!==u.host||req.headers['sec-fetch-site']==='cross-site')return failure(403,'Access unavailable.');

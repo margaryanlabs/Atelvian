@@ -11,7 +11,11 @@ test('native HTTP private studio delegates writes only to persistent application
  const application={mode:'persistent_candidate',async execute(token,{action,propertyId,input}){assert.equal(token,raw);calls.push(action);if(action==='hotel.projects')return [{id:p,name:'Test hotel',city:'Tbilisi',roomCount:2}];if(action==='hotel.onboard')return {property:hotel,state:'private_draft'};if(propertyId!==p)throw Error('Access denied');if(action==='hotel.get')return hotel;if(action==='site.get')return draft;if(action==='site.save'){draft={...input.spec,propertyId:p,version:draft.version+1};return draft}throw Error('Access denied')}};
  let handler;const s=createServer({privateStudio:(req,res)=>handler(req,res)});await new Promise(r=>s.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>s.close(r)));const url='http://127.0.0.1:'+s.address().port;origin='https://127.0.0.1:'+s.address().port;handler=createPrivateStudio({application,origin,resolveSession:async()=>signedIn?{raw,csrf}:null,newRequestId:()=>key});
  const post=(path,fields,from=origin)=>fetch(url+path,{method:'POST',redirect:'manual',headers:{Origin:from},body:new URLSearchParams(fields)});
- assert.equal((await fetch(url+'/studio')).status,200);signedIn=false;assert.equal((await fetch(url+'/studio')).status,401);signedIn=true;
+ const loaded=await fetch(url+'/studio');
+ assert.equal(loaded.headers.get('referrer-policy'),'same-origin');
+ assert.equal((await fetch(url+'/')).headers.get('referrer-policy'),'no-referrer');
+ assert.equal(loaded.status,200);signedIn=false;assert.equal((await fetch(url+'/studio')).status,401);signedIn=true;
+ assert.equal((await post('/studio/create',{...creation,csrf},'null')).status,403);
  assert.equal((await post('/studio/create',{...creation,csrf:'bad'})).status,403);
  assert.equal((await post('/studio/create',{...creation,csrf},'https://wrong.invalid')).status,403);
  assert.equal((await post('/studio/create',{...creation,csrf})).headers.get('location'),'/studio/project/'+p);
