@@ -169,10 +169,6 @@ for(const studio of all('[data-sg-operations]')){
   }
   for(const button of roles)button.addEventListener('click',()=>chooseRole(button.dataset.roleView));
   const compact=matchMedia('(max-width:639px)');
-  compact.addEventListener('change',()=>{
-    if(!compact.matches&&studio.dataset.role==='guest')chooseRole('desk');
-  });
-  chooseRole(compact.matches?'guest':'desk');
   const sync=()=>{
     const index=current();
     next.disabled=index===tabs.length-1;
@@ -180,11 +176,14 @@ for(const studio of all('[data-sg-operations]')){
     const role=['guest','desk','worker','worker','guest'][index];
     chooseRole(role==='guest'&&!compact.matches?'desk':role);
     tabs.forEach((tab,i)=>tab.classList.toggle('is-past',i<index));
-    studio.querySelectorAll('.sg-ops-panel:not([hidden]) .sg-ops-flow span')
-      .forEach((item,i)=>item.classList.toggle('is-current',role===['guest','desk','worker'][i]));
+    studio.querySelectorAll('.sg-ops-panel:not([hidden]) .sg-ops-flow span').forEach((item,i)=>{
+      item.classList.toggle('is-current',role===['guest','desk','worker'][i]);
+      item.classList.toggle('is-complete',next.disabled);
+    });
     reset.disabled=index===0;
     studio.querySelector('.pc-service-state').textContent=(next.disabled?'✓ ':'◷ ')+(tabs[index].querySelector('.pc-ops-stage-label')?.textContent||tabs[index].textContent.trim().slice(2));
   };
+  compact.addEventListener('change',sync);
   for(const tab of tabs){tab.addEventListener('click',sync);tab.addEventListener('keydown',e=>{if(e.defaultPrevented)sync()})}
   next.addEventListener('click',()=>{const i=current();if(i>=0&&i<tabs.length-1)tabs[i+1].click()});
   reset.addEventListener('click',()=>tabs[0].click());
