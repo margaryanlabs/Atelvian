@@ -31,6 +31,9 @@ export async function verifySignaturePreview(handler,profile){
    check((p.body.match(/data-provider-mark="/g)||[]).length===5,'five provider mark slots');
    check((p.body.match(/data-mark-state="(?:approved|site-icon|fallback)"/g)||[]).length===5,'provider marks identify source without changing reviewed-artwork gate');
    check((p.body.match(/data-pc-live-provider="/g)||[]).length===5,'five official service links for the examples');
+   check(p.body.includes("dx-arrival")&&p.body.includes("dx-overview")&&p.body.includes("dx-follow"),"arrival and interactive examples");
+   check([0,1,2,3,4].every(i=>p.body.includes(`id="dx-view-${i}"`)),"five distinct discovery views");
+   check((p.body.match(/data-dx-cite="/g)||[]).length===2&&(p.body.match(/data-dx-slide="/g)||[]).length===3,"citations and gallery");
    check(p.body.includes('data-pf-autoplay="once"')&&p.body.includes('data-pf-film-progress')&&!p.body.includes('data-sg-replay'),'cinematic discovery controls');
    check(p.body.includes('pc-film-nav')&&p.body.includes('data-pf-film-name')&&p.body.includes('data-pf-reset disabled'),'stable discovery transport');
    check(p.body.includes('pf-site-viewport')&&p.body.includes('pf-collection-state')&&p.body.includes('pf-growth-mode'),'perfection studios');
