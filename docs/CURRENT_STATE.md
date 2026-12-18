@@ -22,3 +22,13 @@ Before R04 · [344](sovereign-r04/before344-rooms.jpg) · [1440](sovereign-r04/b
 | 344 | [home](sovereign-r05/344-home.jpg) | [concierge](sovereign-r05/344-concierge.jpg) | [dining](sovereign-r05/344-dining.jpg) | [requests](sovereign-r05/344-requests.jpg) | [hotel](sovereign-r05/344-hotel.jpg) |
 | 720 | [home](sovereign-r05/720-home.jpg) | [concierge](sovereign-r05/720-concierge.jpg) | [dining](sovereign-r05/720-dining.jpg) | [requests](sovereign-r05/720-requests.jpg) | [hotel](sovereign-r05/720-hotel.jpg) |
 | 1440 | [home](sovereign-r05/1440-home.jpg) | [concierge](sovereign-r05/1440-concierge.jpg) | [dining](sovereign-r05/1440-dining.jpg) | [requests](sovereign-r05/1440-requests.jpg) | [hotel](sovereign-r05/1440-hotel.jpg) |
+
+## R05 · Embedded guest preview, SYNAPSE and Physical Collection
+
+Guest Space checkpoint cf8f20f. Follow-up in the same [PR #25](https://github.com/margaryanlabs/Atelvian/pull/25). Before at 344 px · [SYNAPSE](sovereign-r05/before-344-synapse.jpg) · [Physical Collection](sovereign-r05/before-344-gallery.jpg). After, with the guest and team reviewing the same accepted task
+
+| Width | Guest preview | Guest | Hotel team | Gallery | A5 inspection |
+|---|---|---|---|---|---|
+| 344 | [phone](sovereign-r05/344-phone.jpg) | [synapse-guest](sovereign-r05/344-synapse-guest.jpg) | [synapse-team](sovereign-r05/344-synapse-team.jpg) | [gallery](sovereign-r05/344-gallery.jpg) | [proof](sovereign-r05/344-proof.jpg) |
+| 720 | [phone](sovereign-r05/720-phone.jpg) | [synapse-guest](sovereign-r05/720-synapse-guest.jpg) | [synapse-team](sovereign-r05/720-synapse-team.jpg) | [gallery](sovereign-r05/720-gallery.jpg) | [proof](sovereign-r05/720-proof.jpg) |
+| 1440 | [phone](sovereign-r05/1440-phone.jpg) | [synapse-guest](sovereign-r05/1440-synapse-guest.jpg) | [synapse-team](sovereign-r05/1440-synapse-team.jpg) | [gallery](sovereign-r05/1440-gallery.jpg) | [proof](sovereign-r05/1440-proof.jpg) |
