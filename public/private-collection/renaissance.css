@@ -3353,3 +3353,17 @@ html:has(.presentation.renaissance){
  .sg-invitation-workflow .pc-invitation-choices label:focus-within{outline:2px solid #8e805a;outline-offset:2px}
  .sg-invitation-workflow .pc-invitation-choices input{appearance:auto;width:18px;height:18px;margin:0;min-height:0;flex:none;accent-color:#1c4a37}
 }
+
+/* W17 · distinct, real-service navigation; the example remains an ATELVIAN illustration. */
+#discovery .pc-hotel-result-source{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:2px}
+#discovery .pc-hotel-result-source>div{display:grid;gap:3px;min-width:0;line-height:1.25}
+#discovery .pc-hotel-result-source strong{font-size:13px;color:#203d32;font-weight:600}
+#discovery .pc-hotel-result-source small{color:#52645a;font-size:12px}
+#discovery .pc-hotel-source-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;background:#e8e9dd;border:1px solid #c9d4c8;border-radius:50%;color:#203d32}
+#discovery .pc-hotel-source-icon .icon{width:18px;height:18px}
+#discovery .pc-live-provider{border-top:1px solid #d8dcd0;margin-top:18px;padding-top:13px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:#536258}
+#discovery .pc-live-provider a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:6px;padding:8px 14px;border:1px solid #a7b4a6;background:#fff;color:#17382e;text-decoration:none;font-weight:600;font-size:13px;max-width:100%}
+#discovery .pc-live-provider a:hover{background:#e7ede3}
+#discovery .pc-live-provider a:focus-visible{outline:2px solid #8d7a50;outline-offset:2px}
+#discovery .pc-live-provider a .icon{width:15px;height:15px}
+@media(max-width:420px){#discovery .pc-live-provider{align-items:stretch;flex-direction:column}#discovery .pc-live-provider a{width:100%}}
