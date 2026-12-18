@@ -29,7 +29,7 @@ export async function verifySignaturePreview(handler,profile){
    for(const marker of ['data-sg-viewer','data-sg-search','data-sg-operations','sg-exec-analysis','sg-growth-actions','data-sg-ecosystem','sg-public-plans','data-sg-activation'])check(p.body.includes(marker),'scene '+marker);
    for(const [pattern,expected,label] of [[/data-pf-frame="/g,7,'discovery frames'],[/data-pf-room="/g,profile.rooms.length,'room picker'],[/data-pf-scenario="/g,4,'finance scenarios'],[/data-pf-segment="/g,8,'universe paths'],[/<details name="pf-activation-milestone"/g,6,'approval gates']])check((p.body.match(pattern)||[]).length===expected,label);
    check((p.body.match(/data-provider-mark="/g)||[]).length===5,'five provider mark slots');
-   check((p.body.match(/data-mark-state="(?:approved|fallback)"/g)||[]).length===5,'provider marks preserve reviewed-artwork gate');
+   check((p.body.match(/data-mark-state="(?:approved|site-icon|fallback)"/g)||[]).length===5,'provider marks identify source without changing reviewed-artwork gate');
    check((p.body.match(/data-pc-live-provider="/g)||[]).length===5,'five official service links for the examples');
    check(p.body.includes('data-pf-autoplay="once"')&&p.body.includes('data-pf-film-progress')&&!p.body.includes('data-sg-replay'),'cinematic discovery controls');
    check(p.body.includes('pc-film-nav')&&p.body.includes('data-pf-film-name')&&p.body.includes('data-pf-reset disabled'),'stable discovery transport');
@@ -66,6 +66,11 @@ export async function verifySignaturePreview(handler,profile){
    const response=await get('/assets/'+version);
    check(response.status===200&&response.body.includes(marker)&&response.headers.get('cache-control').includes('immutable'),'updated motion asset delivery '+name);
   }
+  for(const name of ['google','chatgpt','perplexity','maps']){
+   const response=await get('/assets/provider-icons/'+name+'.png');
+   check(response.status===200&&response.headers.get('content-type')==='image/png','official site icon '+name);
+  }
+  check((await get('/assets/provider-icons/unknown.png')).status===404,'provider asset allowlist');
   const heroPath='/preview/media/'+profile.photos.hero+'.webp';
   for(const path of [heroPath,'/assets/mark.svg','/assets/cormorant-garamond-latin-400-normal.woff2']){
    const full=await fetch(origin+base+path);
