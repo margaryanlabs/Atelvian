@@ -52,3 +52,7 @@ Owner workspace at c37fd14. The follow-up preserves the separate staff and guest
 | 344 | [command](sovereign-r06/344-command.jpg) | [privacy](sovereign-r06/344-privacy.jpg) | [commerce](sovereign-r06/344-commerce.jpg) |
 | 720 | [command](sovereign-r06/720-command.jpg) | [privacy](sovereign-r06/720-privacy.jpg) | [commerce](sovereign-r06/720-commerce.jpg) |
 | 1440 | [command](sovereign-r06/1440-command.jpg) | [privacy](sovereign-r06/1440-privacy.jpg) | [commerce](sovereign-r06/1440-commerce.jpg) |
+
+## R06 frozen baseline · strategic addendum
+
+R01–06 retained at [31fc22e83dcbc1289fa9270a97906a7206a37d30](https://github.com/margaryanlabs/Atelvian/commit/31fc22e83dcbc1289fa9270a97906a7206a37d30), verified against draft #25 and the remote branch. Experimental work continues on feature/sovereign-r07-intelligence. The separate #26 line stays at e6e4815. Original [#24](https://github.com/margaryanlabs/Atelvian/pull/24) remains at 8618730.
