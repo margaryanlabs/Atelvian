@@ -665,3 +665,15 @@ Updated scripts/verify-private-collection.cjs to use current responsive controls
 - Native 296/296, signature unit 46/46 plus 58 motion assertions, signature HTTP 472 + 127. Chromium 156 on the Studio fix passed 76 interaction groups and 180 bilingual chapter entries. Expanded Discovery checked at 344, 720 and 1440 with normal motion. The last Growth Lab change is covered separately by the isolated browser run.
 - Rollback by reverting this checkpoint, then 3cccfab only if also rolling back Discovery. No schema or release changes. Physical devices and owner review remain open.
 - PC_CHROMIUM=/usr/bin/chromium node scripts/verify-private-collection.cjs passed on loopback TLS with an isolated fictional profile. Covered booking → owner, guest → staff → guest, Studio, Discovery, Growth Lab, 12 concepts at three widths, 35 route variants at 12 viewport sizes, mobile invitation redemption, acceptance and logout. Zero external requests and page errors.
+
+### SOV-04 · ALPHA · configurable journeys
+
+feature/sovereign-module-scenarios from #26 at e6e4815c7049fdc027b610186775e81580601a52. Chapter 12 uses its existing six modules and three rendered journey lists. The bilingual configuration preview reports complete paths and missing modules without changing access, pricing, navigation, requests or session records. Repeated Guest OS steps are counted once. Native controls, screen reader status, keyboard, reset, no installation or new request. Changes in signature-ecosystem, collection.js, renaissance.css, private-collection tests and verify-collection-matrix. Revert this commit to remove only the simulator.
+
+Node 24.22.3 release 296/296, signature unit 46/46 plus 58 motion assertions, 472 public and 127 isolated private HTTP checks. Chromium 156.0.8078.79 on loopback, 76 interaction groups with zero errors and 180 bilingual chapter entries. At width 720 the matrix verifies all 64 module selections against three journey definitions in both languages. See sovereign-04 evidence via CURRENT_STATE. Physical, owner and non-Chromium acceptance outstanding.
+
+### SOV-04 · Living Design and illustrative transformation · PARTIAL
+
+Parent 6917e6c on draft #28. Extended the existing concept-apply section in renaissance-design.mjs and scoped CSS. Reuses authorized hotel media, identity, local facts, approved palettes and native GET controls. No import, writes, new chapters, external calls or changes to access. The example listing is an authored baseline. Production truth and approval remain separate. Roll back via this commit.
+
+Node 24.22.3 release 296/296, unit 46/46, 58 motion assertions, 472 public + 127 isolated private HTTP checks passed. Tests verify all 12 guest and site handoffs in both locales. Chromium keyboard comparison, theme changes and both destination links checked at widths 344, 720, 1440 in English and Russian. See 24 captures in CURRENT_STATE. The isolated TLS browser run completed for 12 fictional designs across 1440, 829 and 390, existing reservation and service flows, adaptive route checks, redemption, acceptance and logout. No external requests or page errors. No physical device or owner approval.

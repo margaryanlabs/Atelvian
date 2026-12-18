@@ -1,3 +1,3 @@
-# Resume #26
+# Resume SOV-04
 
-Fetch feature/sovereign-collection and compare its head with #26 and the [ledger](DEVELOPMENT_LEDGER.md). Use the existing preview with the fictional fixture. Repeat the bilingual matrix in WebKit and Firefox and verify expanded Studio and Discovery on physical devices before owner acceptance. Historical W15 evidence predates 7363b07. Continue Flagship R05 separately on [#25](https://github.com/margaryanlabs/Atelvian/pull/25).
+Fetch feature/sovereign-module-scenarios, compare the draft head with this ledger and keep #26 unchanged. Use the fictional loopback preview. Preserve 15 chapters, bilingual routes and scoped session state. Living Design and illustrative transformation are implemented locally. Preserve the shared hotel facts and test QR-to-stay continuity on a physical device. Rerun the matrix in WebKit and Firefox where installed, and on real Fold hardware. Flagship now has its own [#27](https://github.com/margaryanlabs/Atelvian/pull/27) evidence for R07–09. Do not merge histories or deploy.

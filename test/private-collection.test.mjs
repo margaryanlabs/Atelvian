@@ -532,6 +532,15 @@ test('Renaissance Design Universe keeps fictional studies separate from the hote
     assert.match(page.body,lang==='en'?/Not a real hotel/:/Не реальный отель/);
     assert.match(page.body,new RegExp('website\\?[^"]*design='+design.collection));
     assert.doesNotMatch(page.body,/name="op" value="inquiry"|<iframe|https?:\/\/(?!www.w3.org)/);
+    assert.match(page.body,new RegExp('guest\\?[^"]*design='+design.collection+'&amp;view=home'));
+    assert.equal((page.body.match(/name="surface"/g)||[]).length,3);
+    assert.equal((page.body.match(/<option value=/g)||[]).length,12);
+    assert.match(page.body,/id="sov-web" value="web" checked/);
+    const stay=await request('/preview/collection?surface=stay&concept='+design.collection+'&lang='+lang,landing.cookie);
+    assert.match(stay.body,/id="sov-stay" value="stay" checked/);
+    const guest=await request('/preview/guest?design='+design.collection+'&lang='+lang,landing.cookie);
+    assert.ok(guest.body.includes('theme-'+design.collection));
+    assert.ok(guest.body.includes('brand.css?lang='+lang+'&amp;design='+design.collection));
     const own=await request('/preview/website?design='+design.collection,landing.cookie);
     assert.match(own.body,/Villa Aurelia/);
     assert.match(own.body,/Suite Bellagio/);
@@ -694,6 +703,11 @@ test('Signature connected universe exposes six modules and three read-only journ
   assert.equal((html.match(/data-sg-module="/g)||[]).length,6);
   assert.equal((html.match(/data-sg-orbit-node="/g)||[]).length,6);
   assert.equal((html.match(/data-sg-journey="/g)||[]).length,3);
+  assert.equal((html.match(/data-sov-option="/g)||[]).length,6);
+  assert.equal((html.match(/data-sov-path="/g)||[]).length,3);
+  assert.match(html,/data-sov-config hidden/);
+  assert.match(html,/data-sov-restore/);
+  assert.ok(html.includes(lang==='ru'?'Подберите модули для отеля':'Choose modules for your hotel'));
   assert.equal((html.match(/data-sg-step="/g)||[]).length,11);
   assert.match(html,/view=reservations#inquiries/);
   assert.match(html,/view=services#requests/);

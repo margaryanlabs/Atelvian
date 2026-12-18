@@ -46,6 +46,44 @@ for(const engine of engines){
    await p.locator('[data-pf-room="2"]').click();
    await p.locator('[data-sg-module=guest]').click();
    assert.equal(await p.locator('[data-sg-ecosystem]').getAttribute('data-active'),'guest');
+   const planner=p.locator('[data-sov-config]');
+   await planner.locator('summary').click();
+   const staff=planner.locator('[data-sov-option=staff]');
+   await staff.focus();
+   await p.keyboard.press('Space');
+   assert.equal(await staff.isChecked(),false);
+   assert.equal(await planner.locator('[data-sov-path][data-ready=false]').count(),1);
+   assert.equal(await planner.locator('[data-sov-path=service]').getAttribute('data-ready'),'false');
+   assert.equal(await p.locator('[data-sg-ecosystem]').getAttribute('data-active'),'guest');
+   await planner.locator('[data-sov-restore]').click();
+   assert.equal(await planner.locator('input:checked').count(),6);
+   assert.equal(await planner.locator('[data-sov-path][data-ready=true]').count(),3);
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   if(width===720){
+    const discrepancies=await planner.evaluate(panel=>{
+     const choices=[...panel.querySelectorAll('input')];
+     const paths={discovery:['website','booking','owner','growth'],service:['guest','staff','owner'],management:['owner','growth','website']};
+     const failures=[];
+     for(let mask=0;mask<64;mask++){
+      const enabled=new Set();
+      choices.forEach((el,i)=>{
+       el.checked=Boolean(mask&(1<<i));
+       if(el.checked)enabled.add(el.dataset.sovOption);
+      });
+      choices[0].dispatchEvent(new Event('change',{bubbles:true}));
+      let count=0;
+      for(const [key,nodes] of Object.entries(paths)){
+       const ready=nodes.every(id=>enabled.has(id));
+       if(ready)count++;
+       const row=panel.querySelector('[data-sov-path='+key+']');
+       if(row.dataset.ready!==String(ready))failures.push([mask,key]);
+      }
+      if(panel.querySelector('[data-sov-total]').textContent!==count+' / 3')failures.push([mask,'count']);
+     }
+     return failures;
+    });
+    assert.deepEqual(discrepancies,[]);
+   }
    console.log(engine.name(),browser.version(),lang,width,height,scenes.length,JSON.stringify(errors));
    if(errors.length)process.exitCode=1;
    await p.close();

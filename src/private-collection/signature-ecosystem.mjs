@@ -31,6 +31,23 @@ function sessionJourneyPanel(c){
  return `<section class="pf-session-journey" data-pf-session-journey id="demo-snapshot"><header><div><span class="rn-kicker">${t('Shared demo session','Общая демосессия')}</span><h4>${empty?t('No demo activity yet','В демосессии пока нет действий'):t('Continue your actual demo','Продолжите вашу демосессию')}</h4></div>${action(url('',{snapshot:c.q.get('snapshot')==='1'?0:1},'demo-snapshot'),t('Refresh snapshot','Обновить состояние'),'arrow','text-link')}</header><div class="pf-session-stats">${stats.map(([value,name])=>`<div><strong>${value}</strong><small>${name}</small></div>`).join('')}</div><div class="pf-session-next"><span>${t('Suggested next action','Следующее действие')}</span>${action(href,label,'up')}${action(url('owner',{view:'reservations'},'inquiries'),t('Review direct inquiries','Посмотреть прямые заявки'),'arrow','text-link')}</div><small>${t('Snapshot of this demo session at page load. Refresh to see changes. No real guest or hotel records.','Состояние текущей демосессии при загрузке страницы. Обновите для просмотра изменений. Без реальных записей гостей или отеля.')}</small></section>`;
 }
 
+// Scenario designer is deliberately separate from the real demo snapshot and entitlements.
+function moduleScenario(t,label,names){
+ return `<details data-sov-config hidden>
+  <summary>${t('Choose modules for your hotel','Подберите модули для отеля')}</summary>
+  <p>${t('Change the selection to see which journeys you could complete. This preview leaves demo access and pricing unchanged.','Посмотрите, какие сценарии доступны с выбранными модулями. В демоверсии права доступа и цены остаются прежними.')}</p>
+  <div class="sov-config-layout">
+   <fieldset><legend>${t('Modules','Модули')}</legend>
+   <div>${moduleIds.map(id=>`<label><input type="checkbox" data-sov-option="${id}" checked autocomplete="off"><span>${e(label(id))}</span></label>`).join('')}</div>
+   <button type="button" data-sov-restore>${t('Restore all modules','Вернуть все модули')}</button></fieldset>
+   <div role="status" aria-live="polite" aria-atomic="true">
+    <h4>${t('Complete journeys','Полные сценарии')} <span data-sov-total></span></h4>
+    <dl>${Object.keys(journeys).map(id=>`<div data-sov-path="${id}"><dt>${e(names[id])}</dt><dd data-ready-text="${t('All steps covered','Все этапы доступны')}" data-gap-text="${t('Add','Добавьте')}"></dd></div>`).join('')}</dl>
+   </div>
+  </div>
+ </details>`;
+}
+
 export function connectedUniverse(c){
  const {h,t,url}=c;
  const modules=[
@@ -69,6 +86,7 @@ export function connectedUniverse(c){
  ${Object.entries(journeys).map(([id,steps])=>`<section data-sg-route="${id}"${id==='discovery'?'':' hidden'}><ol class="sg-universe-steps">${steps.map((node,i)=>`<li data-sg-route-step="${i}"${i===0?' aria-current="step"':''}><button type="button" data-sg-step="${i}" data-sg-node="${node}" data-pf-label="${e(label(node))}"><span>${pad(i+1)}</span><strong>${label(node)}</strong></button><div class="sg-step-detail"${i?' hidden':''}><p>${details[id][i]}</p>${action(routes[id][i],t('Open this step','Открыть этап'),'up','text-link')}</div></li>`).join('')}</ol></section>`).join('')}
  <div class="sg-universe-controls"><button type="button" data-pf-route-prev disabled>${icon('left')} ${t('Back','Назад')}</button><button type="button" data-sg-route-reset>${t('Start over','Сначала')}</button><button type="button" data-sg-route-next>${t('Next step','Далее')} ${icon('arrow')}</button></div></div>
  </div></div>
+ ${moduleScenario(t,label,names)}
  ${sessionJourneyPanel(c)}
  <details><summary>${t('All workspaces','Все интерфейсы')}</summary><nav class="rn-ecosystem-nodes sg-universe-links" aria-label="${t('All workspaces','Все интерфейсы')}">${modules.map(([id,g,a,b,p,r,href])=>`<a href="${href}">${icon(g)}<span>${t(a,b)}</span>${icon('up')}</a>`).join('')}</nav></details>
  <small class="sg-universe-note">${t('Selecting a route only explains the flow. It does not submit requests or change records. Use the linked interfaces to perform actual demo actions.','Выбор сценария только объясняет поток. Он не отправляет заявки и не меняет записи. Для действий откройте рабочие интерфейсы.')}</small></div>`;

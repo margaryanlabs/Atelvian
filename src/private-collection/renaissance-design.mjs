@@ -79,6 +79,40 @@ export function designUniverse(c){
  <details class="study-notes"><summary>${t('About these images','Об изображениях')}</summary><div class="pf-collection-state"><strong>${ready} / ${conceptIds.length}</strong><span>${t('Approved photographic editions','Согласованные фотоколлекции')}</span><progress max="${conceptIds.length}" value="${ready}" aria-label="${t('Approved photographic editions','Согласованные фотоколлекции')}"></progress></div></details>
  <footer class="rn-editorial-foot"><small>${t('Fictional design studies · Images or sketches are concepts, not bookable properties.','Вымышленные концепции · Изображения или эскизы, не реальные отели для бронирования.')}</small>${action(url('website',{},'styles'),t('Apply a style to your hotel','Применить стиль к отелю'),'up','text-link')}</footer></div>`;
 }
+// The fictional study ends above this section. Reuse the authorized property's
+// own content and server palette. The flat listing is an illustrative baseline.
+function livingDesign(c,d){
+ const {h,copy,t,url,photo,q,lang,design}=c;
+ const choices=[['plain',t('Listing','Каталог')],['web',t('Website','Сайт')],['stay',t('Guest','Гость')]];
+ const selected=choices.find(([key])=>key===q.get('surface'))?.[0]??'web';
+ const name=e(h.name),place=copy(h.location),headline=copy(h.brand.headline);
+ return `<section class="rn-concept-apply" id="concept-apply">
+  <form class="sov-design" method="get" action="${e(c.path)}/collection#concept-apply">
+   <div class="sov-copy"><span class="rn-kicker">${conceptPack(d.id)?'04':'03'} / ${t('Your property','Ваш отель')}</span>
+   <h2>${t('Make this direction yours.','Примените это направление.')}</h2>
+   <p>${t('Compare an illustrative listing with a website and a guest welcome. The listing is an example. No existing website was inspected.','Сравните условную карточку отеля с сайтом и приветствием для гостя. Карточка служит примером. Существующий сайт не анализировался.')}</p>
+
+   <input type="hidden" name="lang" value="${e(lang)}"><input type="hidden" name="design" value="${e(design)}">
+   <label>${t('Design direction','Дизайн')}<select name="concept">${conceptIds.map(id=>`<option value="${id}"${d.id===id?' selected':''}>${e(concept(id).name)}</option>`).join('')}</select></label>
+   <button type="submit">${t('Preview style','Применить стиль')}</button>
+   <small>${t('Preview only. The property profile, room rates and reservations stay unchanged.','Только предпросмотр. Профиль отеля, тарифы и бронирования не меняются.')}</small>
+   </div>
+   <fieldset>
+    <legend>${t('Compare experiences','Сравнить варианты')}</legend>
+    ${choices.map(([id])=>`<input type="radio" name="surface" id="sov-${id}" value="${id}"${selected===id?' checked':''}>`).join('')}
+    <div class="sov-surfaces">${choices.map(([id,label])=>`<label for="sov-${id}">${label}</label>`).join('')}</div>
+    <article class="sov-plain"><small>${t('Illustrative listing','Условная карточка')}</small>
+     <h3>${name}</h3><p>${place}</p><p>${headline}</p><p>${copy(h.brand.story)}</p></article>
+    <article class="sov-web">${photo('hero',h.city)}
+     <div><small>${name} · ${place}</small><h3>${headline}</h3><p>${copy(h.brand.story)}</p>
+     ${action(url('website',{design:d.id}),t('Preview your hotel in this style','Посмотреть ваш отель в этом стиле'),'up')}</div></article>
+    <article class="sov-stay">${photo('welcome',t('Welcome detail','Деталь приветствия'))}
+     <div><small>${name} · ${place}</small><h3>${t('Welcome to your stay.','Добро пожаловать.')}</h3>
+     <p>${copy(h.facts.breakfast)}</p>${action(url('guest',{design:d.id,view:'home'}),t('Open guest experience','Открыть гостевой интерфейс'),'up')}</div></article>
+   </fieldset>
+  </form>
+ </section>`;
+}
 export function collectionPage(c){
  const {t,url,q,lang,publicDemo,post}=c;
  const d=concept(q.get('concept'))??concept('signature');
@@ -92,7 +126,7 @@ export function collectionPage(c){
  <nav class="pf-concept-story-nav" aria-label="${t('Explore this concept','Разделы концепции')}">${storyLinks.map(([id,label],index)=>`<a href="#${id}"><span>${pad(index+1)}</span>${label}${icon('down')}</a>`).join('')}</nav>
  ${brandSpecimen(d,t)}
  <section class="rn-concept-materials" id="concept-materials"><div><span class="rn-kicker">01 / ${t('Visual language','Визуальный язык')}</span><h2>${t(d.materials,d.materialsRu)}</h2>${swatches(d,t)}</div><div><span class="rn-kicker">02 / ${t('Accommodation idea','Концепция номера')}</span><h2>${t(d.room,d.roomRu)}</h2><p>${t('An editorial design direction, not a room listing. Photography and property facts require separate approval.','Художественное направление, не карточка номера. Фотографии и данные отеля требуют отдельного согласования.')}</p></div></section>
- ${conceptPack(d.id)?collectionGallery(d,t):''}\n <section class="rn-concept-apply" id="concept-apply"><div><span class="rn-kicker">${conceptPack(d.id)?'04':'03'} / ${t('Your property','Ваш отель')}</span><h2>${t('Make this direction yours.','Примените это направление.')}</h2><p>${t('Preview your existing hotel in this style. Your actual hotel name, images and demo reservation data stay unchanged.','Посмотрите ваш существующий отель в этом стиле. Название, фотографии и данные демобронирования остаются прежними.')}</p></div>${action(url('website',{design:d.id}),t('Preview your hotel in this style','Посмотреть ваш отель в этом стиле'),'up')}</section>
+ ${conceptPack(d.id)?collectionGallery(d,t):''}\n ${livingDesign(c,d)}
  <aside class="pf-concept-next"><div><span class="rn-kicker">${t('Next world','Следующий мир')} / ${pad((i+1)%conceptIds.length+1)}</span><h2>${e(following.hotel)}</h2><p>${t(following.headline,following.headlineRu)}</p>${action(url('collection',{concept:next}),t('Explore next concept','Открыть следующую концепцию'),'arrow')}</div><figure>${artwork(following,t)}<figcaption>${studyCaption(following,t)}</figcaption></figure></aside>
  <nav class="rn-concept-paging" aria-label="${t('Browse collections','Навигация по коллекциям')}"><a href="${url('collection',{concept:prev})}">${icon('left')}${e(concept(prev).hotel)}</a><a href="${url('',{},'atelier')}">${t('All collections','Все коллекции')}</a><a href="${url('collection',{concept:next})}">${e(concept(next).hotel)}${icon('arrow')}</a></nav><footer class="rn-editorial-foot"><small>ATELVIAN · Markarian Technologies</small>${exit}</footer></main>`});
 }
