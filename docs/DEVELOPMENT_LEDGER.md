@@ -211,3 +211,6 @@ Added offline approved capture review, hotel discovery ordering, local stdin com
 
 ### SOV-18–21 · Audit Orchestrator and hotel acquisition economics
 Following a0bbb34, ported audit draft preparation, Query Universe, queue diagnostics and paid demand assessment. Separated source matches from mixed search and citation fields. Booking CPA, CAC and ROAS use explicit denominators. The existing OTA scenarios are unchanged. Reviewed adapted tests and maintenance import. Node 22.24 release 545/545, including 77 upstream cases and 15 ATELVIAN integration tests. Chromium private QA passed, including the 16 English draft queries on Juniper Court. Public Chromium run passed 4811 checks. See VISUAL_ACCEPTANCE and PROMPTENCE_INTEGRATION. No live provider or database acceptance.
+
+### #30 checkpoint
+Reproduced pinned import at 4f6f3a3 on Node 24.22.3 with no generated differences. CLI seasonal smoke returned 18 draft questions without dispatch. GitHub Actions 50408688669 startup_failure, zero jobs. No hosted CI success claimed. Continue from CURRENT_STATE and NEXT_ACTIONS on feature/sovereign-promptence-core.

@@ -33,3 +33,14 @@
 | G07, G12 | Partial | 9d6a7cf. Authenticated preview of twelve directions, current-version protection. No public links or automatic matching. |
 | G16 / SOV-18–20 | Partial | e87b8f5. Property-specific report and per-request estimates. No historical data, verified external metrics, progress tracking or provider access. |
 | G05, G21–23 | Open | Integration with approved assets, private profile CLI, persistence, publish approval, version restore and handoff. No live customer access. |
+
+## #30 · ALPHA · integration after #29
+
+| Scope | Reused implementation | Boundary |
+|---|---|---|
+| R07 / SOV-18 | AURORA, Discovery Engine qualification, ZERO HTML, Site Discovery, Technical Coverage, Action Plan and Audit Orchestrator query preparation | Local captures only. No Google connection, remote crawl or field CWV. |
+| SOV-19 | Answer Engine Measurements, provider registry, evidence completion, uncertainty and measurement classification | Stored API observations only. No consumer equivalence. No verified live transport. |
+| SOV-20 | Demand Intelligence, competitor aggregation, paired monitoring, private owner report | Fixed-cohort historical comparison, no scheduler, delivery or verified history. |
+| SOV-21 | Paid Demand Intelligence target evaluation, single-currency confirmed direct attribution | Independent CPA, CAC, ROAS. No ad purchase, budget authority, channel joins or realized profit. |
+
+All four remain PARTIAL. Use PROMPTENCE_INTEGRATION for code, input mapping and replay boundaries. The code reuse permission supersedes historical constraints. Third-party terms remain independent.

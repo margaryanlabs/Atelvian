@@ -8,3 +8,4 @@
 - ALPHA SOV-05 · G16 / SOV-18–20 · following 9d6a7cf on #29. Read-only owner report on current SiteSpec using ownerActions, no external transport or new core actions. Test rate uncertainty, no write and no demo leakage.
 - #29 implementation through e87b8f5. Reviewer handoff in NEXT_ACTIONS. Preserve #28 head 16b02f0 separately. No deployment or change to database permissions.
 - ALPHA SOV-18–21 · feature/sovereign-promptence-core from #29 d85df4a. Private Markarian source reuse authorized by owner. Owns offline core, adapters, growth reports and tests. No PROMPTENCE writes, worker activation, provider spending, shared schema or production changes.
+- #30 code through 4f6f3a3. Optional scoped evidence reader in the private composition root. No public import route, auth policy, entitlement, schema, deployment or SOMI change. See PROMPTENCE_INTEGRATION and CURRENT_STATE for materialized outputs.

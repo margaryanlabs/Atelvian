@@ -66,3 +66,7 @@ Keep the full original SEO and GEO coverage. Add permissioned Search Console and
 ### SOV-05 · private evidence boundary · #29
 
 A signed-in design trial must be reversible and leave the saved collection untouched. The owner report must derive page findings from the same authorized version as the editor. Labour costs use optional, request-scoped assumptions. A report cannot serve as proof of ownership, content approval, indexing, provider activity or revenue. Retain all factory, privacy and publication gates above. See [task evidence](TASK_REGISTRY.md) for current status.
+
+### SOV-18–21 · company source authorization and implementation
+
+Markarian Technologies permits copying, adapting, modifying and reusing the company's own PROMPTENCE code, algorithms, architecture, modules and tests in ATELVIAN without another code-reuse approval. Retain product independence. Use [pinned shared technology](PROMPTENCE_INTEGRATION.md) before adding custom hotel logic. Preserve the prior commercial, privacy, measurement, design and release requirements. The permission does not change the read-only instruction for the PROMPTENCE repository or authorize new paid services.
