@@ -16,9 +16,9 @@ export function discoveryJourney(c,search) {
   return `<div class="rn-discovery pf-discovery"><header class="rn-editorial-head"><div><span class="rn-kicker">04 / DISCOVERY UNIVERSE</span><h2>${t('From a question <i>to a stay.</i>','От вопроса <i>к путешествию.</i>')}</h2></div><p>${t('Follow the journey from a search result to your own digital hotel and a direct reservation request.','Проследите путь от поискового запроса до собственного сайта и прямой заявки в отель.')}</p></header>
   <div class="pc-journey-host"><div class="rn-journey" data-rn-journey>
     <nav class="rn-journey-steps" aria-label="${t('Discovery journey','Путь гостя')}">${labels.map((label,i)=>`<button type="button" data-rn-step="${i}" aria-pressed="${i===0}" aria-controls="rn-discovery-stage-${i}"><span>${pad(i+1)}</span><strong>${label}</strong>${icon('arrow')}</button>`).join('')}</nav>
-    <div class="pf-discovery-film" data-pf-film>
+    <div class="pf-discovery-film" data-pf-film data-pf-autoplay="once">
       <div class="pf-film-controls">
-        <button type="button" data-pf-play data-play-label="${t('Play','Запустить')}" data-pause-label="${t('Pause','Пауза')}" aria-pressed="false">${t('Play','Запустить')}</button>
+        <button type="button" data-pf-play data-play-label="${t('Play','Запустить')}" data-pause-label="${t('Pause','Пауза')}" data-replay-label="${t('Replay','Повторить')}" aria-pressed="false">${t('Play','Запустить')}</button>
         <div class="pc-film-nav" role="group" aria-label="${t('Frame navigation','Навигация по кадрам')}">
           <button type="button" data-pf-prev aria-label="${t('Previous frame','Предыдущий кадр')}" disabled>${icon('left')}</button>
           <span data-pf-frame-number aria-label="${t('Frame','Кадр')}">1 / 7</span>
@@ -28,6 +28,7 @@ export function discoveryJourney(c,search) {
       </div>
       <div class="pc-film-summary"><strong data-pf-film-name>${frames[0][0]}</strong><p class="pf-film-caption" data-pf-film-caption aria-live="polite">${frames[0][1]}</p></div>
       <button type="button" data-sg-search-expand aria-haspopup="dialog" aria-expanded="false">${t('Expand','Развернуть')} ${icon('up')}</button>
+      <progress class="pc-film-progress" data-pf-film-progress max="7" value="1" aria-label="${t('Journey progress','Прогресс демонстрации')}"></progress>
       ${frames.map(([name,detail],i)=>`<span hidden data-pf-frame="${i}" data-frame-name="${e(name)}" data-frame-detail="${e(detail)}"></span>`).join('')}
     </div>
     <div class="rn-journey-canvas">
