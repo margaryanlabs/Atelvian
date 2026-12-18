@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import {discoveryResearchPlan,renderDiscoveryResearchPlan,attributionCoverage,renderAttributionCoverage} from '../src/magnum-growth-evidence.mjs';
 import {growthPreviewData,renderGrowthExperience} from '../src/growth-experience.mjs';
 import {renderGrowthShowcase} from '../src/renaissance-command.mjs';
-test('M09.1 research plan contains exactly 36 unique unexecuted combinations',()=>{
+test('M09.1 research plan retains 36 combinations and adds nine Copilot drafts',()=>{
  const rows=discoveryResearchPlan();
- assert.equal(rows.length,36);
- assert.equal(new Set(rows.map(x=>[x.provider,x.intent,x.locale].join('/'))).size,36);
+ assert.equal(rows.filter(x=>x.provider!=='copilot').length,36);
+ assert.equal(rows.filter(x=>x.provider==='copilot').length,9);
+ assert.equal(rows.length,45);
+ assert.equal(new Set(rows.map(x=>[x.provider,x.intent,x.locale].join('/'))).size,45);
  assert.ok(rows.every(x=>x.status==='not_collected'));
  const h=renderDiscoveryResearchPlan();
- assert.equal((h.match(/#discovery-lab"/g)||[]).length,36);
- assert.match(h,/No translated or executed query/i);
+ assert.equal((h.match(/#discovery-lab"/g)||[]).length,45);
+ assert.match(h,/No provider results or measured coverage/i);
  assert.ok(renderGrowthExperience('view=discovery').includes(h));
  assert.ok(renderGrowthShowcase().includes(h));
 });

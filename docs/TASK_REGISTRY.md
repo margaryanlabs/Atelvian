@@ -13,3 +13,11 @@
 | 22 | G18/23, Founder cycle 039 | PARTIAL | /request-demo, lead-intake, presentation-store and migration 013 have opt-in persistence and receipt checks. Disabled by default. Privacy approval, retention, real CRM handling and delivery remain open. |
 | 01B, 23 | ARK, A19–21 | PARTIAL | Read-only margaryanlabs/Somiinn 134c461, worker.js, public/app.js, guest-intelligence core, integration notes. npm test passed. Browser-local queue and sample room 304 do not establish shared per-stay access or delivery. No live inspection, write or pilot. |
 | 25–26 | G21, G25–30, A01–18/22–24, QA | PARTIAL | Adapter and reference suites only. No production integration, scale or field evidence. See DEVELOPMENT_LEDGER for current run. |
+
+## #27 · additive scope
+
+| Sovereign | Stage | Status | Evidence |
+|---|---|---|---|
+| 02 | R01–06 | Preserved | #25 31fc22e, checkpoint 74abcca |
+| 02 | R07 F22–23 | IMPLEMENTED locally | ad1234c, growth-observatory, experience, sovereign-observatory tests and VISUAL_ACCEPTANCE. Owner and hardware review pending. |
+| 18–21 | Growth expansion | PARTIAL | 4bde407, PROMPTENCE_INTEGRATION, independent candidate contract. No authorized transport, live datasets, monitoring, historical reporting or verified measurements. |

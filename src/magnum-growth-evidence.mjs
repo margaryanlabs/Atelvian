@@ -1,10 +1,12 @@
+import {ownerActions} from './growth-observatory.mjs';
 // Educational evidence workspace; no provider calls, real results, ranking or endorsement.
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const providers=[
- ['google_ai','Google AI','Search answer evidence','AI overview / source links'],
+ ['google_ai','Google AI Overviews','Search answer evidence','AI overview / source links'],
  ['gemini','Gemini','Conversational discovery','Answer / supporting references'],
  ['chatgpt','ChatGPT','Travel research','Answer / cited sources'],
- ['perplexity','Perplexity','Source-led research','Answer / source references']
+ ['perplexity','Perplexity','Source-led research','Answer / source references'],
+ ['copilot','Microsoft Copilot','Travel planning','Answer / cited links']
 ];
 const intents=[
  ['weekend','Weekend escape','Find a quiet boutique hotel for a weekend stay in Tbilisi.'],
@@ -12,13 +14,27 @@ const intents=[
  ['amenities','Guest experience','Find a boutique hotel in Tbilisi with clear information about rooms and guest services.']
 ];
 const locales=[['en','English'],['ka','Georgian'],['ru','Russian']];
+// Independently authored travel questions. No machine translation or API activity.
+const drafts={
+ ka:{
+  weekend:'სად ვიპოვო მშვიდი ბუტიკსასტუმრო თბილისში ზამთრის შაბათ-კვირისთვის?',
+  direct:'თბილისის რომელ დამოუკიდებელ ბუტიკსასტუმროებში შეიძლება ნომრის პირდაპირ დაჯავშნა?',
+  amenities:'თბილისის რომელ ბუტიკსასტუმროებშია დეტალურად აღწერილი ნომრები და მომსახურება?'
+ },
+ ru:{
+  weekend:'Где в Тбилиси найти тихий бутик-отель для зимних выходных?',
+  direct:'В каких независимых бутик-отелях Тбилиси можно забронировать номер напрямую?',
+  amenities:'В каких бутик-отелях Тбилиси подробно описаны номера и услуги для гостей?'
+ }
+};
+const draft=(intent,locale,query)=>drafts[locale]?.[intent]??(intent==='weekend'?'Where can I find a quiet boutique hotel in Tbilisi for a winter weekend?':query);
 // A research plan is a list of intended observations, never evidence of execution.
 export function discoveryResearchPlan(){
- return providers.flatMap(([provider,name])=>intents.flatMap(([intent,label,query])=>locales.map(([locale,language])=>({provider,name,intent,label,query,locale,language,status:'not_collected'}))));
+ return providers.flatMap(([provider,name])=>intents.flatMap(([intent,label,query])=>locales.map(([locale,language])=>({provider,name,intent,label,query,draft:draft(intent,locale,query),locale,language,status:'not_collected'}))));
 }
 export function renderDiscoveryResearchPlan(){
  const rows=discoveryResearchPlan();
- return '<section class="mj-discovery-plan"><p class="ga-index">HORIZON / RESEARCH COVERAGE</p><h4>Plan the observations before measuring.</h4><div class="mj-research-counts"><div><small>Planned combinations</small><strong>'+rows.length+'</strong></div><div><small>Collected observations</small><strong>0</strong></div><div><small>Verified observations</small><strong>0</strong></div></div><details><summary>Inspect the '+rows.length+' planned combinations</summary><div class="mj-research-grid">'+providers.map(([id,name])=>'<section><h5>'+e(name)+'</h5>'+intents.map(([intent,label])=>'<div><strong>'+e(label)+'</strong><div>'+rows.filter(x=>x.provider===id&&x.intent===intent).map(x=>link('/growth-demo?view=discovery&provider='+id+'&intent='+intent+'&locale='+x.locale+'#discovery-lab',x.language)).join('')+'</div></div>').join('')+'</section>').join('')+'</div></details><p class="ga-note">Four provider targets × three intents × three target locales. English templates only; no translated or executed query, no provider results. Actual coverage is unmeasured.</p></section>';
+ return '<section class="mj-discovery-plan"><p class="ga-index">HORIZON / RESEARCH COVERAGE</p><h4>Plan the observations before measuring.</h4><div class="mj-research-counts"><div><small>Planned combinations</small><strong>'+rows.length+'</strong></div><div><small>Collected observations</small><strong>0</strong></div><div><small>Verified observations</small><strong>0</strong></div></div><details><summary>Inspect the '+rows.length+' planned combinations</summary><div class="mj-research-grid">'+providers.map(([id,name])=>'<section><h5>'+e(name)+'</h5>'+intents.map(([intent,label])=>'<div><strong>'+e(label)+'</strong><div>'+rows.filter(x=>x.provider===id&&x.intent===intent).map(x=>link('/growth-demo?view=discovery&provider='+id+'&intent='+intent+'&locale='+x.locale+'#discovery-lab',x.language)).join('')+'</div></div>').join('')+'</section>').join('')+'</div></details><p class="ga-note">Five research targets × three intents × three guest languages. Local drafts require review. No provider results or measured coverage.</p></section>';
 }
 export function attributionCoverage(d){
  const known=d.confirmedCount-d.unknownCount;
@@ -43,7 +59,7 @@ export function renderSearchAnatomy(){
 export function renderDiscoveryAnatomy(query=''){
  const {provider,intent,locale}=discoverySelection(query);
  const select=(name,entries,chosen)=>'<select name="'+name+'">'+entries.map(x=>'<option value="'+e(x[0])+'"'+(x[0]===chosen?' selected':'')+'>'+e(x[1])+'</option>').join('')+'</select>';
- return '<section class="magnum-discovery-anatomy sovereign-discovery im-evidence-workspace im-horizon" id="discovery-lab"><header><span>HORIZON / AI DISCOVERY</span><strong>Understand how hotels are discovered.</strong><small>Illustrative research workspace · No live provider connection</small></header><div class="magnum-provider-grid sv-provider-grid">'+providers.map(([id,name,role,scope])=>'<article'+(id===provider[0]?' class="sv-provider-selected"':'')+'><small>'+e(role)+'</small><strong>'+e(name)+'</strong><p>'+e(scope)+'</p><dl><div><dt>Mentions</dt><dd>—</dd></div><div><dt>Citations</dt><dd>—</dd></div></dl><a href="/growth-demo?view=discovery&amp;provider='+id+'&amp;intent='+e(intent[0])+'&amp;locale='+e(locale[0])+'#discovery-lab" class="ga-link">'+(id===provider[0]?'View selected':'Inspect provider')+' ↗</a><small>Not measured</small></article>').join('')+'</div><form class="sv-discovery-form" method="get" action="/growth-demo#discovery-lab"><input type="hidden" name="view" value="discovery"><label>Provider'+select('provider',providers,provider[0])+'</label><label>Research intent'+select('intent',intents,intent[0])+'</label><label>Target locale'+select('locale',locales,locale[0])+'</label><button class="ga-button" type="submit">Preview research setup ↗</button></form>'+evidenceModes('horizon','Research','Inspection')+'<div class="sv-discovery-layout"><div class="sv-research-window"><div class="sv-browser-chrome"><span aria-hidden="true">● ● ●</span><span>'+e(provider[1])+' / conceptual evidence view</span></div><div class="magnum-discovery-query"><small>EXAMPLE QUERY · ENGLISH TEMPLATE</small><h4>'+e(intent[2])+'</h4><p>Target locale: '+e(locale[1])+' · No translated or executed query</p></div><div class="magnum-discovery-answer"><small>PROVIDER RESPONSE</small><strong>No response collected</strong><p>Connect a permitted evidence source before evaluating whether the hotel was mentioned, cited or omitted.</p><div class="sv-response-placeholders" aria-hidden="true"><i></i><i></i><i></i></div></div></div><aside class="sv-observation-panel"><small>OBSERVATION INSPECTOR</small><h4>Evidence, not assumption.</h4><dl>'+[['Provider',provider[1]],['Target locale',locale[0]],['Observed at','Not collected'],['Mention','No measurement'],['Citation','No measurement'],['Evidence reference','Not available'],['Verification','No observation']].map(([k,v])=>'<div><dt>'+e(k)+'</dt><dd>'+e(v)+'</dd></div>').join('')+'</dl></aside></div><p class="ga-note">No provider was queried. No generated recommendation, ranking or endorsement is implied. Changing the controls configures a research example only.</p></section>'+renderDiscoveryResearchPlan();
+ return '<section class="magnum-discovery-anatomy sovereign-discovery im-evidence-workspace im-horizon" id="discovery-lab"><header><span>HORIZON / AI DISCOVERY</span><strong>Understand how hotels are discovered.</strong><small>Illustrative research workspace · No live provider connection</small></header><div class="r7-provider-index">'+providers.map(([id,name,role,scope])=>'<a href="/growth-demo?view=discovery&amp;provider='+id+'&amp;intent='+e(intent[0])+'&amp;locale='+e(locale[0])+'#discovery-lab"'+(id===provider[0]?' aria-current="true"':'')+'><strong>'+e(name)+'</strong><small>Not measured</small></a>').join('')+'</div><form class="sv-discovery-form" method="get" action="/growth-demo#discovery-lab"><input type="hidden" name="view" value="discovery"><label>Provider'+select('provider',providers,provider[0])+'</label><label>Research intent'+select('intent',intents,intent[0])+'</label><label>Target locale'+select('locale',locales,locale[0])+'</label><button class="ga-button" type="submit">Preview research setup ↗</button></form>'+evidenceModes('horizon','Research','Inspection')+'<div class="sv-discovery-layout"><div class="sv-research-window"><div class="sv-browser-chrome"><span aria-hidden="true">● ● ●</span><span>'+e(provider[1])+' / conceptual evidence view</span></div><div class="magnum-discovery-query"><small>EXAMPLE QUERY · ENGLISH TEMPLATE</small><h4>'+e(intent[2])+'</h4><p>Target locale: '+e(locale[1])+'</p><p class="r7-draft" lang="'+locale[0]+'">'+e(draft(intent[0],locale[0],intent[2]))+'</p><p>Local research draft · No provider request sent</p></div><div class="magnum-discovery-answer"><small>PROVIDER RESPONSE</small><strong>No response collected</strong><p>Connect a permitted evidence source before evaluating whether the hotel was mentioned, cited or omitted.</p></div></div><aside class="sv-observation-panel"><small>OBSERVATION INSPECTOR</small><h4>Evidence, not assumption.</h4><dl>'+[['Provider',provider[1]],['Research scope',provider[3]],['Target locale',locale[0]],['Observed at','Not collected'],['Mention','No measurement'],['Citation','No measurement'],['Recommendation','No measurement'],['Evidence reference','Not available'],['Verification','No observation']].map(([k,v])=>'<div><dt>'+e(k)+'</dt><dd>'+e(v)+'</dd></div>').join('')+'</dl></aside></div><p class="ga-note">No provider was queried. API observations cannot establish what a guest saw in a consumer product. Changing the controls configures a research example only.</p></section>'+renderDiscoveryResearchPlan();
 }
 export function renderEvidenceContract(){
  return '<section class="magnum-evidence-contract sovereign-evidence"><h4>Evidence required for every observation</h4><dl>'+[['Provider','Search or AI platform'],['Query','Exact search or question'],['Locale','Language and market context'],['Observed at','Timestamp of collection'],['Evidence reference','Traceable source or capture'],['Verification','Imported evidence is unverified until reviewed']].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p class="ga-note">External evidence source not connected. Authorization and independent review are required.</p></section>';
@@ -54,10 +70,13 @@ export function renderGrowthJourney(passport){
 }
 
 export function renderGrowthActions(passport){
- const order=['identity','content','domain','publication','booking','structure'];
- const actions=order.map(id=>passport.checks.find(c=>c.id===id)).filter(c=>c&&!c.ready);
- const copy={identity:['Verify hotel facts','Owner','Confirm official name, address and contact details.'],content:['Approve page content','Owner + website team','Replace provisional copy with verified room and service information.'],domain:['Verify your domain','Owner + technical team','Confirm domain ownership and configure publication.'],publication:['Publish and verify access','Technical team','Complete release checks before measuring indexability.'],booking:['Connect direct reservations','Owner + reservations team','Confirm the direct flow and validate attribution.'],structure:['Complete essential pages','Website team','Add missing home, rooms or contact pages.']};
- return '<div class="im-growth-actions"><p class="ga-note">Ordered recommendations from this sample checklist, not a live website audit.</p>'+actions.map((c,i)=>{const [title,owner,next]=copy[c.id];return '<article><span class="im-action-number">'+String(i+1).padStart(2,'0')+'</span><div><h4>'+e(title)+'</h4><p>'+e(c.detail)+'</p><small>Suggested responsibility: '+e(owner)+'</small><p>'+e(next)+'</p></div></article>'}).join('')+'</div>';
+ const actions=ownerActions(passport);
+ return '<div class="im-growth-actions"><p class="ga-note">Ordered recommendations from this sample checklist. Illustrative labour cost equals the hours shown × your hourly rate. External fees are unknown. Effects are uncertain.</p>'+
+  actions.map((a,i)=>`<article><span class="im-action-number">${String(i+1).padStart(2,'0')}</span>
+   <div><small>${a.priority} priority · ${a.status}</small><h4>${a.title}</h4><p>${e(a.reason)}</p>
+   <p>${a.next}</p><small>Suggested responsibility: ${a.owner}</small>
+   <details class="r7-details"><summary>${a.difficulty} difficulty · ${a.hours} hours</summary><p>${a.effect} No measured impact yet.</p></details></div></article>`).join('')+
+  (actions.length?'':'<p>No outstanding structural actions. Visibility still requires evidence.</p>')+'</div>';
 }
 
  // Group actual structural findings; zero findings never implies live search readiness.

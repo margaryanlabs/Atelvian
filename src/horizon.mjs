@@ -1,3 +1,4 @@
+import {inspectHotelArtifacts} from './growth-observatory.mjs';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {auditSEO,buildSearchArtifacts} from './growth.mjs';
 const deny=()=>{throw Error('Access denied')};
@@ -41,7 +42,7 @@ export function createHorizon({foundation,now=Date.now,id=randomUUID,challenge=(
    const search=buildSearchArtifacts(draft,{verifiedOrigin:origin,published:true,approved:true});
    referenceArtifacts={pages:search.pages,sitemap:search.sitemap,robots:search.robots,structuredData:{'@context':'https://schema.org','@type':'Hotel',name:dna.name,url:origin,telephone:profile.phone,address:{'@type':'PostalAddress',streetAddress:profile.address,addressLocality:dna.city,addressCountry:dna.country}},referenceOnly:true}
   }
-  return {audit,domains:[...domains.values()].filter(r=>r.propertyId===p).map(copy),profile:profile?{version:profile.version,ownerSupplied:true}:null,approval:approval?copy(approval):null,referenceReady:eligible,referenceArtifacts,livePublished:false,indexable:false,liveRanking:null}
+  return {inspection:inspectHotelArtifacts(referenceArtifacts),audit,domains:[...domains.values()].filter(r=>r.propertyId===p).map(copy),profile:profile?{version:profile.version,ownerSupplied:true}:null,approval:approval?copy(approval):null,referenceReady:eligible,referenceArtifacts,livePublished:false,indexable:false,liveRanking:null}
  }
  return Object.freeze({requestDomain,verifyDomain,revokeDomain,saveProfile,approve,report})
 }

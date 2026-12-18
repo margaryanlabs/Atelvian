@@ -172,3 +172,7 @@ From #25 31fc22e on feature/sovereign-r07-intelligence. Previous F01–21 and #2
 ### SOV-02 · ALPHA · R07 preflight and pilot · PARTIAL
 
 #27 from R06. 4bde407 records the read-only audits, five pinned local excerpts, product boundaries and optional engine seams. src/growth-overview.mjs, growth-experience and scoped CSS replace the duplicate overview hierarchy. See VISUAL_ACCEPTANCE for eight paired browser frames and ATELVIAN_MASTER_PLAN for additive P0/P1 requirements. Next apply evidence and scenario work to F22–23. Revert the pilot commit to restore R06 presentation. No data changes.
+
+### SOV-02 · ALPHA · R07 F22–23 · local implementation
+
+Pilot ad1234c. Added five-surface research planning (36 prior + 9 Copilot combinations), three guest languages, owner report, action effort, native Hotel field and sitemap consistency checks, unverified API candidate parser and transparent sensitivity labels. Existing estimateROI, directEconomics, approval and distribution logic unchanged. 43 targeted Node tests passed including 16 economics cases. Chromium 4715 checks, 16 widths, 98 scene tiles and interactive captures per VISUAL_ACCEPTANCE. Public demo only. Real measurement and provider authorization remain open. Revert this increment to remove the report extensions. Continue R08 from existing finale, then R09.
