@@ -52,3 +52,51 @@ test('R06 responsive ledger pairs each cell with its real column and keeps statu
  assert.match(empty.html,/No matches for this filter/);
  assert.doesNotMatch(empty.html,/GEL 180.00/);
 });
+
+test('R06 the same price survives every catalog selection, invalid quantity and round trip',async()=>{
+ const {renderCommerceShowcase}=await import('../src/renaissance-command.mjs');
+ const {sampleServices}=await import('../src/sample-services.mjs');
+ const {guestExperiencePage}=await import('../src/guest-experience-adapter.mjs');
+ const {staffExperiencePage}=await import('../src/staff-experience-adapter.mjs');
+ const {guestServiceHref,serviceQueueHref,renderServiceQuote}=await import('../src/commerce-presentation.mjs');
+ const h=renderCommerceShowcase();
+ assert.equal(h.match(/data-quantity=/g)?.length,30);
+ assert.doesNotMatch(h,/<script|method="post"/i);
+ for(const item of sampleServices){
+  const prices=h.split('data-service="'+item.key+'"')[1].split('</span>')[0];
+  for(const raw of [1,2,3,4,5,6,7,8,9,10,0,11,2.5,'bad']){
+   const q=Number.isInteger(raw)&&raw>=1&&raw<=10?raw:1;
+   const quote=renderServiceQuote({...item,currency:'GEL'},q);
+   const amount=(q*item.unitPrice/100).toFixed(2);
+   assert.ok(prices.includes('data-quantity="'+q+'">GEL '+amount+'</strong>'));
+   const args='item='+item.key+'&quantity='+raw;
+   const guest=await guestExperiencePage('view=dining&'+args);
+   const staff=staffExperiencePage('role=restaurant&'+args);
+   assert.ok(guest.html.includes(quote)&&staff.html.includes(quote));
+   assert.ok(guest.html.includes(serviceQueueHref(item.key,q).replaceAll('&','&amp;')));
+   assert.ok(staff.html.includes(guestServiceHref(item.key,q).replaceAll('&','&amp;')));
+   assert.doesNotMatch(guest.html+staff.html,/method="post"|name="payment"/i);
+  }
+ }
+});
+test('R06 privacy stops service at acceptance and keeps the guest request blocked',async()=>{
+ const {renderOperationsShowcase}=await import('../src/renaissance-command.mjs');
+ const {staffExperiencePage}=await import('../src/staff-experience-adapter.mjs');
+ const {guestExperiencePage}=await import('../src/guest-experience-adapter.mjs');
+ const panels=renderOperationsShowcase().split('<article class="r2-choice-panel r2-ops-').slice(1);
+ assert.equal(panels.length,5);
+ for(const [i,status] of ['Assigned','Accepted','In progress','Completed','Accepted'].entries()){
+  const part=panels[i].split('</div></div></article>')[0];
+  assert.equal((part.match(/aria-current="step"/g)||[]).length,1);
+  assert.ok(part.includes('<dt>Service task</dt><dd>'+status+'</dd>'));
+  assert.match(part,/Active stay/);
+  if(i===4){
+   assert.ok(part.indexOf('Do not disturb is active. Do not enter')<part.indexOf('REGISTERED ROOM'));
+   const staff=staffExperiencePage('role=housekeeping&step=2&dnd=1');
+   assert.doesNotMatch(staff.html,/Preview start/);
+   const guest=await guestExperiencePage('view=requests&service=cleaning&step=2&dnd=1');
+   assert.match(guest.html,/Privacy mode prevents/);
+   assert.doesNotMatch(guest.html,/View team example|Your room is ready/);
+  }
+ }
+});

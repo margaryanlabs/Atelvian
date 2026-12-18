@@ -42,3 +42,13 @@ The read-only owner snapshot uses one requested cleaning task. Its ledger shows 
 | 344 | [overview](sovereign-r06/344-overview.jpg) | [inspection](sovereign-r06/344-inspection.jpg) | [reservations](sovereign-r06/344-reservations.jpg) |
 | 720 | [overview](sovereign-r06/720-overview.jpg) | [inspection](sovereign-r06/720-inspection.jpg) | [reservations](sovereign-r06/720-reservations.jpg) |
 | 1440 | [overview](sovereign-r06/1440-overview.jpg) | [inspection](sovereign-r06/1440-inspection.jpg) | [reservations](sovereign-r06/1440-reservations.jpg) |
+
+## R06 · Flagship service journeys
+
+Owner workspace at c37fd14. The follow-up preserves the separate staff and guest replays. The service selector shows the current rate, approval condition and computed total. [Earlier commerce at 344](sovereign-r06/before-344-commerce.jpg) · [Earlier privacy at 720](sovereign-r06/before-720-privacy.jpg).
+
+| Width | Hotel Command | Privacy on | Two breakfast units |
+|---|---|---|---|
+| 344 | [command](sovereign-r06/344-command.jpg) | [privacy](sovereign-r06/344-privacy.jpg) | [commerce](sovereign-r06/344-commerce.jpg) |
+| 720 | [command](sovereign-r06/720-command.jpg) | [privacy](sovereign-r06/720-privacy.jpg) | [commerce](sovereign-r06/720-commerce.jpg) |
+| 1440 | [command](sovereign-r06/1440-command.jpg) | [privacy](sovereign-r06/1440-privacy.jpg) | [commerce](sovereign-r06/1440-commerce.jpg) |
