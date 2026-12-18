@@ -12,3 +12,13 @@
 | 1440 | [dates](sovereign-r04/1440-dates.jpg) | [calendar](sovereign-r04/1440-calendar.jpg) | [error](sovereign-r04/1440-error.jpg) | [rooms](sovereign-r04/1440-rooms.jpg) | [chosen](sovereign-r04/1440-chosen.jpg) | [review](sovereign-r04/1440-review.jpg) |
 
 Before R04 · [344](sovereign-r04/before344-rooms.jpg) · [1440](sovereign-r04/before1440-rooms.jpg). The screenshots show fictional design references with the existing editorial credits. They establish neither client imagery rights nor owner acceptance.
+
+## R05 · Guest Space
+
+[320 before](sovereign-r05/before-320-home.jpg) · [320 after](sovereign-r05/320-home.jpg) · [Privacy block](sovereign-r05/344-privacy.jpg). The same Room 204 fixture is used for the comparison. No changes to the operations adapter or private data.
+
+| Width | Stay | Concierge | Dining | Requests | Guide |
+|---|---|---|---|---|---|
+| 344 | [home](sovereign-r05/344-home.jpg) | [concierge](sovereign-r05/344-concierge.jpg) | [dining](sovereign-r05/344-dining.jpg) | [requests](sovereign-r05/344-requests.jpg) | [hotel](sovereign-r05/344-hotel.jpg) |
+| 720 | [home](sovereign-r05/720-home.jpg) | [concierge](sovereign-r05/720-concierge.jpg) | [dining](sovereign-r05/720-dining.jpg) | [requests](sovereign-r05/720-requests.jpg) | [hotel](sovereign-r05/720-hotel.jpg) |
+| 1440 | [home](sovereign-r05/1440-home.jpg) | [concierge](sovereign-r05/1440-concierge.jpg) | [dining](sovereign-r05/1440-dining.jpg) | [requests](sovereign-r05/1440-requests.jpg) | [hotel](sovereign-r05/1440-hotel.jpg) |

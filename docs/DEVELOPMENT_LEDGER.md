@@ -137,3 +137,9 @@ Base dc8ef6c. The original fieldset test split the space inside minmax(0px, 1fr)
 - CHROME_BIN=/usr/bin/chromium npm run verify:magnum:browser passed 2709 checks at ten widths, no browser exceptions. Node native gate 411 tests, 221 modules, QR match, 32 SQL source guards, 272 links / 240 destinations.
 - RESERVE_SHOTS=artifacts/reserve node scripts/verify-reserve.cjs (existing Playwright, Chromium) passed 102 state/viewport combinations at 17 widths from 320 to 1920, including landscape 829 × 390. Keyboard traversal through leap day, resize ×10, Back, room capacity correction and restart passed. [Before and after](CURRENT_STATE.md). No field, physical Fold, iOS, owner approval or release claim.
 - Revert the browser checkpoint and dc8ef6c to undo this increment. [Next](NEXT_ACTIONS.md).
+
+### SOV-02 · L08 R05 · F15 · #25 · 2026-12-18
+
+From 5063afd on feature/sovereign-flagship. TESTED_NATIVE, VISUAL_PENDING. src/guest-experience.mjs, src/guest-presentation.mjs, public/ux-refinement.css, test/ux-renaissance-r05.test.mjs and scripts/verify-guest.cjs. Replaced overlapping bottom navigation with a viewport shell, persistent room and privacy controls, SVG navigation, single status timeline and an unconfirmed service choice independent of the replay. The guest adapter, DND rules, fees and rating logic remain unchanged.
+
+npm ci and npm run verify:release on Node 24.22.3, 411 baseline to 414 tests, 222 modules and 32 SQL source guards. GUEST_SHOTS=artifacts/guest node scripts/verify-guest.cjs passed 75 guest view/size pairs (320–1920 CSS px), history, ten resize cycles, keyboard navigation, service confirmation, rating, DND and quantity. [Evidence](CURRENT_STATE.md). Chromium only. Physical hardware, owner and wider browser review pending. No production change. Revert this commit to undo. Continue with L08 embedded guest preview, L09 SYNAPSE and L10 physical materials.
