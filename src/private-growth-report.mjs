@@ -16,14 +16,55 @@ function labourCost(hours,rate,currency){
  if(values.length!==2||!values.every(n=>Number.isSafeInteger(n*2)&&n>=0)||values[1]<values[0])return 'Effort unavailable';
  return currency+' '+values.map(n=>(Math.round(n*rate)/100).toFixed(2)).join('–');
 }
-export function ownerDraftReport(hotel,draft,csrf,rate=null){
+const date=ms=>new Date(ms).toISOString().slice(0,10);
+function technicalPanel(site){
+ if(!site)return '';
+ const status={not_checked:'Not supplied',not_found:'HTTP 404',observed:'Present',invalid:'Unrecognized format'};
+ const checks=[
+  ['Crawler rules',status[site.robots]+(site.homepageAllowed===null?'':site.homepageAllowed?' · crawler allowed':' · crawler blocked')],
+  ['Sitemap',status[site.sitemap]+(site.listedEntries===null?'':' · '+site.listedEntries+' entries inspected')],
+  ['Hotel type',site.hotelType?'Found in JSON-LD · validation pending':'Not found in JSON-LD'],
+  ['Canonical',site.canonicalSameOrigin===null?'Not found':site.canonicalSameOrigin?'Same origin':'Check destination'],
+  ['Page language',site.languageMatches===null?'Unknown':site.languageMatches?'Matches profile':'Check language'],
+  ['Robots meta',site.noindexInMeta?'Explicit noindex':'No explicit noindex detected']
+ ];
+ return `<section class="growth-capture">
+  <div class="growth-source"><div><p class="ga-index">AURORA · SOURCE REVIEW</p><h2>Hotel website</h2>
+  <p>${e(site.origin)} · ${date(site.capturedAt)} UTC</p></div>
+  <div><strong>${site.observed} / ${site.checked}</strong> signals observed</div></div>
+  <p>Unverified capture of one page. The count describes supplied HTML and discovery files. It cannot establish search position or indexing.</p>
+  <dl>${checks.map(([key,value])=>`<div><dt>${key}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>
+ </section>`;
+}
+function measurementPanel(evidence){
+ const {api,change,previous}=evidence??{};
+ if(!api)return '<div><dt>HORIZON · AI discovery</dt><dd>Visibility, citations and competitor share are unavailable. No provider observations supplied.</dd></div>';
+ const percent=rate=>rate===null?'Unavailable':(rate*100).toFixed(1)+'%';
+ const detail=api.comparable?`${api.mentions} of ${api.comparable} comparable answers mention the hotel. Wilson 95% interval ${percent(api.interval.lower)}–${percent(api.interval.upper)}.`:'No comparable answers.';
+ const trend=change?`<div><dt>Repeat assessment</dt><dd>${date(previous.completedAt)} to ${date(api.completedAt)} · ${e(change.direction)}. ${change.delta===null?'No estimate.':(change.delta*100).toFixed(1)+' percentage points.'} No causal attribution.</dd></div>`:'';
+ return `<div><dt>HORIZON · API sample</dt><dd>Unverified import · ${date(api.completedAt)} UTC<br>${e(api.label)} · ${e(api.model)} · ${e(api.locale)} · ${e(api.mode)}. Consumer visibility and recommendations remain unknown.</dd></div>
+  <div><dt>Answer presence</dt><dd>${detail} ${api.excluded} excluded out of ${api.answers}. Hotel domain citations in comparable answers · ${api.citations??'Unavailable'}.</dd></div>
+  <div><dt>Intent coverage</dt><dd>${api.demand.intents.map(x=>e(x.intent)+' · '+(x.comparable?x.mentions+' of '+x.comparable:'No comparable answers')).join('<br>')}<br>Intent weights do not measure demand volume.</dd></div>${trend}`;
+}
+function technicalActions(site){
+ return (site?.actions??[]).map(item=>({
+  title:item.title.en,reason:item.explanation.en,next:item.nextStep.en,
+  priority:({review_now:'High',review_next:'Medium',optional:'Low'})[item.priority],
+  owner:'Website team',status:'Review capture',difficulty:'Low',hours:'0.5–1',
+  effect:'Review may clarify how the hotel page is described. Remediation is priced separately.'
+ }));
+}
+export function ownerDraftReport(hotel,draft,csrf,rate=null,evidence=null){
+ if(evidence&&(evidence.propertyId!==hotel.id||[evidence.site,evidence.api,evidence.previous].some(x=>x&&x.propertyId!==hotel.id)))throw Error('Evidence scope mismatch');
  if(rate!==null&&(!Number.isSafeInteger(rate)||rate<0||rate>999999999))throw Error('Invalid rate');
  if(!hotel.id||hotel.id!==draft.propertyId)throw Error('Scope mismatch');
  const passport=buildGrowthPassport({spec:draft});
  const {dna}=hotel,base='/studio/project/'+hotel.id;
  const currency=/^[A-Z]{3}$/.test(dna.currency??'')?dna.currency:null;
  const amount=rate===null?'':(rate/100).toFixed(2);
- const rows=ownerActions(passport,{sample:false}).map((a,i)=>`
+ const order=['High','Medium','Low'];
+ const actions=[...ownerActions(passport,{sample:false}),...technicalActions(evidence?.site)];
+ const rows=actions.sort((a,b)=>order.indexOf(a.priority)-order.indexOf(b.priority)).map((a,i)=>`
   <li><div><p class="ga-index">${String(i+1).padStart(2,'0')} · ${e(a.priority)} priority</p>
    <h3>${e(a.title)}</h3><p>${e(a.owner)} · ${e(a.status)}</p></div>
    <div><p><strong>Reason</strong> ${e(a.reason)}</p><p><strong>Action</strong> ${e(a.next)}</p>
@@ -41,10 +82,11 @@ export function ownerDraftReport(hotel,draft,csrf,rate=null){
    <div><dt>AURORA · Structure</dt><dd>${passport.audit.pageCount} saved pages. ${issues.filter(f=>f.code==='missing_page').length} missing essentials. ${issues.length} structural findings.</dd></div>
    <div><dt>Pages to review</dt><dd>${[...flagged].map(slug=>`<a href="${e(base)}?${draft.pages.some(p=>p.slug===slug)?'page':'new'}=${e(slug)}#page-editor">${e(slug)}</a>`).join(' ')||'No structural findings'}</dd></div>
    <div><dt>Local search</dt><dd>No verified listing, search traffic or indexing evidence in this draft.</dd></div>
-   <div><dt>HORIZON · AI discovery</dt><dd>Visibility, citations and competitor share are unavailable. No provider observations supplied.</dd></div>
+   ${measurementPanel(evidence)}
    <div><dt>Direct business</dt><dd>Booking attribution, acquisition cost and revenue are unavailable in this report.</dd></div>
   </dl></section>
-  <section><h2>Priority actions</h2><p>Based on the saved draft alone. Status reflects checklist evidence. Confirm checks with the owner before taking action.</p>
+  ${technicalPanel(evidence?.site)}
+  <section><h2>Priority actions</h2><p>Based on the saved draft${evidence?.site?' and the separate website capture':''}. Status reflects checklist evidence. Confirm checks with the owner before taking action.</p>
   <form action="${e(base)}/report" method="post">
    <input type="hidden" name="csrf" value="${e(csrf)}"><input type="hidden" name="version" value="${e(draft.version)}">
    <label>Hourly labour rate (${e(currency??'currency unavailable')})<input name="rate" type="number" inputmode="decimal" min="0" max="9999999.99" step="0.01" value="${amount}"></label>

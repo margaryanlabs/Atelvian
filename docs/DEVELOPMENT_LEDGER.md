@@ -205,3 +205,6 @@ Owner authorized reuse of first-party PROMPTENCE code. Rechecked main b43e2d2. P
 
 ### SOV-19–20 · HORIZON evidence replay
 Following 7b67145. Project the pinned measurement_runs and measurement_observations shape into hotel-level results. Scope, model, provenance, fixed/adaptive sampling and completion are checked before demand analysis. Reused reportEvidence competitor aggregation. Comparative results require distinct ordered runs with an unchanged fixed portfolio and matching per-question coverage. Four targeted Node tests pass using non-linguistic test tokens. No live observation, forecast, query execution or provider-authentication claim.
+
+### SOV-18 / SOV-20 · AURORA and private owner evidence
+Added offline approved capture review, hotel discovery ordering, local stdin command and optional precomputed evidence index. Private report uses the authenticated hotel ID on GET and rate POST. Origin checks, no requests to inspected hosts, no database writes. Unprovided discovery files excluded from ZERO checked count. Node 22 release 531/531. Chromium QA exercised the isolated private report at twelve widths and verified two other properties have no capture. Only synthetic HTML was used for this browser check.

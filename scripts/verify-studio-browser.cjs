@@ -18,6 +18,8 @@ const examples=[
 
 async function run(){
  const {createServer}=await import('../src/server.mjs');
+ const {createHotelEvidenceIndex}=await import('../src/hotel-growth-intake.mjs');
+ let evidence=null;
  const {createPrivateStudio}=await import('../src/private-studio.mjs');
  const {createFoundation}=await import('../src/foundation.mjs');
  const {completeOnboarding}=await import('../src/onboarding.mjs');
@@ -46,7 +48,7 @@ async function run(){
   server=tls({key:await readFile(key),cert:await readFile(cert)},app.listeners('request')[0]);
   server.listen(0,'127.0.0.1');await once(server,'listening');
   const origin='https://127.0.0.1:'+server.address().port;
-  studio=createPrivateStudio({origin,application,newRequestId:randomUUID,resolveSession:async()=>({raw:'x'.repeat(43),csrf:'y'.repeat(43)})});
+  studio=createPrivateStudio({origin,application,growthEvidence:id=>evidence?.(id),newRequestId:randomUUID,resolveSession:async()=>({raw:'x'.repeat(43),csrf:'y'.repeat(43)})});
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium'});
   const page=await browser.newPage({ignoreHTTPSErrors:true,reducedMotion:'reduce'});
   page.setDefaultTimeout(8500);
@@ -174,6 +176,20 @@ async function run(){
   await page.getByRole('link',{name:'Open owner report'}).click();
   await page.waitForURL('**/report');
   assert.ok(!(await page.locator('main').textContent()).includes('Ivory House'));
+  // A local HTML fixture only. No consumer answers, traffic or third-party telemetry.
+  assert.equal(await page.locator('.growth-capture').count(),0);
+  const propertyId=projects[0].id;
+  evidence=createHotelEvidenceIndex([{
+   scope:{propertyId,domain:'example.org',locale:'en'},
+   packet:{propertyId,site:{
+    propertyId,origin:'https://example.org',capturedAt:Date.UTC(2026,11,1),
+    html:'<html lang="en"><head><title>Juniper Court</title><meta name="description" content="Test fixture"><link rel="canonical" href="https://example.org/"><script type="application/ld+json">{"@type":"Hotel"}</script></head><body><h1>Juniper Court</h1></body></html>',
+    robots:{status:200,body:'User-agent: *\nAllow: /'},
+    sitemap:{status:404,url:'https://example.org/sitemap.xml'}
+   }}
+  }]);
+  await page.reload();
+  assert.equal(await page.locator('.growth-source strong').textContent(),'7 / 9');
   await page.fill('[name=rate]','45.25');
   await page.click('.factory-report button');
   await page.waitForSelector('[name=rate][value="45.25"]');
@@ -184,6 +200,7 @@ async function run(){
    await check();
    if([1440,720,344].includes(width)){
     await page.screenshot({path:join(output,'report-'+width+'.jpg'),fullPage:true,quality:85});
+    await page.locator('.growth-capture').screenshot({path:join(output,'aurora-'+width+'.jpg'),quality:90});
    }
   }
   await page.emulateMedia({media:'print'});
@@ -192,6 +209,9 @@ async function run(){
   await page.emulateMedia({media:'screen'});
   assert.equal(foundation.getDraft(actor,projects[0].id).version,5);
   for(const {id} of projects.slice(1)){
+   await page.goto(origin+'/studio/project/'+id+'/report');
+   assert.equal(await page.locator('.growth-capture').count(),0);
+   assert.ok(!(await page.locator('main').textContent()).includes('Juniper Court'));
    const unchanged=foundation.getDraft(actor,id);
    assert.equal(unchanged.version,1);
    assert.equal(unchanged.pages.length,3);
