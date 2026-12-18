@@ -32,3 +32,13 @@ Guest Space checkpoint cf8f20f. Follow-up in the same [PR #25](https://github.co
 | 344 | [phone](sovereign-r05/344-phone.jpg) | [synapse-guest](sovereign-r05/344-synapse-guest.jpg) | [synapse-team](sovereign-r05/344-synapse-team.jpg) | [gallery](sovereign-r05/344-gallery.jpg) | [proof](sovereign-r05/344-proof.jpg) |
 | 720 | [phone](sovereign-r05/720-phone.jpg) | [synapse-guest](sovereign-r05/720-synapse-guest.jpg) | [synapse-team](sovereign-r05/720-synapse-team.jpg) | [gallery](sovereign-r05/720-gallery.jpg) | [proof](sovereign-r05/720-proof.jpg) |
 | 1440 | [phone](sovereign-r05/1440-phone.jpg) | [synapse-guest](sovereign-r05/1440-synapse-guest.jpg) | [synapse-team](sovereign-r05/1440-synapse-team.jpg) | [gallery](sovereign-r05/1440-gallery.jpg) | [proof](sovereign-r05/1440-proof.jpg) |
+
+## R06 · Hotel Command
+
+The read-only owner snapshot uses one requested cleaning task. Its ledger shows one unpaid confirmed booking. The separate staff demonstration uses its own assigned tasks. [Before at 344](sovereign-r06/before-344-overview.jpg) · [Before at 1440](sovereign-r06/before-1440-overview.jpg).
+
+| Width | Priorities | Room inspection | Reservation and payment |
+|---|---|---|---|
+| 344 | [overview](sovereign-r06/344-overview.jpg) | [inspection](sovereign-r06/344-inspection.jpg) | [reservations](sovereign-r06/344-reservations.jpg) |
+| 720 | [overview](sovereign-r06/720-overview.jpg) | [inspection](sovereign-r06/720-inspection.jpg) | [reservations](sovereign-r06/720-reservations.jpg) |
+| 1440 | [overview](sovereign-r06/1440-overview.jpg) | [inspection](sovereign-r06/1440-inspection.jpg) | [reservations](sovereign-r06/1440-reservations.jpg) |
