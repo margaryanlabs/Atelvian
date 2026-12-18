@@ -3849,3 +3849,33 @@ html:has(.presentation.renaissance){
 #ecosystem [data-sov-config] :focus-visible{outline:3px solid #e6d3a7;outline-offset:3px}
 @media(max-width:780px){#ecosystem .sov-config-layout{grid-template-columns:minmax(0,1fr);gap:10px}}
 @media(max-width:430px){.sov-config-layout label{font-size:14px;padding:6px;gap:6px;overflow-wrap:anywhere}}
+
+/* SOV-04 · native design comparison. Inherit each concept's own palette. */
+.rn-concept-body .rn-concept-apply{display:block;color:var(--hotel-ink)}
+.sov-design{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(20px,4vw,64px);align-items:start;min-width:0}
+.sov-copy{display:grid;gap:14px;min-width:0}
+.sov-copy>label{display:grid;gap:6px;min-width:0}
+.sov-copy h2{margin:0}
+.sov-design :is(select,button){min-height:48px;padding:10px;background:var(--hotel-paper);color:var(--hotel-ink);border:1px solid currentColor;border-radius:0;font:inherit;cursor:pointer;min-width:0;width:100%}
+.sov-design button,.sov-design .sov-stay>div{background:var(--hotel-ink);color:var(--hotel-paper)}
+.sov-design fieldset{min-width:0}
+.sov-design small{font-size:14px;line-height:1.5}
+.sov-design fieldset{margin:0;padding:0;border:0;position:relative}
+.sov-design legend{margin-bottom:8px}
+.sov-design fieldset>input{position:absolute;width:1px;height:1px;opacity:0}
+.sov-surfaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sov-surfaces label{display:grid;place-items:center;text-align:center;min-height:48px;border-block:1px solid currentColor;padding:6px 2px;cursor:pointer;font-size:15px}
+.sov-design fieldset article{display:none;overflow-wrap:anywhere;margin:18px 0 0}
+#sov-plain:checked~.sov-plain,#sov-web:checked~.sov-web,#sov-stay:checked~.sov-stay{display:block}
+#sov-plain:checked~.sov-surfaces [for=sov-plain],#sov-web:checked~.sov-surfaces [for=sov-web],#sov-stay:checked~.sov-surfaces [for=sov-stay]{background:var(--hotel-ink);color:var(--hotel-paper)}
+.sov-design :is(select,button):focus-visible,.sov-design input:focus-visible~.sov-surfaces{outline:2px solid var(--hotel-ink);outline-offset:4px}
+.sov-design article>img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}
+.sov-design .sov-stay>img{aspect-ratio:5/2}
+.sov-design article>div{padding:clamp(18px,3vw,34px);border:1px solid currentColor;border-top:0}
+.sov-design h3{font:400 clamp(30px,3.2vw,52px)/1.08 var(--rn-serif);color:inherit;margin:12px 0;text-wrap:balance}
+.sov-design .sov-plain{padding:20px;border:1px solid currentColor}
+.sov-design .sov-plain h3{font:600 22px/1.3 var(--rn-sans)}
+.rn-concept-apply .sov-design .cta{margin-top:18px;max-width:100%;white-space:normal;min-height:48px;line-height:1.4;text-align:left}
+.rn-concept-apply .sov-stay .cta{color:var(--hotel-ink);background:var(--hotel-paper)}
+@media(max-width:800px){.sov-design{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.sov-surfaces label{font-size:14px}}

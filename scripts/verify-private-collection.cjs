@@ -472,7 +472,7 @@ async function audit(browser,origin,code) {
       await page.goto(href);
       await verify();
       assert.equal(await page.locator('.rn-concept-hero .rn-study, .rn-concept-hero .rn-concept-art, .rn-concept-hero .sg-concept-photo').count(),1);
-      assert.ok(await page.locator('.rn-concept-apply a').isVisible());
+      assert.ok(await page.locator('.rn-concept-apply .sov-web a').isVisible());
       assert.equal(await page.locator('.pf-brand-mark').count(),2);
       assert.equal(await page.locator('.pf-brand-palette>div').count(),4);
       assert.equal(await page.locator('input[name=op][value=inquiry]').count(),0);

@@ -25,3 +25,16 @@ Latest work on feature/sovereign-module-scenarios from #26. Open the ecosystem s
 |---|---|---|---|
 | en | [before](sovereign-04/sc-en-344-before.jpg) / [after](sovereign-04/sc-en-344-after.jpg) | [before](sovereign-04/sc-en-720-before.jpg) / [after](sovereign-04/sc-en-720-after.jpg) | [before](sovereign-04/sc-en-1440-before.jpg) / [after](sovereign-04/sc-en-1440-after.jpg) |
 | ru | [before](sovereign-04/sc-ru-344-before.jpg) / [after](sovereign-04/sc-ru-344-after.jpg) | [before](sovereign-04/sc-ru-720-before.jpg) / [after](sovereign-04/sc-ru-720-after.jpg) | [before](sovereign-04/sc-ru-1440-before.jpg) / [after](sovereign-04/sc-ru-1440-after.jpg) |
+
+## [Draft #28](https://github.com/margaryanlabs/Atelvian/pull/28) · Living Design
+
+In an Atelier study open Your property. The same scoped hotel can now be inspected as an explicitly illustrative listing, website or guest greeting. The design selector applies any of the 12 existing palettes. It keeps the selected surface, preserves the hotel profile and hands off to the existing site or guest environment. No website import or customer evidence is implied.
+
+| Locale and width | Listing | Website | Guest | Guest after theme change |
+|---|---|---|---|---|
+| en 344 | [listing](sovereign-04/living-en-344-plain.jpg) | [web](sovereign-04/living-en-344-web.jpg) | [stay](sovereign-04/living-en-344-stay.jpg) | [Heritage](sovereign-04/living-en-344-heritage.jpg) |
+| en 720 | [listing](sovereign-04/living-en-720-plain.jpg) | [web](sovereign-04/living-en-720-web.jpg) | [stay](sovereign-04/living-en-720-stay.jpg) | [Heritage](sovereign-04/living-en-720-heritage.jpg) |
+| en 1440 | [listing](sovereign-04/living-en-1440-plain.jpg) | [web](sovereign-04/living-en-1440-web.jpg) | [stay](sovereign-04/living-en-1440-stay.jpg) | [Heritage](sovereign-04/living-en-1440-heritage.jpg) |
+| ru 344 | [listing](sovereign-04/living-ru-344-plain.jpg) | [web](sovereign-04/living-ru-344-web.jpg) | [stay](sovereign-04/living-ru-344-stay.jpg) | [Heritage](sovereign-04/living-ru-344-heritage.jpg) |
+| ru 720 | [listing](sovereign-04/living-ru-720-plain.jpg) | [web](sovereign-04/living-ru-720-web.jpg) | [stay](sovereign-04/living-ru-720-stay.jpg) | [Heritage](sovereign-04/living-ru-720-heritage.jpg) |
+| ru 1440 | [listing](sovereign-04/living-ru-1440-plain.jpg) | [web](sovereign-04/living-ru-1440-web.jpg) | [stay](sovereign-04/living-ru-1440-stay.jpg) | [Heritage](sovereign-04/living-ru-1440-heritage.jpg) |
