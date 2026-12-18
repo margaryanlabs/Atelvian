@@ -5,15 +5,15 @@ export function arrival(c,chapterButton) {
   const {h,t,copy,publicDemo}=c;
   const words=h.name.trim().split(/\s+/);
   const name=words.length>1?e(words.slice(0,-1).join(' '))+' <i>'+e(words.at(-1))+'</i>':e(h.name);
-  return `<div class="rn-arrival sg-arrival">
+  return `<div class="rn-arrival sg-arrival dx-arrival">
     <div class="arrival-copy imperial-arrival rn-arrival-title">
       <p class="rn-kicker">${copy(h.location)}</p>
       <h1 class="${h.name.length>19?'long-name':''}">${name}</h1>
       <p class="sg-arrival-line">${copy(h.brand.headline)}</p>
     </div>
     <div class="rn-arrival-end">
-      <div class="pc-arrival-context"><p>${t('A digital concept for your hotel.','Цифровая концепция для вашего отеля.')}</p>
-        <small class="rn-arrival-disclosure">${publicDemo?t('Fictional hotel · Illustrative concept','Вымышленный отель · Дизайн-концепция'):t('Private concept · For your review','Персональная концепция · Для согласования')}</small></div>
+      <div class="pc-arrival-context"><p>${t('Your hotel, from discovery to arrival.','Ваш отель — от поиска до заезда.')}</p>
+        <small class="rn-arrival-disclosure">${publicDemo?t('Concept for a fictional hotel','Концепция для вымышленного отеля'):t('Private concept · For your review','Персональная концепция · Для согласования')}</small></div>
       <div class="start rn-arrival-actions">${action('#identity',t('Explore the concept','Посмотреть концепцию'))}${chapterButton}</div>
     </div>
   </div>`;
