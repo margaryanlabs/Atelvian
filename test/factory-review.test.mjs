@@ -105,3 +105,21 @@ test('private proof requires authorized current property, ignores unknown direct
  assert.equal((await get('proof=1')).status,403);
  assert.ok(actions.every(action=>['hotel.get','site.get'].includes(action)));
 });
+
+import {planningRate,ownerDraftReport} from '../src/private-growth-report.mjs';
+test('owner report separates missing costs from zero, shows assumptions and never inserts sample activity',()=>{
+ const property={...hotel,dna:{...hotel.dna,currency:'GEL',name:'<Private>'}};
+ const saved={...draft,propertyId:hotel.id};
+ const report=rate=>ownerDraftReport(property,saved,'csrf',planningRate(rate));
+ assert.match(report(''),/Hourly rate or currency required/);
+ assert.match(report('0'),/GEL 0.00–0.00/);
+ const html=report('45.25');
+ assert.match(html,/GEL 22.63–45.25/);
+ assert.match(html,/GEL 90.50–181.00/);
+ assert.match(html,/&lt;Private&gt;/);
+ assert.match(html,/2 missing essentials/);
+ assert.match(html,/No provider observations supplied/);
+ assert.doesNotMatch(html,/Open in sample|fictional bookings|Ivory House|growth-demo|<Private>/);
+ assert.throws(()=>ownerDraftReport(property,{...saved,propertyId:'other'},'csrf'));
+ for(const value of ['0.001','-1','1e3','0005','10000000','NaN','Infinity',' ',null,5])assert.throws(()=>planningRate(value));
+});

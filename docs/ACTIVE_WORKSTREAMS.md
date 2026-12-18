@@ -5,3 +5,4 @@
 - OMEGA SOV-01B · read-only evidence in TASK_REGISTRY. No active change to SOMI or shared data contracts in this PR.
 - ALPHA SOV-02 / R07, SOV-18–21 · feature/sovereign-r07-intelligence from #25 at 31fc22e. Owns project-local design guidance, public presentation, evidence and tests. External sources are read-only. No shared API, production, credentials or billable calls.
 - ALPHA SOV-05 · feature/sovereign-factory-review from #27 at 16f5ec9 · Draft #29. Private studio, scoped CSS, native browser checks and evidence only. G01 / G11 / G20 through 9306872. G07 / G12 next on the same branch, signed-in saved proof and temporary design review through existing site.get. OMEGA shared contracts and deploy gates unchanged.
+- ALPHA SOV-05 · G16 / SOV-18–20 · following 9d6a7cf on #29. Read-only owner report on current SiteSpec using ownerActions, no external transport or new core actions. Test rate uncertainty, no write and no demo leakage.

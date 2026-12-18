@@ -1,3 +1,4 @@
+import {ownerDraftReport,planningRate} from './private-growth-report.mjs';
 import {pageCatalog} from './design-engine.mjs';
 import {buildGrowthPassport} from './growth-passport.mjs';
 import {collections} from './collections.mjs';
@@ -45,6 +46,7 @@ function review(spec,base,canAdd){
  }).join('');
  return '<section class="factory-review" id="review"><p class="ga-kicker">SAVED PAGES · STRUCTURAL CHECK</p><h2>Before going live.</h2>'+
   '<p>Automated checks cannot confirm accuracy, image rights or search visibility. Verify ownership, hotel facts, booking settings, domain and approved publication. Your draft is not publicly accessible.</p>'+
+  link(base+'/report','Open owner report')+
   (rows?'<ul>'+rows+'</ul>':'<p>No structural issues detected. Owner review is still required.</p>')+
   '<details><summary>Publication requirements</summary><dl>'+checks.map(c=>'<div><dt>'+e(c.title)+'</dt><dd>'+e(c.detail)+'</dd></div>').join('')+'</dl></details></section>';
 }
@@ -143,13 +145,14 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/save)?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report))?$/i.exec(path);
   if(req.method==='GET'){
    try{
     if(path==='/studio'){const rows=await call('hotel.projects');if(!Array.isArray(rows)||rows.some(x=>!isId(x.id)))throw Error('Invalid projects');return send(200,renderProjects(rows,session.csrf,newRequestId(),collectionFromQuery(parsed.searchParams)))}
-    if(project&&!project[2]&&isId(project[1])){
+    if(project&&project[2]?.toLowerCase()!=='/save'&&isId(project[1])){
      const p=project[1],hotel=await call('hotel.get',p),draft=await call('site.get',p);
      if(hotel?.id!==p||draft?.propertyId!==p)throw Error('Access denied');
+     if(project[2]?.toLowerCase()==='/report')return send(200,shell('Owner report',ownerDraftReport(hotel,draft,session.csrf)));
      const params=parsed.searchParams;
      if(params.has('proof'))return send(200,renderProof(hotel,draft,params));
      return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new')));
@@ -169,6 +172,14 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     return redirect('/studio/project/'+r.property.id);
    }
    const p=project[1],current=await call('site.get',p);if(current?.propertyId!==p)throw Error('Access denied');
+   if(project[2]?.toLowerCase()==='/report'){
+    if(f.version!==String(current.version))return failure(409,'Reopen the latest report.');
+    let rate;
+    try{rate=planningRate(f.rate)}catch{return failure(400,'Check the hourly rate.')}
+    const hotel=await call('hotel.get',p);
+    if(hotel?.id!==p)throw Error('Access denied');
+    return send(200,shell('Owner report',ownerDraftReport(hotel,current,session.csrf,rate)));
+   }
    const edit=parseEdit(f,current),saved=await call('site.save',p,edit);
    if(saved?.propertyId!==p||saved.version!==edit.version+1)throw Error('Save not confirmed');
    return redirect('/studio/project/'+p+'?page='+encodeURIComponent(f.page));

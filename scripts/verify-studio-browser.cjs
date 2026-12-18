@@ -170,6 +170,27 @@ async function run(){
   assert.equal(await page.locator('.activation-preview').count(),0);
   assert.equal(await page.locator('h1').textContent(),'Reopen the saved draft.');
   assert.equal(foundation.getDraft(actor,projects[0].id).collection,'signature');
+  await page.goto(project);
+  await page.getByRole('link',{name:'Open owner report'}).click();
+  await page.waitForURL('**/report');
+  assert.ok(!(await page.locator('main').textContent()).includes('Ivory House'));
+  await page.fill('[name=rate]','45.25');
+  await page.click('.factory-report button');
+  await page.waitForSelector('[name=rate][value="45.25"]');
+  assert.ok((await page.locator('.factory-report ol').textContent()).includes('GEL 22.63–45.25'));
+  assert.equal(page.url(),project+'/report');
+  for(const [width,height] of viewports){
+   await page.setViewportSize({width,height});
+   await check();
+   if([1440,720,344].includes(width)){
+    await page.screenshot({path:join(output,'report-'+width+'.jpg'),fullPage:true,quality:85});
+   }
+  }
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('.factory-report form').isVisible(),false);
+  assert.equal(await page.locator('.factory-report ol').isVisible(),true);
+  await page.emulateMedia({media:'screen'});
+  assert.equal(foundation.getDraft(actor,projects[0].id).version,5);
   for(const {id} of projects.slice(1)){
    const unchanged=foundation.getDraft(actor,id);
    assert.equal(unchanged.version,1);

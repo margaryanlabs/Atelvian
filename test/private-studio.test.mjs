@@ -22,6 +22,13 @@ test('native HTTP private studio delegates writes only to persistent application
  assert.equal((await post('/studio/project/'+p+'/save',{csrf,version:'1',page:'home',title:'New heading',body:'Content',layout:'gallery'})).status,303);
  assert.match(await (await fetch(url+'/studio/project/'+p)).text(),/New heading/);
  assert.equal((await post('/studio/project/'+p+'/save',{csrf,version:'1',page:'home',title:'Stale',body:'Content',layout:'gallery'})).status,409);
+ const report='/studio/project/'+p+'/report';
+ const fields={csrf,version:'2',rate:'28.45'};
+ assert.equal((await post(report,{...fields,csrf:'bad'})).status,403);
+ assert.equal((await post(report,{...fields,version:'1'})).status,409);
+ assert.equal((await post(report,{...fields,rate:'-2'})).status,400);
+ assert.equal((await post(report,fields)).status,200);
+ assert.equal((await fetch(url+report)).headers.get('cache-control'),'no-store');
  assert.equal(calls.filter(x=>x==='site.save').length,1);
 });
 test('default server never mounts account access',async t=>{const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>s.close(r)));assert.equal((await fetch('http://127.0.0.1:'+s.address().port+'/studio')).status,503)});
