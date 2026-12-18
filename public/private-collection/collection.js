@@ -1149,7 +1149,6 @@ for(const lab of all('[data-pf-growth-lab]')){
     lab.querySelector('[data-pf-lab-ctr]').textContent=i?(100*c/i).toFixed(1)+'%':'—';
     lab.querySelector('[data-pf-lab-conversion]').textContent=c?(100*q/c).toFixed(1)+'%':'—';
   }
-  exchange?.addEventListener('input',update);
   for(const el of Object.values(fields)){el.addEventListener('input',()=>update());el.addEventListener('change',()=>update(true))}
   lab.querySelector('[data-pf-lab-reset]').addEventListener('click',()=>{fields.impressions.value='10000';fields.clicks.value='500';fields.inquiries.value='25';update(true)});
   update(true);

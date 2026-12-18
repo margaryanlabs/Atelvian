@@ -49,13 +49,16 @@ async function audit(browser,origin,code) {
           if(el)checks.push({id,selector,contrast:contrast(getComputedStyle(el).color,background)});
         }
       }
-      const score=document.querySelector('#growth .rn-growth-score>strong'),denom=score.querySelector('.pf-score-denominator'),first=score.firstElementChild;
-      return {checks,nowrap:getComputedStyle(score).whiteSpace,scoreFits:score.scrollWidth<=score.clientWidth+1,sameBaseline:Math.abs(first.getBoundingClientRect().bottom-denom.getBoundingClientRect().bottom)<=12,ownerColumns:getComputedStyle(document.querySelector('.rn-owner-preview')).gridTemplateColumns.split(' ').length};
+      const score=document.querySelector('#growth .sg-growth-kpis article strong');
+      const range=document.createRange();
+      range.selectNodeContents(score);
+      const owner=document.querySelector('#owner .rn-owner-preview');
+      return {checks,score:score.textContent,lines:range.getClientRects().length,scoreFits:score.scrollWidth<=score.clientWidth+1,ownerFits:owner.scrollWidth<=owner.clientWidth+1};
     });
     for(const c of report.checks)assert.ok(c.contrast>=4.5,JSON.stringify(c));
-    assert.equal(report.nowrap,'nowrap');
-    assert.ok(report.scoreFits&&report.sameBaseline,JSON.stringify(report));
-    assert.equal(report.ownerColumns,page.viewportSize().width<=1100?1:2);
+    assert.match(report.score,/^\d+\/\d+$/);
+    assert.equal(report.lines,1);
+    assert.ok(report.scoreFits&&report.ownerFits,JSON.stringify(report));
   }
   const click=selector=>page.locator(selector).first().click();
   async function submit(selector) {
@@ -86,7 +89,7 @@ async function audit(browser,origin,code) {
   assert.equal(deviceReport.viewport.width,829);
   assert.equal(deviceReport.viewport.height,690);
   assert.equal(deviceReport.scenes.length,15);
-  assert.equal(deviceReport.operations.roles.length,3);
+  assert.equal(deviceReport.operations.roles.length,2);
   assert.ok(deviceReport.operations.sameRow);
   assert.equal(deviceReport.performance.externalResourceCount,0);
   const resourceBudget=deviceReport.performance.resourceBudget;
@@ -133,24 +136,33 @@ async function audit(browser,origin,code) {
   await page.locator('#arrival').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='01');
 
+  await page.emulateMedia({reducedMotion:'reduce'});
   await click('.start .cta');
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='02');
+  await page.waitForFunction(()=>Math.abs(document.getElementById('identity').getBoundingClientRect().top-document.querySelector('.mast').getBoundingClientRect().height)<16);
   await page.evaluate(()=>document.activeElement?.blur());
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(()=>document.querySelector('[data-current]').textContent==='03');
+  const chooseMode=async mode=>{
+    const select=page.locator('[data-sg-mode-select]');
+    if(await select.isVisible())await select.selectOption(mode);
+    else await page.locator(mode==='auto'?'[data-pf-auto-mode]':'[data-sg-mode-button="'+mode+'"]').click();
+    assert.equal(await page.locator('[data-sg-viewer]').getAttribute('data-sg-requested'),mode);
+  };
+  const choosePage=i=>page.locator('[data-pf-slide="'+i+'"]:visible').click();
   for(let i=0;i<4;i++){
-    await page.locator('.imperial-website .tab-bar button').nth(i).click();
-    assert.ok(await page.locator('.imperial-website article').nth(i).isVisible());
-    assert.equal(await page.locator('.imperial-website article:visible').count(),1);
+    await choosePage(i);
+    assert.ok(await page.locator('.rn-device-pair').nth(i).isVisible());
+    assert.equal(await page.locator('.rn-device-pair:visible').count(),1);
   }
   for(const [width,height] of [[1440,900],[829,690],[390,844]]){
     await page.setViewportSize({width,height});
     await page.locator('#website').scrollIntoViewIfNeeded();
-    await page.locator('[data-pf-auto-mode]').click();
+    await chooseMode('auto');
     assert.equal(await page.locator('[data-pf-auto-mode]').getAttribute('aria-pressed'),'true');
-    assert.equal(await page.locator('[data-sg-viewer]').getAttribute('data-sg-mode'),width<=600?'mobile':width<=1100?'fold':'desktop');
+    assert.equal(await page.locator('[data-sg-viewer]').getAttribute('data-sg-mode'),width===390?'mobile':width===829?'tablet':'desktop');
     for(const mode of ['desktop','fold','mobile']){
-      await page.locator('[data-sg-mode-button="'+mode+'"]').click();
+      await chooseMode(mode);
       assert.equal(await page.locator('[data-sg-viewer]').getAttribute('data-sg-mode'),mode);
       assert.equal(await page.locator('.rn-device-pair:visible').count(),1);
       assert.equal(await page.locator('.rn-browser:visible').count(),mode==='mobile'?0:1);
@@ -158,15 +170,15 @@ async function audit(browser,origin,code) {
       assert.equal(await page.locator('.rn-device-pair:visible img[data-pf-src]:visible').count(),0);
       await verify();
     }
-    await page.locator('[data-sg-mode-button="mobile"]').click();
+    await chooseMode('mobile');
     await page.locator('.rn-device-pair:visible .rn-phone [data-pf-slide="2"]').click();
     assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
-    await page.locator('[data-sg-mode-button="fold"]').click();
+    await chooseMode('fold');
     assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
     const geometry=await page.locator('.rn-device-pair:visible .rn-browser .pf-site-viewport').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,scroll:getComputedStyle(el).overflowY}));
     assert.equal(geometry.columns,width>600?2:1);
     assert.equal(geometry.scroll,'auto');
-    await page.locator('.rn-device-tabs button').nth(2).click();
+    await choosePage(2);
     await page.locator('[data-sg-expand]').click();
     assert.ok(await page.locator('[data-sg-dialog]').isVisible());
     assert.equal(await page.locator('[data-sg-dialog]').evaluate(el=>getComputedStyle(el).display),'grid');
@@ -180,7 +192,7 @@ async function audit(browser,origin,code) {
     assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
     await shot('signature-viewer-'+width);
     await page.keyboard.press('Escape');
-    await page.waitForFunction(()=>!document.querySelector('[data-sg-dialog]').open);
+    await page.waitForFunction(()=>!document.querySelector('[data-sg-dialog]').open&&!history.state?.atelvianStudioPreview&&document.activeElement?.hasAttribute('data-sg-expand'));
     assert.equal(await page.locator('[data-sg-expand]').getAttribute('aria-expanded'),'false');
     assert.ok(await page.locator('[data-sg-expand]').evaluate(el=>document.activeElement===el));
     assert.equal(await page.locator('[data-sg-dialog] [data-sg-viewer]').count(),0);
@@ -188,8 +200,8 @@ async function audit(browser,origin,code) {
   }
   // P13.3: resize in a single session instead of resetting Auto at each size.
   await page.setViewportSize({width:829,height:690});
-  await page.locator('[data-pf-auto-mode]').click();
-  await page.locator('.rn-device-tabs button').nth(1).click();
+  await chooseMode('auto');
+  await choosePage(1);
   const studio=page.locator('[data-sg-viewer]');
   const activeBrowser=page.locator('.rn-device-pair:visible .rn-browser .pf-site-viewport');
   const activePhone=page.locator('.rn-device-pair:visible .rn-phone .pf-site-viewport');
@@ -200,23 +212,23 @@ async function audit(browser,origin,code) {
   assert.ok(await page.locator('.rn-device-pair').nth(1).isVisible());
   const mobileOffset=await activePhone.evaluate(rememberScroll);
   await page.setViewportSize({width:829,height:690});
-  await page.waitForFunction(()=>document.querySelector('[data-sg-viewer]').dataset.sgMode==='fold');
+  await page.waitForFunction(()=>document.querySelector('[data-sg-viewer]').dataset.sgMode==='tablet');
   assert.equal(await activeBrowser.evaluate(el=>el.scrollTop),foldOffset);
   await page.setViewportSize({width:390,height:844});
   await page.waitForFunction(()=>document.querySelector('[data-sg-viewer]').dataset.sgMode==='mobile');
   assert.equal(await activePhone.evaluate(el=>el.scrollTop),mobileOffset);
-  await page.locator('[data-sg-mode-button="mobile"]').click();
+  await chooseMode('mobile');
   await page.setViewportSize({width:829,height:690});
   assert.equal(await studio.getAttribute('data-sg-mode'),'mobile');
-  await page.locator('[data-pf-auto-mode]').click();
-  assert.equal(await studio.getAttribute('data-sg-mode'),'fold');
+  await chooseMode('auto');
+  assert.equal(await studio.getAttribute('data-sg-mode'),'tablet');
   assert.ok(await page.locator('.rn-device-pair').nth(1).isVisible());
   // P13.4: touch-direction semantics and compact dialog geometry at narrow widths.
   await page.setViewportSize({width:320,height:700});
-  await page.locator('[data-pf-auto-mode]').click();
-  await page.locator('.rn-device-tabs button').nth(1).click();
+  await chooseMode('auto');
+  await choosePage(1);
   await page.locator('[data-sg-expand]').click();
-  assert.ok(await page.locator('[data-sg-dialog] .rn-device-tabs').isHidden());
+  assert.equal(await page.locator('[data-sg-dialog] .rn-phone:visible .pf-site-navigation:visible').count(),1);
   const activeMobileFigure=page.locator('.rn-device-pair:visible .rn-phone .pf-site-viewport figure');
   const swipe=async(dx,dy,multi=false)=>activeMobileFigure.evaluate((el,{dx,dy,multi})=>{
     const x=150,y=120;
@@ -238,12 +250,13 @@ async function audit(browser,origin,code) {
   assert.ok(await page.locator('.rn-device-pair').nth(2).isVisible());
   await swipe(90,5);
   assert.ok(await page.locator('.rn-device-pair').nth(1).isVisible());
-  const mobileGeometry=await page.locator('[data-sg-dialog] .pf-studio-transport').evaluate(el=>({overflow:el.scrollWidth-el.clientWidth,rows:new Set([...el.children].map(c=>Math.round(c.getBoundingClientRect().top+c.getBoundingClientRect().height/2))).size,controls:[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)}));
+  const mobileGeometry=await page.locator('[data-sg-dialog] .rn-phone:visible .pf-site-navigation').evaluate(el=>({overflow:el.scrollWidth-el.clientWidth,rows:new Set([...el.children].map(c=>Math.round(c.getBoundingClientRect().top+c.getBoundingClientRect().height/2))).size,controls:[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)}));
   assert.ok(mobileGeometry.overflow<=2&&mobileGeometry.controls);
-  assert.ok(mobileGeometry.rows<=2);
+  assert.equal(mobileGeometry.rows,2);
+  assert.ok(await activePhone.evaluate(el=>el.clientHeight>=300));
   assert.ok(await page.locator('[data-sg-dialog] .rn-phone .pf-site-navigation:visible').isVisible());
   await page.locator('[data-sg-dialog] [data-close]').click();
-  await page.waitForFunction(()=>!document.querySelector('[data-sg-dialog]').open);
+  await page.waitForFunction(()=>!document.querySelector('[data-sg-dialog]').open&&!history.state?.atelvianStudioPreview&&document.activeElement?.hasAttribute('data-sg-expand'));
   assert.ok(await page.locator('.rn-device-pair').nth(1).isVisible());
   await page.setViewportSize({width:1440,height:900});
   await click('.counter');
@@ -258,12 +271,15 @@ async function audit(browser,origin,code) {
   assert.notEqual(await page.locator('[data-sg-search-dialog]').evaluate(el=>getComputedStyle(el).display),'grid');
   assert.equal(await page.locator('[data-sg-search-dialog] [data-sg-search]').count(),1);
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.locator('[data-sg-replay]').click();
-  await page.locator('[data-sg-skip]').click();
+  await page.locator('[data-pf-reset]').click();
+  await page.locator('[data-pf-play]').click();
+  await page.locator('[data-pf-film][data-playing="true"]').waitFor();
+  await page.locator('.sg-search-tabs button').last().click();
+  assert.equal(await page.locator('[data-pf-film]').getAttribute('data-playing'),'false');
   assert.ok(await page.locator('.sg-provider:visible [data-sg-result]').isVisible());
   await shot('signature-discovery-expanded');
   await page.keyboard.press('Escape');
-  await page.waitForFunction(()=>!document.querySelector('[data-sg-search-dialog]').open);
+  await page.waitForFunction(()=>!document.querySelector('[data-sg-search-dialog]').open&&!history.state?.atelvianStudioPreview&&document.activeElement?.hasAttribute('data-sg-search-expand'));
   assert.equal(await page.locator('[data-sg-search-dialog] [data-sg-search]').count(),0);
   assert.ok(await page.locator('.sg-provider-4').isVisible());
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -280,7 +296,7 @@ async function audit(browser,origin,code) {
   await page.locator('[data-rn-next="1"]').click();
   await page.locator('[data-rn-next="2"]').click();
   assert.match(await page.locator('#rn-discovery-stage-2 a.cta').getAttribute('href'),/#reserve$/);
-  await page.locator('[data-rn-next="0"]').click();
+  await page.locator('[data-rn-step="0"]').click();
   assert.ok(await page.locator('.imperial-search article').last().isVisible());
   // P03: deliberate playback, manual seek and interruption, preserving nested tabs.
   await page.locator('[data-pf-reset]').click();
@@ -320,13 +336,14 @@ async function audit(browser,origin,code) {
   await page.locator('[data-sg-ops-next]').click();
   assert.ok(await page.locator('.sg-ops-panel').nth(1).isVisible());
   await page.setViewportSize({width:829,height:690});
-  const roles=await page.locator('.sg-ops-panel:visible .sg-ops-devices > section').evaluateAll(els=>els.map(e=>({top:e.getBoundingClientRect().top,left:e.getBoundingClientRect().left,width:e.getBoundingClientRect().width})));
-  assert.equal(roles.length,3);
-  assert.ok(roles.every(r=>r.width>0&&Math.abs(r.top-roles[0].top)<2),'All three roles share one row on Fold');
-  assert.ok(roles[0].left<roles[1].left&&roles[1].left<roles[2].left);
-  await verify();
-  await shot('perfection-operations-fold');
-  await page.setViewportSize({width:1440,height:900});
+  for(const [width,height,count] of [[829,690,2],[344,800,1],[1440,900,3]]){
+    await page.setViewportSize({width,height});
+    const roles=await page.locator('.sg-ops-panel:visible .sg-ops-devices > section:visible').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().toJSON()));
+    assert.equal(roles.length,count);
+    assert.ok(roles.every((r,i)=>r.width>0&&Math.abs(r.top-roles[0].top)<2&&(!i||r.left>=roles[i-1].right-1)));
+    await verify();
+    if(width===829)await shot('perfection-operations-fold');
+  }
   await shot('signature-living-operations');
   await click('.counter');
   await click('#chapters a[href="#revenue"]');
@@ -336,6 +353,10 @@ async function audit(browser,origin,code) {
   assert.equal(await page.locator('[data-rn-preset="40"]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-rn-preset="20"]').click();
   assert.equal(await page.locator('[data-pf-scenario="20"] [data-pf-net]').textContent(),await page.locator('[data-savings]').evaluate(el=>el.value));
+  await page.locator('#revenue details:has([data-pf-break-even]) > summary').click();
+  assert.ok(await page.locator('[data-pf-break-even]').isHidden());
+  await page.locator('[data-exchange]').fill('1');
+  assert.ok(await page.locator('[data-pf-break-even]').isVisible());
   await page.locator('[data-roi-field="otaShare"]').fill('0');
   assert.equal(await page.locator('[data-pf-break-even]').textContent(),'—');
   await page.locator('[data-roi-field="otaShare"]').fill('50');
@@ -471,9 +492,26 @@ async function audit(browser,origin,code) {
   assert.ok(await page.locator('[data-pf-growth-lab]').isVisible());
   assert.equal(await page.locator('.sg-growth-actions').count(),0);
   assert.equal(await page.locator('[data-pf-lab-ctr]').textContent(),'5.0%');
-  await page.locator('[data-pf-lab-field="impressions"]').fill('0');
+  const labField=key=>page.locator('[data-pf-lab-field="'+key+'"]');
+  async function enterCount(key,value){
+    const field=labField(key);
+    await field.fill(value);
+    // Commit the dependent limits before selecting the next number.
+    await field.blur();
+    assert.equal(await field.inputValue(),value);
+  }
+  await enterCount('impressions','0');
   assert.equal(await page.locator('[data-pf-lab-ctr]').textContent(),'—');
+  assert.equal(await page.locator('[data-pf-lab-conversion]').textContent(),'—');
+  assert.equal(await labField('clicks').inputValue(),'0');
+  assert.equal(await labField('inquiries').inputValue(),'0');
+  await enterCount('impressions','100');
+  await enterCount('clicks','20');
+  await enterCount('inquiries','2');
+  assert.equal(await page.locator('[data-pf-lab-ctr]').textContent(),'20.0%');
+  assert.equal(await page.locator('[data-pf-lab-conversion]').textContent(),'10.0%');
   await page.locator('[data-pf-lab-reset]').click();
+  assert.equal(await page.locator('[data-pf-lab-ctr]').textContent(),'5.0%');
   assert.equal(await page.locator('[data-pf-lab-conversion]').textContent(),'5.0%');
   await verify();
   await page.goto(root+'/preview/growth?lang=en');

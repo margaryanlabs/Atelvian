@@ -2554,6 +2554,8 @@ html:has(body.renaissance.presentation){
 }
 .renaissance.presentation .pc-studio .rn-browser-nav>a :is(.monogram,.logo-photo){flex:none}
 .renaissance.presentation [data-sg-viewer].pc-studio .pf-site-navigation{
+ /* Reset the global chapter directory grid inside the hotel preview. */
+ margin:0;grid-auto-flow:row;grid-template-rows:none;
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-width:0;max-width:100%;
 }
 .renaissance.presentation [data-sg-viewer].pc-studio .pf-site-navigation button{

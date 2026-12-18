@@ -655,3 +655,13 @@ Branch feature/sovereign-collection from #2 at 7363b07, 34 commits past #22 (77b
 - Changed public/private-collection/collection.js, renaissance.css, src/private-collection/signature-discovery.mjs. Updated private-collection and editorial tests for revised bilingual disclosures, five user-activated outbound links (exact URLs, query values and noreferrer), gallery, seven-frame controls, and invitation choices. Updated browser and matrix runners. External services were not queried.
 - Baseline npm run verify:release 289/296. Candidate 296/296, npm run verify:signature:unit 46/46 and 58 motion assertions, npm run verify:signature 472 public + 127 private HTTP checks. PC_ENGINE=chromium node scripts/verify-collection-matrix.mjs 3788 with local preview, Playwright core and Chromium 156 passed 180 chapter entries (15 × EN/RU × six viewports), seven expanded frames per journey. WebKit, Firefox, hardware and owner approval remain open on this revision.
 - Undo by reverting this review commit. No changes to customer data, billing, deployment or external sending.
+
+### SOV-03 · Website Studio and Growth Lab · #26
+
+From 3cccfab. Fixed the chapter directory's inherited grid rows, flow and margin in public/private-collection/renaissance.css. At 320 × 700 the expanded phone preview gained 178 px in height while retaining four 44 px controls. Removed a reference to an out-of-scope exchange rate input in public/private-collection/collection.js that stopped Growth Lab setup. Finance keeps its exchange rate listener.
+
+Updated scripts/verify-private-collection.cjs to use current responsive controls, check rendered geometry, await focus and history restoration, supply the exchange rate, and verify funnel inputs after blur, zero denominators, 20% CTR, 10% conversion and reset. [Screenshots and handoff](CURRENT_STATE.md).
+
+- Native 296/296, signature unit 46/46 plus 58 motion assertions, signature HTTP 472 + 127. Chromium 156 on the Studio fix passed 76 interaction groups and 180 bilingual chapter entries. Expanded Discovery checked at 344, 720 and 1440 with normal motion. The last Growth Lab change is covered separately by the isolated browser run.
+- Rollback by reverting this checkpoint, then 3cccfab only if also rolling back Discovery. No schema or release changes. Physical devices and owner review remain open.
+- PC_CHROMIUM=/usr/bin/chromium node scripts/verify-private-collection.cjs passed on loopback TLS with an isolated fictional profile. Covered booking → owner, guest → staff → guest, Studio, Discovery, Growth Lab, 12 concepts at three widths, 35 route variants at 12 viewport sizes, mobile invitation redemption, acceptance and logout. Zero external requests and page errors.
