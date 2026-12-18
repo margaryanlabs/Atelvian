@@ -301,11 +301,17 @@ try{
      const el=[...document.querySelectorAll(selector)].find(x=>x.getClientRects().length);
      if(!el)return {selector,columns:0};
      const style=getComputedStyle(el);
-     return {selector,columns:style.gridTemplateColumns.trim().split(/\s+/).length,width:el.getBoundingClientRect().width,scroll:el.scrollWidth};
+     // Chromium may serialize fieldset tracks as "minmax(0px, 1fr)".
+     // Count top-level tracks and verify the actual map/detail geometry too.
+     const tracks=style.gridTemplateColumns.trim().split(/\s+(?![^()]*\))/);
+     const map=el.querySelector(':scope > .r2-core-map'),detail=el.querySelector(':scope > .r2-core-detail');
+     const a=map?.getBoundingClientRect(),b=detail?.getBoundingClientRect();
+     const stacked=a&&b?b.top>=a.bottom-1:null;
+     return {selector,columns:tracks.length,stacked,width:el.getBoundingClientRect().width,scroll:el.scrollWidth};
     });
     const pairMetrics=await evaluate('('+inspectPairs.toString()+')('+JSON.stringify(pairs)+')');
-    if(width>=700&&width<=1100)check(pairMetrics.every(x=>x.columns>=2&&x.scroll<=x.width+2),label+' I03 paired layouts',pairMetrics);
-    if(width<700)check(pairMetrics.every(x=>x.columns===1&&x.scroll<=x.width+2),label+' I03 narrow layouts',pairMetrics);
+    if(width>=700&&width<=1100)check(pairMetrics.every(x=>x.columns>=2&&x.stacked!==true&&x.scroll<=x.width+2),label+' I03 paired layouts',pairMetrics);
+    if(width<700)check(pairMetrics.every(x=>x.columns===1&&x.stacked!==false&&x.scroll<=x.width+2),label+' I03 narrow layouts',pairMetrics);
     if(width===390){
      const selection=()=>[...document.querySelectorAll('input[type="radio"]:checked')].map(x=>x.id).sort();
      const before=await evaluate('('+selection.toString()+')()');

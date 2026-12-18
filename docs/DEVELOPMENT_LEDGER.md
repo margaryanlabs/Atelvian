@@ -129,3 +129,11 @@ Review branch `feature/sovereign-flagship` from #8 `fe34dc2463a5049bdb5a8affb410
 - `src/reserve-experience.mjs`, `public/ux-refinement.css`, `test/ux-renaissance-r04.test.mjs`. Removed the duplicate mobile overlay seen over room cards and photos at 344px. One responsive itinerary, stage-specific heading, guest and preferred room handoff between calendar, native entry, selection and review. Specific field errors, capacity checks, nightly and stay amounts, existing editorial sources. No hidden lounge image on subsequent steps. Existing 0% caveat and pricing scope made more legible. No changes to cents, plans, inventory, tenancy, permissions or transactions.
 - Node 24.22.3, npm ci, npm run verify:release on base 406/406, after 411/411 including five new tests. Local Chromium before and after at 320, 344, 390, 720, 768, 1440 CSS px with dates, error, calendar, rooms, selected and review. Initial global verify:magnum:browser surfaced six failures outside Reserve in 2709 checks, concerning narrow fieldset measurements and Welcome at 320. Follow-up tracked separately. Owner / physical device and access technology acceptance open.
 - Rollback by reverting the R04 commit on this review line. No release, outbound actions or environment changes.
+
+### SOV-02 · R04 browser checkpoint · #25
+
+Base dc8ef6c. The original fieldset test split the space inside minmax(0px, 1fr) into two tracks. scripts/verify-magnum-browser.mjs now also checks the actual map and detail rectangles. The second Welcome choice extended below 320 × 640. Tightened the short-screen gaps in public/ux-refinement.css while preserving font size and tap targets.
+
+- CHROME_BIN=/usr/bin/chromium npm run verify:magnum:browser passed 2709 checks at ten widths, no browser exceptions. Node native gate 411 tests, 221 modules, QR match, 32 SQL source guards, 272 links / 240 destinations.
+- RESERVE_SHOTS=artifacts/reserve node scripts/verify-reserve.cjs (existing Playwright, Chromium) passed 102 state/viewport combinations at 17 widths from 320 to 1920, including landscape 829 × 390. Keyboard traversal through leap day, resize ×10, Back, room capacity correction and restart passed. [Before and after](CURRENT_STATE.md). No field, physical Fold, iOS, owner approval or release claim.
+- Revert the browser checkpoint and dc8ef6c to undo this increment. [Next](NEXT_ACTIONS.md).

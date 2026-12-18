@@ -373,3 +373,9 @@
 .ux-reserve .magnum-reserve-welcome li a{display:flex;align-items:center;min-height:44px}
 .ux-reserve .magnum-reserve-welcome [aria-current]{font-weight:700}
 .ux-reserve[data-reserve-stage="dates"] .reserve-intro .ga-kicker{max-width:none}
+
+/* Keep the second full choice on a short cover screen without shrinking text. */
+@media(max-width:360px) and (max-height:700px){
+ .welcome-page .ux-journey-progress,.welcome-page .ux-wizard>.welcome-lead{margin-bottom:.75rem}
+ .welcome-page .ux-wizard .welcome-options>a{padding:.8rem;gap:.6rem}
+}
