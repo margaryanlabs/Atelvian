@@ -130,8 +130,9 @@ export function parseEdit(f,current){
  }
  return {version:current.version,spec:normalizeSiteSpec(spec)};
 }
-export function createPrivateStudio({application,resolveSession,origin,newRequestId}={}){
+export function createPrivateStudio({application,resolveSession,origin,newRequestId,growthEvidence=null}={}){
  if(application?.mode!=='persistent_candidate'||typeof application.execute!=='function'||typeof resolveSession!=='function'||typeof newRequestId!=='function')throw Error('Verified persistent studio dependencies required');
+ if(growthEvidence!==null&&typeof growthEvidence!=='function')throw Error('Invalid evidence reader');
  const u=new URL(origin);if(u.protocol!=='https:'||u.origin!==origin)throw Error('HTTPS origin required');
  const validSession=s=>s&&typeof s.raw==='string'&&/^[A-Za-z0-9_-]{43}$/.test(s.raw)&&typeof s.csrf==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(s.csrf);
  return async function studio(req,res){
@@ -152,7 +153,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     if(project&&project[2]?.toLowerCase()!=='/save'&&isId(project[1])){
      const p=project[1],hotel=await call('hotel.get',p),draft=await call('site.get',p);
      if(hotel?.id!==p||draft?.propertyId!==p)throw Error('Access denied');
-     if(project[2]?.toLowerCase()==='/report')return send(200,shell('Owner report',ownerDraftReport(hotel,draft,session.csrf)));
+     if(project[2]?.toLowerCase()==='/report')return send(200,shell('Owner report',ownerDraftReport(hotel,draft,session.csrf,null,growthEvidence?.(p))));
      const params=parsed.searchParams;
      if(params.has('proof'))return send(200,renderProof(hotel,draft,params));
      return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new')));
@@ -178,7 +179,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     try{rate=planningRate(f.rate)}catch{return failure(400,'Check the hourly rate.')}
     const hotel=await call('hotel.get',p);
     if(hotel?.id!==p)throw Error('Access denied');
-    return send(200,shell('Owner report',ownerDraftReport(hotel,current,session.csrf,rate)));
+    return send(200,shell('Owner report',ownerDraftReport(hotel,current,session.csrf,rate,growthEvidence?.(p))));
    }
    const edit=parseEdit(f,current),saved=await call('site.save',p,edit);
    if(saved?.propertyId!==p||saved.version!==edit.version+1)throw Error('Save not confirmed');

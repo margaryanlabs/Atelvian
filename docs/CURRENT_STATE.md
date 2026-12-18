@@ -1,6 +1,16 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #29](https://github.com/margaryanlabs/Atelvian/pull/29)
+## Current implementation · [Draft #30](https://github.com/margaryanlabs/Atelvian/pull/30)
+
+ALPHA SOV-18–21 · feature/sovereign-promptence-core from #29 d85df4a. Implementation through 4f6f3a3. Fetch the remote draft head for documentation updates. Earlier R01–09, SOV-05 and the independent #28 history remain in force.
+
+Markarian Technologies authorized first-party PROMPTENCE code reuse. Read [source pin and operating contract](PROMPTENCE_INTEGRATION.md). The former restriction on copying company code is superseded. No source repo write, shared database, deployment or external API call was needed.
+
+* 7b67145 · pinned ESM import and tests. 2ba8870 · frozen measurements, demand and comparable repeat runs. a0bbb34 · approved capture analysis, discovery and private lookup. 4f6f3a3 · Audit Orchestrator portfolio, queue diagnostics, paid demand and [visual evidence](VISUAL_ACCEPTANCE.md).
+* Node 22.24.0 release 545/545. 77 ported tests across 14 files and 15 new integration tests. Node 24.22.3 regenerated the port with zero diff. Public Chromium 4811 checks. Private QA covers twelve viewports with synthetic HTML and no real AI answers. [Actions run 50408688669](https://github.com/margaryanlabs/Atelvian/actions/runs/50408688669) reported startup_failure with zero jobs.
+* The owner report works without imports. The private index accepts scoped offline evidence only. No continuous provider monitoring, verified observations, live Google/AI transport, production auth or PostgreSQL verification. See [next actions](NEXT_ACTIONS.md).
+
+## Parent implementation · [Draft #29](https://github.com/margaryanlabs/Atelvian/pull/29)
 
 ALPHA SOV-05 · feature/sovereign-factory-review · #27 base 16f5ec9. Use the remote draft head. Read [next actions](NEXT_ACTIONS.md), [registry](TASK_REGISTRY.md) and [evidence](VISUAL_ACCEPTANCE.md) before resuming. The original [execution protocol](SOVEREIGN_EXECUTION.md) describes the initial state in #24.
 

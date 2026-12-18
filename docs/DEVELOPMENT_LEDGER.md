@@ -199,3 +199,18 @@ Following 9306872, read-only preview added inside the existing private studio. I
 
 ### SOV-05 G16 · owner report · Draft #29
 Reused Growth Passport and R07 ownerActions from the independent Observatory. Private report reads the current authorized SiteSpec, shows structural findings and related pages, states evidence gaps, and separates illustrative labour ranges from business results. Optional rate via same-origin CSRF-protected POST, current version check, no draft write or provider call. Node 22.24 npm run verify:release 453/453. Targeted 31/31, TLS Chromium scripts/verify-studio-browser.cjs succeeded including the print media check. No claim of production persistence or marketing evidence.
+
+### SOV-18–21 · Markarian Technologies source reuse
+Owner authorized reuse of first-party PROMPTENCE code. Rechecked main b43e2d2. Pinned offline port in src/promptence and test/promptence with a local Git regeneration script. Source and destination private. Twelve upstream suites adapted to node:test, 68/68 passed. One registry for v2 and the new analytics path. No external calls, worker, migrations or new runtime dependencies.
+
+### SOV-19–20 · HORIZON evidence replay
+Following 7b67145. Project the pinned measurement_runs and measurement_observations shape into hotel-level results. Scope, model, provenance, fixed/adaptive sampling and completion are checked before demand analysis. Reused reportEvidence competitor aggregation. Comparative results require distinct ordered runs with an unchanged fixed portfolio and matching per-question coverage. Four targeted Node tests pass using non-linguistic test tokens. No live observation, forecast, query execution or provider-authentication claim.
+
+### SOV-18 / SOV-20 · AURORA and private owner evidence
+Added offline approved capture review, hotel discovery ordering, local stdin command and optional precomputed evidence index. Private report uses the authenticated hotel ID on GET and rate POST. Origin checks, no requests to inspected hosts, no database writes. Unprovided discovery files excluded from ZERO checked count. Node 22 release 531/531. Chromium QA exercised the isolated private report at twelve widths and verified two other properties have no capture. Only synthetic HTML was used for this browser check.
+
+### SOV-18–21 · Audit Orchestrator and hotel acquisition economics
+Following a0bbb34, ported audit draft preparation, Query Universe, queue diagnostics and paid demand assessment. Separated source matches from mixed search and citation fields. Booking CPA, CAC and ROAS use explicit denominators. The existing OTA scenarios are unchanged. Reviewed adapted tests and maintenance import. Node 22.24 release 545/545, including 77 upstream cases and 15 ATELVIAN integration tests. Chromium private QA passed, including the 16 English draft queries on Juniper Court. Public Chromium run passed 4811 checks. See VISUAL_ACCEPTANCE and PROMPTENCE_INTEGRATION. No live provider or database acceptance.
+
+### #30 checkpoint
+Reproduced pinned import at 4f6f3a3 on Node 24.22.3 with no generated differences. CLI seasonal smoke returned 18 draft questions without dispatch. GitHub Actions 50408688669 startup_failure, zero jobs. No hosted CI success claimed. Continue from CURRENT_STATE and NEXT_ACTIONS on feature/sovereign-promptence-core.
