@@ -199,3 +199,6 @@ Following 9306872, read-only preview added inside the existing private studio. I
 
 ### SOV-05 G16 · owner report · Draft #29
 Reused Growth Passport and R07 ownerActions from the independent Observatory. Private report reads the current authorized SiteSpec, shows structural findings and related pages, states evidence gaps, and separates illustrative labour ranges from business results. Optional rate via same-origin CSRF-protected POST, current version check, no draft write or provider call. Node 22.24 npm run verify:release 453/453. Targeted 31/31, TLS Chromium scripts/verify-studio-browser.cjs succeeded including the print media check. No claim of production persistence or marketing evidence.
+
+### SOV-18–21 · Markarian Technologies source reuse
+Owner authorized reuse of first-party PROMPTENCE code. Rechecked main b43e2d2. Pinned offline port in src/promptence and test/promptence with a local Git regeneration script. Source and destination private. Twelve upstream suites adapted to node:test, 68/68 passed. One registry for v2 and the new analytics path. No external calls, worker, migrations or new runtime dependencies.
