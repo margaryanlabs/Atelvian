@@ -228,7 +228,15 @@ try{
       check(selected.properties.length===1&&selected.properties[0].includes('im-web-property-'+theme)&&selected.pages.length===1&&selected.pages[0].includes('r2-web-'+page),label+' I07 '+theme+' '+page,selected);
      }
     }
-    await evaluate("document.querySelector('label[for=r2-web-mobile]').click()");
+    for(const [mode,limit] of Object.entries({auto:width,desktop:1120,tablet:768,fold:720,cover:344,mobile:390})){
+     const frame=await evaluate(`(()=>{
+      document.querySelector('label[for=r2-web-${mode}]').click();
+      const f=document.querySelector('.ux-web-form'),d=new FormData(f),el=f.querySelector('.r2-web-browser');
+      return {device:d.get('r2-web-device'),width:el.getBoundingClientRect().width,overflow:el.scrollWidth-el.clientWidth,
+       theme:d.get('im-web-theme'),page:d.get('r2-web-page'),visible:[...el.querySelectorAll('.r2-web-page')].filter(x=>x.getClientRects().length).length};
+     })()`);
+     check(frame.device===mode&&frame.width>0&&frame.width<=limit+1&&frame.overflow<=1&&frame.visible===1&&frame.theme==='metropolitan'&&frame.page==='reservations',label+' R09 web frame '+mode,frame);
+    }
     check(await evaluate("document.getElementById('im-web-metropolitan').checked&&document.getElementById('r2-web-reservations').checked"),label+' I07 device preserves theme and page');
     const handoff=await evaluate("(()=>{const p=[...document.querySelectorAll('.im-web-property')].find(x=>x.getClientRects().length);return {href:p.querySelector('.im-web-site-end .ga-button').getAttribute('href'),height:p.querySelector('.im-web-site-end .ga-button').getBoundingClientRect().height,palette:getComputedStyle(p).getPropertyValue('--mj-web-paper').trim()}})()");
     check(handoff.href==='/demo/metro-residence'&&handoff.height>=48&&handoff.palette==='#e8ebeb',label+' MAJESTY M06 selected website handoff and palette',handoff);

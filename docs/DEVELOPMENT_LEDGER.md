@@ -180,3 +180,7 @@ Pilot ad1234c. Added five-surface research planning (36 prior + 9 Copilot combin
 ### SOV-02 · ALPHA · R08 · local implementation
 
 Parent 680f48f. Expanded the pilot hierarchy to L15, clarified L17–20, preserved module, story, FAQ and footer destinations. commercial-guidance and commercial-experience compare all ordered pairs of public proposals via GET. sovereign-membership tests and two real browser journeys documented in VISUAL_ACCEPTANCE. Node 22 verify:release passed 445/445. Initial browser gate identified undersized L20 heading, corrected in this change. Repeat full browser gate with R09. No entitlement changes. Revert this commit for previous presentation.
+
+### SOV-02 · ALPHA · R09 · PARTIAL
+
+Parent b089661 on #27. Updated renaissance-worlds, collections-royale, growth evidence glyphs, scoped refinement CSS and the browser/test gates. Six Website Studio frame widths with theme and page handoff across 108 native combinations. Descriptive photo subjects, explicit manual GET recovery and read-only rights metadata. Node 22.24.0 verify:release passed 446/446, 228 modules, 32 SQL source checks and local QR match. Chromium 4811 checks passed, including the repaired finale masthead. See VISUAL_ACCEPTANCE and sovereign-r09/diagnostics.json. GitHub Actions startup_failure with zero jobs on b089661. Local results do not certify remote CI. Revert this increment to restore the two-mode control. Continue the independent SOV-04 scenarios on the #26 lineage while keeping physical, owner and approval gaps open.

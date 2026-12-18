@@ -21,3 +21,6 @@
 | 02 | R01–06 | Preserved | #25 31fc22e, checkpoint 74abcca |
 | 02 | R07 F22–23 | IMPLEMENTED locally | ad1234c, growth-observatory, experience, sovereign-observatory tests and VISUAL_ACCEPTANCE. Owner and hardware review pending. |
 | 18–21 | Growth expansion | PARTIAL | 4bde407, PROMPTENCE_INTEGRATION, independent candidate contract. No authorized transport, live datasets, monitoring, historical reporting or verified measurements. |
+| 02 | R08 | IMPLEMENTED locally | b089661. Six modules, three briefs, two journeys, 16 proposed price comparisons. |
+| 02 | R09 | PARTIAL | VISUAL_ACCEPTANCE and sovereign-r09. Device, assistive, image rights, field performance and owner gates open. |
+| 04 | Module configuration | Separate history | feature/sovereign-module-scenarios from #26. No cross-branch merge. |

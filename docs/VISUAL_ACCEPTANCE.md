@@ -46,3 +46,27 @@ Cinema and UX references guided the pass. The four nearly identical score cards 
 Matched opening tiles from the browser gate at 390 and 1440. The first R08 run caught a 28.8px closing headline below the 30px minimum. Raised to 32px and recheck in R09. [Cover comparison](sovereign-r08/compare-344.jpg) · [Open](sovereign-r08/compare-720.jpg) · [Desktop](sovereign-r08/compare-1440.jpg).
 
 Two navigation runs at 320, 344, 390, 720, 768, 829 landscape, 1280 and 1440. Arrival → Welcome → Back → closing concept → Back → footer return. Arrival → Experience → Back → Membership → Pricing → Signature to Starter → selected offer → footer return → private presentation → Back → footer return. No submissions. Setup difference −$900, monthly −$80, first 12 months −$1,860.
+
+## R09 · comparative review and acceptance limits
+
+[Phone](sovereign-r09/contact-390.jpg) · [Unfolded layout](sovereign-r09/contact-829.jpg) · [Desktop](sovereign-r09/contact-1440.jpg) · [Measured diagnostics](sovereign-r09/diagnostics.json). Contact sheets in reading order L01–20 show the first tile per scene, with longer sections continuing below the crop. They supplement the existing R01–06 evidence in CURRENT_STATE. The 100 full tiles are reproducible locally with CHROME_BIN=/usr/bin/chromium npm run verify:magnum:browser.
+
+| Inspected area | Observation and disposition |
+|---|---|
+| L01–02 entry and transformation | Hero contrast and focal point retained. Compact version prioritizes copy over the crop. Dense controls below the fold need physical review. |
+| L03–05 Architect, Website, Worlds | Repeated miniatures made device differences hard to judge. L04 now offers six width choices with a real reflow, credits, descriptive alternative for the main photograph and recovery. Keep the 12 existing identities. |
+| L06–07 reservation and economics | Preserve room imagery, date/room recovery, review boundary and target commission caveat. Verify the actual 320px date keyboard on hardware. |
+| L08–11 guest, service, physical and brand | Guest and room hierarchy visible. R05 close-ups remain relevant. Tiny physical mockups are backed by expanded views. Actual QR scanning and print review unresolved. |
+| L12–14 command, operations and commerce | Preserve privacy holds, owner/staff state, order and narrow stacking. Do not turn reference activity into live performance. |
+| L15–16 growth and economics | Duplicate readiness panels removed. Check fee disclosure, zero samples and negative scenarios alongside screenshots. No color-only result or guaranteed return. |
+| L17–20 core, stories, membership, close | Keep six distinct module actions and sample labels. Reduced redundant headings and closing CTA competition. L20 type correction passed at all tested widths. |
+
+### Website Studio
+
+[Desktop](sovereign-r09/1600-desktop.jpg) · [Tablet](sovereign-r09/1600-tablet.jpg) · [Mobile](sovereign-r09/1600-mobile.jpg) · [Fold open](sovereign-r09/720-fold.jpg) · [Fold cover](sovereign-r09/344-cover.jpg) · [Blocked media](sovereign-r09/offline.jpg) · [Retry](sovereign-r09/retry.jpg).
+
+The native GET preview is a dedicated page. Browser Back or Return restores the choice. There is no OS fullscreen or Escape binding. Checked Heritage gallery under resize at ten widths × six modes. At a 1600px host the browser frame widths were Auto 1348, Desktop 1120, Tablet 768, Fold open 720, Fold cover 344 and Mobile 390. Frames shrink to the host, with no device emulation claim. Blocked image requests, restored network and used Retry preview. The selected gallery, design and frame survived and the image decoded. The recovery disclosure is always available and user-triggered. No automatic error detection or off-site diagnostic reporting. The [media manifest](MAJESTY_MEDIA_MANIFEST.md) and source metadata are provenance only. Third-party rights are unresolved.
+
+### Test conditions
+
+Linux Chromium 156.0.8078.79, loopback SSR with existing editorial CDN, reduced motion, DPR 1. 4811 assertions, 16 widths from 320 to 1920, 60 scene checks, 100 tiles, no reported runtime exceptions. Local LCP observer snapshots of 176 / 512 / 580 ms and CLS 0 at 390 / 829 / 1440 in that run. These are single observations during scripted scrolling, with no controlled throttling, cold-cache protocol, field INP or commercial inference. This is a sampled visual review. Physical Galaxy Fold and multi-window, Safari/WebKit, actual browser zoom at 200%, assistive technology, all motion and failure permutations, final rights, owner review and production approval remain outstanding.

@@ -1,5 +1,17 @@
 # PROJECT SOVEREIGN · Flagship
 
+## Current implementation · #27
+
+[Draft #27](https://github.com/margaryanlabs/Atelvian/pull/27) · feature/sovereign-r07-intelligence · base #25 at 31fc22e. Read this section before the historical records below. Fetch the remote head for the latest evidence.
+
+* [Master addendum](ATELVIAN_MASTER_PLAN.md) extends #24. [Design registry](DESIGN_SKILLS_REGISTRY.md), [system](DESIGN_SYSTEM.md) and [PROMPTENCE review](PROMPTENCE_INTEGRATION.md) at 4bde407.
+* R07 overview ad1234c and report 680f48f. Five views, 45 planned queries, no live provider observations. Original USD calculator and fees retained.
+* R08 b089661. Single primary finale action, three story handoffs, six core modules and all 16 proposed price comparisons.
+* R09. Six native frame sizes and a user-initiated media retry. Node 22.24.0 release checks 446/446. Chromium 4811 checks. [Paired screenshots and open acceptance items](VISUAL_ACCEPTANCE.md).
+* Separate Private Collection lineage from #26 at e6e4815. Keep the branch histories isolated. No merge, production, paid service, database, SOMI or external provider changes.
+
+## Previous checkpoints
+
 [Draft #25](https://github.com/margaryanlabs/Atelvian/pull/25) on feature/sovereign-flagship follows #8 at fe34dc2463a5049bdb5a8affb4107adac45fba61. R04 code dc8ef6c474f57291712ca12336af6ce810473be8 plus browser acceptance in this checkpoint. Resolve the latest PR head before resuming. No merge or deployment. See [registry](TASK_REGISTRY.md), [ledger](DEVELOPMENT_LEDGER.md), [active ownership](ACTIVE_WORKSTREAMS.md), [next action](NEXT_ACTIONS.md).
 
 ## Chromium evidence · /booking-demo
