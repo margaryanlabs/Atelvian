@@ -63,6 +63,8 @@ async function run(){
   const screenshot=async name=>page.screenshot({path:join(output,name+'.jpg'),quality:85});
   const check=async()=>{
    await page.evaluate(()=>document.fonts.ready);
+   // Give responsive srcset candidates time to change before requesting decode.
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,nofollow');
   };
@@ -81,8 +83,62 @@ async function run(){
    for(const [other] of examples.filter(x=>x[0]!==name))assert.ok(!(await page.locator('main').textContent()).includes(other));
    for(const [width,height] of [[1440,960],[1280,800],[768,1024],[720,900],[390,844],[344,882],[320,700]]){
     await page.setViewportSize({width,height});await check();
+    await page.locator(".activation-preview img").first().evaluate(async img=>{img.loading="eager";await img.decode()});
     if(collection==='signature'||[344,1440].includes(width))await screenshot(collection+'-'+width);
    }
+  }
+  const project=origin+'/studio/project/'+projects[0].id;
+  await page.setViewportSize({width:1440,height:960});
+  await page.goto(project);
+  await page.locator('.factory-review a[href*="page=rooms"]').click();
+  await page.waitForURL('**?page=rooms#page-editor');
+  assert.equal(await page.inputValue('[name=title]'),'Accommodation');
+  await page.locator('.activation-pages a').nth(2).focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('.factory-add').evaluate(el=>el.matches(':focus-visible')||getComputedStyle(el).outlineStyle!=='none'),true);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('select[name=page]');
+  await page.selectOption('[name=page]','gallery');
+  await page.fill('[name=title]','Behind the courtyard');
+  await page.fill('[name=body]','A fictional photo study for a private review.');
+  await page.selectOption('[name=layout]','gallery');
+  await page.click('.activation-form .ga-button');
+  await page.waitForURL('**?page=gallery');
+  assert.equal(await page.locator('.activation-preview img').count(),2);
+  assert.equal(await page.locator('.activation-pages a[aria-current]').textContent(),'04Behind the courtyard');
+  assert.equal(await page.locator('[value=later]').isDisabled(),true);
+  await page.fill('[name=title]','Through the courtyard');
+  await page.click('[value=earlier]');
+  await page.waitForSelector('[name=version][value="3"]',{state:'attached'});
+  await page.reload();
+  assert.equal(await page.locator('.activation-pages a[aria-current]').textContent(),'03Through the courtyard');
+  assert.equal(await page.locator('.activation-preview h2').textContent(),'Through the courtyard');
+  const proof=async layout=>{
+   const currentIndex=page.locator('.activation-pages a[aria-current] span');
+   for(const [width,height] of [[1440,960],[1280,800],[768,1024],[720,900],[390,844],[344,882],[320,700]]){
+    await page.setViewportSize({width,height});await check();
+    await page.locator('.factory-photos img').evaluateAll(images=>Promise.all(images.map(img=>{img.loading='eager';return img.decode()})));
+    assert.equal(await currentIndex.evaluate(el=>el.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(el).lineHeight))),true);
+    assert.deepEqual(await page.locator('main :is(a,button,select,input:not([type=hidden]),textarea,summary)').evaluateAll(els=>els.filter(el=>el.getBoundingClientRect().height<43.9).map(el=>el.tagName)),[]);
+    if([1440,344].includes(width))await screenshot(layout+'-'+width);
+   }
+  };
+  await proof('gallery');
+  await page.selectOption('[name=layout]','immersive');
+  await page.fill('[name=body]','Private review copy for the courtyard study. Check the captions and request approval from the owner before any release.');
+  await page.click('.activation-form .ga-button');
+  await page.waitForSelector('[name=version][value="4"]',{state:'attached'});
+  assert.equal(await page.locator('.activation-preview').getAttribute('data-composition'),'immersive');
+  assert.equal(await page.locator('.factory-review a[href*="page=gallery"]').count(),0);
+  assert.equal(await page.locator('.factory-review a[href*="page=home"]').count(),1);
+  await proof('immersive');
+  await page.setViewportSize({width:1280,height:800});
+  await page.locator('.factory-links a[href="#review"]').click();
+  await screenshot('review-1280');
+  for(const {id} of projects.slice(1)){
+   const unchanged=foundation.getDraft(actor,id);
+   assert.equal(unchanged.version,1);
+   assert.equal(unchanged.pages.length,3);
   }
   assert.equal(new Set(projects.map(p=>p.id)).size,3);
   for(const {id} of projects)assert.throws(()=>foundation.getDraft({userId:'unrelated'},id));
