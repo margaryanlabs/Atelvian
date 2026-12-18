@@ -29,7 +29,7 @@ for(const lang of ['en','ru']){
   assert.match(html,/data-show="chapters"/);
   assert.ok(html.includes(lang==='en'?'Private concept · For your review':'Персональная концепция · Для согласования'));
   const demo=arrival(context(lang,true),chapterButton);
-  assert.ok(demo.includes(lang==='en'?'Fictional hotel · Illustrative concept':'Вымышленный отель · Дизайн-концепция'));
+  assert.ok(demo.includes(lang==='en'?'Concept for a fictional hotel':'Концепция для вымышленного отеля'));
  });
  test('W02 '+lang+' identity retains the scoped profile, three photos and accessible palette labels',()=>{
   const c=context(lang),html=identity(c);

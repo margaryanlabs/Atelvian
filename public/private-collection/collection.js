@@ -199,11 +199,15 @@ function bindStudioImageSwipe(viewer,previews,step){
  for(const panel of previews){
   const figure=panel.querySelector('.rn-phone .pf-site-viewport figure');
   if(!figure)continue;
+  bindImageSwipe(figure,()=>viewer.dataset.sgMode==='mobile'&&!panel.hidden,step);
+ }
+}
+function bindImageSwipe(figure,enabled,step){
   let start=null;
   const interactive='a,button,input,select,textarea,summary,[contenteditable],[role="button"],[tabindex]';
   figure.addEventListener('touchstart',event=>{
    start=null;
-   if(viewer.dataset.sgMode!=='mobile'||panel.hidden||event.touches.length!==1||figure.contains(event.target?.closest?.(interactive)??null))return;
+   if(!enabled()||event.touches.length!==1||figure.contains(event.target?.closest?.(interactive)??null))return;
    const touch=event.touches[0];
    start={id:touch.identifier,x:touch.clientX,y:touch.clientY};
   },{passive:true});
@@ -213,13 +217,12 @@ function bindStudioImageSwipe(viewer,previews,step){
   figure.addEventListener('touchcancel',()=>{start=null},{passive:true});
   figure.addEventListener('touchend',event=>{
    const initial=start;start=null;
-   if(!initial||event.touches.length||viewer.dataset.sgMode!=='mobile'||panel.hidden)return;
+   if(!initial||event.touches.length||!enabled())return;
    const touch=[...event.changedTouches].find(item=>item.identifier===initial.id);
    if(!touch)return;
    const direction=studioSwipeDirection(touch.clientX-initial.x,touch.clientY-initial.y);
    if(direction)step(direction);
   },{passive:true});
- }
 }
 
 // W03 — a single presentation-only state. Auto measures the preview container;
@@ -612,11 +615,34 @@ for(const host of all('.pc-journey-host')){
     restore();
   });
   const gallery=studio.querySelector('.dx-gallery');
+  const slides=[...studio.querySelectorAll('[data-dx-slide]')];
+  const shots=[...studio.querySelectorAll('[data-dx-shot]')];
+  const position=gallery?.querySelector('[data-dx-position]');
+  let photoIndex=0;
   function showPhoto(index){
-    gallery.querySelectorAll('[data-dx-shot]').forEach((el,i)=>el.hidden=i!==index);
-    gallery.querySelectorAll('[data-dx-slide]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+    if(!slides[index]||!shots[index])return;
+    photoIndex=index;
+    shots.forEach((el,i)=>el.hidden=i!==index);
+    slides.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+    if(position)position.textContent=(index+1)+' / '+slides.length;
   }
-  gallery?.querySelectorAll('[data-dx-slide]').forEach((btn,i)=>btn.addEventListener('click',()=>showPhoto(i)));
+  function choosePhoto(index,focus=false){
+    journey.dispatchEvent(new Event('journeypause'));
+    showPhoto((index+slides.length)%slides.length);
+    if(focus)slides[photoIndex].focus({preventScroll:true});
+  }
+  slides.forEach((btn,i)=>{
+    btn.addEventListener('click',()=>choosePhoto(i));
+    btn.addEventListener('keydown',event=>{
+      if(event.altKey||event.ctrlKey||event.metaKey)return;
+      const target={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:slides.length-1};
+      if(!Object.hasOwn(target,event.key))return;
+      event.preventDefault();
+      event.stopPropagation();
+      choosePhoto(target[event.key],true);
+    });
+  });
+  if(gallery)bindImageSwipe(gallery,()=>gallery.getClientRects().length>0,direction=>choosePhoto(photoIndex+direction));
   const notes=[...studio.querySelectorAll('.dx-notes details')];
   studio.querySelectorAll('[data-dx-cite]').forEach((button,i)=>{
     button.addEventListener('click',()=>{
@@ -1123,7 +1149,6 @@ for(const lab of all('[data-pf-growth-lab]')){
     lab.querySelector('[data-pf-lab-ctr]').textContent=i?(100*c/i).toFixed(1)+'%':'—';
     lab.querySelector('[data-pf-lab-conversion]').textContent=c?(100*q/c).toFixed(1)+'%':'—';
   }
-  exchange?.addEventListener('input',update);
   for(const el of Object.values(fields)){el.addEventListener('input',()=>update());el.addEventListener('change',()=>update(true))}
   lab.querySelector('[data-pf-lab-reset]').addEventListener('click',()=>{fields.impressions.value='10000';fields.clicks.value='500';fields.inquiries.value='25';update(true)});
   update(true);
@@ -1191,7 +1216,7 @@ for(const qa of all('[data-pf-visual-qa]')){
     });
     const roles=all('.sg-ops-panel:not([hidden]) .sg-ops-devices > section').filter(visible).map(el=>{const r=el.getBoundingClientRect();return {width:Math.round(r.width),top:Math.round(r.top),left:Math.round(r.left)}});
     const viewer=get('[data-sg-viewer]'),stage=get('.rn-device-pair:not([hidden]) .rn-browser .pf-site-viewport');
-    return {scope:'public preview / device-local snapshot / not field CWV or artistic acceptance',viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio,visualWidth:Math.round(window.visualViewport?.width??innerWidth),documentWidth:document.documentElement.scrollWidth},scenes,operations:{roles,sameRow:roles.length===3&&roles.every(r=>Math.abs(r.top-roles[0].top)<=2)},website:{mode:viewer?.dataset.sgMode??null,columns:stage&&visible(stage)?getComputedStyle(stage).gridTemplateColumns:null},performance:{lcpMs:lab.lcpMs,cls:lab.cls===null?null:Number(lab.cls.toFixed(4)),ttfbMs:nav?Math.round(nav.responseStart-nav.requestStart):null,resourceCount:resources.length,transferredResourceBytes:resources.reduce((s,r)=>s+r.transferSize,0),externalResourceCount:resourceBudget.externalResourceCount,resourceBudget,imageInventory,longTasks:lab.longTasks?{count:lab.longTasks.count,totalMs:Math.round(lab.longTasks.totalMs),maxMs:Math.round(lab.longTasks.maxMs)}:null,measurementNote:'Resource timing buffer snapshot; zero transfer with known body is not a proven cache hit. Long tasks are not INP or FPS.'}};
+    return {scope:'public preview / device-local snapshot / not field CWV or artistic acceptance',viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio,visualWidth:Math.round(window.visualViewport?.width??innerWidth),documentWidth:document.documentElement.scrollWidth},scenes,operations:{roles,sameRow:roles.length>0&&roles.every(r=>Math.abs(r.top-roles[0].top)<=2)},website:{mode:viewer?.dataset.sgMode??null,columns:stage&&visible(stage)?getComputedStyle(stage).gridTemplateColumns:null},performance:{lcpMs:lab.lcpMs,cls:lab.cls===null?null:Number(lab.cls.toFixed(4)),ttfbMs:nav?Math.round(nav.responseStart-nav.requestStart):null,resourceCount:resources.length,transferredResourceBytes:resources.reduce((s,r)=>s+r.transferSize,0),externalResourceCount:resourceBudget.externalResourceCount,resourceBudget,imageInventory,longTasks:lab.longTasks?{count:lab.longTasks.count,totalMs:Math.round(lab.longTasks.totalMs),maxMs:Math.round(lab.longTasks.maxMs)}:null,measurementNote:'Resource timing buffer snapshot; zero transfer with known body is not a proven cache hit. Long tasks are not INP or FPS.'}};
   }
   run.addEventListener('click',()=>{out.value=JSON.stringify(measure(),null,2);copy.disabled=false;status.textContent=message('ready')});
   copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.value);status.textContent=message('copied')}catch{out.focus();out.select();status.textContent=message('select')}});

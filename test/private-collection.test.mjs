@@ -43,6 +43,26 @@ async function privateFixture(t) {
   return {request,key,dir,profile,expire:()=>{time+=60000}};
 }
 
+// Only explicit user navigation may leave the preview. Check the full destination,
+// including which example data is passed, and reject third-party subresources.
+function checkDiscoveryLinks(html,lang){
+ const query=encodeURIComponent(preview.discovery.query[lang]);
+ const location=encodeURIComponent((lang==='en'?'Hotels in ':'Отели в ')+preview.city);
+ const google='https://www.google.com/search?q='+query;
+ const destinations=[
+  ['google',google],['overview',google],['chatgpt','https://chatgpt.com/'],
+  ['perplexity','https://www.perplexity.ai/'],
+  ['local','https://www.google.com/maps/search/?api=1&query='+location]
+ ];
+ const actual=[];
+ const local=html.replace(/<a class="dx-external" href="([^"]+)" target="_blank" rel="noopener noreferrer" data-pc-live-provider="([a-z]+)"/g,(_,url,id)=>{
+  actual.push([id,url.replaceAll('&amp;','&')]);
+  return '<a';
+ });
+ assert.deepEqual(actual,destinations);
+ assert.doesNotMatch(local,/<iframe|https?:\/\/(?!www\.w3\.org\/)|(?:src|href)="\/\/|\/internal\/|\/studio/);
+}
+
 test('collection routes are isolated from staging, the main page and other prefixes', async t=>{
   const request=await serve(t,createServer());
   const r=await request();
@@ -52,7 +72,7 @@ test('collection routes are isolated from staging, the main page and other prefi
   assert.match(r.headers.get('x-robots-tag'),/noindex/);
   assert.equal((r.body.match(/class="scene /g)||[]).length,15);
   for(const [id] of chapters) assert.ok(r.body.includes('id="'+id+'"'));
-  assert.doesNotMatch(r.body,/https?:\/\/(?!www.w3.org)|\/internal\/|\/studio/);
+  checkDiscoveryLinks(r.body,'en');
   for(const part of ['','/website','/guest','/owner','/growth','/invitation']) {
     const page=await request('/preview'+part+'?lang=ru',r.cookie);
     assert.equal(page.status,200);
@@ -244,19 +264,27 @@ test('Signature discovery renders five labeled simulated modes in both languages
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
-    const panel=r.body.match(/<div class="imperial-search sg-search-studio" data-sg-search>[\s\S]*?<p class="sg-search-notice"/)?.[0];
+    const panel=r.body.match(/<div class="imperial-search sg-search-studio" data-sg-search>[\s\S]*?<\/article><\/div>/)?.[0];
     assert.ok(panel);
-    assert.equal((panel.match(/<article class="sg-provider sg-provider-[0-4]"(?: hidden)?>/g)||[]).length,5);
-    assert.equal((panel.match(/aria-pressed="true"/g)||[]).length,1);
-    assert.equal((panel.match(/data-sg-query data-query=/g)||[]).length,5);
-    assert.equal((panel.match(/data-sg-result>/g)||[]).length,5);
+    const tabs=panel.match(/<button [^>]*aria-controls="dx-view-\d"/g);
+    assert.equal(tabs.length,5);
+    assert.equal(tabs.filter(x=>x.includes('aria-pressed="true"')).length,1);
+    const views=[...panel.matchAll(/<article id="dx-view-(\d)"[^>]*>[\s\S]*?<\/article>/g)];
+    assert.equal(views.length,5);
+    for(const [i,[view,id]] of views.entries()){
+      assert.equal(id,String(i));
+      assert.ok(tabs[i].includes('dx-view-'+id));
+      assert.equal(view.split('>')[0].includes(' hidden'),i!==0);
+      assert.match(view,/data-sg-result/);
+      assert.match(view,i===4?/data-dx-shot="0"/:/data-sg-query/);
+      assert.match(view,lang==='en'?/Simulation · Not live search/:/Симуляция · Не реальная выдача/);
+    }
     for(const name of ['Google','ChatGPT','Perplexity'])assert.ok(panel.includes(name));
-    assert.match(panel,lang==='en'?/Simulation · Not live search/:/Симуляция · Не реальная выдача/);
-    assert.match(panel,/data-sg-replay/);
-    assert.match(panel,/data-sg-skip/);
+    assert.match(r.body,/data-pf-play data-play-label=.*data-replay-label=/);
+    for(const control of ['prev','next','reset'])assert.ok(r.body.includes('data-pf-'+control));
     assert.match(r.body,/data-sg-search-expand/);
     assert.match(r.body,/data-sg-search-dialog/);
-    assert.doesNotMatch(panel,/<iframe|https?:\/\/(?!www.w3.org)/);
+    checkDiscoveryLinks(panel,lang);
   }
 });
 
@@ -339,13 +367,14 @@ test('Renaissance opening and discovery use four stable chapters and three local
     assert.equal(r.status,200);
     assert.match(r.body,/renaissance\.css\?v=[a-f0-9]{16}/);
     for(const cls of ['rn-arrival','rn-identity-gallery','rn-device-stage','rn-discovery'])assert.ok(r.body.includes(cls));
-    const journey=r.body.match(/<div class="rn-journey" data-rn-journey>[\s\S]*?<p class="rn-journey-notice"/)?.[0];
+    const journey=r.body.match(/<div class="rn-journey dx-journey" data-rn-journey>[\s\S]*?<p class="rn-journey-notice dx-sr"/)?.[0];
     assert.ok(journey);
     assert.equal((journey.match(/data-rn-step="/g)||[]).length,3);
     assert.equal((journey.match(/data-rn-panel(?: hidden)?>/g)||[]).length,3);
     assert.match(journey,/\/website\?[^"]+#reserve/);
-    assert.doesNotMatch(journey,/<iframe|https?:\/\/(?!www.w3.org)/);
-    assert.match(r.body,lang==='en'?/No live search results/:/Без реальной поисковой выдачи/);
+    checkDiscoveryLinks(journey,lang);
+    assert.equal((journey.match(/data-pf-frame="/g)||[]).length,7);
+    assert.match(journey,lang==='en'?/Simulation · Not live search/:/Симуляция · Не реальная выдача/);
     const css=await request('/assets/renaissance.css');
     assert.equal(css.status,200);
     assert.match(css.headers.get('content-type'),/text\/css/);
@@ -553,7 +582,7 @@ test('Signature website studio exposes one shared preview with four manual modes
   for(const lang of ['en','ru']){
     const r=await request('/preview?lang='+lang);
     assert.equal(r.status,200);
-    assert.match(r.body,/class="rn-arrival sg-arrival"/);
+    assert.match(r.body,/class="rn-arrival sg-arrival dx-arrival"/);
     assert.match(r.body,/class="sg-type-specimen"/);
     assert.equal((r.body.match(/data-sg-viewer data-sg-mode=/g)||[]).length,1);
     assert.equal((r.body.match(/data-sg-mode-button="/g)||[]).length,4);
@@ -688,7 +717,8 @@ test('Signature commercial edition keeps catalogue and private offer separate',a
   assert.equal(prepared.status,303);
   const edit=await request('/preview/invitation?lang='+lang,r.cookie);
   assert.match(edit.body,/<option value="heritage" selected>/);
-  assert.match(edit.body,/<option value="service" selected>/);
+  assert.match(edit.body,/<input type="radio" name="goal" value="service" required checked>/);
+  assert.match(edit.body,/<input type="radio" name="meeting" value="email" required checked>/);
   const review=await request('/preview/invitation?stage=review&lang='+lang,r.cookie);
   const nonce=field(review.body,'nonce');
   assert.ok(nonce);

@@ -2554,6 +2554,8 @@ html:has(body.renaissance.presentation){
 }
 .renaissance.presentation .pc-studio .rn-browser-nav>a :is(.monogram,.logo-photo){flex:none}
 .renaissance.presentation [data-sg-viewer].pc-studio .pf-site-navigation{
+ /* Reset the global chapter directory grid inside the hotel preview. */
+ margin:0;grid-auto-flow:row;grid-template-rows:none;
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-width:0;max-width:100%;
 }
 .renaissance.presentation [data-sg-viewer].pc-studio .pf-site-navigation button{
@@ -3132,7 +3134,8 @@ html:has(.presentation.renaissance){
    background should pause during playback. Keep reduced motion unchanged. */
 @media(prefers-reduced-motion:no-preference){
  #discovery .sg-search-dialog[open],
- #discovery .sg-search-dialog[open] :is(.rn-journey-panel,.sg-provider){
+ #discovery .sg-search-dialog[open] [data-rn-journey],
+ #discovery .sg-search-dialog[open] [data-rn-journey] *{
   animation-play-state:running!important;
  }
 }
@@ -3631,7 +3634,7 @@ html:has(.presentation.renaissance){
 #discovery .dx-journey .sg-provider{gap:12px}
 #discovery .dx-journey .dx-content{margin-block:auto}
 #discovery .dx-journey .dx-foot{margin-top:0}
-#discovery .dx-journey .dx-animating .sg-provider:not([hidden]){animation:none}
+/* Keep pc-enter attached during playback so pausing never restarts the entrance fade. */
 @media(max-width:1100px){
  #discovery .dx-journey .sg-discovery-source{padding:7px 14px}
  #discovery .dx-journey .sg-discovery-source .cta{border-radius:5px;min-height:44px}
@@ -3820,3 +3823,9 @@ html:has(.presentation.renaissance){
  #invisible .sg-ops-panel .sg-ops-flow{padding-block:9px}
  #invisible .sg-ops-panel .sg-ops-guest figcaption{padding:6px 12px}
 }
+
+/* Local discovery · keep position and keyboard focus legible over each photograph. */
+#discovery .dx-gallery .dx-position{position:absolute;bottom:12px;right:16px;color:white;font:600 13px/20px var(--rn-sans,sans-serif);font-variant-numeric:tabular-nums;letter-spacing:.05em;text-shadow:0 1px 4px #041d19}
+#discovery .dx-gallery-nav button:focus-visible{outline:2px solid white;outline-offset:-4px;border-radius:6px;background:#041d1999}
+#discovery .dx-gallery-nav button[aria-pressed=true]:before{height:4px;box-shadow:0 1px 3px #041d1966}
+#discovery .dx-foot small{color:#46554d;font-size:13px;line-height:1.4}

@@ -646,3 +646,22 @@ Base `a7947c0`. Local candidate. Ran `npm run verify:signature:unit` and `node -
 Final pass after `94decfb` on the W14 branch lineage. [Report, comparison images and browser evidence](signature-w15/README.md). Fixed the paused Discovery dialog animation and isolated the chapter menu styles. Verified the opacity after playback and captured all seven frames again.
 
 The final Node run passed 296 tests with no skips. HTTP checks passed 451 public and 127 private assertions. Chromium passed 71 interaction groups. Chromium, WebKit and Firefox passed the bilingual six-size matrix covering 540 chapter entries. An additional motion check after the dialog change passed at 344, 720 and 1440 in each engine. The personal preview on port 3000 serves all twelve studies and the current JS and CSS in both languages. Production is unchanged. Official channel marks await commercial authorization. Physical Fold, Android Chrome and Safari remain outstanding.
+
+## SOV-03 · ALPHA · Discovery and Living Operations · 2026-12-18
+
+Branch feature/sovereign-collection from #2 at 7363b07, 34 commits past #22 (77b4b15). Applies [#24](https://github.com/margaryanlabs/Atelvian/pull/24) to the current presentation. W02 / W04 / W08 / W13 / W15, chapters 01, 04, 08 and 15. PARTIAL. No replacement of later work or change to production.
+
+- Reproduced the Discovery foreground result stuck at 0.58 opacity while the dialog paused its background. A second 0.55 fade restarted when the visitor paused. Kept foreground animations running inside the dialog under no-preference only, and preserved the entrance animation across pause. Added keyboard, position and single-touch navigation for the three local photographs using the Studio gesture rules. Manual navigation pauses playback. Corrected the device report that treated two aligned visible roles as misaligned.
+- Changed public/private-collection/collection.js, renaissance.css, src/private-collection/signature-discovery.mjs. Updated private-collection and editorial tests for revised bilingual disclosures, five user-activated outbound links (exact URLs, query values and noreferrer), gallery, seven-frame controls, and invitation choices. Updated browser and matrix runners. External services were not queried.
+- Baseline npm run verify:release 289/296. Candidate 296/296, npm run verify:signature:unit 46/46 and 58 motion assertions, npm run verify:signature 472 public + 127 private HTTP checks. PC_ENGINE=chromium node scripts/verify-collection-matrix.mjs 3788 with local preview, Playwright core and Chromium 156 passed 180 chapter entries (15 × EN/RU × six viewports), seven expanded frames per journey. WebKit, Firefox, hardware and owner approval remain open on this revision.
+- Undo by reverting this review commit. No changes to customer data, billing, deployment or external sending.
+
+### SOV-03 · Website Studio and Growth Lab · #26
+
+From 3cccfab. Fixed the chapter directory's inherited grid rows, flow and margin in public/private-collection/renaissance.css. At 320 × 700 the expanded phone preview gained 178 px in height while retaining four 44 px controls. Removed a reference to an out-of-scope exchange rate input in public/private-collection/collection.js that stopped Growth Lab setup. Finance keeps its exchange rate listener.
+
+Updated scripts/verify-private-collection.cjs to use current responsive controls, check rendered geometry, await focus and history restoration, supply the exchange rate, and verify funnel inputs after blur, zero denominators, 20% CTR, 10% conversion and reset. [Screenshots and handoff](CURRENT_STATE.md).
+
+- Native 296/296, signature unit 46/46 plus 58 motion assertions, signature HTTP 472 + 127. Chromium 156 on the Studio fix passed 76 interaction groups and 180 bilingual chapter entries. Expanded Discovery checked at 344, 720 and 1440 with normal motion. The last Growth Lab change is covered separately by the isolated browser run.
+- Rollback by reverting this checkpoint, then 3cccfab only if also rolling back Discovery. No schema or release changes. Physical devices and owner review remain open.
+- PC_CHROMIUM=/usr/bin/chromium node scripts/verify-private-collection.cjs passed on loopback TLS with an isolated fictional profile. Covered booking → owner, guest → staff → guest, Studio, Discovery, Growth Lab, 12 concepts at three widths, 35 route variants at 12 viewport sizes, mobile invitation redemption, acceptance and logout. Zero external requests and page errors.

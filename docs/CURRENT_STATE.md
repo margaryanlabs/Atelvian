@@ -1,0 +1,18 @@
+# PROJECT SOVEREIGN · Private Collection
+
+[Draft #26](https://github.com/margaryanlabs/Atelvian/pull/26) · feature/sovereign-collection from [#2](https://github.com/margaryanlabs/Atelvian/pull/2) at 7363b070ac17dbf30a63bd7fb0fae20049a09860. SOV-03 ALPHA remains PARTIAL. The first checkpoint 3cccfab covers Discovery and the device report. The next restores Website Studio and Growth Lab. Resolve the PR head before resuming. Production is unchanged by this work.
+
+[Registry](TASK_REGISTRY.md) · [Ledger](DEVELOPMENT_LEDGER.md) · [Active work](ACTIVE_WORKSTREAMS.md) · [Resume](NEXT_ACTIONS.md)
+
+## Chromium evidence
+
+| Interaction | Before | After |
+|---|---|---|
+| Website Studio, expanded at 320 × 700 | [175 px for the site](sovereign-collection/check320.jpg) | [353 px for the site, four 44 px controls in two rows](sovereign-collection/fixed320.jpg) |
+| Discovery, inline at 344 px | [Map gallery](sovereign-collection/oldpc344.jpg) | [Visible position, keyboard and touch navigation](sovereign-collection/newpc344.jpg) |
+
+Expanded Discovery at 720 × 900 in Russian, ordered by frame
+
+[1](sovereign-collection/pc-720-1.jpg) · [2](sovereign-collection/pc-720-2.jpg) · [3](sovereign-collection/pc-720-3.jpg) · [4](sovereign-collection/pc-720-4.jpg) · [5](sovereign-collection/pc-720-5.jpg) · [6](sovereign-collection/pc-720-6.jpg) · [7](sovereign-collection/pc-720-7.jpg)
+
+Compare frame 5 at [344](sovereign-collection/pc-344-5.jpg) and [1440](sovereign-collection/pc-1440-5.jpg). The fictional profile and local assets are demonstration material. Provider representations are illustrative. No live search, customer data or commercial rights approval is implied.
