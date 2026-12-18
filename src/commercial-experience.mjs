@@ -10,7 +10,7 @@ import {renderArrival,renderTransformation,renderTransformationComparison} from 
 import {renderWebsiteShowcase,renderWorlds,renderReserveShowcase} from './renaissance-worlds.mjs';
 import {renderLivingArchitect,renderLivingWebsite,renderLivingGuest,renderLivingConcierge,renderLivingCommand,renderLivingGrowth} from './landing-intelligence.mjs';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const link=(url,label,kind='ga-link')=>'<a class="'+kind+'" href="'+esc(url)+'">'+esc(label)+' <span aria-hidden="true">↗</span></a>';
+const link=(url,label,kind='ga-link')=>'<a class="'+kind+'" href="'+esc(url)+'">'+esc(label)+' <span aria-hidden="true">→</span></a>';
 const plans=publicPlans;
 // Every preview is a real local route with its original capability boundary.
 const experienceGroups=[

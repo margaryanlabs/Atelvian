@@ -1,0 +1,54 @@
+# PROJECT SOVEREIGN · Flagship
+
+[Draft #25](https://github.com/margaryanlabs/Atelvian/pull/25) on feature/sovereign-flagship follows #8 at fe34dc2463a5049bdb5a8affb4107adac45fba61. R04 code dc8ef6c474f57291712ca12336af6ce810473be8 plus browser acceptance in this checkpoint. Resolve the latest PR head before resuming. No merge or deployment. See [registry](TASK_REGISTRY.md), [ledger](DEVELOPMENT_LEDGER.md), [active ownership](ACTIVE_WORKSTREAMS.md), [next action](NEXT_ACTIONS.md).
+
+## Chromium evidence · /booking-demo
+
+| Width | Dates | Calendar | Invalid | Rooms | Reselection | Review |
+|---|---|---|---|---|---|---|
+| 344 | [dates](sovereign-r04/344-dates.jpg) | [calendar](sovereign-r04/344-calendar.jpg) | [error](sovereign-r04/344-error.jpg) | [rooms](sovereign-r04/344-rooms.jpg) | [chosen](sovereign-r04/344-chosen.jpg) | [review](sovereign-r04/344-review.jpg) |
+| 720 | [dates](sovereign-r04/720-dates.jpg) | [calendar](sovereign-r04/720-calendar.jpg) | [error](sovereign-r04/720-error.jpg) | [rooms](sovereign-r04/720-rooms.jpg) | [chosen](sovereign-r04/720-chosen.jpg) | [review](sovereign-r04/720-review.jpg) |
+| 768 | [dates](sovereign-r04/768-dates.jpg) | [calendar](sovereign-r04/768-calendar.jpg) | [error](sovereign-r04/768-error.jpg) | [rooms](sovereign-r04/768-rooms.jpg) | [chosen](sovereign-r04/768-chosen.jpg) | [review](sovereign-r04/768-review.jpg) |
+| 1440 | [dates](sovereign-r04/1440-dates.jpg) | [calendar](sovereign-r04/1440-calendar.jpg) | [error](sovereign-r04/1440-error.jpg) | [rooms](sovereign-r04/1440-rooms.jpg) | [chosen](sovereign-r04/1440-chosen.jpg) | [review](sovereign-r04/1440-review.jpg) |
+
+Before R04 · [344](sovereign-r04/before344-rooms.jpg) · [1440](sovereign-r04/before1440-rooms.jpg). The screenshots show fictional design references with the existing editorial credits. They establish neither client imagery rights nor owner acceptance.
+
+## R05 · Guest Space
+
+[320 before](sovereign-r05/before-320-home.jpg) · [320 after](sovereign-r05/320-home.jpg) · [Privacy block](sovereign-r05/344-privacy.jpg). The same Room 204 fixture is used for the comparison. No changes to the operations adapter or private data.
+
+| Width | Stay | Concierge | Dining | Requests | Guide |
+|---|---|---|---|---|---|
+| 344 | [home](sovereign-r05/344-home.jpg) | [concierge](sovereign-r05/344-concierge.jpg) | [dining](sovereign-r05/344-dining.jpg) | [requests](sovereign-r05/344-requests.jpg) | [hotel](sovereign-r05/344-hotel.jpg) |
+| 720 | [home](sovereign-r05/720-home.jpg) | [concierge](sovereign-r05/720-concierge.jpg) | [dining](sovereign-r05/720-dining.jpg) | [requests](sovereign-r05/720-requests.jpg) | [hotel](sovereign-r05/720-hotel.jpg) |
+| 1440 | [home](sovereign-r05/1440-home.jpg) | [concierge](sovereign-r05/1440-concierge.jpg) | [dining](sovereign-r05/1440-dining.jpg) | [requests](sovereign-r05/1440-requests.jpg) | [hotel](sovereign-r05/1440-hotel.jpg) |
+
+## R05 · Embedded guest preview, SYNAPSE and Physical Collection
+
+Guest Space checkpoint cf8f20f. Follow-up in the same [PR #25](https://github.com/margaryanlabs/Atelvian/pull/25). Before at 344 px · [SYNAPSE](sovereign-r05/before-344-synapse.jpg) · [Physical Collection](sovereign-r05/before-344-gallery.jpg). After, with the guest and team reviewing the same accepted task
+
+| Width | Guest preview | Guest | Hotel team | Gallery | A5 inspection |
+|---|---|---|---|---|---|
+| 344 | [phone](sovereign-r05/344-phone.jpg) | [synapse-guest](sovereign-r05/344-synapse-guest.jpg) | [synapse-team](sovereign-r05/344-synapse-team.jpg) | [gallery](sovereign-r05/344-gallery.jpg) | [proof](sovereign-r05/344-proof.jpg) |
+| 720 | [phone](sovereign-r05/720-phone.jpg) | [synapse-guest](sovereign-r05/720-synapse-guest.jpg) | [synapse-team](sovereign-r05/720-synapse-team.jpg) | [gallery](sovereign-r05/720-gallery.jpg) | [proof](sovereign-r05/720-proof.jpg) |
+| 1440 | [phone](sovereign-r05/1440-phone.jpg) | [synapse-guest](sovereign-r05/1440-synapse-guest.jpg) | [synapse-team](sovereign-r05/1440-synapse-team.jpg) | [gallery](sovereign-r05/1440-gallery.jpg) | [proof](sovereign-r05/1440-proof.jpg) |
+
+## R06 · Hotel Command
+
+The read-only owner snapshot uses one requested cleaning task. Its ledger shows one unpaid confirmed booking. The separate staff demonstration uses its own assigned tasks. [Before at 344](sovereign-r06/before-344-overview.jpg) · [Before at 1440](sovereign-r06/before-1440-overview.jpg).
+
+| Width | Priorities | Room inspection | Reservation and payment |
+|---|---|---|---|
+| 344 | [overview](sovereign-r06/344-overview.jpg) | [inspection](sovereign-r06/344-inspection.jpg) | [reservations](sovereign-r06/344-reservations.jpg) |
+| 720 | [overview](sovereign-r06/720-overview.jpg) | [inspection](sovereign-r06/720-inspection.jpg) | [reservations](sovereign-r06/720-reservations.jpg) |
+| 1440 | [overview](sovereign-r06/1440-overview.jpg) | [inspection](sovereign-r06/1440-inspection.jpg) | [reservations](sovereign-r06/1440-reservations.jpg) |
+
+## R06 · Flagship service journeys
+
+Owner workspace at c37fd14. The follow-up preserves the separate staff and guest replays. The service selector shows the current rate, approval condition and computed total. [Earlier commerce at 344](sovereign-r06/before-344-commerce.jpg) · [Earlier privacy at 720](sovereign-r06/before-720-privacy.jpg).
+
+| Width | Hotel Command | Privacy on | Two breakfast units |
+|---|---|---|---|
+| 344 | [command](sovereign-r06/344-command.jpg) | [privacy](sovereign-r06/344-privacy.jpg) | [commerce](sovereign-r06/344-commerce.jpg) |
+| 720 | [command](sovereign-r06/720-command.jpg) | [privacy](sovereign-r06/720-privacy.jpg) | [commerce](sovereign-r06/720-commerce.jpg) |
+| 1440 | [command](sovereign-r06/1440-command.jpg) | [privacy](sovereign-r06/1440-privacy.jpg) | [commerce](sovereign-r06/1440-commerce.jpg) |

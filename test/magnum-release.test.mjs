@@ -15,7 +15,11 @@ test('MAGNUM public landing links, forms and concept routes stay within preview 
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length,'unique HTML IDs');
  for(let i=1;i<=20;i++)assert.ok(ids.includes('l'+String(i).padStart(2,'0')));
- for(const [,id] of html.matchAll(/\bfor="([^"]+)"/g))assert.ok(ids.includes(id),'label '+id);
+ // A label has one target. An output can depend on several form controls.
+ for(const [,tag,ref] of html.matchAll(/<([a-z][\w-]*)\b[^>]*?\sfor="([^"]*)"/gi)){
+  const targets=tag.toLowerCase()==='output'?ref.trim().split(/\s+/):[ref];
+  for(const id of targets)assert.ok(ids.includes(id),tag+' target '+id);
+ }
  for(const [,id] of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(id),'anchor '+id);
  assert.doesNotMatch(html,/<script\b|method="post"/i);
  const links=new Set([...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&')).filter(h=>h.startsWith('/')&&!h.startsWith('//')).map(h=>h.split('#')[0]));

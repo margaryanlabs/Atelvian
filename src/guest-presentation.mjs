@@ -4,7 +4,21 @@ export const guestTabs=Object.freeze([['home','My stay'],['concierge','Concierge
 export const guestIcons=Object.freeze({home:'⌂',concierge:'✧',dining:'◈',requests:'≡',hotel:'◎'});
 export const careStages=Object.freeze([['requested','Received','Request received'],['assigned','Assigned','Team assigned'],['accepted','Accepted','Team accepted'],['in_progress','In progress','Service in progress'],['completed','Completed','Service complete']].map(Object.freeze));
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function guestNavContent(id,label){return '<span aria-hidden="true">'+e(guestIcons[id])+'</span><small>'+e(label)+'</small>'}
+const lineIcons=Object.freeze({
+ home:'M4 21V11a8 8 0 0 1 16 0v10H4Zm5 0V11a3 3 0 0 1 6 0v10M12 3v4',
+ concierge:'M2 19h20M4 16a8 8 0 0 1 16 0H4ZM12 8V5m-2 0h4',
+ dining:'M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 2-4 5-4 10h4m0-10v18',
+ requests:'M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6',
+ hotel:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+ cleaning:'M10 3Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-10Zm9-1v6m-3-3h6',
+ towels:'M6 12a4 4 0 1 1 0-8h13v8H6Zm0 0a4 4 0 1 0 0 8h15v-8h-2M6 8h9M6 16h11',
+ maintenance:'M14 4a6 6 0 0 0-3 7L3 19l2 2 8-8a6 6 0 0 0 7-7l-4 4-3-3 3-4Z',
+ arrow:'M3 12h17m-6-6 6 6-6 6'
+});
+export function guestIcon(id){
+ return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+lineIcons[id]+'"/></svg>';
+}
+export function guestNavContent(id,label){return '<span aria-hidden="true">'+guestIcon(id)+'</span><small>'+e(label)+'</small>'}
 export function guestStayContext(room,{dnd=false,known=true}={}){
  return '<div class="im-guest-context"><div><small>YOUR ROOM / SAMPLE</small><strong>'+e(room)+'</strong></div><div><small>PRIVACY</small><strong>'+(known?(dnd?'Do not disturb':'Do not disturb off'):'Explore privacy')+'</strong></div></div>';
 }

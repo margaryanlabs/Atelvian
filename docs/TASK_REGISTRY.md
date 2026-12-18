@@ -1,0 +1,15 @@
+# PROJECT SOVEREIGN · recovery evidence
+
+2026-12-18 · [#24](https://github.com/margaryanlabs/Atelvian/pull/24) at 8618730. This index supplements the original plans and both development ledgers. Status applies to the indicated scope. Historical results are evidence for that revision only.
+
+| SOV | Legacy work / branch | Status | Evidence and remaining boundary |
+|---|---|---|---|
+| 01A, 02 | G01–02, L01–20, #1 → #4 → #8 | PARTIAL | main cbadfd1 is documentation only. genesis/cycle-001 922e7fc contains the platform. MAGNUM, SOVEREIGN, IMPERIAL, MAJESTY culminate in f207a33. R01–03 at 27b8210, e3051d9, dfbbb1e and handoff fe34dc2. 406 native tests, 272 links / 240 HTTP destinations on #8. Flagship continues here. |
+| 03–04 | #2, #3, #5, #6, #7, #9–22, W01–15 / UX A01–29 | PARTIAL | Separate lineage from bf026ed. W15 77b4b15 is an ancestor of feature/private-collection 7363b07, 34 later commits / 12 changed paths. Prior bilingual W15 matrix in docs/signature-w15 on that line. Fresh 289/296 on 7363b07. New Discovery controls, external links and Invitation require reconciliation. Never overlay with Flagship shared files. |
+| 05–09 | G06–12, issue #23, Architect / Design / Studio | PARTIAL | src/site-spec.mjs, design-engine, collections-royale, acquisition and website tests. Scoped profiles, CLI and 12 studies on #2. Three isolated UI-generated hotels, rights, time and rollback not accepted. |
+| 10–13, 16, 24 | G03–05, G14–18, G20, G23, ATL-20/24/36 | PARTIAL | Separate local services and persistent dispatcher. Migrations 002 stays/tasks, 012 entitlements, 013 intake, 014–018 activation through Guardian. application, unity-workspace and SQL source checks. No proof of live RLS, operations delivery, recovery, deployed configuration or agreed SOV-24A contract. |
+| 14–15, 17 | G07, G13–17, G30 | NOT_STARTED | SOV acceptance for audited privileges, conflict-safe extensions and Director not demonstrated by local examples. |
+| 18–21 | G19/24/28, F01–10 | PARTIAL | growth-experience, growth-passport, magnum-growth-evidence and horizon, local evidence only. PROMPTENSE connection unverified. |
+| 22 | G18/23, Founder cycle 039 | PARTIAL | /request-demo, lead-intake, presentation-store and migration 013 have opt-in persistence and receipt checks. Disabled by default. Privacy approval, retention, real CRM handling and delivery remain open. |
+| 01B, 23 | ARK, A19–21 | PARTIAL | Read-only margaryanlabs/Somiinn 134c461, worker.js, public/app.js, guest-intelligence core, integration notes. npm test passed. Browser-local queue and sample room 304 do not establish shared per-stay access or delivery. No live inspection, write or pilot. |
+| 25–26 | G21, G25–30, A01–18/22–24, QA | PARTIAL | Adapter and reference suites only. No production integration, scale or field evidence. See DEVELOPMENT_LEDGER for current run. |
