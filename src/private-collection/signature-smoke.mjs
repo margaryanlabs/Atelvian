@@ -30,6 +30,7 @@ export async function verifySignaturePreview(handler,profile){
    for(const [pattern,expected,label] of [[/data-pf-frame="/g,7,'discovery frames'],[/data-pf-room="/g,profile.rooms.length,'room picker'],[/data-pf-scenario="/g,4,'finance scenarios'],[/data-pf-segment="/g,8,'universe paths'],[/<details name="pf-activation-milestone"/g,6,'approval gates']])check((p.body.match(pattern)||[]).length===expected,label);
    check((p.body.match(/data-provider-mark="/g)||[]).length===5,'five provider mark slots');
    check((p.body.match(/data-mark-state="(?:approved|fallback)"/g)||[]).length===5,'provider marks preserve reviewed-artwork gate');
+   check((p.body.match(/data-pc-live-provider="/g)||[]).length===5,'five official service links for the examples');
    check(p.body.includes('data-pf-autoplay="once"')&&p.body.includes('data-pf-film-progress')&&!p.body.includes('data-sg-replay'),'cinematic discovery controls');
    check(p.body.includes('pc-film-nav')&&p.body.includes('data-pf-film-name')&&p.body.includes('data-pf-reset disabled'),'stable discovery transport');
    check(p.body.includes('pf-site-viewport')&&p.body.includes('pf-collection-state')&&p.body.includes('pf-growth-mode'),'perfection studios');
