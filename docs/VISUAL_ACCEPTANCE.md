@@ -30,3 +30,19 @@ Chromium keyboard and GET pass at 320, 344, 390, 412, 480, 720, 768, 820, 829, 1
 | direct | [344](sovereign-r07/direct-344.jpg) | [720](sovereign-r07/direct-720.jpg) | [1440](sovereign-r07/direct-1440.jpg) |
 | actions | [344](sovereign-r07/actions-344.jpg) | [720](sovereign-r07/actions-720.jpg) | [1440](sovereign-r07/actions-1440.jpg) |
 | sensitivity | [344](sovereign-r07/sensitivity-344.jpg) | [720](sovereign-r07/sensitivity-720.jpg) | [1440](sovereign-r07/sensitivity-1440.jpg) |
+
+## R08 · owner decision and finale
+
+Cinema and UX references guided the pass. The four nearly identical score cards below L15 duplicated readiness. Direct share now has a denominator beside it and the four sources are a single lighter index. L17 explains each module before the relationship map. L18 ties each brief to a concrete guest task. L19 names costs and preview limits. L20 reduces the competing headline and leaves one filled concept action beside a presentation link.
+
+| Scene | Phone before / after | Desktop before / after |
+|---|---|---|
+| L15 | [before](sovereign-r08/before-390-15.jpg) / [after](sovereign-r08/after-390-15.jpg) | [before](sovereign-r08/before-1440-15.jpg) / [after](sovereign-r08/after-1440-15.jpg) |
+| L17 | [before](sovereign-r08/before-390-17.jpg) / [after](sovereign-r08/after-390-17.jpg) | [before](sovereign-r08/before-1440-17.jpg) / [after](sovereign-r08/after-1440-17.jpg) |
+| L18 | [before](sovereign-r08/before-390-18.jpg) / [after](sovereign-r08/after-390-18.jpg) | [before](sovereign-r08/before-1440-18.jpg) / [after](sovereign-r08/after-1440-18.jpg) |
+| L19 | [before](sovereign-r08/before-390-19.jpg) / [after](sovereign-r08/after-390-19.jpg) | [before](sovereign-r08/before-1440-19.jpg) / [after](sovereign-r08/after-1440-19.jpg) |
+| L20 | [before](sovereign-r08/before-390-20.jpg) / [after](sovereign-r08/after-390-20.jpg) | [before](sovereign-r08/before-1440-20.jpg) / [after](sovereign-r08/after-1440-20.jpg) |
+
+Matched opening tiles from the browser gate at 390 and 1440. The first R08 run caught a 28.8px closing headline below the 30px minimum. Raised to 32px and recheck in R09. [Cover comparison](sovereign-r08/compare-344.jpg) · [Open](sovereign-r08/compare-720.jpg) · [Desktop](sovereign-r08/compare-1440.jpg).
+
+Two navigation runs at 320, 344, 390, 720, 768, 829 landscape, 1280 and 1440. Arrival → Welcome → Back → closing concept → Back → footer return. Arrival → Experience → Back → Membership → Pricing → Signature to Starter → selected offer → footer return → private presentation → Back → footer return. No submissions. Setup difference −$900, monthly −$80, first 12 months −$1,860.
