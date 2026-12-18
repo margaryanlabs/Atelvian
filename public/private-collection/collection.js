@@ -100,7 +100,10 @@ for(const root of all('[data-sg-ecosystem]')){
     selectModule(list[i].dataset.sgNode);
     if(prev)prev.disabled=i===0;
     if(title)title.textContent=journeys.find(b=>b.dataset.sgJourney===route.dataset.sgRoute)?.dataset.pfTitle??'';
-    if(from)from.textContent=i?list[i-1].dataset.pfLabel:'—';
+    if(from){
+      from.textContent=i?list[i-1].dataset.pfLabel:'';
+      from.closest('.pf-universe-transfer')?.classList.toggle('at-start',i===0);
+    }
     if(to)to.textContent=list[i].dataset.pfLabel;
     if(count)count.textContent=(i+1)+' / '+list.length;
     if(progress){progress.max=list.length;progress.value=i+1}
@@ -108,6 +111,16 @@ for(const root of all('[data-sg-ecosystem]')){
       const [id,step]=node.dataset.pfSegment.split(':');
       node.classList.toggle('passed',id===route.dataset.sgRoute&&Number(step)<i);
       node.classList.toggle('current',id===route.dataset.sgRoute&&Number(step)===i);
+    }
+    // Follow the selected route in the original SVG coordinate system.
+    const segment=root.querySelector('.pf-route-segment.current');
+    root.querySelector('.pc-route-light')?.remove();
+    if(segment){
+      const light=document.createElementNS(segment.namespaceURI,'circle');
+      light.setAttribute('class','pc-route-light');
+      light.setAttribute('r','7');
+      light.style.offsetPath='path("'+segment.getAttribute('d')+'")';
+      segment.after(light);
     }
     const visited=new Set(list.slice(0,i).map(b=>b.dataset.sgNode));
     for(const node of root.querySelectorAll('[data-sg-orbit-node]'))node.classList.toggle('visited',visited.has(node.dataset.sgOrbitNode));
@@ -163,11 +176,16 @@ for(const studio of all('[data-sg-operations]')){
   const sync=()=>{
     const index=current();
     next.disabled=index===tabs.length-1;
-    if(compact.matches)chooseRole(['guest','desk','worker','worker','guest'][index]);
+    // The two-column layout keeps the guest visible alongside the responsible team.
+    const role=['guest','desk','worker','worker','guest'][index];
+    chooseRole(role==='guest'&&!compact.matches?'desk':role);
+    tabs.forEach((tab,i)=>tab.classList.toggle('is-past',i<index));
+    studio.querySelectorAll('.sg-ops-panel:not([hidden]) .sg-ops-flow span')
+      .forEach((item,i)=>item.classList.toggle('is-current',role===['guest','desk','worker'][i]));
     reset.disabled=index===0;
     studio.querySelector('.pc-service-state').textContent=(next.disabled?'✓ ':'◷ ')+(tabs[index].querySelector('.pc-ops-stage-label')?.textContent||tabs[index].textContent.trim().slice(2));
   };
-  for(const tab of tabs){tab.addEventListener('click',sync);tab.addEventListener('keydown',sync)}
+  for(const tab of tabs){tab.addEventListener('click',sync);tab.addEventListener('keydown',e=>{if(e.defaultPrevented)sync()})}
   next.addEventListener('click',()=>{const i=current();if(i>=0&&i<tabs.length-1)tabs[i+1].click()});
   reset.addEventListener('click',()=>tabs[0].click());
   sync();
@@ -759,7 +777,7 @@ for(const journey of all('[data-rn-journey]')){
       },800);
     },{threshold:.55});
     // Wait for results to enter the visible area, including on tall mobile layouts.
-    autoObserver.observe(journey.querySelector('.sg-search-tabs'));
+    autoObserver.observe(journey.querySelector('.dx-stack')||journey.querySelector('.sg-search-tabs'));
   }
   sync();
 }
