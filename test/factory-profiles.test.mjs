@@ -1,0 +1,116 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,writeFile,readFile,unlink,symlink,rename,copyFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {createFactoryProfiles,prepareReview} from '../src/factory-profiles.mjs';
+import {issue,access,authorized,acceptOnce,receipt} from '../src/private-collection/hotels.mjs';
+import {fixtureProfile} from '../scripts/fixtures/genesis/profile.mjs';
+
+const start=Date.UTC(2026,11,1);
+const id='10000000-0000-4000-8000-000000000005';
+const property={id,dna:{name:'Juniper Court',city:'Tbilisi',country:'GE',roomCount:18,locale:'en',currency:'GEL',timezone:'Asia/Tbilisi'}};
+const draft={propertyId:id,collection:'signature',version:3};
+async function setup(t){
+ const root=await mkdtemp(join(tmpdir(),'genesis-qa-'));
+ t.after(()=>rm(root,{recursive:true,force:true}));
+ const state=await fixtureProfile(root,property,'signature',start);
+ let clock=start;
+ const profiles=createFactoryProfiles({root,bindings:[state.binding],now:()=>clock});
+ return {...state,root,profiles,inspect:()=>profiles.inspect(property,draft),setTime:x=>clock=x};
+}
+test('CLI profile, room totals and contact evidence map only to a matching scoped draft',async t=>{
+ const {inspect,profiles,root,binding,review,save}=await setup(t);
+ const h=await inspect();
+ assert.equal(h.state,'active');
+ assert.equal(h.rooms.reduce((n,r)=>n+r.count,0),18);
+ assert.equal(h.contacts.length,3);
+ assert.equal(h.photos.length,3);
+ assert.doesNotMatch(JSON.stringify(h),/profileSha256|acceptance-|access.json|bookingUrl|Villa Aurelia|\.webp#/);
+ for(const patch of [{name:'Other'},{roomCount:17},{currency:'USD'},{locale:'ru'},{country:'FR'},{city:'Paris'},{timezone:'Europe/Paris'}]){
+  assert.deepEqual(await profiles.inspect({id,dna:{...property.dna,...patch}},draft),{state:'unavailable'});
+ }
+ assert.equal(await profiles.inspect({...property,id:'other'},draft),null);
+ for(const patch of [{propertyId:'other'},{collection:'coastal'}])assert.deepEqual(await profiles.inspect(property,{...draft,...patch}),{state:'unavailable'});
+ assert.throws(()=>createFactoryProfiles({root,bindings:[binding,binding]}));
+ assert.throws(()=>createFactoryProfiles({root,bindings:[{...binding,slug:'../other'}]}));
+ review.propertyId='other';await save();
+ assert.deepEqual(await inspect(),{state:'unavailable'});
+});
+test('profile review starts pending, withholds unapproved, expired and unsourced data independently',async t=>{
+ const {root,slug,inspect,review,save}=await setup(t);
+ const blank=await prepareReview(root,slug,id);
+ assert.equal(blank.contacts.email.approved,false);
+ assert.equal(blank.media.villa.approved,false);
+ assert.match(blank.media.villa.sha256,/^[0-9a-f]{64}$/);
+ review.contacts.email.source='';
+ review.contacts.phone.approvedAt=start+1;
+ review.contacts.website.expiresAt=start;
+ review.inventory.approved=false;
+ review.media.villa.rights='';
+ review.media.suite.approved=false;
+ review.media.lake.expiresAt=start;
+ await save();
+ const h=await inspect();
+ assert.deepEqual([h.contacts,h.rooms,h.photos],[[],[],[]]);
+});
+test('media checks exact bytes, profile, revision and current access on every read',async t=>{
+ const {profiles,dir,inspect,setTime}=await setup(t);
+ const h=await inspect();
+ const get=()=>profiles.media(property,draft,h.revision,'villa');
+ const file=join(dir,'media','villa.webp');
+ assert.deepEqual(await get(),await readFile(file));
+ assert.equal(await profiles.media(property,{...draft,version:4},h.revision,'villa'),null);
+ assert.equal(await profiles.media(property,draft,h.revision,'missing'),null);
+ const backup=join(dir,'original');
+ await rename(file,backup);
+ await copyFile(join(dir,'media','suite.webp'),file);
+ assert.equal(await get(),null);
+ await unlink(file);await symlink(backup,file);
+ assert.equal(await get(),null);
+ await unlink(file);await rename(backup,file);
+ assert.ok(await get());
+ setTime(start+60000);
+ assert.equal(await get(),null);
+ assert.deepEqual(await inspect(),{state:'unavailable'});
+ setTime(start);
+ await issue(dir,60000,start);
+ assert.equal(await get(),null);
+ const rotated=await inspect();
+ assert.notEqual(rotated.revision,h.revision);
+ await unlink(join(dir,'access.json'));
+ assert.equal(await profiles.media(property,draft,rotated.revision,'villa'),null);
+ assert.deepEqual(await inspect(),{state:'unavailable'});
+});
+test('changed profile, changed review and revoked per-file rights close old media paths',async t=>{
+ const {inspect,profiles,dir,review,save}=await setup(t);
+ const current=await inspect();
+ review.media.villa.approved=false;await save();
+ const next=await inspect();
+ assert.equal(await profiles.media(property,draft,current.revision,'suite'),null);
+ assert.equal(await profiles.media(property,draft,next.revision,'villa'),null);
+ const path=join(dir,'profile.json');
+ await writeFile(path,(await readFile(path,'utf8'))+' ');
+ assert.deepEqual(await inspect(),{state:'unavailable'});
+ await issue(dir,60000,start);
+ assert.deepEqual(await inspect(),{state:'unavailable'});
+});
+test('existing CLI init, interactive-only issue, receipt, status, revoke and expiry behavior',async t=>{
+ const {root,dir,slug}=await setup(t);
+ const cli=(action,name=slug)=>spawnSync(process.execPath,['scripts/private-collection.mjs',action,name],{encoding:'utf8',env:{ATELVIAN_COLLECTION_DIR:root}});
+ assert.equal(cli('init','new-hotel').status,0);
+ assert.notEqual(cli('init','new-hotel').status,0);
+ assert.notEqual(cli('issue').status,0);
+ await assert.rejects(issue(dir,8*86400000));
+ const code=await issue(dir);
+ const pass=await access(dir,Date.now());
+ assert.equal(authorized(pass,code),true);
+ assert.equal(await access(dir,pass.expires),null);
+ await acceptOnce(pass,{choice:'first'});await acceptOnce(pass,{choice:'second'});
+ assert.deepEqual(await receipt(pass),{choice:'first'});
+ assert.match(cli('status').stdout,/first/);
+ assert.equal(cli('revoke').status,0);
+ assert.equal(await access(dir,Date.now()),null);
+ assert.match(cli('status').stdout,/closed/);
+});

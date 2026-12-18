@@ -214,3 +214,6 @@ Following a0bbb34, ported audit draft preparation, Query Universe, queue diagnos
 
 ### #30 checkpoint
 Reproduced pinned import at 4f6f3a3 on Node 24.22.3 with no generated differences. CLI seasonal smoke returned 18 draft questions without dispatch. GitHub Actions 50408688669 startup_failure, zero jobs. No hosted CI success claimed. Continue from CURRENT_STATE and NEXT_ACTIONS on feature/sovereign-promptence-core.
+
+### SOV-05 · G01 / G05 · profile bridge
+From 9a0c366 after #23, #28 at 16b02f0, registry and SOV-05 review. Reuse #28 private profile validator, plans, CLI, sample, WebP dimension reader and generated fictional QA artwork only. The access reader now accepts a bounded local file reader. Explicit property binding and private studio-review.json tie contact and inventory approvals to exact profile bytes, and media rights to each WebP digest. No public grant, shared schema, billing or upstream writes. Baseline studio Chromium passed on three fixtures. Five targeted Node tests passed covering CLI, scope, file changes, rotation, expiry and revocation. Integration in the native studio follows.

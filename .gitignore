@@ -5,3 +5,4 @@ node_modules/
 coverage/
 .DS_Store
 /artifacts/magnum-browser/
+/artifacts/studio-browser/
