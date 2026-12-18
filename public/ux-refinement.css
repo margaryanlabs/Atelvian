@@ -243,3 +243,133 @@
 
 .im-brand-studio.ux-brand-focused .ga-header{position:sticky;top:0;z-index:10}
 .im-brand-studio.ux-brand-focused #brand-main{scroll-margin-top:5.5rem}
+
+/* SOV-02 · Reserve. Keep the whole itinerary in the document flow on small screens. */
+.ux-reserve{--paper:#fffdf8;--ink:#142c25;--rule:#c9bba6;background:#f6f3ed;color:var(--ink)}
+.ux-reserve .reserve-header{padding:1rem max(4vw,calc((100vw - 1240px)/2));gap:1rem}
+.ux-reserve main>.reserve-shell{max-width:1360px;padding:0 clamp(1rem,4vw,3.75rem) 2.5rem}
+.ux-reserve .reserve-progress{gap:0;margin:0 auto 1.4rem;max-width:45rem}
+.ux-reserve .reserve-progress li,.ux-reserve .reserve-progress li[aria-current="step"]{border:0;border-bottom:1px solid var(--rule);background:transparent;color:#54594e;justify-content:center;align-items:center;flex-direction:row;gap:.55rem;padding:.35rem 0;font-size:.93rem;min-height:58px}
+.ux-reserve .reserve-progress li[aria-current="step"]{border-bottom:3px solid var(--ink);color:var(--ink)}
+.ux-reserve .reserve-progress li span,.ux-reserve .reserve-progress li[aria-current] span{color:#785e38;font:italic 1.12rem Georgia,serif}
+.ux-reserve .reserve-progress a,.ux-reserve .ga-link,.ux-reserve .reserve-calendar-toggle,.ux-reserve .reserve-calendar-layout>div>a{display:inline-flex;align-items:center;min-height:44px}
+.ux-reserve .reserve-intro h1{font:400 clamp(2.2rem,4vw,4rem)/1.04 Georgia,serif;letter-spacing:-.04em;margin:.25em 0 .45em}
+.ux-reserve .reserve-intro p{margin:0}
+.ux-reserve[data-reserve-stage="dates"] .reserve-intro{position:relative;isolation:isolate;background:var(--ink);color:var(--paper);display:grid;align-items:center;min-height:clamp(16rem,25vw,22rem)}
+.ux-reserve .reserve-intro>.royale-photo{position:absolute;inset:0;margin:0;aspect-ratio:auto;width:100%;height:100%;z-index:-1}
+.ux-reserve .reserve-intro>.royale-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b211cec,#0b211cb8 42%,transparent 95%);z-index:1;pointer-events:none}
+.ux-reserve[data-reserve-stage="dates"] .reserve-intro>div{padding:2rem clamp(1.2rem,4vw,4rem) 3rem;max-width:55%}
+.ux-reserve[data-reserve-stage="dates"] h1{color:var(--paper);font-size:clamp(2.6rem,5.5vw,5.25rem);margin:.12em 0 .2em;text-wrap:balance}
+.ux-reserve[data-reserve-stage="dates"] .reserve-intro p{color:var(--paper);max-width:36ch;line-height:1.5}
+.ux-reserve[data-reserve-stage="dates"] .reserve-intro p.ga-kicker{color:#f1d7ac}
+.ux-reserve .royale-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ux-reserve .royale-photo figcaption{background:#101917e8;color:#fffdf8;font-size:.72rem;line-height:1.45}
+.ux-reserve .royale-photo figcaption a{color:inherit}
+.ux-reserve .sv-reserve-dates{padding:clamp(1rem,2vw,1.8rem);border:0;box-shadow:0 12px 32px #142c250b}
+.ux-reserve .reserve-alert,.ux-reserve .im-reserve-retained{margin:0 0 1rem}
+.ux-reserve .reserve-search.sovereign-reserve-form{row-gap:.6rem}
+.ux-reserve .reserve-calendar-toggle{grid-column:1/-1;justify-self:start;background:none;color:var(--ink);font-size:.93rem;font-weight:500;padding:0;border:0;text-decoration:underline;text-underline-offset:4px}
+.ux-reserve .reserve-search [aria-invalid]{border:2px solid #913025}
+.ux-reserve .mj-reserve-scenarios{margin-top:2rem;padding:0;border:0}
+.ux-reserve .mj-reserve-scenarios h2,.ux-reserve .reserve-copy h2,.ux-reserve .reserve-review h2{font:400 clamp(1.6rem,2.3vw,2.25rem)/1.13 Georgia,serif;letter-spacing:-.025em;margin:0 0 .55em}
+.ux-reserve .mj-reserve-scenarios a{padding:1.1rem;position:relative;gap:.3rem}
+.ux-reserve .mj-reserve-scenarios a:after{content:"→";position:absolute;right:1rem;top:1rem;color:#795d36}
+.ux-reserve .mj-reserve-scenarios a strong{font:400 1.35rem Georgia,serif;padding-right:1.5rem}
+.ux-reserve .magnum-reserve-welcome .royale-photo{margin:0;width:100%;min-height:240px}
+.ux-reserve .sv-reserve-calendar{margin:0;max-width:none;border:0}
+.ux-reserve .sv-reserve-calendar summary{font:400 1.55rem Georgia,serif;padding:.35rem 0}
+.ux-reserve .reserve-calendar-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:start;gap:clamp(1.2rem,6vw,6rem)}
+.ux-reserve .mj-calendar-selection a{display:grid;gap:.4rem;box-sizing:border-box;min-width:0;padding:.65rem;border:1px solid var(--rule);text-decoration:none}
+.ux-reserve .reserve-party{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.ux-reserve .reserve-party strong{font-size:.88rem;margin-right:.6rem}
+.ux-reserve .reserve-party a{display:grid;place-items:center;height:44px;flex:1;min-width:2.1rem;border:1px solid var(--rule);text-decoration:none;font-size:.94rem}
+.ux-reserve .reserve-calendar-layout [aria-current="true"]{background:var(--ink);color:var(--paper)}
+.ux-reserve .mj-calendar-selection [aria-current] small{color:#eedabd}
+.ux-reserve .sv-calendar-day{font-size:.93rem;min-height:44px}
+.ux-reserve a.sv-calendar-day:is(:hover,:focus-visible){background:#e4d4b8;color:var(--ink)}
+.ux-reserve .sv-stay-summary{display:grid;grid-template-columns:1fr 1fr 1.15fr 1.45fr auto;gap:1rem;margin:1.1rem 0;align-items:center}
+.ux-reserve .sv-stay-summary .im-reserve-quote{position:static;display:grid;margin:0;gap:.35rem;padding:0;z-index:auto}
+.ux-reserve .sv-stay-summary small{font-size:.7rem;line-height:1.45;letter-spacing:.05em}
+.ux-reserve .sv-stay-summary strong{font-size:1rem;font-weight:500}
+.ux-reserve .sv-stay-summary .im-reserve-quote strong{font-size:1.5rem}
+.ux-reserve .sv-stay-summary .ga-link{border:1px solid #e4cda5;justify-content:center;padding:.5rem .85rem;text-align:center;font-size:.85rem}
+.ux-reserve .reserve-comparison-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;margin:.75rem 0 1.25rem}
+.ux-reserve .reserve-comparison-heading>p,.ux-reserve .sv-room-comparison{margin:0;font-size:.94rem}
+.ux-reserve .sv-room-comparison{border:0;background:none;padding:0}
+.ux-reserve .sv-room-comparison[open]{width:100%}
+.ux-reserve .reserve-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.ux-reserve .reserve-rooms[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ux-reserve .reserve-rooms[data-count="1"]{grid-template-columns:1fr}
+.ux-reserve .reserve-room{display:flex;flex-direction:column;border-radius:0;min-width:0}
+.ux-reserve .reserve-room[data-selected]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.ux-reserve .reserve-room>.royale-photo,.ux-reserve .reserve-review>article>.royale-photo{margin:0;width:100%;height:auto;aspect-ratio:1.45;min-height:0}
+.ux-reserve .reserve-room>.royale-photo[data-media-key="sea"] img{object-position:50% 62%}
+.ux-reserve .reserve-copy{padding:clamp(1rem,1.8vw,1.6rem);flex:1;justify-content:start;min-width:0}
+.ux-reserve .reserve-copy>p:not(.im-reserve-retained),.ux-reserve .sv-reserve-selected>p:not(.ga-index){margin:0 0 .6rem;font-size:1rem;line-height:1.55}
+.ux-reserve .sv-room-facts span{padding:0;border:none;background:none;color:#48564e;font-size:.9rem}
+.ux-reserve .sv-room-facts span+span:before{content:"·";margin-right:.6rem}
+.ux-reserve .sv-room-price{margin-top:auto;width:100%;gap:.3rem}
+.ux-reserve .sv-room-price small{font-size:.82rem;letter-spacing:0}
+.ux-reserve .sv-room-price strong{font-size:clamp(1.2rem,2vw,1.65rem)}
+.ux-reserve .sv-room-price>div:last-child{text-align:right}
+.ux-reserve .reserve-copy .ga-button{width:100%;background:var(--ink);color:var(--paper)}
+.ux-reserve .reserve-review{margin:1.5rem 0 0}
+.ux-reserve .reserve-review>aside{position:static;padding:clamp(1rem,2vw,1.75rem)}
+.ux-reserve .reserve-review dl>div{align-items:baseline;flex-wrap:wrap;padding:.65rem 0;gap:.35rem;font-size:.96rem}
+.ux-reserve .reserve-review dd{margin-left:auto;white-space:nowrap}
+.ux-reserve .reserve-review :is(.magnum-payment-note,.reserve-disclosure){padding:.9rem 1rem;margin:.85rem 0}
+.ux-reserve .reserve-review :is(.magnum-payment-note,.reserve-disclosure) p{font-size:.92rem;line-height:1.5;margin:.25rem 0}
+.ux-reserve .reserve-review h3{margin:0 0 .45rem}
+.ux-reserve :is(button,a,select,input,summary):focus-visible{outline:3px solid #996633;outline-offset:3px;box-shadow:0 0 0 3px white}
+.ux-reserve .ga-button:hover,.ux-reserve .ga-button:focus-visible{background:#335e4d}
+.sovereign #l07 .im-independence .ga-note,.sovereign #l19 .r2-member-note{font-size:1rem;line-height:1.55}
+@media(min-width:961px) and (min-height:700px){
+ .ux-reserve .sv-stay-summary{position:sticky;top:0;z-index:4}
+ .ux-reserve :is(a,summary){scroll-margin-top:8rem}
+}
+@media(min-width:761px){
+ .ux-reserve .reserve-rooms[data-count="1"] .reserve-room{display:grid;grid-template-columns:1fr 1fr}
+ .ux-reserve .reserve-rooms[data-count="1"] .royale-photo{height:100%;aspect-ratio:auto}
+}
+@media(max-width:960px){
+ .ux-reserve .sv-stay-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+ .ux-reserve .sv-stay-summary .ga-link{grid-column:1/-1}
+ .ux-reserve .reserve-rooms:not([data-count="2"]){grid-template-columns:1fr}
+ .ux-reserve .reserve-rooms[data-count="3"] .reserve-room{display:grid;grid-template-columns:1fr 1fr}
+ .ux-reserve .reserve-rooms[data-count="3"] .royale-photo{height:100%;aspect-ratio:auto}
+ .ux-reserve .reserve-party strong{width:100%}
+ .ux-reserve .sv-room-comparison-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .ux-reserve .reserve-header{padding:.8rem 1rem}
+ .ux-reserve .reserve-header .ga-wordmark{font-size:.9rem;letter-spacing:.12em}
+ .ux-reserve .reserve-header .ga-link{font-size:.8rem;text-align:right}
+ .ux-reserve .reserve-progress{margin-bottom:1rem}
+ .ux-reserve .reserve-progress li{font-size:.85rem;gap:.35rem;min-height:52px}
+ .ux-reserve .reserve-intro h1{font-size:clamp(2rem,7vw,3.2rem)}
+ .ux-reserve[data-reserve-stage="dates"] .reserve-intro>div{max-width:none;padding:1.5rem 1rem 3rem}
+ .ux-reserve[data-reserve-stage="dates"] h1{font-size:clamp(2rem,9vw,3.5rem)}
+ .ux-reserve .reserve-intro>.royale-photo:after{background:linear-gradient(110deg,#081a15eb,#081a1580)}
+ .ux-reserve .reserve-calendar-layout{grid-template-columns:1fr;gap:.5rem}
+ .ux-reserve .reserve-rooms[data-count],.ux-reserve .reserve-rooms[data-count="3"] .reserve-room{grid-template-columns:1fr}
+ .ux-reserve .reserve-rooms[data-count="3"] .royale-photo{height:auto;aspect-ratio:1.5}
+ .ux-reserve .sv-stay-summary{padding:1rem}
+ .ux-reserve .sv-stay-summary small,.ux-reserve .im-reserve-quote small{font-size:.66rem;letter-spacing:.03em}
+ .ux-reserve .sv-stay-summary strong{font-size:.92rem}
+ .ux-reserve .reserve-review{display:flex;flex-direction:column;align-items:stretch}
+ .ux-reserve .reserve-review>article,.ux-reserve .reserve-review>aside{width:100%}
+ .ux-reserve .reserve-review>article>.royale-photo{aspect-ratio:1.85}
+ .ux-reserve .reserve-review .sv-reserve-selected{padding:1rem}
+ .ux-reserve .reserve-review .ga-index{margin-top:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ux-reserve .reserve-room img{transition:transform .65s cubic-bezier(.22,.61,.36,1)}
+ .ux-reserve .reserve-room:is(:hover,:focus-within) img{transform:scale(1.035)}
+ .ux-reserve .reserve-intro>div{animation:ux-reserve-arrive .5s ease-out both}
+ @keyframes ux-reserve-arrive{from{opacity:0;transform:translateY(.65rem)}to{opacity:1;transform:none}}
+}
+.ux-reserve .reserve-review .mj-reserve-restart{display:flex;width:fit-content}
+.ux-reserve .magnum-reserve-welcome li{align-items:center;padding:.25rem 0}
+.ux-reserve .magnum-reserve-welcome li a{display:flex;align-items:center;min-height:44px}
+.ux-reserve .magnum-reserve-welcome [aria-current]{font-weight:700}
+.ux-reserve[data-reserve-stage="dates"] .reserve-intro .ga-kicker{max-width:none}
