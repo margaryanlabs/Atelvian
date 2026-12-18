@@ -15,6 +15,11 @@ function select(name,title,list,value,t) {
     `<option value="${k}"${k===value?' selected':''}>${t(...labels)}</option>`).join('')}</select></label>`;
 }
 
+function preferences(name,title,list,value,t) {
+  const selected=Object.hasOwn(list,value)?value:Object.keys(list)[0];
+  return `<fieldset class="pc-invitation-options"><legend>${title}</legend><div class="pc-invitation-choices">${Object.entries(list).map(([k,labels])=>`<label><input type="radio" name="${name}" value="${k}" required${k===selected?' checked':''}><span>${t(...labels)}</span></label>`).join('')}</div></fieldset>`;
+}
+
 export function prepare(c,form) {
   const design=form.get('collection'),goal=form.get('goal'),meeting=form.get('meeting');
   if(!designs.some(d=>d.collection===design) || !Object.hasOwn(goals,goal) ||
@@ -71,8 +76,8 @@ export async function invitation(c,pass) {
   } else {
     form=`<section class="paper"><span class="eyebrow">01 / 03</span><h2>${t('Your priorities.','Ваши цели.')}</h2>
       ${post('prepare')}${select('collection',t('Design','Дизайн'),Object.fromEntries(designs.map(d=>[d.collection,[d.name,d.name]])),chosen.design,t)}
-      ${select('goal',t('Priority','Приоритет'),goals,chosen.goal,t)}
-      ${select('meeting',t('Preferred format','Желаемый формат'),meetings,chosen.meeting,t)}
+      ${preferences('goal',t('Priority','Приоритет'),goals,chosen.goal,t)}
+      ${preferences('meeting',t('Preferred format','Желаемый формат'),meetings,chosen.meeting,t)}
       <p>${publicDemo?t('Demo only. No personal details, messages or payments.','Демо без персональных данных, рассылок и платежей.'):
         t('This invitation starts a discussion with Markarian Technologies. No contract, payment or account is created.',
           'Приглашение открывает обсуждение с Markarian Technologies. Без договора, оплаты и создания аккаунта.')}</p>
