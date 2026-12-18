@@ -168,3 +168,7 @@ From c37fd14. TESTED_NATIVE, VISUAL_PENDING. src/renaissance-command.mjs, src/co
 
 ### ALPHA · SOV-02 R07 entry gate · 2026-12-18
 From #25 31fc22e on feature/sovereign-r07-intelligence. Previous F01–21 and #26 preserved. The earlier Actions result for #25 was startup_failure without jobs. Local npm ci --ignore-scripts and npm run verify:release passed 421 tests. Existing R07 baseline includes growth-passport, growth-experience, growth, horizon, magnum-growth-evidence, migration 011, auditSEO, distributionSummary, economics and service pricing. The unverified import validator is not evidence of a provider connection. No rewrite, release or customer access. Revert this documentation checkpoint independently.
+
+### SOV-02 · ALPHA · R07 preflight and pilot · PARTIAL
+
+#27 from R06. 4bde407 records the read-only audits, five pinned local excerpts, product boundaries and optional engine seams. src/growth-overview.mjs, growth-experience and scoped CSS replace the duplicate overview hierarchy. See VISUAL_ACCEPTANCE for eight paired browser frames and ATELVIAN_MASTER_PLAN for additive P0/P1 requirements. Next apply evidence and scenario work to F22–23. Revert the pilot commit to restore R06 presentation. No data changes.
