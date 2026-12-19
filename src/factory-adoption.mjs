@@ -110,8 +110,8 @@ export function createFactoryAdoption({intakeRoot,outputRoot,bindings,now=Date.n
   const attempt=async fn=>{try{return await fn()}catch{return null}};
   const current=selected?await attempt(()=>readPackage(ctx,selected.revision,selected,photo)):null;
   const pending=canDecide&&snapshot.submission&&!accepted.has(snapshot.revision)?
-   await attempt(()=>readPackage(ctx,snapshot.revision)):null;
-  const previous=canDecide&&prior?await attempt(()=>readPackage(ctx,prior.revision,prior)):null;
+   await attempt(()=>readPackage(ctx,snapshot.revision,null,photo)):null;
+  const previous=canDecide&&prior?await attempt(()=>readPackage(ctx,prior.revision,prior,photo)):null;
   const stamp=hash([id,actor,head,scope,snapshot.stamp,current?.identity,pending?.identity,previous?.identity]);
   return {stamp,head,events,ctx,selected,current,pending,previous,canDecide};
  }
@@ -122,14 +122,16 @@ export function createFactoryAdoption({intakeRoot,outputRoot,bindings,now=Date.n
   return {stamp,name:property.dna.name,siteVersion:draft.version,requested:snapshot.submission?snapshot.revision:null,
    selected:selected?.revision??null,current:current?.projection??null,currentKey:current?.identity,
    pending:pending?.revision??null,previous:previous?.revision??null,canDecide,
+   pendingDraft:pending?.projection,pendingKey:pending?.identity,previousDraft:previous?.projection,previousKey:previous?.identity,
    history:events.map(({action,revision,at,reason})=>({action,revision,at,reason}))};
  }
  async function media(id,authorize,identity,slot){
   requireValid(Object.hasOwn(photoLabels,slot));
   const dir=await privateDirectory(intakeRoot,id);
-  const {current}=await state(dir,id,authorize,slot);
-  requireValid(current&&current.identity===identity&&current.media);
-  return current.media;
+  const {current,pending,previous}=await state(dir,id,authorize,slot);
+  const item=[current,pending,previous].find(row=>row&&row.identity===identity);
+  requireValid(item?.media);
+  return item.media;
  }
  async function decide(id,authorize,{action,stamp,confirm,reason}){
   requireValid(confirm==='yes'&&['accept','rollback','reset'].includes(action)&&

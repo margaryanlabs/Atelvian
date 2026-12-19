@@ -59,5 +59,5 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   const actor=await vault.resolveStaff(raw);
   return await actions[action](actor,propertyId,input)
  }
- return Object.freeze({execute,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
+ return Object.freeze({execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
 }

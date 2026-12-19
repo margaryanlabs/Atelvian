@@ -33,7 +33,7 @@ async function exercise({id,db}){
  const {createPersistentApplication}=await import('../src/persistent-application.mjs');
  const {createPrivateStudio}=await import('../src/private-studio.mjs');
  const {createSessionCookies}=await import('../src/session-cookies.mjs');
- const {createFactoryIntake}=await import('../src/factory-intake.mjs');
+ const {createFactoryAdoption}=await import('../src/factory-adoption.mjs');
  const {createFactoryProfiles}=await import('../src/factory-profiles.mjs');
  const {fixtureProfile}=await import('./fixtures/genesis/profile.mjs');
  const root=await mkdtemp(join(tmpdir(),'genesis-db-'));
@@ -62,7 +62,8 @@ async function exercise({id,db}){
   studio=createPrivateStudio(deps);
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium'});
   async function owner(){
-   const session=await application.issueVerifiedActor({userId:randomUUID()},600);
+   const userId=randomUUID();
+   const session=await application.issueVerifiedActor({userId},600);
    const sealed=cookies.set('staff',{raw:session.token,csrf:randomBytes(32).toString('base64url')},session.expiresAt);
    const [name,value]=sealed.split(';')[0].split('=');
    const context=await browser.newContext({ignoreHTTPSErrors:true,reducedMotion:'reduce'});
@@ -70,7 +71,7 @@ async function exercise({id,db}){
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    const page=await context.newPage();
    page.setDefaultTimeout(10000);
-   return {session,page};
+   return {session,page,userId};
   }
   const {session,page}=await owner(),other=await owner();
   assert.equal((await page.goto(origin+'/studio')).status(),200);
@@ -90,8 +91,13 @@ async function exercise({id,db}){
   const factoryProfiles=createFactoryProfiles({root:collectionRoot,bindings:[fixture.binding]});
   const intakeRoot=join(root,'intake');
   await mkdir(join(intakeRoot,propertyId),{recursive:true,mode:0o700});
-  const factoryIntake=createFactoryIntake({root:intakeRoot,propertyIds:[propertyId]});
-  studio=createPrivateStudio({...deps,factoryProfiles,factoryIntake});
+  const manager=await owner(),outputRoot=join(root,'offline');
+  assert.match(propertyId,/^[0-9a-f-]{36}$/);
+  execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
+   input:`INSERT INTO atl_private.memberships(org_id,user_id,property_id,role)
+    SELECT org_id,'${manager.userId}',id,'manager' FROM atl_private.properties WHERE id='${propertyId}';`});
+  const factoryAdoption=createFactoryAdoption({intakeRoot,outputRoot,bindings:[{propertyId,reviewerIds:[manager.userId]}]});
+  studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption});
   await page.reload();
   await page.getByRole('link',{name:'Prepare profile'}).click();
   await page.getByRole('link',{name:'Contacts'}).click();
@@ -126,7 +132,6 @@ async function exercise({id,db}){
   await page.check('[name=confirm]');
   await page.getByRole('button',{name:'Request private review'}).click();
   await page.waitForURL('**&updated=5');
-  const outputRoot=join(root,'offline');
   await mkdir(join(outputRoot,propertyId),{recursive:true,mode:0o700});
   const {candidateReview}=await import('./factory-candidate.mjs');
   const run=action=>candidateReview({action,propertyId,siteVersion:before.version,slug:fixture.slug,
@@ -139,7 +144,7 @@ async function exercise({id,db}){
   assert.equal(manifest.facts['service.0.en'].price,62);
   assert.equal(manifest.approved,false);
   const checklist=join(folder,'review.json'),evidence=JSON.parse(await readFile(checklist));
-  evidence.reviewer='Synthetic QA reviewer';
+  evidence.reviewer=manager.userId;
   for(const row of Object.values(evidence.checks)){
    row.sourceReference='QA fixture reference';
    row.checkedAt=Date.now();
@@ -157,9 +162,88 @@ async function exercise({id,db}){
   assert.equal(inactive.services[0].translations.en.detail,'Fictional breakfast in the winter garden');
   assert.equal(inactive.proposedMedia.hero.file,'hero.webp');
   assert.equal(inactive.approved,false);
+  const versions=url+'/versions';
+  const reviewer=manager.page;
+  const capture=async name=>{
+   const output=process.env.FACTORY_VERSION_QA;
+   for(const [width,height] of [[1920,1080],[1440,960],[1280,800],[1024,768],[768,1024],[720,900],[673,841],[390,844],[360,740],[344,882],[320,700],[844,390]]){
+    await reviewer.setViewportSize({width,height});
+    await reviewer.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))});
+    assert.ok(await reviewer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow '+width);
+    if(output&&[1440,1280,768,720,390,344,320].includes(width)){
+     await mkdir(output,{recursive:true});
+     await reviewer.screenshot({path:join(output,name+'-'+width+'.jpg'),fullPage:true,quality:85});
+    }
+   }
+   await reviewer.setViewportSize({width:1440,height:960});
+  };
+  assert.equal((await reviewer.goto(url)).status(),200);
+  await reviewer.getByRole('link',{name:'Profile versions'}).click();
+  await reviewer.waitForURL(versions);
+  assert.equal(await reviewer.locator('.version-spread h2').textContent(),'Revision 5');
+  await capture('pending');
+  const stagedPhoto=origin+await reviewer.locator('.version-spread img').getAttribute('src');
+  assert.equal((await other.page.request.get(stagedPhoto)).status(),403);
+  assert.equal((await page.request.get(stagedPhoto)).status(),403);
+  const form=await reviewer.locator('.activation-form').evaluate(el=>Object.fromEntries(new FormData(el)));
+  const post=(f,from=origin)=>reviewer.request.post(versions,{headers:{Origin:from},form:f,maxRedirects:0});
+  Object.assign(form,{reason:'QA review',confirm:'yes'});
+  assert.equal((await post({...form,csrf:'incorrect'})).status(),403);
+  assert.equal((await post(form,'https://example.org')).status(),403);
+  assert.equal((await post({...form,actor:manager.userId})).status(),400);
+  const apply=async(name,reason)=>{
+   await reviewer.fill('[name=reason]',reason);
+   await reviewer.keyboard.press('Tab');
+   assert.equal(await reviewer.evaluate(()=>document.activeElement.name),'confirm');
+   await reviewer.keyboard.press('Space');
+   await reviewer.getByRole('button',{name}).click();
+   await reviewer.waitForURL(versions+'?show=current');
+  };
+  await apply('Accept revision 5','Checked hotel records and photo rights');
+  assert.equal((await post(form)).status(),409);
+  assert.equal((await page.request.get(stagedPhoto)).status(),200);
+  assert.match(await reviewer.locator('.version-data').textContent(),/GEL 610/);
+  await capture('accepted');
+
+  await page.getByRole('link',{name:'Rooms & rates'}).click();
+  await page.fill('[name=night]','640');
+  await page.getByRole('button',{name:'Save proposal'}).click();
+  await page.waitForURL('**&updated=6');
+  await page.getByRole('link',{name:'Review changes · 4'}).click();
+  await page.check('[name=confirm]');
+  await page.getByRole('button',{name:'Request private review'}).click();
+  await page.waitForURL('**&updated=7');
+  await run('prepare');
+  const path7=join(outputRoot,propertyId,'revision-7','review.json');
+  const update=JSON.parse(await readFile(path7));
+  update.reviewer=manager.userId;
+  for(const row of Object.values(update.checks)){
+   row.sourceReference='QA independent review';
+   if(Object.hasOwn(row,'rightsReference'))row.rightsReference='QA image rights';
+   row.checkedAt=Date.now();
+  }
+  await writeFile(path7,JSON.stringify(update));
+  await run('assemble');
+  await reviewer.goto(versions);
+  await apply('Accept revision 7','Revised reference rate');
+  assert.match(await reviewer.locator('.version-data').textContent(),/GEL 640/);
+  await reviewer.getByRole('link',{name:'Restore point'}).click();
+  await capture('restore');
+  await apply('Restore revision 5','Return to earlier room rate');
+  assert.match(await reviewer.locator('.version-data').textContent(),/GEL 610/);
+  assert.doesNotMatch(await reviewer.locator('.version-data').textContent(),/GEL 640/);
+  assert.equal(await reviewer.locator('#decisions li').count(),3);
+  await capture('restored');
+  await reviewer.getByText('Return to original profile').click();
+  await apply('Restore original profile','Close the review');
+  assert.equal(await reviewer.locator('.version-spread h2').textContent(),'Original profile');
+  assert.equal((await reviewer.request.get(stagedPhoto)).status(),403);
+  assert.equal((await other.page.request.get(versions)).status(),403);
+  await application.revokeSession(manager.session.token);
+  assert.equal((await reviewer.request.get(versions)).status(),403);
   await page.check('[name=confirm]');
   await page.getByRole('button',{name:'Withdraw request'}).click();
-  await page.waitForURL('**&updated=6');
+  await page.waitForURL('**&updated=8');
   await assert.rejects(run('verify'),/No current request/);
   await assert.rejects(run('verify-draft'),/No current request/);
   await page.getByRole('link',{name:'Photography'}).click();
@@ -173,7 +257,7 @@ async function exercise({id,db}){
   await application.revokeSession(session.token);
   for(const path of [url+'/intake',url+'/profile',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
-  console.log('PASS · persistent studio · two synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, withdrawal, unchanged proof, owner boundary and revoked session');
+  console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{
   await browser?.close();
   server?.close();

@@ -282,3 +282,7 @@ Extracted the deterministic projection and review checks from the offline CLI to
 ### SOV-05 · Draft #34 · private versions
 
 After 0c29b03 added a separate property-scoped adoption service. The current property and site come from a trusted authorization callback. Selection binds exact offline bytes, reviewer identity and the current authorized profile. Decisions use the intake lock and append a linked record. Rollback checks archived bytes and original review lifetime. Node 22.24.0 test/factory-adoption.test.mjs passed 4/4 including competing saves, cross-property rejection, invalidation and recovery after restart. Studio integration follows.
+
+### SOV-05 · #34 · reviewer workspace
+
+Following 1971be8 connected the private version reader to the existing staff vault, project list, hotel and site reads. Separate reviewer assignment is required in addition to project membership. The PostgreSQL 16.16 verification passed 18 migrations, 15 fixtures and the TLS browser workflow with a synthetic owner, a manager and an outside account. Chromium selected revisions 5 and 7, restored 5 and cleared the selection. Stale POST, foreign origin, invalid CSRF, injected actor, outside account and revoked session checks passed. The saved site and original approved profile stayed unchanged. Local release passed 576/576, 300 modules, 33 SQL guards and QR. Offline media 4/4. Existing three-project browser matrix passed.
