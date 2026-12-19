@@ -1,0 +1,140 @@
+// Candidate edits are private operator notes, never approval records or SiteSpec input.
+import {createHash,randomUUID} from 'node:crypto';
+import {writeFile,rename,unlink,mkdir,rmdir} from 'node:fs/promises';
+import {join,isAbsolute} from 'node:path';
+import {privateDirectory,readPrivate} from './factory-profiles.mjs';
+import {webpSize} from './private-collection/webp-size.mjs';
+
+const hash=x=>createHash('sha256').update(x).digest('hex');
+const validId=id=>typeof id==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
+const check=ok=>{if(!ok)throw Error('Private intake unavailable')};
+export class IntakeProblem extends Error {}
+const requireField=(ok,msg)=>{if(!ok)throw new IntakeProblem(msg)};
+export const contactLabels=Object.freeze({phone:'Phone',email:'Email',website:'Website'});
+export const stayLabels=Object.freeze({location:'Location',policy:'Hotel policy',breakfast:'Breakfast',checkout:'Check-out'});
+export const photoLabels=Object.freeze({hero:'Main cover',compact:'Mobile cover',rooms:'Rooms',interior:'Interior',exterior:'Exterior',restaurant:'Dining',services:'Services'});
+export const focalPoints=['center','left','right','top','bottom'];
+const origins=['owner-provided','licensed','original-generated'];
+const classes=[...Object.keys(contactLabels),...['en','ru'].flatMap(lang=>Object.keys(stayLabels).map(k=>lang+'.'+k))];
+function clean(x,n,label){
+ requireField(typeof x==='string'&&x.trim()&&x.trim().length<=n&&!/[\0-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(x),'Check '+label+' and its length.');
+ return x.trim().replace(/\r\n?/g,'\n');
+}
+function factValue(key,raw){
+ const v=clean(raw,700,'the proposed text');
+ if(key==='email')requireField(v.length<=254&&/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v),'Enter a valid email address.');
+ if(key==='phone')requireField(v.length<=36&&/^\+?[0-9 ()-]+$/.test(v)&&/^[0-9]{5,15}$/.test(v.replace(/\D/g,'')),'Enter a valid phone number.');
+ if(key==='website'){
+  let u;
+  try{u=new URL(v)}catch{}
+  requireField(/^https:\/\/[^\s\\]+$/i.test(v)&&u&&!u.username&&!u.password,'Use an HTTPS website address without credentials.');
+ }
+ return v;
+}
+function dimensions(bytes){
+ const size=Buffer.isBuffer(bytes)&&bytes.length<=2097152&&webpSize(bytes);
+ // Require one simple image chunk. No animation, EXIF, XMP, extra chunks or trailing data.
+ const n=size&&bytes.readUInt32LE(16);
+ requireField(size&&['VP8 ','VP8L'].includes(bytes.toString('latin1',12,16))&&20+n+(n%2)===bytes.length&&
+  size[0]>=640&&size[0]<=8192&&size[1]>=200&&size[1]<=2500&&size[0]*size[1]<=24000000,
+  'Choose a prepared, single-frame WebP without metadata, at least 640 pixels wide and up to 2 MiB.');
+ return {width:size[0],height:size[1],sha256:hash(bytes)};
+}
+const photoPath=(dir,sha)=>{
+ check(typeof sha==='string'&&/^[0-9a-f]{64}$/.test(sha));
+ return join(dir,'candidate-'+sha+'.webp');
+};
+async function replaceFile(path,bytes){
+ const temp=path+'.'+randomUUID();
+ await writeFile(temp,bytes,{flag:'wx',mode:0o600});
+ try{await rename(temp,path)}finally{await unlink(temp).catch(()=>{})}
+}
+function empty(propertyId){return {schemaVersion:1,propertyId,revision:0,facts:{},photos:{}}}
+async function readState(dir,id){
+ let raw;
+ try{raw=await readPrivate(join(dir,'intake.json'),'utf8')}catch(err){
+  if(err.code==='ENOENT')return empty(id);
+  throw err;
+ }
+ const data=JSON.parse(raw);
+ check(data.schemaVersion===1&&data.propertyId===id&&Number.isSafeInteger(data.revision)&&data.revision>0);
+ check(Object.keys(data.facts).every(k=>classes.includes(k)&&data.facts[k]?.approved===false));
+ check(Object.keys(data.photos).every(k=>Object.hasOwn(photoLabels,k)&&data.photos[k]?.approved===false));
+ return data;
+}
+function update(data,f,bytes,at){
+ const photo=Object.hasOwn(photoLabels,f.key);
+ requireField(photo||classes.includes(f.key),'Choose a property field or photo slot.');
+ const group=photo?data.photos:data.facts;
+ const previous=group[f.key];
+ if(f.action==='discard'){
+  requireField(previous&&f.confirm==='yes'&&!bytes,'Confirm removal of this proposal.');
+  delete group[f.key];
+ }else{
+  requireField(f.action==='propose','Choose a supported action.');
+  const entry={source:clean(f.source,240,'the source'),submittedAt:at,approved:false};
+  if(photo){
+   requireField(focalPoints.includes(f.focus)&&origins.includes(f.origin)&&f.confirm==='yes','Check the origin, focus and private review permission.');
+   requireField(bytes||previous,'Select a WebP to add this photograph.');
+   const file=bytes?dimensions(bytes):{width:previous.width,height:previous.height,sha256:previous.sha256};
+   requireField(!Object.entries(group).some(([key,r])=>key!==f.key&&r.sha256===file.sha256),'This exact photo already occupies another proposed slot.');
+   group[f.key]={...entry,...file,focus:f.focus,origin:f.origin,rights:clean(f.rights,240,'the rights reference'),alt:clean(f.alt,240,'the image description')};
+  }else{
+   requireField(!bytes,'Choose a photo slot before uploading.');
+   group[f.key]={...entry,value:factValue(f.key,f.value)};
+  }
+ }
+ data.revision++;
+ return {previous,photo};
+}
+
+export function createFactoryIntake({root,propertyIds,now=Date.now}){
+ check(isAbsolute(root)&&Array.isArray(propertyIds)&&propertyIds.every(validId)&&typeof now==='function');
+ const allowed=new Set(propertyIds);
+ const enabled=id=>allowed.has(id);
+ async function state(property,draft,profile,dir){
+  const id=property.id;
+  check(enabled(id)&&draft.propertyId===id&&(!profile||profile.state==='active'&&profile.propertyId===id));
+  const data=await readState(dir,id);
+  // Expiring or rotated approvals invalidate forms and image URLs without copying approved values.
+  const stamp=hash(JSON.stringify([id,draft.version,profile??null,data])).slice(0,32);
+  return {...data,stamp};
+ }
+ async function inspect(property,draft,profile){
+  check(enabled(property.id));
+  return state(property,draft,profile,await privateDirectory(root,property.id));
+ }
+ async function save(property,draft,profile,fields,bytes=null){
+  check(enabled(property.id));
+  const dir=await privateDirectory(root,property.id),lock=join(dir,'.intake-lock');
+  await mkdir(lock,{mode:0o700});
+  try{
+   const {stamp,...data}=await state(property,draft,profile,dir);
+   if(stamp!==fields.stamp)throw Error('Review changed');
+   const {previous,photo}=update(data,fields,bytes,now());
+   const next=photo&&data.photos[fields.key];
+   if(bytes)await replaceFile(photoPath(dir,next.sha256),bytes);
+   try{await replaceFile(join(dir,'intake.json'),JSON.stringify(data,null,2)+'\n')}
+   catch(error){
+    if(bytes&&previous?.sha256!==next.sha256)await unlink(photoPath(dir,next.sha256)).catch(()=>{});
+    throw error;
+   }
+   if(photo&&previous&&previous.sha256!==next?.sha256)await unlink(photoPath(dir,previous.sha256)).catch(err=>{if(err.code!=='ENOENT')throw err});
+   return data.revision;
+  }finally{await rmdir(lock)}
+ }
+ async function media(property,draft,profile,stamp,key){
+  try{
+   check(enabled(property.id)&&Object.hasOwn(photoLabels,key));
+   const dir=await privateDirectory(root,property.id);
+   const current=await state(property,draft,profile,dir);
+   const row=current.photos[key];
+   check(current.stamp===stamp&&row);
+   const bytes=await readPrivate(photoPath(dir,row.sha256));
+   const file=dimensions(bytes);
+   check(file.sha256===row.sha256&&file.width===row.width&&file.height===row.height);
+   return bytes;
+  }catch{return null}
+ }
+ return Object.freeze({enabled,inspect,save,media});
+}

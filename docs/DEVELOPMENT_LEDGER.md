@@ -238,3 +238,6 @@ At 9042219 public Chromium passed 4811 checks. [Actions 50444627642](https://git
 
 ### SOV-05 · #31 checkpoint
 Implementation through 9042219, database fixture and evidence through 79dbf59. Final local release preflight under Node 22.24.0 passed all 555 tests, 288 module syntax checks, 33 SQL source guards and QR reference. Optional Pillow QA 4/4. The 35 visual artifacts are fictional QA. The comparison and handoff distinguish simulated browser sessions from the isolated database fixtures. No merge, deployment or remote provider activation. Continue from the remote head as recorded in CURRENT_STATE and NEXT_ACTIONS.
+
+### SOV-05 · G01 / G03 / G05 · private candidate data
+From 295b608, baseline browser exercise passed. Added a separate opt-in proposal store for incomplete properties, contacts, independent EN and RU facts and seven image slots. Reused existing private directory, bounded file and WebP header checks. No permission to grant approval. Parallel saves, stale proof, property scope, image removal and replacement tested. Profile and candidate modules passed 14/14 targeted tests. Browser integration follows.
