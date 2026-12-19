@@ -70,3 +70,7 @@ A signed-in design trial must be reversible and leave the saved collection untou
 ### SOV-18–21 · company source authorization and implementation
 
 Markarian Technologies permits copying, adapting, modifying and reusing the company's own PROMPTENCE code, algorithms, architecture, modules and tests in ATELVIAN without another code-reuse approval. Retain product independence. Use [pinned shared technology](PROMPTENCE_INTEGRATION.md) before adding custom hotel logic. Preserve the prior commercial, privacy, measurement, design and release requirements. The permission does not change the read-only instruction for the PROMPTENCE repository or authorize new paid services.
+
+### SOV-05 · profile binding · #31
+
+Retain all SOV-05 gates. The trusted studio may overlay only reviewed facts and photos from the matching private collection on a current draft. Source, validity, scope and rights travel with each approval. Private review cannot confer publication, entitlement, sales contact or booking authority. Keep unbound designs usable. Preserve the original CLI and isolate future shared storage changes for SOV-24A.

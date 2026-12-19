@@ -223,3 +223,6 @@ Following bfd708e, added optional authenticated hotel review, private editorial 
 
 ### SOV-05 · G01 / G05 / G09 · localized stay evidence and focal points
 After c55fc47, added independent EN and RU approvals for location, policy, breakfast, checkout and each priced service. The saved preview uses only its primary language. No Wi-Fi instructions, guest data, offer terms or AI answers imported. Added responsive focus presets and byte duplicate detection across approved preview files. Node 22.24.0 release passed 554/554, 288 syntax checks, 32 SQL source guards and local QR. Chromium 156.0.8078.79 private flow passed with three fictional properties and 12 viewport sizes. Actions 50410298078 at c55fc47 reported startup_failure and zero jobs.
+
+### SOV-05 · #31 visual evidence
+33 matched editor, private review, stay and room captures from 7f5248e indexed in VISUAL_ACCEPTANCE. Actions 50410540197 ended before any jobs started. No hosted test result.

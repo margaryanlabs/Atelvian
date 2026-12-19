@@ -44,3 +44,11 @@
 | SOV-21 | Paid Demand Intelligence target evaluation, single-currency confirmed direct attribution | Independent CPA, CAC, ROAS. No ad purchase, budget authority, channel joins or realized profit. |
 
 All four remain PARTIAL. Use PROMPTENCE_INTEGRATION for code, input mapping and replay boundaries. The code reuse permission supersedes historical constraints. Third-party terms remain independent.
+
+## #31 · ALPHA SOV-05 · issue #23 from 9a0c366
+
+| Scope | State | Evidence |
+|---|---|---|
+| G01 / G03 / G09 | PARTIAL | bfd708e, c55fc47, 7f5248e. Bind #28 profiles to matching Hotel DNA and the saved collection. Source and time checks for contacts, inventory, stay facts and individual services by language. Authoring and full DNA coverage remain open. |
+| G05 / G12 | PARTIAL | Separate image rights, content digests, focus presets, exact duplicate handling, local covers and in-page details. [Matched captures](VISUAL_ACCEPTANCE.md). |
+| G20 / G21 | PARTIAL | Three fixture properties, 12 Chromium layouts, access rotation, revocation and expiry. External invitations, real session and storage acceptance and the under-15-minute operator target are unverified. |
