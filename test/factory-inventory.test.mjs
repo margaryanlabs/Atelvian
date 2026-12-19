@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createFactoryIntake,IntakeProblem} from '../src/factory-intake.mjs';
+import {catalog,commercialKey,handoffIssues} from '../src/factory-inventory.mjs';
+const id='10000000-0000-4000-8000-000000000033';
+const property={id,dna:{name:'Juniper Court',city:'Tbilisi',country:'GE',currency:'GEL',timezone:'Asia/Tbilisi',locale:'en',roomCount:18}};
+const draft={propertyId:id,version:2,collection:'signature'};
+const profile={state:'active',revision:'r1',propertyId:id,languages:['en','ru'],inventorySource:'QA only',rooms:[
+ {name:'Terrace',night:300,guests:2,area:32,count:12},{name:'Loft',night:400,guests:3,area:45,count:6}
+],stay:[{lang:'en',key:'service-0',title:'Breakfast',value:'Morning service',price:30,source:'QA'},
+ {lang:'ru',key:'service-0',title:'Завтрак',value:'Утреннее меню',price:30,source:'QA'}]};
+const room={key:'room.0',name:'Terrace suite',count:'12',night:'320',guests:'3',area:'35',source:'QA inventory'};
+const service={key:'service.0.en',name:'Garden breakfast',detail:'From 8 to 11',price:'32',source:'QA menu'};
+async function setup(t,approved=profile){
+ const root=await mkdtemp(join(tmpdir(),'inventory-'));
+ t.after(()=>rm(root,{recursive:true,force:true}));
+ const dir=join(root,id);await mkdir(dir,{mode:0o700});
+ const intake=createFactoryIntake({root,propertyIds:[id]});
+ const read=()=>intake.inspect(property,draft,approved);
+ const save=async fields=>intake.save(property,draft,approved,{action:'propose',stamp:(await read()).stamp,...fields});
+ const check=async()=>handoffIssues(property,draft,approved,await read());
+ return {read,save,check,dir,intake,root};
+}
+test('rates use the hotel currency, preserve zero and validate counts without touching approved rows',async t=>{
+ const {save,read,check}=await setup(t);
+ await save({...room,night:'0',currency:'USD',approved:true});
+ const snap=await read();
+ assert.deepEqual([snap.facts[room.key].currency,snap.facts[room.key].night,snap.facts[room.key].approved],['GEL',0,false]);
+ const model=catalog(property,profile,snap.facts);
+ assert.equal(model.total,18);
+ assert.equal(profile.rooms[0].night,300);
+ assert.deepEqual(await check(),[]);
+ for(const patch of [{count:'19'},{count:'0'},{night:'1e3'},{night:'-1'},{night:'2.5'},{night:'1000001'},{guests:'21'},{area:'0'},{source:''},{key:'room.3'},{key:'room.40'},{key:'room.00'}])
+  await assert.rejects(save({...room,...patch}),IntakeProblem);
+ assert.equal((await read()).revision,1);
+});
+test('category reconciliation blocks duplicates and quantity mismatches, allows a split and independent discard',async t=>{
+ const {save,check,read}=await setup(t);
+ await save({...room,count:'10'});
+ assert.match((await check()).join(),/16 of 18/);
+ await save({...room,key:'room.2',name:' Loft ',count:'2'});
+ assert.match((await check()).join(),/distinct/);
+ await save({...room,key:'room.2',name:'Garden',count:'2'});
+ assert.deepEqual(await check(),[]);
+ await save({action:'discard',key:'room.0',confirm:'yes'});
+ assert.match((await check()).join(),/20 of 18/);
+ assert.equal((await read()).facts['room.2'].name,'Garden');
+});
+test('service changes stay language-specific and reconcile their shared price before handoff',async t=>{
+ const {save,check,read}=await setup(t);
+ await save(service);
+ assert.match((await check()).join(),/same price/);
+ assert.equal((await read()).facts['service.0.ru'],undefined);
+ await save({...service,key:'service.0.ru',name:'Завтрак в саду',detail:'С 8 до 11'});
+ assert.deepEqual(await check(),[]);
+ await save({...service,key:'service.1.en',name:'Tea',price:'0'});
+ assert.match((await check()).join(),/RU details/);
+ for(const patch of [{key:'service.20.en'},{key:'service.1.fr'},{price:''},{price:'0.1'},{name:''},{detail:''}]){
+  await assert.rejects(save({...service,...patch}),IntakeProblem);
+ }
+ assert.equal(commercialKey('service.19.ru').index,19);
+});
+test('unbound properties start empty and can build a full inventory without a template',async t=>{
+ const {save,check,read}=await setup(t,null);
+ await save({...room,count:'18'});
+ assert.deepEqual(await check(),[]);
+ const snapshot=await read();
+ assert.equal(catalog(property,null,snapshot.facts).rooms.length,1);
+ assert.match(handoffIssues(property,{...draft,version:3},null,snapshot).join(),/Recheck/);
+});

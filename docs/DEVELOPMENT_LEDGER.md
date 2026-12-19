@@ -253,3 +253,6 @@ Added a side-by-side proposal summary with approved sources, pending entries, ed
 
 ### #32 checkpoint
 Implementation through c47f562. Public Chromium regression 4811 checks, zero failures. GitHub [Actions 50447410909](https://github.com/margaryanlabs/Atelvian/actions/runs/50447410909) reported startup_failure before any job started. All evidence is local. Handoff in CURRENT_STATE, TASK_REGISTRY, NEXT_ACTIONS and GENESIS_PROFILES. No active test container, new production service, real hotel data, external send, merge or deployment.
+
+### SOV-05 · structured inventory and service proposals
+Resumed at 520d54f. Baseline three-property Chromium exercise passed. Added positional room categories and localized services to the existing scoped intake with the #28 integer price and capacity bounds. Hotel DNA supplies the currency and target room count. Partial work is allowed. Duplicates, missing positions, mismatched totals and service translations require correction before handoff. First inventory and intake tests 10/10. The approved reader, roles and published behavior are unchanged.

@@ -1,7 +1,7 @@
 import {renderIntake} from './factory-intake-view.mjs';
 import {IntakeProblem} from './factory-intake.mjs';
 
-const allowed=['csrf','stamp','action','key','value','origin','focus','source','rights','alt','confirm'];
+const allowed=['csrf','stamp','action','key','value','origin','focus','source','rights','alt','confirm','name','count','guests','area','night','price','detail'];
 async function parse(req,csrf){
  const type=req.headers['content-type']??'';
  const format=type.split(';')[0].trim().toLowerCase(),multipart=format==='multipart/form-data';

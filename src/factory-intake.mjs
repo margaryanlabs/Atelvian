@@ -8,8 +8,8 @@ import {webpSize} from './private-collection/webp-size.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const validId=id=>typeof id==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
 const check=ok=>{if(!ok)throw Error('Private intake unavailable')};
-export class IntakeProblem extends Error {}
-const requireField=(ok,msg)=>{if(!ok)throw new IntakeProblem(msg)};
+import {IntakeProblem,requireField,commercialKey,commercialFields,catalog} from './factory-inventory.mjs';
+export {IntakeProblem};
 export const contactLabels=Object.freeze({phone:'Phone',email:'Email',website:'Website'});
 export const stayLabels=Object.freeze({location:'Location',policy:'Hotel policy',breakfast:'Breakfast',checkout:'Check-out'});
 export const photoLabels=Object.freeze({hero:'Main cover',compact:'Mobile cover',rooms:'Rooms',interior:'Interior',exterior:'Exterior',restaurant:'Dining',services:'Services'});
@@ -58,13 +58,15 @@ async function readState(dir,id){
  }
  const data=JSON.parse(raw);
  check(data.schemaVersion===1&&data.propertyId===id&&Number.isSafeInteger(data.revision)&&data.revision>0);
- check(Object.keys(data.facts).every(k=>classes.includes(k)&&data.facts[k]?.approved===false));
+ check(Object.keys(data.facts).every(k=>(classes.includes(k)||commercialKey(k))&&data.facts[k]?.approved===false));
  check(Object.keys(data.photos).every(k=>Object.hasOwn(photoLabels,k)&&data.photos[k]?.approved===false));
  return data;
 }
-function update(data,f,bytes,at,siteVersion,profileRevision){
+function update(data,f,bytes,at,siteVersion,property,profile){
+ const profileRevision=profile?.revision??null;
+ const item=commercialKey(f.key);
  const photo=Object.hasOwn(photoLabels,f.key);
- requireField(photo||classes.includes(f.key),'Choose a property field or photo slot.');
+ requireField(photo||item||classes.includes(f.key),'Choose a property field or photo slot.');
  const group=photo?data.photos:data.facts;
  const previous=group[f.key];
  if(f.action==='discard'){
@@ -81,7 +83,12 @@ function update(data,f,bytes,at,siteVersion,profileRevision){
    group[f.key]={...entry,...file,focus:f.focus,origin:f.origin,rights:clean(f.rights,240,'the rights reference'),alt:clean(f.alt,240,'the image description')};
   }else{
    requireField(!bytes,'Choose a photo slot before uploading.');
-   group[f.key]={...entry,value:factValue(f.key,f.value)};
+   if(item){
+    const model=catalog(property,profile,data.facts);
+    const slots=item.kind==='room'?model.roomSlots:model.serviceSlots;
+    requireField(slots.includes(item.index),'Select an existing row or the next available position.');
+    group[f.key]={...entry,...commercialFields(f.key,f,property.dna,clean)};
+   }else group[f.key]={...entry,value:factValue(f.key,f.value)};
   }
  }
  data.revision++;
@@ -100,7 +107,7 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
   check(!data.requiresProfile||profile?.state==='active');
   if(profile)data.requiresProfile=true;
   // Expiring or rotated approvals invalidate forms and image URLs without copying approved values.
-  const stamp=hash(JSON.stringify([id,draft.version,profile??null,data])).slice(0,32);
+  const stamp=hash(JSON.stringify([id,property.dna,draft.version,draft.collection,profile??null,data])).slice(0,32);
   return {...data,stamp};
  }
  async function inspect(property,draft,profile){
@@ -114,10 +121,12 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
   try{
    const {stamp,...data}=await state(property,draft,profile,dir);
    if(stamp!==fields.stamp)throw Error('Review changed');
-   const {previous,photo}=update(data,fields,bytes,now(),draft.version,profile?.revision??null);
+   const {previous,photo}=update(data,fields,bytes,now(),draft.version,property,profile);
    const next=photo&&data.photos[fields.key];
+   const encoded=JSON.stringify(data,null,2)+'\n';
+   requireField(Buffer.byteLength(encoded)<=512*1024,'The proposal file is full. Shorten the text before saving.');
    if(bytes)await replaceFile(photoPath(dir,next.sha256),bytes);
-   try{await replaceFile(join(dir,'intake.json'),JSON.stringify(data,null,2)+'\n')}
+   try{await replaceFile(join(dir,'intake.json'),encoded)}
    catch(error){
     if(bytes&&previous?.sha256!==next.sha256)await unlink(photoPath(dir,next.sha256)).catch(()=>{});
     throw error;
