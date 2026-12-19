@@ -106,3 +106,7 @@ Allow partial operator proposals before a complete private collection is availab
 ### SOV-05 · inventory and private handoff · #33
 
 Support partial edits to categories, counts, reference rates and translated services. Reconcile affected inventory with Hotel DNA and align prices across required translations before submission. Preserve the pending revision and its provenance through review, inactive assembly and verification of the exported file. Keep activation, publication, offers and booking authority independent. Retain all G01–30 gates and earlier SOVEREIGN requirements.
+
+### SOV-05 · controlled private working versions · #34
+
+G03 / G20 / G22. Require authenticated project scope and a separately assigned reviewer before selecting a verified private revision. Bind the decision to the current property, site, authorized profile, evidence and exact files. Show changes before confirming a replacement or rollback. Keep the previous eligible selection, source records and decision history recoverable. Respect withdrawals throughout recovery. Treat the private working selection, approved collection, saved site and publication as separate states. Preserve all earlier gates.

@@ -74,3 +74,13 @@ The operator store is opt-in. [Setup and rollback](GENESIS_PROFILES.md). No acti
 | G01 / G03 | PARTIAL | aff551a, 882a624. Scoped room categories, capacity, area, reference prices and bilingual services. Independent proposals with reconciled counts and price parity. Amenities, category assets and wider content authoring remain. |
 | G05 / G09 / G12 | PARTIAL | 3f96c26, 3069e3a, 725c22e. Reviewed WebP decode and evidence checks, private assembly and exact draft verification. [Operator workflow](GENESIS_PROFILES.md#offline-operator-review). Actual rights, trusted identity, current site and adoption require independent checks. |
 | G20 / G21 | PARTIAL | [32 captures](VISUAL_ACCEPTANCE.md#genesis-inventory-review) and [PostgreSQL + Chromium](sovereign-05/inventory/postgres-studio.txt). Synthetic projects and identities only. Timed operator, physical devices, upstream auth and release gates remain open. |
+
+## SOV-05 · Draft #34 · controlled private adoption
+
+| Gate | State | Evidence and remaining work |
+| --- | --- | --- |
+| G03 / G05 / G09 | PARTIAL | 0c29b03, 1971be8. Shared deterministic projection, author and requester attribution, independent reviewer and validation of reviewed files. Human source and rights assessment remains necessary. |
+| G20 / G21 | PARTIAL | 55c2168 and 3ac19b5. [Joined PostgreSQL and Chromium exercise](sovereign-05/adoption/postgres-studio.txt), [visual comparisons](VISUAL_ACCEPTANCE.md#genesis-private-adoption), server-authorized scope and session revocation. No production or live identity acceptance. |
+| G22 | PARTIAL | a47709d. Working private revision, linked decision history, validated restore point, reset, explicit withdrawal markers, local concurrency and partial recovery checks. Full disaster recovery and published version rollback remain separate. |
+
+See the [operator guide](GENESIS_PROFILES.md#private-adoption-and-rollback) before enabling the optional private feature.

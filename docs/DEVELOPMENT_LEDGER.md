@@ -294,3 +294,7 @@ Retained 1e103bb with the owner amendments to SOV-02 and SOV-12. Added inline di
 ### SOV-05 · G22 · recovery and withdrawals
 
 After 3ac19b5 added explicit withdrawal markers, rejected missing or older intake against the decision journal, and checked removal of reviewer assignments and journal gaps. Node 22.24.0 passed 578/578 with 300 syntax checks, 33 SQL guards and local QR match. [Isolated PostgreSQL 16.16 and TLS Chromium](sovereign-05/adoption/postgres-studio.txt) passed again with three synthetic identities. No migration, production session or external identity provider. [Actions 50477674619](https://github.com/margaryanlabs/Atelvian/actions/runs/50477674619) recorded startup_failure with zero jobs. See [recovery boundaries](GENESIS_PROFILES.md#storage-and-recovery).
+
+### #34 checkpoint
+
+Implementation through a47709d. Saved [35 captures](VISUAL_ACCEPTANCE.md#genesis-private-adoption) with before and after comparisons at seven dimensions. Confirmed all image links. Public Chromium 4811 checks, trusted studio fixture matrix and [persistent PostgreSQL run](sovereign-05/adoption/postgres-studio.txt) were local. [Actions 50477843066](https://github.com/margaryanlabs/Atelvian/actions/runs/50477843066) on a47709d concluded startup_failure with zero jobs. No changes to external repositories, real hotel data, live grants or production. No deployment or PR merge.
