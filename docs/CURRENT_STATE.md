@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #34](https://github.com/margaryanlabs/Atelvian/pull/34)
+## Current implementation · [Draft #35](https://github.com/margaryanlabs/Atelvian/pull/35)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-content from #34 at 763521e. Implementation through d3069be. Fetch the current branch head for the evidence checkpoint. Preserve the #24–34 lineage, including the owner amendments at 1e103bb.
+
+* a7be974 adds independent, pending authorizations for original hotel stories and room descriptions. Amenities have stable positions, distinct names and matching guest terms per language. A room rename or removal blocks handoff of stale category material. Unused extensions leave prior draft projections intact.
+* 37fd85e and d3069be cover [content editing, private review and restoration](GENESIS_PROFILES.md#hotel-content-and-identity). Localized hotel and room copy, amenities, a complete WebP mark and scoped category imagery pass through the existing projection, version comparison and decision logic. Selection stays private. Existing saved pages, guest content, rates, offers, grants and publication are unchanged.
+* [49 captures](VISUAL_ACCEPTANCE.md#genesis-hotel-content) include the first and final compositions across seven dimensions. [Isolated PostgreSQL and Chromium](sovereign-05/content/postgres-studio.txt) exercised three synthetic actors, 12 changes, restoration from revision 15 to 5 and denial of the superseded photo. Local Node 22.24.0 release 584/584, media 4/4, three-property studio matrix and public Chromium 4811 checks. [Actions 50478856949](https://github.com/margaryanlabs/Atelvian/actions/runs/50478856949) on d3069be ended with startup_failure before any job started. WebKit, physical devices, real identities and owner acceptance remain open.
+
+## Parent implementation · [Draft #34](https://github.com/margaryanlabs/Atelvian/pull/34)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-adoption from #33 at 1883658. Implementation through a47709d. Fetch the remote head for the evidence checkpoint. Retain the SOV-02 and SOV-12 directives in 1e103bb and the full #24–33 lineage.
 

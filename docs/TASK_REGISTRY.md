@@ -84,3 +84,12 @@ The operator store is opt-in. [Setup and rollback](GENESIS_PROFILES.md). No acti
 | G22 | PARTIAL | a47709d. Working private revision, linked decision history, validated restore point, reset, explicit withdrawal markers, local concurrency and partial recovery checks. Full disaster recovery and published version rollback remain separate. |
 
 See the [operator guide](GENESIS_PROFILES.md#private-adoption-and-rollback) before enabling the optional private feature.
+
+## SOV-05 · Draft #35 · private hotel content
+
+| Gate | State | Evidence and remaining work |
+| --- | --- | --- |
+| G01 / G03 / G09 | PARTIAL | a7be974, 37fd85e. Independent EN/RU hotel story and room copy, amenity conditions, source checks, duplicate and translation checks. Additional locales and real source review remain open. |
+| G04 / G05 | PARTIAL | 37fd85e, d3069be. Full WebP mark and room photography tied to inventory positions and names. Separate category captions, approvals and focal position. No complete brand system or asset licensing claim. |
+| G20 / G21 / G22 | PARTIAL | [TLS browser with PostgreSQL](sovereign-05/content/postgres-studio.txt), [49 captures](VISUAL_ACCEPTANCE.md#genesis-hotel-content) and scoped rollback of the new material. Upstream identity, publication, physical devices and owner review remain open. |
+| G11 | PARTIAL | Existing page operations preserved. Section-level authoring is the next Factory priority. |

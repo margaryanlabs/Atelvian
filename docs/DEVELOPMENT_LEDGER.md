@@ -310,3 +310,7 @@ After a7be974 the studio accepts English and Russian hotel stories, amenity name
 ### SOV-05 · #35 · working profile composition
 
 Following 37fd85e grouped each reviewed room photograph with its category, rate and localized descriptions and moved the uncropped logo to the hotel identity. Preserved compact inventory for legacy versions. Local Node 22.24.0 release passed 584/584, 301 modules, 33 SQL guards and QR. Repeated [PostgreSQL and Chromium](sovereign-05/content/postgres-studio.txt) with placement assertions and the full rollback flow. Public Chromium 4811 checks passed before the final scope-specific private layout change. [Actions 50478701738](https://github.com/margaryanlabs/Atelvian/actions/runs/50478701738) reported startup_failure with zero jobs. Verified 344 and 720 CSS pixel room compositions using the same fictional profile.
+
+### #35 checkpoint
+
+Implementation through d3069be. Repeated the three-hotel studio exercise after the layout change. [Visual evidence](VISUAL_ACCEPTANCE.md#genesis-hotel-content) contains 49 checked links including the earlier layout and the revised room grouping. No physical device or WebKit acceptance. [Actions 50478856949](https://github.com/margaryanlabs/Atelvian/actions/runs/50478856949) reported startup_failure with zero jobs. Updated the master plan, active workstreams, registry, setup, compatibility and G11 continuation. No changes to SOMI INN, PROMPTENCE, live profiles, production or paid services.

@@ -110,3 +110,7 @@ Support partial edits to categories, counts, reference rates and translated serv
 ### SOV-05 · controlled private working versions · #34
 
 G03 / G20 / G22. Require authenticated project scope and a separately assigned reviewer before selecting a verified private revision. Bind the decision to the current property, site, authorized profile, evidence and exact files. Show changes before confirming a replacement or rollback. Keep the previous eligible selection, source records and decision history recoverable. Respect withdrawals throughout recovery. Treat the private working selection, approved collection, saved site and publication as separate states. Preserve all earlier gates.
+
+### SOV-05 · hotel content, categories and brand assets · #35
+
+Carry original hotel stories, amenities, room descriptions, scoped photographs and brand marks through source review, translation checks, private version selection and rollback. Keep each language independent. Bind room material to stable inventory positions and require rechecking after a category changes. Preserve the original image and complete mark. Keep guest instructions, booking authority, pricing changes, discovery evidence, public presentation and shared entitlements separate. Retain the G11 section authoring requirement and all earlier gates.
