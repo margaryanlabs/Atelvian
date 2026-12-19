@@ -20,3 +20,12 @@ test('runner uses only reviewed local image and destroys isolated container afte
 test('runner cleans up when a SQL fixture fails or fresh database check fails',async()=>{
  for(const patch of [{fail:true},{fresh:false}]){const f=fixture(patch);await assert.rejects(verifyIsolatedDB(f.opts));assert.deepEqual(f.calls.at(-1).a,['rm','-f',id]);}
 });
+test('optional integration exercise runs after serial fixtures, still cleans up on failure',async()=>{
+ const {opts,calls}=fixture();
+ await assert.rejects(verifyIsolatedDB({...opts,afterFixtures:async context=>{
+  assert.deepEqual(context,{id,db:'atelvian_test_isolated'});
+  assert.equal(calls.filter(x=>x.a[0]==='exec'&&x.a.includes('-f')).length,2);
+  throw Error('Integration interrupted');
+ }}),/Integration interrupted/);
+ assert.deepEqual(calls.at(-1).a,['rm','-f',id]);
+});
