@@ -23,3 +23,4 @@
 - Draft #36 through eca88be · ALPHA private G11 authoring and saved proofs. Continue G12 from this section-aware writer. Keep G21, SOV-24A, real identities and production isolated.
 - ALPHA SOV-05 G12 · feature/sovereign-factory-website from #36 at 9a5696e. Versioned private website, ordered sections, current grants and copy review. Preserve G11 proofs, public routes, shared authorization and publication boundaries.
 - Draft #37 through fdbaadf · G12 private rendering, website review and approved material withdrawal. The ALPHA guest view must preserve OMEGA runtime boundaries.
+- ALPHA G13 · feature/sovereign-factory-guest from #37 at 79ab0dc. Private hotel guide, localized property facts and read-only questions. Verified stays, QR issuance and guest operations remain separate.
