@@ -298,3 +298,19 @@ After 3ac19b5 added explicit withdrawal markers, rejected missing or older intak
 ### #34 checkpoint
 
 Implementation through a47709d. Saved [35 captures](VISUAL_ACCEPTANCE.md#genesis-private-adoption) with before and after comparisons at seven dimensions. Confirmed all image links. Public Chromium 4811 checks, trusted studio fixture matrix and [persistent PostgreSQL run](sovereign-05/adoption/postgres-studio.txt) were local. [Actions 50477843066](https://github.com/margaryanlabs/Atelvian/actions/runs/50477843066) on a47709d concluded startup_failure with zero jobs. No changes to external repositories, real hotel data, live grants or production. No deployment or PR merge.
+
+### SOV-05 · G01 / G03 / G05 / G09 · private content
+
+Continued from 763521e. Existing #28 brand.story and room descriptions now have separate, pending grants per language. Added structured amenity proposals, shared usage terms, scoped room description and photo slots, and a logo slot. The draft projection omits the content extension when empty to preserve previous evidence. Existing 39 Factory tests passed before adding the new cases. No change to active guest content.
+
+### SOV-05 · #35 · private authoring and restore
+
+After a7be974 the studio accepts English and Russian hotel stories, amenity names and conditions, category descriptions, WebP room images and a full logo. Verified all 43 Factory tests then added two cases for escaping and discarded room slots. The 11 inventory tests passed. The first PostgreSQL browser run stopped on a closed category chooser. The new check opens the chooser by keyboard before selecting the image. A repeated [PostgreSQL 16.16 run](sovereign-05/content/postgres-studio.txt) passed 18 migrations, 15 fixtures and the joined studio workflow including revision 15 with 12 changes and rollback to 5. The earlier three-property studio run and media tests 4/4 passed. [Actions 50478294062](https://github.com/margaryanlabs/Atelvian/actions/runs/50478294062) on a7be974 reported startup_failure with zero jobs. No live grant or public content changed.
+
+### SOV-05 · #35 · working profile composition
+
+Following 37fd85e grouped each reviewed room photograph with its category, rate and localized descriptions and moved the uncropped logo to the hotel identity. Preserved compact inventory for legacy versions. Local Node 22.24.0 release passed 584/584, 301 modules, 33 SQL guards and QR. Repeated [PostgreSQL and Chromium](sovereign-05/content/postgres-studio.txt) with placement assertions and the full rollback flow. Public Chromium 4811 checks passed before the final scope-specific private layout change. [Actions 50478701738](https://github.com/margaryanlabs/Atelvian/actions/runs/50478701738) reported startup_failure with zero jobs. Verified 344 and 720 CSS pixel room compositions using the same fictional profile.
+
+### #35 checkpoint
+
+Implementation through d3069be. Repeated the three-hotel studio exercise after the layout change. [Visual evidence](VISUAL_ACCEPTANCE.md#genesis-hotel-content) contains 49 checked links including the earlier layout and the revised room grouping. No physical device or WebKit acceptance. [Actions 50478856949](https://github.com/margaryanlabs/Atelvian/actions/runs/50478856949) reported startup_failure with zero jobs. Updated the master plan, active workstreams, registry, setup, compatibility and G11 continuation. No changes to SOMI INN, PROMPTENCE, live profiles, production or paid services.

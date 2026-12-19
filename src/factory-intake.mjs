@@ -1,4 +1,5 @@
 // Candidate edits are private operator notes, never approval records or SiteSpec input.
+import {categorySlots,categoryName,contentKey,contentRows,terms} from './factory-content.mjs';
 import {createHotelDNA} from './foundation.mjs';
 import {createHash,randomUUID} from 'node:crypto';
 import {writeFile,rename,unlink,mkdir,rmdir,readdir} from 'node:fs/promises';
@@ -13,7 +14,7 @@ import {IntakeProblem,requireField,commercialKey,commercialFields,catalog,handof
 export {IntakeProblem};
 export const contactLabels=Object.freeze({phone:'Phone',email:'Email',website:'Website'});
 export const stayLabels=Object.freeze({location:'Location',policy:'Hotel policy',breakfast:'Breakfast',checkout:'Check-out'});
-export const photoLabels=Object.freeze({hero:'Main cover',compact:'Mobile cover',rooms:'Rooms',interior:'Interior',exterior:'Exterior',restaurant:'Dining',services:'Services'});
+export const photoLabels=Object.freeze({hero:'Main cover',compact:'Mobile cover',rooms:'Rooms',interior:'Interior',exterior:'Exterior',restaurant:'Dining',services:'Services',logo:'Hotel logo',...categorySlots});
 export const focalPoints=['center','left','right','top','bottom'];
 const origins=['owner-provided','licensed','original-generated'];
 const classes=[...Object.keys(contactLabels),...['en','ru'].flatMap(lang=>Object.keys(stayLabels).map(k=>lang+'.'+k))];
@@ -62,7 +63,7 @@ async function readState(dir,id){
  }
  const data=JSON.parse(raw);
  check(data.schemaVersion===1&&data.propertyId===id&&Number.isSafeInteger(data.revision)&&data.revision>0);
- check(Object.keys(data.facts).every(k=>(classes.includes(k)||commercialKey(k))&&data.facts[k]?.approved===false));
+ check(Object.keys(data.facts).every(k=>(classes.includes(k)||commercialKey(k)||contentKey(k))&&data.facts[k]?.approved===false));
  check(Object.keys(data.photos).every(k=>Object.hasOwn(photoLabels,k)&&data.photos[k]?.approved===false));
  // An attributed withdrawal wins over a restored intake.json, including a
  // crash between recording the withdrawal and replacing the proposal file.
@@ -87,8 +88,8 @@ async function readState(dir,id){
 function update(data,f,bytes,at,siteVersion,property,profile){
  const profileRevision=profile?.revision??null;
  const item=commercialKey(f.key);
- const photo=Object.hasOwn(photoLabels,f.key);
- requireField(photo||item||classes.includes(f.key),'Choose a property field or photo slot.');
+ const photo=Object.hasOwn(photoLabels,f.key),copy=contentKey(f.key);
+ requireField(photo||item||copy||classes.includes(f.key),'Choose a property field or photo slot.');
  const group=photo?data.photos:data.facts;
  const previous=group[f.key];
  if(f.action==='discard'){
@@ -97,6 +98,10 @@ function update(data,f,bytes,at,siteVersion,property,profile){
  }else{
   requireField(f.action==='propose','Choose a supported action.');
   const entry={source:clean(f.source,240,'the source'),submittedAt:at,siteVersion,profileRevision,approved:false};
+  if(copy?.kind==='roomcopy'||Object.hasOwn(categorySlots,f.key)){
+   entry.category=categoryName(f.key,catalog(property,profile,data.facts));
+   requireField(entry.category,'Save this room category first, or discard the dependent proposal.');
+  }
   if(photo){
    requireField(focalPoints.includes(f.focus)&&origins.includes(f.origin)&&f.confirm==='yes','Check the origin, focus and private review permission.');
    requireField(bytes||previous,'Select a WebP to add this photograph.');
@@ -105,7 +110,16 @@ function update(data,f,bytes,at,siteVersion,property,profile){
    group[f.key]={...entry,...file,focus:f.focus,origin:f.origin,rights:clean(f.rights,240,'the rights reference'),alt:clean(f.alt,240,'the image description')};
   }else{
    requireField(!bytes,'Choose a photo slot before uploading.');
-   if(item){
+   if(copy){
+    if(copy.kind==='amenity'){
+     const slots=contentRows(profile,catalog(property,profile,data.facts),data.facts).amenitySlots;
+     requireField(slots.includes(copy.index),'Select an existing amenity or the next available position.');
+     requireField(Object.hasOwn(terms,f.terms),'Choose the amenity terms.');
+     entry.name=clean(f.name,100,'the amenity name');
+     entry.terms=f.terms;
+    }
+    group[f.key]={...entry,value:clean(f.value,700,'the description')};
+   }else if(item){
     const model=catalog(property,profile,data.facts);
     const slots=item.kind==='room'?model.roomSlots:model.serviceSlots;
     requireField(slots.includes(item.index),'Select an existing row or the next available position.');

@@ -1,6 +1,7 @@
 // Shared, deterministic projection. No filesystem, decoding or publication.
 import {createHash} from 'node:crypto';
 import {contactLabels,stayLabels} from './factory-intake.mjs';
+import {projectContent} from './factory-content.mjs';
 import {catalog} from './factory-inventory.mjs';
 
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -53,11 +54,11 @@ function assembleDraft(candidate,profile,model,dna){
   services.set(index,row);
  }
  const proposedMedia=Object.fromEntries(Object.entries(candidate.photos).map(([slot,p])=>[slot,{
-  file:slot+'.webp',alt:p.alt,focus:p.focus,source:p.source,origin:p.origin,sha256:p.sha256,approved:false
+  file:slot+'.webp',...(p.category?{category:p.category}:{}),alt:p.alt,focus:p.focus,source:p.source,origin:p.origin,sha256:p.sha256,approved:false
  }]));
  return {schemaVersion:1,kind:'private-profile-draft',state:'inactive',approved:false,
   propertyId:candidate.propertyId,siteVersion:candidate.siteVersion,collection:candidate.collection,
-  request:candidate.request,candidateSha256:digest(encode(candidate)),dna,contacts,stay,
+  request:candidate.request,candidateSha256:digest(encode(candidate)),dna,contacts,stay,...projectContent(profile,model,proposed),
   inventoryComplete:rooms.length>0&&model.total===dna.roomCount,rooms,services:[...services.values()],proposedMedia};
 }
 

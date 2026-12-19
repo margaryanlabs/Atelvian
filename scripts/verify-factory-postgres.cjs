@@ -88,6 +88,8 @@ async function exercise({id,db}){
   const collectionRoot=join(root,'collection');
   await mkdir(collectionRoot,{mode:0o700});
   const now=Date.now(),fixture=await fixtureProfile(collectionRoot,property,'signature',now);
+  const {issue}=await import('../src/private-collection/hotels.mjs');
+  await issue(fixture.dir,300000,now);
   const factoryProfiles=createFactoryProfiles({root:collectionRoot,bindings:[fixture.binding]});
   const intakeRoot=join(root,'intake');
   await mkdir(join(intakeRoot,propertyId),{recursive:true,mode:0o700});
@@ -164,18 +166,18 @@ async function exercise({id,db}){
   assert.equal(inactive.approved,false);
   const versions=url+'/versions';
   const reviewer=manager.page;
-  const capture=async name=>{
+  const capture=async (name,screen=reviewer)=>{
    const output=process.env.FACTORY_VERSION_QA;
    for(const [width,height] of [[1920,1080],[1440,960],[1280,800],[1024,768],[768,1024],[720,900],[673,841],[390,844],[360,740],[344,882],[320,700],[844,390]]){
-    await reviewer.setViewportSize({width,height});
-    await reviewer.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))});
-    assert.ok(await reviewer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow '+width);
+    await screen.setViewportSize({width,height});
+    await screen.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()}))});
+    assert.ok(await screen.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow '+width);
     if(output&&[1440,1280,768,720,390,344,320].includes(width)){
      await mkdir(output,{recursive:true});
-     await reviewer.screenshot({path:join(output,name+'-'+width+'.jpg'),fullPage:true,quality:85});
+     await screen.screenshot({path:join(output,name+'-'+width+'.jpg'),fullPage:true,quality:85});
     }
    }
-   await reviewer.setViewportSize({width:1440,height:960});
+   await screen.setViewportSize({width:1440,height:960});
   };
   assert.equal((await reviewer.goto(url)).status(),200);
   await reviewer.getByRole('link',{name:'Profile versions'}).click();
@@ -209,32 +211,96 @@ async function exercise({id,db}){
   await page.fill('[name=night]','640');
   await page.getByRole('button',{name:'Save proposal'}).click();
   await page.waitForURL('**&updated=6');
-  await page.getByRole('link',{name:'Review changes · 4'}).click();
+  async function propose(n,values,asset=null){
+   for(const [key,value] of Object.entries(values)){
+    const input=page.locator('[name='+key+']');
+    if(key==='terms'||key==='origin')await input.selectOption(value);
+    else await input.fill(value);
+   }
+   if(asset){
+    await page.setInputFiles('[name=photo]',join(__dirname,'fixtures/genesis',asset+'.webp'));
+    await page.locator('form:has([name=photo]) [name=confirm]').check();
+   }
+   await page.getByRole('button',{name:'Save proposal'}).click();
+   await page.waitForURL('**&updated='+n);
+  }
+  await page.getByRole('link',{name:'English'}).click();
+  await page.getByRole('link',{name:'Hotel story'}).click();
+  await propose(7,{value:'Each morning, the scent of warm bread drifts from the courtyard into the reading room.',source:'QA · Hotel editor'});
+  await page.getByRole('link',{name:'Edit RU version'}).click();
+  await propose(8,{value:'По утрам из внутреннего двора в библиотеку доносится аромат свежего хлеба.',source:'QA · Редактор'});
+  await capture('story',page);
+  await page.getByRole('link',{name:'Amenities'}).click();
+  await propose(9,{name:'Reading room',terms:'included',value:'The library opens onto the courtyard from 8 am until sunset.',source:'QA · Amenities'});
+  await page.getByRole('link',{name:'Review changes · 7'}).click();
+  assert.match(await page.locator('.inventory-issues').textContent(),/RU copy/);
+  assert.equal(await page.getByRole('button',{name:'Request private review'}).count(),0);
+  await page.getByRole('link',{name:'Amenities'}).click();
+  await page.getByRole('link',{name:'Edit RU version'}).click();
+  await propose(10,{name:'Библиотека',terms:'included',value:'Библиотека с выходом во двор открыта с 8 утра до заката.',source:'QA · Удобства'});
+  await capture('amenities',page);
+  await page.getByRole('link',{name:'Room details'}).click();
+  await propose(11,{value:'Tall windows overlook the courtyard.',source:'QA · Rooms'});
+  await page.getByRole('link',{name:'Edit RU version'}).click();
+  await propose(12,{value:'Высокие окна выходят во внутренний двор.',source:'QA · Номера'});
+  await page.locator('.inventory-picker summary').focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.intake-fields a[href$="category-0"]').click();
+  const rights={origin:'original-generated',rights:'Local QA only',source:'QA · Art direction'};
+  await propose(13,{...rights,alt:'Fictional terrace at sunset'},'lake');
+  const roomPhoto=origin+await page.locator('.intake-crops img').first().getAttribute('src');
+  assert.equal((await page.request.get(roomPhoto)).status(),200);
+  assert.equal((await other.page.request.get(roomPhoto)).status(),403);
+  await capture('category',page);
+  await page.getByRole('link',{name:'Photography'}).click();
+  await page.getByRole('link',{name:'Hotel logo'}).click();
+  await propose(14,{...rights,alt:'Juniper Court QA wordmark'},'juniper-mark');
+  await capture('mark',page);
+  await page.getByRole('link',{name:'Review changes · 12'}).click();
+  assert.equal(await page.locator('.intake-comparison').count(),12);
   await page.check('[name=confirm]');
   await page.getByRole('button',{name:'Request private review'}).click();
-  await page.waitForURL('**&updated=7');
+  await page.waitForURL('**&updated=15');
   await run('prepare');
-  const path7=join(outputRoot,propertyId,'revision-7','review.json');
-  const update=JSON.parse(await readFile(path7));
+  const path15=join(outputRoot,propertyId,'revision-15','review.json');
+  const update=JSON.parse(await readFile(path15));
   update.reviewer=manager.userId;
   for(const row of Object.values(update.checks)){
    row.sourceReference='QA independent review';
    if(Object.hasOwn(row,'rightsReference'))row.rightsReference='QA image rights';
    row.checkedAt=Date.now();
   }
-  await writeFile(path7,JSON.stringify(update));
+  await writeFile(path15,JSON.stringify(update));
   await run('assemble');
+  await run('verify-draft');
+  const assembled=JSON.parse(await readFile(join(outputRoot,propertyId,'revision-15','profile-draft.json')));
+  assert.equal(assembled.content['amenity.0.ru'].terms,'included');
+  assert.equal(assembled.content['roomcopy.0.en'].category,'Terrace suite');
+  assert.equal(assembled.content['story.ru'].approved,false);
+  assert.equal(assembled.proposedMedia['category-0'].category,'Terrace suite');
+  assert.equal(assembled.proposedMedia.logo.approved,false);
   await reviewer.goto(versions);
   assert.match(await reviewer.locator('.version-changes').textContent(),/From GEL 610To GEL 640/);
-  await apply('Accept revision 7','Revised reference rate');
+  await apply('Accept revision 15','Revised reference rate');
   assert.match(await reviewer.locator('.version-data').textContent(),/GEL 640/);
+  assert.match(await reviewer.locator('.version-data').textContent(),/Библиотека/);
+  const categoryURL=origin+await reviewer.locator('[data-slot=category-0] img').getAttribute('src');
+  assert.equal((await reviewer.request.get(categoryURL)).status(),200);
+  assert.equal((await other.page.request.get(categoryURL)).status(),403);
+  assert.equal(await reviewer.locator('.version-identity [data-slot=logo] img').count(),1);
+  assert.match(await reviewer.locator('.room-illustrated').textContent(),/Высокие окна/);
+  assert.match(await reviewer.locator('.room-illustrated').textContent(),/GEL 640/);
+  await capture('localized');
   await reviewer.getByRole('link',{name:'Restore point'}).click();
+  await reviewer.getByText('Compare 9 changes').click();
   assert.match(await reviewer.locator('.version-changes').textContent(),/From GEL 640To GEL 610/);
   await capture('restore');
   await apply('Restore revision 5','Return to earlier room rate');
   assert.match(await reviewer.locator('.version-data').textContent(),/GEL 610/);
   assert.doesNotMatch(await reviewer.locator('.version-data').textContent(),/GEL 640/);
   assert.equal(await reviewer.locator('#decisions li').count(),3);
+  assert.equal((await reviewer.request.get(categoryURL)).status(),403);
+  assert.doesNotMatch(await reviewer.locator('.version-data').textContent(),/Библиотека/);
   await capture('restored');
   await reviewer.getByText('Return to original profile').click();
   await apply('Restore original profile','Close the review');
@@ -245,7 +311,7 @@ async function exercise({id,db}){
   assert.equal((await reviewer.request.get(versions)).status(),403);
   await page.check('[name=confirm]');
   await page.getByRole('button',{name:'Withdraw request'}).click();
-  await page.waitForURL('**&updated=8');
+  await page.waitForURL('**&updated=16');
   await assert.rejects(run('verify'),/No current request/);
   await assert.rejects(run('verify-draft'),/No current request/);
   await page.getByRole('link',{name:'Photography'}).click();
@@ -259,7 +325,7 @@ async function exercise({id,db}){
   await application.revokeSession(session.token);
   for(const path of [url+'/intake',url+'/profile',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
-  console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');
+  console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, bilingual story, amenities, category photo and copy, logo, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{
   await browser?.close();
   server?.close();

@@ -1,8 +1,9 @@
+import {contentKey,categorySlots} from './factory-content.mjs';
 import {commercialKey} from './factory-inventory.mjs';
 import {renderIntake} from './factory-intake-view.mjs';
 import {IntakeProblem} from './factory-intake.mjs';
 
-const allowed=['csrf','stamp','action','key','value','origin','focus','source','rights','alt','confirm','name','count','guests','area','night','price','detail'];
+const allowed=['csrf','stamp','action','key','value','origin','focus','source','rights','alt','confirm','name','count','guests','area','night','price','detail','terms'];
 async function parse(req,csrf){
  const type=req.headers['content-type']??'';
  const format=type.split(';')[0].trim().toLowerCase(),multipart=format==='multipart/form-data';
@@ -63,7 +64,8 @@ export async function intakeRequest({req,res,parsed,session,origin,call,factoryP
   try{
    await intake.save(property,draft,profile,fields,bytes,actor?await actor():null);
    const removed=fields.action==='discard'&&commercialKey(fields.key);
-   const target=removed?(removed.kind==='room'?'room.0':'service.0.'+removed.lang):fields.key;
+   const orphan=fields.action==='discard'&&(contentKey(fields.key)||Object.hasOwn(categorySlots,fields.key));
+   const target=orphan?'review':removed?(removed.kind==='room'?'room.0':'service.0.'+removed.lang):fields.key;
    return redirect(parsed.pathname+'?field='+encodeURIComponent(target)+'&updated='+(snapshot.revision+1));
   }catch(error){
    if(error instanceof IntakeProblem){

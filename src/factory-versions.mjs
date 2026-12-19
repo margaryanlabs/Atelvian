@@ -1,3 +1,4 @@
+import {contentKey,contentText,contentTitle} from './factory-content.mjs';
 import {contactLabels,stayLabels,photoLabels} from './factory-intake.mjs';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const utc=at=>new Date(at).toISOString().slice(0,16).replace('T',' ')+' UTC';
@@ -23,6 +24,9 @@ function differences(current,target){
   for(const [lang,items] of Object.entries(d.stay))for(const [k,c] of Object.entries(items)){
    add(lang+'.'+k,stayLabels[k]+' · '+lang.toUpperCase(),c.value,c.source);
   }
+  for(const [key,r] of Object.entries(d.content??{})){
+   add(key,contentTitle(key,r),contentText(r,contentKey(key).lang),r.source,r.name??r.category);
+  }
   for(const [slot,img] of Object.entries(d.proposedMedia)){
    add('photo.'+slot,photoLabels[slot],img.alt+' · '+img.focus+' · '+img.origin,img.source,img.sha256);
   }
@@ -32,8 +36,8 @@ function differences(current,target){
  for(const id of new Set([...before.keys(),...after.keys()])){
   const a=before.get(id),b=after.get(id);
   if(a?.value===b?.value&&a?.source===b?.source&&a?.extra===b?.extra)continue;
-  const show=x=>x?esc(x.value)+(a?.source!==b?.source&&x.source?' · '+esc(x.source):''):'No value';
-  const photo=a&&b&&a.extra!==b.extra?' · File replaced':'';
+  const show=x=>x?esc((!id.startsWith('photo.')&&a?.extra!==b?.extra&&x.extra?x.extra+' · ':'')+x.value)+(a?.source!==b?.source&&x.source?' · '+esc(x.source):''):'No value';
+  const photo=id.startsWith('photo.')&&a&&b&&a.extra!==b.extra?' · File replaced':'';
   changes.push(`<li><strong>${esc((b??a).name)}${photo}</strong><span>From ${show(a)}</span><span>To ${show(b)}</span></li>`);
  }
  if(!changes.length)return '<p>The displayed profile values match the working version.</p>';
@@ -41,18 +45,31 @@ function differences(current,target){
  return changes.length>3?`<details><summary>Compare ${changes.length} changes</summary>${list}</details>`:list;
 }
 
-function details(d){
+function details(d,images){
  const price=n=>d.dna.currency+' '+n;
  const row=(title,body,item,lang='en')=>`<div lang="${esc(lang)}"><dt>${esc(title)}${item.changed?'<small lang="en">Edited</small>':''}</dt>
   <dd>${esc(body)}<small>${esc(item.source)}</small></dd></div>`;
  const section=(title,rows)=>rows.length?`<section><h3>${title}</h3><dl>${rows.join('')}</dl></section>`:'';
- const rooms=d.rooms.map(r=>row(r.name,`${quantity(r.count,'room')} · ${quantity(r.guests,'guest')} · ${r.area} m² · ${price(r.night)} per night`,r));
+ const rooms=d.rooms.map(r=>{
+  const specs=row(r.name,`${quantity(r.count,'room')} · ${quantity(r.guests,'guest')} · ${r.area} m² · ${price(r.night)} per night`,r);
+  const translations=['en','ru'].flatMap(lang=>{
+   const copy=d.content?.['roomcopy.'+r.index+'.'+lang];
+   return copy?[row('Description · '+lang.toUpperCase(),copy.value,copy,lang)]:[];
+  });
+  return {specs,translations,image:images['category-'+r.index]};
+ });
+ const inventory=rooms.some(r=>r.image||r.translations.length)?
+  '<section class="version-rooms"><h3>Rooms & reference rates</h3>'+rooms.map(r=>
+   `<article class="${r.image?'room-illustrated':'room-plain'}">${r.image??''}<dl>${r.specs}${r.translations.join('')}</dl></article>`).join('')+'</section>':
+   section('Rooms & reference rates',rooms.map(r=>r.specs));
  const services=d.services.flatMap(r=>Object.entries(r.translations).map(([lang,t])=>row(
   t.name+' · '+lang.toUpperCase(),price(r.price)+' · '+t.detail,t,lang)));
  const contacts=Object.entries(d.contacts).map(([key,c])=>row(contactLabels[key],c.value,c));
  const stay=Object.entries(d.stay).flatMap(([lang,fields])=>Object.entries(fields).map(([key,f])=>row(
   stayLabels[key]+' · '+lang.toUpperCase(),f.value,f,lang)));
- return '<div class="version-data">'+section('Rooms & reference rates',rooms)+section('Guest services',services)+
+ const localized=kind=>Object.entries(d.content??{}).filter(([k])=>contentKey(k).kind===kind).map(([k,r])=>row(contentTitle(k,r),contentText(r,contentKey(k).lang),r,contentKey(k).lang));
+ return '<div class="version-data">'+section('Hotel story',localized('story'))+section('Amenities',localized('amenity'))+
+  inventory+section('Guest services',services)+
   section('Contacts',contacts)+section('Stay information',stay)+'</div>';
 }
 
@@ -68,8 +85,11 @@ function versionView(base,v,csrf,show){
   <label>Reason for this decision<input name="reason" minlength="3" maxlength="240" required placeholder="Short, non-sensitive reference"></label>
   <label class="intake-confirm"><input type="checkbox" name="confirm" value="yes" required>${esc(confirmation)}</label>
   <button class="ga-button" type="submit">${esc(text)}</button></form>`;
- const photos=Object.entries(d?.proposedMedia??{}).map(([slot,p])=>`<figure data-focus="${esc(p.focus)}">
-  <img src="${path}/${identity}/${slot}.webp" alt="${esc(p.alt)}"><figcaption>${esc(photoLabels[slot])} · ${esc(p.source)}</figcaption></figure>`);
+ const images=Object.fromEntries(Object.entries(d?.proposedMedia??{}).map(([slot,p])=>[slot,
+  `<figure data-slot="${esc(slot)}" data-focus="${esc(p.focus)}"><img src="${path}/${identity}/${slot}.webp" alt="${esc(p.alt)}"${slot.startsWith('category-')?' loading="lazy"':''}>
+  <figcaption>${esc(p.category??photoLabels[slot])} · ${esc(p.source)}</figcaption></figure>`]));
+ const photos=Object.keys(images).filter(k=>k!=='logo'&&!k.startsWith('category-'))
+  .sort((a,b)=>Number(b==='hero')-Number(a==='hero')).map(k=>images[k]);
  let decision='';
  if(key==='pending')decision=form('accept','Accept revision '+n,'I reviewed the sources and usage rights for private studio use.');
  if(key==='previous')decision=form('rollback','Restore revision '+n,'Replace the working version with this earlier revision.');
@@ -84,7 +104,7 @@ function versionView(base,v,csrf,show){
  const rows=v.history.slice().reverse().map(r=>`<li><time datetime="${new Date(r.at).toISOString()}">${utc(r.at)}</time>
   <strong>${r.action==='accept'?'Accepted':'Restored'} · ${label(r.revision)}</strong><span>${esc(r.reason)}</span></li>`).join('');
  return `<article class="intake profile-versions">
-  <header><div><p class="ga-index">PROFILE VERSIONS · SITE V${v.siteVersion}</p><h1>${esc(v.name)}</h1></div>
+  <header><div class="version-identity">${images.logo??''}<div><p class="ga-index">PROFILE VERSIONS · SITE V${v.siteVersion}</p><h1>${esc(v.name)}</h1></div></div>
   <a class="ga-link" href="${base}/intake?field=review">Compare proposals</a><a class="ga-link" href="${base}">Return to editor</a></header>
   <nav class="intake-sections" aria-label="Profile versions">${nav}<a href="#decisions">Decision history</a></nav>
   ${notice}<div class="version-spread${photos.length?'':' version-text'}">
@@ -92,7 +112,7 @@ function versionView(base,v,csrf,show){
   <p>${status} Your saved site and guest-facing content stay unchanged.</p>
   ${key!=='current'?`<p>Current selection · ${label(v.selected)}</p>`:''}${changes}${decision}</section></div>
   ${photos.length>1?'<div class="version-photos">'+photos.slice(1).join('')+'</div>':''}
-  ${d?details(d):''}
+  ${d?details(d,images):''}
   <section id="decisions"><h2>Decision history</h2>${rows?'<ol>'+rows+'</ol>':'<p>No decisions recorded yet.</p>'}</section></article>`;
 }
 

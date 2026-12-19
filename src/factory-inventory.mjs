@@ -1,3 +1,4 @@
+import {contentIssues} from './factory-content.mjs';
 // The existing collection uses positional room and service rows. Keep positions
 // stable throughout a proposal, even when a translation is missing or removed.
 export class IntakeProblem extends Error {}
@@ -75,7 +76,8 @@ export function catalog(property,profile,facts){
 }
 export function handoffIssues(property,draft,profile,snapshot){
  const entries=[...Object.values(snapshot.facts),...Object.values(snapshot.photos)];
- const issues=catalog(property,profile,snapshot.facts).issues;
+ const model=catalog(property,profile,snapshot.facts);
+ const issues=[...model.issues,...contentIssues(property,profile,model,snapshot)];
  if(!entries.length)issues.push('Save a proposal first.');
  if(entries.some(row=>row.siteVersion!==draft.version||row.profileRevision!==(profile?.revision??null)))
   issues.push('Recheck and save changes made against an earlier site or profile.');

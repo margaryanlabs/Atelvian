@@ -34,3 +34,7 @@ Let the room photograph and current inventory count anchor the category list. Us
 ## Private version decisions
 
 Keep the property name and the selected revision distinct. Pair the proposed hotel photograph with a single decision. Preserve source captions and show a text-only layout when no photo is proposed. Put the current and target values above the reason field. Use explicit direction words, tabular figures and visible units. Larger comparisons expand in place. Provide a separate restore point, a labelled confirmation and a chronological history with UTC time, result and reason. Keep the narrow screen reading order and keyboard controls usable without motion or client scripts.
+
+## Hotel copy and category identity
+
+Keep the proposed language and its source next to a clearly labelled translation reference. Never silently switch languages to fill a missing value. Show the terms in the language of the hotel text. Give narrow screens a direct route to the editor. Preserve natural photo cropping for rooms and use the complete logo without a crop. Place the mark beside the property identity. Keep each room photograph with its own capacity, reference rate, descriptions and sources. Keep the compact inventory list when no category has editorial material.
