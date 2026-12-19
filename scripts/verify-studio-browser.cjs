@@ -32,6 +32,14 @@ async function run(){
    projects.push(r.property);
    return r;
   }
+  if(action==='owner.access')return foundation.getPropertyRole(actor,propertyId)==='owner';
+  if(action==='owner.snapshot'){
+   assert.equal(foundation.getPropertyRole(actor,propertyId),'owner');
+   const {currency}=foundation.getHotel(actor,propertyId).dna;
+   return {propertyId,currency,rooms:{total:0,occupied:0,inspection:0,dirty:0,ready:0},
+    pulse:{scope:'property',asOf:new Date().toISOString(),summary:{total:0,open:0,overdue:0,completed:0,cancelled:0}},
+    reservations:[{arrival:'2027-02-03',departure:'2027-02-06',currency,status:'confirmed',total:9000000000,paid:0}]};
+  }
   if(action==='hotel.get')return foundation.getHotel(actor,propertyId);
   if(action==='site.get')return foundation.getDraft(actor,propertyId);
   if(action==='site.save')return foundation.saveDraft(actor,propertyId,input.spec,input.version);
@@ -357,6 +365,18 @@ async function run(){
     await check();
     assert.equal(await page.locator('.menu nav a').count(),snapshot.pages.length);
    }
+   for(const view of ['overview','reservations','property']){
+    await page.goto(url+'/owner?version='+snapshot.version+'&view='+view);
+    assert.equal(await page.locator('body.owner.'+snapshot.collection).count(),1);
+    if(view!=='property')assert.ok((await page.locator('.balances').innerText()).includes(hotel.dna.currency+' 90000000.00'));
+    for(const [j,other] of projects.entries())if(i!==j){
+     assert.ok(!(await page.locator('body').textContent()).includes(other.dna.name));
+     assert.equal(await page.locator('img[src*="'+other.id+'"]').count(),0);
+    }
+    await check();
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+    await check();
+   }
    const guest=url+'/guest?version='+snapshot.version;
    await page.goto(guest+'&view=hotel&lang=en');
    assert.match(await page.locator('#desk').innerText(),new RegExp('qa-'+design+'@example.org'));
@@ -503,7 +523,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,ownerViews:3,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

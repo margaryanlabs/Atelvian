@@ -307,7 +307,7 @@ async function exercise({id,db}){
   assert.equal(await reviewer.locator('.version-spread h2').textContent(),'Original profile');
   assert.equal((await reviewer.request.get(stagedPhoto)).status(),403);
   assert.equal((await other.page.request.get(versions)).status(),403);
-  await require('./verify-factory-owner.cjs')({application,session,manager,other,propertyId});
+  await require('./verify-factory-owner.cjs')({application,session,manager,other,propertyId,page:await page.context().newPage(),url});
   await application.revokeSession(manager.session.token);
   assert.equal((await reviewer.request.get(versions)).status(),403);
   await page.check('[name=confirm]');
@@ -322,11 +322,11 @@ async function exercise({id,db}){
   const review=await (await page.request.get(url+'/profile')).text();
   assert.match(review,/qa-signature@example.org/);
   assert.doesNotMatch(review,/proposed@example.org|winter garden|GEL 610/);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
   await require('./verify-factory-sections.cjs')({page,other:other.page,origin,url,get,fixture});
   await require('./verify-factory-guest.cjs')({page,other:other.page,url,origin,get,fixture});
   await application.revokeSession(session.token);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
   console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, bilingual story, amenities, category photo and copy, logo, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{

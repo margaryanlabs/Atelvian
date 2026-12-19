@@ -368,3 +368,7 @@ The inset outline reached the disclosure marker. Restored the outside ring and a
 ### SOV-05 · G14 from eac3e28
 
 Audited /report, Owner Command, the public scenario, UNITY, CONTINUUM, SYNAPSE and existing grants. Added a restricted operational snapshot. The same SQL statement checks the owner role and reads room readiness, service aggregates and at most 500 latest reservations. No grant or schema change. Reused the confirmed booking and payment formula. Local targeted tests passed 16/16. The isolated PostgreSQL exercise accepted the owner and denied both an assigned project manager and an unrelated actor, including a forged input role.
+
+### G14 · Owner workspace on 9c65b09
+
+Mounted the read-only overview, filterable ledger and digital property review in the private studio. Shared the owner table, currency formatter and G12 theme. The initial TLS run passed at twelve Chromium sizes with five states. Three isolated synthetic properties passed at 200% root text on the narrow view. G11–G13 and the persistent studio exercise remained green. [First hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50519944198) ended before any jobs ran. Visual follow-up for the unpopulated ledger remains open.

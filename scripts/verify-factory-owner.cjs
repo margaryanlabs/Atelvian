@@ -1,6 +1,6 @@
 // Only called in the isolated PostgreSQL verifier. All records are fictional.
 const assert=require('node:assert/strict');
-module.exports=async function verifyOwner({application,session,manager,other,propertyId}){
+module.exports=async function verifyOwner({application,session,manager,other,propertyId,page,url}){
  const call=(token,action,input={})=>application.execute(token,{propertyId,action,input});
  const read=(action,input)=>call(session.token,action,input);
  assert.equal(await read('owner.access'),true);
@@ -11,6 +11,28 @@ module.exports=async function verifyOwner({application,session,manager,other,pro
  const empty=await read('owner.snapshot');
  assert.deepEqual(empty.reservations,[]);
  assert.equal(empty.rooms.total,0);
+ const output=process.env.FACTORY_OWNER_QA;
+ if(output)await require('node:fs/promises').mkdir(output,{recursive:true});
+ const {sizes,capture}=require('./factory-viewport.cjs')(page,output,'.mast nav');
+ const before=await read('site.get');
+ await page.goto(url+'/report');
+ await capture('before');
+ await page.goto(url);
+ await page.getByRole('link',{name:'Owner overview'}).press('Enter');
+ const overview=page.url();
+ assert.match(overview,/owner[?]version=/);
+ assert.match(await page.locator('.balances').innerText(),/No confirmed bookings/);
+ assert.match(await page.locator('.columns').innerText(),/No registered rooms/);
+ const response=await page.request.get(overview);
+ assert.equal(response.headers()['cache-control'],'no-store');
+ assert.match(response.headers()['x-robots-tag'],/noindex/);
+ assert.match(response.headers()['content-security-policy'],/form-action 'none'/);
+ for(const actor of [manager,other])assert.equal((await actor.page.request.get(overview)).status(),403);
+ assert.doesNotMatch(await (await manager.page.request.get(url)).text(),/Owner overview/);
+ assert.equal((await page.request.get(overview+'&propertyId='+propertyId)).status(),400);
+ assert.equal((await page.request.get(overview.replace('version='+before.version,'version=99'))).status(),409);
+ assert.equal((await page.request.post(overview)).status(),405);
+ await capture('empty');
  const type=await read('booking.type',{name:'QA courtyard',capacity:2,baseRate:18500});
  const room=await read('room.register',{typeId:type.id,label:'QA room A'});
  await read('room.inspect',{roomId:room.id,version:room.version});
@@ -32,4 +54,27 @@ module.exports=async function verifyOwner({application,session,manager,other,pro
  assert.equal(booking.paid,11000);
  assert.deepEqual(Object.keys(booking).sort(),['arrival','currency','departure','paid','status','total']);
  console.log('PASS · G14 · SQL owner gate, manager and unrelated identity denied, empty hotel, room inspection, request, confirmation and partial cash receipt');
+ await page.reload();
+ assert.match(await page.locator('.balances').innerText(),/GEL 370.00[\s\S]+GEL 110.00[\s\S]+GEL 260.00/);
+ assert.equal(await page.locator('main img').count(),1);
+ await capture('overview');
+ const activate=name=>page.getByRole('link',{name,exact:true}).press('Enter');
+ await activate('Review requests');
+ assert.equal(await page.locator('tbody tr').count(),1);
+ assert.match(await page.locator('tbody').innerText(),/Requested/);
+ await activate('All · 2');
+ assert.equal(await page.locator('tbody tr').count(),2);
+ assert.doesNotMatch(await page.content(),/QA private receipt|QA room A|qa-signature@example.org|workspace-demo/);
+ for(const internal of [first.id,type.id,room.id])assert.ok(!(await page.content()).includes(internal));
+ await capture('ledger');
+ await activate('Digital property');
+ await capture('property');
+ await activate('Open guest guide');
+ assert.match(page.url(),/guest[?]version=/);
+ await page.goBack();
+ await activate('Open owner report');
+ assert.match(page.url(),/\/report$/);
+ assert.deepEqual(await read('site.get'),before);
+ await page.close();
+ console.log('PASS · G14 · Private owner dashboard, five states × '+sizes.length+' Chromium sizes, filtered ledger, guest guide and owner report');
 };

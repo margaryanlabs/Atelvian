@@ -47,3 +47,30 @@ test('owner view rejects wrong property, incomplete pulse, unsafe amounts and in
  assert.throws(()=>read('',data,{...profile,propertyId:'other'}));
  assert.throws(()=>read('',data,profile,{...draft,propertyId:'other'}));
 });
+
+import {renderOwnerBrief} from '../src/factory-owner-view.mjs';
+import {ownerMoney} from '../src/owner-command.mjs';
+
+test('owner surfaces render only private navigation and escape hotel identity without echoing hidden material',()=>{
+ for(const view of ['overview','reservations','property']){
+  const html=renderOwnerBrief(read('&view='+view),profile);
+  assert.match(html,/Court &lt;script&gt;/);
+  assert.match(html,/noindex,nofollow/);
+  assert.equal(html.match(/<h1>/g).length,1);
+  assert.doesNotMatch(html,/workspace-demo|<script|<form|Sensitive copy|Private suite|private@|SECRET|undefined|QA private/);
+  assert.ok([...html.matchAll(/href="([^"]+)"/g)].every(m=>m[1]==='#brief'||m[1].startsWith('/studio/')));
+ }
+});
+test('ledger keeps exact minor units, labels the bounded window and separates empty results from zero',()=>{
+ assert.equal(ownerMoney(Number.MAX_SAFE_INTEGER,'GEL'),'GEL 90071992547409.91');
+ const empty=renderOwnerBrief(read('&view=reservations',{...data,reservations:[]}),profile);
+ assert.match(empty,/No confirmed bookings/);
+ assert.doesNotMatch(empty,/GEL 0.00/);
+ const window=read('&view=reservations&page=42',{...data,reservations:Array(500).fill({...booking,total:0,paid:0})});
+ assert.equal(window.ledger.length,8);
+ const html=renderOwnerBrief(window,profile);
+ assert.match(html,/Limited to the 500 latest reservations/);
+ assert.match(html,/GEL 0.00/);
+ assert.match(html,/Page 42 of 42/);
+ assert.doesNotMatch(html,/>Next</);
+});

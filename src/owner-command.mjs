@@ -17,13 +17,14 @@ const modules=[
 ];
 const statusLabels={confirmed:'Confirmed',requested:'Requested',cancelled:'Cancelled',unpaid:'Unpaid',partial:'Partially paid',paid:'Paid',not_required:'Not required',inspection_required:'Inspection required',ready:'Ready',dirty:'Needs cleaning',clean:'Clean',occupied:'Occupied',assigned:'Assigned',accepted:'Accepted',in_progress:'In progress',completed:'Completed',preview:'Private preview'};
 const word=x=>Object.hasOwn(statusLabels,x)?statusLabels[x]:'Not available';
-const money=(n,c)=>Number.isSafeInteger(n)&&/^[A-Z]{3}$/.test(c)?c+' '+(n/100).toFixed(2):'Not measured';
+export const ownerMoney=(n,c)=>Number.isSafeInteger(n)&&/^[A-Z]{3}$/.test(c)?c+' '+(n<0?'-':'')+(BigInt(Math.abs(n))/100n)+'.'+String(Math.abs(n)%100).padStart(2,'0'):'Not measured';
+const money=ownerMoney;
 const metric=(label,value,note='')=>'<article class="owner-metric"><p>'+e(label)+'</p><strong>'+e(value)+'</strong><small>'+e(note)+'</small></article>';
 const button=(href,label,cls='ga-button')=>'<a class="'+cls+'" href="'+e(href)+'">'+e(label)+' <span aria-hidden="true">→</span></a>';
 const empty=(title,copy)=>'<div class="owner-empty"><h3>'+e(title)+'</h3><p>'+e(copy)+'</p></div>';
 const panel=(title,body,sub='')=>'<section class="owner-panel"><div class="owner-panel-head"><div><h2>'+e(title)+'</h2>'+(sub?'<p>'+e(sub)+'</p>':'')+'</div></div>'+body+'</section>';
 // The same cells back the wide ledger and its stacked, narrow presentation.
-function table(headers,rows){
+export function ownerTable(headers,rows){
  const heading=headers.map(x=>'<th scope="col" role="columnheader">'+e(x)+'</th>').join('');
  const format=value=>e(value).replace(/\b\d{4}-\d{2}-\d{2}\b/g,date=>'<time datetime="'+date+'">'+date+'</time>');
  const body=rows.map(row=>'<tr role="row">'+row.map((value,i)=>
@@ -31,6 +32,7 @@ function table(headers,rows){
  ).join('')+'</tr>').join('');
  return '<div class="owner-table-scroll" tabindex="0" role="region" aria-label="'+e(headers.join(', '))+'"><table role="table"><thead role="rowgroup"><tr role="row">'+heading+'</tr></thead><tbody role="rowgroup">'+body+'</tbody></table></div>';
 }
+const table=ownerTable;
 const queues=['all','requested','assigned','accepted','in_progress','completed'];
 function serviceQueue(tasks,rooms,query){
  const selected=new URLSearchParams(query).get('queue');
