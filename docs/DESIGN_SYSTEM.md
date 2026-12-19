@@ -26,3 +26,7 @@ Keep the approved site direction in the editor. Use the studio's ink, warm paper
 ## Private proposal review
 
 A proposal and an approved value occupy separate labeled positions. On large screens, place the photograph and its companion crop left of a single form column. Keep the source and rights input wide enough to read. The small-screen reading order is subject, comparison, controls. Provide landscape and portrait guides, preserve focal position when returning to the review, and keep each language independent. A visible status identifies a pending save. Confirmation to discard applies only to the selected field. This workspace uses native forms with no required animation or new client library.
+
+## Inventory and services
+
+Let the room photograph and current inventory count anchor the category list. Use the approved slot for this property or a text-only panel. Preserve the studio palette, form column and visible currency. Mark the selected row by both inset rule and background. Distinguish proposed and approved quantities in text. Keep prices in tabular figures. Group each service by language with matching price units. In the comparison view place the locale in the section label and keep the service title readable. Use a collapsible chooser for long lists and retain a keyboard path directly to the form.

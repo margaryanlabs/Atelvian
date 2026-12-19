@@ -66,3 +66,11 @@ G20 database evidence · [PostgreSQL 16.16](sovereign-05/profiles/postgres-16.tx
 | G20 / G21 | PARTIAL | 9768bda. [Real PostgreSQL, vault, cookies and browser forms](sovereign-05/intake/postgres-studio.txt) in isolated QA. Upstream identities synthetic. No release, live invitations, timed operator acceptance or hardware sign-off. |
 
 The operator store is opt-in. [Setup and rollback](GENESIS_PROFILES.md). No activation or change to SOV-24A policy.
+
+## SOV-05 · Draft #33 · GENESIS inventory
+
+| Gate | State | Evidence and remaining work |
+| --- | --- | --- |
+| G01 / G03 | PARTIAL | aff551a, 882a624. Scoped room categories, capacity, area, reference prices and bilingual services. Independent proposals with reconciled counts and price parity. Amenities, category assets and wider content authoring remain. |
+| G05 / G09 / G12 | PARTIAL | 3f96c26, 3069e3a, 725c22e. Reviewed WebP decode and evidence checks, private assembly and exact draft verification. [Operator workflow](GENESIS_PROFILES.md#offline-operator-review). Actual rights, trusted identity, current site and adoption require independent checks. |
+| G20 / G21 | PARTIAL | [32 captures](VISUAL_ACCEPTANCE.md#genesis-inventory-review) and [PostgreSQL + Chromium](sovereign-05/inventory/postgres-studio.txt). Synthetic projects and identities only. Timed operator, physical devices, upstream auth and release gates remain open. |

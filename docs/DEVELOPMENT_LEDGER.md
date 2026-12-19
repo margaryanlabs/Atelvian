@@ -253,3 +253,24 @@ Added a side-by-side proposal summary with approved sources, pending entries, ed
 
 ### #32 checkpoint
 Implementation through c47f562. Public Chromium regression 4811 checks, zero failures. GitHub [Actions 50447410909](https://github.com/margaryanlabs/Atelvian/actions/runs/50447410909) reported startup_failure before any job started. All evidence is local. Handoff in CURRENT_STATE, TASK_REGISTRY, NEXT_ACTIONS and GENESIS_PROFILES. No active test container, new production service, real hotel data, external send, merge or deployment.
+
+### SOV-05 · structured inventory and service proposals
+Resumed at 520d54f. Baseline three-property Chromium exercise passed. Added positional room categories and localized services to the existing scoped intake with the #28 integer price and capacity bounds. Hotel DNA supplies the currency and target room count. Partial work is allowed. Duplicates, missing positions, mismatched totals and service translations require correction before handoff. First inventory and intake tests 10/10. The approved reader, roles and published behavior are unchanged.
+
+### SOV-05 · #33 · workspace and review request
+After aff551a the private operator editor supports a room split, counts and reference rates, service prices and locale-specific descriptions. The request stores an explicit revision on the pending manifest only. Changes withdraw it and operators can also withdraw without losing entries. Eleven targeted tests and the three-property TLS browser matrix passed. Chromium exercised an initial 16/18 mismatch, reconciliation to 18/18, a bilingual menu price correction and a six-entry review request followed by withdrawal. No approved data changed.
+
+### SOV-05 · G03 / G05 / G09 / G20 · inactive review package
+Following 882a624, added the offline prepare and verify commands in scripts/factory-candidate.mjs. The package holds the submitted changes only, with no access grant, template or live activation. Full WebP decode, independent per-entry source references, photo rights references, review expiry and the still-current request are checked. The Node 22.24 release passed 570/570, 296 syntax and 33 SQL source checks plus QR. Offline media tests 4/4. The [PostgreSQL run](sovereign-05/inventory/postgres-studio.txt) passed 18 migrations, 15 fixtures and the additional TLS Chromium flow with two synthetic actors. It exercised a room rate and service edit, missing photo rights, completed synthetic review and withdrawal. No production connection or real owner approval.
+
+### SOV-05 · #33 · assemble a private profile draft
+
+After 3f96c26 the offline assemble command rechecks the current submission, evidence and image bytes before writing a separate profile-draft.json once. The active profile remains untouched and every approval starts false. Added a jump to the form for long inventories, a 40-category case and a clearer locale label in review. Verified with Node 22.24.0 (571/571, 296 modules, 33 SQL checks and QR), Pillow (4/4), the three-property Chromium matrix, 4811 public Chromium checks and the [joined PostgreSQL exercise](sovereign-05/inventory/postgres-studio.txt) including assembly and withdrawal. [Actions 50451018501](https://github.com/margaryanlabs/Atelvian/actions/runs/50451018501) on 3f96c26 returned startup_failure with zero jobs. Review evidence is a manual attestation, with the saved version supplied by the trusted operator.
+
+### SOV-05 · #33 · verify exported draft
+
+3069e3a saved the private draft. Added a separate verify-draft action to check that exported file against the current reconstructed projection. The regression covers a missing file, a changed price, an exact match and a withdrawn request. Repeated Node 22.24.0 release 572/572 and the [PostgreSQL and Chromium exercise](sovereign-05/inventory/postgres-studio.txt) with assembly, verification and revocation. [Actions 50451364854](https://github.com/margaryanlabs/Atelvian/actions/runs/50451364854) on 3069e3a stopped before any job started.
+
+### #33 checkpoint
+
+Implementation through 725c22e. [Visual comparison](VISUAL_ACCEPTANCE.md#genesis-inventory-review) includes 32 checked links and the locale label correction. Public Chromium passed 4811 checks on the final UI. [Actions 50451497115](https://github.com/margaryanlabs/Atelvian/actions/runs/50451497115) returned startup_failure with zero jobs. Updated the master plan, workstreams, registry, current state, rollback and remaining gates. No production or client data, external delivery, merge or deployment.

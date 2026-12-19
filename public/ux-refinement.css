@@ -1277,3 +1277,44 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
  .intake .intake-sections a:last-child{grid-column:1/-1;margin:0}
  .intake-comparison{grid-template-columns:minmax(0,1fr);gap:1.8rem}
 }
+
+/* GENESIS · inventory and localized services */
+.intake .intake-catalog{position:static}
+.intake .intake-sections{column-gap:clamp(1rem,2vw,1.75rem)}
+.intake .intake-fields a{max-width:100%;overflow-wrap:anywhere}
+.inventory-lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);color:#fffdf8;background:#142c25;overflow:hidden}
+.inventory-lead.inventory-plain{grid-template-columns:1fr}
+.inventory-lead img{display:block;width:100%;height:100%;min-height:260px;object-fit:cover}
+.inventory-lead>div{align-self:center;padding:clamp(1.35rem,2.8vw,2.8rem)}
+.inventory-lead .ga-index{color:#e4cda5}
+.intake .inventory-lead h2{color:inherit;font-size:clamp(2.2rem,3.6vw,3.7rem);margin:.45em 0 0}
+.inventory-total{border-top:1px solid #e4cda55e;margin-top:1.7rem;padding-top:1.2rem;display:grid;gap:.35rem}
+.inventory-total b{font:400 1.95rem Georgia,serif;letter-spacing:-.035em}
+.inventory-total span{font-size:.88rem;color:#e4cda5;line-height:1.5}
+.inventory-list{padding:0;margin:1.25rem 0;list-style:none}
+.inventory-list li{border-top:1px solid var(--line)}
+.inventory-list li:last-child{border-bottom:1px solid var(--line)}
+.intake .inventory-list a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem;align-items:baseline;padding:1.25rem .8rem;text-decoration:none;color:var(--ink)}
+.inventory-list .selected a{box-shadow:inset 3px 0 var(--ink);background:var(--paper)}
+.inventory-list a:hover span{text-decoration:underline;text-underline-offset:.2em}
+.inventory-list span{font:400 clamp(1.35rem,1.9vw,2rem)/1.2 Georgia,serif;letter-spacing:-.035em}
+.inventory-list strong{font-variant-numeric:tabular-nums;font-size:1rem}
+.inventory-list small{grid-column:1/-1;line-height:1.5}
+.inventory-note,.inventory-list small,.intake p.inventory-source{font-size:.92rem;color:#554e44}
+.intake p.inventory-source{border-left:2px solid #937347;padding-left:1rem;line-height:1.65}
+.inventory-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:end}
+.inventory-issues,.inventory-ready{padding:1.2rem 1.4rem;background:var(--ink);color:var(--paper);line-height:1.55}
+.inventory-issues{padding-left:2.5rem}
+.inventory-issues li+li{margin-top:.6rem}
+.intake .inventory-send{border-top:1px solid var(--line);padding-top:1.6rem;justify-items:start}
+.intake .inventory-send button{max-width:22rem}
+@media(max-width:560px){
+ .inventory-lead{grid-template-columns:minmax(0,1fr)}
+ .inventory-lead img{min-height:0;aspect-ratio:2.2;height:auto}
+ .inventory-total{margin-top:1rem;padding-top:.8rem}
+ .intake .inventory-list a{grid-template-columns:minmax(0,1fr)}
+ .intake nav.intake-sections{column-gap:.6rem}
+}
+.inventory-picker{border-block:1px solid var(--line)}
+.intake .inventory-picker summary{display:list-item;padding:.9rem 0;line-height:1.5;cursor:pointer;font-weight:600}
+.intake .inventory-picker a,.intake .inventory-picker summary{overflow-wrap:anywhere}

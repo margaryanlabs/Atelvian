@@ -158,3 +158,21 @@ Chromium 156.0.8078.79, Linux, local TLS, reduced motion. Juniper Court v5 and t
 | 320x700 | [Approved](sovereign-05/intake/intake-before-320.jpg) | [Crops](sovereign-05/intake/intake-after-320.jpg) | [Breakfast](sovereign-05/intake/intake-ru-320.jpg) | [Compare](sovereign-05/intake/intake-comparison-320.jpg) |
 
 Checked horizontal fit, target heights, decoded photography, keyboard entry, current focus and project isolation. Extra checks at 1920×1080, 1024×768, 673×841, 360×740 and 844×390. At 720 the two versions remain side by side. At 344 they stack with visible source labels. Fold viewports were simulated. Hardware, assistive technology and final operator review remain open. The joined PostgreSQL verification exercises access and persistence separately from these visual captures.
+
+## GENESIS inventory review
+
+Draft #33 adds room categories and translated services to the private studio. At 520d54f the comparison covered contacts, stay details and photos. See the earlier [desktop](sovereign-05/inventory/intake-comparison-1440.jpg), [open Fold](sovereign-05/inventory/intake-comparison-720.jpg) and [closed Fold](sovereign-05/inventory/intake-comparison-344.jpg) views. The paired room captures below compare the approved and edited states of the new workspace.
+
+The inventory count stays near the property image. The active row uses an inset rule and a contrasting surface. Figures retain the property currency. A long chooser collapses and a keyboard link skips directly to the form. The [first comparison](sovereign-05/inventory/first-review-1440.jpg) let the language code wrap away from the service title. The final review moves EN and RU into the section label, with source and price next to each value. On narrow screens the comparison stacks in reading order.
+
+| CSS viewport | Approved inventory | Proposed inventory | Russian service | Review request |
+| --- | --- | --- | --- | --- |
+| 1440x960 | [Before](sovereign-05/inventory/rooms-approved-1440.jpg) | [After](sovereign-05/inventory/rooms-proposed-1440.jpg) | [RU](sovereign-05/inventory/service-proposed-1440.jpg) | [Handoff](sovereign-05/inventory/inventory-review-1440.jpg) |
+| 1280x800 | [Before](sovereign-05/inventory/rooms-approved-1280.jpg) | [After](sovereign-05/inventory/rooms-proposed-1280.jpg) | [RU](sovereign-05/inventory/service-proposed-1280.jpg) | [Handoff](sovereign-05/inventory/inventory-review-1280.jpg) |
+| 768x1024 | [Before](sovereign-05/inventory/rooms-approved-768.jpg) | [After](sovereign-05/inventory/rooms-proposed-768.jpg) | [RU](sovereign-05/inventory/service-proposed-768.jpg) | [Handoff](sovereign-05/inventory/inventory-review-768.jpg) |
+| 720x900 | [Before](sovereign-05/inventory/rooms-approved-720.jpg) | [After](sovereign-05/inventory/rooms-proposed-720.jpg) | [RU](sovereign-05/inventory/service-proposed-720.jpg) | [Handoff](sovereign-05/inventory/inventory-review-720.jpg) |
+| 390x844 | [Before](sovereign-05/inventory/rooms-approved-390.jpg) | [After](sovereign-05/inventory/rooms-proposed-390.jpg) | [RU](sovereign-05/inventory/service-proposed-390.jpg) | [Handoff](sovereign-05/inventory/inventory-review-390.jpg) |
+| 344x882 | [Before](sovereign-05/inventory/rooms-approved-344.jpg) | [After](sovereign-05/inventory/rooms-proposed-344.jpg) | [RU](sovereign-05/inventory/service-proposed-344.jpg) | [Handoff](sovereign-05/inventory/inventory-review-344.jpg) |
+| 320x700 | [Before](sovereign-05/inventory/rooms-approved-320.jpg) | [After](sovereign-05/inventory/rooms-proposed-320.jpg) | [RU](sovereign-05/inventory/service-proposed-320.jpg) | [Handoff](sovereign-05/inventory/inventory-review-320.jpg) |
+
+Chromium 156.0.8078.79 ran the three-project studio fixture at these seven viewports plus 1920×1080, 1024×768, 673×841, 360×740 and 844×390. The fictional Juniper Court exercise showed the discrepancy at 16 of 18 rooms, restored the count with two Garden studios and aligned both breakfast prices at GEL 70. The operator submitted six changes and withdrew the request. All numbers are test data. The separate PostgreSQL exercise used two synthetic identities. Fold sizes simulate CSS viewports only. Physical hinge, device keyboard, real owner review and timed authoring remain open.
