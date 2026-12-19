@@ -307,6 +307,7 @@ async function exercise({id,db}){
   assert.equal(await reviewer.locator('.version-spread h2').textContent(),'Original profile');
   assert.equal((await reviewer.request.get(stagedPhoto)).status(),403);
   assert.equal((await other.page.request.get(versions)).status(),403);
+  await require('./verify-factory-owner.cjs')({application,session,manager,other,propertyId});
   await application.revokeSession(manager.session.token);
   assert.equal((await reviewer.request.get(versions)).status(),403);
   await page.check('[name=confirm]');

@@ -45,6 +45,29 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
   if(n<1||n>90||!['direct_website','direct_phone','walk_in','ota','other','unknown'].includes(channel)||Object.keys(i).some(k=>!['typeId','arrival','departure','guests','requestKey','channel'].includes(k)))throw Error('Invalid request');
   return scalar(a,'SELECT atl_private.continuum_request($1::uuid,$2::uuid,$3::date,$4::date,$5::integer,$6::text,$7::text) AS result',[requireId(p),requireId(i.typeId),arrival,departure,bounded(i.guests,1,20),label(i.requestKey,120),channel],'reservations')
  }
+ // Navigation is a hint only. The actual read enforces the same owner
+ // membership in the statement that takes the operational snapshot.
+ const ownerScope="FROM atl_private.properties p WHERE p.id=$1::uuid AND atl_private.has_role(p.org_id,p.id,array['owner'])";
+ function ownerAccess(a,p){
+  return scalar(a,'SELECT EXISTS (SELECT 1 '+ownerScope+') AS result',[requireId(p)]);
+ }
+ async function ownerSnapshot(a,p){
+  const result=await scalar(a,`SELECT jsonb_build_object(
+   'propertyId',p.id,'currency',p.currency,'pulse',atl_private.synapse_pulse(p.id),
+   'rooms',(SELECT jsonb_build_object('total',count(*),
+    'ready',count(*) filter(where readiness='ready'),
+    'inspection',count(*) filter(where readiness='inspection_required'),
+    'dirty',count(*) filter(where readiness='dirty'),
+    'occupied',count(*) filter(where readiness='occupied'))
+    FROM atl_private.rooms WHERE property_id=p.id AND org_id=p.org_id),
+   'reservations',(SELECT coalesce(jsonb_agg(jsonb_build_object(
+    'arrival',b->'arrival','departure',b->'departure','currency',b->'currency',
+    'total',b->'total','paid',b->'paid','status',b->'status') ORDER BY pos),'[]'::jsonb)
+    FROM jsonb_array_elements(atl_private.continuum_list(p.id)) WITH ORDINALITY AS ledger(b,pos))
+   ) AS result ${ownerScope}`,[requireId(p)]);
+  if(!result||result.propertyId!==p)throw Error('Access denied');
+  return result;
+ }
  function list(a,p){return scalar(a,'SELECT atl_private.continuum_list($1::uuid) AS result',[requireId(p)])}
  function assignTask(a,p,i){return scalar(a,'SELECT atl_private.flow_assign($1::uuid,$2::uuid,$3::uuid,$4::integer) AS result',[requireId(p),requireId(i.taskId),requireId(i.workerId),version(i.version)])}
  function advanceTask(a,p,i){if(!['accepted','in_progress','completed'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.flow_advance($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.taskId),version(i.version),i.status])}
@@ -58,5 +81,5 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  function serviceActive(a,p,i){if(typeof i.active!=='boolean')throw Error('Invalid active flag');return scalar(a,'SELECT atl_private.aurora_active($1::uuid,$2::uuid,$3::integer,$4::boolean) AS result',[requireId(p),requireId(i.serviceId),version(i.version),i.active])}
  function orderTransition(a,p,i){if(!['accepted','declined','fulfilled','cancelled'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.aurora_transition($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.orderId),version(i.version),i.status])}
  function commerceReport(a,p){return scalar(a,'SELECT atl_private.aurora_report($1::uuid) AS result',[requireId(p)])}
- return Object.freeze({confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,serviceActive,orderTransition,commerceReport})
+ return Object.freeze({ownerAccess,ownerSnapshot,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,serviceActive,orderTransition,commerceReport})
 }

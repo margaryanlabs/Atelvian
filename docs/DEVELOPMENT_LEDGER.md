@@ -364,3 +364,7 @@ The inset outline reached the disclosure marker. Restored the outside ring and a
 ### SOV-05 · Draft #38 handoff from 5888616
 
 [42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-guest-guide). Local Node 603/603, media 4/4, public Chromium 4811/4811, three synthetic hotels, four locales and disposable PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50519011610) stopped at startup with zero jobs. Verified 43 evidence paths. Audited the G14 entry points. The existing studio report uses private-growth-report. The public owner-experience creates an independent reference scenario. The persistent bridge_projects in migration 014 lists owner and manager projects, and unity_properties in 015 includes additional staff roles. Neither listing proves exclusive ownership. Preserve the current scope and obtain authoritative role checks for any restricted data. No merge, deployment or real property change.
+
+### SOV-05 · G14 from eac3e28
+
+Audited /report, Owner Command, the public scenario, UNITY, CONTINUUM, SYNAPSE and existing grants. Added a restricted operational snapshot. The same SQL statement checks the owner role and reads room readiness, service aggregates and at most 500 latest reservations. No grant or schema change. Reused the confirmed booking and payment formula. Local targeted tests passed 16/16. The isolated PostgreSQL exercise accepted the owner and denied both an assigned project manager and an unrelated actor, including a forged input role.
