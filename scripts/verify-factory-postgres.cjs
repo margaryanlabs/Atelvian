@@ -150,6 +150,7 @@ async function exercise({id,db}){
   await writeFile(checklist,JSON.stringify(evidence));
   assert.deepEqual(await run('verify'),{revision:5,changes:4,state:'inactive',reviewChecked:true});
   await run('assemble');
+  assert.match((await run('verify-draft')).draftSha256,/^[0-9a-f]{64}$/);
   const inactive=JSON.parse(await readFile(join(folder,'profile-draft.json')));
   assert.equal(inactive.rooms[0].night,610);
   assert.equal(inactive.contacts.email.value,'proposed@example.org');
@@ -160,6 +161,7 @@ async function exercise({id,db}){
   await page.getByRole('button',{name:'Withdraw request'}).click();
   await page.waitForURL('**&updated=6');
   await assert.rejects(run('verify'),/No current request/);
+  await assert.rejects(run('verify-draft'),/No current request/);
   await page.getByRole('link',{name:'Photography'}).click();
   const currentPhoto=origin+await page.locator('.intake-crops img').first().getAttribute('src');
   assert.equal((await page.request.get(currentPhoto)).status(),200);
@@ -171,7 +173,7 @@ async function exercise({id,db}){
   await application.revokeSession(session.token);
   for(const path of [url+'/intake',url+'/profile',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
-  console.log('PASS · persistent studio · two synthetic identities · onboarding, email, WebP, room and service, inactive assembly, withdrawal, unchanged proof, owner boundary and revoked session');
+  console.log('PASS · persistent studio · two synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{
   await browser?.close();
   server?.close();

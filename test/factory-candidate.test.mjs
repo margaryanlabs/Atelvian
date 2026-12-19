@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,readFile,writeFile,rm,unlink,readdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {candidateReview} from '../scripts/factory-candidate.mjs';
@@ -100,4 +101,29 @@ test('candidate packaging requires a full image decode and cleans failed output'
  await save(request);
  await assert.rejects(run('prepare'),/decode failed/);
  await assert.rejects(readdir(dir),{code:'ENOENT'});
+});
+
+test('verify-draft requires an unchanged inactive projection and a current review request',async t=>{
+ const {run,save,dir}=await setup(t,false);
+ await save({...room,count:'18'});
+ await save(request);
+ await run('prepare');
+ const path=join(dir,'review.json');
+ const review=JSON.parse(await readFile(path));
+ review.reviewer='QA reviewer';
+ review.checks[room.key]={sourceReference:'QA inventory check',checkedAt:start,expiresAt:null};
+ await writeFile(path,JSON.stringify(review));
+ await assert.rejects(run('verify-draft'),{code:'ENOENT'});
+ await run('assemble');
+ const file=join(dir,'profile-draft.json');
+ const bytes=await readFile(file);
+ assert.equal((await run('verify-draft')).draftSha256,createHash('sha256').update(bytes).digest('hex'));
+ const changed=JSON.parse(bytes);
+ changed.rooms[0].night=1;
+ await writeFile(file,JSON.stringify(changed,null,2)+'\n');
+ await assert.rejects(run('verify-draft'),/differs/);
+ assert.equal(JSON.parse(await readFile(file)).rooms[0].night,1);
+ await writeFile(file,bytes);
+ await save({...request,action:'withdraw'});
+ await assert.rejects(run('verify-draft'),/No current request/);
 });

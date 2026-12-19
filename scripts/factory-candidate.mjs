@@ -84,7 +84,7 @@ function assembleDraft(candidate,profile,model,dna){
 }
 
 export async function candidateReview({action,propertyId,siteVersion,slug,intakeRoot,collectionRoot,outputRoot,now=Date.now}){
- check(['prepare','verify','assemble'].includes(action)&&Number.isSafeInteger(siteVersion)&&siteVersion>0);
+ check(['prepare','verify','assemble','verify-draft'].includes(action)&&Number.isSafeInteger(siteVersion)&&siteVersion>0);
  const paths=[intakeRoot,outputRoot,...(slug?[collectionRoot]:[])].map(p=>resolve(p)+sep);
  check(paths.every((p,i)=>paths.every((q,j)=>i===j||!p.startsWith(q))),'Use independent private directories.');
  const dir=await privateDirectory(intakeRoot,propertyId);
@@ -132,14 +132,20 @@ export async function candidateReview({action,propertyId,siteVersion,slug,intake
   }
   if(preparing)await put(join(folder,'review.json'),encode(expectedChecks));
   else reviewed(JSON.parse(await readPrivate(join(folder,'review.json'),'utf8')),expectedChecks,now(),receipt.requestedAt);
+  const checkingDraft=action==='verify-draft';
+  let projection;
+  const draftFile=join(folder,'profile-draft.json');
+  if(action==='assemble'||checkingDraft){
+   projection=encode(assembleDraft(candidate,profile,model,dna));
+   check(Buffer.byteLength(projection)<=512*1024);
+   if(checkingDraft)check((await readPrivate(draftFile)).equals(Buffer.from(projection)),
+    'Private draft differs from the reviewed projection.');
+  }
   await load();
   if(preparing)await put(join(folder,'candidate.json'),data);
-  if(action==='assemble'){
-   const preview=assembleDraft(candidate,profile,model,dna);
-   await put(join(folder,'profile-draft.json'),encode(preview));
-  }
+  if(action==='assemble')await put(draftFile,projection);
   return {revision:snapshot.revision,changes:Object.keys(candidate.facts).length+Object.keys(candidate.photos).length,
-   state:'inactive',reviewChecked:!preparing};
+   state:'inactive',reviewChecked:!preparing,...(checkingDraft?{draftSha256:digest(projection)}:{})};
  }catch(err){
   // Only this invocation's newly created directory is eligible for cleanup.
   if(preparing)await rm(folder,{recursive:true,force:true});
@@ -149,7 +155,7 @@ export async function candidateReview({action,propertyId,siteVersion,slug,intake
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const [action,propertyId,version,source,...extra]=process.argv.slice(2);
  if(extra.length||!source||!/^\d+$/.test(version??'')){
-  console.error('Usage: node scripts/factory-candidate.mjs prepare|verify|assemble PROPERTY_UUID SITE_VERSION SLUG|--unbound');
+  console.error('Usage: node scripts/factory-candidate.mjs prepare|verify|assemble|verify-draft PROPERTY_UUID SITE_VERSION SLUG|--unbound');
   process.exitCode=1;
  }else{
   try{

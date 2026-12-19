@@ -266,3 +266,7 @@ Following 882a624, added the offline prepare and verify commands in scripts/fact
 ### SOV-05 · #33 · assemble a private profile draft
 
 After 3f96c26 the offline assemble command rechecks the current submission, evidence and image bytes before writing a separate profile-draft.json once. The active profile remains untouched and every approval starts false. Added a jump to the form for long inventories, a 40-category case and a clearer locale label in review. Verified with Node 22.24.0 (571/571, 296 modules, 33 SQL checks and QR), Pillow (4/4), the three-property Chromium matrix, 4811 public Chromium checks and the [joined PostgreSQL exercise](sovereign-05/inventory/postgres-studio.txt) including assembly and withdrawal. [Actions 50451018501](https://github.com/margaryanlabs/Atelvian/actions/runs/50451018501) on 3f96c26 returned startup_failure with zero jobs. Review evidence is a manual attestation, with the saved version supplied by the trusted operator.
+
+### SOV-05 · #33 · verify exported draft
+
+3069e3a saved the private draft. Added a separate verify-draft action to check that exported file against the current reconstructed projection. The regression covers a missing file, a changed price, an exact match and a withdrawn request. Repeated Node 22.24.0 release 572/572 and the [PostgreSQL and Chromium exercise](sovereign-05/inventory/postgres-studio.txt) with assembly, verification and revocation. [Actions 50451364854](https://github.com/margaryanlabs/Atelvian/actions/runs/50451364854) on 3069e3a stopped before any job started.

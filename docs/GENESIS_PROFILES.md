@@ -127,3 +127,9 @@ node scripts/factory-candidate.mjs assemble "$PROPERTY_UUID" "$SITE_VERSION" "$S
 Verify is read-only. Assemble repeats those checks and creates profile-draft.json once, combining authorized room and service fields with the reviewed changes. It carries changed flags, per-language sources, the property currency and proposed photo references. It omits hidden profile fields, Wi-Fi, invitation credentials, commercial offers, payment and provider data. The output is an **inactive private studio draft**. Every approval starts false. It is a partial projection with no legacy website template or activation capability. Never rename it to profile.json or serve the candidate directory. Guest-facing content, asset permissions and release still require the existing independent acceptance process.
 
 Withdrawal or rotation blocks subsequent verification. It cannot recall an already exported file. Keep the directory access-controlled, revalidate the current site and request before using it, and retire stale copies under the property's retention policy. If a source changes, save the correction and submit a new revision. A failed review never authorizes use of the previous data.
+
+Before passing a draft to a reviewer, recheck the current site version and run the read-only command below. The earlier verify command checks inputs and evidence only. This final step also reconstructs the expected draft and requires an exact byte match, including prices and approval flags. A successful result includes draftSha256 for the checked file. A missing or changed draft, expired evidence, closed access or a withdrawn request fails the check. Keep the result with the private review record. A matching digest grants no approval.
+
+```sh
+node scripts/factory-candidate.mjs verify-draft "$PROPERTY_UUID" "$SITE_VERSION" "$SLUG"
+```
