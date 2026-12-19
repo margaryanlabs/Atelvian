@@ -256,3 +256,6 @@ Implementation through c47f562. Public Chromium regression 4811 checks, zero fai
 
 ### SOV-05 · structured inventory and service proposals
 Resumed at 520d54f. Baseline three-property Chromium exercise passed. Added positional room categories and localized services to the existing scoped intake with the #28 integer price and capacity bounds. Hotel DNA supplies the currency and target room count. Partial work is allowed. Duplicates, missing positions, mismatched totals and service translations require correction before handoff. First inventory and intake tests 10/10. The approved reader, roles and published behavior are unchanged.
+
+### SOV-05 · #33 · workspace and review request
+After aff551a the private operator editor supports a room split, counts and reference rates, service prices and locale-specific descriptions. The request stores an explicit revision on the pending manifest only. Changes withdraw it and operators can also withdraw without losing entries. Eleven targeted tests and the three-property TLS browser matrix passed. Chromium exercised an initial 16/18 mismatch, reconciliation to 18/18, a bilingual menu price correction and a six-entry review request followed by withdrawal. No approved data changed.

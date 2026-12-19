@@ -71,3 +71,28 @@ test('unbound properties start empty and can build a full inventory without a te
  assert.equal(catalog(property,null,snapshot.facts).rooms.length,1);
  assert.match(handoffIssues(property,{...draft,version:3},null,snapshot).join(),/Recheck/);
 });
+const request={key:'review',action:'submit',confirm:'yes'};
+test('review freezes an exact pending revision, rejects stale forms and is withdrawn on edit',async t=>{
+ const {save,read,intake}=await setup(t);
+ await assert.rejects(save(request),IntakeProblem);
+ await save({...room,count:'11'});
+ await assert.rejects(save(request),IntakeProblem);
+ await save(room);
+ const before=await read();
+ await assert.rejects(save({...request,confirm:'no'}),IntakeProblem);
+ await save(request);
+ const submitted=await read();
+ assert.equal(submitted.submission.stamp,submitted.stamp);
+ assert.equal(submitted.submission.approved,false);
+ assert.notEqual(submitted.stamp,before.stamp);
+ await assert.rejects(save({...room,stamp:before.stamp}));
+ await assert.rejects(save(request),IntakeProblem);
+ const changed=await intake.inspect(property,{...draft,version:3},profile);
+ assert.notEqual(changed.stamp,submitted.stamp);
+ await save({...request,action:'withdraw'});
+ assert.equal((await read()).submission,undefined);
+ assert.equal((await read()).facts[room.key].name,room.name);
+ await save(request);
+ await save({...room,night:'330'});
+ assert.equal((await read()).submission,undefined);
+});
