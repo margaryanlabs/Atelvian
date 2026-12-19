@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #36](https://github.com/margaryanlabs/Atelvian/pull/36)
+## Current implementation · [Draft #37](https://github.com/margaryanlabs/Atelvian/pull/37)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-website from #36 at 9a5696e. Fetch the exact branch head. Preserve #24–36 and owner amendments at 1e103bb.
+
+* G12 [private hotel website](GENESIS_PROFILES.md#g12-private-hotel-website) from 4c5c4ac, 83aa128 and fdbaadf. Uses ordered G11 sections, private inventory, optional version-bound page review and current source permissions. Keep the operator record with the protected profile file. No publication or external booking.
+* [38 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-hotel-website). Local release 599/599, media 4/4, public Chromium 4811/4811, 12 collections, three synthetic hotels and isolated PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50517840351) returned startup_failure with no jobs.
+* G13 next. Reuse approved property facts, guest presentation and collection styling for a private guest journey. Keep verified stays, QR credentials and staff mutations on the existing authorized paths. Preserve SOV-12 ownership and the SOV-24A boundary.
+
+## Parent implementation · [Draft #36](https://github.com/margaryanlabs/Atelvian/pull/36)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-sections from #35 at 2e13996. Fetch the current branch head. Keep the full #24–35 history and owner amendments at 1e103bb.
 
