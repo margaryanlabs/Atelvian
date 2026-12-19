@@ -332,3 +332,7 @@ The first public browser run reported six empty I07 Signature panel selections a
 ### #36 checkpoint
 
 Implementation and evidence through eca88be. Verified all 38 linked section artifacts. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50483435554) returned startup_failure and no jobs. G12 handoff in NEXT_ACTIONS. Preserve original pages, approved source boundaries and the [downgrade precautions](GENESIS_PROFILES.md#section-storage-and-rollback). No release or Factory-wide signoff.
+
+### SOV-05 · G12 website projection from 9a5696e
+
+Reviewed the G11 proof, the public fictional hotel renderer, native profile overlay, collection recipes and current handoff. Website composition reuses SiteSpec and current profile grants. A separate optional operator review covers authored page copy for one version. Hidden sections, unavailable sources and links to excluded pages stay out of the reading view. No publication path or new database permission. Focused Node 22 run on acquisition, Factory, section and private studio tests passed 65/65.
