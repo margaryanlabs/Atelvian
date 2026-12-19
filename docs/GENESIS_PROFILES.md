@@ -174,3 +174,24 @@ Each property uses the same .intake-lock for saves and decisions. A decision app
 Back up the complete property intake directory, offline revision directories and approved scope together while writes are paused. Record the last decision number, checksum and withdrawal inventory independently with the backup. During recovery keep the feature disabled, compare these records with the latest retained operations and reconcile revocations before reopening. Do not reconstruct permissions from a draft. A linked local journal cannot independently detect a privileged rewrite or loss of an entire valid tail and its markers. Do not delete individual decisions to roll back. If a crash leaves a lock, stop writers, verify no process owns it, inspect the retained records, then remove only the abandoned empty lock. Rehearse recovery on a private copy first.
 
 Current scope is a single trusted host. Separate database reads and filesystem writes do not provide a cross-store transaction. Each subsequent display and photo request rechecks scope. Previously downloaded files cannot be recalled. Distributed storage, external identity verification, publication rollback and real device acceptance remain open.
+
+## Hotel content and identity
+
+Draft #35 extends the same private workflow. The original reviewed collection and the selected working version remain distinct. Keep the previous CLI and the [adoption controls](#private-adoption-and-rollback).
+
+### Localized content
+
+* **English / Русский → Hotel story** uses the hotel's own narrative. The optional original comes from brand.story. Each language has an independent content grant. The discovery description and AI answers remain outside this scope.
+* **Amenities** supports up to 40 positions. Enter the name, guest conditions and source separately in each language. Choose Included, Extra charge or Ask the hotel. The terms must agree between translations. Extra charge does not create a price, service or booking. Use the service editor for reference prices. Duplicate names within a language block submission. Pending entries can be saved one at a time.
+* **Room details** uses the existing inventory position and category name. Choose a language or a photograph. Descriptions, including their sources, are independent of price approval. A category rename requires a deliberate recheck of previously proposed material. Removed categories keep dependent proposals accessible for discard. No automatic reassignment.
+* **Photography → Hotel logo** accepts a prepared WebP with the same file, rights and source checks as other private media. Preserve the complete mark and clear space. The logo is displayed without cropping. A room image keeps a focal point and its own rights reference. Both use the same scoped delivery checks as other intake and version photos. No SVG, remote image fetch or third-party processing.
+
+### Review and compatibility
+
+The pending review generator includes content keys story.en, story.ru and roomcopy.N.en or roomcopy.N.ru for supported original languages. Grant only the exact fields for which a source, permitted use, review date and applicable expiry are known. The reader additionally requires current inventory permission for a room description. Leave fields pending when unknown. A prior review with no content entries grants nothing new. Adding grants changes the profile scope and requires rechecking dependent work. Retain earlier files for recovery.
+
+Each edited text group needs copy for the bound hotel's languages or the unbound property's primary locale. This editor currently covers EN and RU. It creates no translations automatically. New keys use amenity.N.LANG for facilities and category-N for room photography. Positions start at zero. For each fact the offline checklist requires independent evidence. Each image also needs independent usage rights. The existing private roots, 512 KiB manifest limit, single-frame WebP limit of 2 MiB, minimum width of 640 px and full offline decode still apply. No new dependency.
+
+Use prepare, verify, assemble and verify-draft before choosing a working version. Compare the sources, language, category, changes and medium. Assembly preserves the old projection shape if no new content exists. Selecting a revision does not publish a website, push a guest message or apply a tariff. A rollback restores the eligible private selection and revokes the superseded version's media URLs. The original intake store remains separate.
+
+Before reverting code to #34, use the new studio to restore an eligible earlier working version or the original profile as appropriate. Pause private writes and preserve the complete property intake, original approved collection, decisions, withdrawal markers and offline packages together. Keep properties containing the new keys disabled in an older runtime. Never edit digests, remove individual history files or force a downgrade in place.

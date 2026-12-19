@@ -170,7 +170,7 @@ async function exercise({id,db}){
    const output=process.env.FACTORY_VERSION_QA;
    for(const [width,height] of [[1920,1080],[1440,960],[1280,800],[1024,768],[768,1024],[720,900],[673,841],[390,844],[360,740],[344,882],[320,700],[844,390]]){
     await screen.setViewportSize({width,height});
-    await screen.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))});
+    await screen.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()}))});
     assert.ok(await screen.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow '+width);
     if(output&&[1440,1280,768,720,390,344,320].includes(width)){
      await mkdir(output,{recursive:true});
@@ -287,6 +287,9 @@ async function exercise({id,db}){
   const categoryURL=origin+await reviewer.locator('[data-slot=category-0] img').getAttribute('src');
   assert.equal((await reviewer.request.get(categoryURL)).status(),200);
   assert.equal((await other.page.request.get(categoryURL)).status(),403);
+  assert.equal(await reviewer.locator('.version-identity [data-slot=logo] img').count(),1);
+  assert.match(await reviewer.locator('.room-illustrated').textContent(),/Высокие окна/);
+  assert.match(await reviewer.locator('.room-illustrated').textContent(),/GEL 640/);
   await capture('localized');
   await reviewer.getByRole('link',{name:'Restore point'}).click();
   await reviewer.getByText('Compare 9 changes').click();
