@@ -13,7 +13,7 @@ function docker(args,{input,timeout=60000}={}){
  return (r.stdout??'').trim();
 }
 function entries(dir){return readdirSync(new URL(dir+'/',root)).filter(x=>/^\d+_[a-z0-9_]+\.sql$/.test(x)).sort().map(x=>dir+'/'+x)}
-export async function verifyIsolatedDB({env=process.env,run=docker,list=entries,read=p=>readFileSync(new URL(p,root)),pause=delay,name='atelvian-qa-'+randomUUID(),log=console.log}={}){
+export async function verifyIsolatedDB({env=process.env,run=docker,list=entries,read=p=>readFileSync(new URL(p,root)),pause=delay,name='atelvian-qa-'+randomUUID(),log=console.log,afterFixtures=null}={}){
  if(env.ATELVIAN_CONFIRM_DISPOSABLE!=='YES_DISPOSABLE')throw Error('Disposable confirmation required');
  if(!/^atelvian-qa-[a-z0-9-]{12,64}$/.test(name))throw Error('Invalid isolated container name');
  const endpoint=run(['context','inspect','default','--format','{{.Endpoints.docker.Host}}']);
@@ -40,6 +40,7 @@ export async function verifyIsolatedDB({env=process.env,run=docker,list=entries,
    log('Verifying '+path);
    run([...psql,'-f','-'],{input:read(path),timeout:60000});
   }
+  if(afterFixtures)await afterFixtures({id,db});
   return {migrations:migrations.length,fixtures:fixtures.length,imageId};
  }finally{
   if(/^[0-9a-f]{64}$/.test(id??''))run(['rm','-f',id],{timeout:30000});

@@ -142,3 +142,19 @@ Additional layout checks at 1920×1080, 1024×768, 673×841, 360×740 and 844×3
 ### Private responsive image follow-up · 9042219
 
 On a fresh 344 CSS pixel navigation in Chromium the Signature cover selected [the 640-pixel file](../scripts/fixtures/genesis/lake.640.webp), 57,642 bytes versus 106,166 for the [1024-pixel source](../scripts/fixtures/genesis/lake.webp). This is a 45.7% smaller image payload in this fixture. Total page load and field performance remain unmeasured. The other available sizes depend on display density and review. Revoked 640 and unavailable 1280 URLs returned 404. [Final editor](sovereign-05/profiles/responsive-editor-344.jpg) · [Final profile](sovereign-05/profiles/responsive-profile-344.jpg).
+
+## SOV-05 · Draft #32 · profile proposals
+
+Chromium 156.0.8078.79, Linux, local TLS, reduced motion. Juniper Court v5 and the same fictional #28 artwork throughout. The [previous editor at 1440](sovereign-05/intake/bound-editor-1440.jpg), [720](sovereign-05/intake/bound-editor-720.jpg) and [344](sovereign-05/intake/bound-editor-344.jpg) at 295b608 had no intake form. The [first desktop implementation](sovereign-05/intake/first-form-1440.jpg) placed two narrow inputs side by side and clipped the file label and source. The revised form gives each field its own line. The table compares existing approved photography with a proposed suite image and a left focal point. It includes a separate Russian breakfast correction and the combined review. These are before and after states of the same draft. No owner decision is implied.
+
+| CSS pixels | Before proposal | Proposed cover | Russian text | Review changes |
+|---|---|---|---|---|
+| 1440x960 | [Approved](sovereign-05/intake/intake-before-1440.jpg) | [Crops](sovereign-05/intake/intake-after-1440.jpg) | [Breakfast](sovereign-05/intake/intake-ru-1440.jpg) | [Compare](sovereign-05/intake/intake-comparison-1440.jpg) |
+| 1280x800 | [Approved](sovereign-05/intake/intake-before-1280.jpg) | [Crops](sovereign-05/intake/intake-after-1280.jpg) | [Breakfast](sovereign-05/intake/intake-ru-1280.jpg) | [Compare](sovereign-05/intake/intake-comparison-1280.jpg) |
+| 768x1024 | [Approved](sovereign-05/intake/intake-before-768.jpg) | [Crops](sovereign-05/intake/intake-after-768.jpg) | [Breakfast](sovereign-05/intake/intake-ru-768.jpg) | [Compare](sovereign-05/intake/intake-comparison-768.jpg) |
+| 720x900 | [Approved](sovereign-05/intake/intake-before-720.jpg) | [Crops](sovereign-05/intake/intake-after-720.jpg) | [Breakfast](sovereign-05/intake/intake-ru-720.jpg) | [Compare](sovereign-05/intake/intake-comparison-720.jpg) |
+| 390x844 | [Approved](sovereign-05/intake/intake-before-390.jpg) | [Crops](sovereign-05/intake/intake-after-390.jpg) | [Breakfast](sovereign-05/intake/intake-ru-390.jpg) | [Compare](sovereign-05/intake/intake-comparison-390.jpg) |
+| 344x882 | [Approved](sovereign-05/intake/intake-before-344.jpg) | [Crops](sovereign-05/intake/intake-after-344.jpg) | [Breakfast](sovereign-05/intake/intake-ru-344.jpg) | [Compare](sovereign-05/intake/intake-comparison-344.jpg) |
+| 320x700 | [Approved](sovereign-05/intake/intake-before-320.jpg) | [Crops](sovereign-05/intake/intake-after-320.jpg) | [Breakfast](sovereign-05/intake/intake-ru-320.jpg) | [Compare](sovereign-05/intake/intake-comparison-320.jpg) |
+
+Checked horizontal fit, target heights, decoded photography, keyboard entry, current focus and project isolation. Extra checks at 1920×1080, 1024×768, 673×841, 360×740 and 844×390. At 720 the two versions remain side by side. At 344 they stack with visible source labels. Fold viewports were simulated. Hardware, assistive technology and final operator review remain open. The joined PostgreSQL verification exercises access and persistence separately from these visual captures.

@@ -19,7 +19,7 @@ const contactFields=['phone','email','website'];
 const isApproved=(row,now)=>row?.approved===true&&label(row.source)&&Number.isSafeInteger(row.approvedAt)
  &&row.approvedAt>0&&row.approvedAt<=now&&(row.expiresAt==null||Number.isSafeInteger(row.expiresAt)&&row.expiresAt>now);
 
-async function directory(root,slug){
+export async function privateDirectory(root,slug){
  check(isAbsolute(root)&&typeof slug==='string'&&validSlug(slug));
  const base=resolve(root),folder=join(base,slug);
  check(await realpath(base)===base&&!(base+sep).startsWith(repo)&&!(folder+sep).startsWith(repo));
@@ -30,7 +30,7 @@ async function directory(root,slug){
  }
  return folder;
 }
-async function readPrivate(path,encoding){
+export async function readPrivate(path,encoding){
  const directory=resolve(path,'..');
  check(await realpath(directory)===directory);
  const file=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
@@ -96,7 +96,7 @@ function stayDetails(h,review,t){
 const pending=()=>({approved:false,source:'',approvedAt:null,expiresAt:null});
 export async function prepareReview(root,slug,propertyId){
  check(id(propertyId));
- const folder=await directory(root,slug);
+ const folder=await privateDirectory(root,slug);
  const raw=await readPrivate(join(folder,'profile.json'));
  const h=hotel(JSON.parse(raw));
  const contacts=Object.fromEntries(contactFields.filter(k=>h.contacts?.[k]).map(k=>[k,pending()]));
@@ -141,7 +141,7 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
  }
  async function load(property,draft){
   const slug=byId.get(property.id);
-  const folder=await directory(root,slug);
+  const folder=await privateDirectory(root,slug);
   const t=now();
   check(Number.isSafeInteger(t)&&t>0);
   const pass=await access(folder,t,readPrivate);

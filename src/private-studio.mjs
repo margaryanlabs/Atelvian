@@ -1,3 +1,4 @@
+import {intakeRequest} from './factory-intake-http.mjs';
 import {onboardingCopy} from './acquisition.mjs';
 import {profilePhotos,profileDetails,renderFactoryProfile} from './factory-profile-view.mjs';
 import {ownerDraftReport,planningRate} from './private-growth-report.mjs';
@@ -88,7 +89,7 @@ function renderProof(hotel,draft,params,profile){
   '<div class="factory-proof"><p class="factory-disclosure">'+(profile?'Private profile · ':'Illustrative photography · ')+e(design.name)+'</p>'+pagePreview({...spec,collection},page,trial,profile,hotel.dna.currency)+'</div>'+
   '<p><strong>'+e(design.name)+'</strong> · '+e(design.description)+'</p><p>'+(profile?'Private review only. ':'Editorial images are illustrative. ')+'Trying a direction leaves your private draft unchanged.</p></section>');
 }
-export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=null){
+export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=null,canPrepare=false){
  const spec=normalizeSiteSpec(draft),page=spec.pages.find(p=>p.slug===slug)??spec.pages[0];
  const index=spec.pages.indexOf(page),dna=hotel.dna,base='/studio/project/'+hotel.id;
  const available=spec.pages.length>=30?[]:pageCatalog.filter(x=>!spec.pages.some(y=>y.slug===x.slug));
@@ -98,7 +99,7 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
  const facts=[['Language',dna.locale],['Currency',dna.currency],['Time zone',dna.timezone]];
  const heading='<div class="factory-heading"><div><p class="ga-kicker">PRIVATE DRAFT · VERSION '+e(draft.version)+'</p><h1>'+e(dna.name)+'</h1><p>'+e([dna.city,dna.country].filter(Boolean).join(', '))+' · '+e(dna.roomCount)+' rooms</p></div>'+
   '<div><dl>'+facts.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+e(value??'Not supplied')+'</dd></div>').join('')+'</dl>'+
-  '<div class="factory-links">'+link('#page-editor',adding?'New page':'Edit page')+link('#review','Review draft')+link('/team/'+hotel.id,'Open hotel operations')+'</div></div></div>';
+  '<div class="factory-links">'+link('#page-editor',adding?'New page':'Edit page')+link('#review','Review draft')+(canPrepare?link(base+'/intake','Prepare profile'):'')+link('/team/'+hotel.id,'Open hotel operations')+'</div></div></div>';
  const move=(op,title,disabled)=>'<button type="submit" name="operation" value="'+op+'"'+(disabled?' disabled':'')+'>'+title+'</button>';
  const form='<section class="activation-card" id="page-editor"><h2>'+(adding?'Add a page.':'Refine your page.')+'</h2>'+
   '<form method="post" action="'+e(base+'/save')+'" class="activation-form">'+hidden('csrf',csrf)+hidden('version',draft.version)+
@@ -136,10 +137,11 @@ export function parseEdit(f,current){
  }
  return {version:current.version,spec:normalizeSiteSpec(spec)};
 }
-export function createPrivateStudio({application,resolveSession,origin,newRequestId,growthEvidence=null,factoryProfiles=null}={}){
+export function createPrivateStudio({application,resolveSession,origin,newRequestId,growthEvidence=null,factoryProfiles=null,factoryIntake=null}={}){
  if(application?.mode!=='persistent_candidate'||typeof application.execute!=='function'||typeof resolveSession!=='function'||typeof newRequestId!=='function')throw Error('Verified persistent studio dependencies required');
  if(growthEvidence!==null&&typeof growthEvidence!=='function')throw Error('Invalid evidence reader');
  if(factoryProfiles!==null&&(!factoryProfiles||typeof factoryProfiles.inspect!=='function'||typeof factoryProfiles.media!=='function'))throw Error('Invalid profile reader');
+ if(factoryIntake!==null&&['enabled','inspect','save','media'].some(k=>typeof factoryIntake?.[k]!=='function'))throw Error('Invalid private intake');
  const u=new URL(origin);if(u.protocol!=='https:'||u.origin!==origin)throw Error('HTTPS origin required');
  const validSession=s=>s&&typeof s.raw==='string'&&/^[A-Za-z0-9_-]{43}$/.test(s.raw)&&typeof s.csrf==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(s.csrf);
  return async function studio(req,res){
@@ -154,6 +156,8 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
   const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile))?$/i.exec(path);
+  const intakeMatch=/^\/studio\/project\/([a-f0-9-]{36})\/intake(?:\/([a-f0-9]{32})\/([a-z]+)\.webp)?$/.exec(path);
+  if(intakeMatch&&isId(intakeMatch[1]))return intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake:factoryIntake,match:intakeMatch,send,failure,shell,redirect});
   if(req.method==='GET'){
    try{
     if(path==='/studio'){const rows=await call('hotel.projects');if(!Array.isArray(rows)||rows.some(x=>!isId(x.id)))throw Error('Invalid projects');return send(200,renderProjects(rows,session.csrf,newRequestId(),collectionFromQuery(parsed.searchParams)))}
@@ -176,7 +180,8 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
      if(project[2]?.toLowerCase()==='/profile')return profile?send(200,shell('Hotel profile',renderFactoryProfile(hotel,draft,profile))):failure(404,'No private profile.');
      const params=parsed.searchParams;
      if(params.has('proof'))return send(200,renderProof(hotel,draft,params,profile));
-     return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile));
+     const canPrepare=factoryIntake?.enabled(p)&&(!profile||profile.state==='active')&&(await call('hotel.projects')).some(row=>row.id===p);
+     return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile,canPrepare));
     }
     return failure(404,'Page not found.');
    }catch{return failure(403,'Project unavailable.')}

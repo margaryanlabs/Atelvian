@@ -1,6 +1,16 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #31](https://github.com/margaryanlabs/Atelvian/pull/31)
+## Current implementation · [Draft #32](https://github.com/margaryanlabs/Atelvian/pull/32)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-intake from #31 at 295b608. Implementation through c47f562. Fetch the remote head for the latest documentation. Preserve #28–31 and the full PROJECT SOVEREIGN lineage.
+
+* 639e093 and 46a0672 implement a separate [private proposal workspace](GENESIS_PROFILES.md#draft-32--prepare-profile). Owner and manager project scope, explicit property opt-in and current approved access for bound hotels. Unbound properties can start empty. Seven private WebP slots, five focus presets, contacts, independent English and Russian stay facts, source and rights references, version checks and discard.
+* 9768bda connects the actual dispatcher, session vault, encrypted staff cookies and isolated PostgreSQL to Chromium with two synthetic actors. [Database and studio run](sovereign-05/intake/postgres-studio.txt). The application and sessions are real local implementations. No real upstream login, production connection or external delivery.
+* c47f562 adds a comparison of approved values and proposed changes. [Visual evidence](VISUAL_ACCEPTANCE.md#sov-05--draft-32--profile-proposals) includes 32 QA screenshots. The independent three-property matrix uses a synthetic application and twelve CSS viewports. Physical devices remain open.
+* Node 22.24.0 release 562/562, Pillow 4/4, Chromium public 4811 checks. PostgreSQL 16.16 passed 18 migrations and 15 fixtures plus the joined browser scenario. [Actions 50447410909](https://github.com/margaryanlabs/Atelvian/actions/runs/50447410909) at c47f562 returned startup_failure with zero jobs. No hosted CI success.
+* The optional proposal store is private local storage. Saved proposals cannot grant rights, update the approved profile, send an invitation or publish. [Next actions](NEXT_ACTIONS.md) retains incomplete activation, content and operator acceptance work.
+
+## Parent implementation · [Draft #31](https://github.com/margaryanlabs/Atelvian/pull/31)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-profiles from #30 at 9a0c366. Fetch the remote head for the latest handoff. Preserve R01–09, #28, #29, #30 and the original master plan. This increment is partial.
 

@@ -56,3 +56,13 @@ All four remain PARTIAL. Use PROMPTENCE_INTEGRATION for code, input mapping and 
 G05 follow-up at 806c107 and 9042219. Offline private derivatives, decoded duplicate detection, metadata removal, per-size review and responsive delivery are covered by [the operating contract](GENESIS_PROFILES.md). Visual upload, interactive crop selection, authoring approvals and production media acceptance remain open.
 
 G20 database evidence · [PostgreSQL 16.16](sovereign-05/profiles/postgres-16.txt) passed all 18 migrations including 007 and 15 serial fixtures including [three matching profiles](../database/tests/015_genesis_profiles.sql) with two owner contexts. The browser exercise uses a separate application double. No real identity, concurrent writes, recovery or deployment acceptance.
+
+## #32 · ALPHA SOV-05 · issue #23 from 295b608
+
+| Scope | Status | Evidence and boundary |
+|---|---|---|
+| G01 / G03 / G09 | PARTIAL | 639e093 and 46a0672. Incomplete private intake, contact and language-specific stay corrections, references, submission and discard. Structured inventory and service editing remain open. |
+| G05 / G12 | PARTIAL | 46a0672 and c47f562. Seven proposed WebP slots, focus controls, approved comparison, private delivery and [visual checks](VISUAL_ACCEPTANCE.md). Full offline decode and human rights verification still required. |
+| G20 / G21 | PARTIAL | 9768bda. [Real PostgreSQL, vault, cookies and browser forms](sovereign-05/intake/postgres-studio.txt) in isolated QA. Upstream identities synthetic. No release, live invitations, timed operator acceptance or hardware sign-off. |
+
+The operator store is opt-in. [Setup and rollback](GENESIS_PROFILES.md). No activation or change to SOV-24A policy.

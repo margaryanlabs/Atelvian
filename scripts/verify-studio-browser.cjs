@@ -316,7 +316,75 @@ async function run(){
   }
   assert.equal(new Set(sources).size,3);
   assert.equal((await page.request.get(origin+sources[0].replace(projects[0].id,projects[1].id))).status(),404);
+  // Explicitly enable candidate edits on two properties, leaving the third read-only.
+  const {createFactoryIntake}=await import('../src/factory-intake.mjs');
+  const root=join(dir,'private-proposals');
+  await mkdir(root,{mode:0o700});
+  for(const {id} of projects.slice(0,2))await mkdir(join(root,id),{mode:0o700});
+  const factoryIntake=createFactoryIntake({root,propertyIds:projects.slice(0,2).map(p=>p.id),now:()=>now});
+  studio=createPrivateStudio({origin,application,factoryProfiles,factoryIntake,newRequestId:randomUUID,resolveSession:async()=>({raw:'x'.repeat(43),csrf:'y'.repeat(43)})});
+  await page.setViewportSize({width:1440,height:960});
+  await page.goto(project);
+  await page.getByRole('link',{name:'Prepare profile'}).focus();
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/intake');
+  const reviewFrames=async name=>{
+   for(const [width,height] of viewports){
+    await page.setViewportSize({width,height});
+    await check();
+    await page.locator('.intake img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+    const small=await page.locator('.intake :is(a,button,select,input:not([type=hidden],[type=checkbox]),textarea,summary,.intake-confirm)').evaluateAll(nodes=>nodes.filter(x=>x.getBoundingClientRect().height>0&&x.getBoundingClientRect().height<43.9).map(x=>x.tagName));
+    assert.deepEqual(small,[],'Touch controls at '+width);
+    if([1440,1280,768,720,390,344,320].includes(width))await page.screenshot({path:join(output,name+'-'+width+'.jpg'),quality:85,fullPage:true});
+   }
+  };
+  await reviewFrames('intake-before');
+  const submitProposal=async n=>{
+   await page.getByRole('button',{name:'Save proposal'}).click();
+   await page.waitForURL('**&updated='+n);
+   assert.ok(await page.getByRole('status').isVisible());
+  };
+  await page.setInputFiles('input[name=photo]',join(__dirname,'fixtures/genesis/suite.webp'));
+  await page.fill('[name=alt]','The suite overlooking the terrace');
+  await page.selectOption('[name=focus]','right');
+  await page.selectOption('[name=origin]','original-generated');
+  await page.fill('[name=source]','QA artwork · Suite');
+  await page.fill('[name=rights]','Fictional study for local testing');
+  await page.locator('.intake-entry form').first().locator('[name=confirm]').check();
+  await submitProposal(1);
+  await page.selectOption('[name=focus]','left');
+  await page.locator('.intake-entry form').first().locator('[name=confirm]').check();
+  await submitProposal(2);
+  assert.equal(await page.locator('.intake-crops img').first().evaluate(el=>getComputedStyle(el).objectPosition),'0% 50%');
+  await reviewFrames('intake-after');
+  const candidate=await page.locator('.intake-crops img').first().getAttribute('src');
+  assert.equal((await page.request.get(origin+candidate)).status(),200);
+  assert.equal((await page.request.get(origin+candidate.replace(projects[0].id,projects[1].id))).status(),404);
+  await page.getByRole('link',{name:'Русский'}).click();
+  await page.getByRole('link',{name:'Breakfast'}).click();
+  await page.fill('[name=value]','Завтрак в зимнем саду с 8:00 до 11:00.');
+  await page.fill('[name=source]','QA · Расписание ресторана');
+  await submitProposal(3);
+  await reviewFrames('intake-ru');
+  await page.getByRole('link',{name:'Review changes · 2'}).click();
+  assert.equal(await page.locator('.intake-comparison').count(),2);
+  assert.match(await page.locator('.intake-review').textContent(),/зимнем саду/);
+  await reviewFrames('intake-comparison');
+  assert.equal(await page.locator('.intake-comparison img').last().evaluate(el=>getComputedStyle(el).objectPosition),'0% 50%');
+  await page.getByRole('link',{name:'English'}).click();
+  await page.getByRole('link',{name:'Breakfast'}).click();
+  assert.equal(await page.inputValue('[name=value]'),'');
+  await page.goto(project+'/profile');
+  assert.doesNotMatch(await page.locator('main').textContent(),/зимнем саду|The suite overlooking/);
+  assert.equal(foundation.getDraft(actor,projects[0].id).version,5);
+  await page.goto(project+'/intake');
+  const pendingPhoto=await page.locator('.intake-crops img').first().getAttribute('src');
+  assert.equal((await page.request.get(origin+pendingPhoto)).status(),200);
+  await page.goto(origin+'/studio/project/'+projects[1].id+'/intake');
+  assert.equal(await page.locator('.intake-compare').count(),0);
+  assert.equal((await page.request.get(origin+'/studio/project/'+projects[2].id+'/intake')).status(),404);
   await unlink(join(fixtures[0].dir,'access.json'));
+  assert.equal((await page.request.get(origin+pendingPhoto)).status(),403);
   assert.equal((await page.request.get(origin+sources[0])).status(),404);
   assert.equal((await page.request.get(compactSource)).status(),404);
   await page.goto(project+'/profile');

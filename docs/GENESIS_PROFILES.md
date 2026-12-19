@@ -52,3 +52,42 @@ To withdraw, revoke the grant and verify closed status. A new issuance requires 
 ## Reproduction
 
 Run Node 22 npm run verify:release, python3 -I scripts/test-factory-media.py, then node scripts/verify-studio-browser.cjs with QA-provided Chromium, Playwright and OpenSSL. See [evidence](VISUAL_ACCEPTANCE.md). Test files and times are synthetic. No real hotel data, signed-in production client, authorization policy change, customer communication, paid API, booking or deployment was exercised.
+
+## Draft #32 · Prepare profile
+
+The studio now accepts **private proposals** independently of the approved overlay. Configure an absolute, existing 0700 directory outside the checkout, the collection root, web roots and backup exports. Provision a separate 0700 subdirectory named by the exact lowercase property UUID for each participating property. Only the private server and trusted operators should have access. No directory is created from a browser-supplied path.
+
+```js
+import {createFactoryIntake} from './src/factory-intake.mjs';
+
+const factoryIntake = createFactoryIntake({
+  root: independentIntakeDirectory,
+  propertyIds: enabledPropertyIds
+});
+const server = composeIdentityRuntime({
+  ...trustedDependencies, factoryProfiles, factoryIntake
+});
+```
+
+The option defaults to off. Every form, submission and image requires the existing session, inclusion in hotel.projects, matching hotel.get and site.get, and a configured property. This uses the current owner or manager project list including its 200-row limit. No new role grant. For a bound property the studio also requires current collection access. A proposal saved against a bound profile stays closed if the reader is removed. An unbound property can start with no facts or photographs. It does not need the fictional template, a commercial offer or an invitation.
+
+1. Open **Prepare profile** from the private project editor. Photography accepts a proposed main cover, compact cover, rooms, interior, exterior, dining or services photograph. Submit a prepared single-frame WebP with its source, origin, rights reference, accessible description, focal position and permission for private review. The initial submission needs a file. Reopen it to adjust focus without uploading again. The 16/9 and 4/5 previews are framing guides. The saved website remains unchanged.
+2. The upload allows one simple VP8 or VP8L image chunk, 640–8192 px wide, 200–2500 px high, up to 2 MiB. The server checks structure, dimensions, hash and exact duplicates across proposed slots. Browser decode is exercised separately. A header check alone cannot validate decoded pixels, ownership, metadata provenance or license terms. Use the offline preparation and visual review above before accepting real files. Complex, animated and metadata-bearing containers are excluded.
+3. Propose phone, email or HTTPS website values under **Contacts**. Select **English** or **Русский** for location, hotel policy, breakfast and checkout. A source reference is required for each entry. An omitted language stays empty. Do not put secrets or guest information in these fields.
+4. **Review changes** lists only pending entries with their current approved counterpart, submission date and source. Recheck any flagged changes against the latest site and profile. The same proposal can be corrected or discarded independently with confirmation. Saving the proposal cannot approve, publish, send messages or alter a rate. To adopt a change, a trusted reviewer must independently verify the evidence and incorporate it into a new inactive copy using the procedure above. The browser cannot activate a profile, send a link or transfer consent to another language.
+
+### Private storage and recovery
+
+Each property directory holds intake.json and candidate WebP files named by SHA-256. Only the proposal store uses these files. Nothing reads them into the live template or approved preview. Writes acquire a property-specific lock, check the submitted snapshot against current content and replace the manifest by rename. Concurrent or stale writes return a conflict. Reload before trying again. Removed or superseded photos are inaccessible through the previous URL. This is local operator storage with no automatic backup or multi-region replication.
+
+If a process is interrupted, stop writers before reviewing an abandoned .intake-lock directory, temporary files or unreferenced photos. Compare the protected manifest and file hashes before recovering. Preserve any evidence required by the operator's retention rules. Never expose the directory via a static server. To disable the feature remove factoryIntake from private composition. That stops access while preserving pending data. Remove a binding and revoke its grant separately when withdrawing approved access.
+
+### Integrated QA
+
+Use the reviewed local image from the #31 evidence, the repository's locked pg driver and QA-provided Chromium, Playwright and OpenSSL. Run the command only on the local Docker context with an isolated, disposable database.
+
+```sh
+ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node scripts/verify-factory-postgres.cjs
+```
+
+The runner reuses verify-isolated-db.mjs with no network, published ports or mounts. It applies all migrations and serial fixtures, then creates separate temporary identity, foundation and operations logins. The driver connects to the container's loopback through Docker stdio. The application uses its actual PostgreSQL vault, encrypted staff cookies, HTTP adapter, private forms and dispatcher. Two synthetic actor IDs enter at the existing trusted verification boundary. No upstream identity service, production database or external session is used. The browser exercises project onboarding, a proposed email, image upload, independent owner scope, unchanged approved data and revocation. [Run output](sovereign-05/intake/postgres-studio.txt). The separate three-hotel viewport matrix still uses an application double.
