@@ -278,3 +278,7 @@ Implementation through 725c22e. [Visual comparison](VISUAL_ACCEPTANCE.md#genesis
 ### SOV-05 · private adoption from 1883658
 
 Extracted the deterministic projection and review checks from the offline CLI to share with private studio decisions. Intake can record a server-supplied editor, submitter and explicitly withdrawn revisions. Legacy offline proposals remain readable. Node 22.24.0 candidate, intake and inventory suites passed 16/16. No active profile changes.
+
+### SOV-05 · Draft #34 · private versions
+
+After 0c29b03 added a separate property-scoped adoption service. The current property and site come from a trusted authorization callback. Selection binds exact offline bytes, reviewer identity and the current authorized profile. Decisions use the intake lock and append a linked record. Rollback checks archived bytes and original review lifetime. Node 22.24.0 test/factory-adoption.test.mjs passed 4/4 including competing saves, cross-property rejection, invalidation and recovery after restart. Studio integration follows.
