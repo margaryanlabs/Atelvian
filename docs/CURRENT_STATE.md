@@ -1,6 +1,15 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #33](https://github.com/margaryanlabs/Atelvian/pull/33)
+## Current implementation · [Draft #34](https://github.com/margaryanlabs/Atelvian/pull/34)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-adoption from #33 at 1883658. Implementation through a47709d. Fetch the remote head for the evidence checkpoint. Retain the SOV-02 and SOV-12 directives in 1e103bb and the full #24–33 lineage.
+
+* 0c29b03 and 1971be8 share offline projection checks with a property-scoped working version selector. It requires an independent reviewer, an exact current submission and verified evidence. Each decision records the reason, time, authenticated actor and previous checksum.
+* 55c2168 and 3ac19b5 connect [private adoption and rollback](GENESIS_PROFILES.md#private-adoption-and-rollback) to staff sessions, authorized current hotel and site reads and the new Profile versions screen. Reviewers can compare changes, restore the previous eligible selection or return to the original profile. No active profile, SiteSpec, invitation or publication changes.
+* a47709d guards withdrawal and partial recovery. The decision journal is local trusted storage. It cannot detect full replacement or loss of an entire valid tail. [Backup requirements](GENESIS_PROFILES.md#storage-and-recovery).
+* [35 visual captures](VISUAL_ACCEPTANCE.md#genesis-private-adoption) and [PostgreSQL with Chromium](sovereign-05/adoption/postgres-studio.txt) cover two acceptances, rollback and reset using three synthetic actors. Local Node 22.24.0 release 578/578, Pillow 4/4, public Chromium 4811 checks. [Actions 50477843066](https://github.com/margaryanlabs/Atelvian/actions/runs/50477843066) on a47709d reported startup_failure with zero jobs. Physical devices, upstream identities and production acceptance remain open.
+
+## Parent implementation · [Draft #33](https://github.com/margaryanlabs/Atelvian/pull/33)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-inventory from #32 at 520d54f. Implementation through 725c22e. Fetch the latest head for evidence and handoff. Preserve #24–32 and R01–09.
 

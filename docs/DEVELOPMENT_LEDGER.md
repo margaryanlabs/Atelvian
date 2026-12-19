@@ -274,3 +274,27 @@ After 3f96c26 the offline assemble command rechecks the current submission, evid
 ### #33 checkpoint
 
 Implementation through 725c22e. [Visual comparison](VISUAL_ACCEPTANCE.md#genesis-inventory-review) includes 32 checked links and the locale label correction. Public Chromium passed 4811 checks on the final UI. [Actions 50451497115](https://github.com/margaryanlabs/Atelvian/actions/runs/50451497115) returned startup_failure with zero jobs. Updated the master plan, workstreams, registry, current state, rollback and remaining gates. No production or client data, external delivery, merge or deployment.
+
+### SOV-05 · private adoption from 1883658
+
+Extracted the deterministic projection and review checks from the offline CLI to share with private studio decisions. Intake can record a server-supplied editor, submitter and explicitly withdrawn revisions. Legacy offline proposals remain readable. Node 22.24.0 candidate, intake and inventory suites passed 16/16. No active profile changes.
+
+### SOV-05 · Draft #34 · private versions
+
+After 0c29b03 added a separate property-scoped adoption service. The current property and site come from a trusted authorization callback. Selection binds exact offline bytes, reviewer identity and the current authorized profile. Decisions use the intake lock and append a linked record. Rollback checks archived bytes and original review lifetime. Node 22.24.0 test/factory-adoption.test.mjs passed 4/4 including competing saves, cross-property rejection, invalidation and recovery after restart. Studio integration follows.
+
+### SOV-05 · #34 · reviewer workspace
+
+Following 1971be8 connected the private version reader to the existing staff vault, project list, hotel and site reads. Separate reviewer assignment is required in addition to project membership. The PostgreSQL 16.16 verification passed 18 migrations, 15 fixtures and the TLS browser workflow with a synthetic owner, a manager and an outside account. Chromium selected revisions 5 and 7, restored 5 and cleared the selection. Stale POST, foreign origin, invalid CSRF, injected actor, outside account and revoked session checks passed. The saved site and original approved profile stayed unchanged. Local release passed 576/576, 300 modules, 33 SQL guards and QR. Offline media 4/4. Existing three-project browser matrix passed.
+
+### SOV-05 · #34 · compare before rollback
+
+Retained 1e103bb with the owner amendments to SOV-02 and SOV-12. Added inline differences between private versions before acceptance or rollback. The browser verified a nightly rate change from GEL 610 to 640 and the reverse when restoring. The mixed composition keeps existing intake available for properties outside adoption. Media reads check the requested version only. Staff and project checks now precede the intake lock. Local release 576/576 and public Chromium 4811 checks passed. Repeated isolated PostgreSQL with three synthetic identities and 12 viewport fixtures at each decision state. [Actions 50452953379](https://github.com/margaryanlabs/Atelvian/actions/runs/50452953379) on 55c2168 failed at startup with zero jobs.
+
+### SOV-05 · G22 · recovery and withdrawals
+
+After 3ac19b5 added explicit withdrawal markers, rejected missing or older intake against the decision journal, and checked removal of reviewer assignments and journal gaps. Node 22.24.0 passed 578/578 with 300 syntax checks, 33 SQL guards and local QR match. [Isolated PostgreSQL 16.16 and TLS Chromium](sovereign-05/adoption/postgres-studio.txt) passed again with three synthetic identities. No migration, production session or external identity provider. [Actions 50477674619](https://github.com/margaryanlabs/Atelvian/actions/runs/50477674619) recorded startup_failure with zero jobs. See [recovery boundaries](GENESIS_PROFILES.md#storage-and-recovery).
+
+### #34 checkpoint
+
+Implementation through a47709d. Saved [35 captures](VISUAL_ACCEPTANCE.md#genesis-private-adoption) with before and after comparisons at seven dimensions. Confirmed all image links. Public Chromium 4811 checks, trusted studio fixture matrix and [persistent PostgreSQL run](sovereign-05/adoption/postgres-studio.txt) were local. [Actions 50477843066](https://github.com/margaryanlabs/Atelvian/actions/runs/50477843066) on a47709d concluded startup_failure with zero jobs. No changes to external repositories, real hotel data, live grants or production. No deployment or PR merge.

@@ -30,3 +30,7 @@ A proposal and an approved value occupy separate labeled positions. On large scr
 ## Inventory and services
 
 Let the room photograph and current inventory count anchor the category list. Use the approved slot for this property or a text-only panel. Preserve the studio palette, form column and visible currency. Mark the selected row by both inset rule and background. Distinguish proposed and approved quantities in text. Keep prices in tabular figures. Group each service by language with matching price units. In the comparison view place the locale in the section label and keep the service title readable. Use a collapsible chooser for long lists and retain a keyboard path directly to the form.
+
+## Private version decisions
+
+Keep the property name and the selected revision distinct. Pair the proposed hotel photograph with a single decision. Preserve source captions and show a text-only layout when no photo is proposed. Put the current and target values above the reason field. Use explicit direction words, tabular figures and visible units. Larger comparisons expand in place. Provide a separate restore point, a labelled confirmation and a chronological history with UTC time, result and reason. Keep the narrow screen reading order and keyboard controls usable without motion or client scripts.

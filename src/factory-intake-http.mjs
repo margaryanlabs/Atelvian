@@ -30,7 +30,7 @@ async function parse(req,csrf){
  return {fields,bytes:file?.size?Buffer.from(await file.arrayBuffer()):null};
 }
 
-export async function intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake,match,send,failure,shell,redirect}){
+export async function intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake,actor,match,send,failure,shell,redirect}){
  const [,id,stamp,slot]=match;
  const post=req.method==='POST';
  if(!intake?.enabled(id))return failure(404,'Workspace unavailable.');
@@ -58,10 +58,10 @@ export async function intakeRequest({req,res,parsed,session,origin,call,factoryP
    return res.end(bytes);
   }
   const snapshot=await intake.inspect(property,draft,profile);
-  const view=params=>shell('Prepare hotel profile',renderIntake({property,draft,profile,snapshot,csrf:session.csrf,...params}));
+  const view=params=>shell('Prepare hotel profile',renderIntake({property,draft,profile,snapshot,csrf:session.csrf,versions:!!actor,...params}));
   if(!post)return send(200,view({key:parsed.searchParams.get('field')??'hero',saved:parsed.searchParams.get('updated')===String(snapshot.revision)&&snapshot.revision>0}));
   try{
-   await intake.save(property,draft,profile,fields,bytes);
+   await intake.save(property,draft,profile,fields,bytes,actor?await actor():null);
    const removed=fields.action==='discard'&&commercialKey(fields.key);
    const target=removed?(removed.kind==='room'?'room.0':'service.0.'+removed.lang):fields.key;
    return redirect(parsed.pathname+'?field='+encodeURIComponent(target)+'&updated='+(snapshot.revision+1));

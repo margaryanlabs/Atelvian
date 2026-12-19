@@ -140,7 +140,7 @@ function factEditor(profile,key,candidate){
  input('value',contactLabels[key],candidate?.value,key==='phone'?36:key==='email'?254:700))+source(candidate);
  return {view,fields};
 }
-export function renderIntake({property,draft,profile,snapshot,csrf,key='hero',saved=false,error='',entered=null}){
+export function renderIntake({property,draft,profile,snapshot,csrf,key='hero',saved=false,error='',entered=null,versions=false}){
  const base='/studio/project/'+property.id,path=base+'/intake';
  const model=catalog(property,profile,snapshot.facts);
  const groups=[...baseGroups,...commerceGroups(model)];
@@ -154,7 +154,7 @@ export function renderIntake({property,draft,profile,snapshot,csrf,key='hero',sa
  const tab=(k,title,active)=>`<a href="${path}?field=${k}"${active?' aria-current="page"':''}>${esc(title)}</a>`;
  const header=`
  <header><div><p class="ga-index">PRIVATE PROFILE · SITE V${draft.version}</p><h1>${esc(property.dna.name)}</h1></div>
- <a class="ga-link" href="${base}">Return to editor</a></header>
+ ${versions?`<a class="ga-link" href="${base}/versions">Profile versions</a>`:''}<a class="ga-link" href="${base}">Return to editor</a></header>
  <nav class="intake-sections" aria-label="Profile sections">${groups.map(([name,keys])=>tab(Object.keys(keys)[0],name,name===section)).join('')}${tab('review','Review changes · '+n,key==='review')}</nav>
 `;
  if(key==='review')return `<article class="intake">${header}${error?'<p role="alert">'+esc(error)+'</p>':''}${proposalReview(path,snapshot,profile,draft,groups,model,property,csrf)}</article>`;

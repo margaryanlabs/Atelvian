@@ -1,7 +1,7 @@
 // Candidate edits are private operator notes, never approval records or SiteSpec input.
 import {createHotelDNA} from './foundation.mjs';
 import {createHash,randomUUID} from 'node:crypto';
-import {writeFile,rename,unlink,mkdir,rmdir} from 'node:fs/promises';
+import {writeFile,rename,unlink,mkdir,rmdir,readdir} from 'node:fs/promises';
 import {join,isAbsolute} from 'node:path';
 import {privateDirectory,readPrivate} from './factory-profiles.mjs';
 import {webpSize} from './private-collection/webp-size.mjs';
@@ -45,7 +45,7 @@ const photoPath=(dir,sha)=>{
  check(typeof sha==='string'&&/^[0-9a-f]{64}$/.test(sha));
  return join(dir,'candidate-'+sha+'.webp');
 };
-async function replaceFile(path,bytes){
+export async function replaceFile(path,bytes){
  const temp=path+'.'+randomUUID();
  await writeFile(temp,bytes,{flag:'wx',mode:0o600});
  try{await rename(temp,path)}finally{await unlink(temp).catch(()=>{})}
@@ -54,13 +54,34 @@ function empty(propertyId){return {schemaVersion:1,propertyId,revision:0,facts:{
 async function readState(dir,id){
  let raw;
  try{raw=await readPrivate(join(dir,'intake.json'),'utf8')}catch(err){
-  if(err.code==='ENOENT')return empty(id);
+  if(err.code==='ENOENT'){
+   check(!(await readdir(dir)).some(n=>/^(decision|withdrawn)-[0-9]+\.json$/.test(n)));
+   return empty(id);
+  }
   throw err;
  }
  const data=JSON.parse(raw);
  check(data.schemaVersion===1&&data.propertyId===id&&Number.isSafeInteger(data.revision)&&data.revision>0);
  check(Object.keys(data.facts).every(k=>(classes.includes(k)||commercialKey(k))&&data.facts[k]?.approved===false));
  check(Object.keys(data.photos).every(k=>Object.hasOwn(photoLabels,k)&&data.photos[k]?.approved===false));
+ // An attributed withdrawal wins over a restored intake.json, including a
+ // crash between recording the withdrawal and replacing the proposal file.
+ const markers=(await readdir(dir)).filter(n=>/^withdrawn-[1-9][0-9]*\.json$/.test(n));
+ if(markers.length){
+  const withdrawn=new Set(data.withdrawn??[]);
+  for(const marker of markers){
+   const revision=Number(marker.slice(10,-5));
+   check(Number.isSafeInteger(revision)&&revision<=data.revision);
+   withdrawn.add(revision);
+  }
+  data.withdrawn=[...withdrawn].sort((a,b)=>a-b);
+  if(withdrawn.has(data.revision)){
+   check(data.submission&&validId(data.submittedBy));
+   delete data.submission;
+   delete data.submittedBy;
+   data.revision++;
+  }
+ }
  return data;
 }
 function update(data,f,bytes,at,siteVersion,property,profile){
@@ -121,7 +142,8 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
   check(enabled(property.id));
   return state(property,draft,profile,await privateDirectory(root,property.id));
  }
- async function save(property,draft,profile,fields,bytes=null){
+ async function save(property,draft,profile,fields,bytes=null,actor=null){
+  check(actor===null||validId(actor));
   check(enabled(property.id));
   const dir=await privateDirectory(root,property.id),lock=join(dir,'.intake-lock');
   await mkdir(lock,{mode:0o700});
@@ -138,11 +160,19 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
       requireField(await media(property,draft,profile,stamp,key),'Replace or discard the unreadable photograph.');
      }
      data.revision++;
+     if(actor)data.submittedBy=actor;
      data.submission={property:{id:property.id,dna:createHotelDNA(property.dna)},
       draft:{propertyId:property.id,version:draft.version,collection:draft.collection},
       stamp:revisionStamp(property,draft,profile,data),requestedAt:now(),approved:false};
     }else{
      requireField(data.submission,'No pending review request.');
+     if(data.submittedBy){
+      await replaceFile(join(dir,'withdrawn-'+data.revision+'.json'),JSON.stringify({
+       propertyId:property.id,revision:data.revision,at:now(),actor
+      }));
+      (data.withdrawn??=[]).push(data.revision);
+     }
+     delete data.submittedBy;
      delete data.submission;
      data.revision++;
     }
@@ -151,8 +181,10 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
     await replaceFile(join(dir,'intake.json'),encoded);
     return data.revision;
    }
+   delete data.submittedBy;
    delete data.submission;
    const {previous,photo}=update(data,fields,bytes,now(),draft.version,property,profile);
+   if(actor&&fields.action==='propose')(photo?data.photos:data.facts)[fields.key].author=actor;
    const next=photo&&data.photos[fields.key];
    const encoded=JSON.stringify(data,null,2)+'\n';
    requireField(Buffer.byteLength(encoded)<=512*1024,'The proposal file is full. Shorten the text before saving.');

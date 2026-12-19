@@ -133,3 +133,44 @@ Before passing a draft to a reviewer, recheck the current site version and run t
 ```sh
 node scripts/factory-candidate.mjs verify-draft "$PROPERTY_UUID" "$SITE_VERSION" "$SLUG"
 ```
+
+## Private adoption and rollback
+
+Draft #34 adds a working profile within the authenticated studio. The original collection, approved profile, invitation grant, saved SiteSpec and guest pages stay separate. All flags in the archived draft remain false. A studio decision selects an exact private projection, including its reviewed photo files, for the working version screen only. This does not authorize publication or change live pricing.
+
+### Trusted setup
+
+Use the private roots and offline operator workflow above. Supply absolute, independent paths outside all served trees. Only trusted operators may write the offline output. Give the studio read access to that output and write access to intake. Keep each property on one local filesystem with reliable atomic rename and exclusive directory creation. No database or role migration is required.
+
+```js
+import {createFactoryAdoption} from './src/factory-adoption.mjs';
+import {composeIdentityRuntime} from './src/identity-runtime.mjs';
+
+const factoryAdoption = createFactoryAdoption({
+  intakeRoot,
+  outputRoot,
+  bindings: [{propertyId, reviewerIds: [reviewerUserId]}]
+});
+const server = composeIdentityRuntime({
+  ...trustedDependencies,
+  factoryProfiles,
+  factoryAdoption
+});
+```
+
+Here outputRoot is the offline ATELVIAN_CANDIDATE_DIR. The trusted property binding selects the matching intake store for adoption. An optional factoryIntake remains available to other properties. Keep the original factoryProfiles binding in place for hotels with an approved collection. Omit factoryAdoption to disable decisions. Never expose the actor resolver or a filesystem path through the browser API.
+
+1. Choose a reviewer who already has owner or manager access for this property. Use the canonical lowercase staff UUID for reviewerUserId. The allowlist adds a restriction and cannot grant project membership. The signed-in actor is resolved through the server vault on every request. The current hotel and site come from the authorized application.
+2. Submit the changes from a different account. Every retained proposal must have a recorded author. Resave legacy fields and photos through the enabled studio and submit again if authorship is missing. Neither the submitting account nor an author of a retained change may accept the package.
+3. Run the offline workflow above including assemble and verify-draft. Use the exact reviewerUserId as review.json reviewer for this flow. The operator still checks the actual sources, photo rights and decoded images. Keep review references and identifiers private. A digest cannot establish legal rights.
+4. In **Profile versions**, the designated reviewer opens **Awaiting decision**, checks the projection, source references and differences, gives a short reason and confirms. Reasons are visible to authorized project members. Never enter personal or sensitive data. A stale form requires reloading. The request, candidate, draft, review, images, evidence deadlines, saved version and access scope must agree. The web process does not invoke Python.
+5. **Working profile** shows the selected version. Later edits create a separate proposal. They do not replace this selection. Explicit withdrawal of a submitted revision blocks that revision, including subsequent media reads. Removing its reviewer from the trusted binding also withholds it. Remove reviewer bindings when deprovisioning staff. The archived reviewer assignment is checked against configuration. The current caller's membership is checked in the database.
+6. **Restore point** shows the immediate previous selection if its original scope, files and rights still pass. Confirm with a reason to restore it. Repeat for an earlier eligible version. **Return to original profile** clears the whole selection stack. History remains. A rolled-back or cleared version requires a new submission to be accepted again. Reset is available when the selected package is withheld but project access and the decision journal are intact. An unavailable bound collection closes the workspace.
+
+### Storage and recovery
+
+Each property uses the same .intake-lock for saves and decisions. A decision appends a numbered decision-NNNNNNNNNN.json record with its predecessor checksum, actor, time, action, target and reason. Acceptance also records the submitter and package identity. Files are installed by atomic rename. An explicit attributed withdrawal writes withdrawn-N.json first. Its presence takes precedence over a restored intake.json for the same revision. Missing intake with a journal, a gap in the decision sequence, an invalid checksum or a manifest older than an accepted revision closes access.
+
+Back up the complete property intake directory, offline revision directories and approved scope together while writes are paused. Record the last decision number, checksum and withdrawal inventory independently with the backup. During recovery keep the feature disabled, compare these records with the latest retained operations and reconcile revocations before reopening. Do not reconstruct permissions from a draft. A linked local journal cannot independently detect a privileged rewrite or loss of an entire valid tail and its markers. Do not delete individual decisions to roll back. If a crash leaves a lock, stop writers, verify no process owns it, inspect the retained records, then remove only the abandoned empty lock. Rehearse recovery on a private copy first.
+
+Current scope is a single trusted host. Separate database reads and filesystem writes do not provide a cross-store transaction. Each subsequent display and photo request rechecks scope. Previously downloaded files cannot be recalled. Distributed storage, external identity verification, publication rollback and real device acceptance remain open.
