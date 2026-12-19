@@ -241,7 +241,8 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
      if(params.has('proof'))return send(200,renderProof(hotel,draft,params,profile));
      const canPrepare=intakeFor(p)?.enabled(p)&&(!profile||profile.state==='active')&&(await call('hotel.projects')).some(row=>row.id===p);
      // A missing optional owner projection must not block the existing editor.
-     const canOpenOwner=await Promise.resolve().then(()=>call('owner.access',p)).then(granted=>granted===true,()=>false);
+     let canOpenOwner=false;
+     try{canOpenOwner=await call('owner.access',p)===true}catch{/* fail closed */}
      return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile,canPrepare,canPrepare&&factoryAdoption?.enabled(p),canOpenOwner));
     }
     return failure(404,'Page not found.');

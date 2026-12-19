@@ -13,17 +13,22 @@ const tab=(url,text,selected)=>`<a href="${e(url)}"${selected?' aria-current="pa
 const list=rows=>`<dl class="register">${rows.map(([k,v])=>`<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
 const fact=(title,value)=>`<div><dt>${title}</dt><dd>${e(value)}</dd></div>`;
 function moneyBand(v){
- const a=v.amounts,amount=n=>a.confirmedCount?ownerMoney(n,v.currency):'—';
+ const a=v.amounts,amount=n=>ownerMoney(n,v.currency);
+ const scope=v.rowCount===500?'Limited to the 500 latest reservations.':'Based on '+v.rowCount+' reservation'+(v.rowCount===1?'':'s')+' across all statuses.';
+ if(!a.confirmedCount)return `<section class="balances welcome-owner"><div><p class="eyebrow">Reservation overview</p>
+ <h2>No confirmed bookings${v.rowCount?' in this window':''}</h2>
+ <p class="note">${v.rowCount?e(scope)+' ':''}Booking value and payment balances appear when a reservation is confirmed.</p></div>
+ ${v.view==='overview'?link(ownerURL(v.base,v.version,'property'),'Check hotel setup'):''}</section>`;
  return `<section class="balances" aria-label="Confirmed reservations"><p class="eyebrow">Confirmed reservations · ${a.confirmedCount}</p>
  <dl>${fact('Booking value',amount(a.confirmedBookingValue))}${fact('Cash recorded',amount(a.cashRecorded))}${fact('Balance due',amount(a.outstanding))}</dl>
- <p class="note">${a.confirmedCount?'Balance due is booking value less recorded cash. ':'No confirmed bookings in this window. '}${v.rowCount===500?'Limited to the 500 latest reservations.':'Based on '+v.rowCount+' reservation'+(v.rowCount===1?'':'s')+' across all statuses.'} Revenue and profit are not measured here.</p></section>`;
+ <p class="note">Balance due is booking value less recorded cash. ${e(scope)} Revenue and profit are not measured here.</p></section>`;
 }
 function overview(v,url){
  const r=v.rooms,s=v.service,n=v.counts.requested;
  return `${moneyBand(v)}
- <section class="attention"><div><h2>${n?n+' booking request'+(n===1?'':'s'):'Reservation review'}</h2>
+ ${v.rowCount?`<section class="attention"><div><h2>${n?n+' booking request'+(n===1?'':'s'):'Reservation review'}</h2>
  <p>${n?'Awaiting a decision in the reservation system.':'No pending requests in the current ledger window.'}</p></div>
- ${link(url('reservations',n?'requested':'all'),n?'Review requests':'Open ledger')}</section>
+ ${link(url('reservations',n?'requested':'all'),n?'Review requests':'Open ledger')}</section>`:''}
  <div class="columns"><section><h2>Room readiness</h2>
  <p>${r.total} registered · ${e(v.declared)} declared in the hotel profile</p>
  ${r.total?list([['Ready',r.ready],['Occupied',r.occupied],['Awaiting inspection',r.inspection],['Needs cleaning',r.dirty]]):'<p>No registered rooms. Readiness is unavailable.</p>'}</section>

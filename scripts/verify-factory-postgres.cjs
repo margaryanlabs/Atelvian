@@ -325,6 +325,15 @@ async function exercise({id,db}){
   for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
   await require('./verify-factory-sections.cjs')({page,other:other.page,origin,url,get,fixture});
   await require('./verify-factory-guest.cjs')({page,other:other.page,url,origin,get,fixture});
+  const current=await get('site.get');
+  assert.equal((await page.request.get(url+'/owner?version='+before.version)).status(),409);
+  await page.goto(url+'/owner?version='+current.version);
+  assert.equal(await page.locator('.balances').count(),1);
+  assert.equal(await page.locator('img').count(),0);
+  await page.goto(url+'/owner?version='+current.version+'&view=property');
+  assert.doesNotMatch(await page.content(),/qa-signature@example.org|proposed@example.org/);
+  assert.deepEqual(await get('site.get'),current);
+  console.log('PASS · G14 · stale dashboard denied, withdrawn profile photo omitted, unchanged SiteSpec');
   await application.revokeSession(session.token);
   for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);

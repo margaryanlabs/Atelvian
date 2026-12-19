@@ -17,6 +17,9 @@
 .balances dl>div{padding-right:1rem}
 .balances dl>div+div{border-left:1px solid color-mix(in srgb,currentColor 38%,transparent);padding-left:3vw}
 .balances dd{font:400 clamp(1.85rem,3.1vw,3.5rem)/1.15 var(--display);letter-spacing:-.035em;margin:.35rem 0}
+.welcome-owner{display:flex;align-items:center;justify-content:space-between;gap:1.5rem 3rem;flex-wrap:wrap}
+.welcome-owner h2{margin:.5em 0 .35em}
+.welcome-owner .note{max-width:52ch}
 .note{font-size:.91rem;max-width:84ch}
 .attention,.closing,.pager{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem 2rem}
 .attention,.closing{padding:clamp(2rem,3.5vw,4rem) 0}
