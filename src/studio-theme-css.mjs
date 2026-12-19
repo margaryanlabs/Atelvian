@@ -21,3 +21,10 @@ export function studioThemeCSS(){
   ].join('\n');
  }).join('\n');
 }
+
+export function websiteThemeCSS(){
+ return collections.map(({id})=>{
+  const w=worldComposition(id);
+  return 'body.'+id+'{'+tokens('canvas',designProfile(id))+';--cover:'+w.cover+';--interior:'+w.interior+';--columns:'+w.columns+'}';
+ }).join('\n');
+}

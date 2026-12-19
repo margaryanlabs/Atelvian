@@ -101,3 +101,9 @@ See the [operator guide](GENESIS_PROFILES.md#private-adoption-and-rollback) befo
 | G11 | IMPLEMENTED IN PRIVATE STUDIO | bc41b2f, da55718, eca88be. [Editor and compatibility](GENESIS_PROFILES.md#g11-section-builder). All 11 types together, no-write preview, ordering, visibility, edits and confirmed removal. Verified legacy round trips across 12 collections. |
 | G03 / G05 / G20 | PARTIAL | [PostgreSQL and TLS exercise](sovereign-05/sections/postgres-studio.txt) and [five states at twelve widths](VISUAL_ACCEPTANCE.md#genesis-section-builder). Confirmed stale forms, separate actor denial and removal of withdrawn media and inventory. Physical devices and operator acceptance pending. |
 | G12 / G21 / G22 | PARTIAL | Private proof only. Website composition, publication checks and recovery across complete website versions remain distinct from profile rollback. |
+
+## SOV-05 · Draft #37 · G12 Website
+
+* G12 [private hotel website](GENESIS_PROFILES.md#g12-private-hotel-website) from 4c5c4ac, 83aa128 and fdbaadf. Uses ordered G11 sections, private inventory, optional version-bound page review and current source permissions. Keep the operator record with the protected profile file. No publication or external booking.
+* [38 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-hotel-website). Local release 599/599, media 4/4, public Chromium 4811/4811, 12 collections, three synthetic hotels and isolated PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50517840351) returned startup_failure with no jobs.
+* Partial G20/G21/G22. Physical devices, additional reviewed content languages, complete site restore, publication and verified domains remain separate.

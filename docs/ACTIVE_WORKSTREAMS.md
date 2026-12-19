@@ -21,3 +21,5 @@
 - Draft #35 through d3069be · ALPHA content, category and logo editing plus working version presentation. Keep SOV-24A shared permissions separate. G11 starts from the existing SiteSpec and private studio editor.
 - ALPHA SOV-05 G11 · feature/sovereign-factory-sections from #35 at 2e13996. Optional private SiteSpec sections, trusted editor, proof and tests. Existing site version, access and media contracts stay in force.
 - Draft #36 through eca88be · ALPHA private G11 authoring and saved proofs. Continue G12 from this section-aware writer. Keep G21, SOV-24A, real identities and production isolated.
+- ALPHA SOV-05 G12 · feature/sovereign-factory-website from #36 at 9a5696e. Versioned private website, ordered sections, current grants and copy review. Preserve G11 proofs, public routes, shared authorization and publication boundaries.
+- Draft #37 through fdbaadf · G12 private rendering, website review and approved material withdrawal. The ALPHA guest view must preserve OMEGA runtime boundaries.

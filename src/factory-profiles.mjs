@@ -6,6 +6,7 @@ import {isAbsolute,join,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {access,hotel,validSlug} from './private-collection/hotels.mjs';
+import {normalizeSiteSpec} from './site-spec.mjs';
 import {webpSize} from './private-collection/webp-size.mjs';
 
 const repo=fileURLToPath(new URL('../',import.meta.url));
@@ -109,6 +110,27 @@ function approvedContent(h,review,t,inventory){
  return Object.keys(content).length?{content}:{};
 }
 const pending=()=>({approved:false,source:'',approvedAt:null,expiresAt:null});
+// Optional operator review of authored page copy. A digest identifies the exact
+// page the operator read. Only the protected review file can grant approval.
+export function prepareWebsiteReview(property,draft){
+ check(id(property.id)&&property.id===draft.propertyId&&Number.isSafeInteger(draft.version)&&draft.version>0);
+ const spec=normalizeSiteSpec(draft);
+ const {name,city,country,locale,currency}=property.dna;
+ const context=[property.id,draft.version,spec.collection,name,city,country,locale,currency];
+ const pages=Object.fromEntries(spec.pages.map(page=>[page.slug,{
+  ...pending(),sha256:digest(JSON.stringify([context,page]))
+ }]));
+ return {version:draft.version,pages};
+}
+function reviewedCopy(property,draft,review,t){
+ if(!review.website||review.website.version!==draft.version||!Array.isArray(draft.pages))return {};
+ const pendingPages=prepareWebsiteReview(property,draft).pages;
+ const reviewedPages=Object.keys(pendingPages).filter(slug=>{
+  const grant=own(review.website.pages,slug);
+  return isApproved(grant,t)&&grant.sha256===pendingPages[slug].sha256;
+ });
+ return reviewedPages.length?{reviewedPages}:{};
+}
 export async function prepareReview(root,slug,propertyId){
  check(id(propertyId));
  const folder=await privateDirectory(root,slug);
@@ -206,7 +228,7 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
    }
    return {state:'active',propertyId:property.id,expires,revision,languages:h.languages,slots,photos,stay:stayDetails(h,review,t),
     required:new Set(Object.values(slots).filter(Boolean)).size,contacts,inventory,rooms,
-    ...approvedContent(h,review,t,inventory),inventorySource:inventory?review.inventory.source:null};
+    ...approvedContent(h,review,t,inventory),...reviewedCopy(property,draft,review,t),inventorySource:inventory?review.inventory.source:null};
   }catch{return {state:'unavailable'}}
  }
  async function media(property,draft,revision,name,width=null){

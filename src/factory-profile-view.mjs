@@ -7,20 +7,27 @@ const pick=(profile,role)=>profile.photos.find(x=>x.name===profile.slots[role]);
 function candidates(photo){
  return [...photo.variants,photo].map(v=>esc(v.url)+' '+v.width+'w').join(', ');
 }
-function figure(photo,compact=null,thumbnail=false){
+function figure(photo,compact=null,thumbnail=false,lazy=false){
  if(!photo)return '<div class="profile-empty">Image withheld. Check the file and its usage rights.</div>';
  const mobile=compact&&compact.name!==photo.name?'<source media="(max-width:600px)" sizes="100vw" srcset="'+candidates(compact)+'">':'';
  const sizes=thumbnail?'(max-width:560px) 100vw, (max-width:900px) 50vw, 33vw':'(max-width:900px) 100vw, 60vw';
  const responsive=photo.variants.length?' srcset="'+candidates(photo)+'" sizes="'+sizes+'"':'';
- return `<figure class="royale-photo profile-photo" data-focus="${esc(photo.focus)}" data-compact-focus="${esc(compact?.focus??photo.focus)}"><picture>${mobile}<img src="${esc(photo.url)}"${responsive} alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}" decoding="async" referrerpolicy="no-referrer"></picture></figure>`;
+ return `<figure class="royale-photo profile-photo" data-focus="${esc(photo.focus)}" data-compact-focus="${esc(compact?.focus??photo.focus)}"><picture>${mobile}<img src="${esc(photo.url)}"${responsive} alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}" decoding="async"${lazy?' loading="lazy"':''} referrerpolicy="no-referrer"></picture></figure>`;
 }
-export function profilePicture(profile,slot){
+export function openingRole(slug){
+ return Object.hasOwn(roles,slug)?roles[slug]:'hero';
+}
+export function slotPhoto(profile,key){
+ if(profile?.state!=='active'||!Object.hasOwn(profile.slots,key))return null;
+ return pick(profile,key)??null;
+}
+export function profilePicture(profile,slot,{lazy=false}={}){
  if(profile?.state!=='active'||!Object.hasOwn(profile.slots,slot))return '';
- return figure(pick(profile,slot));
+ return figure(pick(profile,slot),null,false,lazy);
 }
 export function profilePhotos(profile,page){
  if(profile.state!=='active')return '<div class="profile-empty">Private profile unavailable. Review access and approvals.</div>';
- const role=Object.hasOwn(roles,page.slug)?roles[page.slug]:'hero';
+ const role=openingRole(page.slug);
  const main=pick(profile,role);
  const compact=role==='hero'?pick(profile,'compact'):null;
  const extra=page.layout==='gallery'?['interior','exterior','hero'].map(r=>pick(profile,r)).find(p=>p&&![main,compact].some(x=>x&&(p.duplicateOf??p.name)===(x.duplicateOf??x.name))):null;
@@ -42,6 +49,12 @@ function stayReview(profile,currency){
  return blocks.length?'<section class="profile-stay"><h2>Guest information</h2>'+blocks.join('')+'</section>':'';
 }
 const stayPages={location:['location'],policies:['policy','checkout'],restaurant:['breakfast'],faq:['breakfast','checkout']};
+export function stayEntries(profile,slug,locale=null){
+ if(profile?.state!=='active')return [];
+ return profile.stay.filter(x=>x.lang===(locale??profile.languages[0])&&(
+  slug==='services'?x.key.startsWith('service-'):Object.hasOwn(stayPages,slug)&&stayPages[slug].includes(x.key)
+ ));
+}
 export function profileDetails(profile,slug,currency,locale=null){
  if(profile?.state!=='active')return '';
  if(slug==='contact'&&profile.contacts.length){
@@ -50,9 +63,7 @@ export function profileDetails(profile,slug,currency,locale=null){
  if(slug==='rooms'&&profile.rooms.length){
   return '<dl class="profile-inline">'+profile.rooms.map(r=>`<div><dt>${esc(r.name)}</dt><dd>${r.guests} guests · ${esc(currency)} ${r.night} per night</dd></div>`).join('')+'</dl><p>Reference rates only. No availability check.</p>';
  }
- const fields=profile.stay.filter(x=>x.lang===(locale??profile.languages[0])&&(
-  slug==='services'?x.key.startsWith('service-'):Object.hasOwn(stayPages,slug)&&stayPages[slug].includes(x.key)
- ));
+ const fields=stayEntries(profile,slug,locale);
  return fields.length?'<dl class="profile-inline">'+fields.map(x=>stayRow(x,currency)).join('')+'</dl>':'';
 }
 export function renderFactoryProfile(hotel,draft,profile){

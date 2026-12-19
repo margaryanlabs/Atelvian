@@ -321,10 +321,10 @@ async function exercise({id,db}){
   const review=await (await page.request.get(url+'/profile')).text();
   assert.match(review,/qa-signature@example.org/);
   assert.doesNotMatch(review,/proposed@example.org|winter garden|GEL 610/);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
   await require('./verify-factory-sections.cjs')({page,other:other.page,origin,url,get,fixture});
   await application.revokeSession(session.token);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
   console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, bilingual story, amenities, category photo and copy, logo, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{

@@ -11,7 +11,12 @@ module.exports=async function exerciseSections({page,other,url,origin,get,fixtur
    await page.setViewportSize({width,height});
    await page.evaluate(async()=>{
     await document.fonts.ready;
-    await Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()}));
+    for(const image of document.images)image.loading='eager';
+    // Let <picture> select the resized source before decoding its current candidate.
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    await Promise.all([...document.images].map(async(image,index)=>{
+     try{await image.decode()}catch{throw Error('Image '+index+' failed to decode at '+innerWidth)}
+    }));
    });
    const issues=await page.evaluate(()=>{
     const failures=document.documentElement.scrollWidth>innerWidth+1?['overflow']:[];
@@ -113,6 +118,7 @@ module.exports=async function exerciseSections({page,other,url,origin,get,fixtur
  await page.locator('.sb-question summary').press('Enter');
  assert.match(await page.locator('.sb-question p').innerText(),/east side/);
  await capture('after');
+ const {filtered,capture:websiteCapture}=await require('./verify-factory-website.cjs')({page,other,fixture,url,sizes,site,final});
  const photo=origin+await page.locator('.sb-feature img').getAttribute('src');
  const proof=page.url();
  await click('.sb-link a');
@@ -125,6 +131,11 @@ module.exports=async function exerciseSections({page,other,url,origin,get,fixtur
  await page.goto(proof);
  assert.equal(await page.locator('.sb-absent').count(),2);
  assert.doesNotMatch(await page.locator('.sb-stream').innerText(),/Terrace suite/);
+ await page.goto(filtered);
+ assert.equal(await page.locator('.feature,.inventory,.invitation').count(),0);
+ assert.doesNotMatch(await page.locator('main').textContent(),/Terrace suite|Morning in the suite|withheld|GEL 580/);
+ await websiteCapture('withdrawn');
  assert.deepEqual(await site(),final);
+ console.log('PASS · G12 · withdrawn inventory and photography excluded from reviewed website at all sizes');
  console.log('PASS · G11 · 10 versioned saves, unsaved proof, keyboard order, hide, show, edit, remove, stale replay, cross-property rejection, inventory and image withdrawal · 5 views × '+sizes.length+' Chromium viewports');
 };

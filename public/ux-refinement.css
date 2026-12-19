@@ -1467,3 +1467,8 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
  .sb-grid>aside{grid-area:auto}
  .sb-builder .sb-note{margin-bottom:0}
 }
+
+/* G12 · operator record within the existing private proof */
+.website-copy-review{margin-top:1.75rem;border-top:1px solid #c9bba6;line-height:1.6}
+.website-copy-review summary{padding:1rem 0;cursor:pointer;font-weight:600}
+.website-copy-review textarea{display:block;margin-top:.5rem;max-width:100%;width:100%;padding:1rem;font-size:1rem;box-sizing:border-box}

@@ -9,9 +9,10 @@ export const onboardingCopy=Object.freeze({
  rooms:'Room details and availability will be supplied by the hotel.',
  contact:'Official contact details will be supplied by the hotel.'
 });
+export const onboardingHome=dna=>'Explore a concept for '+dna.name+' in '+dna.city+'. All details require owner approval.';
 export function conceptFor(dna,collection){
  if(!collections.includes(collection))throw new TypeError('Unknown collection');
- return {collection,pages:[{slug:'home',title:dna.name,body:'Explore a concept for '+dna.name+' in '+dna.city+'. All details require owner approval.'},{slug:'rooms',title:'Accommodation',body:onboardingCopy.rooms},{slug:'contact',title:'Contact',body:onboardingCopy.contact}]};
+ return {collection,pages:[{slug:'home',title:dna.name,body:onboardingHome(dna)},{slug:'rooms',title:'Accommodation',body:onboardingCopy.rooms},{slug:'contact',title:'Contact',body:onboardingCopy.contact}]};
 }
 // Trusted server actors and verification decisions only; never bind request JSON to them.
 // Memory adapter: development use only, no persistence, no external messages.
