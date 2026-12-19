@@ -1,6 +1,15 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #32](https://github.com/margaryanlabs/Atelvian/pull/32)
+## Current implementation · [Draft #33](https://github.com/margaryanlabs/Atelvian/pull/33)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-inventory from #32 at 520d54f. Implementation through 725c22e. Fetch the latest head for evidence and handoff. Preserve #24–32 and R01–09.
+
+* aff551a and 882a624 add room categories, reference rates, capacity and bilingual service proposals to the existing private studio. Inventory totals and localized prices are checked before requesting review. Operators can withdraw without losing proposed changes.
+* 3f96c26, 3069e3a and 725c22e add [offline review and assembly](GENESIS_PROFILES.md#offline-operator-review). The tool checks current evidence, fully decodes proposed images, assembles a separate inactive profile draft and can verify the resulting file byte for byte. Reviewers still supply the current site version and independent source and rights attestations. No grant, approval, invitation, public booking or publication follows from a successful check.
+* [32 visual comparisons](VISUAL_ACCEPTANCE.md#genesis-inventory-review) and a twelve-viewport Chromium studio run on fictional QA properties. [PostgreSQL 16.16](sovereign-05/inventory/postgres-studio.txt) passed 18 migrations and 15 fixtures plus the persistent TLS browser scenario with two synthetic identities. Physical devices and upstream authentication remain open.
+* Local Node 22.24.0 release 572/572, Pillow 4/4, public Chromium 4811 checks. [Actions 50451497115](https://github.com/margaryanlabs/Atelvian/actions/runs/50451497115) on 725c22e reported startup_failure with zero jobs. Follow [NEXT_ACTIONS](NEXT_ACTIONS.md) for the remaining SOV-05 gates and rollback.
+
+## Parent implementation · [Draft #32](https://github.com/margaryanlabs/Atelvian/pull/32)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-intake from #31 at 295b608. Implementation through c47f562. Fetch the remote head for the latest documentation. Preserve #28–31 and the full PROJECT SOVEREIGN lineage.
 

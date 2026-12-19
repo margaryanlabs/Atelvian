@@ -14,3 +14,4 @@
 - ALPHA SOV-05 G01 / G03 / G05 / G20 · feature/sovereign-factory-intake from #31 295b608. Optional property-scoped private proposals and studio controls. No change to authorized profile storage, shared roles, grants, billing or production.
 - Draft #32 through c47f562. Private editor and review, local PostgreSQL and browser QA. Owner and manager access through the existing dispatcher. No authority to enable live publishing, shared storage changes or public profile access.
 - ALPHA SOV-05 G01 / G03 / G05 / G09 / G20 · feature/sovereign-factory-inventory from #32 at 520d54f. Room category and service proposals, inventory checks, inactive handoff and QA. Preserve the read-only active collection and SOV-24A boundary.
+- Draft #33 through 725c22e · ALPHA owns the studio inventory, evidence review and inactive projection. Recheck exported drafts before use. No activation, shared role, production storage, external message or guest route change.

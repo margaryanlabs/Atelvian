@@ -270,3 +270,7 @@ After 3f96c26 the offline assemble command rechecks the current submission, evid
 ### SOV-05 · #33 · verify exported draft
 
 3069e3a saved the private draft. Added a separate verify-draft action to check that exported file against the current reconstructed projection. The regression covers a missing file, a changed price, an exact match and a withdrawn request. Repeated Node 22.24.0 release 572/572 and the [PostgreSQL and Chromium exercise](sovereign-05/inventory/postgres-studio.txt) with assembly, verification and revocation. [Actions 50451364854](https://github.com/margaryanlabs/Atelvian/actions/runs/50451364854) on 3069e3a stopped before any job started.
+
+### #33 checkpoint
+
+Implementation through 725c22e. [Visual comparison](VISUAL_ACCEPTANCE.md#genesis-inventory-review) includes 32 checked links and the locale label correction. Public Chromium passed 4811 checks on the final UI. [Actions 50451497115](https://github.com/margaryanlabs/Atelvian/actions/runs/50451497115) returned startup_failure with zero jobs. Updated the master plan, workstreams, registry, current state, rollback and remaining gates. No production or client data, external delivery, merge or deployment.

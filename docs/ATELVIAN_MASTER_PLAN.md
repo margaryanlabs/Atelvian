@@ -78,3 +78,7 @@ Retain all SOV-05 gates. The trusted studio may overlay only reviewed facts and 
 ### SOV-05 · incomplete profile authoring · #32
 
 Allow partial operator proposals before a complete private collection is available. Compare proposed and approved values, keeping each locale, image slot, source and version distinct. Drafting, private review, verified adoption and publication remain separate decisions. Retain the original SOV-05 acceptance criteria, including independent hotel assets, revocable access and the operator time target. The joined QA run exercises the existing session and persistence architecture without granting new production access.
+
+### SOV-05 · inventory and private handoff · #33
+
+Support partial edits to categories, counts, reference rates and translated services. Reconcile affected inventory with Hotel DNA and align prices across required translations before submission. Preserve the pending revision and its provenance through review, inactive assembly and verification of the exported file. Keep activation, publication, offers and booking authority independent. Retain all G01–30 gates and earlier SOVEREIGN requirements.
