@@ -226,3 +226,6 @@ After c55fc47, added independent EN and RU approvals for location, policy, break
 
 ### SOV-05 · #31 visual evidence
 33 matched editor, private review, stay and room captures from 7f5248e indexed in VISUAL_ACCEPTANCE. Actions 50410540197 ended before any jobs started. No hosted test result.
+
+### SOV-05 · G05 · private preparation
+Adapted the local #28 preparation path for a pending per-hotel media inventory. Separate private staging, EXIF orientation, metadata removal, decoded duplicate detection, no enlargement, WebP re-decode and quality gates. No automated approval, live profile edits or public writes. Four offline tests passed with Pillow 13.0.0. Chromium public regression at 7f5248e passed 4811 checks.
