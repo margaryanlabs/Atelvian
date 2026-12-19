@@ -128,18 +128,28 @@ export function createFactoryAdoption({intakeRoot,outputRoot,bindings,now=Date.n
  async function media(id,authorize,identity,slot){
   requireValid(Object.hasOwn(photoLabels,slot));
   const dir=await privateDirectory(intakeRoot,id);
-  const {current,pending,previous}=await state(dir,id,authorize,slot);
-  const item=[current,pending,previous].find(row=>row&&row.identity===identity);
+  const ctx=await context(id,authorize);
+  const {stack,accepted}=await history(dir,id);
+  const canDecide=reviewers.get(id).has(ctx.actor);
+  // Read only the requested revision. Archived images are limited to the
+  // working selection and the reviewer's immediate restore point.
+  const prior=stack.slice(canDecide?-2:-1).find(r=>r.identity===identity);
+  requireValid(prior||canDecide&&ctx.snapshot.submission&&!accepted.has(ctx.snapshot.revision));
+  const item=await readPackage(ctx,prior?.revision??ctx.snapshot.revision,prior??null,slot);
+  requireValid(item.identity===identity);
   requireValid(item?.media);
   return item.media;
  }
  async function decide(id,authorize,{action,stamp,confirm,reason}){
   requireValid(confirm==='yes'&&['accept','rollback','reset'].includes(action)&&
    typeof reason==='string'&&reason.trim().length>=3&&reason.length<=240&&!/[\x00-\x1f\x7f]/.test(reason));
+  requireValid(enabled(id));
+  const initial=await authorize(id);
+  requireValid(initial.property?.id===id&&initial.draft?.propertyId===id&&reviewers.get(id).has(initial.actor));
   const dir=await privateDirectory(intakeRoot,id),lock=join(dir,'.intake-lock');
   await mkdir(lock,{mode:0o700});
   try{
-   const view=await state(dir,id,authorize);
+   const view=await state(dir,id,async()=>initial);
    requireValid(view.stamp===stamp&&view.canDecide);
    const {actor,scope,snapshot}=view.ctx;
    const row={propertyId:id,previous:view.head,actor,at:now(),reason:reason.trim()};

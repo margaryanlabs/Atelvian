@@ -145,10 +145,9 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
  if(factoryIntake!==null&&['enabled','inspect','save','media'].some(k=>typeof factoryIntake?.[k]!=='function'))throw Error('Invalid private intake');
  if(factoryAdoption!==null){
   if(typeof application.resolveStaff!=='function'||!factoryAdoption.intake||
-    ['enabled','inspect','decide','media'].some(k=>typeof factoryAdoption[k]!=='function')||
-    (factoryIntake&&factoryIntake!==factoryAdoption.intake))throw Error('Invalid private adoption configuration');
-  factoryIntake=factoryAdoption.intake;
+    ['enabled','inspect','decide','media'].some(k=>typeof factoryAdoption[k]!=='function'))throw Error('Invalid private adoption configuration');
  }
+ const intakeFor=id=>factoryAdoption?.enabled(id)?factoryAdoption.intake:factoryIntake;
  const u=new URL(origin);if(u.protocol!=='https:'||u.origin!==origin)throw Error('HTTPS origin required');
  const validSession=s=>s&&typeof s.raw==='string'&&/^[A-Za-z0-9_-]{43}$/.test(s.raw)&&typeof s.csrf==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(s.csrf);
  return async function studio(req,res){
@@ -167,7 +166,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   const versions=/^\/studio\/project\/([a-f0-9-]{36})\/versions(?:\/([a-f0-9]{64})\/([a-z]+)\.webp)?$/.exec(path);
   if(versions&&isId(versions[1]))return versionRequest({req,res,parsed,session,origin,call,actor,factoryProfiles,adoption:factoryAdoption,match:versions,send,failure,shell,redirect});
   const intakeMatch=/^\/studio\/project\/([a-f0-9-]{36})\/intake(?:\/([a-f0-9]{32})\/([a-z]+)\.webp)?$/.exec(path);
-  if(intakeMatch&&isId(intakeMatch[1]))return intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake:factoryIntake,actor:factoryAdoption?actor:null,match:intakeMatch,send,failure,shell,redirect});
+  if(intakeMatch&&isId(intakeMatch[1]))return intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake:intakeFor(intakeMatch[1]),actor:factoryAdoption?.enabled(intakeMatch[1])?actor:null,match:intakeMatch,send,failure,shell,redirect});
   if(req.method==='GET'){
    try{
     if(path==='/studio'){const rows=await call('hotel.projects');if(!Array.isArray(rows)||rows.some(x=>!isId(x.id)))throw Error('Invalid projects');return send(200,renderProjects(rows,session.csrf,newRequestId(),collectionFromQuery(parsed.searchParams)))}
@@ -190,7 +189,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
      if(project[2]?.toLowerCase()==='/profile')return profile?send(200,shell('Hotel profile',renderFactoryProfile(hotel,draft,profile))):failure(404,'No private profile.');
      const params=parsed.searchParams;
      if(params.has('proof'))return send(200,renderProof(hotel,draft,params,profile));
-     const canPrepare=factoryIntake?.enabled(p)&&(!profile||profile.state==='active')&&(await call('hotel.projects')).some(row=>row.id===p);
+     const canPrepare=intakeFor(p)?.enabled(p)&&(!profile||profile.state==='active')&&(await call('hotel.projects')).some(row=>row.id===p);
      return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile,canPrepare,canPrepare&&factoryAdoption?.enabled(p)));
     }
     return failure(404,'Page not found.');

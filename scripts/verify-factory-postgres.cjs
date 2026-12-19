@@ -225,9 +225,11 @@ async function exercise({id,db}){
   await writeFile(path7,JSON.stringify(update));
   await run('assemble');
   await reviewer.goto(versions);
+  assert.match(await reviewer.locator('.version-changes').textContent(),/From GEL 610To GEL 640/);
   await apply('Accept revision 7','Revised reference rate');
   assert.match(await reviewer.locator('.version-data').textContent(),/GEL 640/);
   await reviewer.getByRole('link',{name:'Restore point'}).click();
+  assert.match(await reviewer.locator('.version-changes').textContent(),/From GEL 640To GEL 610/);
   await capture('restore');
   await apply('Restore revision 5','Return to earlier room rate');
   assert.match(await reviewer.locator('.version-data').textContent(),/GEL 610/);

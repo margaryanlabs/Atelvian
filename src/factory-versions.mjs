@@ -3,12 +3,50 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const utc=at=>new Date(at).toISOString().slice(0,16).replace('T',' ')+' UTC';
 const label=n=>n?'Revision '+n:'Original profile';
 
+const quantity=(n,noun)=>n+' '+noun+(n===1?'':'s');
+
+// Use stable slot keys, including language. A removed value must be as visible
+// as an addition, even when only the source changes.
+function differences(current,target){
+ function fields(d){
+  const rows=new Map();
+  const add=(id,name,value,source,extra=null)=>rows.set(id,{name,value,source,extra});
+  for(const r of d.rooms){
+   const id='room.'+r.index;
+   add(id,'Room category '+(r.index+1),r.name+' · '+quantity(r.count,'room')+' · '+quantity(r.guests,'guest')+' · '+r.area+' m²',r.source);
+   add(id+'.night',r.name+' · Nightly rate',d.dna.currency+' '+r.night);
+  }
+  for(const r of d.services)for(const [lang,t] of Object.entries(r.translations)){
+   add('service.'+r.index+'.'+lang,'Service '+(r.index+1)+' · '+lang.toUpperCase(),t.name+' · '+d.dna.currency+' '+r.price+' · '+t.detail,t.source);
+  }
+  for(const [k,c] of Object.entries(d.contacts))add(k,contactLabels[k],c.value,c.source);
+  for(const [lang,items] of Object.entries(d.stay))for(const [k,c] of Object.entries(items)){
+   add(lang+'.'+k,stayLabels[k]+' · '+lang.toUpperCase(),c.value,c.source);
+  }
+  for(const [slot,img] of Object.entries(d.proposedMedia)){
+   add('photo.'+slot,photoLabels[slot],img.alt+' · '+img.focus+' · '+img.origin,img.source,img.sha256);
+  }
+  return rows;
+ }
+ const before=fields(current),after=fields(target),changes=[];
+ for(const id of new Set([...before.keys(),...after.keys()])){
+  const a=before.get(id),b=after.get(id);
+  if(a?.value===b?.value&&a?.source===b?.source&&a?.extra===b?.extra)continue;
+  const show=x=>x?esc(x.value)+(a?.source!==b?.source&&x.source?' · '+esc(x.source):''):'No value';
+  const photo=a&&b&&a.extra!==b.extra?' · File replaced':'';
+  changes.push(`<li><strong>${esc((b??a).name)}${photo}</strong><span>From ${show(a)}</span><span>To ${show(b)}</span></li>`);
+ }
+ if(!changes.length)return '<p>The displayed profile values match the working version.</p>';
+ const list=`<ul class="version-changes">${changes.join('')}</ul>`;
+ return changes.length>3?`<details><summary>Compare ${changes.length} changes</summary>${list}</details>`:list;
+}
+
 function details(d){
  const price=n=>d.dna.currency+' '+n;
  const row=(title,body,item,lang='en')=>`<div lang="${esc(lang)}"><dt>${esc(title)}${item.changed?'<small lang="en">Edited</small>':''}</dt>
   <dd>${esc(body)}<small>${esc(item.source)}</small></dd></div>`;
  const section=(title,rows)=>rows.length?`<section><h3>${title}</h3><dl>${rows.join('')}</dl></section>`:'';
- const rooms=d.rooms.map(r=>row(r.name,`${r.count} rooms · ${r.guests} guests · ${r.area} m² · ${price(r.night)} per night`,r));
+ const rooms=d.rooms.map(r=>row(r.name,`${quantity(r.count,'room')} · ${quantity(r.guests,'guest')} · ${r.area} m² · ${price(r.night)} per night`,r));
  const services=d.services.flatMap(r=>Object.entries(r.translations).map(([lang,t])=>row(
   t.name+' · '+lang.toUpperCase(),price(r.price)+' · '+t.detail,t,lang)));
  const contacts=Object.entries(d.contacts).map(([key,c])=>row(contactLabels[key],c.value,c));
@@ -22,12 +60,12 @@ function versionView(base,v,csrf,show){
  const path=base+'/versions';
  const options=[['current',v.selected,v.current,v.currentKey,'Working profile'],['pending',v.pending,v.pendingDraft,v.pendingKey,'Awaiting decision'],
   ['previous',v.previous,v.previousDraft,v.previousKey,'Restore point']].filter(([key,n])=>key==='current'||n);
- const [key,n,d,identity,title]=options.find(x=>x[0]===show)??options.find(x=>x[0]==='pending')??options[0];
- const nav=options.map(([id,, , ,name])=>`<a href="${path}?show=${id}"${id===key?' aria-current="page"':''}>${name}</a>`).join('');
+ const [key,n,d,identity,title]=options.find(x=>x[0]===show)??(!show&&options.find(x=>x[0]==='pending')||options[0]);
+ const nav=options.map(([id,,,,name])=>`<a href="${path}?show=${id}"${id===key?' aria-current="page"':''}>${name}</a>`).join('');
  const form=(action,text,confirmation)=>`<form method="post" action="${path}" class="activation-form">
   <input type="hidden" name="csrf" value="${esc(csrf)}"><input type="hidden" name="stamp" value="${v.stamp}">
   <input type="hidden" name="action" value="${action}">
-  <label>Reason for this decision<input name="reason" minlength="3" maxlength="240" required placeholder="Use a short, non-sensitive reference"></label>
+  <label>Reason for this decision<input name="reason" minlength="3" maxlength="240" required placeholder="Short, non-sensitive reference"></label>
   <label class="intake-confirm"><input type="checkbox" name="confirm" value="yes" required>${esc(confirmation)}</label>
   <button class="ga-button" type="submit">${esc(text)}</button></form>`;
  const photos=Object.entries(d?.proposedMedia??{}).map(([slot,p])=>`<figure data-focus="${esc(p.focus)}">
@@ -42,6 +80,7 @@ function versionView(base,v,csrf,show){
   'No private revision is selected. The original profile is unchanged.';
  const notice=v.requested&&!v.pending&&!v.history.some(e=>e.revision===v.requested)?
   `<p class="version-notice">Revision ${v.requested} needs a verified package and a separate authorised reviewer. <a href="${base}/intake?field=review">Review changes</a></p>`:'';
+ const changes=key!=='current'&&v.current?differences(v.current,d):'';
  const rows=v.history.slice().reverse().map(r=>`<li><time datetime="${new Date(r.at).toISOString()}">${utc(r.at)}</time>
   <strong>${r.action==='accept'?'Accepted':'Restored'} · ${label(r.revision)}</strong><span>${esc(r.reason)}</span></li>`).join('');
  return `<article class="intake profile-versions">
@@ -51,7 +90,7 @@ function versionView(base,v,csrf,show){
   ${notice}<div class="version-spread${photos.length?'':' version-text'}">
   ${photos.length?photos[0]:''}<section><p class="ga-index">${title.toUpperCase()}</p><h2>${label(n)}</h2>
   <p>${status} Your saved site and guest-facing content stay unchanged.</p>
-  ${key!=='current'?`<p>Current selection · ${label(v.selected)}</p>`:''}${decision}</section></div>
+  ${key!=='current'?`<p>Current selection · ${label(v.selected)}</p>`:''}${changes}${decision}</section></div>
   ${photos.length>1?'<div class="version-photos">'+photos.slice(1).join('')+'</div>':''}
   ${d?details(d):''}
   <section id="decisions"><h2>Decision history</h2>${rows?'<ol>'+rows+'</ol>':'<p>No decisions recorded yet.</p>'}</section></article>`;
