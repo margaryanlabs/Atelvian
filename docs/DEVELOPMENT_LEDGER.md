@@ -250,3 +250,6 @@ At 46a0672 the public Chromium regression passed 4811 checks. Added optional aft
 
 ### SOV-05 · G01 / G03 / G05 · review and visual evidence
 Added a side-by-side proposal summary with approved sources, pending entries, edit links, focus alignment and a recheck notice after a saved version or profile revision changes. Existing bound proposals stay closed if the approved reader disappears. 32 fictional browser captures in VISUAL_ACCEPTANCE include desktop, laptop, tablet, mobile and Fold simulations. Node 22.24.0 release 562/562, 292 modules, 33 SQL source checks, QR matched. Offline photo preparation 4/4. The private Chromium matrix and joined PostgreSQL exercise were repeated after the summary change. [Actions 50447136085](https://github.com/margaryanlabs/Atelvian/actions/runs/50447136085) on 9768bda concluded startup_failure with zero jobs.
+
+### #32 checkpoint
+Implementation through c47f562. Public Chromium regression 4811 checks, zero failures. GitHub [Actions 50447410909](https://github.com/margaryanlabs/Atelvian/actions/runs/50447410909) reported startup_failure before any job started. All evidence is local. Handoff in CURRENT_STATE, TASK_REGISTRY, NEXT_ACTIONS and GENESIS_PROFILES. No active test container, new production service, real hotel data, external send, merge or deployment.

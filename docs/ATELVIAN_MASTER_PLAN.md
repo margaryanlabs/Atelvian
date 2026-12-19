@@ -74,3 +74,7 @@ Markarian Technologies permits copying, adapting, modifying and reusing the comp
 ### SOV-05 · profile binding · #31
 
 Retain all SOV-05 gates. The trusted studio may overlay only reviewed facts and photos from the matching private collection on a current draft. Source, validity, scope and rights travel with each approval. Private review cannot confer publication, entitlement, sales contact or booking authority. Keep unbound designs usable. Preserve the original CLI and isolate future shared storage changes for SOV-24A.
+
+### SOV-05 · incomplete profile authoring · #32
+
+Allow partial operator proposals before a complete private collection is available. Compare proposed and approved values, keeping each locale, image slot, source and version distinct. Drafting, private review, verified adoption and publication remain separate decisions. Retain the original SOV-05 acceptance criteria, including independent hotel assets, revocable access and the operator time target. The joined QA run exercises the existing session and persistence architecture without granting new production access.
