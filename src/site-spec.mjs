@@ -23,7 +23,7 @@ export function normalizeSiteSpec(spec){
 export function inspectSite(spec){
  const s=normalizeSiteSpec(spec);const findings=[];
  for(const route of ['home','rooms','contact'])if(!s.pages.some(p=>p.slug===route))findings.push({severity:'blocker',code:'missing_'+route});
- for(const page of s.pages)if(/will be supplied|require owner approval|placeholder/i.test(visibleCopy(page)))findings.push({severity:'blocker',code:'unverified_content',page:page.slug});
+ for(const page of s.pages)if(/will be supplied|requires? owner approval|placeholder/i.test(visibleCopy(page)))findings.push({severity:'blocker',code:'unverified_content',page:page.slug});
  return {ready:!findings.some(f=>f.severity==='blocker'),findings};
 }
 export function applyPageEdit(spec,slug,patch){

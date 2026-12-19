@@ -12,7 +12,7 @@ export function auditSEO(spec){
   if(p.title.length>60)findings.push({code:'long_title',page:p.slug,severity:'advisory'});
   const content=visibleCopy(p);
   if(content.length<80)findings.push({code:'short_content',page:p.slug,severity:'advisory'});
-  if(/placeholder|will be supplied|require owner approval|fictional/i.test(content))findings.push({code:'unverified_content',page:p.slug,severity:'blocker'});
+  if(/placeholder|will be supplied|requires? owner approval|fictional/i.test(content))findings.push({code:'unverified_content',page:p.slug,severity:'blocker'});
  }
  return {source:'site_spec_structural_audit',pageCount:s.pages.length,findings,liveRanking:null,liveIndexing:null};
 }

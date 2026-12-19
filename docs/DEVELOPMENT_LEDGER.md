@@ -318,3 +318,7 @@ Implementation through d3069be. Repeated the three-hotel studio exercise after t
 ### SOV-05 · G11 · section model from 2e13996
 
 Confirmed that the existing JSONB bridge stores a complete spec and checks the property, owner or manager role and expected version. Added an optional section list per page without changing the empty SiteSpec v2 shape. The model validates types, IDs, visibility, profile compatibility, lengths, internal targets and operation boundaries. Visible authored text participates in structural checks. Node 22.24.0 passed 20/20 tests across sections, private studio, Factory review and foundation including round trips across the twelve collections. No SQL migration or change to the publisher.
+
+### SOV-05 · #36 · G11 private section editor
+
+Following bc41b2f, the project editor can create, preview, edit, reorder, hide, restore and remove typed sections. Profile references resolve again on each request. An explicit placement replaces the matching automatic detail block, including when hidden. Site writes stay on the established versioned bridge. No migrations or runtime dependencies. The first isolated PostgreSQL/Chromium pass exercised ten saves and rights withdrawal. Visual review caught split sequence numbers on the narrowest screen and a missing diagonal arrow glyph. Switched to an unbroken ordinal and the existing CSS arrow. Focused Node suite 56/56, Python media 4/4. [Hosted run on bc41b2f](https://github.com/margaryanlabs/Atelvian/actions/runs/50482378963) returned startup_failure with zero jobs.
