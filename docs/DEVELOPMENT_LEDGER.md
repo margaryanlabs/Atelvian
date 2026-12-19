@@ -336,3 +336,7 @@ Implementation and evidence through eca88be. Verified all 38 linked section arti
 ### SOV-05 · G12 website projection from 9a5696e
 
 Reviewed the G11 proof, the public fictional hotel renderer, native profile overlay, collection recipes and current handoff. Website composition reuses SiteSpec and current profile grants. A separate optional operator review covers authored page copy for one version. Hidden sections, unavailable sources and links to excluded pages stay out of the reading view. No publication path or new database permission. Focused Node 22 run on acquisition, Factory, section and private studio tests passed 65/65.
+
+### #37 · G12 private website interface
+
+Following 4c5c4ac, added a private server-rendered hotel document linked from both the editor and the versioned proof. The reader supports the 11 G11 types, current private rooms and authorized copy, four sets of interface labels, collection-specific layout, image-free fallback, keyboard navigation and no external resources. Gallery checks reserve the detail image for the later feature. The unchanged profile and studio workflows plus website checks passed on three fictional hotels in Chromium 156.0.8078.79. All 12 collection choices ran at four widths and 200% root text on a 320 px viewport. Focused Node suite 68/68, Python media 4/4. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50499076734) on 4c5c4ac failed to start with zero jobs.

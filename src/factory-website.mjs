@@ -25,9 +25,15 @@ function source(profile,kind,locale){
 
 function covers(page,profile){
  const first=openingRole(page.slug),slots=[],seen=new Set();
- for(const key of page.layout==='gallery'?[first,'interior','exterior','hero']:[first]){
+ // Save the feature photograph for its own section when composing a diptych.
+ for(const r of page.sections??[]){
+  if(r.hidden||r.kind!=='feature')continue;
+  const feature=slotPhoto(profile,r.subject);
+  if(feature)seen.add(feature.duplicateOf??feature.name);
+ }
+ for(const key of new Set(page.layout==='gallery'?[first,'interior','exterior','hero','compact']:[first])){
   const photo=slotPhoto(profile,key);
-  if(!photo||seen.has(photo.duplicateOf??photo.name))continue;
+  if(!photo||key!==first&&seen.has(photo.duplicateOf??photo.name))continue;
   seen.add(photo.duplicateOf??photo.name);
   slots.push(key);
   if(slots.length===2)break;

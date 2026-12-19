@@ -235,6 +235,9 @@ async function run(){
    await page.locator('.factory-photos img').first().evaluate(img=>img.decode());
    if([1440,1280,768,720,390,344,320].includes(width))await screenshot('unbound-editor-'+width);
   }
+  await page.getByRole('link',{name:'Open hotel website',exact:true}).click();
+  assert.equal(await page.locator('.opening.type-only').count(),1);
+  assert.equal(await page.locator('img').count(),0);
   // Opt in only after exercising the existing studio without bindings.
   const {createFactoryProfiles}=await import('../src/factory-profiles.mjs');
   const {fixtureProfile}=await import('./fixtures/genesis/profile.mjs');
@@ -324,6 +327,35 @@ async function run(){
      assert.ok(!(await sample.textContent()).includes('qa-'+examples[j][5]+'@example.org'));
     }
     await check();
+   }
+   const website=slug=>url+'/website?page='+slug+'&version='+snapshot.version;
+   await page.goto(website('contact'));
+   assert.ok((await page.locator('.facts').innerText()).includes('qa-'+design+'@example.org'));
+   assert.equal(await page.locator('.facts a').count(),0);
+   await page.goto(website('rooms'));
+   assert.ok((await page.locator('.inventory').innerText()).includes(hotel.dna.currency));
+   for(const [j,property] of projects.entries())if(i!==j){
+    assert.ok(!(await page.locator('body').textContent()).includes(property.dna.name));
+    assert.equal(await page.locator('img[src*="'+property.id+'"]').count(),0);
+   }
+   if(i===0){
+    await page.goto(website('gallery'));
+    assert.equal(await page.locator('.opening.immersive').count(),1);
+   }
+   const {collectionIds}=await import('../src/collections.mjs');
+   for(const direction of (i===0?collectionIds:[design])){
+    await page.goto(website('home')+'&collection='+direction);
+    assert.equal(await page.locator('body.'+direction).count(),1);
+    for(const width of [1440,720,344,320]){
+     await page.setViewportSize({width,height:880});
+     await check();
+     await page.locator('.covers img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+    }
+    // Text enlargement on a narrow cover. Browser emulation, no layout writes to the site.
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+    await page.locator('.menu summary').press('Enter');
+    await check();
+    assert.equal(await page.locator('.menu nav a').count(),snapshot.pages.length);
    }
    assert.deepEqual(foundation.getDraft(actor,hotel.id),snapshot);
    assert.equal(foundation.getDraft(actor,hotel.id).version,i===0?5:1);
@@ -446,11 +478,14 @@ async function run(){
   assert.equal(await page.locator('.profile-photo').count(),0);
   assert.ok(!(await page.locator('main').textContent()).includes('@example.org'));
   assert.equal((await page.request.get(origin+sources[1])).status(),200);
+  await page.goto(project+'/website?page=home&version=5');
+  assert.equal(await page.locator('.opening.type-only').count(),1);
+  assert.equal(await page.locator('img').count(),0);
   now+=60000;
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

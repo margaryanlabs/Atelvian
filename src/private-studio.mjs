@@ -1,3 +1,5 @@
+import {composeWebsite,websiteURL} from './factory-website.mjs';
+import {copyReviewPanel,renderWebsite,websiteCSS} from './factory-website-view.mjs';
 import {sectionRequest,sectionStream} from './factory-sections.mjs';
 import {versionRequest} from './factory-versions.mjs';
 import {intakeRequest} from './factory-intake-http.mjs';
@@ -85,14 +87,15 @@ function renderProof(hotel,draft,params,profile){
  const url=slug=>proofURL(base,slug,draft.version,trial?collection:null);
  const nav=spec.pages.map((x,i)=>'<a href="'+e(url(x.slug))+'"'+(x===page?' aria-current="page"':'')+'><span>'+String(i+1).padStart(2,'0')+'</span>'+e(x.title)+'</a>').join('');
  const choices=collections.map(c=>[c.id,c.name+(c.id===spec.collection?' · saved':'')]);
- const controls='<div class="factory-proof-controls">'+back+'<details><summary>'+e(design.name)+' · Change look</summary><form method="get" action="'+e(base)+'">'+hidden('page',page.slug)+hidden('proof',draft.version)+
+ const website=link(websiteURL(base,page.slug,draft.version,{collection:trial?collection:null}),'Open hotel website');
+ const controls='<div class="factory-proof-controls">'+back+website+'<details><summary>'+e(design.name)+' · Change look</summary><form method="get" action="'+e(base)+'">'+hidden('page',page.slug)+hidden('proof',draft.version)+
   '<label>Try a direction<select name="collection">'+options(choices,collection)+'</select></label>'+submit('Preview')+'</form>'+
   (trial?link(proofURL(base,page.slug,draft.version),'Restore saved look'):'')+'</details></div>';
  return shell(page.title,'<section class="factory-showing"><p class="ga-kicker">PRIVATE PREVIEW · VERSION '+e(draft.version)+' · '+(trial?'TEMPORARY DESIGN':'SAVED DESIGN')+'</p>'+
   '<h1>'+e(hotel.dna.name)+'</h1>'+controls+'<nav class="activation-pages" aria-label="Saved pages">'+nav+'</nav>'+
   '<div class="factory-proof"><p class="factory-disclosure">'+(profile?'Private profile · ':'Illustrative photography · ')+e(design.name)+'</p>'+pagePreview({...spec,collection},page,trial,profile,hotel.dna.currency)+
   sectionStream({page,spec:{...spec,collection},profile,dna:hotel.dna,url})+'</div>'+
-  '<p><strong>'+e(design.name)+'</strong> · '+e(design.description)+'</p><p>'+(profile?'Private review only. ':'Editorial images are illustrative. ')+'Trying a direction leaves your private draft unchanged.</p></section>');
+  '<p><strong>'+e(design.name)+'</strong> · '+e(design.description)+'</p><p>'+(profile?'Private review only. ':'Editorial images are illustrative. ')+'Trying a direction leaves your private draft unchanged.</p>'+copyReviewPanel(hotel,draft,profile)+'</section>');
 }
 export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=null,canPrepare=false,canReview=false){
  const spec=normalizeSiteSpec(draft),page=spec.pages.find(p=>p.slug===slug)??spec.pages[0];
@@ -117,7 +120,7 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
   '</form></section>';
  return shell(dna.name,heading+'<nav class="activation-pages" aria-label="Website pages">'+tabs+add+'</nav>'+
   '<div class="activation-editor"><div class="factory-proof">'+pagePreview(spec,page,false,profile,dna.currency)+
-  '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+(adding?'':link(base+'/sections?page='+page.slug,'Page sections'))+(profile?link(base+'/profile','Review hotel profile'):'')+'</div><p>'+(adding?'Showing an existing page. ':'')+(profile?'Private review only. ':'Images are editorial references. ')+'Save to update the preview.</p>'+
+  '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+(adding?'':link(base+'/sections?page='+page.slug,'Page sections')+link(websiteURL(base,page.slug,draft.version),'Open hotel website'))+(profile?link(base+'/profile','Review hotel profile'):'')+'</div><p>'+(adding?'Showing an existing page. ':'')+(profile?'Private review only. ':'Images are editorial references. ')+'Save to update the preview.</p>'+
   sectionStream({page,spec,profile,dna,url:slug=>proofURL(base,slug,draft.version)})+'</div>'+form+'</div>'+review(spec,base,available.length>0));
 }
 export function parseCreation(f){
@@ -166,7 +169,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections))?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website))?$/i.exec(path);
   const actor=async()=>(await application.resolveStaff(session.raw)).userId;
   const versions=/^\/studio\/project\/([a-f0-9-]{36})\/versions(?:\/([a-f0-9]{64})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(versions&&isId(versions[1]))return versionRequest({req,res,parsed,session,origin,call,actor,factoryProfiles,adoption:factoryAdoption,match:versions,send,failure,shell,redirect});
@@ -174,6 +177,10 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   if(intakeMatch&&isId(intakeMatch[1]))return intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake:intakeFor(intakeMatch[1]),actor:factoryAdoption?.enabled(intakeMatch[1])?actor:null,match:intakeMatch,send,failure,shell,redirect});
   const sections=form=>sectionRequest({id:project[1],call,csrf:session.csrf,params:parsed.searchParams,form,factoryProfiles,opening:pagePreview,send,failure,redirect,shell});
   if(req.method==='GET'){
+   if(path==='/studio/website.css'){
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
+    return res.end(websiteCSS);
+   }
    if(project?.[2]?.toLowerCase()==='/sections'&&isId(project[1]))return sections(null);
    try{
     if(path==='/studio'){const rows=await call('hotel.projects');if(!Array.isArray(rows)||rows.some(x=>!isId(x.id)))throw Error('Invalid projects');return send(200,renderProjects(rows,session.csrf,newRequestId(),collectionFromQuery(parsed.searchParams)))}
@@ -195,6 +202,13 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
      if(profile?.state==='active'&&profile.propertyId!==p)throw Error('Access denied');
      if(project[2]?.toLowerCase()==='/profile')return profile?send(200,shell('Hotel profile',renderFactoryProfile(hotel,draft,profile))):failure(404,'No private profile.');
      const params=parsed.searchParams;
+     if(project[2]?.toLowerCase()==='/website'){
+      if(!(await call('hotel.projects')).some(row=>row.id===p))throw Error('Access denied');
+      const site=composeWebsite(hotel,draft,profile,params);
+      if(site.status!==200)return failure(site.status,site.message);
+      res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+      return send(200,renderWebsite(site,profile));
+     }
      if(params.has('proof'))return send(200,renderProof(hotel,draft,params,profile));
      const canPrepare=intakeFor(p)?.enabled(p)&&(!profile||profile.state==='active')&&(await call('hotel.projects')).some(row=>row.id===p);
      return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile,canPrepare,canPrepare&&factoryAdoption?.enabled(p)));
