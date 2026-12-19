@@ -4,10 +4,15 @@ const names={phone:'Phone',email:'Email',website:'Website'};
 const sources={'original-generated':'Illustration','owner-provided':'Owner supplied',licensed:'Licensed photograph'};
 const roles={rooms:'rooms',reservations:'rooms',gallery:'exterior',services:'services',restaurant:'restaurant',experiences:'exterior'};
 const pick=(profile,role)=>profile.photos.find(x=>x.name===profile.slots[role]);
-function figure(photo,compact=null){
+function candidates(photo){
+ return [...photo.variants,photo].map(v=>esc(v.url)+' '+v.width+'w').join(', ');
+}
+function figure(photo,compact=null,thumbnail=false){
  if(!photo)return '<div class="profile-empty">Image withheld. Check the file and its usage rights.</div>';
- const mobile=compact&&compact.name!==photo.name?'<source media="(max-width:600px)" srcset="'+esc(compact.url)+'">':'';
- return `<figure class="royale-photo profile-photo" data-focus="${esc(photo.focus)}" data-compact-focus="${esc(compact?.focus??photo.focus)}"><picture>${mobile}<img src="${esc(photo.url)}" alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}" decoding="async" referrerpolicy="no-referrer"></picture></figure>`;
+ const mobile=compact&&compact.name!==photo.name?'<source media="(max-width:600px)" sizes="100vw" srcset="'+candidates(compact)+'">':'';
+ const sizes=thumbnail?'(max-width:560px) 100vw, (max-width:900px) 50vw, 33vw':'(max-width:900px) 100vw, 60vw';
+ const responsive=photo.variants.length?' srcset="'+candidates(photo)+'" sizes="'+sizes+'"':'';
+ return `<figure class="royale-photo profile-photo" data-focus="${esc(photo.focus)}" data-compact-focus="${esc(compact?.focus??photo.focus)}"><picture>${mobile}<img src="${esc(photo.url)}"${responsive} alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}" decoding="async" referrerpolicy="no-referrer"></picture></figure>`;
 }
 export function profilePhotos(profile,page){
  if(profile.state!=='active')return '<div class="profile-empty">Private profile unavailable. Review access and approvals.</div>';
@@ -53,7 +58,7 @@ export function renderFactoryProfile(hotel,draft,profile){
  const hero=pick(profile,'hero'),logo=pick(profile,'logo');
  const contacts=profile.contacts.map(c=>`<div><dt>${names[c.key]}</dt><dd>${esc(c.value)}<small>${esc(c.source)} · ${date(c.approvedAt)}</small></dd></div>`).join('');
  const rooms=profile.rooms.map(r=>`<div><dt>${esc(r.name)}</dt><dd>${r.count} rooms · ${r.guests} guests · ${r.area} m²<small>${esc(dna.currency)} ${r.night} per night</small></dd></div>`).join('');
- const media=profile.photos.map(p=>`<li>${figure(p)}<div><strong>${esc(p.alt)}</strong><small>${sources[p.origin]} · ${p.width} × ${p.height}</small><small>Focus · ${esc(p.focus)}${p.duplicateOf?' · Same file as '+esc(profile.photos.find(other=>other.name===p.duplicateOf).alt):''}</small><small>${esc(p.source)} · ${date(p.approvedAt)}</small></div></li>`).join('');
+ const media=profile.photos.map(p=>`<li>${figure(p,null,true)}<div><strong>${esc(p.alt)}</strong><small>${sources[p.origin]} · ${p.width} × ${p.height}${p.variants.map(v=>' · '+v.width+'w').join('')}</small><small>Focus · ${esc(p.focus)}${p.duplicateOf?' · Same file as '+esc(profile.photos.find(other=>other.name===p.duplicateOf).alt):''}</small><small>${esc(p.source)} · ${date(p.approvedAt)}</small></div></li>`).join('');
  return `<article class="profile-record">
  <nav>${back}<a class="ga-link" href="${base}?page=${encodeURIComponent(draft.pages[0].slug)}&amp;proof=${draft.version}">Preview saved site</a></nav>
  <div class="profile-cover">

@@ -157,12 +157,12 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   if(req.method==='GET'){
    try{
     if(path==='/studio'){const rows=await call('hotel.projects');if(!Array.isArray(rows)||rows.some(x=>!isId(x.id)))throw Error('Invalid projects');return send(200,renderProjects(rows,session.csrf,newRequestId(),collectionFromQuery(parsed.searchParams)))}
-    const media=/^\/studio\/project\/([0-9a-f-]{36})\/media\/([0-9a-f]{32})\/([a-z][a-z0-9-]{0,50})\.webp$/.exec(path);
+    const media=/^\/studio\/project\/([0-9a-f-]{36})\/media\/([0-9a-f]{32})\/([a-z][a-z0-9-]{0,50})(?:\.(640|1280))?\.webp$/.exec(path);
     if(media&&factoryProfiles&&isId(media[1])){
-     const [,p,revision,name]=media;
+     const [,p,revision,name,width]=media;
      const hotel=await call('hotel.get',p),draft=await call('site.get',p);
      if(hotel?.id!==p||draft?.propertyId!==p)throw Error('Access denied');
-     const bytes=await factoryProfiles.media(hotel,draft,revision,name);
+     const bytes=await factoryProfiles.media(hotel,draft,revision,name,width?Number(width):null);
      if(!bytes)return send(404,'');
      res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'private, no-store','Cross-Origin-Resource-Policy':'same-origin'});
      return res.end(bytes);

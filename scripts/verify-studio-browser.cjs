@@ -248,6 +248,7 @@ async function run(){
   const external=[];
   page.on('request',req=>{if(new URL(req.url()).origin!==origin)external.push(req.resourceType())});
   const sources=[];
+  let compactSource;
   const frames=async(name,selector)=>{
    for(const [width,height] of viewports){
     await page.setViewportSize({width,height});
@@ -284,6 +285,17 @@ async function run(){
    assert.equal(response.headers()['content-type'],'image/webp');
    assert.equal(response.headers()['x-robots-tag'],'noindex, nofollow');
    await frames('profile-'+design,'.profile-record img');
+   if(i===0){
+    // The matrix ends in landscape. Start a fresh narrow navigation for source selection.
+    await page.setViewportSize({width:344,height:882});
+    await page.reload();
+    compactSource=await img.evaluate(async image=>{await image.decode();return image.currentSrc});
+    assert.ok(compactSource.endsWith('/lake.640.webp'));
+    const compact=await page.request.get(compactSource);
+    assert.equal(compact.status(),200);
+    assert.equal((await compact.body()).length,(await readFile(join(fixtures[0].dir,'media','lake.640.webp'))).length);
+    assert.equal((await page.request.get(compactSource.replace('.640.webp','.1280.webp'))).status(),404);
+   }
    await page.getByText('Stay information · RU',{exact:true}).click();
    assert.ok(await page.getByText('Завтрак на двоих',{exact:false}).first().isVisible());
    assert.doesNotMatch(text,/Villa Guest|welcome envelope|private jetty/);
@@ -306,6 +318,7 @@ async function run(){
   assert.equal((await page.request.get(origin+sources[0].replace(projects[0].id,projects[1].id))).status(),404);
   await unlink(join(fixtures[0].dir,'access.json'));
   assert.equal((await page.request.get(origin+sources[0])).status(),404);
+  assert.equal((await page.request.get(compactSource)).status(),404);
   await page.goto(project+'/profile');
   assert.equal(await page.locator('.profile-photo').count(),0);
   assert.ok(!(await page.locator('main').textContent()).includes('@example.org'));

@@ -42,12 +42,39 @@ async function readPrivate(path,encoding){
   return encoding?data.toString(encoding):data;
  }finally{await file.close()}
 }
-async function image(folder,name){
- check(stem(name));
- const bytes=await readPrivate(join(folder,'media',name+'.webp'));
+const widths=[640,1280];
+async function image(folder,name,width=null){
+ check(stem(name)&&(width===null||widths.includes(width)));
+ const suffix=width===null?'':'.'+width;
+ const bytes=await readPrivate(join(folder,'media',name+suffix+'.webp'));
  const size=webpSize(bytes);
  check(size&&size.every(n=>n>0&&n<=8192)&&size[0]*size[1]<=24000000);
  return {bytes,sha256:digest(bytes),width:size[0],height:size[1]};
+}
+async function variant(folder,name,base,width){
+ check(widths.includes(width)&&width<base.width);
+ const file=await image(folder,name,width);
+ check(file.width===width&&file.height>=200&&file.height<=2500&&
+  Math.abs(file.height-base.height*width/base.width)<=1);
+ return file;
+}
+async function reviewVariants(folder,name,base){
+ const result={};
+ for(const width of widths){
+  if(width>=base.width)continue;
+  try{
+   const {height,sha256}=await variant(folder,name,base,width);
+   result[width]={approved:false,height,sha256};
+  }catch{/* Optional sizes are never synthesized at request time. */}
+ }
+ return result;
+}
+async function approvedVariant(folder,name,r,width){
+ const v=own(r.variants,width);
+ check(v?.approved===true);
+ const photo=await variant(folder,name,r,width);
+ check(photo.sha256===v.sha256&&photo.height===v.height);
+ return photo;
 }
 // This is an allowlist. In particular, do not bring guest Wi-Fi instructions,
 // booking links, sales terms or AI answers into public-facing draft content.
@@ -80,7 +107,8 @@ export async function prepareReview(root,slug,propertyId){
  for(const name of h.media){
   try{
    const {width,height,sha256}=await image(folder,name);
-   media[name]={...pending(),width,height,sha256,alt:'',rights:'',origin:'',focus:'center'};
+   const variants=await reviewVariants(folder,name,{width,height});
+   media[name]={...pending(),width,height,sha256,variants,alt:'',rights:'',origin:'',focus:'center'};
   }catch{media[name]={...pending(),sha256:null,alt:'',rights:'',origin:'',focus:'center'}}
  }
  return {schemaVersion:1,propertyId,profileSha256:digest(raw),inventory:pending(),contacts,stay,media};
@@ -147,8 +175,17 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
      const focus=['left','right','top','bottom'].includes(r.focus)?r.focus:'center';
      const duplicateOf=seen.get(r.sha256)??null;
      if(!duplicateOf)seen.set(r.sha256,name);
+     const path='/studio/project/'+property.id+'/media/'+revision+'/'+name;
+     const variants=[];
+     for(const w of widths){
+      if(!own(r.variants,w)?.approved)continue;
+      try{
+       await approvedVariant(folder,name,r,w);
+       variants.push({width:w,url:path+'.'+w+'.webp'});
+      }catch{/* A bad derivative does not invalidate its approved original. */}
+     }
      photos.push({name,width,height,focus,duplicateOf,alt:r.alt,origin:r.origin,source:r.source,approvedAt:r.approvedAt,
-      url:'/studio/project/'+property.id+'/media/'+revision+'/'+name+'.webp'});
+      url:path+'.webp',variants});
     }catch{/* Unavailable media never becomes a public fallback. */}
    }
    return {state:'active',propertyId:property.id,expires,revision,languages:h.languages,slots,photos,stay:stayDetails(h,review,t),
@@ -156,14 +193,15 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
     inventorySource:inventory?review.inventory.source:null};
   }catch{return {state:'unavailable'}}
  }
- async function media(property,draft,revision,name){
+ async function media(property,draft,revision,name,width=null){
   try{
    const data=await load(property,draft);
    check(revision===data.revision&&data.h.media.has(name)&&Object.values(previewSlots(data.h)).includes(name));
    const r=record(data.review,name,data.t);
    check(r);
-   const {bytes}=await approvedPhoto(data.folder,name,r);
-   return bytes;
+   const base=await approvedPhoto(data.folder,name,r);
+   if(width===null)return base.bytes;
+   return (await approvedVariant(data.folder,name,r,width)).bytes;
   }catch{return null}
  }
  return Object.freeze({inspect,media});

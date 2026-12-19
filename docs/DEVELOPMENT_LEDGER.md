@@ -229,3 +229,6 @@ After c55fc47, added independent EN and RU approvals for location, policy, break
 
 ### SOV-05 · G05 · private preparation
 Adapted the local #28 preparation path for a pending per-hotel media inventory. Separate private staging, EXIF orientation, metadata removal, decoded duplicate detection, no enlargement, WebP re-decode and quality gates. No automated approval, live profile edits or public writes. Four offline tests passed with Pillow 13.0.0. Chromium public regression at 7f5248e passed 4811 checks.
+
+### SOV-05 · G05 / G20 · reviewed responsive delivery
+Following 806c107, added 640 and 1280 WebP candidates to private review and authenticated media delivery. Parent rights, exact primary and derivative bytes, dimensions, lifetime and version checked. Node 22.24.0 release 555/555 with 10 profile tests. The first new browser assertion used the matrix's last landscape width. Corrected it to perform a fresh navigation at 344 CSS pixels. Chromium 156.0.8078.79 then passed the full three-project run and selected lake.640.webp with 57,642 bytes compared with lake.webp at 106,166 bytes. A missing 1280 candidate and the revoked small URL returned 404. The new QA derivative comes from the fictional #28 lake study. No customer media used.

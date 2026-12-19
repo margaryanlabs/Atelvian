@@ -31,6 +31,7 @@ export async function fixtureProfile(root,property,design,at){
  h.photos.compact=compact;
  h.photos.interior='suite';
  for(const k of new Set([hero,compact,'suite']))await copyFile(new URL(k+'.webp',import.meta.url),join(media,k+'.webp'));
+ if(design==='signature')await copyFile(new URL('lake.640.webp',import.meta.url),join(media,'lake.640.webp'));
  await writeFile(join(dir,'profile.json'),JSON.stringify(h),{mode:0o600});
  const review=await prepareReview(root,slug,property.id);
  const stamp={source:'QA fixture · fictional property',approved:true,approvedAt:at-1000};
@@ -39,6 +40,7 @@ export async function fixtureProfile(root,property,design,at){
  for(const row of Object.values(review.contacts))Object.assign(row,stamp);
  for(const [name,r] of Object.entries(review.media))Object.assign(r,stamp,{
   alt:alts[name],origin:'original-generated',rights:'W15 fictional editorial study · local QA only'});
+ if(design==='signature')review.media.lake.variants[640].approved=true;
  const save=()=>writeFile(join(dir,'studio-review.json'),JSON.stringify(review),{mode:0o600});
  await save();
  await issue(dir,60000,at);
