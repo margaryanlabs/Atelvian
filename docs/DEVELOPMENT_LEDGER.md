@@ -352,3 +352,7 @@ Visual review after 83aa128 found that the alternate cover repeated the same lak
 ### SOV-05 · G13 from 79ab0dc
 
 Audited the synthetic guest replay, native intent router, property profile overlay, knowledge service, staff pairing, persistent guest dispatcher and authenticated /stay. Reused the native router and approved profile projections for read-only questions. Never use a staff cookie to read a guest stay or submit requests. Guest guide, entry, experience and Unity checks passed 11/11 locally.
+
+### SOV-05 · G13 private guest guide · Draft #38
+
+Mounted the authenticated guide on 37fc005. Shared G12 collection tokens, hotel labels, profile media and guest icons. Verified the first render with 603 Node tests, four media checks, 4,811 public checks, three synthetic studios and a disposable PostgreSQL run including twelve browser sizes. Inspection on the narrow Russian services and question screens prompted a clearer search action, inset service focus ring and content-sized localized tabs. No real stays, provider calls or database changes.

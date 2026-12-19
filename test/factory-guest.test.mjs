@@ -1,3 +1,6 @@
+import {createServer} from '../src/server.mjs';
+import {createPrivateStudio} from '../src/private-studio.mjs';
+import {renderGuestGuide} from '../src/factory-guest-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -54,4 +57,72 @@ test('guide routes exact native questions to bounded topics, never echoes free t
   assert.equal(post({...form,...patch}).status,400);
  assert.equal(post({...form,version:'2'}).status,409);
  for(const q of ['&topic=checkout','&view=concierge&topic=__proto__','&view=requests','&lang=ru&lang=en','&version=4','&question=raw','&stayId=1','&collection=alpine'])assert.equal(read(q).status,400);
+});
+
+test('guide renders all locales with safe context, escaped answers and no active stay controls',()=>{
+ for(const lang of supportedLocales)for(const view of guestViews){
+  const g=read('&lang='+lang+'&view='+view);
+  const html=renderGuestGuide(g,profile,'csrf');
+  assert.ok(html.includes('<html lang="'+lang+'">'));
+  assert.equal(html.match(/aria-current="page"/g).length,1);
+  assert.equal(html.match(/<h1>/g).length,1);
+  assert.doesNotMatch(html,/PRIVATE|Private suite|Private code|Secret draft|undefined|<script|guest\.request|stayId|href="\/stay/);
+ }
+ const changed={...profile,stay:[{key:'checkout',lang:'en',value:'<script>Test</script>',approvedAt}]};
+ const html=renderGuestGuide(read('&view=concierge&topic=checkout',changed),changed,'csrf');
+ assert.match(html,/&lt;script&gt;Test/);
+ assert.match(html,/2026-12-01T00:00:00/);
+ assert.doesNotMatch(html,/<script>/);
+ const missing=renderGuestGuide(read('&view=concierge&topic=checkout',null),null,'csrf');
+ assert.match(missing,/No verified answer/);
+});
+
+test('studio questions reauthorize on POST and subsequent GET without writing or executing a guest action',async t=>{
+ let signed=false,allowed=true,approved=profile,handler;
+ const csrf='c'.repeat(43),calls=[];
+ const application={mode:'persistent_candidate',async execute(raw,{action,propertyId}){
+  calls.push(action);
+  if(action==='hotel.projects')return allowed?[hotel]:[];
+  if(propertyId!==id)throw Error();
+  if(action==='hotel.get')return hotel;
+  if(action==='site.get')return draft;
+  throw Error('No other actions allowed');
+ }};
+ const server=createServer({privateStudio:(req,res)=>handler(req,res)});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>new Promise(r=>server.close(r)));
+ const host='127.0.0.1:'+server.address().port,origin='https://'+host;
+ const root='http://'+host,path='/studio/project/'+id+'/guest';
+ handler=createPrivateStudio({application,origin,resolveSession:async()=>signed?{raw:'s'.repeat(43),csrf}:null,
+  newRequestId:randomUUID,factoryProfiles:{inspect:async()=>approved,media:async()=>null}});
+ const fields={...form,csrf};
+ const ask=(data=fields,from=origin,query='')=>fetch(root+path+query,{method:'POST',redirect:'manual',headers:{Origin:from},body:new URLSearchParams(data)});
+ assert.equal((await ask()).status,401);
+ signed=true;
+ assert.equal((await ask(fields,'null')).status,403);
+ assert.equal((await ask({...fields,csrf:'wrong'})).status,403);
+ assert.equal((await ask([...Object.entries(fields),['lang','ru']])).status,400);
+ assert.equal((await ask(fields,origin,'?topic=breakfast')).status,400);
+ assert.equal((await ask({...fields,action:'guest.request'})).status,400);
+ assert.equal((await ask({...fields,version:1})).status,409);
+ assert.equal((await ask({...fields,question:'x'.repeat(33000)})).status,413);
+ const response=await ask(),location=response.headers.get('location');
+ assert.equal(response.status,303);
+ assert.equal(location,path+'?version=3&lang=ru&view=concierge&topic=breakfast#answer');
+ const get=()=>fetch(root+location);
+ const result=await get();
+ assert.equal(result.headers.get('cache-control'),'no-store');
+ assert.match(await result.text(),/На террасе/);
+ approved={state:'unavailable'};
+ assert.doesNotMatch(await (await get()).text(),/На террасе|desk@example.org/);
+ approved={...profile,propertyId:randomUUID()};
+ assert.equal((await get()).status,403);
+ assert.equal((await ask()).status,403);
+ approved=profile;
+ allowed=false;
+ assert.equal((await get()).status,403);
+ assert.equal((await ask()).status,403);
+ signed=false;
+ assert.equal((await get()).status,401);
+ assert.deepEqual([...new Set(calls)],['hotel.projects','hotel.get','site.get']);
 });

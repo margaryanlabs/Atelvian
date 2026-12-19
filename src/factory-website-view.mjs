@@ -1,3 +1,4 @@
+import {words} from './factory-property-language.mjs';
 import {readFile} from 'node:fs/promises';
 import {collections} from './collections.mjs';
 import {prepareWebsiteReview} from './factory-profiles.mjs';
@@ -7,12 +8,6 @@ import {websiteThemeCSS} from './studio-theme-css.mjs';
 export const websiteCSS=websiteThemeCSS()+'\n'+await readFile(new URL('../public/factory-website.css',import.meta.url),'utf8');
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arrow='<span aria-hidden="true" class="arrow"></span>';
-const words={
- en:{home:'Home',menu:'Menu',skip:'Skip to content',top:'Back to top',next:'Explore',rooms:'Rooms',contact:'Contact',guests:'Guests',rate:'Per night',notice:'Reference rates only. Availability has not been checked.',phone:'Telephone',email:'Email',website:'Website',policy:'Hotel policy',checkout:'Check-out',breakfast:'Breakfast',location:'Location'},
- ru:{home:'Главная',menu:'Меню',skip:'К содержанию',top:'Наверх',next:'Далее',rooms:'Номера',contact:'Контакты',guests:'Гостей',rate:'За ночь',notice:'Цены для ознакомления. Наличие номеров не проверено.',phone:'Телефон',email:'Эл. почта',website:'Сайт',policy:'Правила отеля',checkout:'Выезд',breakfast:'Завтрак',location:'Расположение'},
- ka:{home:'მთავარი',menu:'მენიუ',skip:'შინაარსზე გადასვლა',top:'ზემოთ',next:'შემდეგი',rooms:'ოთახები',contact:'კონტაქტი',guests:'სტუმრები',rate:'ერთი ღამე',notice:'ფასები საორიენტაციოა. თავისუფალი ოთახები არ შემოწმებულა.',phone:'ტელეფონი',email:'ელფოსტა',website:'ვებსაიტი',policy:'სასტუმროს წესები',checkout:'გასვლა',breakfast:'საუზმე',location:'მდებარეობა'},
- hy:{home:'Գլխավոր',menu:'Ցանկ',skip:'Անցնել բովանդակությանը',top:'Վերև',next:'Հաջորդը',rooms:'Համարներ',contact:'Կապ',guests:'Հյուրեր',rate:'Մեկ գիշեր',notice:'Գները նախնական են։ Ազատ համարների առկայությունը չի ստուգվել։',phone:'Հեռախոս',email:'Էլ․ փոստ',website:'Կայք',policy:'Հյուրանոցի կանոններ',checkout:'Մեկնում',breakfast:'Նախաճաշ',location:'Տեղադրություն'}
-};
 const label=(p,w)=>p.slug==='home'?w.home:p.title;
 const pageLink=(p,w)=>`<a class="destination" href="${e(p.href)}">${e(label(p,w))}${arrow}</a>`;
 const passage=x=>x?`<p class="passage">${e(x)}</p>`:'';
