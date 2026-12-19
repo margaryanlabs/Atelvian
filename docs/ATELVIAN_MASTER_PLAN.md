@@ -114,3 +114,7 @@ G03 / G20 / G22. Require authenticated project scope and a separately assigned r
 ### SOV-05 · hotel content, categories and brand assets · #35
 
 Carry original hotel stories, amenities, room descriptions, scoped photographs and brand marks through source review, translation checks, private version selection and rollback. Keep each language independent. Bind room material to stable inventory positions and require rechecking after a category changes. Preserve the original image and complete mark. Keep guest instructions, booking authority, pricing changes, discovery evidence, public presentation and shared entitlements separate. Retain the G11 section authoring requirement and all earlier gates.
+
+### SOV-05 · G11 section authoring · #36
+
+Keep the original page opening editable and preserve old drafts. Allow ordered, compatible, individually editable and hideable sections, explicit removal and a preview before saving. Reuse SiteSpec, the existing version check, collection palettes and approved sources. A source reference must remain revocable across every subsequent proof. Preserve the boundary between private preview, working profile selection and release. G12 must carry the ordered composition into the website experience with explicit review of authored text, rights, links, locale and accessibility. All preceding gates remain in force.

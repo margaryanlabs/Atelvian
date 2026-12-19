@@ -38,3 +38,9 @@ Keep the property name and the selected revision distinct. Pair the proposed hot
 ## Hotel copy and category identity
 
 Keep the proposed language and its source next to a clearly labelled translation reference. Never silently switch languages to fill a missing value. Show the terms in the language of the hotel text. Give narrow screens a direct route to the editor. Preserve natural photo cropping for rooms and use the complete logo without a crop. Place the mark beside the property identity. Keep each room photograph with its own capacity, reference rate, descriptions and sources. Keep the compact inventory list when no category has editorial material.
+
+## Private page composition
+
+Treat the saved page as one continuous reading surface. Preserve the existing opening and inherit the collection paper, ink, accent and primary colors. Follow a photo with a short passage, align room names with capacity and reference rates, use a native disclosure for each question, and reserve a solid primary field for an invitation to another page. Use the actual column width to decide when text and imagery stack. Keep focal positioning from the approved image.
+
+Keep the outline separate from the proof. Number only visible rows and use the same sequence in both places. Always show the hidden state in words. Use keyboard-operable move buttons, named controls, visible focus, and explicit save and removal actions. On small screens, offer direct links between controls and preview. Keep sequence numbers intact and use the existing drawn arrow where a font might lack the glyph.

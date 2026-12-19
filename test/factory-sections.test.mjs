@@ -129,3 +129,26 @@ test('a hidden room section also suppresses automatic room details and the origi
  assert.doesNotMatch(await rooms(),/Oak &amp; Linen|will be supplied/);
  assert.equal(state.draft.pages[1].body,onboardingCopy.rooms);
 });
+
+test('all eleven home section types coexist without duplicating profile values in storage',async t=>{
+ const {state,post,tokens,base}=await setup(t);
+ state.profile.contacts=[{key:'email',value:'courtyard@example.org'}];
+ state.profile.stay.push(...[
+  ['location','Historic district'],['policy','No smoking'],['checkout','Until noon'],['service-0','On request']
+ ].map(([key,value])=>({key,value,lang:'en',...(key==='service-0'?{title:'Transfer',price:40}:{})})));
+ for(const kind of ['story','rooms','policies','restaurant','location','contact','services','question','link','feature','text']){
+  const data={...await tokens(),action:'save',kind,title:'Heading '+kind};
+  if(['text','feature','question','link'].includes(kind))data.body='Editorial passage';
+  if(kind==='feature')data.subject='interior';
+  if(kind==='link')data.target='rooms';
+  assert.equal((await post(data)).status,303);
+ }
+ assert.equal(state.writes,11);
+ const proof=await (await fetch(base+'?page=home&proof=12&collection=coastal')).text();
+ assert.equal(proof.match(/class="sb-block /g).length,11);
+ assert.match(proof,/page=rooms&amp;proof=12&amp;collection=coastal/);
+ for(const value of ['In the valley','GEL 300','No smoking','Until noon','First meal','Historic district','courtyard@example.org','Transfer · GEL 40','First light']){
+  assert.ok(proof.includes(value),value);
+  assert.ok(!JSON.stringify(state.draft).includes(value));
+ }
+});
