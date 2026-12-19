@@ -52,3 +52,7 @@ All four remain PARTIAL. Use PROMPTENCE_INTEGRATION for code, input mapping and 
 | G01 / G03 / G09 | PARTIAL | bfd708e, c55fc47, 7f5248e. Bind #28 profiles to matching Hotel DNA and the saved collection. Source and time checks for contacts, inventory, stay facts and individual services by language. Authoring and full DNA coverage remain open. |
 | G05 / G12 | PARTIAL | Separate image rights, content digests, focus presets, exact duplicate handling, local covers and in-page details. [Matched captures](VISUAL_ACCEPTANCE.md). |
 | G20 / G21 | PARTIAL | Three fixture properties, 12 Chromium layouts, access rotation, revocation and expiry. External invitations, real session and storage acceptance and the under-15-minute operator target are unverified. |
+
+G05 follow-up at 806c107 and 9042219. Offline private derivatives, decoded duplicate detection, metadata removal, per-size review and responsive delivery are covered by [the operating contract](GENESIS_PROFILES.md). Visual upload, interactive crop selection, authoring approvals and production media acceptance remain open.
+
+G20 database evidence · [PostgreSQL 16.16](sovereign-05/profiles/postgres-16.txt) passed all 18 migrations including 007 and 15 serial fixtures including [three matching profiles](../database/tests/015_genesis_profiles.sql) with two owner contexts. The browser exercise uses a separate application double. No real identity, concurrent writes, recovery or deployment acceptance.

@@ -18,3 +18,7 @@ No engine is implemented or required here. Future integration must remain option
 | ADAPTIVE | CSS breakpoints and fluid type retain selection on resize |
 | SHOWCASE | demo navigation uses existing GET routes and reference fixtures |
 | INTELLIGENCE | server-authorized view models expose only approved aggregates and provenance |
+
+## GENESIS private review
+
+Keep the approved site direction in the editor. Use the studio's ink, warm paper, dark green and muted gold for the review context. Pair a landscape with the identity, inventory count and expiry on wide screens. Stack it above those details below 901 CSS pixels. The compact cover may use a separately reviewed crop at 600 pixels and below. Pair only equivalent subjects with the shared alternative text. Use focus presets per file. Keep provenance next to its fact and separate reference rates from availability. Missing images retain a textual explanation within the reserved space. No remote fallback for a bound hotel. [Visual comparison](VISUAL_ACCEPTANCE.md).
