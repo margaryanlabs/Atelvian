@@ -93,6 +93,21 @@ function stayDetails(h,review,t){
   return isApproved(row,t)?[{...field,lang,source:row.source,approvedAt:row.approvedAt}]:[];
  }));
 }
+function contentFields(h){
+ return Object.fromEntries(h.languages.flatMap(lang=>[
+  ['story.'+lang,{value:h.brand.story[lang]}],
+  ...h.rooms.map((r,i)=>['roomcopy.'+i+'.'+lang,{value:r.description[lang],category:r.name}])
+ ]));
+}
+function approvedContent(h,review,t,inventory){
+ const content={};
+ for(const [key,row] of Object.entries(contentFields(h))){
+  const grant=own(review.content,key);
+  if(isApproved(grant,t)&&(!row.category||inventory))content[key]={...row,source:grant.source,approvedAt:grant.approvedAt};
+ }
+ // Omit the extension entirely for legacy scopes and revision hashes.
+ return Object.keys(content).length?{content}:{};
+}
 const pending=()=>({approved:false,source:'',approvedAt:null,expiresAt:null});
 export async function prepareReview(root,slug,propertyId){
  check(id(propertyId));
@@ -111,7 +126,8 @@ export async function prepareReview(root,slug,propertyId){
    media[name]={...pending(),width,height,sha256,variants,alt:'',rights:'',origin:'',focus:'center'};
   }catch{media[name]={...pending(),sha256:null,alt:'',rights:'',origin:'',focus:'center'}}
  }
- return {schemaVersion:1,propertyId,profileSha256:digest(raw),inventory:pending(),contacts,stay,media};
+ return {schemaVersion:1,propertyId,profileSha256:digest(raw),inventory:pending(),contacts,stay,media,
+  content:Object.fromEntries(Object.keys(contentFields(h)).map(k=>[k,pending()]))};
 }
 
 function matching(h,property,draft){
@@ -190,7 +206,7 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
    }
    return {state:'active',propertyId:property.id,expires,revision,languages:h.languages,slots,photos,stay:stayDetails(h,review,t),
     required:new Set(Object.values(slots).filter(Boolean)).size,contacts,inventory,rooms,
-    inventorySource:inventory?review.inventory.source:null};
+    ...approvedContent(h,review,t,inventory),inventorySource:inventory?review.inventory.source:null};
   }catch{return {state:'unavailable'}}
  }
  async function media(property,draft,revision,name,width=null){

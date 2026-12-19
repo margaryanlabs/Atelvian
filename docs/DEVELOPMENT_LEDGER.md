@@ -298,3 +298,7 @@ After 3ac19b5 added explicit withdrawal markers, rejected missing or older intak
 ### #34 checkpoint
 
 Implementation through a47709d. Saved [35 captures](VISUAL_ACCEPTANCE.md#genesis-private-adoption) with before and after comparisons at seven dimensions. Confirmed all image links. Public Chromium 4811 checks, trusted studio fixture matrix and [persistent PostgreSQL run](sovereign-05/adoption/postgres-studio.txt) were local. [Actions 50477843066](https://github.com/margaryanlabs/Atelvian/actions/runs/50477843066) on a47709d concluded startup_failure with zero jobs. No changes to external repositories, real hotel data, live grants or production. No deployment or PR merge.
+
+### SOV-05 · G01 / G03 / G05 / G09 · private content
+
+Continued from 763521e. Existing #28 brand.story and room descriptions now have separate, pending grants per language. Added structured amenity proposals, shared usage terms, scoped room description and photo slots, and a logo slot. The draft projection omits the content extension when empty to preserve previous evidence. Existing 39 Factory tests passed before adding the new cases. No change to active guest content.

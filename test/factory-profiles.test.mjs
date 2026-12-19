@@ -239,3 +239,21 @@ test('each responsive size requires its own approval plus matching parent bytes 
  await unlink(join(dir,'media','lake.webp'));
  assert.equal(await read(allowed),null);
 });
+
+test('property story and room copy require independent scoped grants per language and current inventory',async t=>{
+ const {review,inspect,save,setTime}=await setup(t);
+ assert.equal((await inspect()).content,undefined);
+ for(const key of ['story.ru','roomcopy.1.en'])Object.assign(review.content[key],{approved:true,source:'QA',approvedAt:start,expiresAt:start+100});
+ await save();
+ const h=await inspect();
+ assert.deepEqual(Object.keys(h.content).sort(),['roomcopy.1.en','story.ru']);
+ assert.equal(h.content['roomcopy.1.en'].category,h.rooms[1].name);
+ review.inventory.approved=false;
+ await save();
+ assert.deepEqual(Object.keys((await inspect()).content),['story.ru']);
+ setTime(start+100);
+ assert.equal((await inspect()).content,undefined);
+ delete review.content;
+ await save();
+ assert.equal((await inspect()).content,undefined);
+});

@@ -106,3 +106,54 @@ test('large inventories keep all categories accessible and suppress unrelated ap
  assert.match(html,/Jump to the form/);
  assert.doesNotMatch(html,/Add category|Morning service/);
 });
+
+test('hotel story and amenity translations retain independent sources and consistent terms',async t=>{
+ const {save,read,check}=await setup(t);
+ const story={key:'story.en',value:'A courtyard by the river.',source:'Owner EN'};
+ const pool={key:'amenity.0.en',name:'Pool',value:'Open in summer.',terms:'included',source:'Facilities EN'};
+ await save(story);
+ await assert.rejects(save(request),/RU copy/);
+ await save({...story,key:'story.ru',value:'Двор у реки.',source:'Owner RU'});
+ for(const patch of [{terms:'unspecified'},{key:'amenity.1.en'},{key:'amenity.00.en'},{key:'amenity.40.en'},{name:''},{value:'x'.repeat(701)},{source:''}]){
+  await assert.rejects(save({...pool,...patch}),IntakeProblem);
+ }
+ await save(pool);
+ await save({...pool,key:'amenity.0.ru',terms:'extra',name:'Бассейн',value:'Открыт летом.',source:'Facilities RU'});
+ assert.match((await check()).join(),/matching terms/);
+ await save({...pool,terms:'extra'});
+ await save({...pool,key:'amenity.1.en',name:'  POOL '});
+ assert.match((await check()).join(),/distinct/);
+ await save({key:'amenity.1.en',action:'discard',confirm:'yes'});
+ await save(request);
+ const {facts}=await read();
+ assert.equal(facts['amenity.0.ru'].source,'Facilities RU');
+ assert.equal(facts['story.en'].approved,false);
+ assert.equal(facts['amenity.0.en'].terms,'extra');
+});
+test('room material is attached to a real slot, rechecked after rename and never silently moved',async t=>{
+ const {save,read,check,intake}=await setup(t);
+ const text={key:'roomcopy.0.en',value:'Terrace in the courtyard.',source:'Site visit'};
+ await assert.rejects(save({...text,key:'roomcopy.2.en'}),/room category/);
+ await save(text);
+ await save({...text,key:'roomcopy.0.ru',value:'Терраса во дворе.'});
+ const photo={key:'category-0',source:'QA',origin:'owner-provided',rights:'Fixture only',focus:'center',alt:'Suite',confirm:'yes',action:'propose'};
+ const bytes=await readFile(new URL('../scripts/fixtures/genesis/suite.webp',import.meta.url));
+ await assert.rejects(intake.save(property,draft,profile,{...photo,key:'category-39',stamp:(await read()).stamp},bytes),/room category/);
+ await intake.save(property,draft,profile,{...photo,stamp:(await read()).stamp},bytes);
+ assert.deepEqual(await check(),[]);
+ await save(room);
+ assert.match((await check()).join(),/Terrace/);
+ await assert.rejects(save(request),IntakeProblem);
+ assert.equal((await read()).photos['category-0'].category,'Terrace');
+ await save(text);
+ await save({...text,key:'roomcopy.0.ru',value:'Терраса во дворе.'});
+ await save(photo);
+ await save(request);
+ assert.equal((await read()).photos['category-0'].category,room.name);
+});
+test('an unbound hotel can submit a story in its primary language without sample translations',async t=>{
+ const {save,read}=await setup(t,null);
+ await save({key:'story.en',value:'A small inn',source:'QA'});
+ await save(request);
+ assert.deepEqual(Object.keys((await read()).facts),['story.en']);
+});
