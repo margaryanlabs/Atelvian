@@ -91,7 +91,14 @@ test('all collection and layout combinations preserve routing, keep missing medi
   assert.equal(v.collection,collection);
   if(layout!=='editorial')assert.equal(v.layout,layout);
   assert.equal(v.photos.length,v.layout==='gallery'?2:1);
-  if(v.layout==='gallery')assert.deepEqual(v.photos,['hero','compact']);
+  if(v.layout==='gallery'){
+   assert.deepEqual(v.photos,['hero','interior']);
+   assert.equal(v.blocks[0].inCover,true);
+   const html=renderWebsite(v,p);
+   assert.equal(html.match(/<img /g).length,2);
+   assert.equal(html.match(/A quiet interior/g).length,1);
+   assert.doesNotMatch(html,/lake\.webp/);
+  }
   assert.deepEqual(project(null,'&collection='+collection,d).photos,[]);
   assert.ok(v.pages.every(x=>x.href.startsWith('/studio/project/'+id+'/website?')));
  }

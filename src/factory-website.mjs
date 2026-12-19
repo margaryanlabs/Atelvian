@@ -31,7 +31,7 @@ function covers(page,profile){
   const feature=slotPhoto(profile,r.subject);
   if(feature)seen.add(feature.duplicateOf??feature.name);
  }
- for(const key of new Set(page.layout==='gallery'?[first,'interior','exterior','hero','compact']:[first])){
+ for(const key of new Set(page.layout==='gallery'?[first,'interior','exterior','hero']:[first])){
   const photo=slotPhoto(profile,key);
   if(!photo||key!==first&&seen.has(photo.duplicateOf??photo.name))continue;
   seen.add(photo.duplicateOf??photo.name);
@@ -92,6 +92,16 @@ export function composeWebsite(hotel,draft,approved,params){
  const layout=page.layout==='editorial'?family:page.layout;
  const photos=covers({...page,layout},profile);
  const {blocks,omitted}=composeBlocks(page,profile,pages,locale);
+ // A compact cover is an alternative crop, never a second gallery subject.
+ // Pair an adjacent feature with the opening and keep its text in reading order.
+ const lead=blocks[0];
+ if(layout==='gallery'&&photos.length===1&&lead?.kind==='feature'){
+  const first=slotPhoto(profile,photos[0]),detail=slotPhoto(profile,lead.subject);
+  if((first.duplicateOf??first.name)!==(detail.duplicateOf??detail.name)){
+   photos.push(lead.subject);
+   lead.inCover=true;
+  }
+ }
  const body=page.body===onboardingCopy[page.slug]||page.slug==='home'&&page.body===onboardingHome(hotel.dna)?'':page.body;
  const alternate=reviewed||granted.has(page.slug)?page:spec.pages.find(p=>granted.has(p.slug));
  return {status:200,base,version:draft.version,name,city,country,locale,currency,collection,trial,layout,

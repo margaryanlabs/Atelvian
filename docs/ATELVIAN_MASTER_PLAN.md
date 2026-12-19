@@ -118,3 +118,7 @@ Carry original hotel stories, amenities, room descriptions, scoped photographs a
 ### SOV-05 · G11 section authoring · #36
 
 Keep the original page opening editable and preserve old drafts. Allow ordered, compatible, individually editable and hideable sections, explicit removal and a preview before saving. Reuse SiteSpec, the existing version check, collection palettes and approved sources. A source reference must remain revocable across every subsequent proof. Preserve the boundary between private preview, working profile selection and release. G12 must carry the ordered composition into the website experience with explicit review of authored text, rights, links, locale and accessibility. All preceding gates remain in force.
+
+### SOV-05 · G12 private website · #37
+
+Present saved SiteSpec pages as an authenticated hotel website with collection-specific composition, ordered G11 sections, internal navigation and accessible image-free fallback. Keep draft text and version-bound private copy review distinct. Respect all independent profile, media and inventory grants at read time. Keep authoring controls in the studio. Neither private view enables publication or reservations. Preserve G13 guest, G20 inspector, G21 publishing, G22 recovery, the original domain requirements and all earlier gates.

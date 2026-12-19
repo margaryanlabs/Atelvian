@@ -128,3 +128,10 @@ footer span{font:1.35rem/1.4 var(--display)}
  .inventory article>div:first-child{flex:auto}
  .price{flex-direction:row;align-items:baseline;gap:.6rem;flex-wrap:wrap}
 }
+.gallery-caption{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(.5rem,1.5vw,1.75rem);padding-top:clamp(1.5rem,4vw,4rem)}
+.gallery-caption h2{font-style:italic}
+.gallery-caption .passage{margin:.35rem 0 0}
+@media(max-width:42rem){
+ .gallery-caption{grid-template-columns:minmax(0,1fr);gap:.75rem}
+ .gallery-caption .passage{margin:0}
+}

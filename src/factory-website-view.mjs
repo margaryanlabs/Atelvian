@@ -75,6 +75,7 @@ function block(b,v,w,profile){
  if(b.kind==='question')return `<details class="chapter question"><summary>${e(b.title)}</summary>${passage(b.body)}</details>`;
  const text=title+passage(b.body);
  if(b.kind==='link')return `<section class="invitation"><div>${text}</div>${pageLink(b.target,w)}</section>`;
+ if(b.kind==='feature'&&b.inCover)return `<section class="chapter gallery-caption">${text}</section>`;
  if(b.kind==='feature')return `<section class="chapter feature">${profilePicture(profile,b.subject,{lazy:true})}<div>${text}</div></section>`;
  if(b.kind==='story'||b.kind==='text')return `<section class="chapter essay">${title}${passage(b.body??b.values)}</section>`;
  if(b.kind==='rooms')return `<section class="chapter rooms">${title}${inventory(b,v,w)}</section>`;
