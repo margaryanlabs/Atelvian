@@ -1,0 +1,40 @@
+Local image: sha256:155e129b0469c5184dc0edef77ba121d569c287e8f986bee50c3cb0fdaebd503
+Verifying database/migrations/001_foundation.sql
+Verifying database/migrations/002_operations_and_reservations.sql
+Verifying database/migrations/003_runtime_boundary.sql
+Verifying database/migrations/004_persistent_transactions.sql
+Verifying database/migrations/005_checkout_integrity.sql
+Verifying database/migrations/006_identity_vault.sql
+Verifying database/migrations/007_foundation_bridge.sql
+Verifying database/migrations/008_continuum.sql
+Verifying database/migrations/009_flow.sql
+Verifying database/migrations/010_synapse.sql
+Verifying database/migrations/011_aurora.sql
+Verifying database/migrations/012_meridian.sql
+Verifying database/migrations/013_sovereign.sql
+Verifying database/migrations/014_activation.sql
+Verifying database/migrations/015_unity.sql
+Verifying database/migrations/016_staging_guard.sql
+Verifying database/migrations/017_integrity.sql
+Verifying database/migrations/018_guardian.sql
+Verifying database/tests/001_boundary.sql
+Verifying database/tests/002_cash_and_checkin.sql
+Verifying database/tests/003_checkout.sql
+Verifying database/tests/004_identity_vault.sql
+Verifying database/tests/005_foundation_bridge.sql
+Verifying database/tests/006_continuum.sql
+Verifying database/tests/007_flow.sql
+Verifying database/tests/008_synapse.sql
+Verifying database/tests/009_aurora.sql
+Verifying database/tests/010_meridian.sql
+Verifying database/tests/011_sovereign.sql
+Verifying database/tests/012_activation.sql
+Verifying database/tests/013_unity.sql
+Verifying database/tests/014_staging_guard.sql
+Verifying database/tests/015_genesis_profiles.sql
+PASS · G12 · TLS property website, keyboard and compact navigation, room inventory, gallery trial, page approval and withdrawal · 4 views × 12 Chromium viewports
+PASS · G12 · withdrawn inventory and photography excluded from reviewed website at all sizes
+PASS · G11 · 10 versioned saves, unsaved proof, keyboard order, hide, show, edit, remove, stale replay, cross-property rejection, inventory and image withdrawal · 5 views × 12 Chromium viewports
+PASS · G13 · arrival, dining, service terms, native questions, stay boundary, contact and media withdrawal, language isolation · 6 states × 12 Chromium viewports
+PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, bilingual story, amenities, category photo and copy, logo, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session
+{"migrations":18,"fixtures":15,"imageId":"sha256:155e129b0469c5184dc0edef77ba121d569c287e8f986bee50c3cb0fdaebd503"}

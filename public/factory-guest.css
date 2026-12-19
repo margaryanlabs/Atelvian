@@ -29,11 +29,10 @@
 .quick,.service-list,.guide-item,.guide-contacts{border-top:1px solid var(--line);margin-top:2rem}
 .guide-item{padding-top:1.7rem}
 .service-list summary{display:flex;gap:.8rem;padding:1.25rem 0}
-.service-list summary:focus-visible{outline-offset:-3px;box-shadow:none}
 .service-list details{border-bottom:1px solid var(--line)}
 .service-list summary span:first-child{font:1.55rem/1.18 var(--display);margin-right:auto}
 .service-list summary span+span{min-width:5rem;text-align:right;font-variant-numeric:tabular-nums}
-.service-list .guide-copy{margin:0 0 1.4rem;font-size:1.05rem}
+.service-list .guide-copy{margin:.65rem 0 1.4rem;font-size:1.05rem}
 .guide-contacts>div{display:flex;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:1rem 0}
 .guide-contacts dt{font-weight:600}
 .ask{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:7vw}

@@ -356,3 +356,7 @@ Audited the synthetic guest replay, native intent router, property profile overl
 ### SOV-05 · G13 private guest guide · Draft #38
 
 Mounted the authenticated guide on 37fc005. Shared G12 collection tokens, hotel labels, profile media and guest icons. Verified the first render with 603 Node tests, four media checks, 4,811 public checks, three synthetic studios and a disposable PostgreSQL run including twelve browser sizes. Inspection on the narrow Russian services and question screens prompted a clearer search action, inset service focus ring and content-sized localized tabs. No real stays, provider calls or database changes.
+
+### G13 · keyboard and visual acceptance after bbfca9b
+
+The inset outline reached the disclosure marker. Restored the outside ring and added space before the service description. Confirmed the revised 344 px frame. Saved [42 images and TLS evidence](VISUAL_ACCEPTANCE.md#genesis-private-guest-guide). Rechecked Node 603/603 and three synthetic hotels at enlarged text, then disposable PostgreSQL with 18 migrations and 15 fixtures including G11–13 and withdrawal. No write to SiteSpec. The [hosted workflow](https://github.com/margaryanlabs/Atelvian/actions/runs/50518742208) stopped at startup without jobs.
