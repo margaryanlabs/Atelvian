@@ -274,3 +274,7 @@ After 3f96c26 the offline assemble command rechecks the current submission, evid
 ### #33 checkpoint
 
 Implementation through 725c22e. [Visual comparison](VISUAL_ACCEPTANCE.md#genesis-inventory-review) includes 32 checked links and the locale label correction. Public Chromium passed 4811 checks on the final UI. [Actions 50451497115](https://github.com/margaryanlabs/Atelvian/actions/runs/50451497115) returned startup_failure with zero jobs. Updated the master plan, workstreams, registry, current state, rollback and remaining gates. No production or client data, external delivery, merge or deployment.
+
+### SOV-05 · private adoption from 1883658
+
+Extracted the deterministic projection and review checks from the offline CLI to share with private studio decisions. Intake can record a server-supplied editor, submitter and explicitly withdrawn revisions. Legacy offline proposals remain readable. Node 22.24.0 candidate, intake and inventory suites passed 16/16. No active profile changes.

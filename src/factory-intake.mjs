@@ -45,7 +45,7 @@ const photoPath=(dir,sha)=>{
  check(typeof sha==='string'&&/^[0-9a-f]{64}$/.test(sha));
  return join(dir,'candidate-'+sha+'.webp');
 };
-async function replaceFile(path,bytes){
+export async function replaceFile(path,bytes){
  const temp=path+'.'+randomUUID();
  await writeFile(temp,bytes,{flag:'wx',mode:0o600});
  try{await rename(temp,path)}finally{await unlink(temp).catch(()=>{})}
@@ -121,7 +121,8 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
   check(enabled(property.id));
   return state(property,draft,profile,await privateDirectory(root,property.id));
  }
- async function save(property,draft,profile,fields,bytes=null){
+ async function save(property,draft,profile,fields,bytes=null,actor=null){
+  check(actor===null||validId(actor));
   check(enabled(property.id));
   const dir=await privateDirectory(root,property.id),lock=join(dir,'.intake-lock');
   await mkdir(lock,{mode:0o700});
@@ -138,11 +139,14 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
       requireField(await media(property,draft,profile,stamp,key),'Replace or discard the unreadable photograph.');
      }
      data.revision++;
+     if(actor)data.submittedBy=actor;
      data.submission={property:{id:property.id,dna:createHotelDNA(property.dna)},
       draft:{propertyId:property.id,version:draft.version,collection:draft.collection},
       stamp:revisionStamp(property,draft,profile,data),requestedAt:now(),approved:false};
     }else{
      requireField(data.submission,'No pending review request.');
+     if(data.submittedBy)(data.withdrawn??=[]).push(data.revision);
+     delete data.submittedBy;
      delete data.submission;
      data.revision++;
     }
@@ -151,8 +155,10 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
     await replaceFile(join(dir,'intake.json'),encoded);
     return data.revision;
    }
+   delete data.submittedBy;
    delete data.submission;
    const {previous,photo}=update(data,fields,bytes,now(),draft.version,property,profile);
+   if(actor&&fields.action==='propose')(photo?data.photos:data.facts)[fields.key].author=actor;
    const next=photo&&data.photos[fields.key];
    const encoded=JSON.stringify(data,null,2)+'\n';
    requireField(Buffer.byteLength(encoded)<=512*1024,'The proposal file is full. Shorten the text before saving.');
