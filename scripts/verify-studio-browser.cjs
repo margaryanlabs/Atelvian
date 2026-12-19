@@ -138,7 +138,7 @@ async function run(){
   await page.locator('.factory-links a[href="#review"]').click();
   await screenshot('review-1280');
   await page.goto(project);
-  await page.locator('.factory-open a').click();
+  await page.getByRole('link',{name:'Preview saved site',exact:true}).click();
   await page.waitForURL('**?page=home&proof=4');
   const savedURL=page.url();
   assert.equal(await page.locator('[name=csrf]').count(),0);
@@ -312,6 +312,20 @@ async function run(){
    assert.ok((await page.locator('.profile-inline').textContent()).includes(hotel.dna.currency));
    assert.doesNotMatch(await page.locator('.factory-caption').textContent(),/will be supplied by the hotel/);
    if(i===0)await frames('bound-rooms','.profile-photo img');
+   // Preview profile data under each hotel's own collection without changing any site version.
+   const snapshot=foundation.getDraft(actor,hotel.id);
+   for(const [kind,expected] of [['contact','qa-'+design+'@example.org'],['services',hotel.dna.currency],['location',hotel.dna.city]]){
+    await page.goto(url+'/sections?page=home&add='+kind);
+    await page.fill('#section-editor input[name=title]',kind==='location'?'Getting here':'Guest information');
+    await page.click('#section-editor button[value=preview]');
+    const sample=page.locator('.sb-stream.'+design+' .sb-'+kind);
+    assert.ok((await sample.textContent()).includes(expected));
+    for(const [j,other] of projects.entries())if(i!==j){
+     assert.ok(!(await sample.textContent()).includes('qa-'+examples[j][5]+'@example.org'));
+    }
+    await check();
+   }
+   assert.deepEqual(foundation.getDraft(actor,hotel.id),snapshot);
    assert.equal(foundation.getDraft(actor,hotel.id).version,i===0?5:1);
   }
   assert.equal(new Set(sources).size,3);

@@ -14,6 +14,10 @@ function figure(photo,compact=null,thumbnail=false){
  const responsive=photo.variants.length?' srcset="'+candidates(photo)+'" sizes="'+sizes+'"':'';
  return `<figure class="royale-photo profile-photo" data-focus="${esc(photo.focus)}" data-compact-focus="${esc(compact?.focus??photo.focus)}"><picture>${mobile}<img src="${esc(photo.url)}"${responsive} alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}" decoding="async" referrerpolicy="no-referrer"></picture></figure>`;
 }
+export function profilePicture(profile,slot){
+ if(profile?.state!=='active'||!Object.hasOwn(profile.slots,slot))return '';
+ return figure(pick(profile,slot));
+}
 export function profilePhotos(profile,page){
  if(profile.state!=='active')return '<div class="profile-empty">Private profile unavailable. Review access and approvals.</div>';
  const role=Object.hasOwn(roles,page.slug)?roles[page.slug]:'hero';
@@ -38,7 +42,7 @@ function stayReview(profile,currency){
  return blocks.length?'<section class="profile-stay"><h2>Guest information</h2>'+blocks.join('')+'</section>':'';
 }
 const stayPages={location:['location'],policies:['policy','checkout'],restaurant:['breakfast'],faq:['breakfast','checkout']};
-export function profileDetails(profile,slug,currency){
+export function profileDetails(profile,slug,currency,locale=null){
  if(profile?.state!=='active')return '';
  if(slug==='contact'&&profile.contacts.length){
   return '<dl class="profile-inline">'+profile.contacts.map(c=>`<div><dt>${names[c.key]}</dt><dd>${esc(c.value)}</dd></div>`).join('')+'</dl>';
@@ -46,7 +50,7 @@ export function profileDetails(profile,slug,currency){
  if(slug==='rooms'&&profile.rooms.length){
   return '<dl class="profile-inline">'+profile.rooms.map(r=>`<div><dt>${esc(r.name)}</dt><dd>${r.guests} guests · ${esc(currency)} ${r.night} per night</dd></div>`).join('')+'</dl><p>Reference rates only. No availability check.</p>';
  }
- const fields=profile.stay.filter(x=>x.lang===profile.languages[0]&&(
+ const fields=profile.stay.filter(x=>x.lang===(locale??profile.languages[0])&&(
   slug==='services'?x.key.startsWith('service-'):Object.hasOwn(stayPages,slug)&&stayPages[slug].includes(x.key)
  ));
  return fields.length?'<dl class="profile-inline">'+fields.map(x=>stayRow(x,currency)).join('')+'</dl>':'';

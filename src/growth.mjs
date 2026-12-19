@@ -1,3 +1,4 @@
+import {visibleCopy} from './site-sections.mjs';
 import {normalizeSiteSpec} from './site-spec.mjs';
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function baseURL(value){
@@ -9,8 +10,9 @@ export function auditSEO(spec){
  for(const p of s.pages){
   const t=p.title.toLowerCase();if(titles.has(t))findings.push({code:'duplicate_title',page:p.slug,severity:'warning'});titles.add(t);
   if(p.title.length>60)findings.push({code:'long_title',page:p.slug,severity:'advisory'});
-  if(p.body.length<80)findings.push({code:'short_content',page:p.slug,severity:'advisory'});
-  if(/placeholder|will be supplied|require owner approval|fictional/i.test(p.body))findings.push({code:'unverified_content',page:p.slug,severity:'blocker'});
+  const content=visibleCopy(p);
+  if(content.length<80)findings.push({code:'short_content',page:p.slug,severity:'advisory'});
+  if(/placeholder|will be supplied|requires? owner approval|fictional/i.test(content))findings.push({code:'unverified_content',page:p.slug,severity:'blocker'});
  }
  return {source:'site_spec_structural_audit',pageCount:s.pages.length,findings,liveRanking:null,liveIndexing:null};
 }

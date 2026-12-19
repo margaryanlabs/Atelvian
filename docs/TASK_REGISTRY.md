@@ -93,3 +93,11 @@ See the [operator guide](GENESIS_PROFILES.md#private-adoption-and-rollback) befo
 | G04 / G05 | PARTIAL | 37fd85e, d3069be. Full WebP mark and room photography tied to inventory positions and names. Separate category captions, approvals and focal position. No complete brand system or asset licensing claim. |
 | G20 / G21 / G22 | PARTIAL | [TLS browser with PostgreSQL](sovereign-05/content/postgres-studio.txt), [49 captures](VISUAL_ACCEPTANCE.md#genesis-hotel-content) and scoped rollback of the new material. Upstream identity, publication, physical devices and owner review remain open. |
 | G11 | PARTIAL | Existing page operations preserved. Section-level authoring is the next Factory priority. |
+
+## SOV-05 · Draft #36 · G11 Section Builder
+
+| Gate | State | Evidence and remaining work |
+| --- | --- | --- |
+| G11 | IMPLEMENTED IN PRIVATE STUDIO | bc41b2f, da55718, eca88be. [Editor and compatibility](GENESIS_PROFILES.md#g11-section-builder). All 11 types together, no-write preview, ordering, visibility, edits and confirmed removal. Verified legacy round trips across 12 collections. |
+| G03 / G05 / G20 | PARTIAL | [PostgreSQL and TLS exercise](sovereign-05/sections/postgres-studio.txt) and [five states at twelve widths](VISUAL_ACCEPTANCE.md#genesis-section-builder). Confirmed stale forms, separate actor denial and removal of withdrawn media and inventory. Physical devices and operator acceptance pending. |
+| G12 / G21 / G22 | PARTIAL | Private proof only. Website composition, publication checks and recovery across complete website versions remain distinct from profile rollback. |

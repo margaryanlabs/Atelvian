@@ -1,3 +1,4 @@
+import {normalizeSections,visibleCopy} from './site-sections.mjs';
 import {collectionIds as collections} from './collections.mjs';
 const layouts=['editorial','immersive','gallery'];
 const text=(x,n,max)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw new TypeError('Invalid '+n);return x.trim()};
@@ -11,12 +12,18 @@ export function normalizeSiteSpec(spec){
   const title=text(p.title,'title',160),body=text(p.body,'body',5000);
   return {slug,title,body,layout};
  });
+ // Preserve the exact v2 shape when a page has no additional sections.
+ pages.forEach((p,i)=>{
+  if(!Object.hasOwn(spec.pages[i],'sections'))return;
+  const sections=normalizeSections(spec.pages[i].sections,p.slug,seen);
+  if(sections.length)p.sections=sections;
+ });
  return {schemaVersion:2,collection:spec.collection,pages};
 }
 export function inspectSite(spec){
  const s=normalizeSiteSpec(spec);const findings=[];
  for(const route of ['home','rooms','contact'])if(!s.pages.some(p=>p.slug===route))findings.push({severity:'blocker',code:'missing_'+route});
- for(const page of s.pages)if(/will be supplied|require owner approval|placeholder/i.test(page.body))findings.push({severity:'blocker',code:'unverified_content',page:page.slug});
+ for(const page of s.pages)if(/will be supplied|requires? owner approval|placeholder/i.test(visibleCopy(page)))findings.push({severity:'blocker',code:'unverified_content',page:page.slug});
  return {ready:!findings.some(f=>f.severity==='blocker'),findings};
 }
 export function applyPageEdit(spec,slug,patch){

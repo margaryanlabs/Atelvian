@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #35](https://github.com/margaryanlabs/Atelvian/pull/35)
+## Current implementation · [Draft #36](https://github.com/margaryanlabs/Atelvian/pull/36)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-sections from #35 at 2e13996. Fetch the current branch head. Keep the full #24–35 history and owner amendments at 1e103bb.
+
+* bc41b2f and da55718 add [G11 private section authoring](GENESIS_PROFILES.md#g11-section-builder). A page keeps its opening and up to 16 additional ordered sections. Eleven types cover authored text, photo passages, questions, internal navigation and current approved profile material. Editing, visibility, order and confirmed removal reuse the site transaction. Previews are transient. Existing v2 pages without sections retain their original shape.
+* eca88be records [visual review](VISUAL_ACCEPTANCE.md#genesis-section-builder) and [isolated SQL and Chromium](sovereign-05/sections/postgres-studio.txt). Local release passed 593 tests, media 4, three-property preview matrix and ten versioned operations on one fictional property. Public browser passed 4811 checks on rerun after six transient failures at 1024 px. Focused reruns passed. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50483435554) reported startup_failure with zero jobs.
+* Next Factory priority is G12 website composition. Keep the approved profile and private selection separate. Do not use an old SiteSpec writer on section-bearing versions. No new migrations, access permissions, public routes, paid services or deployment. Operator and physical-device acceptance remain open.
+
+## Parent implementation · [Draft #35](https://github.com/margaryanlabs/Atelvian/pull/35)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-content from #34 at 763521e. Implementation through d3069be. Fetch the current branch head for the evidence checkpoint. Preserve the #24–34 lineage, including the owner amendments at 1e103bb.
 
