@@ -113,3 +113,32 @@ Juniper Court version 5 with the same illustrative GEL labour input on #29 and #
 The saved draft stays above a separate dated first-party capture. The dark source panel anchors the observation count beside its origin. At 720 and 344 the paired technical columns become a single list. The collapsible English query portfolio remains optional in the reading order. [Wide](sovereign-18/after/research-1440.jpg) and [narrow](sovereign-18/after/research-344.jpg) show the keyboard-opened intent groups. The public R07 demo retains its original illustrative scenarios. No synthetic provider response appears in the owner report.
 
 Chromium 156 with the authenticated test double. Checked twelve viewports, keyboard disclosure, reflow and print media using scripts/verify-studio-browser.cjs. Two other fictional properties received no evidence. Physical hardware, assistive technology and owner acceptance remain open.
+
+## SOV-05 · G01 / G05 · Draft #31
+
+Chromium 156.0.8078.79 on Linux, local TLS, test session and in-memory application boundary. The original studio run at 9a0c366 passed. These matched captures at 7f5248e use the same saved Juniper Court v5 project with the optional binding off and on. No property was published. All new property photographs are fictional #28 studies. The earlier unbound view retains its existing editorial attribution.
+
+| CSS viewport | Existing editor | Bound editor | Private review |
+|---|---|---|---|
+| 1440x960 | [Before](sovereign-05/profiles/unbound-editor-1440.jpg) | [After](sovereign-05/profiles/bound-editor-1440.jpg) | [Profile](sovereign-05/profiles/profile-signature-1440.jpg) |
+| 1280x800 | [Before](sovereign-05/profiles/unbound-editor-1280.jpg) | [After](sovereign-05/profiles/bound-editor-1280.jpg) | [Profile](sovereign-05/profiles/profile-signature-1280.jpg) |
+| 768x1024 | [Before](sovereign-05/profiles/unbound-editor-768.jpg) | [After](sovereign-05/profiles/bound-editor-768.jpg) | [Profile](sovereign-05/profiles/profile-signature-768.jpg) |
+| 720x900 | [Before](sovereign-05/profiles/unbound-editor-720.jpg) | [After](sovereign-05/profiles/bound-editor-720.jpg) | [Profile](sovereign-05/profiles/profile-signature-720.jpg) |
+| 390x844 | [Before](sovereign-05/profiles/unbound-editor-390.jpg) | [After](sovereign-05/profiles/bound-editor-390.jpg) | [Profile](sovereign-05/profiles/profile-signature-390.jpg) |
+| 344x882 | [Before](sovereign-05/profiles/unbound-editor-344.jpg) | [After](sovereign-05/profiles/bound-editor-344.jpg) | [Profile](sovereign-05/profiles/profile-signature-344.jpg) |
+| 320x700 | [Before](sovereign-05/profiles/unbound-editor-320.jpg) | [After](sovereign-05/profiles/bound-editor-320.jpg) | [Profile](sovereign-05/profiles/profile-signature-320.jpg) |
+
+| Detail | Desktop | Fold open | Fold closed |
+|---|---|---|---|
+| profile-alpine | [1440](sovereign-05/profiles/profile-alpine-1440.jpg) | [720](sovereign-05/profiles/profile-alpine-720.jpg) | [344](sovereign-05/profiles/profile-alpine-344.jpg) |
+| profile-coastal | [1440](sovereign-05/profiles/profile-coastal-1440.jpg) | [720](sovereign-05/profiles/profile-coastal-720.jpg) | [344](sovereign-05/profiles/profile-coastal-344.jpg) |
+| bound-rooms | [1440](sovereign-05/profiles/bound-rooms-1440.jpg) | [720](sovereign-05/profiles/bound-rooms-720.jpg) | [344](sovereign-05/profiles/bound-rooms-344.jpg) |
+| stay-ru | [1440](sovereign-05/profiles/stay-ru-1440.jpg) | [720](sovereign-05/profiles/stay-ru-720.jpg) | [344](sovereign-05/profiles/stay-ru-344.jpg) |
+
+The edited preview now leads with the selected property. Its private review pairs a landscape with a dark green identity panel, then gives source and dates alongside the facts. The stacked mobile cover initially forced horizontal scrolling. A constrained track and independent image sizing corrected it. The first room proof repeated a future-tense onboarding message above approved rates. Only the exact initial copy is now suppressed when details exist. Edited copy stays in the preview. The Russian detail captures show approved localized fields inside the English studio.
+
+Additional layout checks at 1920×1080, 1024×768, 673×841, 360×740 and 844×390. Keyboard entry, touch target heights, decoded photos, horizontal fit and isolation were checked in the browser. Fold sizes are simulations. Hardware, assistive technology, final photography, a timed operator run and owner acceptance remain open. Reproduce with STUDIO_QA_OUTPUT pointing to a private temporary directory and node scripts/verify-studio-browser.cjs. Only fictional evidence belongs in Git.
+
+### Private responsive image follow-up · 9042219
+
+On a fresh 344 CSS pixel navigation in Chromium the Signature cover selected [the 640-pixel file](../scripts/fixtures/genesis/lake.640.webp), 57,642 bytes versus 106,166 for the [1024-pixel source](../scripts/fixtures/genesis/lake.webp). This is a 45.7% smaller image payload in this fixture. Total page load and field performance remain unmeasured. The other available sizes depend on display density and review. Revoked 640 and unavailable 1280 URLs returned 404. [Final editor](sovereign-05/profiles/responsive-editor-344.jpg) · [Final profile](sovereign-05/profiles/responsive-profile-344.jpg).

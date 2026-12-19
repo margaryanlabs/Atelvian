@@ -5,9 +5,13 @@ const hash=x=>createHash('sha256').update(x).digest('hex');
 const copy=structuredClone;
 const deny=()=>{throw new Error('Access denied')};
 const str=(x,max=160)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw new TypeError('Invalid field');return x.trim()};
+export const onboardingCopy=Object.freeze({
+ rooms:'Room details and availability will be supplied by the hotel.',
+ contact:'Official contact details will be supplied by the hotel.'
+});
 export function conceptFor(dna,collection){
  if(!collections.includes(collection))throw new TypeError('Unknown collection');
- return {collection,pages:[{slug:'home',title:dna.name,body:'Explore a concept for '+dna.name+' in '+dna.city+'. All details require owner approval.'},{slug:'rooms',title:'Accommodation',body:'Room details and availability will be supplied by the hotel.'},{slug:'contact',title:'Contact',body:'Official contact details will be supplied by the hotel.'}]};
+ return {collection,pages:[{slug:'home',title:dna.name,body:'Explore a concept for '+dna.name+' in '+dna.city+'. All details require owner approval.'},{slug:'rooms',title:'Accommodation',body:onboardingCopy.rooms},{slug:'contact',title:'Contact',body:onboardingCopy.contact}]};
 }
 // Trusted server actors and verification decisions only; never bind request JSON to them.
 // Memory adapter: development use only, no persistence, no external messages.

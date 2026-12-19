@@ -1135,3 +1135,63 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
 .factory-report .growth-questions ul{margin:0;padding:0}
 .factory-report .growth-questions li{display:block;padding:.45rem 0;border:0;line-height:1.5}
 @media(max-width:700px){.factory-report .growth-questions>div{grid-template-columns:1fr;gap:.25rem}}
+
+/* GENESIS · authorized private profile. */
+.factory-open,.profile-record nav{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;justify-content:space-between}
+.profile-record{overflow-wrap:anywhere}
+.profile-record nav{margin-bottom:1.25rem}
+.profile-record nav a{display:inline-flex;align-items:center;min-height:44px}
+.profile-cover{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);background:#142c25;color:#fffdf8}
+.profile-cover .profile-photo{width:100%;height:100%;aspect-ratio:auto;min-height:clamp(360px,33vw,470px)}
+.profile-photo picture,.profile-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.profile-photo{margin:0;min-width:0}
+.profile-cover .profile-photo picture{position:absolute;inset:0}
+.profile-title{align-self:center;padding:clamp(1.4rem,3.3vw,3.2rem)}
+.profile-title .profile-mark{display:block;max-width:8rem;max-height:4rem;margin-bottom:1.5rem}
+.profile-title :is(p,h1){margin:0;color:inherit}
+.profile-title h1{font-size:clamp(3rem,5.45vw,5.85rem);letter-spacing:-.05em;line-height:1.02;margin:.42em 0}
+.profile-title .ga-index,.profile-record .profile-expiry{color:#e4cda5}
+.profile-title .profile-expiry{padding-top:1rem;margin-top:2.2rem;border-top:1px solid #e4cda563;font-size:.86rem}
+.profile-record .profile-note,.profile-record small{display:block;color:#62594c;font-size:.86rem;line-height:1.55}
+.profile-record .profile-note{margin:1rem 0 0}
+.profile-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.4rem,5vw,5rem);margin-block:clamp(2.5rem,5vw,5rem)}
+.profile-record h2{font-size:clamp(2.15rem,3.7vw,3.6rem);margin:.32em 0 .55em;line-height:1.07}
+.profile-record .ga-index{margin:0}
+.profile-record dl>div,.profile-inline>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);border-top:1px solid #c9bba6;gap:.7rem;padding:1.1rem 0;line-height:1.55}
+.profile-record dt,.profile-inline dt{font-weight:600}
+.profile-record dd,.profile-inline dd{margin:0}
+.profile-record small{margin-top:.4rem}
+.profile-media ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2.5vw,2rem);list-style:none;padding:0;margin:2rem 0 0}
+.profile-media .profile-photo{aspect-ratio:1.5;margin-bottom:1rem}
+.profile-media strong{font-weight:600;line-height:1.55}
+.profile-empty{display:grid;place-content:center;background:#142c25;color:#e4cda5;min-height:12rem;padding:2rem;line-height:1.5}
+.profile-inline{text-align:left;font-size:1rem;margin:1.7rem 0 0}
+@media(max-width:900px){
+ .profile-cover,.profile-columns{grid-template-columns:minmax(0,1fr)}
+ .profile-cover .profile-photo{height:auto;aspect-ratio:1.85;min-height:210px}
+ .profile-title .profile-expiry{margin-top:1rem;padding-top:.8rem}
+ .profile-title h1{font-size:clamp(2.7rem,8vw,4.8rem);margin:.3em 0}
+ .profile-media ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .profile-media ul,.profile-record dl>div,.profile-inline>div{grid-template-columns:minmax(0,1fr)}
+ .profile-record dl>div,.profile-inline>div{gap:.3rem}
+ .profile-record nav{gap:.3rem}
+ .profile-record nav a{font-size:.82rem}
+ .profile-title .profile-expiry{font-size:.8rem}
+ .profile-media ul{gap:2rem}
+}
+
+.profile-stay{margin-bottom:clamp(2.5rem,5vw,5rem)}
+.profile-stay summary{cursor:pointer;min-height:48px;padding:1.1rem 0;border-top:1px solid #c9bba6;font-weight:600}
+.profile-photo[data-focus="left"] img{object-position:left center}
+.profile-photo[data-focus="right"] img{object-position:right center}
+.profile-photo[data-focus="top"] img{object-position:center top}
+.profile-photo[data-focus="bottom"] img{object-position:center bottom}
+@media(max-width:600px){
+ .profile-photo[data-compact-focus="center"] img{object-position:center}
+ .profile-photo[data-compact-focus="left"] img{object-position:left}
+ .profile-photo[data-compact-focus="right"] img{object-position:right}
+ .profile-photo[data-compact-focus="top"] img{object-position:top}
+ .profile-photo[data-compact-focus="bottom"] img{object-position:bottom}
+}

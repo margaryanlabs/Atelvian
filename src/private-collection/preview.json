@@ -1,0 +1,65 @@
+{
+  "name": "Villa Aurelia",
+  "logo": "VA",
+  "city": "Varenna",
+  "country": "IT",
+  "location": { "en": "Lake Como, Italy", "ru": "Озеро Комо, Италия" },
+  "timezone": "Europe/Rome",
+  "currency": "EUR",
+  "languages": ["en", "ru"],
+  "brand": {
+    "design": "signature",
+    "accent": "#30493e",
+    "headline": { "en": "Mornings on the lake.", "ru": "Утро на берегу озера." },
+    "story": {
+      "en": "A villa between the cypresses and the water. Wake to the sound of the first ferry, take breakfast on the terrace and return by boat at dusk.",
+      "ru": "Вилла между кипарисами и водой. Проснитесь под звуки первого парома, позавтракайте на террасе и вернитесь к закату на катере."
+    }
+  },
+  "photos": {
+    "hero": "villa", "compact": "lake", "exterior": "jetty", "journey": "boat",
+    "welcome": "key", "interior": "salon", "dining": "breakfast"
+  },
+  "rooms": [
+    {
+      "name": "Suite Bellagio", "photo": "suite", "area": 62, "guests": 3, "count": 4, "night": 580,
+      "description": { "en": "A private balcony facing the mountains, original frescoes and a marble bath.", "ru": "Балкон с видом на горы, оригинальные фрески и мраморная ванна." }
+    },
+    {
+      "name": "Camera Oliva", "photo": "garden", "area": 36, "guests": 2, "count": 8, "night": 340,
+      "description": { "en": "A quiet room in the garden wing with floor-to-ceiling windows and a lemon tree on the terrace.", "ru": "Тихий номер в садовом крыле с окнами в пол и лимонным деревом на террасе." }
+    },
+    {
+      "name": "La Mansarda", "photo": "loft", "area": 42, "guests": 2, "count": 6, "night": 410,
+      "description": { "en": "An intimate retreat under timber beams, with a reading chair by the window.", "ru": "Уютная мансарда с деревянными балками и креслом для чтения у окна." }
+    }
+  ],
+  "services": [
+    {
+      "name": { "en": "Breakfast for two", "ru": "Завтрак на двоих" }, "price": 62, "photo": "breakfast",
+      "detail": { "en": "One morning on the terrace with garden fruit and fresh pastries.", "ru": "Завтрак на террасе с фруктами из сада и свежей выпечкой." }
+    },
+    {
+      "name": { "en": "Private boat tour", "ru": "Прогулка на катере" }, "price": 240, "photo": "boat",
+      "detail": { "en": "A one-hour tour for two, leaving from the private jetty at sunset.", "ru": "Часовая прогулка для двоих на закате с собственного причала." }
+    }
+  ],
+  "facts": {
+    "breakfast": { "en": "Breakfast is served on the terrace from 7:30 to 10:30.", "ru": "Завтрак на террасе с 7:30 до 10:30." },
+    "checkout": { "en": "Check-out is at noon. Ask reception about leaving bags after departure.", "ru": "Выезд до полудня. Вещи можно оставить на стойке регистрации." },
+    "wifi_help": { "en": "Select the Villa Guest network and use the code in your welcome envelope.", "ru": "Выберите сеть Villa Guest и введите код из приветственного конверта." }
+  },
+  "policy": { "en": "Free cancellation up to 48 hours before arrival. Payment at the hotel.", "ru": "Бесплатная отмена за 48 часов до заезда. Оплата в отеле." },
+  "discovery": {
+    "title": { "en": "Villa Aurelia | Lakefront suites in Varenna", "ru": "Villa Aurelia | Номера у озера в Варенне" },
+    "description": { "en": "Discover 18 rooms on Lake Como, with a private jetty, a lakeside terrace and direct requests for your stay.", "ru": "18 номеров на озере Комо, собственный причал, терраса на берегу и возможность отправить заявку напрямую." },
+    "query": { "en": "Where can I stay in Varenna with a private jetty?", "ru": "В какой гостинице Варенны есть частный причал?" },
+    "answer": { "en": "Villa Aurelia has a private jetty on Lake Como. Guests can arrange a sunset boat tour for two.", "ru": "У Villa Aurelia на озере Комо есть собственный причал. Гости могут заказать прогулку на двоих на закате." },
+    "source": { "en": "Hotel guide · Private boat tour", "ru": "Услуги отеля · Прогулка на катере" }
+  },
+  "offer": {
+    "plan": "Professional", "setup": 499, "monthly": 49, "currency": "USD",
+    "scope": { "en": "A bespoke website in two languages, direct requests, the guest concierge, staff workspace and monthly discovery review.", "ru": "Сайт на двух языках, прямые заявки, консьерж, рабочее место персонала и ежемесячный обзор видимости." },
+    "terms": { "en": "Monthly renewal. Domain, payment processing and external providers are priced separately.", "ru": "Ежемесячное продление. Домен, обработка платежей и сторонние сервисы оплачиваются отдельно." }
+  }
+}

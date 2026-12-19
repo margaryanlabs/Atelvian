@@ -67,7 +67,7 @@ async function run(){
    await page.evaluate(()=>document.fonts.ready);
    // Give responsive srcset candidates time to change before requesting decode.
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
-   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'Overflow at '+page.viewportSize().width);
    assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,nofollow');
   };
   const durations=[];
@@ -229,6 +229,103 @@ async function run(){
   }
   assert.equal(new Set(projects.map(p=>p.id)).size,3);
   for(const {id} of projects)assert.throws(()=>foundation.getDraft({userId:'unrelated'},id));
+  await page.goto(project);
+  for(const [width,height] of viewports){
+   await page.setViewportSize({width,height});await check();
+   await page.locator('.factory-photos img').first().evaluate(img=>img.decode());
+   if([1440,1280,768,720,390,344,320].includes(width))await screenshot('unbound-editor-'+width);
+  }
+  // Opt in only after exercising the existing studio without bindings.
+  const {createFactoryProfiles}=await import('../src/factory-profiles.mjs');
+  const {fixtureProfile}=await import('./fixtures/genesis/profile.mjs');
+  const {unlink}=require('node:fs/promises');
+  const startTime=Date.UTC(2026,11,1);
+  let now=startTime;
+  const fixtures=[];
+  for(const [i,hotel] of projects.entries())fixtures.push(await fixtureProfile(dir,hotel,examples[i][5],startTime));
+  const factoryProfiles=createFactoryProfiles({root:dir,bindings:fixtures.map(f=>f.binding),now:()=>now});
+  studio=createPrivateStudio({origin,application,factoryProfiles,newRequestId:randomUUID,resolveSession:async()=>({raw:'x'.repeat(43),csrf:'y'.repeat(43)})});
+  const external=[];
+  page.on('request',req=>{if(new URL(req.url()).origin!==origin)external.push(req.resourceType())});
+  const sources=[];
+  let compactSource;
+  const frames=async(name,selector)=>{
+   for(const [width,height] of viewports){
+    await page.setViewportSize({width,height});
+    await check();
+    await page.locator(selector).evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+    const small=await page.locator('main :is(a,button,select,input:not([type=hidden]),textarea)').evaluateAll(nodes=>nodes.filter(x=>x.getBoundingClientRect().height<43.9).map(x=>x.tagName));
+    assert.deepEqual(small,[]);
+    if([1440,1280,768,720,390,344,320].includes(width))await screenshot(name+'-'+width);
+   }
+  };
+  for(const [i,hotel] of projects.entries()){
+   const url=origin+'/studio/project/'+hotel.id;
+   const design=examples[i][5];
+   await page.setViewportSize({width:1440,height:960});
+   await page.goto(url);
+   assert.equal(await page.locator('.factory-photos .profile-photo').count(),1);
+   if(i===0)await frames('bound-editor','.profile-photo img');
+   await page.getByRole('link',{name:'Review hotel profile'}).focus();
+   await page.keyboard.press('Enter');
+   await page.waitForURL('**/profile');
+   assert.equal(await page.locator('h1').textContent(),hotel.dna.name);
+   const text=await page.locator('main').textContent();
+   assert.ok(text.includes('qa-'+design+'@example.org'));
+   for(const [j,other] of projects.entries())if(i!==j){
+    assert.ok(!text.includes(other.dna.name));
+    assert.ok(!text.includes('qa-'+examples[j][5]+'@example.org'));
+   }
+   const img=page.locator('.profile-cover img').first();
+   const path=await img.getAttribute('src');
+   sources.push(path);
+   const response=await page.request.get(origin+path);
+   assert.equal(response.status(),200);
+   assert.equal(response.headers()['cache-control'],'private, no-store');
+   assert.equal(response.headers()['content-type'],'image/webp');
+   assert.equal(response.headers()['x-robots-tag'],'noindex, nofollow');
+   await frames('profile-'+design,'.profile-record img');
+   if(i===0){
+    // The matrix ends in landscape. Start a fresh narrow navigation for source selection.
+    await page.setViewportSize({width:344,height:882});
+    await page.reload();
+    compactSource=await img.evaluate(async image=>{await image.decode();return image.currentSrc});
+    assert.ok(compactSource.endsWith('/lake.640.webp'));
+    const compact=await page.request.get(compactSource);
+    assert.equal(compact.status(),200);
+    assert.equal((await compact.body()).length,(await readFile(join(fixtures[0].dir,'media','lake.640.webp'))).length);
+    assert.equal((await page.request.get(compactSource.replace('.640.webp','.1280.webp'))).status(),404);
+   }
+   await page.getByText('Stay information · RU',{exact:true}).click();
+   assert.ok(await page.getByText('Завтрак на двоих',{exact:false}).first().isVisible());
+   assert.doesNotMatch(text,/Villa Guest|welcome envelope|private jetty/);
+   if(i===0)for(const [width,height] of viewports){
+    await page.setViewportSize({width,height});
+    await check();
+    if([1440,720,344].includes(width))await page.locator('.profile-stay').screenshot({path:join(output,'stay-ru-'+width+'.jpg'),quality:90});
+   }
+   await page.goto(url+'?page=contact&proof='+foundation.getDraft(actor,hotel.id).version);
+   assert.ok((await page.locator('.profile-inline').textContent()).includes('qa-'+design+'@example.org'));
+   assert.equal(await page.locator('.profile-inline a').count(),0);
+   assert.doesNotMatch(await page.locator('.factory-caption').textContent(),/will be supplied by the hotel/);
+   await page.goto(url+'?page=rooms&proof='+foundation.getDraft(actor,hotel.id).version);
+   assert.ok((await page.locator('.profile-inline').textContent()).includes(hotel.dna.currency));
+   assert.doesNotMatch(await page.locator('.factory-caption').textContent(),/will be supplied by the hotel/);
+   if(i===0)await frames('bound-rooms','.profile-photo img');
+   assert.equal(foundation.getDraft(actor,hotel.id).version,i===0?5:1);
+  }
+  assert.equal(new Set(sources).size,3);
+  assert.equal((await page.request.get(origin+sources[0].replace(projects[0].id,projects[1].id))).status(),404);
+  await unlink(join(fixtures[0].dir,'access.json'));
+  assert.equal((await page.request.get(origin+sources[0])).status(),404);
+  assert.equal((await page.request.get(compactSource)).status(),404);
+  await page.goto(project+'/profile');
+  assert.equal(await page.locator('.profile-photo').count(),0);
+  assert.ok(!(await page.locator('main').textContent()).includes('@example.org'));
+  assert.equal((await page.request.get(origin+sources[1])).status(),200);
+  now+=60000;
+  for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
+  assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
   console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,automatedFormMs:durations}));
  }finally{

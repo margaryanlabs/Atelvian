@@ -1,6 +1,15 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #30](https://github.com/margaryanlabs/Atelvian/pull/30)
+## Current implementation · [Draft #31](https://github.com/margaryanlabs/Atelvian/pull/31)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-profiles from #30 at 9a0c366. Fetch the remote head for the latest handoff. Preserve R01–09, #28, #29, #30 and the original master plan. This increment is partial.
+
+* bfd708e, c55fc47 and 7f5248e bind #28 private profiles to a matching authenticated property and saved collection. The studio displays independently reviewed contacts, room inventory, reference rates, stay facts and services. Both languages are reviewable. Only the approved primary language appears in the saved proof.
+* f1daad3 records the first matched views. 806c107 and 9042219 add an offline WebP preparation tool, responsive selection and per-size checks. See [operator procedure](GENESIS_PROFILES.md) and [visual comparisons](VISUAL_ACCEPTANCE.md). Profiles remain optional. Private review cannot authorize external distribution.
+* 79dbf59 adds the three-project SQL fixture. Node 22.24.0 release 555/555, 288 modules, 33 SQL source checks and local QR. Four offline Pillow cases passed. [Isolated PostgreSQL 16.16](sovereign-05/profiles/postgres-16.txt) passed 18 migrations and 15 fixtures. Chromium 156.0.8078.79 passed 4811 public checks and the separate TLS studio exercise across 12 viewport sizes. Real owner sessions and a joined browser/database workflow are still pending. GitHub [Actions 50444627642](https://github.com/margaryanlabs/Atelvian/actions/runs/50444627642) at 9042219 stopped before any job ran.
+* No new production access, external invitations, customer data, approval on behalf of a hotel or live release. See [next actions](NEXT_ACTIONS.md).
+
+## Parent implementation · [Draft #30](https://github.com/margaryanlabs/Atelvian/pull/30)
 
 ALPHA SOV-18–21 · feature/sovereign-promptence-core from #29 d85df4a. Implementation through 4f6f3a3. Fetch the remote draft head for documentation updates. Earlier R01–09, SOV-05 and the independent #28 history remain in force.
 

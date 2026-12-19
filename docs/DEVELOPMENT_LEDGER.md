@@ -214,3 +214,27 @@ Following a0bbb34, ported audit draft preparation, Query Universe, queue diagnos
 
 ### #30 checkpoint
 Reproduced pinned import at 4f6f3a3 on Node 24.22.3 with no generated differences. CLI seasonal smoke returned 18 draft questions without dispatch. GitHub Actions 50408688669 startup_failure, zero jobs. No hosted CI success claimed. Continue from CURRENT_STATE and NEXT_ACTIONS on feature/sovereign-promptence-core.
+
+### SOV-05 · G01 / G05 · profile bridge
+From 9a0c366 after #23, #28 at 16b02f0, registry and SOV-05 review. Reuse #28 private profile validator, plans, CLI, sample, WebP dimension reader and generated fictional QA artwork only. The access reader now accepts a bounded local file reader. Explicit property binding and private studio-review.json tie contact and inventory approvals to exact profile bytes, and media rights to each WebP digest. No public grant, shared schema, billing or upstream writes. Baseline studio Chromium passed on three fixtures. Five targeted Node tests passed covering CLI, scope, file changes, rotation, expiry and revocation. Integration in the native studio follows.
+
+### SOV-05 · G01 / G05 / G20 / G21 · Draft #31
+Following bfd708e, added optional authenticated hotel review, private editorial covers and approved details in saved previews. Guard both profile and media with the existing hotel.get and site.get. Revalidate on each request. Preserve unbound drafts, user copy and versions. Native studio and profile tests 10/10. Chromium caught a narrow cover overflow, corrected and rerun on twelve viewport sizes with three fictional properties. Expiry, withdrawal, different contacts and zero external requests during bound profile review checked. No delivery to prospects.
+
+### SOV-05 · G01 / G05 / G09 · localized stay evidence and focal points
+After c55fc47, added independent EN and RU approvals for location, policy, breakfast, checkout and each priced service. The saved preview uses only its primary language. No Wi-Fi instructions, guest data, offer terms or AI answers imported. Added responsive focus presets and byte duplicate detection across approved preview files. Node 22.24.0 release passed 554/554, 288 syntax checks, 32 SQL source guards and local QR. Chromium 156.0.8078.79 private flow passed with three fictional properties and 12 viewport sizes. Actions 50410298078 at c55fc47 reported startup_failure and zero jobs.
+
+### SOV-05 · #31 visual evidence
+33 matched editor, private review, stay and room captures from 7f5248e indexed in VISUAL_ACCEPTANCE. Actions 50410540197 ended before any jobs started. No hosted test result.
+
+### SOV-05 · G05 · private preparation
+Adapted the local #28 preparation path for a pending per-hotel media inventory. Separate private staging, EXIF orientation, metadata removal, decoded duplicate detection, no enlargement, WebP re-decode and quality gates. No automated approval, live profile edits or public writes. Four offline tests passed with Pillow 13.0.0. Chromium public regression at 7f5248e passed 4811 checks.
+
+### SOV-05 · G05 / G20 · reviewed responsive delivery
+Following 806c107, added 640 and 1280 WebP candidates to private review and authenticated media delivery. Parent rights, exact primary and derivative bytes, dimensions, lifetime and version checked. Node 22.24.0 release 555/555 with 10 profile tests. The first new browser assertion used the matrix's last landscape width. Corrected it to perform a fresh navigation at 344 CSS pixels. Chromium 156.0.8078.79 then passed the full three-project run and selected lake.640.webp with 57,642 bytes compared with lake.webp at 106,166 bytes. A missing 1280 candidate and the revoked small URL returned 404. The new QA derivative comes from the fictional #28 lake study. No customer media used.
+
+### SOV-05 · G20 · migration 007 and role evidence
+At 9042219 public Chromium passed 4811 checks. [Actions 50444627642](https://github.com/margaryanlabs/Atelvian/actions/runs/50444627642) reported startup_failure with zero jobs. Obtained and reviewed the official Docker Hub library/postgres:16 linux/amd64 manifest sha256:93ae0bbaa24901043cb60b584589bc6b899e162bce714b9a78b2d4db5bbce11a, PostgreSQL 16.16. The existing isolated verifier ran all 18 migrations and 14 fixtures in a fresh local cluster. Added 015_genesis_profiles.sql. A second disposable run passed 18 migrations and 15 fixtures. Verified three fictional properties, two owner contexts, distinct request scope, matching DNA and saved versions, foreign access denial and historical isolation. Both containers removed. No shared schema, role or production change. See [full verifier output](sovereign-05/profiles/postgres-16.txt). Actual account sessions, browser-to-PostgreSQL integration, restore and concurrency remain separate.
+
+### SOV-05 · #31 checkpoint
+Implementation through 9042219, database fixture and evidence through 79dbf59. Final local release preflight under Node 22.24.0 passed all 555 tests, 288 module syntax checks, 33 SQL source guards and QR reference. Optional Pillow QA 4/4. The 35 visual artifacts are fictional QA. The comparison and handoff distinguish simulated browser sessions from the isolated database fixtures. No merge, deployment or remote provider activation. Continue from the remote head as recorded in CURRENT_STATE and NEXT_ACTIONS.
