@@ -65,4 +65,5 @@ export function contentTitle(key,row){
  const {kind,lang}=contentKey(key);
  return (kind==='amenity'?row.name:kind==='story'?'Hotel story':row.category)+' · '+lang.toUpperCase();
 }
-export const contentText=row=>row.terms?terms[row.terms]+' · '+row.value:row.value;
+const russianTerms={included:'Включено в проживание',extra:'За дополнительную плату',request:'Уточните в отеле'};
+export const contentText=(row,lang)=>row.terms?(lang==='ru'?russianTerms:terms)[row.terms]+' · '+row.value:row.value;

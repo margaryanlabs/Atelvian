@@ -157,3 +157,33 @@ test('an unbound hotel can submit a story in its primary language without sample
  await save(request);
  assert.deepEqual(Object.keys((await read()).facts),['story.en']);
 });
+
+test('amenity rendering escapes hotel text and keeps each translation in the correct language',async t=>{
+ const {save,read}=await setup(t,null);
+ const {renderIntake}=await import('../src/factory-intake-view.mjs');
+ const amenity={key:'amenity.0.en',name:'Library <script>',terms:'included',value:'</textarea><script>alert(1)</script>',source:'QA & Co.'};
+ await save(amenity);
+ await save({...amenity,key:'amenity.0.ru',name:'Библиотека',value:'Для всех гостей.'});
+ const opts={property,draft,profile:null,snapshot:await read(),csrf:'qa'};
+ const ru=renderIntake({...opts,key:'amenity.0.ru'});
+ assert.match(ru,/Включено в проживание · Для всех гостей/);
+ assert.match(ru,/Included · &lt;\/textarea&gt;/);
+ for(const key of ['amenity.0.en','amenity.0.ru','review']){
+  const html=renderIntake({...opts,key});
+  assert.doesNotMatch(html,/<script>/);
+  assert.match(html,/QA &amp; Co\./);
+ }
+});
+test('discarding a new category keeps dependent proposals visible until explicitly discarded',async t=>{
+ const {save,read,check}=await setup(t,null);
+ const {renderIntake}=await import('../src/factory-intake-view.mjs');
+ await save({...room,count:'18'});
+ await save({key:'roomcopy.0.en',value:'Overlooks the courtyard.',source:'QA'});
+ await save({key:'room.0',action:'discard',confirm:'yes'});
+ assert.match((await check()).join(),/Recheck or discard/);
+ const html=renderIntake({property,draft,profile:null,snapshot:await read(),key:'roomcopy.0.en'});
+ assert.match(html,/Terrace suite · Removed/);
+ assert.match(html,/Confirm removal/);
+ await save({key:'roomcopy.0.en',action:'discard',confirm:'yes'});
+ assert.deepEqual((await read()).facts,{});
+});

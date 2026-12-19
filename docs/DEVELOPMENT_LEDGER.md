@@ -302,3 +302,7 @@ Implementation through a47709d. Saved [35 captures](VISUAL_ACCEPTANCE.md#genesis
 ### SOV-05 · G01 / G03 / G05 / G09 · private content
 
 Continued from 763521e. Existing #28 brand.story and room descriptions now have separate, pending grants per language. Added structured amenity proposals, shared usage terms, scoped room description and photo slots, and a logo slot. The draft projection omits the content extension when empty to preserve previous evidence. Existing 39 Factory tests passed before adding the new cases. No change to active guest content.
+
+### SOV-05 · #35 · private authoring and restore
+
+After a7be974 the studio accepts English and Russian hotel stories, amenity names and conditions, category descriptions, WebP room images and a full logo. Verified all 43 Factory tests then added two cases for escaping and discarded room slots. The 11 inventory tests passed. The first PostgreSQL browser run stopped on a closed category chooser. The new check opens the chooser by keyboard before selecting the image. A repeated [PostgreSQL 16.16 run](sovereign-05/content/postgres-studio.txt) passed 18 migrations, 15 fixtures and the joined studio workflow including revision 15 with 12 changes and rollback to 5. The earlier three-property studio run and media tests 4/4 passed. [Actions 50478294062](https://github.com/margaryanlabs/Atelvian/actions/runs/50478294062) on a7be974 reported startup_failure with zero jobs. No live grant or public content changed.
