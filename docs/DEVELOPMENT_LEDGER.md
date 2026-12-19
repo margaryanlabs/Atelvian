@@ -241,3 +241,6 @@ Implementation through 9042219, database fixture and evidence through 79dbf59. F
 
 ### SOV-05 · G01 / G03 / G05 · private candidate data
 From 295b608, baseline browser exercise passed. Added a separate opt-in proposal store for incomplete properties, contacts, independent EN and RU facts and seven image slots. Reused existing private directory, bounded file and WebP header checks. No permission to grant approval. Parallel saves, stale proof, property scope, image removal and replacement tested. Profile and candidate modules passed 14/14 targeted tests. Browser integration follows.
+
+### SOV-05 · #32 · private form integration
+Following 639e093, signed-in project editors with an enabled workspace can add or amend a WebP, compare 16/9 and 4/5 crops, adjust its focal point and save independent facts for review. Existing approved content stays in its original reader. 18 targeted Node tests passed. Local TLS Chromium 156.0.8078.79 passed three fictional hotel flows, twelve layouts, keyboard access, photo substitution and re-focus, RU breakfast proposal, unchanged EN and saved draft, withdrawal and permission checks. The first desktop form clipped long references. Changed to a single form column and reran the browser matrix.
