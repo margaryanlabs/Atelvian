@@ -314,3 +314,7 @@ Following 37fd85e grouped each reviewed room photograph with its category, rate 
 ### #35 checkpoint
 
 Implementation through d3069be. Repeated the three-hotel studio exercise after the layout change. [Visual evidence](VISUAL_ACCEPTANCE.md#genesis-hotel-content) contains 49 checked links including the earlier layout and the revised room grouping. No physical device or WebKit acceptance. [Actions 50478856949](https://github.com/margaryanlabs/Atelvian/actions/runs/50478856949) reported startup_failure with zero jobs. Updated the master plan, active workstreams, registry, setup, compatibility and G11 continuation. No changes to SOMI INN, PROMPTENCE, live profiles, production or paid services.
+
+### SOV-05 · G11 · section model from 2e13996
+
+Confirmed that the existing JSONB bridge stores a complete spec and checks the property, owner or manager role and expected version. Added an optional section list per page without changing the empty SiteSpec v2 shape. The model validates types, IDs, visibility, profile compatibility, lengths, internal targets and operation boundaries. Visible authored text participates in structural checks. Node 22.24.0 passed 20/20 tests across sections, private studio, Factory review and foundation including round trips across the twelve collections. No SQL migration or change to the publisher.

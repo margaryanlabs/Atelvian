@@ -19,3 +19,4 @@
 - Draft #34 through a47709d · ALPHA private working versions and G22 restore. The staff vault supplies identity internally. No additional public action, entitlement, database role, publication or change to approved profiles. The SOV-02 and SOV-12 amendments at 1e103bb remain in force.
 - ALPHA SOV-05 · feature/sovereign-factory-content from #34 763521e. Localized copy, amenity terms, room media and hotel logo within private intake, verification and rollback. No change to the public renderer, live rates, guest credentials or permissions.
 - Draft #35 through d3069be · ALPHA content, category and logo editing plus working version presentation. Keep SOV-24A shared permissions separate. G11 starts from the existing SiteSpec and private studio editor.
+- ALPHA SOV-05 G11 · feature/sovereign-factory-sections from #35 at 2e13996. Optional private SiteSpec sections, trusted editor, proof and tests. Existing site version, access and media contracts stay in force.
