@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #37](https://github.com/margaryanlabs/Atelvian/pull/37)
+## Current implementation · [Draft #38](https://github.com/margaryanlabs/Atelvian/pull/38)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-guest from #37 at 79ab0dc. Fetch the exact branch head. Preserve #24–37 and owner amendments at 1e103bb.
+
+* G13 [private guest guide](GENESIS_PROFILES.md#g13-private-guest-guide) from 37fc005, bbfca9b and 5888616. EN/RU/KA/HY controls, reviewed EN/RU hotel facts, local questions, dining, service terms and contact. No public stay, QR, guest dispatch, third-party model or database migration.
+* [42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-guest-guide). Local Node 603/603, media 4/4, public Chromium 4811/4811, three synthetic hotels, four locales and disposable PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50519011610) stopped at startup with zero jobs.
+* G14 next. Build the private owner view from authorized hotel, SiteSpec, profile and existing owner report. Reuse owner-command presentation where suitable. Keep owner-experience scenarios out of property data. The project list allows managers too. Verify role-specific scope before displaying financial or operational data. Preserve G15, SOV-12 and SOV-24A.
+
+## Parent implementation · [Draft #37](https://github.com/margaryanlabs/Atelvian/pull/37)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-website from #36 at 9a5696e. Fetch the exact branch head. Preserve #24–36 and owner amendments at 1e103bb.
 

@@ -360,3 +360,7 @@ Mounted the authenticated guide on 37fc005. Shared G12 collection tokens, hotel 
 ### G13 · keyboard and visual acceptance after bbfca9b
 
 The inset outline reached the disclosure marker. Restored the outside ring and added space before the service description. Confirmed the revised 344 px frame. Saved [42 images and TLS evidence](VISUAL_ACCEPTANCE.md#genesis-private-guest-guide). Rechecked Node 603/603 and three synthetic hotels at enlarged text, then disposable PostgreSQL with 18 migrations and 15 fixtures including G11–13 and withdrawal. No write to SiteSpec. The [hosted workflow](https://github.com/margaryanlabs/Atelvian/actions/runs/50518742208) stopped at startup without jobs.
+
+### SOV-05 · Draft #38 handoff from 5888616
+
+[42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-guest-guide). Local Node 603/603, media 4/4, public Chromium 4811/4811, three synthetic hotels, four locales and disposable PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50519011610) stopped at startup with zero jobs. Verified 43 evidence paths. Audited the G14 entry points. The existing studio report uses private-growth-report. The public owner-experience creates an independent reference scenario. The persistent bridge_projects in migration 014 lists owner and manager projects, and unity_properties in 015 includes additional staff roles. Neither listing proves exclusive ownership. Preserve the current scope and obtain authoritative role checks for any restricted data. No merge, deployment or real property change.
