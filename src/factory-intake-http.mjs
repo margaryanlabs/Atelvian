@@ -1,3 +1,4 @@
+import {commercialKey} from './factory-inventory.mjs';
 import {renderIntake} from './factory-intake-view.mjs';
 import {IntakeProblem} from './factory-intake.mjs';
 
@@ -61,7 +62,9 @@ export async function intakeRequest({req,res,parsed,session,origin,call,factoryP
   if(!post)return send(200,view({key:parsed.searchParams.get('field')??'hero',saved:parsed.searchParams.get('updated')===String(snapshot.revision)&&snapshot.revision>0}));
   try{
    await intake.save(property,draft,profile,fields,bytes);
-   return redirect(parsed.pathname+'?field='+encodeURIComponent(fields.key)+'&updated='+(snapshot.revision+1));
+   const removed=fields.action==='discard'&&commercialKey(fields.key);
+   const target=removed?(removed.kind==='room'?'room.0':'service.0.'+removed.lang):fields.key;
+   return redirect(parsed.pathname+'?field='+encodeURIComponent(target)+'&updated='+(snapshot.revision+1));
   }catch(error){
    if(error instanceof IntakeProblem){
     return send(422,view({key:fields.key,error:error.message,entered:fields}));

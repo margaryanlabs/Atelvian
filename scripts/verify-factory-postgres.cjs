@@ -149,6 +149,13 @@ async function exercise({id,db}){
   evidence.checks.hero.rightsReference='QA only';
   await writeFile(checklist,JSON.stringify(evidence));
   assert.deepEqual(await run('verify'),{revision:5,changes:4,state:'inactive',reviewChecked:true});
+  await run('assemble');
+  const inactive=JSON.parse(await readFile(join(folder,'profile-draft.json')));
+  assert.equal(inactive.rooms[0].night,610);
+  assert.equal(inactive.contacts.email.value,'proposed@example.org');
+  assert.equal(inactive.services[0].translations.en.detail,'Fictional breakfast in the winter garden');
+  assert.equal(inactive.proposedMedia.hero.file,'hero.webp');
+  assert.equal(inactive.approved,false);
   await page.check('[name=confirm]');
   await page.getByRole('button',{name:'Withdraw request'}).click();
   await page.waitForURL('**&updated=6');
@@ -164,7 +171,7 @@ async function exercise({id,db}){
   await application.revokeSession(session.token);
   for(const path of [url+'/intake',url+'/profile',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
-  console.log('PASS · persistent studio · two synthetic identities · onboarding, email, WebP, room and service, inactive review, withdrawal, unchanged proof, owner boundary and revoked session');
+  console.log('PASS · persistent studio · two synthetic identities · onboarding, email, WebP, room and service, inactive assembly, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{
   await browser?.close();
   server?.close();

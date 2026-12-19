@@ -32,5 +32,5 @@ Verifying database/tests/012_activation.sql
 Verifying database/tests/013_unity.sql
 Verifying database/tests/014_staging_guard.sql
 Verifying database/tests/015_genesis_profiles.sql
-PASS · persistent studio · two synthetic identities · onboarding, email, WebP, room and service, inactive review, withdrawal, unchanged proof, owner boundary and revoked session
+PASS · persistent studio · two synthetic identities · onboarding, email, WebP, room and service, inactive assembly, withdrawal, unchanged proof, owner boundary and revoked session
 {"migrations":18,"fixtures":15,"imageId":"sha256:155e129b0469c5184dc0edef77ba121d569c287e8f986bee50c3cb0fdaebd503"}

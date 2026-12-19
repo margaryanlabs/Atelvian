@@ -96,3 +96,13 @@ test('review freezes an exact pending revision, rejects stale forms and is withd
  await save({...room,night:'330'});
  assert.equal((await read()).submission,undefined);
 });
+test('large inventories keep all categories accessible and suppress unrelated approved data',async t=>{
+ const {renderIntake}=await import('../src/factory-intake-view.mjs');
+ const {read}=await setup(t);
+ const many={...profile,photos:[],slots:{},rooms:Array.from({length:40},(_,i)=>({...profile.rooms[0],count:1,name:'Room '+i}))};
+ const html=renderIntake({property:{id,dna:{...property.dna,roomCount:40}},draft,profile:many,snapshot:await read(),key:'room.39'});
+ assert.match(html,/Choose entry · Room 39/);
+ assert.match(html,/40 \/ 40/);
+ assert.match(html,/Jump to the form/);
+ assert.doesNotMatch(html,/Add category|Morning service/);
+});

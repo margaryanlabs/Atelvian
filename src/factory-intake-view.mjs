@@ -71,6 +71,7 @@ function inventoryEditor(item,key,model,profile,currency,row,entered){
   ${picture?`<img src="${esc(picture.url)}" alt="${esc(picture.alt)}">`:''}
   <div><p class="ga-index">${room?'ROOMS &amp; RATES':'GUEST SERVICES · '+item.lang.toUpperCase()}</p><h2>${label}</h2>${count}</div></div>
   <p class="inventory-note">Reference prices in ${esc(currency)}${room?' per night':''}. No booking or availability changes.</p>
+  ${items.length>4?'<a class="ga-link" href="#proposal-form">Jump to the form</a>':''}
   ${list?`<ul class="inventory-list">${list}</ul>`:'<p>No entries in this section yet.</p>'}
   ${model.issues.length?issueList(model.issues):''}`;
  const fields=input('name',room?'Category name':'Service name · '+item.lang.toUpperCase(),v?.name,100)+
@@ -116,8 +117,8 @@ function proposalReview(path,snapshot,profile,draft,groups,model,property,csrf){
    return `<div><p class="ga-index">${title}</p>${content}</div>`;
   };
   return [`<section class="intake-comparison">
-    <div><p class="ga-index">${esc(section.toUpperCase())}</p><h3>${esc(label)}</h3>
-    <a class="ga-link" href="${path}?field=${key}">Edit ${esc(label.toLowerCase())}</a>
+    <div><p class="ga-index">${esc(section.toUpperCase())}${item?.lang?' · '+item.lang.toUpperCase():''}</p><h3 lang="${lang}">${esc(item?proposed.name:label)}</h3>
+    <a class="ga-link" href="${path}?field=${key}" aria-label="Edit ${esc(label)}">${item?'Edit proposal':'Edit '+esc(label.toLowerCase())}</a>
     <small>${new Date(proposed.submittedAt).toISOString().slice(0,16).replace('T',' ')} UTC</small>
     ${changed?'<strong>Recheck against the current site or profile.</strong>':''}</div>
     ${cell(current,'APPROVED',current?.url)}
@@ -159,17 +160,20 @@ export function renderIntake({property,draft,profile,snapshot,csrf,key='hero',sa
  if(key==='review')return `<article class="intake">${header}${error?'<p role="alert">'+esc(error)+'</p>':''}${proposalReview(path,snapshot,profile,draft,groups,model,property,csrf)}</article>`;
  const tokens=hidden('csrf',csrf)+hidden('stamp',snapshot.stamp)+hidden('key',key);
  const item=commercialKey(key);
+ const links=`<nav class="intake-fields" aria-label="${section} fields">${Object.entries(labels).map(([k,v])=>tab(k,v+(pending(k)?' · Pending':''),k===key)).join('')}</nav>`;
+ const fieldsNav=item&&Object.keys(labels).length>8?
+  `<details class="inventory-picker"><summary>Choose entry · ${esc(labels[key])}</summary>${links}</details>`:links;
  const current=photo&&approvedFor(profile,key);
  const media=path+'/'+snapshot.stamp+'/'+key+'.webp';
  const editor=item?inventoryEditor(item,key,model,profile,property.dna.currency,row,entered):photo?photoEditor(current,row,media,entered??row):factEditor(profile,key,row);
  const formFields=entered&&!photo&&!item?factEditor(profile,key,entered).fields:editor.fields;
  return `<article class="intake">
  ${header}
- <nav class="intake-fields" aria-label="${section} fields">${Object.entries(labels).map(([k,v])=>tab(k,v+(pending(k)?' · Pending':''),k===key)).join('')}</nav>
+ ${fieldsNav}
  ${error?`<p role="alert">${esc(error)}${photo?' Reselect the file if replacing or adding a photo.':''}</p>`:saved?'<p role="status">Proposal updated. The saved website and approved profile are unchanged.</p>':''}
  <div class="intake-grid">
  <section class="intake-proof${item?' intake-catalog':''}">${item?'':`<p class="ga-index">${esc(section.toUpperCase())} · ${n} PENDING</p><h2>${esc(labels[key])}</h2>`}${editor.view}</section>
- <section class="intake-entry"><h2>${row?'Edit proposal':'Propose a change'}</h2>
+ <section class="intake-entry" id="proposal-form"><h2>${row?'Edit proposal':'Propose a change'}</h2>
  ${editor.approved??''}<p>Only authorised project reviewers can see these changes. Approval is separate.</p>
  <form method="post" action="${path}" ${photo?'enctype="multipart/form-data"':''} class="activation-form">
  ${tokens}${hidden('action','propose')}${formFields}

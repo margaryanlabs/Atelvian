@@ -1315,3 +1315,6 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
  .intake .inventory-list a{grid-template-columns:minmax(0,1fr)}
  .intake nav.intake-sections{column-gap:.6rem}
 }
+.inventory-picker{border-block:1px solid var(--line)}
+.intake .inventory-picker summary{display:list-item;padding:.9rem 0;line-height:1.5;cursor:pointer;font-weight:600}
+.intake .inventory-picker a,.intake .inventory-picker summary{overflow-wrap:anywhere}

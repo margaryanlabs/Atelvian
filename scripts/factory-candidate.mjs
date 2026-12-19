@@ -5,7 +5,7 @@ import {mkdir,writeFile,rm} from 'node:fs/promises';
 import {join,resolve,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createFactoryProfiles,privateDirectory,readPrivate} from '../src/factory-profiles.mjs';
-import {createFactoryIntake} from '../src/factory-intake.mjs';
+import {createFactoryIntake,contactLabels,stayLabels} from '../src/factory-intake.mjs';
 import {catalog,handoffIssues} from '../src/factory-inventory.mjs';
 import {createHotelDNA} from '../src/foundation.mjs';
 
@@ -45,8 +45,46 @@ function reviewed(record,expected,at,requestedAt){
    (r.expiresAt===null||Number.isSafeInteger(r.expiresAt)&&r.expiresAt>at),'Missing, invalid or expired source or rights check.');
  }
 }
+// This inactive document is scoped to the fields the studio can review.
+// No invitation, guest instructions, commercial offer, booking URLs, provider data
+// or raw collection templates are carried over.
+function assembleDraft(candidate,profile,model,dna){
+ const contacts={},stay={},services=new Map();
+ const proposed=candidate.facts;
+ const field=(value,source,changed)=>({value,source,changed,approved:false});
+ for(const c of profile?.contacts??[])contacts[c.key]=field(c.value,c.source,false);
+ for(const s of profile?.stay??[]){
+  if(!Object.hasOwn(stayLabels,s.key))continue;
+  (stay[s.lang]??={})[s.key]=field(s.value,s.source,false);
+ }
+ for(const [key,row] of Object.entries(proposed)){
+  if(Object.hasOwn(contactLabels,key))contacts[key]=field(row.value,row.source,true);
+  else{
+   const [lang,name]=key.split('.');
+   if(['en','ru'].includes(lang)&&Object.hasOwn(stayLabels,name)){
+    (stay[lang]??={})[name]=field(row.value,row.source,true);
+   }
+  }
+ }
+ const rooms=model.rooms.map(({index,key,value:r})=>({index,name:r.name,count:r.count,guests:r.guests,area:r.area,
+  night:r.night,source:r.source,changed:Object.hasOwn(proposed,key),approved:false}));
+ for(const {index,key,lang,value:s} of model.services){
+  const row=services.get(index)??{index,price:s.price,translations:{},approved:false};
+  check(row.price===s.price,'Review the price across translations.');
+  row.translations[lang]={name:s.name,detail:s.detail,source:s.source,changed:Object.hasOwn(proposed,key),approved:false};
+  services.set(index,row);
+ }
+ const proposedMedia=Object.fromEntries(Object.entries(candidate.photos).map(([slot,p])=>[slot,{
+  file:slot+'.webp',alt:p.alt,focus:p.focus,source:p.source,origin:p.origin,sha256:p.sha256,approved:false
+ }]));
+ return {schemaVersion:1,kind:'private-profile-draft',state:'inactive',approved:false,
+  propertyId:candidate.propertyId,siteVersion:candidate.siteVersion,collection:candidate.collection,
+  request:candidate.request,candidateSha256:digest(encode(candidate)),dna,contacts,stay,
+  inventoryComplete:rooms.length>0&&model.total===dna.roomCount,rooms,services:[...services.values()],proposedMedia};
+}
+
 export async function candidateReview({action,propertyId,siteVersion,slug,intakeRoot,collectionRoot,outputRoot,now=Date.now}){
- check(['prepare','verify'].includes(action)&&Number.isSafeInteger(siteVersion)&&siteVersion>0);
+ check(['prepare','verify','assemble'].includes(action)&&Number.isSafeInteger(siteVersion)&&siteVersion>0);
  const paths=[intakeRoot,outputRoot,...(slug?[collectionRoot]:[])].map(p=>resolve(p)+sep);
  check(paths.every((p,i)=>paths.every((q,j)=>i===j||!p.startsWith(q))),'Use independent private directories.');
  const dir=await privateDirectory(intakeRoot,propertyId);
@@ -68,7 +106,8 @@ export async function candidateReview({action,propertyId,siteVersion,slug,intake
   return {profile,snapshot};
  };
  const {profile,snapshot}=await load();
- const {total,expected,proposals}=catalog(property,profile,snapshot.facts);
+ const model=catalog(property,profile,snapshot.facts);
+ const {total,expected,proposals}=model;
  const candidate={schemaVersion:1,state:'inactive',approved:false,propertyId,siteVersion,
   collection:draft.collection,revision:snapshot.revision,request:receipt.stamp,requestedAt:receipt.requestedAt,
   currency:dna.currency,roomCount:expected,
@@ -95,6 +134,10 @@ export async function candidateReview({action,propertyId,siteVersion,slug,intake
   else reviewed(JSON.parse(await readPrivate(join(folder,'review.json'),'utf8')),expectedChecks,now(),receipt.requestedAt);
   await load();
   if(preparing)await put(join(folder,'candidate.json'),data);
+  if(action==='assemble'){
+   const preview=assembleDraft(candidate,profile,model,dna);
+   await put(join(folder,'profile-draft.json'),encode(preview));
+  }
   return {revision:snapshot.revision,changes:Object.keys(candidate.facts).length+Object.keys(candidate.photos).length,
    state:'inactive',reviewChecked:!preparing};
  }catch(err){
@@ -106,7 +149,7 @@ export async function candidateReview({action,propertyId,siteVersion,slug,intake
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const [action,propertyId,version,source,...extra]=process.argv.slice(2);
  if(extra.length||!source||!/^\d+$/.test(version??'')){
-  console.error('Usage: node scripts/factory-candidate.mjs prepare|verify PROPERTY_UUID SITE_VERSION SLUG|--unbound');
+  console.error('Usage: node scripts/factory-candidate.mjs prepare|verify|assemble PROPERTY_UUID SITE_VERSION SLUG|--unbound');
   process.exitCode=1;
  }else{
   try{

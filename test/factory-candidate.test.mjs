@@ -52,6 +52,7 @@ test('inactive handoff checks exact submission and reviewer evidence without cop
  assert.equal(candidate.approved,false);
  assert.doesNotMatch(JSON.stringify(candidate),/wifi_help|bookingUrl|offer|access.json|Villa Aurelia|example.org/);
  await assert.rejects(run('verify'));
+ await assert.rejects(run('assemble'));
  const path=join(dir,'review.json');
  const review=JSON.parse(await readFile(path));
  review.reviewer='QA reviewer';
@@ -62,6 +63,18 @@ test('inactive handoff checks exact submission and reviewer evidence without cop
  review.checks[room.key].expiresAt=null;
  await writeFile(path,JSON.stringify(review));
  assert.equal((await run('verify')).reviewChecked,true);
+ await run('assemble');
+ const assembled=JSON.parse(await readFile(join(dir,'profile-draft.json')));
+ assert.deepEqual(assembled.rooms.map(row=>row.count),[16,1,1]);
+ assert.equal(assembled.rooms[0].night,610);
+ assert.equal(assembled.rooms[1].changed,false);
+ assert.equal(assembled.inventoryComplete,true);
+ assert.equal(assembled.services[0].price,62);
+ assert.ok(assembled.services[0].translations.ru.name);
+ assert.equal(assembled.state,'inactive');
+ assert.ok(assembled.rooms.every(r=>r.approved===false));
+ assert.doesNotMatch(JSON.stringify(assembled),/wifi_help|bookingUrl|offer|access.json|Villa Aurelia/);
+ await assert.rejects(run('assemble'),{code:'EEXIST'});
  assert.deepEqual(await active(),original);
  await unlink(join(fixture.dir,'access.json'));
  await assert.rejects(run('verify'));

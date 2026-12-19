@@ -91,3 +91,39 @@ ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node scripts/verify-factory-postgres.
 ```
 
 The runner reuses verify-isolated-db.mjs with no network, published ports or mounts. It applies all migrations and serial fixtures, then creates separate temporary identity, foundation and operations logins. The driver connects to the container's loopback through Docker stdio. The application uses its actual PostgreSQL vault, encrypted staff cookies, HTTP adapter, private forms and dispatcher. Two synthetic actor IDs enter at the existing trusted verification boundary. No upstream identity service, production database or external session is used. The browser exercises project onboarding, a proposed email, image upload, independent owner scope, unchanged approved data and revocation. [Run output](sovereign-05/intake/postgres-studio.txt). The separate three-hotel viewport matrix still uses an application double.
+
+## Draft #33 · Room inventory and service changes
+
+Open **Prepare profile → Rooms & rates**. The left side lists the effective categories, including pending changes. The current approved value and its reference remain visible at the form. Choose an existing category or add the next slot. A category records its name, room count, area in square metres, guests per room, nightly reference rate and a source. The hotel supplies the currency. Use whole currency units as in the #28 profile. Zero is an explicit price. A blank rate, fractions and negative values are invalid. No availability or revenue is inferred.
+
+The counter uses the proposed replacement once for each category plus the remaining approved categories. During a split, save the reduced count first, then the new category. The operator may save incomplete work. The review request requires the sum of affected inventory to equal Hotel DNA, unique category names and no missing positions. A price edit does not write to booking rates. There are up to 40 categories and 20 services. Large inventories have a collapsible chooser and a link directly to the edit form.
+
+**Guest services** stores a separate name, description and evidence reference for each language. Positions follow #28, starting at zero internally. Both translations for the same service must use one price. An existing approved translation can remain unchanged. If the price changes, update all affected languages. A new service needs all languages enabled on the bound profile. On an unbound property, the primary language is required. The inherited service editor currently supports EN and RU. No machine translation is inserted. A missing or withheld value is never taken from an unapproved source.
+
+### Request and withdraw
+
+Review changes compares each approved value and each proposal. Resolve the displayed differences in totals, missing translations, duplicate names, price disagreements and stale revisions. Confirm **Request private review**. This records the request with its property and version in private intake.json. No message or API call is sent. Editing or discarding any proposal invalidates the submission. **Withdraw request** keeps the pending entries. The operator can resubmit a fresh request after corrections. Old browser submissions and media addresses do not carry over.
+
+### Offline operator review
+
+Use the existing trusted machine with Node 22+, Python 3 and Pillow with WebP support. No install is performed by the command. Set ATELVIAN_INTAKE_DIR and ATELVIAN_COLLECTION_DIR to the same private roots as the studio. Set ATELVIAN_CANDIDATE_DIR to a separate canonical private root outside the checkout and web server. All roots must be independent, mode 0700. Provision a mode 0700 subdirectory named by the property UUID under the candidate root. Protect candidate files as hotel data.
+
+Read the UUID and the current saved site version from the authorized project. The CLI requires the operator to supply the current version. It does not query a production database or verify the operator's identity. Use the trusted collection slug for a bound profile. Use the literal --unbound only for a property that was never bound for this proposal. Do not use client-supplied paths.
+
+```sh
+umask 077
+node scripts/factory-candidate.mjs prepare "$PROPERTY_UUID" "$SITE_VERSION" "$SLUG"
+```
+
+The new revision-N folder contains candidate.json, a pending review.json and only the proposed WebPs. Preparation checks the submitted revision and property, rereads active access and approvals where applicable, checks inventory consistency, compares photo digests and fully decodes the bytes locally with Pillow. It rejects an existing destination. It never writes to the approved profile, grant or SiteSpec.
+
+A trusted reviewer independently examines each claim, source and photo. In review.json record a non-sensitive reviewer identifier, a sourceReference for each changed entry and an additional rightsReference for every photograph. Record checkedAt as UTC epoch milliseconds at or after the request and no later than now. Use expiresAt for time-limited evidence or leave null. Preserve the generated keys and candidateSha256. These are manual attestations. The tool can check their presence, scope, time and file consistency. It cannot determine their truth or enforce reviewer independence through an external identity system.
+
+```sh
+node scripts/factory-candidate.mjs verify "$PROPERTY_UUID" "$SITE_VERSION" "$SLUG"
+node scripts/factory-candidate.mjs assemble "$PROPERTY_UUID" "$SITE_VERSION" "$SLUG"
+```
+
+Verify is read-only. Assemble repeats those checks and creates profile-draft.json once, combining authorized room and service fields with the reviewed changes. It carries changed flags, per-language sources, the property currency and proposed photo references. It omits hidden profile fields, Wi-Fi, invitation credentials, commercial offers, payment and provider data. The output is an **inactive private studio draft**. Every approval starts false. It is a partial projection with no legacy website template or activation capability. Never rename it to profile.json or serve the candidate directory. Guest-facing content, asset permissions and release still require the existing independent acceptance process.
+
+Withdrawal or rotation blocks subsequent verification. It cannot recall an already exported file. Keep the directory access-controlled, revalidate the current site and request before using it, and retire stale copies under the property's retention policy. If a source changes, save the correction and submit a new revision. A failed review never authorizes use of the previous data.
