@@ -357,6 +357,24 @@ async function run(){
     await check();
     assert.equal(await page.locator('.menu nav a').count(),snapshot.pages.length);
    }
+   const guest=url+'/guest?version='+snapshot.version;
+   await page.goto(guest+'&view=hotel&lang=en');
+   assert.match(await page.locator('#desk').innerText(),new RegExp('qa-'+design+'@example.org'));
+   for(const [j,other] of projects.entries())if(i!==j){
+    assert.ok(!(await page.locator('body').innerText()).includes('qa-'+examples[j][5]+'@example.org'));
+    assert.equal(await page.locator('img[src*="'+other.id+'"]').count(),0);
+   }
+   await page.goto(guest+'&view=services&lang=ru');
+   assert.ok((await page.locator('.service-list').innerText()).includes(hotel.dna.currency));
+   await page.locator('.service-list summary').first().press('Enter');
+   await check();
+   for(const lang of ['en','ru','ka','hy']){
+    await page.goto(guest+'&view=concierge&lang='+lang+'&topic=breakfast');
+    assert.equal(await page.locator('#answer time').count(),['en','ru'].includes(lang)?1:0);
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+    await page.locator('.languages summary').press('Enter');
+    await check();
+   }
    assert.deepEqual(foundation.getDraft(actor,hotel.id),snapshot);
    assert.equal(foundation.getDraft(actor,hotel.id).version,i===0?5:1);
   }
@@ -485,7 +503,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

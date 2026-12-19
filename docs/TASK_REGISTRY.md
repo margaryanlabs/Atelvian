@@ -107,3 +107,9 @@ See the [operator guide](GENESIS_PROFILES.md#private-adoption-and-rollback) befo
 * G12 [private hotel website](GENESIS_PROFILES.md#g12-private-hotel-website) from 4c5c4ac, 83aa128 and fdbaadf. Uses ordered G11 sections, private inventory, optional version-bound page review and current source permissions. Keep the operator record with the protected profile file. No publication or external booking.
 * [38 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-hotel-website). Local release 599/599, media 4/4, public Chromium 4811/4811, 12 collections, three synthetic hotels and isolated PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50517840351) returned startup_failure with no jobs.
 * Partial G20/G21/G22. Physical devices, additional reviewed content languages, complete site restore, publication and verified domains remain separate.
+
+## SOV-05 · Draft #38 · G13 Guest
+
+* G13 [private guest guide](GENESIS_PROFILES.md#g13-private-guest-guide) from 37fc005, bbfca9b and 5888616. EN/RU/KA/HY controls, reviewed EN/RU hotel facts, local questions, dining, service terms and contact. No public stay, QR, guest dispatch, third-party model or database migration.
+* [42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-guest-guide). Local Node 603/603, media 4/4, public Chromium 4811/4811, three synthetic hotels, four locales and disposable PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50519011610) stopped at startup with zero jobs.
+* G20 partial. Retain physical device and WebKit review, language review and operator sign-off. SOV-12 verified stays, QR, PWA and messaging remain separate.

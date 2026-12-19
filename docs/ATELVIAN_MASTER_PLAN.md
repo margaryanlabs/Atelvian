@@ -122,3 +122,7 @@ Keep the original page opening editable and preserve old drafts. Allow ordered, 
 ### SOV-05 · G12 private website · #37
 
 Present saved SiteSpec pages as an authenticated hotel website with collection-specific composition, ordered G11 sections, internal navigation and accessible image-free fallback. Keep draft text and version-bound private copy review distinct. Respect all independent profile, media and inventory grants at read time. Keep authoring controls in the studio. Neither private view enables publication or reservations. Preserve G13 guest, G20 inspector, G21 publishing, G22 recovery, the original domain requirements and all earlier gates.
+
+## SOV-05 · G13 guest guide acceptance
+
+Generate a private guest experience from the current property, collection and approved facts. Keep missing translations explicit. Recheck access and source permissions on navigation and after local questions. Preserve guest presentation and existing verified-stay services as separate authorization contexts. Exercise withdrawal, keyboard navigation, mobile text enlargement and three independent hotels. Continue G14 owner and G15 staff with the same property boundaries. All G16–24, SOV-12, SOV-24A, publication, activation and recovery requirements remain in force.

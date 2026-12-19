@@ -348,3 +348,19 @@ Visual review after 83aa128 found that the alternate cover repeated the same lak
 ### #37 checkpoint
 
 [38 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-hotel-website). Local release 599/599, media 4/4, public Chromium 4811/4811, 12 collections, three synthetic hotels and isolated PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50517840351) returned startup_failure with no jobs. The handoff keeps the section-aware G11 writer and separate profile decisions. No deployment or merge.
+
+### SOV-05 · G13 from 79ab0dc
+
+Audited the synthetic guest replay, native intent router, property profile overlay, knowledge service, staff pairing, persistent guest dispatcher and authenticated /stay. Reused the native router and approved profile projections for read-only questions. Never use a staff cookie to read a guest stay or submit requests. Guest guide, entry, experience and Unity checks passed 11/11 locally.
+
+### SOV-05 · G13 private guest guide · Draft #38
+
+Mounted the authenticated guide on 37fc005. Shared G12 collection tokens, hotel labels, profile media and guest icons. Verified the first render with 603 Node tests, four media checks, 4,811 public checks, three synthetic studios and a disposable PostgreSQL run including twelve browser sizes. Inspection on the narrow Russian services and question screens prompted a clearer search action, inset service focus ring and content-sized localized tabs. No real stays, provider calls or database changes.
+
+### G13 · keyboard and visual acceptance after bbfca9b
+
+The inset outline reached the disclosure marker. Restored the outside ring and added space before the service description. Confirmed the revised 344 px frame. Saved [42 images and TLS evidence](VISUAL_ACCEPTANCE.md#genesis-private-guest-guide). Rechecked Node 603/603 and three synthetic hotels at enlarged text, then disposable PostgreSQL with 18 migrations and 15 fixtures including G11–13 and withdrawal. No write to SiteSpec. The [hosted workflow](https://github.com/margaryanlabs/Atelvian/actions/runs/50518742208) stopped at startup without jobs.
+
+### SOV-05 · Draft #38 handoff from 5888616
+
+[42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-guest-guide). Local Node 603/603, media 4/4, public Chromium 4811/4811, three synthetic hotels, four locales and disposable PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50519011610) stopped at startup with zero jobs. Verified 43 evidence paths. Audited the G14 entry points. The existing studio report uses private-growth-report. The public owner-experience creates an independent reference scenario. The persistent bridge_projects in migration 014 lists owner and manager projects, and unity_properties in 015 includes additional staff roles. Neither listing proves exclusive ownership. Preserve the current scope and obtain authoritative role checks for any restricted data. No merge, deployment or real property change.
