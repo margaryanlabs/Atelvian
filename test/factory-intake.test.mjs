@@ -149,3 +149,16 @@ test('intake HTTP uses the signed-in project list and current version, CSRF, no-
  assert.equal((await inspect()).revision,2);
  assert.deepEqual([...new Set(calls)],['hotel.projects','hotel.get','site.get']);
 });
+test('review marks changed versions for recheck and missing bound reader withholds existing proposals',async t=>{
+ const {intake,save}=await setup(t);
+ const {renderIntake}=await import('../src/factory-intake-view.mjs');
+ await save({...fact,value:'<Breakfast>'});
+ await assert.rejects(intake.inspect(property,draft,null));
+ const newer={...draft,version:2};
+ const snapshot=await intake.inspect(property,newer,profile);
+ const html=renderIntake({property,draft:newer,profile,snapshot,key:'review'});
+ assert.match(html,/Recheck against/);
+ assert.match(html,/&lt;Breakfast&gt;/);
+ assert.doesNotMatch(html,/<Breakfast>/);
+ assert.doesNotMatch(html,/name="confirm"/);
+});

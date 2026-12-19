@@ -366,6 +366,11 @@ async function run(){
   await page.fill('[name=source]','QA · Расписание ресторана');
   await submitProposal(3);
   await reviewFrames('intake-ru');
+  await page.getByRole('link',{name:'Review changes · 2'}).click();
+  assert.equal(await page.locator('.intake-comparison').count(),2);
+  assert.match(await page.locator('.intake-review').textContent(),/зимнем саду/);
+  await reviewFrames('intake-comparison');
+  assert.equal(await page.locator('.intake-comparison img').last().evaluate(el=>getComputedStyle(el).objectPosition),'0% 50%');
   await page.getByRole('link',{name:'English'}).click();
   await page.getByRole('link',{name:'Breakfast'}).click();
   assert.equal(await page.inputValue('[name=value]'),'');

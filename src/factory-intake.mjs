@@ -62,7 +62,7 @@ async function readState(dir,id){
  check(Object.keys(data.photos).every(k=>Object.hasOwn(photoLabels,k)&&data.photos[k]?.approved===false));
  return data;
 }
-function update(data,f,bytes,at){
+function update(data,f,bytes,at,siteVersion,profileRevision){
  const photo=Object.hasOwn(photoLabels,f.key);
  requireField(photo||classes.includes(f.key),'Choose a property field or photo slot.');
  const group=photo?data.photos:data.facts;
@@ -72,7 +72,7 @@ function update(data,f,bytes,at){
   delete group[f.key];
  }else{
   requireField(f.action==='propose','Choose a supported action.');
-  const entry={source:clean(f.source,240,'the source'),submittedAt:at,approved:false};
+  const entry={source:clean(f.source,240,'the source'),submittedAt:at,siteVersion,profileRevision,approved:false};
   if(photo){
    requireField(focalPoints.includes(f.focus)&&origins.includes(f.origin)&&f.confirm==='yes','Check the origin, focus and private review permission.');
    requireField(bytes||previous,'Select a WebP to add this photograph.');
@@ -96,6 +96,9 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
   const id=property.id;
   check(enabled(id)&&draft.propertyId===id&&(!profile||profile.state==='active'&&profile.propertyId===id));
   const data=await readState(dir,id);
+  // Removing a bound reader must not turn its existing work into unbound proposals.
+  check(!data.requiresProfile||profile?.state==='active');
+  if(profile)data.requiresProfile=true;
   // Expiring or rotated approvals invalidate forms and image URLs without copying approved values.
   const stamp=hash(JSON.stringify([id,draft.version,profile??null,data])).slice(0,32);
   return {...data,stamp};
@@ -111,7 +114,7 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
   try{
    const {stamp,...data}=await state(property,draft,profile,dir);
    if(stamp!==fields.stamp)throw Error('Review changed');
-   const {previous,photo}=update(data,fields,bytes,now());
+   const {previous,photo}=update(data,fields,bytes,now(),draft.version,profile?.revision??null);
    const next=photo&&data.photos[fields.key];
    if(bytes)await replaceFile(photoPath(dir,next.sha256),bytes);
    try{await replaceFile(join(dir,'intake.json'),JSON.stringify(data,null,2)+'\n')}
