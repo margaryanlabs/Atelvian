@@ -113,3 +113,9 @@ See the [operator guide](GENESIS_PROFILES.md#private-adoption-and-rollback) befo
 * G13 [private guest guide](GENESIS_PROFILES.md#g13-private-guest-guide) from 37fc005, bbfca9b and 5888616. EN/RU/KA/HY controls, reviewed EN/RU hotel facts, local questions, dining, service terms and contact. No public stay, QR, guest dispatch, third-party model or database migration.
 * [42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-guest-guide). Local Node 603/603, media 4/4, public Chromium 4811/4811, three synthetic hotels, four locales and disposable PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50519011610) stopped at startup with zero jobs.
 * G20 partial. Retain physical device and WebKit review, language review and operator sign-off. SOV-12 verified stays, QR, PWA and messaging remain separate.
+
+## SOV-05 · Draft #39 · G14 Owner
+
+* G14 [private owner overview](GENESIS_PROFILES.md#g14-private-owner-overview) from 9c65b09, 48573a5 and 9d85249. Owner-only operational snapshot, status-filtered reservation ledger and digital property review. Confirmed balances cover the latest 500 entries at most. Keep the existing growth report independent. Read only, English studio, no new grants or migrations.
+* [42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-owner-overview). Node 22 release 608/608, media 4/4, public Chromium 4811/4811, three fictional studio projects and disposable PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50520558296) returned startup_failure with zero jobs.
+* G20 partial. Physical hardware, real upstream identity, WebKit and operator review remain open. Preserve G15–24, Hotel Command and the accounting and publication gates.

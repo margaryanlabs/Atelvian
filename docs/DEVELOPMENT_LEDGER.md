@@ -376,3 +376,7 @@ Mounted the read-only overview, filterable ledger and digital property review in
 ### G14 · Visual review on 48573a5
 
 Replaced the empty money columns with a setup link and an explanation. Kept genuine zero amounts and financial scope visible. Confirmed stale version denial, withdrawal of the approved cover and unchanged SiteSpec. [Comparison and database evidence](VISUAL_ACCEPTANCE.md#genesis-private-owner-overview) includes seven widths with 42 images. Node 22 release 608/608, media 4/4, public Chromium 4,811/4,811. Three studio projects, five states across 12 Chromium sizes, disposable database 18 migrations and 15 fixtures. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50520366634) could not start any jobs. Real identities and physical devices remain open.
+
+### SOV-05 · Draft #39 handoff from 9d85249
+
+[42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-owner-overview). Node 22 release 608/608, media 4/4, public Chromium 4811/4811, three fictional studio projects and disposable PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50520558296) returned startup_failure with zero jobs. All 43 evidence paths checked. The existing UNITY workspace uses a property queue for management and assigned tasks for workers. Retain that separation for G15. No merge, deployment, third-party integration, paid service or real guest data.
