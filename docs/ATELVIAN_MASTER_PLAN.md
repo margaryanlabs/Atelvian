@@ -126,3 +126,7 @@ Present saved SiteSpec pages as an authenticated hotel website with collection-s
 ## SOV-05 · G13 guest guide acceptance
 
 Generate a private guest experience from the current property, collection and approved facts. Keep missing translations explicit. Recheck access and source permissions on navigation and after local questions. Preserve guest presentation and existing verified-stay services as separate authorization contexts. Exercise withdrawal, keyboard navigation, mobile text enlargement and three independent hotels. Continue G14 owner and G15 staff with the same property boundaries. All G16–24, SOV-12, SOV-24A, publication, activation and recovery requirements remain in force.
+
+## SOV-05 · G14 owner acceptance
+
+Generate the private owner view from Hotel DNA, saved SiteSpec, current grants and owner-authorized operating data. Verify role scope at read time. Keep room registration distinct from declared capacity, confirmed balances distinct from revenue, and private page approvals distinct from publication. Preserve the existing growth report. Exercise empty, populated, filtered and withdrawn states without issuing guest credentials or changing operations. G15 staff, G16 growth, G17 economics, G18 scenarios, subsequent GENESIS work and the broader Hotel Command, SOV-12 and SOV-24A contracts remain in force.

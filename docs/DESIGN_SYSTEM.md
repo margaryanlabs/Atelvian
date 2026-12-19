@@ -54,3 +54,7 @@ Use full-width text and natural line lengths for sparse hotel data. Give room ca
 ## Guest guide in the studio
 
 Keep the private status and version visible above the hotel mark and language control. Use the collection colors, the shared guest icons with visible text, one establishing image and quick links to verified answers. Use the text layout when media rights are absent. Restrict the optional arrival motion to a small change in image scale and respect reduced motion. Let long tabs wrap as whole targets. Keep service terms under the price and the keyboard outline clear of the disclosure text. Give the selected answer one solid field, a localized review date when available and a focusable destination. State the verified stay boundary before any implied interaction with staff.
+
+## Private owner overview
+
+Use the saved collection's paper, ink and primary surface. Place one authorized establishing image beside the hotel name and local snapshot time. Keep a text-only opening if the grant disappears. Align confirmed value, cash and balance in one band. On narrow screens keep values adjacent to their labels when space permits and let each pair wrap independently. In an empty hotel use a short setup prompt in place of blank metrics. Show measured zero separately. Use the shared Owner Command table, visible row labels on small screens and one keyboard path across the filter and page links. Separate setup figures from operating counts and distinguish current tasks from the reservation window.

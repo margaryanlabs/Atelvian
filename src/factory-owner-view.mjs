@@ -1,0 +1,77 @@
+import {readFile} from 'node:fs/promises';
+import {ownerURL,ownerViews,statuses} from './factory-owner.mjs';
+import {ownerMoney,ownerTable} from './owner-command.mjs';
+import {slotPhoto,profilePicture} from './factory-profile-view.mjs';
+import {websiteURL} from './factory-website.mjs';
+import {guestURL} from './factory-guest.mjs';
+
+export const ownerCSS=await readFile(new URL('../public/factory-owner.css',import.meta.url),'utf8');
+const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label={overview:'Overview',reservations:'Reservations',property:'Digital property',all:'All',requested:'Requested',confirmed:'Confirmed',completed:'Completed',cancelled:'Cancelled'};
+const link=(url,text)=>`<a class="destination" href="${e(url)}">${e(text)}<span class="arrow" aria-hidden="true"></span></a>`;
+const tab=(url,text,selected)=>`<a href="${e(url)}"${selected?' aria-current="page"':''}>${e(text)}</a>`;
+const list=rows=>`<dl class="register">${rows.map(([k,v])=>`<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
+const fact=(title,value)=>`<div><dt>${title}</dt><dd>${e(value)}</dd></div>`;
+function moneyBand(v){
+ const a=v.amounts,amount=n=>ownerMoney(n,v.currency);
+ const scope=v.rowCount===500?'Limited to the 500 latest reservations.':'Based on '+v.rowCount+' reservation'+(v.rowCount===1?'':'s')+' across all statuses.';
+ if(!a.confirmedCount)return `<section class="balances welcome-owner"><div><p class="eyebrow">Reservation overview</p>
+ <h2>No confirmed bookings${v.rowCount?' in this window':''}</h2>
+ <p class="note">${v.rowCount?e(scope)+' ':''}Booking value and payment balances appear when a reservation is confirmed.</p></div>
+ ${v.view==='overview'?link(ownerURL(v.base,v.version,'property'),'Check hotel setup'):''}</section>`;
+ return `<section class="balances" aria-label="Confirmed reservations"><p class="eyebrow">Confirmed reservations · ${a.confirmedCount}</p>
+ <dl>${fact('Booking value',amount(a.confirmedBookingValue))}${fact('Cash recorded',amount(a.cashRecorded))}${fact('Balance due',amount(a.outstanding))}</dl>
+ <p class="note">Balance due is booking value less recorded cash. ${e(scope)} Revenue and profit are not measured here.</p></section>`;
+}
+function overview(v,url){
+ const r=v.rooms,s=v.service,n=v.counts.requested;
+ return `${moneyBand(v)}
+ ${v.rowCount?`<section class="attention"><div><h2>${n?n+' booking request'+(n===1?'':'s'):'Reservation review'}</h2>
+ <p>${n?'Awaiting a decision in the reservation system.':'No pending requests in the current ledger window.'}</p></div>
+ ${link(url('reservations',n?'requested':'all'),n?'Review requests':'Open ledger')}</section>`:''}
+ <div class="columns"><section><h2>Room readiness</h2>
+ <p>${r.total} registered · ${e(v.declared)} declared in the hotel profile</p>
+ ${r.total?list([['Ready',r.ready],['Occupied',r.occupied],['Awaiting inspection',r.inspection],['Needs cleaning',r.dirty]]):'<p>No registered rooms. Readiness is unavailable.</p>'}</section>
+ <section><h2>Service pulse</h2><p>Property-wide tasks · Overdue tasks are included in open tasks.</p>
+ ${list([['Open',s.open],['Overdue',s.overdue],['Completed',s.completed],['Cancelled',s.cancelled]])}</section></div>
+ <div class="closing">${link(url('property'),'Review website and guest guide')}${link(v.base+'/report','Open owner report')}</div>`;
+}
+function reservations(v,url){
+ const ledger=status=>url('reservations',status);
+ const filters=['all',...statuses].map(k=>tab(ledger(k),label[k]+' · '+(k==='all'?v.rowCount:v.counts[k]),v.filter===k)).join('');
+ const table=v.ledger.length?ownerTable(['Arrival','Departure','Status','Total','Paid'],v.ledger.map(b=>[b.arrival,b.departure,label[b.status],ownerMoney(b.total,v.currency),ownerMoney(b.paid,v.currency)])):'<p class="no-rows">No reservations match this view.</p>';
+ const page=n=>url('reservations',v.filter,n);
+ return `${moneyBand(v)}<section class="ledger"><h2>Reservation ledger</h2><p>Latest entries first. Filters apply to the ledger only. Amounts are in ${e(v.currency)}.</p>
+ <nav class="filters" aria-label="Filter by status">${filters}</nav>${table}
+ ${v.pages>1?`<nav class="pager" aria-label="Ledger pages">${v.page>1?link(page(v.page-1),'Previous'):''}<span>Page ${v.page} of ${v.pages}</span>${v.page<v.pages?link(page(v.page+1),'Next'):''}</nav>`:''}</section>`;
+}
+function property(v){
+ const pageURL=slug=>websiteURL(v.base,slug,v.version);
+ return `<div class="columns digital"><section><h2>Website review</h2>
+ <p>${v.reviewed} of ${v.content.length} pages reviewed for private use.</p>
+ <ul>${v.content.map(p=>`<li><a href="${e(pageURL(p.slug))}"><span>${e(p.slug.replaceAll('-',' '))}</span><span>${p.reviewed?'Reviewed':'Pending'}</span></a></li>`).join('')}</ul>
+ ${link(pageURL(v.content[0].slug),'Open hotel website')}</section>
+ <section><h2>Hotel profile</h2><p>${v.profileActive?'Current approvals for this private project.':'No active private profile. Approved details are unavailable.'}</p>
+ ${list([['Design collection',v.design],['Room categories',v.categories||'Not supplied'],['Contact methods',v.contacts||'Not supplied']])}
+ ${v.profileActive?link(v.base+'/profile','Review hotel profile'):''}${link(guestURL(v.base,v.version,v.locale??'en'),'Open guest guide')}</section></div>
+ <div class="closing">${link(v.base+'/report','Open owner report')}${link(v.base,'Return to editor')}</div>`;
+}
+
+export function renderOwnerBrief(v,profile){
+ const url=(view,status,page)=>ownerURL(v.base,v.version,view,status,page);
+ const nav=ownerViews.map(k=>tab(url(k),label[k],k===v.view)).join('');
+ const image=v.view==='overview'&&v.profileActive&&slotPhoto(profile,'hero')?profilePicture(profile,'hero'):'';
+ const heading=v.view==='overview'?v.name:label[v.view];
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex,nofollow"><title>${e(v.name)} · Owner ${label[v.view]}</title>
+ <link rel="stylesheet" href="/studio/website.css"><link rel="stylesheet" href="/studio/owner.css"></head>
+ <body class="owner ${v.collection}"><a class="skip" href="#brief">Skip to content</a>
+ <div class="review"><a href="${e(v.base)}">← Studio</a><span>Private · Owner access · V${v.version}</span></div>
+ <header class="mast"><a class="identity" href="${e(url('overview'))}">ATELVIAN</a>
+ <nav aria-label="Owner workspace">${nav}</nav></header>
+ <main id="brief"><div class="headline${image?' illustrated':''}"><div>
+ <p class="eyebrow">${v.view==='overview'?'Owner overview':e(v.name)} · ${e(v.city)}</p>
+ <h1>${e(heading)}</h1><p class="clock">As of ${e(v.asOf)} · ${e(v.zone)}</p></div>${image}</div>
+ ${v.view==='reservations'?reservations(v,url):v.view==='property'?property(v):overview(v,url)}</main>
+ <footer><span>${e(v.name)}</span><small>Private workspace · Read only</small></footer></body></html>`;
+}

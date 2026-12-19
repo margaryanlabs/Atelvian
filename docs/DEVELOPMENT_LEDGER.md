@@ -364,3 +364,19 @@ The inset outline reached the disclosure marker. Restored the outside ring and a
 ### SOV-05 · Draft #38 handoff from 5888616
 
 [42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-guest-guide). Local Node 603/603, media 4/4, public Chromium 4811/4811, three synthetic hotels, four locales and disposable PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50519011610) stopped at startup with zero jobs. Verified 43 evidence paths. Audited the G14 entry points. The existing studio report uses private-growth-report. The public owner-experience creates an independent reference scenario. The persistent bridge_projects in migration 014 lists owner and manager projects, and unity_properties in 015 includes additional staff roles. Neither listing proves exclusive ownership. Preserve the current scope and obtain authoritative role checks for any restricted data. No merge, deployment or real property change.
+
+### SOV-05 · G14 from eac3e28
+
+Audited /report, Owner Command, the public scenario, UNITY, CONTINUUM, SYNAPSE and existing grants. Added a restricted operational snapshot. The same SQL statement checks the owner role and reads room readiness, service aggregates and at most 500 latest reservations. No grant or schema change. Reused the confirmed booking and payment formula. Local targeted tests passed 16/16. The isolated PostgreSQL exercise accepted the owner and denied both an assigned project manager and an unrelated actor, including a forged input role.
+
+### G14 · Owner workspace on 9c65b09
+
+Mounted the read-only overview, filterable ledger and digital property review in the private studio. Shared the owner table, currency formatter and G12 theme. The initial TLS run passed at twelve Chromium sizes with five states. Three isolated synthetic properties passed at 200% root text on the narrow view. G11–G13 and the persistent studio exercise remained green. [First hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50519944198) ended before any jobs ran. Visual follow-up for the unpopulated ledger remains open.
+
+### G14 · Visual review on 48573a5
+
+Replaced the empty money columns with a setup link and an explanation. Kept genuine zero amounts and financial scope visible. Confirmed stale version denial, withdrawal of the approved cover and unchanged SiteSpec. [Comparison and database evidence](VISUAL_ACCEPTANCE.md#genesis-private-owner-overview) includes seven widths with 42 images. Node 22 release 608/608, media 4/4, public Chromium 4,811/4,811. Three studio projects, five states across 12 Chromium sizes, disposable database 18 migrations and 15 fixtures. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50520366634) could not start any jobs. Real identities and physical devices remain open.
+
+### SOV-05 · Draft #39 handoff from 9d85249
+
+[42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-owner-overview). Node 22 release 608/608, media 4/4, public Chromium 4811/4811, three fictional studio projects and disposable PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50520558296) returned startup_failure with zero jobs. All 43 evidence paths checked. The existing UNITY workspace uses a property queue for management and assigned tasks for workers. Retain that separation for G15. No merge, deployment, third-party integration, paid service or real guest data.

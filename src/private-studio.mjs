@@ -1,3 +1,5 @@
+import {ownerBrief,ownerURL} from './factory-owner.mjs';
+import {ownerCSS,renderOwnerBrief} from './factory-owner-view.mjs';
 import {guestURL,guestGuide} from './factory-guest.mjs';
 import {guestCSS,renderGuestGuide} from './factory-guest-view.mjs';
 import {composeWebsite,websiteURL} from './factory-website.mjs';
@@ -99,7 +101,7 @@ function renderProof(hotel,draft,params,profile){
   sectionStream({page,spec:{...spec,collection},profile,dna:hotel.dna,url})+'</div>'+
   '<p><strong>'+e(design.name)+'</strong> · '+e(design.description)+'</p><p>'+(profile?'Private review only. ':'Editorial images are illustrative. ')+'Trying a direction leaves your private draft unchanged.</p>'+copyReviewPanel(hotel,draft,profile)+'</section>');
 }
-export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=null,canPrepare=false,canReview=false){
+export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=null,canPrepare=false,canReview=false,canOpenOwner=false){
  const spec=normalizeSiteSpec(draft),page=spec.pages.find(p=>p.slug===slug)??spec.pages[0];
  const index=spec.pages.indexOf(page),dna=hotel.dna,base='/studio/project/'+hotel.id;
  const available=spec.pages.length>=30?[]:pageCatalog.filter(x=>!spec.pages.some(y=>y.slug===x.slug));
@@ -122,7 +124,7 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
   '</form></section>';
  return shell(dna.name,heading+'<nav class="activation-pages" aria-label="Website pages">'+tabs+add+'</nav>'+
   '<div class="activation-editor"><div class="factory-proof">'+pagePreview(spec,page,false,profile,dna.currency)+
-  '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+(adding?'':link(base+'/sections?page='+page.slug,'Page sections')+link(websiteURL(base,page.slug,draft.version),'Open hotel website')+link(guestURL(base,draft.version,dna.locale??'en'),'Guest guide'))+(profile?link(base+'/profile','Review hotel profile'):'')+'</div><p>'+(adding?'Showing an existing page. ':'')+(profile?'Private review only. ':'Images are editorial references. ')+'Save to update the preview.</p>'+
+  '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+(adding?'':link(base+'/sections?page='+page.slug,'Page sections')+link(websiteURL(base,page.slug,draft.version),'Open hotel website')+link(guestURL(base,draft.version,dna.locale??'en'),'Guest guide')+(canOpenOwner?link(ownerURL(base,draft.version),'Owner overview'):''))+(profile?link(base+'/profile','Review hotel profile'):'')+'</div><p>'+(adding?'Showing an existing page. ':'')+(profile?'Private review only. ':'Images are editorial references. ')+'Save to update the preview.</p>'+
   sectionStream({page,spec,profile,dna,url:slug=>proofURL(base,slug,draft.version)})+'</div>'+form+'</div>'+review(spec,base,available.length>0));
 }
 export function parseCreation(f){
@@ -171,7 +173,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest))?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner))?$/i.exec(path);
   const actor=async()=>(await application.resolveStaff(session.raw)).userId;
   const versions=/^\/studio\/project\/([a-f0-9-]{36})\/versions(?:\/([a-f0-9]{64})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(versions&&isId(versions[1]))return versionRequest({req,res,parsed,session,origin,call,actor,factoryProfiles,adoption:factoryAdoption,match:versions,send,failure,shell,redirect});
@@ -194,6 +196,10 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   };
   if(req.method==='GET'){
    if(project?.[2]?.toLowerCase()==='/guest'&&isId(project[1]))return guide(null);
+   if(path==='/studio/owner.css'){
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
+    return res.end(ownerCSS);
+   }
    if(path==='/studio/website.css'||path==='/studio/guest.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
     return res.end(path==='/studio/guest.css'?guestCSS:websiteCSS);
@@ -219,6 +225,12 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
      if(profile?.state==='active'&&profile.propertyId!==p)throw Error('Access denied');
      if(project[2]?.toLowerCase()==='/profile')return profile?send(200,shell('Hotel profile',renderFactoryProfile(hotel,draft,profile))):failure(404,'No private profile.');
      const params=parsed.searchParams;
+     if(project[2]?.toLowerCase()==='/owner'){
+      const v=ownerBrief(hotel,draft,profile,await call('owner.snapshot',p),params);
+      if(v.status!==200)return failure(v.status,v.message);
+      res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+      return send(200,renderOwnerBrief(v,profile));
+     }
      if(project[2]?.toLowerCase()==='/website'){
       if(!(await call('hotel.projects')).some(row=>row.id===p))throw Error('Access denied');
       const site=composeWebsite(hotel,draft,profile,params);
@@ -228,7 +240,10 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
      }
      if(params.has('proof'))return send(200,renderProof(hotel,draft,params,profile));
      const canPrepare=intakeFor(p)?.enabled(p)&&(!profile||profile.state==='active')&&(await call('hotel.projects')).some(row=>row.id===p);
-     return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile,canPrepare,canPrepare&&factoryAdoption?.enabled(p)));
+     // A missing optional owner projection must not block the existing editor.
+     let canOpenOwner=false;
+     try{canOpenOwner=await call('owner.access',p)===true}catch{/* fail closed */}
+     return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile,canPrepare,canPrepare&&factoryAdoption?.enabled(p),canOpenOwner));
     }
     return failure(404,'Page not found.');
    }catch{return failure(403,'Project unavailable.')}

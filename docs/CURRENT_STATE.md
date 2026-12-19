@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #38](https://github.com/margaryanlabs/Atelvian/pull/38)
+## Current implementation · [Draft #39](https://github.com/margaryanlabs/Atelvian/pull/39)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-owner from #38 at eac3e28. Fetch the exact branch head. Preserve #24–38 and owner amendments at 1e103bb.
+
+* G14 [private owner overview](GENESIS_PROFILES.md#g14-private-owner-overview) from 9c65b09, 48573a5 and 9d85249. Owner-only operational snapshot, status-filtered reservation ledger and digital property review. Confirmed balances cover the latest 500 entries at most. Keep the existing growth report independent. Read only, English studio, no new grants or migrations.
+* [42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-owner-overview). Node 22 release 608/608, media 4/4, public Chromium 4811/4811, three fictional studio projects and disposable PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50520558296) returned startup_failure with zero jobs.
+* G15 next. Reuse UNITY team workspace and FLOW transitions. Preserve the distinction between property management and assigned tasks. Restrict the studio view to authorized project material. Keep owner finances and guest credentials out of team projections. Preserve SOV-13 and SOV-24A ownership. Recheck G14 with FACTORY_OWNER_QA on the disposable verifier.
+
+## Parent implementation · [Draft #38](https://github.com/margaryanlabs/Atelvian/pull/38)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-guest from #37 at 79ab0dc. Fetch the exact branch head. Preserve #24–37 and owner amendments at 1e103bb.
 
