@@ -290,3 +290,7 @@ Following 1971be8 connected the private version reader to the existing staff vau
 ### SOV-05 · #34 · compare before rollback
 
 Retained 1e103bb with the owner amendments to SOV-02 and SOV-12. Added inline differences between private versions before acceptance or rollback. The browser verified a nightly rate change from GEL 610 to 640 and the reverse when restoring. The mixed composition keeps existing intake available for properties outside adoption. Media reads check the requested version only. Staff and project checks now precede the intake lock. Local release 576/576 and public Chromium 4811 checks passed. Repeated isolated PostgreSQL with three synthetic identities and 12 viewport fixtures at each decision state. [Actions 50452953379](https://github.com/margaryanlabs/Atelvian/actions/runs/50452953379) on 55c2168 failed at startup with zero jobs.
+
+### SOV-05 · G22 · recovery and withdrawals
+
+After 3ac19b5 added explicit withdrawal markers, rejected missing or older intake against the decision journal, and checked removal of reviewer assignments and journal gaps. Node 22.24.0 passed 578/578 with 300 syntax checks, 33 SQL guards and local QR match. [Isolated PostgreSQL 16.16 and TLS Chromium](sovereign-05/adoption/postgres-studio.txt) passed again with three synthetic identities. No migration, production session or external identity provider. [Actions 50477674619](https://github.com/margaryanlabs/Atelvian/actions/runs/50477674619) recorded startup_failure with zero jobs. See [recovery boundaries](GENESIS_PROFILES.md#storage-and-recovery).

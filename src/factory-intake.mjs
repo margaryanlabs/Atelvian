@@ -1,7 +1,7 @@
 // Candidate edits are private operator notes, never approval records or SiteSpec input.
 import {createHotelDNA} from './foundation.mjs';
 import {createHash,randomUUID} from 'node:crypto';
-import {writeFile,rename,unlink,mkdir,rmdir} from 'node:fs/promises';
+import {writeFile,rename,unlink,mkdir,rmdir,readdir} from 'node:fs/promises';
 import {join,isAbsolute} from 'node:path';
 import {privateDirectory,readPrivate} from './factory-profiles.mjs';
 import {webpSize} from './private-collection/webp-size.mjs';
@@ -54,13 +54,34 @@ function empty(propertyId){return {schemaVersion:1,propertyId,revision:0,facts:{
 async function readState(dir,id){
  let raw;
  try{raw=await readPrivate(join(dir,'intake.json'),'utf8')}catch(err){
-  if(err.code==='ENOENT')return empty(id);
+  if(err.code==='ENOENT'){
+   check(!(await readdir(dir)).some(n=>/^(decision|withdrawn)-[0-9]+\.json$/.test(n)));
+   return empty(id);
+  }
   throw err;
  }
  const data=JSON.parse(raw);
  check(data.schemaVersion===1&&data.propertyId===id&&Number.isSafeInteger(data.revision)&&data.revision>0);
  check(Object.keys(data.facts).every(k=>(classes.includes(k)||commercialKey(k))&&data.facts[k]?.approved===false));
  check(Object.keys(data.photos).every(k=>Object.hasOwn(photoLabels,k)&&data.photos[k]?.approved===false));
+ // An attributed withdrawal wins over a restored intake.json, including a
+ // crash between recording the withdrawal and replacing the proposal file.
+ const markers=(await readdir(dir)).filter(n=>/^withdrawn-[1-9][0-9]*\.json$/.test(n));
+ if(markers.length){
+  const withdrawn=new Set(data.withdrawn??[]);
+  for(const marker of markers){
+   const revision=Number(marker.slice(10,-5));
+   check(Number.isSafeInteger(revision)&&revision<=data.revision);
+   withdrawn.add(revision);
+  }
+  data.withdrawn=[...withdrawn].sort((a,b)=>a-b);
+  if(withdrawn.has(data.revision)){
+   check(data.submission&&validId(data.submittedBy));
+   delete data.submission;
+   delete data.submittedBy;
+   data.revision++;
+  }
+ }
  return data;
 }
 function update(data,f,bytes,at,siteVersion,property,profile){
@@ -145,7 +166,12 @@ export function createFactoryIntake({root,propertyIds,now=Date.now}){
       stamp:revisionStamp(property,draft,profile,data),requestedAt:now(),approved:false};
     }else{
      requireField(data.submission,'No pending review request.');
-     if(data.submittedBy)(data.withdrawn??=[]).push(data.revision);
+     if(data.submittedBy){
+      await replaceFile(join(dir,'withdrawn-'+data.revision+'.json'),JSON.stringify({
+       propertyId:property.id,revision:data.revision,at:now(),actor
+      }));
+      (data.withdrawn??=[]).push(data.revision);
+     }
      delete data.submittedBy;
      delete data.submission;
      data.revision++;

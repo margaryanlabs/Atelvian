@@ -126,3 +126,43 @@ test('competing decisions, revoked access during save, changed exports and corru
  await writeFile(join(config.intakeRoot,id,'decision-0000000001.json'),'{}');
  await assert.rejects(inspect());
 });
+
+test('a missing or older intake cannot revive a withdrawn profile after partial recovery',async t=>{
+ const {id,config,submit,inspect,decide,save}=await setup(t);
+ const path=join(config.intakeRoot,id,'intake.json');
+ await submit('one@example.org');
+ await decide(await inspect());
+ const old=await readFile(path);
+ await submit('two@example.org');
+ await decide(await inspect());
+ const submitted=await readFile(path);
+ await save({action:'withdraw'});
+ const latest=await readFile(path);
+ await rm(path);
+ await assert.rejects(inspect());
+ await writeFile(path,old);
+ await assert.rejects(inspect());
+ await writeFile(path,submitted);
+ assert.equal((await inspect()).current,null);
+ assert.equal((await inspect()).requested,null);
+ await writeFile(path,latest);
+ const recovered=await inspect();
+ assert.equal(recovered.current,null);
+ assert.equal(recovered.previous,2);
+ await decide(recovered,'rollback');
+ assert.equal((await inspect()).current.contacts.email.value,'one@example.org');
+});
+
+test('a revoked reviewer binding or lost journal entry closes the affected restore path',async t=>{
+ const {id,config,submit,inspect,decide,authorize,editor}=await setup(t);
+ await submit('one@example.org');
+ await decide(await inspect());
+ await submit('two@example.org');
+ await decide(await inspect());
+ const removed=createFactoryAdoption({...config,bindings:[{propertyId:id,reviewerIds:[editor]}]});
+ const view=await removed.inspect(id,async()=>({...await authorize(),actor:editor}));
+ assert.equal(view.current,null);
+ assert.equal(view.previous,null);
+ await rm(join(config.intakeRoot,id,'decision-0000000001.json'));
+ await assert.rejects(inspect());
+});

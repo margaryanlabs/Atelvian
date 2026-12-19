@@ -14,16 +14,18 @@ const hash=x=>digest(JSON.stringify(x));
 const filename=i=>'decision-'+String(i).padStart(10,'0')+'.json';
 const revision=x=>Number.isSafeInteger(x)&&x>0;
 
-async function history(dir,id){
+async function history(dir,id,snapshot){
  const names=(await readdir(dir)).filter(n=>n.startsWith('decision-')&&n.endsWith('.json')).sort();
  const events=[],stack=[],accepted=new Set();
- let head=null;
+ let head=null,latestRevision=0;
  for(const name of names){
   requireValid(name===filename(events.length+1));
   const {checksum,...row}=JSON.parse(await readPrivate(join(dir,name),'utf8'));
   requireValid(row.propertyId===id&&row.previous===head&&checksum===hash(row)&&uuid(row.actor)&&revision(row.at));
   if(row.action==='accept'){
-   requireValid(revision(row.revision)&&!accepted.has(row.revision)&&row.reviewer===row.actor);
+   requireValid(revision(row.revision)&&row.revision>latestRevision&&row.reviewer===row.actor&&
+    uuid(row.submittedBy)&&row.submittedBy!==row.actor);
+   latestRevision=row.revision;
    accepted.add(row.revision);
    stack.push(row);
   }else{
@@ -37,6 +39,10 @@ async function history(dir,id){
   events.push(row);
   head=checksum;
  }
+ // Missing intake normally means an empty hotel. With a decision journal it
+ // may instead mean a partial restore that lost later withdrawals.
+ requireValid(snapshot.revision>=latestRevision);
+ if(latestRevision&&snapshot.revision===latestRevision)requireValid(snapshot.submission?.approved===false);
  return {events,stack,accepted,head};
 }
 
@@ -101,21 +107,22 @@ export function createFactoryAdoption({intakeRoot,outputRoot,bindings,now=Date.n
   const scope=hash([id,createHotelDNA(property.dna),draft.version,draft.collection,profile??null]);
   return {actor,property,draft,profile,snapshot,scope};
  }
- async function state(dir,id,authorize,photo=null){
+ async function state(dir,id,authorize){
   const ctx=await context(id,authorize);
   const {actor,snapshot,scope}=ctx;
-  const {events,stack,head,accepted}=await history(dir,id);
+  const {events,stack,head,accepted}=await history(dir,id,ctx.snapshot);
   const selected=stack.at(-1),prior=stack.at(-2);
   const canDecide=reviewers.get(id).has(actor);
   const attempt=async fn=>{try{return await fn()}catch{return null}};
-  const current=selected?await attempt(()=>readPackage(ctx,selected.revision,selected,photo)):null;
+  const current=selected?await attempt(()=>readPackage(ctx,selected.revision,selected)):null;
   const pending=canDecide&&snapshot.submission&&!accepted.has(snapshot.revision)?
-   await attempt(()=>readPackage(ctx,snapshot.revision,null,photo)):null;
-  const previous=canDecide&&prior?await attempt(()=>readPackage(ctx,prior.revision,prior,photo)):null;
+   await attempt(()=>readPackage(ctx,snapshot.revision)):null;
+  const previous=canDecide&&prior?await attempt(()=>readPackage(ctx,prior.revision,prior)):null;
   const stamp=hash([id,actor,head,scope,snapshot.stamp,current?.identity,pending?.identity,previous?.identity]);
   return {stamp,head,events,ctx,selected,current,pending,previous,canDecide};
  }
  async function inspect(id,authorize){
+  requireValid(enabled(id));
   const dir=await privateDirectory(intakeRoot,id);
   const {stamp,events,ctx,selected,current,pending,previous,canDecide}=await state(dir,id,authorize);
   const {property,draft,snapshot}=ctx;
@@ -126,10 +133,10 @@ export function createFactoryAdoption({intakeRoot,outputRoot,bindings,now=Date.n
    history:events.map(({action,revision,at,reason})=>({action,revision,at,reason}))};
  }
  async function media(id,authorize,identity,slot){
-  requireValid(Object.hasOwn(photoLabels,slot));
+  requireValid(enabled(id)&&Object.hasOwn(photoLabels,slot));
   const dir=await privateDirectory(intakeRoot,id);
   const ctx=await context(id,authorize);
-  const {stack,accepted}=await history(dir,id);
+  const {stack,accepted}=await history(dir,id,ctx.snapshot);
   const canDecide=reviewers.get(id).has(ctx.actor);
   // Read only the requested revision. Archived images are limited to the
   // working selection and the reviewer's immediate restore point.
