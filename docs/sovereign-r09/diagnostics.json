@@ -1,0 +1,592 @@
+{
+  "status": "passed",
+  "widths": [
+    320,
+    344,
+    360,
+    390,
+    412,
+    430,
+    480,
+    600,
+    720,
+    768,
+    820,
+    829,
+    1024,
+    1280,
+    1440,
+    1920
+  ],
+  "checks": 4811,
+  "failures": [],
+  "errors": [],
+  "lab": [
+    {
+      "width": 390,
+      "height": 844,
+      "route": "/",
+      "lcp": 176,
+      "cls": 0,
+      "scope": "local browser diagnostics, not field Core Web Vitals; no INP claim"
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "route": "/",
+      "lcp": 512,
+      "cls": 0,
+      "scope": "local browser diagnostics, not field Core Web Vitals; no INP claim"
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "route": "/",
+      "lcp": 580,
+      "cls": 0,
+      "scope": "local browser diagnostics, not field Core Web Vitals; no INP claim"
+    }
+  ],
+  "scenes": [
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l01",
+      "heading": "The art of hospitality.The intelligence behind it.",
+      "visibleMedia": 2,
+      "loaded": 2,
+      "tiles": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l02",
+      "heading": "One idea. An entire world.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l03",
+      "heading": "Imagine it. Describe it. Make it yours.",
+      "visibleMedia": 2,
+      "loaded": 2,
+      "tiles": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l04",
+      "heading": "A website worthy of your hotel.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l05",
+      "heading": "Twelve worlds. One unmistakable identity.",
+      "visibleMedia": 2,
+      "loaded": 2,
+      "tiles": 2
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l06",
+      "heading": "Make direct booking a beautiful experience.",
+      "visibleMedia": 4,
+      "loaded": 4,
+      "tiles": 2
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l07",
+      "heading": "Your guests. Your relationship. Your revenue.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l08",
+      "heading": "A more personal stay.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l09",
+      "heading": "Hospitality that listens.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l10",
+      "heading": "Intelligence, beautifully placed.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 3
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l11",
+      "heading": "A world with your signature.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l12",
+      "heading": "Know what matters today.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 2
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l13",
+      "heading": "Every room. Every moment. In harmony.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l14",
+      "heading": "Beyond the room.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l15",
+      "heading": "Be discovered. Be chosen. Be booked directly.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l16",
+      "heading": "Clarity behind every decision.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 3
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l17",
+      "heading": "From first search to check-out.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 2
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l18",
+      "heading": "Three hotels. Three different briefs.",
+      "visibleMedia": 3,
+      "loaded": 3,
+      "tiles": 3
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l19",
+      "heading": "What membership costs.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "l20",
+      "heading": "Begin with a free concept.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l01",
+      "heading": "The art of hospitality.The intelligence behind it.",
+      "visibleMedia": 3,
+      "loaded": 3,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l02",
+      "heading": "One idea. An entire world.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l03",
+      "heading": "Imagine it. Describe it. Make it yours.",
+      "visibleMedia": 2,
+      "loaded": 2,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l04",
+      "heading": "A website worthy of your hotel.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l05",
+      "heading": "Twelve worlds. One unmistakable identity.",
+      "visibleMedia": 2,
+      "loaded": 2,
+      "tiles": 1
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l06",
+      "heading": "Make direct booking a beautiful experience.",
+      "visibleMedia": 4,
+      "loaded": 4,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l07",
+      "heading": "Your guests. Your relationship. Your revenue.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l08",
+      "heading": "A more personal stay.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 1
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l09",
+      "heading": "Hospitality that listens.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l10",
+      "heading": "Intelligence, beautifully placed.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l11",
+      "heading": "A world with your signature.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 1
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l12",
+      "heading": "Know what matters today.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l13",
+      "heading": "Every room. Every moment. In harmony.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l14",
+      "heading": "Beyond the room.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 1
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l15",
+      "heading": "Be discovered. Be chosen. Be booked directly.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l16",
+      "heading": "Clarity behind every decision.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l17",
+      "heading": "From first search to check-out.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l18",
+      "heading": "Three hotels. Three different briefs.",
+      "visibleMedia": 3,
+      "loaded": 3,
+      "tiles": 3
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l19",
+      "heading": "What membership costs.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "id": "l20",
+      "heading": "Begin with a free concept.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 1
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l01",
+      "heading": "The art of hospitality.The intelligence behind it.",
+      "visibleMedia": 3,
+      "loaded": 3,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l02",
+      "heading": "One idea. An entire world.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l03",
+      "heading": "Imagine it. Describe it. Make it yours.",
+      "visibleMedia": 2,
+      "loaded": 2,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l04",
+      "heading": "A website worthy of your hotel.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l05",
+      "heading": "Twelve worlds. One unmistakable identity.",
+      "visibleMedia": 2,
+      "loaded": 2,
+      "tiles": 1
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l06",
+      "heading": "Make direct booking a beautiful experience.",
+      "visibleMedia": 4,
+      "loaded": 4,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l07",
+      "heading": "Your guests. Your relationship. Your revenue.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l08",
+      "heading": "A more personal stay.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 1
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l09",
+      "heading": "Hospitality that listens.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l10",
+      "heading": "Intelligence, beautifully placed.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l11",
+      "heading": "A world with your signature.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l12",
+      "heading": "Know what matters today.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l13",
+      "heading": "Every room. Every moment. In harmony.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l14",
+      "heading": "Beyond the room.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 1
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l15",
+      "heading": "Be discovered. Be chosen. Be booked directly.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 1
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l16",
+      "heading": "Clarity behind every decision.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l17",
+      "heading": "From first search to check-out.",
+      "visibleMedia": 0,
+      "loaded": 0,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l18",
+      "heading": "Three hotels. Three different briefs.",
+      "visibleMedia": 3,
+      "loaded": 3,
+      "tiles": 2
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l19",
+      "heading": "What membership costs.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 1
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "id": "l20",
+      "heading": "Begin with a free concept.",
+      "visibleMedia": 1,
+      "loaded": 1,
+      "tiles": 2
+    }
+  ]
+}

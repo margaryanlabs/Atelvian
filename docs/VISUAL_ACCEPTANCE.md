@@ -1,0 +1,72 @@
+# Visual acceptance · draft #27
+
+## Growth Observatory pilot
+
+Chromium on Linux, CSS px, DPR 1, reduced motion, same /growth-demo?view=overview fixture at R06 and after. Browser screenshots include header, decision and immediate context. Fold dimensions are viewport simulations. Taste guided the opening, Impeccable the critique. Before, a generic headline, four dark cards and a second panel competed for attention. Readiness appeared repeatedly ahead of any remedy. The first decision now follows navigation, with a restrained original SVG arcade, a labeled native meter, and a lighter evidence index below. No new requests. Tablet navigation was corrected after inspection.
+
+| View | Before | After | Action bottom in CSS px |
+|---|---|---|---|
+| Desktop 1440 × 960 | [before](sovereign-r07/pre-1440.jpg) | [after](sovereign-r07/post-1440.jpg) | 924 → 732 |
+| Laptop 1280 × 800 | [before](sovereign-r07/pre-1280.jpg) | [after](sovereign-r07/post-1280.jpg) | 836 → 638 |
+| Tablet 768 × 1024 | [before](sovereign-r07/pre-768.jpg) | [after](sovereign-r07/post-768.jpg) | 936 → 546 |
+| Phone 390 × 844 | [before](sovereign-r07/pre-390.jpg) | [after](sovereign-r07/post-390.jpg) | 1040 → 663 |
+| Fold cover 344 × 882 | [before](sovereign-r07/pre-344.jpg) | [after](sovereign-r07/post-344.jpg) | 1080 → 688 |
+| Fold open 720 × 900 | [before](sovereign-r07/pre-720.jpg) | [after](sovereign-r07/post-720.jpg) | 950 → 620 |
+| Narrow 320 × 690 | [before](sovereign-r07/pre-320.jpg) | [after](sovereign-r07/post-320.jpg) | 1149 → 688 |
+| Landscape 829 × 390 | [before](sovereign-r07/pre-829.jpg) | [after](sovereign-r07/post-829.jpg) | 916 → 558 |
+
+Action bottom is the rounded viewport coordinate from getBoundingClientRect, not a conversion measurement. Landscape still requires scrolling. No claim of physical, assistive technology, owner or production acceptance.
+
+## R07 · F22–23
+
+Chromium keyboard and GET pass at 320, 344, 390, 412, 480, 720, 768, 820, 829, 1280 and 1440. Selected Copilot, direct intent and Georgian draft, checked both compact inspection radio groups where visible, opened action assumptions and cost sensitivity. No horizontal document overflow. Direct costs of 3% plus $100/month yield $455.80 monthly net, rounded to $456. Retain unknown sources. No provider or private records used.
+
+| Surface | Cover | Open | Desktop |
+|---|---|---|---|
+| aurora | [344](sovereign-r07/aurora-344.jpg) | [720](sovereign-r07/aurora-720.jpg) | [1440](sovereign-r07/aurora-1440.jpg) |
+| publication | [344](sovereign-r07/publication-344.jpg) | [720](sovereign-r07/publication-720.jpg) | [1440](sovereign-r07/publication-1440.jpg) |
+| research | [344](sovereign-r07/research-344.jpg) | [720](sovereign-r07/research-720.jpg) | [1440](sovereign-r07/research-1440.jpg) |
+| horizon | [344](sovereign-r07/horizon-344.jpg) | [720](sovereign-r07/horizon-720.jpg) | [1440](sovereign-r07/horizon-1440.jpg) |
+| direct | [344](sovereign-r07/direct-344.jpg) | [720](sovereign-r07/direct-720.jpg) | [1440](sovereign-r07/direct-1440.jpg) |
+| actions | [344](sovereign-r07/actions-344.jpg) | [720](sovereign-r07/actions-720.jpg) | [1440](sovereign-r07/actions-1440.jpg) |
+| sensitivity | [344](sovereign-r07/sensitivity-344.jpg) | [720](sovereign-r07/sensitivity-720.jpg) | [1440](sovereign-r07/sensitivity-1440.jpg) |
+
+## R08 · owner decision and finale
+
+Cinema and UX references guided the pass. The four nearly identical score cards below L15 duplicated readiness. Direct share now has a denominator beside it and the four sources are a single lighter index. L17 explains each module before the relationship map. L18 ties each brief to a concrete guest task. L19 names costs and preview limits. L20 reduces the competing headline and leaves one filled concept action beside a presentation link.
+
+| Scene | Phone before / after | Desktop before / after |
+|---|---|---|
+| L15 | [before](sovereign-r08/before-390-15.jpg) / [after](sovereign-r08/after-390-15.jpg) | [before](sovereign-r08/before-1440-15.jpg) / [after](sovereign-r08/after-1440-15.jpg) |
+| L17 | [before](sovereign-r08/before-390-17.jpg) / [after](sovereign-r08/after-390-17.jpg) | [before](sovereign-r08/before-1440-17.jpg) / [after](sovereign-r08/after-1440-17.jpg) |
+| L18 | [before](sovereign-r08/before-390-18.jpg) / [after](sovereign-r08/after-390-18.jpg) | [before](sovereign-r08/before-1440-18.jpg) / [after](sovereign-r08/after-1440-18.jpg) |
+| L19 | [before](sovereign-r08/before-390-19.jpg) / [after](sovereign-r08/after-390-19.jpg) | [before](sovereign-r08/before-1440-19.jpg) / [after](sovereign-r08/after-1440-19.jpg) |
+| L20 | [before](sovereign-r08/before-390-20.jpg) / [after](sovereign-r08/after-390-20.jpg) | [before](sovereign-r08/before-1440-20.jpg) / [after](sovereign-r08/after-1440-20.jpg) |
+
+Matched opening tiles from the browser gate at 390 and 1440. The first R08 run caught a 28.8px closing headline below the 30px minimum. Raised to 32px and recheck in R09. [Cover comparison](sovereign-r08/compare-344.jpg) · [Open](sovereign-r08/compare-720.jpg) · [Desktop](sovereign-r08/compare-1440.jpg).
+
+Two navigation runs at 320, 344, 390, 720, 768, 829 landscape, 1280 and 1440. Arrival → Welcome → Back → closing concept → Back → footer return. Arrival → Experience → Back → Membership → Pricing → Signature to Starter → selected offer → footer return → private presentation → Back → footer return. No submissions. Setup difference −$900, monthly −$80, first 12 months −$1,860.
+
+## R09 · comparative review and acceptance limits
+
+[Phone](sovereign-r09/contact-390.jpg) · [Unfolded layout](sovereign-r09/contact-829.jpg) · [Desktop](sovereign-r09/contact-1440.jpg) · [Measured diagnostics](sovereign-r09/diagnostics.json). Contact sheets in reading order L01–20 show the first tile per scene, with longer sections continuing below the crop. They supplement the existing R01–06 evidence in CURRENT_STATE. The 100 full tiles are reproducible locally with CHROME_BIN=/usr/bin/chromium npm run verify:magnum:browser.
+
+| Inspected area | Observation and disposition |
+|---|---|
+| L01–02 entry and transformation | Hero contrast and focal point retained. Compact version prioritizes copy over the crop. Dense controls below the fold need physical review. |
+| L03–05 Architect, Website, Worlds | Repeated miniatures made device differences hard to judge. L04 now offers six width choices with a real reflow, credits, descriptive alternative for the main photograph and recovery. Keep the 12 existing identities. |
+| L06–07 reservation and economics | Preserve room imagery, date/room recovery, review boundary and target commission caveat. Verify the actual 320px date keyboard on hardware. |
+| L08–11 guest, service, physical and brand | Guest and room hierarchy visible. R05 close-ups remain relevant. Tiny physical mockups are backed by expanded views. Actual QR scanning and print review unresolved. |
+| L12–14 command, operations and commerce | Preserve privacy holds, owner/staff state, order and narrow stacking. Do not turn reference activity into live performance. |
+| L15–16 growth and economics | Duplicate readiness panels removed. Check fee disclosure, zero samples and negative scenarios alongside screenshots. No color-only result or guaranteed return. |
+| L17–20 core, stories, membership, close | Keep six distinct module actions and sample labels. Reduced redundant headings and closing CTA competition. L20 type correction passed at all tested widths. |
+
+### Website Studio
+
+[Desktop](sovereign-r09/1600-desktop.jpg) · [Tablet](sovereign-r09/1600-tablet.jpg) · [Mobile](sovereign-r09/1600-mobile.jpg) · [Fold open](sovereign-r09/720-fold.jpg) · [Fold cover](sovereign-r09/344-cover.jpg) · [Blocked media](sovereign-r09/offline.jpg) · [Retry](sovereign-r09/retry.jpg).
+
+The native GET preview is a dedicated page. Browser Back or Return restores the choice. There is no OS fullscreen or Escape binding. Checked Heritage gallery under resize at ten widths × six modes. At a 1600px host the browser frame widths were Auto 1348, Desktop 1120, Tablet 768, Fold open 720, Fold cover 344 and Mobile 390. Frames shrink to the host, with no device emulation claim. Blocked image requests, restored network and used Retry preview. The selected gallery, design and frame survived and the image decoded. The recovery disclosure is always available and user-triggered. No automatic error detection or off-site diagnostic reporting. The [media manifest](MAJESTY_MEDIA_MANIFEST.md) and source metadata are provenance only. Third-party rights are unresolved.
+
+### Test conditions
+
+Linux Chromium 156.0.8078.79, loopback SSR with existing editorial CDN, reduced motion, DPR 1. 4811 assertions, 16 widths from 320 to 1920, 60 scene checks, 100 tiles, no reported runtime exceptions. Local LCP observer snapshots of 176 / 512 / 580 ms and CLS 0 at 390 / 829 / 1440 in that run. These are single observations during scripted scrolling, with no controlled throttling, cold-cache protocol, field INP or commercial inference. This is a sampled visual review. Physical Galaxy Fold and multi-window, Safari/WebKit, actual browser zoom at 200%, assistive technology, all motion and failure permutations, final rights, owner review and production approval remain outstanding.

@@ -11,6 +11,9 @@ const server=createServer();
 let child,ws;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const report={status:'incomplete',fatal:null,widths:[320,360,390,430,600,768,829,1024,1440,1920],checks:[],failures:[],images:[],scenes:[],lab:[],errors:[]};
+// Sovereign R09 additions retain all original Imperial widths.
+report.widths.push(344,412,480,720,820,1280);
+report.widths.sort((a,b)=>a-b);
 function check(ok,label,detail){report.checks.push({ok:Boolean(ok),label,detail});if(!ok)report.failures.push({label,detail})}
 try{
  await mkdir(output,{recursive:true});
@@ -55,7 +58,7 @@ try{
  const websiteFocus='/experience?studio=website&im-web-theme=heritage&r2-web-page=gallery&r2-web-device=mobile';
  const architectFocus='/composer-demo?collection=desert&page=rooms&layout=editorial&title=Sample&device=mobile&view=compare&property=resort&goal=direct&focus=preview';
  const brandFocus='/brand-demo?collection=alpine&specimen=room-sign';
- const routes=['/','/pricing','/experience',websiteFocus,architectFocus,brandFocus,...welcomeRoutes,'/booking-demo','/guest-demo','/workspace-demo','/staff-demo','/growth-demo?view=discovery','/brand-demo','/composer-demo','/demo/ivory-house'];
+ const routes=['/','/pricing','/experience',websiteFocus,architectFocus,brandFocus,...welcomeRoutes,'/booking-demo','/guest-demo','/workspace-demo','/staff-demo','/growth-demo?view=discovery','/growth-demo?view=overview','/growth-demo?view=seo','/growth-demo?view=direct','/growth-demo?view=report','/brand-demo','/composer-demo','/demo/ivory-house'];
  const groups=['magnum-transformation','li-architect','r2-web-page','r2-web-device','r2-guest','r2-service','r2-brand','r2-command','r2-ops','r2-growth','r2-core'];
  const metrics=()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,ids:[...document.querySelectorAll('[id]')].map(x=>x.id),missingAnchors:[...document.querySelectorAll('a[href^="#"]')].map(x=>x.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id)),badLabels:[...document.querySelectorAll('label[for]')].map(x=>x.htmlFor).filter(id=>!document.getElementById(id)),missingAlt:[...document.images].filter(x=>!x.hasAttribute('alt')).length});
  for(const width of report.widths){
@@ -225,7 +228,15 @@ try{
       check(selected.properties.length===1&&selected.properties[0].includes('im-web-property-'+theme)&&selected.pages.length===1&&selected.pages[0].includes('r2-web-'+page),label+' I07 '+theme+' '+page,selected);
      }
     }
-    await evaluate("document.querySelector('label[for=r2-web-mobile]').click()");
+    for(const [mode,limit] of Object.entries({auto:width,desktop:1120,tablet:768,fold:720,cover:344,mobile:390})){
+     const frame=await evaluate(`(()=>{
+      document.querySelector('label[for=r2-web-${mode}]').click();
+      const f=document.querySelector('.ux-web-form'),d=new FormData(f),el=f.querySelector('.r2-web-browser');
+      return {device:d.get('r2-web-device'),width:el.getBoundingClientRect().width,overflow:el.scrollWidth-el.clientWidth,
+       theme:d.get('im-web-theme'),page:d.get('r2-web-page'),visible:[...el.querySelectorAll('.r2-web-page')].filter(x=>x.getClientRects().length).length};
+     })()`);
+     check(frame.device===mode&&frame.width>0&&frame.width<=limit+1&&frame.overflow<=1&&frame.visible===1&&frame.theme==='metropolitan'&&frame.page==='reservations',label+' R09 web frame '+mode,frame);
+    }
     check(await evaluate("document.getElementById('im-web-metropolitan').checked&&document.getElementById('r2-web-reservations').checked"),label+' I07 device preserves theme and page');
     const handoff=await evaluate("(()=>{const p=[...document.querySelectorAll('.im-web-property')].find(x=>x.getClientRects().length);return {href:p.querySelector('.im-web-site-end .ga-button').getAttribute('href'),height:p.querySelector('.im-web-site-end .ga-button').getBoundingClientRect().height,palette:getComputedStyle(p).getPropertyValue('--mj-web-paper').trim()}})()");
     check(handoff.href==='/demo/metro-residence'&&handoff.height>=48&&handoff.palette==='#e8ebeb',label+' MAJESTY M06 selected website handoff and palette',handoff);

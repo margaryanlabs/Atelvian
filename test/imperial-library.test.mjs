@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {renderWebsiteShowcase,renderWorlds} from '../src/renaissance-worlds.mjs';
 import {collections} from '../src/collections.mjs';
-test('I07 three hotel directions expose six independent page previews and two device modes',()=>{
+test('I07 three hotel directions expose six independent page previews and responsive frame controls',()=>{
  const h=renderWebsiteShowcase();
  for(const id of ['signature','heritage','metropolitan']){
   assert.ok(h.includes('id="im-web-'+id+'"'));assert.ok(h.includes('for="im-web-'+id+'"'));assert.ok(h.includes('im-web-property-'+id));

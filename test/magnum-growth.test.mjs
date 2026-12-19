@@ -8,9 +8,9 @@ import {directEconomics,renderROI} from '../src/experience.mjs';
 test('M07 search and discovery are explicitly educational and do not fabricate observations',()=>{
  assert.match(renderSearchAnatomy(),/Not an actual Google result/);
  const ai=renderDiscoveryAnatomy();
- for(const provider of ['Google AI','Gemini','ChatGPT','Perplexity'])assert.ok(ai.includes(provider));
+ for(const provider of ['Google AI','Gemini','ChatGPT','Perplexity','Microsoft Copilot'])assert.ok(ai.includes(provider));
  assert.match(ai,/No response collected/);
- assert.equal((ai.match(/Not measured/g)??[]).length,4);
+ assert.equal((ai.match(/Not measured/g)??[]).length,5);
  assert.match(renderEvidenceContract(),/unverified until reviewed/);
  const data=growthPreviewData();
  assert.equal(data.observations.length,0);

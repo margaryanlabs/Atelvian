@@ -29,7 +29,7 @@ test('R03 Architect expanded compare holds same collection, draft, page and brie
  assert.doesNotMatch(html,/href="\/account\/register/);
 });
 test('R03 Website native GET handoff restores every theme, page and device selection',()=>{
- for(const theme of ['signature','heritage','metropolitan'])for(const page of ['home','rooms','restaurant','experiences','gallery','reservations'])for(const device of ['desktop','mobile']){
+ for(const theme of ['signature','heritage','metropolitan'])for(const page of ['home','rooms','restaurant','experiences','gallery','reservations'])for(const device of ['auto','desktop','tablet','fold','cover','mobile']){
   const q=new URLSearchParams({'im-web-theme':theme,'r2-web-page':page,'r2-web-device':device}).toString();
   assert.deepEqual(websitePreviewState(q),{theme,page,device});
   const focus=renderCommercialPage('/experience','studio=website&'+q);
@@ -37,10 +37,11 @@ test('R03 Website native GET handoff restores every theme, page and device selec
   assert.match(focus,/class="ux-web-form" method="get" action="\/#l04"/);
   for(const id of ['im-web-'+theme,'r2-web-'+page,'r2-web-'+device])checked(focus,id);
   assert.equal((focus.match(/class="ux-web-expand"/g)||[]).length,1);
-  assert.doesNotMatch(focus,/name="studio" value="website"/);
+  assert.doesNotMatch(focus,/<input[^>]+name="studio" value="website"/);
+  assert.match(focus,/<button type="submit" formaction="\/experience#website-preview" name="studio" value="website">Retry preview/);
  }
  assert.deepEqual(websitePreviewState('webTheme=heritage&webPage=gallery&webDevice=mobile'),{theme:'heritage',page:'gallery',device:'mobile'});
- assert.deepEqual(websitePreviewState('im-web-theme=unknown&r2-web-page=evil&r2-web-device=tablet'),{theme:'signature',page:'home',device:'desktop'});
+ assert.deepEqual(websitePreviewState('im-web-theme=unknown&r2-web-page=evil&r2-web-device=unknown'),{theme:'signature',page:'home',device:'desktop'});
  const landing=renderFlagship('im-web-theme=metropolitan&r2-web-page=reservations&r2-web-device=mobile');
  assert.match(landing,/class="ux-web-form" method="get" action="\/experience#website-preview"/);
  assert.match(landing,/name="studio" value="website"/);

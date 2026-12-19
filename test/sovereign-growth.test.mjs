@@ -12,12 +12,13 @@ test('S10 search specimen and AI evidence remain explicitly unmeasured',()=>{
  assert.doesNotMatch(h,/<script|<iframe/);
 });
 test('S10 discovery research selection is bounded and does not execute a provider request',()=>{
- for(const provider of ['google_ai','gemini','chatgpt','perplexity']){
+ for(const provider of ['google_ai','gemini','chatgpt','perplexity','copilot']){
   const q='view=discovery&provider='+provider+'&intent=direct&locale=ka';
   const s=discoverySelection(q);assert.equal(s.provider[0],provider);assert.equal(s.intent[0],'direct');assert.equal(s.locale[0],'ka');
   const h=renderGrowthExperience(q);
   assert.match(h,/No response collected/);
-  assert.match(h,/No translated or executed query/);
+  assert.match(h,/No provider request sent/);
+  assert.match(h,/lang="ka">თბილისის/);
   assert.match(h,/No provider was queried/);
   assert.match(h,/direct reservations\?/);
   assert.ok(h.includes('value="'+provider+'" selected'));

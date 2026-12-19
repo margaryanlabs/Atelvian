@@ -35,3 +35,16 @@ test('I05 services use three editorial references with offline-readable original
  assert.throws(()=>commerceMedia('__proto__'));
  assert.match(h,/No real order/);
 });
+test('R09 informative studio subjects retain source limits and decorative alternatives',()=>{
+ for(const item of editorialMediaCatalog()){
+  assert.ok(item.subject?.trim());
+  assert.equal(item.propertyRights,'not confirmed');
+  assert.match(royalePhoto(item.key),/alt=""/);
+  const html=royalePhoto(item.key,{describe:true});
+  assert.match(html,/alt="Editorial reference — [^"]+"/);
+  assert.doesNotMatch(html,/undefined|onerror=|<script/i);
+ }
+ const preview=renderWebsiteShowcase();
+ assert.equal((preview.match(/alt="Editorial reference — /g)??[]).length,18);
+ assert.match(preview,/formaction="\/#l04">Retry preview/);
+});
