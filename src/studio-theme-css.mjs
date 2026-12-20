@@ -13,6 +13,7 @@ export function studioThemeCSS(){
  return collections.map(({id})=>{
   const p=designProfile(id),w=worldComposition(id);
   return [
+   '.activation-workspace .activation-preview.'+id+'{'+tokens('canvas',p)+'}',
    '.im-full-studio .studio-hotel.'+id+'{'+tokens('canvas',p)+'}',
    '.sovereign .im-web-property-'+id+'{'+tokens('web',p)+'}',
    '.sovereign #world-'+id+'{'+tokens('world',p)+';--mj-world-cover:'+w.cover+';--mj-world-interior:'+w.interior+';--mj-world-focal:'+w.focal+';--mj-world-columns:'+w.columns+'}'

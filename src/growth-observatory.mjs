@@ -41,13 +41,13 @@ const tasks={
  booking:['Connect direct reservations','Owner + reservations team','Confirm the direct flow and validate attribution.','Medium','High','4–8','Source coverage may improve if staff capture the booking channel.']
 };
 
-export function ownerActions(passport){
+export function ownerActions(passport,{sample=true}={}){
  const unmet=new Map(passport.checks.filter(c=>!c.ready).map(c=>[c.id,c.detail]));
  return Object.entries(tasks).filter(([id])=>unmet.has(id)).map(([id,task])=>{
   const [title,owner,next,priority,difficulty,hours,effect]=task;
   const blocked=id==='publication'&&['structure','identity','content','domain'].some(key=>unmet.has(key));
   return {id,title,owner,next,reason:unmet.get(id),priority,difficulty,hours,effect,
-   status:blocked?'Waiting for release checks':'Open in sample'};
+   status:blocked?'Waiting for release checks':sample?'Open in sample':'Evidence needed'};
  });
 }
 

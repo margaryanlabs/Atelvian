@@ -24,3 +24,12 @@
 | 02 | R08 | IMPLEMENTED locally | b089661. Six modules, three briefs, two journeys, 16 proposed price comparisons. |
 | 02 | R09 | PARTIAL | VISUAL_ACCEPTANCE and sovereign-r09. Device, assistive, image rights, field performance and owner gates open. |
 | 04 | Module configuration | Separate history | feature/sovereign-module-scenarios from #26. No cross-branch merge. |
+
+## #29 · ALPHA SOV-05 · issue #23
+
+| Package | State | Evidence and limit |
+|---|---|---|
+| G01, G11, G20 | Partial | bf11981, 9306872. Three fictional projects via real forms, saved facts, catalogue addition and reorder, page-specific warnings. SiteSpec page operations only. Section controls, complete DNA and media rights remain open. |
+| G07, G12 | Partial | 9d6a7cf. Authenticated preview of twelve directions, current-version protection. No public links or automatic matching. |
+| G16 / SOV-18–20 | Partial | e87b8f5. Property-specific report and per-request estimates. No historical data, verified external metrics, progress tracking or provider access. |
+| G05, G21–23 | Open | Integration with approved assets, private profile CLI, persistence, publish approval, version restore and handoff. No live customer access. |

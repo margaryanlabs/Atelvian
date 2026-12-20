@@ -70,3 +70,32 @@ The native GET preview is a dedicated page. Browser Back or Return restores the 
 ### Test conditions
 
 Linux Chromium 156.0.8078.79, loopback SSR with existing editorial CDN, reduced motion, DPR 1. 4811 assertions, 16 widths from 320 to 1920, 60 scene checks, 100 tiles, no reported runtime exceptions. Local LCP observer snapshots of 176 / 512 / 580 ms and CLS 0 at 390 / 829 / 1440 in that run. These are single observations during scripted scrolling, with no controlled throttling, cold-cache protocol, field INP or commercial inference. This is a sampled visual review. Physical Galaxy Fold and multi-window, Safari/WebKit, actual browser zoom at 200%, assistive technology, all motion and failure permutations, final rights, owner review and production approval remain outstanding.
+
+## SOV-05 · Hotel Factory · Draft #29
+
+Same fictional Juniper Court, initial three pages, Signature, version 1. Baseline bf11981 with image decode awaited, then the saved preview with page controls. Local Chromium 156.0.8078.79, reduced motion, temporary loopback TLS. In-memory application double. Static editorial references illustrate the direction and do not establish hotel identity or media clearance.
+
+| CSS viewport | Earlier | Revised |
+|---|---|---|
+| 1440 × 960 | [before](sovereign-05/before/signature-1440.jpg) | [after](sovereign-05/after/signature-1440.jpg) |
+| 1280 × 800 | [before](sovereign-05/before/signature-1280.jpg) | [after](sovereign-05/after/signature-1280.jpg) |
+| 768 × 1024 | [before](sovereign-05/before/signature-768.jpg) | [after](sovereign-05/after/signature-768.jpg) |
+| 720 × 900 | [before](sovereign-05/before/signature-720.jpg) | [after](sovereign-05/after/signature-720.jpg) |
+| 390 × 844 | [before](sovereign-05/before/signature-390.jpg) | [after](sovereign-05/after/signature-390.jpg) |
+| 344 × 882 | [before](sovereign-05/before/signature-344.jpg) | [after](sovereign-05/after/signature-344.jpg) |
+| 320 × 700 | [before](sovereign-05/before/signature-320.jpg) | [after](sovereign-05/after/signature-320.jpg) |
+
+The former equal panels pushed Save below the desktop fold and repeated the same cover for every composition. A wider photographic proof now leads, with saved facts and editing controls beside it. At 344px the saved proof precedes the form and the Edit page anchor skips directly to the controls. Replaced missing arrow glyphs and kept two-digit page indices together after a narrow-screen review.
+
+* [Gallery](sovereign-05/after/gallery-1440.jpg) and [narrow stack](sovereign-05/after/gallery-344.jpg) show distinct references. [Immersive](sovereign-05/after/immersive-1440.jpg) uses the collection primary and its computed foreground. [Review](sovereign-05/after/review-1280.jpg) links to the affected page.
+* [Alpine](sovereign-05/after/alpine-1440.jpg) and [Coastal](sovereign-05/after/coastal-1440.jpg) are separate properties. No customer records. Physical Fold, WebKit, field performance, rights and owner acceptance remain open.
+
+### Authenticated saved-site preview · G07 / G12
+
+[Wide](sovereign-05/after/proof-1440.jpg) · [720](sovereign-05/after/proof-720.jpg) · [344](sovereign-05/after/proof-344.jpg). Alpine trial on Juniper Court version 4. A collapsed native disclosure keeps the image and credit in view at 344. The trial follows page navigation. Restoring Signature and returning to the editor leaves version 4 untouched. After the next edit a request for the earlier preview tells the user to reopen it. Same authorization as the editor, no public URL or historical access.
+
+Local QA uses node scripts/verify-studio-browser.cjs with preinstalled Playwright, OpenSSL and Chromium. Checked preview reflow at 1920, 1440, 1280, 1024, 768, 720, 673, 390, 360, 344, 320 and landscape 844 × 390. One intermediate run caught a responsive image decode interruption. The check now waits for two frames after resizing, then requires successful image decode. Existing public regression at 9306872 passed 4811 browser assertions. These are local checks, with no claim of physical Fold or production verification.
+
+### G16 · saved owner report
+
+[Desktop](sovereign-05/after/report-1440.jpg) · [720](sovereign-05/after/report-720.jpg) · [344](sovereign-05/after/report-344.jpg). Same private Juniper Court fixture after the fifth save. Reflow verified at the twelve preview sizes above. In print media the controls disappear and recommendations remain. The illustrative GEL 45.25 hourly rate was entered for this QA run. It is absent on a fresh GET. A time range of 0.5–1 hours yields GEL 22.63–45.25, rounded to hundredths. External fees and measured returns are unknown.

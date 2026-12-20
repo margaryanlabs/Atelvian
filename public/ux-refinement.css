@@ -984,3 +984,133 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
 #r2-web-fold:focus-visible~.r2-web-toolbar label[for=r2-web-fold]{outline:3px solid #937657;outline-offset:2px}
 #r2-web-cover:checked~.r2-web-toolbar label[for=r2-web-cover]{background:#142c25;color:#fffdf8;border-color:#142c25}
 #r2-web-cover:focus-visible~.r2-web-toolbar label[for=r2-web-cover]{outline:3px solid #937657;outline-offset:2px}
+
+/* Private Hotel Factory — the project and its saved proof share the same source. */
+.activation-workspace .activation-shell:has(.factory-heading){padding-block:clamp(1.25rem,3.2vw,3rem);overflow-wrap:anywhere}
+.factory-heading,.factory-heading dl,.factory-links,.factory-move{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.factory-heading{align-items:flex-end}
+.factory-heading>div{min-width:0}
+.factory-heading h1{font-size:clamp(2.7rem,5vw,4.8rem);margin:.22em 0;line-height:1.05}
+.factory-heading p,.factory-heading dl,.factory-heading dd,.factory-review dd,.factory-review li p{margin:0}
+.factory-heading dl{gap:1.4rem}
+.factory-heading dt,.factory-review strong{font:600 .69rem/1.6 Arial,sans-serif;color:#62594c;text-transform:uppercase;letter-spacing:.1em}
+.factory-heading dd{font-size:.95rem}
+.factory-links .ga-link,.factory-review a,.factory-review summary,.factory-move button,.factory-photos figcaption a,.activation-workspace .activation-header .ga-link{display:inline-flex;align-items:center;min-height:44px}
+.factory-links{margin-top:.5rem;gap:.25rem 1.4rem}
+.activation-workspace .activation-pages{gap:0;border-block:1px solid #c9bba6;margin-block:1.7rem}
+.activation-workspace .activation-pages a{display:flex;align-items:center;gap:.65rem;border:0;padding:.8rem 1rem;min-height:52px;max-width:100%;line-height:1.45}
+.activation-workspace .activation-pages span{white-space:nowrap;flex-shrink:0;font-size:.68rem;font-variant-numeric:tabular-nums}
+.activation-pages a:not([aria-current]):hover{background:#e4cda5}
+.activation-pages .factory-add{margin-left:auto;font-weight:600}
+.activation-workspace .activation-editor{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(1rem,3vw,3rem);align-items:start}
+.activation-editor .activation-card{padding:0;border:0;background:transparent}
+.activation-editor .activation-card h2{margin:0;font-size:clamp(1.8rem,2.6vw,2.5rem)}
+.activation-editor .activation-form,.activation-form .factory-move{gap:.85rem}
+.activation-editor .activation-form label{gap:.3rem}
+.factory-move button{border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:0;font:inherit;font-size:.85rem}
+.factory-move button:disabled{color:#62594c;text-decoration:none;cursor:default}
+.factory-proof,.factory-photos,.factory-photos .royale-photo{min-width:0}
+.factory-proof>p{font-size:.85rem;color:#62594c;margin:.8rem 0 0}
+.factory-proof .activation-preview{border:0;padding:0;background:var(--mj-canvas-paper);color:var(--mj-canvas-ink);box-shadow:0 6px 24px #191b1912}
+.factory-photos{display:grid;grid-template-columns:minmax(0,1fr)}
+.factory-photos .royale-photo{aspect-ratio:1.85;margin:0;width:100%;height:auto;min-height:205px}
+.factory-photos .royale-photo figcaption{padding:0 .85rem;line-height:1.45}
+.factory-caption{padding:clamp(1.3rem,2.65vw,2.6rem);border-bottom:3px solid var(--mj-canvas-accent)}
+.factory-caption h2{font-size:clamp(2.3rem,4.25vw,4.6rem);line-height:1.03;letter-spacing:-.045em;margin:.32em 0;color:inherit}
+.factory-caption p{color:inherit;margin:0;line-height:1.6}
+.factory-caption .ga-index{color:inherit}
+.factory-proof [data-composition=immersive] .factory-photos .royale-photo{aspect-ratio:1.4}
+.factory-proof [data-composition=immersive] .factory-caption{background:var(--mj-canvas-primary);color:var(--mj-canvas-on-primary);text-align:center}
+.factory-proof [data-composition=gallery] .factory-photos{grid-template-columns:1.5fr 1fr;gap:4px}
+.factory-proof [data-composition=gallery] .royale-photo{aspect-ratio:auto;height:clamp(290px,28vw,440px)}
+.factory-review{border-top:1px solid #c9bba6;padding-top:2rem;margin-top:clamp(2rem,5vw,5rem)}
+.factory-review h2{font-size:clamp(2rem,4vw,4rem);margin:.35em 0}
+.factory-review>p{max-width:70ch;line-height:1.6}
+.factory-review ul{list-style:none;padding:0}
+.factory-review li,.factory-review dl>div{display:grid;grid-template-columns:1fr 2fr;align-items:baseline;gap:1rem;padding:.85rem 0;border-top:1px solid #c9bba6}
+.factory-review li a{color:#142c25;text-underline-offset:.25em}
+.factory-review li p{line-height:1.65}
+.factory-review strong{display:inline-block;width:6rem}
+.factory-review summary{display:list-item;cursor:pointer;line-height:2.75rem;font-weight:600}
+.activation-workspace :is(a,button,summary,select,input,textarea):focus-visible{outline:3px solid #142c25;outline-offset:3px;box-shadow:0 0 0 4px #fffdf8}
+@media(max-width:900px){
+ .activation-workspace .activation-editor{grid-template-columns:minmax(0,1fr);gap:2rem}
+ .factory-heading dl{gap:.7rem 1rem;justify-content:flex-start}
+ .factory-links{justify-content:flex-start}
+ .factory-heading>div:last-child{width:100%}
+ .factory-proof .factory-caption h2{font-size:clamp(2rem,7vw,3.5rem)}
+}
+@media(max-width:600px){
+ .activation-workspace .activation-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:1rem 0}
+ .activation-workspace .activation-pages a{margin:0;padding:.65rem .45rem;font-size:.88rem;gap:.35rem}
+ .factory-review li,.factory-review dl>div{grid-template-columns:1fr;gap:.25rem}
+ .factory-proof [data-composition=gallery] .factory-photos{grid-template-columns:1fr}
+ .factory-proof [data-composition=gallery] .royale-photo{height:210px}
+ .factory-photos .royale-photo figcaption{font-size:.68rem}
+ .factory-heading dt{font-size:.62rem}
+ .factory-heading dd,.factory-links .ga-link{font-size:.8rem}
+}
+
+.activation-workspace .factory-arrow{display:inline-block;position:relative;width:.62em;height:.62em;border-top:1.5px solid;border-right:1.5px solid;margin-left:.42em;flex-shrink:0}
+.activation-workspace .factory-arrow::after{content:'';position:absolute;width:.77em;right:0;top:0;transform-origin:top right;transform:rotate(-45deg);border-top:1.5px solid}
+.activation-workspace :is(#page-editor,#review){scroll-margin-top:1.25rem}
+.factory-open a,.factory-proof-controls a{display:inline-flex;align-items:center;min-height:44px}
+.factory-open{margin-top:.7rem}
+.factory-proof-controls,.factory-proof-controls form,.factory-proof-controls label{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;min-width:0}
+.factory-proof-controls{justify-content:space-between}
+.factory-proof-controls form{gap:.65rem}
+.factory-proof-controls label{font-size:.875rem;gap:.5rem}
+.factory-proof-controls select{min-height:46px;padding:.65rem .8rem;max-width:100%;font:inherit;font-size:1rem;background:#fffdf8;border:1px solid #62594c;color:#142c25}
+.factory-proof-controls button{font:inherit;min-height:46px;cursor:pointer}
+.factory-showing .factory-photos .royale-photo{max-height:58vh}
+.factory-showing .factory-caption{padding:clamp(1.5rem,4vw,4.5rem)}
+.factory-showing .factory-caption p{max-width:64ch}
+.factory-showing [data-composition=immersive] .factory-caption p{margin-inline:auto}
+.factory-showing .factory-caption h2{font-size:clamp(2.45rem,6vw,6rem)}
+.factory-showing>p:not(.ga-kicker){line-height:1.6}
+@media(min-width:1000px){
+ .factory-showing .activation-preview[data-composition=editorial]{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .factory-showing [data-composition=editorial] .royale-photo{height:100%;min-height:440px;max-height:none;aspect-ratio:auto}
+ .factory-showing [data-composition=editorial] .factory-caption{display:flex;justify-content:center;flex-direction:column}
+ .factory-showing [data-composition=editorial] .factory-caption h2{font-size:clamp(3rem,4vw,5rem)}
+}
+.factory-proof-controls{align-items:flex-start;gap:.25rem 1rem}
+.factory-proof-controls summary{font-size:.92rem;font-weight:600;cursor:pointer;line-height:44px}
+.factory-proof-controls details{min-width:0}
+.factory-proof-controls form{margin-block:.4rem}
+.factory-proof .factory-disclosure{margin:0 0 .65rem}
+.factory-showing .activation-pages{margin-block:1rem}
+@media(max-width:600px){
+ .factory-proof-controls :is(summary,a){font-size:.79rem}
+ .factory-proof-controls{column-gap:.5rem}
+ .factory-showing h1{font-size:clamp(2.3rem,8vw,3rem)}
+}
+.factory-report{max-width:1040px;margin-inline:auto;overflow-wrap:anywhere}
+.factory-report h1{line-height:1}
+.factory-report h2{font-size:clamp(2.15rem,4vw,3.8rem);margin:0 0 .5em}
+.factory-report h3{font-size:clamp(1.7rem,2.6vw,2.6rem);margin:.25em 0}
+.factory-report p,.factory-report dd{line-height:1.6}
+.factory-report section{margin-block:clamp(2.5rem,5vw,4.5rem)}
+.factory-report dl>div,.factory-report li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:1.4rem;border-top:1px solid #c9bba6;align-items:baseline;padding:1rem 0}
+.factory-report dt{font-weight:600}
+.factory-report dd,.factory-report li p{margin:0}
+.factory-report li p+p{margin-top:.55rem}
+.factory-report a{display:inline-flex;min-height:44px;align-items:center;margin-right:1rem;text-underline-offset:.25em}
+.factory-report ol{padding:0;list-style:none}
+.factory-report form{display:flex;align-items:end;flex-wrap:wrap;gap:1.2rem;background:#142c25;color:#fffdf8;padding:clamp(1rem,3vw,2rem)}
+.factory-report label{display:grid;min-width:0;gap:.55rem;font-weight:600}
+.factory-report input{font:inherit;width:100%;min-width:0;min-height:48px;color:#142c25;background:#fffdf8;border:none;padding:.75rem}
+.factory-report form button{font:inherit;background:#e4cda5;color:#142c25;min-height:48px;cursor:pointer;border:0}
+@media(max-width:700px){
+ .factory-report dl>div,.factory-report li{grid-template-columns:minmax(0,1fr);gap:.4rem}
+}
+@media print{
+ .activation-workspace:has(.factory-report) :is(.activation-header,footer,.factory-report form,.factory-report .ga-link){display:none}
+ .activation-workspace:has(.factory-report) main>.activation-shell{padding:0}
+ .factory-report h1{font-size:32pt}
+ .factory-report h2{font-size:22pt}
+ .factory-report h3{font-size:16pt}
+ .factory-report li,.factory-report dl>div{break-inside:avoid;font-size:10pt;gap:.25rem;padding:.45rem 0}
+ .factory-report h2{break-after:avoid}
+ .factory-report a{min-height:0}
+}

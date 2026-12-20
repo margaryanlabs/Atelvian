@@ -1,0 +1,209 @@
+// Optional local QA. Requires QA-provided Playwright, Chromium and openssl.
+// Only a test double for the application boundary. No credentials, live auth,
+// durable storage, external forms or provider APIs. Fixtures disappear on exit.
+const assert=require('node:assert/strict');
+const {mkdtemp,rm,mkdir,readFile}=require('node:fs/promises');
+const {execFileSync}=require('node:child_process');
+const {tmpdir}=require('node:os');
+const {join}=require('node:path');
+const {randomUUID}=require('node:crypto');
+const {once}=require('node:events');
+const {createServer:tls}=require('node:https');
+const {chromium}=require('playwright');
+const examples=[
+ ['Juniper Court','Tbilisi','GE','GEL','Asia/Tbilisi','signature','18'],
+ ['Cedar Pass','Dilijan','AM','AMD','Asia/Yerevan','alpine','12'],
+ ['Marea House','Lisbon','PT','EUR','Europe/Lisbon','coastal','27']
+];
+
+async function run(){
+ const {createServer}=await import('../src/server.mjs');
+ const {createPrivateStudio}=await import('../src/private-studio.mjs');
+ const {createFoundation}=await import('../src/foundation.mjs');
+ const {completeOnboarding}=await import('../src/onboarding.mjs');
+ const foundation=createFoundation(),actor={userId:'studio-qa'},projects=[];
+ const application={mode:'persistent_candidate',execute:async(token,{action,propertyId,input})=>{
+  assert.equal(token,'x'.repeat(43));
+  if(action==='hotel.projects')return projects.map(({id,dna})=>({id,...dna}));
+  if(action==='hotel.onboard'){
+   const r=completeOnboarding(foundation,actor,input);
+   projects.push(r.property);
+   return r;
+  }
+  if(action==='hotel.get')return foundation.getHotel(actor,propertyId);
+  if(action==='site.get')return foundation.getDraft(actor,propertyId);
+  if(action==='site.save')return foundation.saveDraft(actor,propertyId,input.spec,input.version);
+  throw Error('Unexpected request');
+ }};
+ const dir=await mkdtemp(join(tmpdir(),'atelvian-studio-'));
+ const output=process.env.STUDIO_QA_OUTPUT||'artifacts/studio-browser';
+ await mkdir(output,{recursive:true});
+ let server,browser,studio;
+ try{
+  const key=join(dir,'key.pem'),cert=join(dir,'cert.pem');
+  execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',key,'-out',cert],{stdio:'ignore'});
+  const app=createServer({privateStudio:(req,res)=>studio(req,res)});
+  server=tls({key:await readFile(key),cert:await readFile(cert)},app.listeners('request')[0]);
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  const origin='https://127.0.0.1:'+server.address().port;
+  studio=createPrivateStudio({origin,application,newRequestId:randomUUID,resolveSession:async()=>({raw:'x'.repeat(43),csrf:'y'.repeat(43)})});
+  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium'});
+  const page=await browser.newPage({ignoreHTTPSErrors:true,reducedMotion:'reduce'});
+  page.setDefaultTimeout(8500);
+  const failures=[];
+  page.on('pageerror',error=>failures.push(error.message));
+  page.on('response',res=>{if(res.status()>=400)failures.push(res.status())});
+  await page.route('**/*',route=>{
+   const req=route.request(),url=new URL(req.url());
+   if(req.method()==='POST'&&req.headers().origin!==origin)failures.push('unexpected form origin');
+   if(url.origin===origin||url.origin==='https://images.unsplash.com'&&req.resourceType()==='image'&&!req.headers().referer)return route.continue();
+   failures.push(url.hostname);
+   return route.abort();
+  });
+  const screenshot=async name=>page.screenshot({path:join(output,name+'.jpg'),quality:85});
+  const check=async()=>{
+   await page.evaluate(()=>document.fonts.ready);
+   // Give responsive srcset candidates time to change before requesting decode.
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,nofollow');
+  };
+  const durations=[];
+  for(const [name,city,country,currency,timezone,collection,roomCount] of examples){
+   await page.goto(origin+'/studio');
+   const start=performance.now();
+   for(const [k,v] of Object.entries({name,city,country,currency,timezone,roomCount}))await page.fill('[name='+k+']',v);
+   await page.selectOption('[name=collection]',collection);
+   await page.check('[name=confirm]');
+   await page.click('button[type=submit]');
+   await page.waitForURL('**/studio/project/*',{waitUntil:'domcontentloaded'});
+   assert.equal(await page.locator('h1').textContent(),name);
+   durations.push(Math.round(performance.now()-start));
+   assert.equal(await page.locator('.activation-preview.'+collection).count(),1);
+   for(const [other] of examples.filter(x=>x[0]!==name))assert.ok(!(await page.locator('main').textContent()).includes(other));
+   for(const [width,height] of [[1440,960],[1280,800],[768,1024],[720,900],[390,844],[344,882],[320,700]]){
+    await page.setViewportSize({width,height});await check();
+    await page.locator(".activation-preview img").first().evaluate(async img=>{img.loading="eager";await img.decode()});
+    if(collection==='signature'||[344,1440].includes(width))await screenshot(collection+'-'+width);
+   }
+  }
+  const project=origin+'/studio/project/'+projects[0].id;
+  await page.setViewportSize({width:1440,height:960});
+  await page.goto(project);
+  await page.locator('.factory-review a[href*="page=rooms"]').click();
+  await page.waitForURL('**?page=rooms#page-editor');
+  assert.equal(await page.inputValue('[name=title]'),'Accommodation');
+  await page.locator('.activation-pages a').nth(2).focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('.factory-add').evaluate(el=>el.matches(':focus-visible')||getComputedStyle(el).outlineStyle!=='none'),true);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('select[name=page]');
+  await page.selectOption('[name=page]','gallery');
+  await page.fill('[name=title]','Behind the courtyard');
+  await page.fill('[name=body]','A fictional photo study for a private review.');
+  await page.selectOption('[name=layout]','gallery');
+  await page.click('.activation-form .ga-button');
+  await page.waitForURL('**?page=gallery');
+  assert.equal(await page.locator('.activation-preview img').count(),2);
+  assert.equal(await page.locator('.activation-pages a[aria-current]').textContent(),'04Behind the courtyard');
+  assert.equal(await page.locator('[value=later]').isDisabled(),true);
+  await page.fill('[name=title]','Through the courtyard');
+  await page.click('[value=earlier]');
+  await page.waitForSelector('[name=version][value="3"]',{state:'attached'});
+  await page.reload();
+  assert.equal(await page.locator('.activation-pages a[aria-current]').textContent(),'03Through the courtyard');
+  assert.equal(await page.locator('.activation-preview h2').textContent(),'Through the courtyard');
+  const proof=async layout=>{
+   const currentIndex=page.locator('.activation-pages a[aria-current] span');
+   for(const [width,height] of [[1440,960],[1280,800],[768,1024],[720,900],[390,844],[344,882],[320,700]]){
+    await page.setViewportSize({width,height});await check();
+    await page.locator('.factory-photos img').evaluateAll(images=>Promise.all(images.map(img=>{img.loading='eager';return img.decode()})));
+    assert.equal(await currentIndex.evaluate(el=>el.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(el).lineHeight))),true);
+    assert.deepEqual(await page.locator('main :is(a,button,select,input:not([type=hidden]),textarea,summary)').evaluateAll(els=>els.filter(el=>el.getBoundingClientRect().height<43.9).map(el=>el.tagName)),[]);
+    if([1440,344].includes(width))await screenshot(layout+'-'+width);
+   }
+  };
+  await proof('gallery');
+  await page.selectOption('[name=layout]','immersive');
+  await page.fill('[name=body]','Private review copy for the courtyard study. Check the captions and request approval from the owner before any release.');
+  await page.click('.activation-form .ga-button');
+  await page.waitForSelector('[name=version][value="4"]',{state:'attached'});
+  assert.equal(await page.locator('.activation-preview').getAttribute('data-composition'),'immersive');
+  assert.equal(await page.locator('.factory-review a[href*="page=gallery"]').count(),0);
+  assert.equal(await page.locator('.factory-review a[href*="page=home"]').count(),1);
+  await proof('immersive');
+  await page.setViewportSize({width:1280,height:800});
+  await page.locator('.factory-links a[href="#review"]').click();
+  await screenshot('review-1280');
+  await page.goto(project);
+  await page.locator('.factory-open a').click();
+  await page.waitForURL('**?page=home&proof=4');
+  const savedURL=page.url();
+  assert.equal(await page.locator('[name=csrf]').count(),0);
+  await page.locator('.factory-proof-controls summary').click();
+  await page.selectOption('[name=collection]','alpine');
+  await page.click('.factory-proof-controls button');
+  await page.waitForURL('**&collection=alpine');
+  assert.equal(await page.locator('.activation-preview.alpine').count(),1);
+  const viewports=[[1920,1080],[1440,960],[1280,800],[1024,768],[768,1024],[720,900],[673,841],[390,844],[360,740],[344,882],[320,700],[844,390]];
+  for(const [width,height] of viewports){
+   await page.setViewportSize({width,height});
+   await check();
+   await page.locator('.factory-photos img').evaluate(img=>img.decode());
+   if([1440,720,344].includes(width))await screenshot('proof-'+width);
+  }
+  await page.locator('.activation-pages a[href*="page=rooms"]').click();
+  await page.waitForURL('**?page=rooms&proof=4&collection=alpine');
+  assert.equal(await page.locator('.activation-preview.alpine h2').textContent(),'Accommodation');
+  await page.locator('.factory-proof-controls summary').click();
+  await check();
+  await page.getByRole('link',{name:'Restore saved look'}).click();
+  await page.waitForURL('**?page=rooms&proof=4');
+  assert.equal(await page.locator('.activation-preview.signature').count(),1);
+  await page.getByRole('link',{name:'Return to editor'}).click();
+  await page.waitForURL('**?page=rooms');
+  assert.equal(await page.inputValue('[name=version]'),'4');
+  await page.fill('[name=title]','Rooms and suites');
+  await page.click('.activation-form .ga-button');
+  await page.waitForSelector('[name=version][value="5"]',{state:'attached'});
+  await page.goto(savedURL);
+  assert.equal(await page.locator('.activation-preview').count(),0);
+  assert.equal(await page.locator('h1').textContent(),'Reopen the saved draft.');
+  assert.equal(foundation.getDraft(actor,projects[0].id).collection,'signature');
+  await page.goto(project);
+  await page.getByRole('link',{name:'Open owner report'}).click();
+  await page.waitForURL('**/report');
+  assert.ok(!(await page.locator('main').textContent()).includes('Ivory House'));
+  await page.fill('[name=rate]','45.25');
+  await page.click('.factory-report button');
+  await page.waitForSelector('[name=rate][value="45.25"]');
+  assert.ok((await page.locator('.factory-report ol').textContent()).includes('GEL 22.63–45.25'));
+  assert.equal(page.url(),project+'/report');
+  for(const [width,height] of viewports){
+   await page.setViewportSize({width,height});
+   await check();
+   if([1440,720,344].includes(width)){
+    await page.screenshot({path:join(output,'report-'+width+'.jpg'),fullPage:true,quality:85});
+   }
+  }
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('.factory-report form').isVisible(),false);
+  assert.equal(await page.locator('.factory-report ol').isVisible(),true);
+  await page.emulateMedia({media:'screen'});
+  assert.equal(foundation.getDraft(actor,projects[0].id).version,5);
+  for(const {id} of projects.slice(1)){
+   const unchanged=foundation.getDraft(actor,id);
+   assert.equal(unchanged.version,1);
+   assert.equal(unchanged.pages.length,3);
+  }
+  assert.equal(new Set(projects.map(p=>p.id)).size,3);
+  for(const {id} of projects)assert.throws(()=>foundation.getDraft({userId:'unrelated'},id));
+  assert.deepEqual(failures,[]);
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,automatedFormMs:durations}));
+ }finally{
+  await browser?.close();
+  server?.close();
+  await rm(dir,{recursive:true,force:true});
+ }
+}
+run().catch(e=>{console.error(e);process.exitCode=1});
