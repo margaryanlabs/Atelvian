@@ -162,3 +162,7 @@ Provide an owner-only release candidate with the approved G12 site, G20 checks a
 ### SOV-05 · G22 Website history · #47
 
 Allow owners to compare any saved site with the current private draft and inspect the selected design under current permissions. Restore by appending an audited version through the existing property lock and draft save boundary. Preserve G16 reporting, earlier versions, G03 working-profile history, G12 approval scope, G20 evidence and G21 revocation. Never revive release authority or overwrite newer work. Keep public recovery, G23 activation, G24 optional AI, SOV-13 and SOV-24A requirements in force.
+
+### SOV-05 · G23 Private activation · #48
+
+Use the persistent owner role and current scoped invitation to register a property for free preview. Reuse MERIDIAN limits, manual terms and founder audit. Require independent verification of agreement, contacts, commercial rights, price and module tests before considering live activation. Keep the G19 offer, G20 quality evidence, G21 release, G22 recovery, founder decisions, payment and provisioning independent. Preserve G24 as optional AI later. Continue the native ARCHITECT work and retain SOV-10–13 and SOV-24A requirements for real identities and operational control.

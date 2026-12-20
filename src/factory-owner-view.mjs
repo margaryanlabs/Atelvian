@@ -1,3 +1,4 @@
+import {activationURL} from './factory-activation.mjs';
 import {qualityURL} from './factory-quality.mjs';
 import {proposalURL} from './factory-proposal.mjs';
 import {revenueURL} from './factory-revenue.mjs';
@@ -37,7 +38,7 @@ function overview(v,url,publishing){
  ${r.total?list([['Ready',r.ready],['Occupied',r.occupied],['Awaiting inspection',r.inspection],['Needs cleaning',r.dirty]]):'<p>No registered rooms. Readiness is unavailable.</p>'}</section>
  <section><h2>Service pulse</h2><p>Property-wide tasks · Overdue tasks are included in open tasks.</p>
  ${list([['Open',s.open],['Overdue',s.overdue],['Completed',s.completed],['Cancelled',s.cancelled]])}</section></div>
- <div class="closing">${link(revenueURL(v.base,v.version),'Revenue Intelligence')}${link(url('property'),'Review website and guest guide')}${publishing?link(publishing,'Publishing'):''}${link(v.base+'/report','Open owner report')}${link(proposalURL(v.base,v.version,{lang:v.locale==='ru'?'ru':'en'}),'Hotel proposal')}</div>`;
+ <div class="closing">${link(revenueURL(v.base,v.version),'Revenue Intelligence')}${link(url('property'),'Review website and guest guide')}${publishing?link(publishing,'Publishing'):''}${v.profileActive?link(activationURL(v.base,v.version),'Activation'):''}${link(v.base+'/report','Open owner report')}${link(proposalURL(v.base,v.version,{lang:v.locale==='ru'?'ru':'en'}),'Hotel proposal')}</div>`;
 }
 function reservations(v,url){
  const ledger=status=>url('reservations',status);
@@ -57,7 +58,7 @@ function property(v,publishing){
  <section><h2>Hotel profile</h2><p>${v.profileActive?'Current approvals for this private project.':'No active private profile. Approved details are unavailable.'}</p>
  ${list([['Design collection',v.design],['Room categories',v.categories||'Not supplied'],['Contact methods',v.contacts||'Not supplied']])}
  ${v.profileActive?link(v.base+'/profile','Review hotel profile'):''}${link(guestURL(v.base,v.version,v.locale??'en'),'Open guest guide')}</section></div>
- <div class="closing">${link(qualityURL(v.base,v.version),'Quality review')}${publishing?link(publishing,'Publishing'):''}${link(v.base+'/report','Open owner report')}${link(v.base,'Return to editor')}</div>`;
+ <div class="closing">${link(qualityURL(v.base,v.version),'Quality review')}${publishing?link(publishing,'Publishing'):''}${v.profileActive?link(activationURL(v.base,v.version),'Activation'):''}${link(v.base+'/report','Open owner report')}${link(v.base,'Return to editor')}</div>`;
 }
 
 export function renderOwnerBrief(v,profile,publishing=null){

@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #47](https://github.com/margaryanlabs/Atelvian/pull/47)
+## Current implementation · [Draft #48](https://github.com/margaryanlabs/Atelvian/pull/48)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-activation from #47 at 4afecae. Fetch the exact branch head. Preserve #24–47 and owner amendments at 1e103bb.
+
+* G23 [Private activation](GENESIS_PROFILES.md#g23-private-activation) at 4a5df4a, 50871ff and 21d48e3. Owner overview → Activation. Free preview registration, assigned plan and limits, local expiry, module coverage and independent operator checks. Studio requires an active private profile and current owner role. It cannot assign a plan, accept an offer, collect payment, provision access or release a site.
+* [71 new images and three logs](VISUAL_ACCEPTANCE.md#genesis-private-activation), plus seven G22 comparison frames. Node 22 release 693/693, targeted 12/12, Python media 4/4. Disposable PostgreSQL with 18 migrations and 15 fixtures, 12 Chromium sizes and three Studio hotels. Public Chromium passed 4811/4811 on repeat after six initial 344px Signature failures. A separate 180-click cover run passed. Cause unconfirmed. [Hosted Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50623593477) at 21d48e3 returned startup_failure with zero jobs. WebKit, physical devices, timed operator review and independent acceptance remain open.
+* Next P0 · SOV-06 ARCHITECT. Inspect the twelve existing collection recipes, design-engine, studio-theme-css, architect and architect-studio. Reuse the current tokens, SiteSpec, G11 sections and G12/G13 projections for a versioned theme manifest and compatibility checks. Verify web and guest previews without changes to stays, billing or publication. Keep G24 optional AI later, the G20 acceptance gates, SOV-10 founder authority and SOV-24A shared controls separate. No provider or live activation.
+
+## Parent implementation · [Draft #47](https://github.com/margaryanlabs/Atelvian/pull/47)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-history from #46 at 7754879. Fetch the exact branch head. Preserve #24–46 and owner amendments at 1e103bb.
 

@@ -41,6 +41,8 @@ async function run(){
     {id:randomUUID(),kind:'cleaning',room:'207',version:3,status:'accepted'}
    ]};
   }
+  if(action==='billing.get')return {enrolled:false,version:0,plan:'preview',state:'preview',effectiveState:'preview',
+   billingMode:'manual_candidate',limits:{roomLimit:0,features:[]}};
   if(action==='owner.access')return foundation.getPropertyRole(actor,propertyId)==='owner';
   if(action==='owner.revenue'){
    assert.equal(foundation.getPropertyRole(actor,propertyId),'owner');
@@ -440,6 +442,19 @@ async function run(){
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
     await check();
    }
+   for(const suffix of ['','&view=checks']){
+    await page.goto(url+'/activation?version='+snapshot.version+suffix);
+    assert.equal(await page.locator('body.activation.'+snapshot.collection).count(),1);
+    const text=await page.locator('main').textContent();
+    assert.ok(text.includes(hotel.dna.name));
+    for(const [j,other] of projects.entries())if(i!==j)assert.ok(!text.includes(other.dna.name));
+    for(const width of [1440,1280,768,720,390,344,320]){
+     await page.setViewportSize({width,height:880});
+     await check();
+    }
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+    await check();
+   }
    await page.goto(url+'/history?version='+snapshot.version);
    assert.equal(await page.locator('body.history.'+snapshot.collection).count(),1);
    assert.equal(await page.locator('.timeline li').count(),snapshot.version);
@@ -662,7 +677,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,qualityViews:4,publishingViews:3,historyHotels:projects.length,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,qualityViews:4,publishingViews:3,activationHotels:projects.length,historyHotels:projects.length,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();
