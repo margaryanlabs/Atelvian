@@ -57,3 +57,5 @@
 - ALPHA SOV-06 · ARCHITECT · feature/sovereign-architect from #48 at 9c34f05. Versioned theme manifest and synchronized private G12/G13 projections. Preserve active profile bindings and G21 evidence.
 
 - #49 through 096a445. Studio comparison, MERIDIAN-covered owner review, audited private save and G22 recovery verified in isolation. Continue the profile-bound collection transition in SOV-06. No authority over production or unrelated properties.
+
+- ALPHA SOV-06 · feature/sovereign-architect-transitions from #49 at 1d613e9. One effective collection follows the current saved draft. The private operator can authorize use of that profile with an additional reviewed recipe. Keep G03 selection, G12 copy, G21 release and G22 recovery independent.
