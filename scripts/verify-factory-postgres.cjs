@@ -40,7 +40,7 @@ async function exercise({id,db}){
  const pools={};
  let browser,server,studio,unity;
  try{
-  for(const role of ['identity','foundation','operations']){
+  for(const role of ['identity','foundation','operations','commercial']){
    const user='qa_factory_'+role;
    execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
     input:`CREATE ROLE ${user} LOGIN NOINHERIT NOBYPASSRLS; GRANT atl_${role}_executor TO ${user};`});
@@ -424,6 +424,12 @@ async function exercise({id,db}){
   console.log('PASS · G17 · 501 additional requests leave confirmed totals intact beyond the 500-row owner preview');
   const oldRelease=await require('./verify-factory-publishing.cjs')({page:await page.context().newPage(),other,url,origin,get,save,
    property,fixture,firstReview,factoryProfiles});
+  if(process.env.FACTORY_ACTIVATION_QA){
+   const output=process.env.FACTORY_ACTIVATION_QA;
+   await mkdir(output,{recursive:true});
+   await page.goto(url+'/owner?version=16&view=property');
+   await require('./factory-viewport.cjs')(page,output,null).capture('entry');
+  }
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
   const audit=()=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-c',
    `select action from atl_private.audit_events where property_id='${propertyId}' and action like 'site.restored:%' order by created_at`],{encoding:'utf8'}).trim();
@@ -444,7 +450,11 @@ async function exercise({id,db}){
   assert.equal((await other.page.request.get(url+'/history?version='+initial.version)).status(),403);
   assert.deepEqual(await get('site.get'),initial);
   console.log('PASS · G22 · lost ownership after comparison blocks restoration while session remains valid');
+  const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
+  await require('./verify-factory-activation.cjs')({page:await page.context().newPage(),url,origin,access,save,fixture,
+   other,property,sql,owner,factoryProfiles,firstReview,issue,application,foundationPool:pools.foundationPool});
   await application.revokeSession(session.token);
+  assert.equal((await page.request.get(url+'/activation?version=19')).status(),403);
   assert.equal((await page.request.get(historyPath)).status(),403);
   assert.equal((await page.request.get(publishing)).status(),403);
   for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',url+'/revenue?version=12',url+'/proposal?version=12',url+'/quality?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);

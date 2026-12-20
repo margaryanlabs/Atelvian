@@ -59,8 +59,8 @@ test('guarded MERIDIAN enrollment takes both transaction locks before the versio
  const bridge=createFoundationBridge({connect:async()=>({release(){},async query(sql){
   queries.push(sql);return {rows:[]};
  }})});
- const input={confirm:true,version:8,expiresAt:expires,scope:brief().scope},actor={userId:randomUUID()};
- for(const change of [{plan:'professional'},{confirm:false},{version:0},{scope:'x'},{expiresAt:-1}])
+ const input={recheck:async()=>true,confirm:true,version:8,expiresAt:expires,scope:brief().scope},actor={userId:randomUUID()};
+ for(const change of [{recheck:true},{plan:'professional'},{confirm:false},{version:0},{scope:'x'},{expiresAt:-1}])
   assert.throws(()=>bridge.enroll(actor,id,{...input,...change}));
  assert.equal(queries.length,0);
  await assert.rejects(bridge.enroll(actor,id,input));

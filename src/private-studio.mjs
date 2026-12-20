@@ -1,3 +1,5 @@
+import {activationRequest} from './factory-activation-http.mjs';
+import {activationCSS} from './factory-activation-view.mjs';
 import {historyRequest} from './factory-history.mjs';
 import {historyCSS} from './factory-history-view.mjs';
 import {publishingRequest} from './factory-publishing-http.mjs';
@@ -185,12 +187,14 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue|proposal|quality|publishing|history))?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue|proposal|quality|publishing|history|activation))?$/i.exec(path);
   const actor=async()=>(await application.resolveStaff(session.raw)).userId;
   const versions=/^\/studio\/project\/([a-f0-9-]{36})\/versions(?:\/([a-f0-9]{64})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(versions&&isId(versions[1]))return versionRequest({req,res,parsed,session,origin,call,actor,factoryProfiles,adoption:factoryAdoption,match:versions,send,failure,shell,redirect});
   const intakeMatch=/^\/studio\/project\/([a-f0-9-]{36})\/intake(?:\/([a-f0-9]{32})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(intakeMatch&&isId(intakeMatch[1]))return intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake:intakeFor(intakeMatch[1]),actor:factoryAdoption?.enabled(intakeMatch[1])?actor:null,match:intakeMatch,send,failure,shell,redirect});
+  const activation=form=>activationRequest({id:project[1],call,profiles:factoryProfiles,params:parsed.searchParams,
+   form,csrf:session.csrf,res,send,failure,redirect});
   const history=form=>historyRequest({id:project[1],call,profiles:factoryProfiles,params:parsed.searchParams,
    form,csrf:session.csrf,res,send,failure,redirect});
   const publishing=form=>publishingRequest({id:project[1],call,actor,profiles:factoryProfiles,store:factoryPublishing,
@@ -230,6 +234,11 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }catch{return failure(403,'Guest guide unavailable.')}
   };
   if(req.method==='GET'){
+   if(path==='/studio/activation.css'){
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
+    return res.end(activationCSS);
+   }
+   if(project?.[2]?.toLowerCase()==='/activation'&&isId(project[1]))return activation(null);
    if(path==='/studio/history.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
     return res.end(historyCSS);
@@ -346,7 +355,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     return failure(404,'Page not found.');
    }catch{return failure(403,'Project unavailable.')}
   }
-  if(req.method!=='POST'||(path!=='/studio/create'&&!(['/save','/report','/sections','/guest','/revenue','/publishing','/history'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
+  if(req.method!=='POST'||(path!=='/studio/create'&&!(['/save','/report','/sections','/guest','/revenue','/publishing','/history','/activation'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
   if(req.headers.origin!==origin)return failure(403,'Request not authorized.');
   if((req.headers['content-type']??'').split(';')[0]!=='application/x-www-form-urlencoded')return failure(415,'Use the studio form.');
   try{
@@ -357,6 +366,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     const r=await call('hotel.onboard',null,parseCreation(f));if(!isId(r?.property?.id)||r.state!=='private_draft')throw Error('Creation not confirmed');
     return redirect('/studio/project/'+r.property.id);
    }
+   if(project[2]?.toLowerCase()==='/activation')return activation(f);
    if(project[2]?.toLowerCase()==='/history')return history(f);
    if(project[2]?.toLowerCase()==='/publishing')return publishing(f);
    if(project[2]?.toLowerCase()==='/revenue')return revenue(f);
