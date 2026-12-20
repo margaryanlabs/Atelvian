@@ -14,7 +14,8 @@
 .revenue section,.revenue .period{border-top:1px solid var(--line)}
 .revenue .period,.revenue .pair{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25em 1em}
 .revenue .period{padding:.65rem 0}
-.revenue .period strong,.comparison .eyebrow{text-wrap:balance}
+.revenue .period strong,.comparison .eyebrow,.simulator .breakdown>.pair+p{text-wrap:balance}
+.revenue .period time{display:inline-block;max-width:100%}
 .revenue .period details[open]{width:100%}
 .revenue summary{font-weight:600}
 .revenue summary:hover{text-decoration:underline}

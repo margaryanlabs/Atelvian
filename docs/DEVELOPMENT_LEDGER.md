@@ -442,3 +442,7 @@ Extracted the existing L16 shift points and 30-day convention. Private scenarios
 ### SOV-05 · G18 · private scenario comparison in #43
 
 From 414662b, integrated the owner comparison with G17, including transfer, custom shifts, costs, plan mode, reset, scope checks and keyboard disclosures. The first Chromium comparison exposed an asymmetric one-cent difference relative to the displayed base. Differences now use displayed amounts. Added a regression for a floating residual at monthly break-even that could produce an incorrect payback date. The formula and pricing remain unchanged. Targeted revenue and scenario tests 14/14, Node 22 release 649/649. Final browser pass and evidence follow.
+
+### SOV-05 · G18 · comparison evidence
+
+Rechecked 4093e06 and corrected the wrap inside a date at 344 px. The Chromium harness verifies each date occupies one line at that width. Compared G17 and G18 with identical monthly inputs. Captured [35 final screens, one intermediate and two logs](VISUAL_ACCEPTANCE.md#genesis-scenario-simulator). Release 649/649 on Node 22.24.0, Python 4/4, public Chromium 4811/4811, private Chromium on three studio projects, isolated PostgreSQL 18 migrations and 15 fixtures. No physical Fold, WebKit or operator sign-off. [Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50589324832) returned startup_failure with zero jobs on 4093e06.

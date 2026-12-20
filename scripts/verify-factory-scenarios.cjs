@@ -25,6 +25,13 @@ module.exports=async function verifyScenarios({page,path,manager,other,start,end
  assert.equal(await page.locator('[name=fixed]').inputValue(),fields.fixed);
  assert.doesNotMatch(page.url(),/csrf|basis|setup|shift|commission/);
  assert.equal(await page.locator('script,iframe,form[method=post] input[name=ota]').count(),0);
+ await page.setViewportSize({width:344,height:882});
+ assert.deepEqual(await page.locator('.period time').allInnerTexts(),[start,end]);
+ assert.ok(await page.locator('.period time').evaluateAll(days=>days.every(el=>{
+  const range=document.createRange();
+  range.selectNodeContents(el);
+  return range.getClientRects().length===1;
+ })));
  await capture('comparison');
  await page.locator('.breakdown summary').nth(1).press('Enter');
  assert.match(await page.locator('.breakdown details[open]').innerText(),/GEL 263.00[\s\S]*0.44 months/);

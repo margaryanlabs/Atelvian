@@ -17,7 +17,8 @@ const bookings=n=>n+(n===1?' booking':' bookings');
 const meter=(value,max,label)=>max>0?`<meter aria-label="${e(label)}" min="0" max="${max}" value="${value}">${percent(value/max)}</meter>`:'';
 
 function period(v){
- return `<div class="period"><strong>${v.from?'Arrivals · '+e(v.from)+(v.from===v.to?'':' through '+e(v.to)):'All arrival dates'}</strong>
+ const day=d=>'<time>'+e(d)+'</time>';
+ return `<div class="period"><strong>${v.from?'Arrivals · '+day(v.from)+(v.from===v.to?'':' through '+day(v.to)):'All arrival dates'}</strong>
  <details><summary>Change dates</summary><form method="get" action="${e(v.base)}/revenue">
  ${hidden('version',v.version)}${hidden('view',v.view)}
  <label>First arrival<input type="date" name="from" value="${e(v.from)}" required></label>
