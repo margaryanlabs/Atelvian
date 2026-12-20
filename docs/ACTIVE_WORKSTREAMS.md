@@ -40,3 +40,4 @@
 - #43 through c1cab2a. Private G18 comparison and device evidence recorded. Keep #42 intact. G19 Proposal next.
 
 - ALPHA SOV-05 · G19 Proposal · feature/sovereign-factory-proposal from #43 at 3c3b8da. Owner review and separate public comparison. No sales delivery, acceptance, billing, activation or deployment.
+- #44 through f33e421. Preserve #43, G19 separate owner disclosure and public price comparison. G20 QA next.

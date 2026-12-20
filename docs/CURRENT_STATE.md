@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #43](https://github.com/margaryanlabs/Atelvian/pull/43)
+## Current implementation · [Draft #44](https://github.com/margaryanlabs/Atelvian/pull/44)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-proposal from #43 at 3c3b8da. Fetch the exact branch head. Preserve #24–43 and owner amendments at 1e103bb.
+
+* G19 [Private hotel proposal](GENESIS_PROFILES.md#g19-private-hotel-proposal) at bc8ae09, 90a68c7 and f33e421. EN/RU owner terms use explicit offer prices and a separate, issuance-bound per-language permission. Public USD comparison, operating currency, G18 inputs and entitlements remain independent. No acceptance, outreach, payment, provider call or activation.
+* [37 screenshots and two logs](VISUAL_ACCEPTANCE.md#genesis-private-hotel-proposal). Node 22 release 657/657, Python 4/4, public Chromium 4811/4811, three studio hotels and twelve viewport sizes. Disposable PostgreSQL 18 migrations and 15 fixtures. [GitHub Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50593979383) on f33e421 returned startup_failure with zero jobs. Hardware and operator acceptance remain open.
+* G20 QA next. Reuse inspectSite, the studio structural review, G12 page approvals, profile permissions, G14 access checks and the existing Chromium and disposable PostgreSQL harnesses. Consolidate per-hotel checks with actionable links. Separate automated checks from visual approval, rights, timed operator review and recipient eligibility. Retain the under-15-minute prepared-assets target and four device classes, G21–24 and SOV-13. Do not publish or activate.
+
+## Parent implementation · [Draft #43](https://github.com/margaryanlabs/Atelvian/pull/43)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-scenarios from #42 at 7450feb. Fetch the exact branch head. Preserve #24–42 and owner amendments at 1e103bb.
 
