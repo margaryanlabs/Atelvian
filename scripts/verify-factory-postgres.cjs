@@ -38,7 +38,7 @@ async function exercise({id,db}){
  const {fixtureProfile}=await import('./fixtures/genesis/profile.mjs');
  const root=await mkdtemp(join(tmpdir(),'genesis-db-'));
  const pools={};
- let browser,server,studio;
+ let browser,server,studio,unity;
  try{
   for(const role of ['identity','foundation','operations']){
    const user='qa_factory_'+role;
@@ -54,11 +54,13 @@ async function exercise({id,db}){
   const cookies=createSessionCookies({key:randomBytes(32).toString('base64url')});
   const key=join(root,'key.pem'),cert=join(root,'cert.pem');
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',key,'-out',cert],{stdio:'ignore'});
-  const app=createServer({privateStudio:(req,res)=>studio(req,res)});
+  const app=createServer({unity:(req,res)=>unity(req,res),privateStudio:(req,res)=>studio(req,res)});
   server=tls({key:await readFile(key),cert:await readFile(cert)},app.listeners('request')[0]);
   server.listen(0,'127.0.0.1');await once(server,'listening');
   const origin='https://127.0.0.1:'+server.address().port;
-  const deps={origin,application,resolveSession:cookies.resolveStaffSession,newRequestId:randomUUID};
+  const deps={origin,application,teamEnabled:true,resolveSession:cookies.resolveStaffSession,newRequestId:randomUUID};
+  const {createUnity}=await import('../src/unity-workspace.mjs');
+  unity=createUnity({application,origin,resolveStaffSession:cookies.resolveStaffSession,resolveGuestSession:cookies.resolveGuestSession});
   studio=createPrivateStudio(deps);
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium'});
   async function owner(){
@@ -308,6 +310,13 @@ async function exercise({id,db}){
   assert.equal((await reviewer.request.get(stagedPhoto)).status(),403);
   assert.equal((await other.page.request.get(versions)).status(),403);
   await require('./verify-factory-owner.cjs')({application,session,manager,other,propertyId,page:await page.context().newPage(),url});
+  const worker=await owner(),technician=await owner();
+  for(const [actor,role] of [[worker,'housekeeping'],[technician,'maintenance']]){
+   execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
+    input:`INSERT INTO atl_private.memberships(org_id,user_id,property_id,role)
+     SELECT org_id,'${actor.userId}',id,'${role}' FROM atl_private.properties WHERE id='${propertyId}';`});
+  }
+  await require('./verify-factory-staff.cjs')({application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url,reopen:()=>createPersistentApplication(pools)});
   await application.revokeSession(manager.session.token);
   assert.equal((await reviewer.request.get(versions)).status(),403);
   await page.check('[name=confirm]');
@@ -322,10 +331,11 @@ async function exercise({id,db}){
   const review=await (await page.request.get(url+'/profile')).text();
   assert.match(review,/qa-signature@example.org/);
   assert.doesNotMatch(review,/proposed@example.org|winter garden|GEL 610/);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
   await require('./verify-factory-sections.cjs')({page,other:other.page,origin,url,get,fixture});
   await require('./verify-factory-guest.cjs')({page,other:other.page,url,origin,get,fixture});
   const current=await get('site.get');
+  assert.equal((await page.request.get(url+'/staff?version='+before.version)).status(),409);
   assert.equal((await page.request.get(url+'/owner?version='+before.version)).status(),409);
   await page.goto(url+'/owner?version='+current.version);
   assert.equal(await page.locator('.balances').count(),1);
@@ -335,7 +345,7 @@ async function exercise({id,db}){
   assert.deepEqual(await get('site.get'),current);
   console.log('PASS · G14 · stale dashboard denied, withdrawn profile photo omitted, unchanged SiteSpec');
   await application.revokeSession(session.token);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
   console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, bilingual story, amenities, category photo and copy, logo, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{

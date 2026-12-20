@@ -58,3 +58,7 @@ Keep the private status and version visible above the hotel mark and language co
 ## Private owner overview
 
 Use the saved collection's paper, ink and primary surface. Place one authorized establishing image beside the hotel name and local snapshot time. Keep a text-only opening if the grant disappears. Align confirmed value, cash and balance in one band. On narrow screens keep values adjacent to their labels when space permits and let each pair wrap independently. In an empty hotel use a short setup prompt in place of blank metrics. Show measured zero separately. Use the shared Owner Command table, visible row labels on small screens and one keyboard path across the filter and page links. Separate setup figures from operating counts and distinguish current tasks from the reservation window.
+
+## Staff service queue
+
+Put the hotel and authorized scope first, then the status counts and service filters. Group requests by open work and history, using one row per request with the service, room, state and available action. Move the control below the task on narrow screens. Require deliberate member selection. Use the existing service progress component with an explicit current step. Avoid repeating the same status directly above it. Keep worker tabs together and let them wrap when text is enlarged. Use text labels for actions and visible keyboard focus. Preserve the private preview label and avoid photography or decorative movement that competes with room and service details.

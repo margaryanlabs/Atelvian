@@ -380,3 +380,19 @@ Replaced the empty money columns with a setup link and an explanation. Kept genu
 ### SOV-05 · Draft #39 handoff from 9d85249
 
 [42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-owner-overview). Node 22 release 608/608, media 4/4, public Chromium 4811/4811, three fictional studio projects and disposable PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50520558296) returned startup_failure with zero jobs. All 43 evidence paths checked. The existing UNITY workspace uses a property queue for management and assigned tasks for workers. Retain that separation for G15. No merge, deployment, third-party integration, paid service or real guest data.
+
+### SOV-05 · G15 from a74c873
+
+Reused UNITY property and assigned task scopes, FLOW transitions and the existing service progression. Added bounded service and queue selections plus an allowlisted preview without task, worker or stay identifiers. Targeted model and UNITY checks passed 5/5. Captured the existing team route on the parent implementation with three synthetic guest requests. The browser's native assign form returned 403 in the TLS harness. Verify the same-origin form policy and retain origin, CSRF and database checks.
+
+### G15 · UNITY browser integration on 797320e
+
+Mounted Staff preview from the authenticated editor and the new service queue at the original team route. Kept database functions, role policies and task transitions unchanged. Scoped Referrer-Policy to same-origin on UNITY to allow native same-site forms to supply the exact Origin required by the server. Tested a separate stay cookie, guest requests, manager assignment, worker acceptance, DND denial, completion, guest refresh and rating through TLS. Wrong department, stale version, missing CSRF authorization and foreign origin denied. Three synthetic hotel previews reflowed at 200% text. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50561566509) ended at startup before any jobs.
+
+### G15 · Visual and workflow review after e7c6915
+
+Moved the member warning above assignments, showed eligible department counts in the preview and removed duplicate step labels. The first narrow history frame split a word. Verified the revised 320 px layout and all four status labels at normal and double text size. Added a wrapping regression check. A new persistent application instance read the completed task after guest feedback. The database and connection pools remained running. Tested manager, housekeeping, maintenance, owner, unrelated staff identity and a separate guest stay. [43 images and two logs](VISUAL_ACCEPTANCE.md#genesis-staff-workspace). Local release 613/613, media 4/4, public Chromium 4811/4811, three studio hotels, disposable database 18 migrations and 15 fixtures. [Hosted workflow](https://github.com/margaryanlabs/Atelvian/actions/runs/50561924091) could not start.
+
+### SOV-05 · Draft #40 handoff from 14928ba
+
+[43 screenshots and TLS logs](VISUAL_ACCEPTANCE.md#genesis-staff-workspace). Node 22 release 613/613, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50562260865) returned startup_failure with zero jobs. All 45 evidence paths verified. G16 next. Extend the existing private growth report, Growth Passport, ownerActions and offline PROMPTENCE port. Check the #29–30 implementation and PROMPTENCE_INTEGRATION before adding missing hotel-specific observations or action history. Preserve source provenance, authorization and unavailable metrics. Keep G17 economics and SOV-13 runtime acceptance distinct. No merge, production deployment, external identity issuance, provider calls or new paid service.
