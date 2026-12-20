@@ -409,6 +409,21 @@ async function run(){
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
     await check();
    }
+   for(const view of ['overview','pages','profile','evidence']){
+    await page.goto(url+'/quality?version='+snapshot.version+'&view='+view);
+    assert.equal(await page.locator('body.quality.'+snapshot.collection).count(),1);
+    const content=await page.locator('body').innerText();
+    assert.ok(content.includes(hotel.dna.name));
+    assert.doesNotMatch(content,/audit-token|private-ref|@example.org|Professional/);
+    for(const [j,other] of projects.entries())if(i!==j)assert.ok(!content.includes(other.dna.name));
+    if(view==='evidence')await page.locator('summary').press('Enter');
+    for(const width of [1440,1280,768,720,390,344,320]){
+     await page.setViewportSize({width,height:880});
+     await check();
+    }
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+    await check();
+   }
    for(const view of ['proposal','plans']){
     await page.goto(url+'/proposal?version='+snapshot.version+'&view='+view+'&lang=ru');
     assert.equal(await page.locator('body.proposal.'+snapshot.collection).count(),1);
@@ -602,11 +617,13 @@ async function run(){
   await page.goto(project+'/website?page=home&version=5');
   assert.equal(await page.locator('.opening.type-only').count(),1);
   assert.equal(await page.locator('img').count(),0);
+  await page.goto(project+'/quality?version=5&view=evidence');
+  assert.equal(await page.locator('textarea').count(),0);
   now+=60000;
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,qualityViews:4,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

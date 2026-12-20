@@ -28,15 +28,18 @@ export function prepareQualityReview(hotel,draft,profile){
 }
 export function qualityObservations(expected,record,now){
  const pending={status:'pending',results:{}};
- if(!expected||!record)return pending;
+ if(!expected)return pending;
  const invalid={status:'invalid',results:{}};
- if(!timestamp(now)||!['schemaVersion','kind','propertyId','version','scope'].every(k=>record[k]===expected[k])||
+ if(!record||!timestamp(now)||!['schemaVersion','kind','propertyId','version','scope'].every(k=>record[k]===expected[k])||
     !timestamp(record.expiresAt)||record.expiresAt>expected.expiresAt||record.expiresAt<=now||
-    !record.checks||Object.keys(record.checks).some(k=>!ids.includes(k)))return invalid;
+    !record.checks||typeof record.checks!=='object'||Array.isArray(record.checks)||
+    Object.keys(record.checks).some(k=>!ids.includes(k)))return invalid;
  const results={};
  for(const key of ids){
   const row=record.checks[key];
-  if(!row||row.result==='pending')continue;
+  if(row===undefined)continue;
+  if(!row||typeof row!=='object'||Array.isArray(row))return invalid;
+  if(row.result==='pending')continue;
   if(!reference(row.evidence)||!timestamp(row.checkedAt)||row.checkedAt>now)return invalid;
   if(key==='timing'){
    if(row.result!=='measured'||row.prepared!==true||!timestamp(row.startedAt)||!timestamp(row.finishedAt)||

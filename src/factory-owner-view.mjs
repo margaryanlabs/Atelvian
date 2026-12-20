@@ -1,3 +1,4 @@
+import {qualityURL} from './factory-quality.mjs';
 import {proposalURL} from './factory-proposal.mjs';
 import {revenueURL} from './factory-revenue.mjs';
 import {readFile} from 'node:fs/promises';
@@ -56,7 +57,7 @@ function property(v){
  <section><h2>Hotel profile</h2><p>${v.profileActive?'Current approvals for this private project.':'No active private profile. Approved details are unavailable.'}</p>
  ${list([['Design collection',v.design],['Room categories',v.categories||'Not supplied'],['Contact methods',v.contacts||'Not supplied']])}
  ${v.profileActive?link(v.base+'/profile','Review hotel profile'):''}${link(guestURL(v.base,v.version,v.locale??'en'),'Open guest guide')}</section></div>
- <div class="closing">${link(v.base+'/report','Open owner report')}${link(v.base,'Return to editor')}</div>`;
+ <div class="closing">${link(qualityURL(v.base,v.version),'Quality review')}${link(v.base+'/report','Open owner report')}${link(v.base,'Return to editor')}</div>`;
 }
 
 export function renderOwnerBrief(v,profile){

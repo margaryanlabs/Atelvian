@@ -476,3 +476,7 @@ After 90a68c7, moved fragment focus from the full panel to the comparison captio
 ### SOV-05 · G20 · quality checks from 6236ab3
 
 Reused inspectSite, Growth Passport, G12 composition and G13 guide facts. Grouped one finding per cause and page, distinguishing hidden placements from unavailable material and links omitted in reviewed mode. Added a separate optional operator record bound to the effective profile, hotel and exact saved draft. No publication or activation authority. Targeted Node 22 quality, profile, review and website tests 31/31. The first complete-copy fixture used an older draft and correctly withheld the review. Corrected the fixture to read the matching version. Studio integration and browser evidence follow.
+
+### SOV-05 · G20 · private studio · Draft #45
+
+Integrated 33ea8a9 with the structural review and G14 owner overview. Four views cover priority and repair links, G12 page composition, G13 language coverage and independent observations. The first disposable PostgreSQL pass checked 18 migrations, 15 fixtures, roles, withdrawal and 12 viewport sizes. After inspecting the first screenshots, separated the two studio links and added a spacing assertion. Rejected malformed observation rows even beside a valid pass. Node 22 release checks after the fixes passed 667/667. No dependency or schema changes.

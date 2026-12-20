@@ -118,3 +118,44 @@ test('quality URLs reject ambiguous selections, stale versions and forged eviden
  assert.equal(read('version=4&view=overview&filter=review').filter,'review');
  assert.equal(qualityURL('/studio',4,'profile'),'/studio/quality?version=4&view=profile');
 });
+
+import {renderQuality} from '../src/factory-quality-view.mjs';
+test('rendered filters preserve counts and scope, escape draft labels and never display evidence references',async t=>{
+ const f=await setup(t),profile=await f.inspect();
+ const d=structuredClone(draft);
+ d.pages[0].title='<script>PRIVATE</script>';
+ const template=prepareQualityReview(hotel,d,profile);
+ const record=structuredClone(template);
+ record.checks.desktop={result:'pass',checkedAt:at,evidence:'PRIVATE REFERENCE'};
+ const v=qualityReport(hotel,d,profile,qualityObservations(template,record,at));
+ const render=(view,filter='all')=>renderQuality(v,{view,filter},profile,false,template);
+ const blockers=render('overview','blocker');
+ assert.match(blockers,/&lt;script&gt;PRIVATE/);
+ assert.equal((blockers.match(/<li>/g)??[]).length,3);
+ assert.doesNotMatch(blockers,/Owner overview|<script|<form|QA fixture|example.org|bookingUrl/);
+ const evidence=render('evidence');
+ assert.match(evidence,/Pass reported/);
+ assert.doesNotMatch(evidence,/PRIVATE REFERENCE|<script|@example.org|\.webp|A bespoke website/);
+ assert.match(render('pages'),/Copy pending/);
+ assert.match(renderQuality(v,{view:'profile'},profile,true,template),/Owner overview/);
+});
+test('changed copy and other hotel scopes cannot reuse a reported pass',async t=>{
+ const f=await setup(t),profile=await f.inspect();
+ const record=prepareQualityReview(hotel,draft,profile);
+ record.checks.visual={result:'pass',checkedAt:at,evidence:'Reviewed'};
+ const copy=structuredClone(draft);
+ copy.pages[0].body='Different';
+ assert.equal(qualityObservations(prepareQualityReview(hotel,copy,profile),record,at).status,'invalid');
+ assert.throws(()=>prepareQualityReview({...hotel,id:randomUUID()},draft,profile));
+ assert.throws(()=>prepareQualityReview(hotel,draft,{state:'unavailable'}));
+});
+
+test('malformed operator files invalidate the whole observation set',async t=>{
+ const f=await setup(t),expected=prepareQualityReview(hotel,draft,await f.inspect());
+ const desktop={result:'pass',checkedAt:at,evidence:'PRIVATE'};
+ for(const record of [null,...[[],false,'',null,{desktop,phone:false},{desktop,phone:null},{desktop,unknown:{}}]
+  .map(checks=>({...expected,checks}))]){
+  await f.write(record);
+  assert.deepEqual(await f.read(),{status:'invalid',results:{}});
+ }
+});

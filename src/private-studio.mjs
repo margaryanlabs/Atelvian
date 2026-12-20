@@ -1,3 +1,6 @@
+import {qualityReport,qualitySelection,qualityURL,structuralRemedies as remedies} from './factory-quality.mjs';
+import {qualityCSS,renderQuality} from './factory-quality-view.mjs';
+import {prepareQualityReview,qualityObservations} from './factory-quality-review.mjs';
 import {proposalURL,proposalBrief,proposalSelection} from './factory-proposal.mjs';
 import {proposalCSS,renderProposal} from './factory-proposal-view.mjs';
 import {compareShifts} from './factory-scenarios.mjs';
@@ -41,15 +44,8 @@ export function renderProjects(rows,csrf,requestKey,collection=null){
  return shell('Your hotels','<p class="ga-kicker">WELCOME TO YOUR WORKSPACE</p><h1>Your hotels.</h1><div class="activation-projects">'+(cards||'<p>Your first private hotel concept starts here.</p>')+'</div><section class="activation-card"><h2>Create your digital hotel.</h2><p>Create a private draft. This does not publish a website or start a paid subscription.</p><div class="identity-selection">'+(collection?'Your selected direction: '+e(collections.find(c=>c.id===direction).name):'Choose your creative direction below.')+'</div><form method="post" action="/studio/create" class="activation-form">'+hidden('csrf',csrf)+hidden('requestKey',requestKey)+input('name','Hotel name',160)+input('city','City',160)+input('country','Country code (e.g. GE)',2)+input('currency','Currency code (e.g. GEL)',3)+input('timezone','Time zone (e.g. Asia/Tbilisi)',160)+'<label>Rooms<input type="number" name="roomCount" min="1" max="10000" required></label><label>Language<select name="locale">'+options([['en','English'],['ru','Русский'],['ka','ქართული'],['hy','Հայերեն']],'en')+'</select></label><label>Creative direction<select name="collection">'+options(collections.map(c=>[c.id,c.name]),direction)+'</select></label><label class="activation-confirm"><input type="checkbox" name="confirm" value="yes" required> Create a private project for this property.</label>'+submit('Create private hotel')+'</form></section>');
 }
 const layouts=[['editorial','Editorial'],['immersive','Immersive'],['gallery','Gallery']];
-const remedies={
- missing_page:'Add this essential page.',
- unverified_content:'Replace draft text with owner-approved details.',
- duplicate_title:'Give this page a distinct heading.',
- short_content:'Check whether the brief text answers guest questions.',
- long_title:'Consider a shorter heading for search results.'
-};
 const pageURL=(base,slug)=>base+'?page='+encodeURIComponent(slug);
-function review(spec,base,canAdd){
+function review(spec,base,canAdd,version){
  const {audit,checks}=buildGrowthPassport({spec});
  const groups=new Map();
  for(const finding of audit.findings){
@@ -65,7 +61,7 @@ function review(spec,base,canAdd){
  }).join('');
  return '<section class="factory-review" id="review"><p class="ga-kicker">SAVED PAGES · STRUCTURAL CHECK</p><h2>Before going live.</h2>'+
   '<p>Automated checks cannot confirm accuracy, image rights or search visibility. Verify ownership, hotel facts, booking settings, domain and approved publication. Your draft is not publicly accessible.</p>'+
-  link(base+'/report','Open owner report')+
+  '<div class="factory-links">'+link(qualityURL(base,version),'Quality review')+link(base+'/report','Open owner report')+'</div>'+
   (rows?'<ul>'+rows+'</ul>':'<p>No structural issues detected. Owner review is still required.</p>')+
   '<details><summary>Publication requirements</summary><dl>'+checks.map(c=>'<div><dt>'+e(c.title)+'</dt><dd>'+e(c.detail)+'</dd></div>').join('')+'</dl></details></section>';
 }
@@ -133,7 +129,7 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
  return shell(dna.name,heading+'<nav class="activation-pages" aria-label="Website pages">'+tabs+add+'</nav>'+
   '<div class="activation-editor"><div class="factory-proof">'+pagePreview(spec,page,false,profile,dna.currency)+
   '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+(adding?'':link(base+'/sections?page='+page.slug,'Page sections')+link(websiteURL(base,page.slug,draft.version),'Open hotel website')+link(guestURL(base,draft.version,dna.locale??'en'),'Guest guide')+link(staffURL(hotel.id,{version:draft.version}),'Staff preview')+link(growthURL(base,draft.version),'Growth Observatory')+(canOpenOwner?link(ownerURL(base,draft.version),'Owner overview')+link(revenueURL(base,draft.version),'Revenue Intelligence')+link(proposalURL(base,draft.version,{lang:dna.locale==='ru'?'ru':'en'}),'Hotel proposal'):''))+(profile?link(base+'/profile','Review hotel profile'):'')+'</div><p>'+(adding?'Showing an existing page. ':'')+(profile?'Private review only. ':'Images are editorial references. ')+'Save to update the preview.</p>'+
-  sectionStream({page,spec,profile,dna,url:slug=>proofURL(base,slug,draft.version)})+'</div>'+form+'</div>'+review(spec,base,available.length>0));
+  sectionStream({page,spec,profile,dna,url:slug=>proofURL(base,slug,draft.version)})+'</div>'+form+'</div>'+review(spec,base,available.length>0,draft.version));
 }
 export function parseCreation(f){
  if(f.confirm!=='yes'||!isId(f.requestKey)||!collections.some(c=>c.id===f.collection))throw Error('Invalid creation');
@@ -181,7 +177,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue|proposal))?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue|proposal|quality))?$/i.exec(path);
   const actor=async()=>(await application.resolveStaff(session.raw)).userId;
   const versions=/^\/studio\/project\/([a-f0-9-]{36})\/versions(?:\/([a-f0-9]{64})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(versions&&isId(versions[1]))return versionRequest({req,res,parsed,session,origin,call,actor,factoryProfiles,adoption:factoryAdoption,match:versions,send,failure,shell,redirect});
@@ -222,6 +218,10 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }catch{return failure(403,'Guest guide unavailable.')}
   };
   if(req.method==='GET'){
+   if(path==='/studio/quality.css'){
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
+    return res.end(qualityCSS);
+   }
    if(path==='/studio/proposal.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
     return res.end(proposalCSS);
@@ -256,6 +256,18 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     if(project&&project[2]?.toLowerCase()!=='/save'&&isId(project[1])){
      const p=project[1],hotel=await call('hotel.get',p),draft=await call('site.get',p);
      if(hotel?.id!==p||draft?.propertyId!==p)throw Error('Access denied');
+     if(project[2]?.toLowerCase()==='/quality'){
+      if(!(await call('hotel.projects')).some(row=>row.id===p))throw Error('Access denied');
+      const selection=qualitySelection(parsed.searchParams,draft.version);
+      if(selection.status!==200)return failure(selection.status,selection.message);
+      const profile=await factoryProfiles?.inspect(hotel,draft);
+      const template=profile?.state==='active'&&factoryProfiles?.qualityReview?prepareQualityReview(hotel,draft,profile):null;
+      const observations=template?await factoryProfiles.qualityReview(hotel,draft,profile.revision,template):qualityObservations(null);
+      const v=qualityReport(hotel,draft,profile,observations);
+      const owner=await call('owner.access',p)===true;
+      res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+      return send(200,renderQuality(v,selection,profile,owner,template));
+     }
      if(project[2]?.toLowerCase()==='/proposal'){
       if(await call('owner.access',p)!==true)throw Error('Access denied');
       const selection=proposalSelection(parsed.searchParams,draft.version,hotel.dna.locale);

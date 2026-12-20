@@ -312,6 +312,7 @@ async function exercise({id,db}){
   await require('./verify-factory-owner.cjs')({application,session,manager,other,propertyId,page:await page.context().newPage(),url});
   await require('./verify-factory-revenue.cjs')({application,session,manager,other,propertyId,page:await page.context().newPage(),url,get});
   await require('./verify-factory-proposal.cjs')({manager,other,page:await page.context().newPage(),url,get,fixture});
+  await require('./verify-factory-quality.cjs')({manager,other,page:await page.context().newPage(),url,get,fixture});
   await require('./verify-factory-growth.cjs')({manager,other,propertyId,application,url,get});
   const worker=await owner(),technician=await owner();
   for(const [actor,role] of [[worker,'housekeeping'],[technician,'maintenance']]){
@@ -336,10 +337,17 @@ async function exercise({id,db}){
   const review=await (await page.request.get(url+'/profile')).text();
   assert.match(review,/qa-signature@example.org/);
   assert.doesNotMatch(review,/proposed@example.org|winter garden|GEL 610/);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',url+'/revenue?version=12',url+'/proposal?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',url+'/revenue?version=12',url+'/proposal?version=12',url+'/quality?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
   await require('./verify-factory-sections.cjs')({page,other:other.page,origin,url,get,fixture});
   await require('./verify-factory-guest.cjs')({page,other:other.page,url,origin,get,fixture});
   const current=await get('site.get');
+  assert.equal((await page.request.get(url+'/quality?version='+before.version)).status(),409);
+  await page.goto(url+'/quality?version='+current.version+'&view=pages');
+  assert.match(await page.locator('.register li').first().innerText(),/2 unavailable/);
+  assert.match(await page.locator('.register li').first().innerText(),/1 link omitted/);
+  assert.doesNotMatch(await page.content(),/Terrace suite|Morning in the suite|private receipt/);
+  await require('./factory-viewport.cjs')(page,process.env.FACTORY_QUALITY_QA,'.mast nav').capture('withdrawn');
+  console.log('PASS · G20 · old version blocked, two withdrawn sources and one omitted link in the reviewed view');
   const history=await get('growth.history');
   assert.equal(history.length,Math.min(12,current.version));
   assert.equal(history[0].version,current.version);
@@ -394,7 +402,7 @@ async function exercise({id,db}){
   assert.equal(totals(revenueAfter),totals(revenueBefore));
   console.log('PASS · G17 · 501 additional requests leave confirmed totals intact beyond the 500-row owner preview');
   await application.revokeSession(session.token);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',url+'/revenue?version=12',url+'/proposal?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',url+'/revenue?version=12',url+'/proposal?version=12',url+'/quality?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
   console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, bilingual story, amenities, category photo and copy, logo, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{

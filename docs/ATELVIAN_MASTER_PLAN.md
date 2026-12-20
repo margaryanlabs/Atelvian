@@ -150,3 +150,7 @@ Carry G17's owner-entered costs and confirmed cohort into a private, editable co
 ### SOV-05 · G19 Private hotel proposal · #44
 
 Build a versioned owner document using the existing Hotel DNA, SiteSpec and private collection offer. Show only explicitly priced, individually authorized languages under current access. Keep public plan comparisons, billing entitlements, scenarios and recipient acceptance independent. Preserve withdrawal and version checks. Verify EN and RU, keyboard, print styles, compact displays, empty states, manager denial and unchanged site data. Keep G20 device and operator acceptance, G21 publishing, G22 recovery, G23 activation, G24 optional AI and SOV-13 open.
+
+### SOV-05 · G20 Hotel quality review · #45
+
+Reuse the existing structural review, Growth Passport, page composition, guest guide and private profile permissions to locate repairs for one saved hotel version. Retain the original structural panel. Keep operator observations independent and bound to the property, normalized draft, effective profile and expiry. Require separate visual, physical device, rights, facts, recipient and prepared-assets checks. Preserve the strict target below 15 minutes and the original acceptance requirements. G20 has no publication authority. G21 publishing, G22 recovery, G23 activation, G24 optional AI and SOV-13 remain separate.
