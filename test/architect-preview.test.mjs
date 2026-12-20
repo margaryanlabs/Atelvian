@@ -72,3 +72,40 @@ test('strict selection denies stale, duplicate, mismatched and unrelated input',
  assert.equal(architectPreview(hotel,draft,null,new URLSearchParams('version=7')).status,409);
  for(const p of [{...profile,propertyId:randomUUID()},{state:'unavailable'}])assert.throws(()=>preview('',p));
 });
+
+test('private preview escapes copy, omits hidden data and never carries approval into the trial',async()=>{
+ const {renderArchitect}=await import('../src/architect-view.mjs');
+ const altered=structuredClone(draft);
+ altered.pages[0].title='<b>Birch & Lake</b>';
+ const v=architectPreview(hotel,altered,profile,new URLSearchParams('version=8&collection=alpine'));
+ const html=renderArchitect(v,profile,{});
+ assert.ok(html.includes('&lt;b&gt;Birch &amp; Lake&lt;/b&gt;'));
+ assert.doesNotMatch(html,/<b>Birch|Private note|method="post"|name="csrf"/);
+ assert.equal(v.site.switchView,null);
+});
+test('an unchanged review has no confirmation and does not access the billing record',async()=>{
+ const {architectRequest}=await import('../src/architect-http.mjs');
+ const calls=[];
+ const call=async action=>{
+  calls.push(action);
+  return {'hotel.projects':[{id}],'hotel.get':hotel,'site.get':draft}[action];
+ };
+ const response=await architectRequest({id,call,params:new URLSearchParams('version=8&surface=review'),
+  res:{setHeader(){}},send:(status,html)=>({status,html})});
+ assert.equal(response.status,200);
+ assert.match(response.html,/already matches/);
+ assert.doesNotMatch(response.html,/<form/);
+ assert.deepEqual(calls,['hotel.projects','hotel.get','site.get']);
+});
+test('the bridge cannot take a browser-supplied decision, replacement copy or no-op',async()=>{
+ const {saveDesign}=await import('../src/architect-bridge.mjs');
+ const v=preview('&layout=immersive');
+ const decision={version:8,source:v.original,page:'home',layout:'immersive',collection:'signature',grant:1,
+  confirm:true,stamp:'a'.repeat(64),recheck:async()=>true};
+ const write=change=>saveDesign(()=>assert.fail('unexpected SQL'),{},id,{...decision,...change});
+ for(const bad of [JSON.parse(JSON.stringify({...decision,recheck:true})),{confirm:false},{grant:0},{page:'nonexistent'},
+  {layout:v.current.layout},{stamp:'old'},{source:draft},{css:'red'},{title:'new copy'}])
+  assert.throws(()=>write(bad),e=>e.code!=='ERR_ASSERTION');
+ const next=saveDesign((actor,query,args)=>JSON.parse(args[3]),{},id,decision);
+ assert.deepEqual(next,v.proposed);
+});

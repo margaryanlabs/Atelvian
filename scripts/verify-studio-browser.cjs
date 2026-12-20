@@ -327,6 +327,7 @@ async function run(){
    await page.goto(url);
    assert.equal(await page.locator('.factory-photos .profile-photo').count(),1);
    if(i===0)await frames('bound-editor','.profile-photo img');
+   await require('./verify-architect-browser.cjs')({page,url,hotel,projects,draft:foundation.getDraft(actor,hotel.id),first:i===0});
    await page.getByRole('link',{name:'Review hotel profile'}).focus();
    await page.keyboard.press('Enter');
    await page.waitForURL('**/profile');
@@ -661,6 +662,7 @@ async function run(){
   assert.equal(await page.locator('.intake-compare').count(),0);
   assert.equal((await page.request.get(origin+'/studio/project/'+projects[2].id+'/intake')).status(),404);
   await unlink(join(fixtures[0].dir,'access.json'));
+  assert.equal((await page.request.get(project+'/architect?version=5')).status(),403);
   assert.equal((await page.request.get(origin+pendingPhoto)).status(),403);
   assert.equal((await page.request.get(origin+sources[0])).status(),404);
   assert.equal((await page.request.get(compactSource)).status(),404);
@@ -677,7 +679,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,qualityViews:4,publishingViews:3,activationHotels:projects.length,historyHotels:projects.length,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,architectHotels:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,qualityViews:4,publishingViews:3,activationHotels:projects.length,historyHotels:projects.length,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

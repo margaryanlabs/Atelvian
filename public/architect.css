@@ -35,12 +35,14 @@ button{margin:0;max-width:100%;overflow-wrap:anywhere}
 .web header strong{font:400 clamp(1.3rem,3cqw,2rem)/1.15 var(--display);letter-spacing:-.03em}
 .web details[open]{flex:1 0 100%}
 .web nav{margin-block:.5rem}
-.web .composition{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:25rem}
+.web .composition{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);min-height:25rem}
 .letter{padding:4cqw;align-self:center;min-width:0}
 .proof h3{font-size:clamp(1.9rem,5.8cqw,4.5rem);margin:.3em 0 .5em;letter-spacing:-.045em}
 .excerpt{max-width:52ch;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .letter .destination{background:var(--primary);color:var(--on);border:0;padding:.85rem 1rem;margin-top:1.3rem;gap:1em}
 .images{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.75rem;min-height:clamp(22rem,48cqw,36rem)}
+[data-layout=reverse] .composition{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+[data-layout=gallery] .images:has(figure+figure){grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
 [data-layout=reverse] .images{grid-area:1/1}
 [data-layout=type-only] .composition,[data-layout=panorama] .composition,[data-layout=gallery] .composition,[data-layout=immersive] .composition{grid-template-columns:minmax(0,1fr)}
 :is([data-layout=panorama],[data-layout=immersive]) .images{grid-row:1;min-height:0;aspect-ratio:2.45;width:100%}
@@ -76,6 +78,9 @@ dl div{padding-block:.9rem;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){
  .guide-study picture{animation:study-in .6s ease-out both}
  @keyframes study-in{from{transform:scale(1.024)}}
+}
+@media(min-width:41.01rem) and (max-width:75rem){
+ .caption{flex-direction:column;align-items:start;gap:.3rem}
 }
 @media(max-width:65rem){
  .picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 4vw}
