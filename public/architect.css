@@ -10,6 +10,9 @@ h1{font-size:clamp(2.9rem,5.4vw,5.85rem);margin:.18em 0 .22em}
 h2{font-size:clamp(1.85rem,2.45vw,3.4rem)}
 .spread,.caption,.turn,.closing,.specs,.specs>div,.web header,dl div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1.5rem}
 .spread,.heading{padding-block:var(--gap) 2rem}
+.transition{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:var(--gap);padding-bottom:0}
+.transition figure{aspect-ratio:2.2;width:100%}
+.materials{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem 1.25rem;font-size:.94rem;margin-top:1.5rem}
 .turn{gap:.65em;align-self:end;font-variant-numeric:tabular-nums}
 .step{min-width:48px;justify-content:center}
 .step:first-child{transform:rotate(180deg)}
@@ -88,7 +91,7 @@ dl div{padding-block:.9rem;border-bottom:1px solid var(--line)}
  .pair{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 }
 @media(max-width:41rem){
- .pair,.decision{grid-template-columns:minmax(0,1fr)}
+ .pair,.decision,.transition{grid-template-columns:minmax(0,1fr)}
  .turn{margin-left:auto}
  .guide-study>div{padding:1.4rem}
 }

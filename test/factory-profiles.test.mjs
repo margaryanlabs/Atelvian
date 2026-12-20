@@ -257,3 +257,48 @@ test('property story and room copy require independent scoped grants per languag
  await save();
  assert.equal((await inspect()).content,undefined);
 });
+
+test('additional design requires an exact, current operator decision and preserves the base path',async t=>{
+ const {root,dir,slug,profiles,inspect,setTime}=await setup(t);
+ const {prepareDesignReview}=await import('../src/factory-profiles.mjs');
+ const before=await inspect();
+ const next={...draft,collection:'alpine',version:4};
+ const file=join(dir,'studio-design-alpine.json');
+ const check=()=>profiles.inspect(property,next);
+ const raw=await readFile(join(dir,'profile.json'));
+ const pending=await prepareDesignReview(root,slug,id,'alpine');
+ const cli=spawnSync(process.execPath,['scripts/prepare-design-review.mjs',slug,id,'alpine'],{
+  env:{ATELVIAN_COLLECTION_DIR:root},encoding:'utf8'});
+ assert.equal(cli.status,0);
+ assert.deepEqual(JSON.parse(cli.stdout),pending);
+ assert.equal(pending.approved,false);
+ for(const bad of ['signature','../alpine','__proto__'])await assert.rejects(prepareDesignReview(root,slug,id,bad));
+ await assert.rejects(prepareDesignReview(root,slug,'10000000-0000-4000-8000-000000000009','alpine'));
+ await assert.rejects(profiles.designTarget(property,next));
+ const grant={...pending,approved:true,approvedAt:start-1,expiresAt:start+1000,source:'QA ONLY'};
+ const install=patch=>writeFile(file,JSON.stringify({...grant,...patch}),{mode:0o600});
+ for(const patch of [pending,{propertyId:'other'},{profileSha256:'x'},{recipe:'old'},{collection:'coastal'},
+  {base:'nordic'},{expiresAt:null},{expiresAt:start},{approvedAt:start+1},{source:''},{approved:1}]){
+  await install(patch);
+  assert.deepEqual(await check(),{state:'unavailable'});
+ }
+ await install({});
+ const view=await check();
+ assert.equal(view.state,'active');
+ assert.equal(view.expires,start+1000);
+ assert.equal((await profiles.designTarget(property,next)).revision,view.revision);
+ assert.deepEqual(view.rooms,before.rooms);
+ assert.doesNotMatch(JSON.stringify(view),/QA ONLY|profileSha256|recipe/);
+ assert.ok(await profiles.media(property,next,view.revision,'villa'));
+ await install({source:'QA revision'});
+ assert.equal(await profiles.media(property,next,view.revision,'villa'),null);
+ assert.deepEqual(await inspect(),before);
+ setTime(start+1000);
+ assert.equal((await check()).state,'unavailable');
+ assert.equal((await profiles.designTarget(property,draft)).kind,'base');
+ setTime(start);
+ await unlink(file);
+ await symlink(join(dir,'studio-review.json'),file);
+ assert.equal((await check()).state,'unavailable');
+ assert.deepEqual(await readFile(join(dir,'profile.json')),raw);
+});

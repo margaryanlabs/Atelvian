@@ -71,13 +71,19 @@ function summary(v){
   ['Theme manifest','V'+themeManifest.schemaVersion+' · '+v.manifest.slice(0,8)]].map(([k,value])=>`<div><dt>${k}</dt><dd>${e(value)}</dd></div>`).join('')}
  </dl></details></div>`;
 }
-function review(v,{stamp,csrf,message}){
+function review(v,profile,{stamp,csrf,message,target}){
+ const approved=stamp&&target;
+ const photo=approved&&v.site.photos.length?profilePicture(profile,v.site.photos[0]):'';
+ const title=approved?'Switch to '+v.theme.name:'Review design';
  const line=(label,before,after)=>`<div><dt>${e(label)}</dt><dd>${e(before)}${before===after?' · unchanged':`<span> → </span><strong>${e(after)}</strong>`}</dd></div>`;
- return `<section class="heading"><p class="eyebrow">${e(v.site.name)} · V${v.selection.version}</p>
- <h1>Review design</h1><p>${e(v.theme.description)}</p></section>
+ return `<section class="heading${photo?' transition':''}"><div><p class="eyebrow">${e(v.site.name)} · V${v.selection.version}</p>
+ <h1>${e(title)}</h1><p>${e(v.theme.description)}</p>
+ ${approved?`<div class="materials">${swatches}${e(v.theme.materials)}</div>`:''}</div>${photo}</section>
  <div class="decision"><section><h2>Proposed changes</h2><dl>
  ${line('Collection',v.saved.name,v.theme.name)}${line('/'+v.current.slug+' layout',layoutLabels[v.current.layout],layoutLabels[v.chosen])}
  </dl><p>Page copy, sections, rates and guest records stay unchanged.</p>
+ ${approved?`<p>${target.kind==='base'?'Original profile collection':'Approved for this hotel'} · Website and guest guide</p>
+ <p>To undo this change, restore V${v.selection.version} in Website history.</p>`:''}
  ${link(architectURL(v),'Back to preview')}</section>
  <section><h2>Private draft</h2>${stamp?`<p>Saving creates version ${v.selection.version+1}. Review pages and permissions again before staging. Previous candidate links will stop opening.</p>
  <form method="post" action="${e(architectURL(v,{surface:'review'}))}">${hidden('csrf',csrf)}${hidden('stamp',stamp)}
@@ -99,6 +105,6 @@ export function renderArchitect(v,profile,decision){
  <div class="review"><a href="${v.base}">← Studio</a><span>Private draft · V${v.selection.version}</span></div>
  <header class="mast"><a class="identity" href="${v.base}">ATELVIAN <span>Architect</span></a>
  <nav aria-label="Design studio">${tab(false,'Preview')}${tab(true,'Review')}</nav></header>
- <main id="main">${comparing?review(v,decision):pair}</main>
+ <main id="main">${comparing?review(v,profile,decision):pair}</main>
  <footer><p>Design preview only. No live stays, bookings or publication.</p>${link(v.base+'?page='+v.current.slug,'Return to editor')}</footer></body></html>`;
 }

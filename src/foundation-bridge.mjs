@@ -40,7 +40,9 @@ export function createFoundationBridge(pool){
     ORDER BY version DESC LIMIT 12) AS recent`,[id(p)]);
   return structuralHistory(p,rows);
  }
- function save(actor,p,v,spec){return call(actor,'SELECT atl_private.bridge_save_draft($1::uuid,$2::integer,$3::jsonb) AS result',[id(p),version(v),JSON.stringify(normalizeSiteSpec(spec))])}
+ function save(actor,p,v,spec){return call(actor,`SELECT atl_private.bridge_save_draft($1::uuid,$2::integer,$3::jsonb) AS result
+  FROM atl_private.site_versions s WHERE s.property_id=$1::uuid AND s.version=$2::integer
+   AND s.spec->>'collection'=$3::jsonb->>'collection'`,[id(p),version(v),JSON.stringify(normalizeSiteSpec(spec))])}
  function design(actor,p,input){return saveDesign(call,actor,id(p),input)}
  function enroll(actor,p,input={}){
   // Existing internal callers may still request idempotent preview enrollment.

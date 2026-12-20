@@ -1,6 +1,15 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #49](https://github.com/margaryanlabs/Atelvian/pull/49)
+## Current implementation · [Draft #50](https://github.com/margaryanlabs/Atelvian/pull/50)
+
+ALPHA SOV-06 · ARCHITECT · feature/sovereign-architect-transitions from #49 at 1d613e9. Preserve #24–49 and owner amendments. Fetch the exact remote head.
+
+* [Approved collection transitions](ARCHITECT.md#approve-an-additional-collection) at c9f9096, 43123d4, 8bdb3cf and 2bc6d33. A private operator grants one additional recipe for an exact profile. The current owner can switch the website and guest guide in one private draft after checking MERIDIAN coverage. G22 can return to the original with a valid profile even if alternate permission lapses. Pages, rates, stays, G03 selection, billing and invitations remain independent.
+* [49 screenshots and eight logs](VISUAL_ACCEPTANCE.md#architect-approved-collections). Node 22 release 704/704, focused tests 36/36 and media 4/4. Chromium on three Studio properties. The V1 pilot and full isolated PostgreSQL run cover 18 migrations, 15 fixtures, 12 viewport sizes, interrupted audit, competing withdrawal, denied replay, alternate withdrawal and recovery with and without the original hero. No new dependency or migration.
+* Public Chromium passed 4811/4811 on repeat. The first run missed 12 Signature selections at 412 and 1440 px. An independent cover test passed 180 selections. Additional reload and navigation checks did not reproduce the issue. [Hosted Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50656295410) at 8bdb3cf returned startup_failure with zero jobs. Both causes remain unconfirmed. WebKit, hardware, motion comfort and independent visual and operational acceptance remain open.
+* Next · SOV-07 Cinematic Engine. Reuse the SOV-06 manifest and existing G12, G13 and ARCHITECT motion. Verify a private scene with reduced motion, static fallback, approved image focus and narrow-screen performance before expanding. Preserve G21 stylesheet fingerprints and the full SOV-08 library, SOV-09 scheduling, SOV-10 permissions, SOV-24A controls and optional G24 scope. Do not infer live privileges or installed Markarian engines.
+
+## Parent implementation · [Draft #49](https://github.com/margaryanlabs/Atelvian/pull/49)
 
 ALPHA SOV-06 · ARCHITECT · feature/sovereign-architect from #48 at 9c34f05. Preserve #24–48 and owner amendments. Fetch the current draft head.
 

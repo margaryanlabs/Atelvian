@@ -1,3 +1,4 @@
+import {restoreDecision} from './architect-permission.mjs';
 import {historySize,historyWindow,siteVersion} from './site-history.mjs';
 import {composeWebsite} from './factory-website.mjs';
 import {renderWebsite} from './factory-website-view.mjs';
@@ -55,7 +56,11 @@ export async function historyRequest({id,params,form,csrf,call,profiles,res,send
   if(!source||slug||form.confirm!=='yes'||!form.stamp||
     Object.keys(form).some(k=>!['stamp','confirm','csrf'].includes(k)))return failure(400,'Review the version and confirm restoration.');
   try{
-   const result=await call('site.restore',id,{...input,stamp:form.stamp,confirm:true});
+   const view=await call('site.compare',id,input);
+   if(view?.propertyId!==id||view.version!==version||view.source!==source)throw Error();
+   const decision=await restoreDecision(profiles,call,hotel,view);
+   if(!decision.stamp||form.stamp!==decision.stamp)throw Error();
+   const result=await call('site.restore',id,{...input,stamp:view.stamp,confirm:true,transition:decision.transition});
    if(result?.propertyId!==id||result.version!==version+1)throw Error();
    return redirect('/studio/project/'+id+'/history?version='+result.version);
   }catch{return failure(409,'Restore unavailable. Reopen the current website history.')}
@@ -65,7 +70,11 @@ export async function historyRequest({id,params,form,csrf,call,profiles,res,send
  try{
   const v=await call(source?'site.compare':'site.history',id,input);
   if(v?.propertyId!==id||v.version!==version||v.source!==source)throw Error();
-  if(source&&!slug)return send(200,renderComparison(hotel,v,csrf));
+  if(source&&!slug){
+   let stamp=null;
+   try{stamp=(await restoreDecision(profiles,call,hotel,v)).stamp}catch{}
+   return send(200,renderComparison(hotel,{...v,stamp},csrf));
+  }
   const profile=await profiles?.inspect(hotel,draft);
   if(profile?.state==='active'&&profile.propertyId!==id)throw Error();
   if(!source)return send(200,renderHistory(hotel,draft,v,profile));

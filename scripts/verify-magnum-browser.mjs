@@ -225,6 +225,15 @@ try{
      for(const page of ['home','rooms','restaurant','experiences','gallery','reservations']){
       await evaluate('document.querySelector('+JSON.stringify('label[for="r2-web-'+page+'"]')+').click()');
       const selected=await evaluate("(()=>{const p=[...document.querySelectorAll('.im-web-property')].filter(x=>x.getClientRects().length);return {properties:p.map(x=>x.className),pages:p.flatMap(x=>[...x.querySelectorAll('.r2-web-page')].filter(y=>y.getClientRects().length).map(y=>y.className))}})()");
+      if(!selected.properties.length){
+       selected.diagnostic=await evaluate(`(()=>{
+        const theme=document.getElementById('im-web-${theme}'),panel=document.querySelector('.im-web-property-${theme}');
+        const hidden=[];
+        for(let el=panel;el;el=el.parentElement)if(getComputedStyle(el).display==='none')hidden.push(el.className);
+        return {checked:theme.checked,match:panel.matches('.sovereign #im-web-${theme}:checked~.r2-web-viewport .im-web-property-${theme}'),
+         active:document.activeElement.id,hidden};
+       })()`);
+      }
       check(selected.properties.length===1&&selected.properties[0].includes('im-web-property-'+theme)&&selected.pages.length===1&&selected.pages[0].includes('r2-web-'+page),label+' I07 '+theme+' '+page,selected);
      }
     }

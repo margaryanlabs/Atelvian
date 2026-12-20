@@ -6,6 +6,7 @@ import {isAbsolute,join,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {access,hotel,validSlug} from './private-collection/hotels.mjs';
+import {themeFor,themeManifest} from './theme-manifest.mjs';
 import {normalizeSiteSpec} from './site-spec.mjs';
 import {qualityObservations} from './factory-quality-review.mjs';
 import {webpSize} from './private-collection/webp-size.mjs';
@@ -172,8 +173,35 @@ export async function prepareOfferReview(root,slug,propertyId,at=Date.now()){
   languages:Object.fromEntries(h.languages.map(lang=>[lang,{...pending(),expiresAt:pass.expires}]))};
 }
 
+// A target permits the existing profile to be presented in one additional
+// authored collection. It never supplies a second set of facts or media.
+function designIdentity(propertyId,profile,base,collection){
+ const theme=themeFor(collection);
+ check(id(propertyId)&&base!==collection);
+ return {schemaVersion:1,kind:'profile-design',propertyId,profileSha256:profile,base,collection,
+  recipe:digest(JSON.stringify([themeManifest.schemaVersion,theme.revision]))};
+}
+export async function prepareDesignReview(root,slug,propertyId,collection){
+ const folder=await privateDirectory(root,slug);
+ const raw=await readPrivate(join(folder,'profile.json'));
+ const h=hotel(JSON.parse(raw));
+ const identity=designIdentity(propertyId,digest(raw),h.brand.design,collection);
+ const review=JSON.parse(await readPrivate(join(folder,'studio-review.json')));
+ check(review.schemaVersion===1&&review.propertyId===propertyId&&review.profileSha256===identity.profileSha256);
+ return {...identity,...pending()};
+}
+async function designAccess(folder,propertyId,pass,base,collection,t){
+ if(base===collection)return {kind:'base',expires:pass.expires};
+ const expected=designIdentity(propertyId,pass.profile,base,collection);
+ // themeFor validated the ID against the authored registry before any I/O.
+ const bytes=await readPrivate(join(folder,'studio-design-'+collection+'.json'));
+ const record=JSON.parse(bytes);
+ check(Object.entries(expected).every(([k,v])=>record[k]===v)&&isApproved(record,t)&&
+  Number.isSafeInteger(record.expiresAt)&&record.expiresAt<=8640000000000000);
+ return {kind:'approved',expires:Math.min(pass.expires,record.expiresAt),digest:digest(bytes)};
+}
 function matching(h,property,draft){
- return draft.propertyId===property.id&&draft.collection===h.brand.design&&
+ return draft.propertyId===property.id&&
   ['name','city','country','currency','timezone','roomCount','locale'].every(k=>h[k]===property.dna[k]);
 }
 function record(review,name,now){
@@ -209,9 +237,18 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
   const raw=await readPrivate(join(folder,'studio-review.json'));
   const review=JSON.parse(raw);
   check(review.schemaVersion===1&&review.propertyId===property.id&&review.profileSha256===pass.profile);
-  const revision=digest(JSON.stringify([property.id,draft.version,pass.hash,pass.profile,digest(raw)])).slice(0,32);
-  return {folder,t,h,review,revision,expires:pass.expires,
+  const design=await designAccess(folder,property.id,pass,h.brand.design,draft.collection,t);
+  const parts=[property.id,draft.version,pass.hash,pass.profile,digest(raw)];
+  if(design.digest)parts.push(design.digest);
+  const revision=digest(JSON.stringify(parts)).slice(0,32);
+  return {folder,t,h,review,revision,expires:design.expires,kind:design.kind,
    offerKey:explicitPrice(config)?offerBinding(property.id,pass):null};
+ }
+ // An absent binding and a failed approval are deliberately distinct.
+ async function designTarget(property,draft){
+  if(!byId.has(property.id))return null;
+  const {kind,revision,expires}=await load(property,draft);
+  return {kind,revision,expires};
  }
  async function inspect(property,draft){
   if(!byId.has(property.id))return null;
@@ -312,5 +349,5 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
   catch(error){if(error.code!=='ENOENT')record=null}
   return {now:t,validUntil,record};
  }
- return Object.freeze({inspect,media,ownerOffer,qualityReview,releaseEvidence,activationReview});
+ return Object.freeze({inspect,media,designTarget,ownerOffer,qualityReview,releaseEvidence,activationReview});
 }

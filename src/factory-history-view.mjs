@@ -83,7 +83,9 @@ export function renderComparison(hotel,v,csrf){
  ${link(href+'&preview='+(v.selected.pages.find(p=>p.slug==='home')??v.selected.pages[0]).slug,'Preview selected site')}</div>
  <p>Previews use currently permitted hotel data when the collection matches. Past photos, rates and approvals are never restored.</p>
  ${v.pages.map(p=>detail(v,p,p===first)).join('')}</section>`;
- const decision=v.changed?`<section class="decision"><div><p class="eyebrow">Owner decision</p><h2>Restore V${v.source}</h2>
+ const decision=v.changed&&!v.stamp?
+  '<p class="empty">This collection needs current profile approval and access. Choose a version with the original collection or ask the operator to check access.</p>':
+  v.changed?`<section class="decision"><div><p class="eyebrow">Owner decision</p><h2>Restore V${v.source}</h2>
  <p>This creates V${v.version+1}. Earlier versions stay in history. Review the new draft again before staging it. An existing candidate will stop opening.</p></div>
  <form method="post" action="${e(href)}">${hidden('csrf',csrf)}${hidden('stamp',v.stamp)}
  <label><input type="checkbox" name="confirm" value="yes" required><span>Restore V${v.source} as a new private draft.</span></label>

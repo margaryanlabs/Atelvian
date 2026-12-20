@@ -1,6 +1,6 @@
 # ARCHITECT · Hotel Design Studio
 
-SOV-06 · Private preview and owner decision · [Draft #49](https://github.com/margaryanlabs/Atelvian/pull/49)
+SOV-06 · Private preview and owner decision · [Draft #49](https://github.com/margaryanlabs/Atelvian/pull/49) and [Draft #50](https://github.com/margaryanlabs/Atelvian/pull/50)
 
 ## Try a design
 
@@ -12,11 +12,33 @@ Open a saved project in Studio, choose **Design studio**, then choose the collec
 | --- | --- | --- |
 | Project manager | Yes | No |
 | Owner with missing, suspended, expired or undersized website coverage | Yes | No |
-| Covered owner, active approved profile | Other collections and layouts | Page layout within the approved collection |
+| Covered owner, active approved profile | Other collections and layouts | Page layout and separately approved collections |
 | Covered owner, no profile binding | Text and available sections | Collection and page layout |
 | Unrelated account or unavailable bound profile | No | No |
 
-Coverage currently means an active or trial MERIDIAN term with website access and enough rooms. This uses the existing product feature per property. There is no separate design subscription. Ordinary Studio content editing retains its existing rules. G03 verifies the profile against the saved collection. Replacing a bound collection requires a compatible, independently reviewed profile transition. Skipping this check would break access to approved material.
+Coverage currently means an active or trial MERIDIAN term with website access and enough rooms. This uses the existing product feature per property. There is no separate design subscription. Ordinary Studio content editing retains its existing rules. For a bound profile the original design remains the default. Each additional collection needs a current operator decision for the exact profile and recipe. The private site version selects the active design. No profile replacement or second guest data source is involved.
+
+## Approve an additional collection
+
+Only a trusted operator with access to the existing [private collection directory](GENESIS_PROFILES.md#operator-workflow) can prepare this permission. Use the approved profile's slug and property UUID, plus an exact stable ID from the table below. Work outside the checkout and any public path. The following command prints a **pending** JSON template to private stdout.
+
+```sh
+node scripts/prepare-design-review.mjs SLUG PROPERTY_UUID COLLECTION_ID
+```
+
+1. Set `ATELVIAN_COLLECTION_DIR` to the existing operator-owned directory before running the command. Keep the generated record private. Never paste it into a ticket or commit it.
+2. Check the hotel identity, selected recipe, the actual website and guide, and the rights for the new use. The template fixes the property, profile digest, original design, alternate ID and recipe revision. Repeat the review after a profile or recipe change. The application never supplies an approval.
+3. On approval, set `approved` to true, `source` to a traceable private reference, `approvedAt` to the actual approval time and `expiresAt` to the end of authorization. Both times are Unix milliseconds. Use a new private file with mode 0600 and atomically rename it in the same hotel directory to `studio-design-COLLECTION_ID.json`, for example `studio-design-alpine.json`. An incomplete or invalid record cannot activate the alternate. This record grants no new media, copy, pricing, commercial, public or invitation rights.
+4. The owner returns to **Review changes**. Only an eligible selection presents the confirmation. The original G03 files, inventory, G11 sections, stays and billing are unchanged. The approved recipe applies to the website and guide on the next draft. Recheck G12 copy and G20/G21 evidence for that version.
+
+### Withdrawal and interrupted writes
+
+The versioned PostgreSQL draft is the single selection record. The web application reads the files without writing a pointer, replacing the profile or rotating the invitation. Changing the alternate approval invalidates its earlier media paths and open decisions. The original collection retains its previous media revision algorithm. Both designs require valid profile access.
+
+* If the server stops before commit, the saved draft and design audit roll back together. If the response is lost, inspect **Website history** before retrying. Replaying the old decision cannot create a second version.
+* Remove the alternate permission to withdraw it. Future reads of that design with private material fail closed. The saved SiteSpec stays in history. With the original profile and invitation still current, an owner can restore a prior original-design version through G22 even without a paid term. If the invitation itself was revoked, the operator must first restore legitimate access. A restore copies the whole selected SiteSpec, including the page content of that version.
+* Switching back to a previously used alternate through G22 needs fresh profile approval and eligible coverage. Restoring within a collection keeps the existing G22 rules. Ordinary page and section saves cannot change the collection.
+* The decision is checked again after waiting for the site and plan locks. SQL also checks the effective deadline. A file replacement after the last read cannot participate in the database transaction. Subsequent reads enforce current permissions. No automatic rollback silently discards page edits.
 
 ## Authored recipes
 
@@ -51,3 +73,5 @@ The supported slots reflect the current G12 and G13 renderers. Page overrides al
 ## Reproduce
 
 Use Node 22, the existing Chromium and Playwright QA environment and the disposable database setup documented for GENESIS. Set `ARCHITECT_QA` to a private screenshot directory for `node scripts/verify-studio-browser.cjs`. Set `ARCHITECT_DB_QA` for `ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node scripts/verify-factory-postgres.cjs` only with a local disposable PostgreSQL container. Run `npm run verify:release` and `CHROME_BIN=/usr/bin/chromium npm run verify:magnum:browser` separately. [Visual evidence](VISUAL_ACCEPTANCE.md#architect-design-studio) uses synthetic hotels exclusively.
+
+Set `ARCHITECT_TRANSITION_QA` to capture the five transition states in the disposable harness. Append `--architect-pilot` for the separate V1 photo comparison. Omit the flag for the full GENESIS regression, where G22 has withdrawn the hero. Use different output directories. The interruption test adds and removes an audit constraint **only** inside the isolated test cluster. [Transition comparisons](VISUAL_ACCEPTANCE.md#architect-approved-collections).

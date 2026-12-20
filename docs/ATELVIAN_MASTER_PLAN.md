@@ -170,3 +170,7 @@ Use the persistent owner role and current scoped invitation to register a proper
 ### SOV-06 · Hotel Design Studio · Draft #49
 
 [ARCHITECT](ARCHITECT.md) implements the first private owner workflow and audits the twelve existing references. Keep compatibility with G11 sections, G12 and G13, G20 review, G21 staging, G22 draft recovery and the G23 commercial boundary. A profile-bound collection change remains a trial pending compatible profile selection, explicit authorization and recovery. Preserve the existing requirements for Platform Architect, component library expansion, SOV-07 motion, SOV-08 collection publication and SOV-09 timezone scheduling with automatic return. G24 and Intelligent Architect remain separate from deterministic design selection.
+
+### SOV-06 · Approved profile transitions · Draft #50
+
+[Additional collection permissions](ARCHITECT.md#approve-an-additional-collection) extend the original profile with operator approval of a specific collection. The saved draft selects the effective design for both private surfaces. Maintain the original profile, scoped media and invitation controls. Require current review and plan coverage for an alternate, preserve G22 recovery to the original, and recheck after lock waits. Platform collection publishing, the full component targets, seasonal activation and live operations remain separate acceptance gates.
