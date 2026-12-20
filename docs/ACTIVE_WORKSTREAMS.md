@@ -47,3 +47,5 @@
 
 - ALPHA SOV-05 · G21 Publishing · feature/sovereign-factory-publishing from #45 at 233293b. Owner-only private candidate, controlled revocation and protected decision history. Public access and activation remain disabled.
 - #46 through 85f1966. G21 private publishing verified in isolation. Preserve #28, G12–20 and the separate release journal. G22 site versions and rollback next.
+
+- ALPHA SOV-05 · G22 Versions and rollback · feature/sovereign-factory-history from #46 at 7754879. Persistent owner-only site history, comparison and restoration. Keep profile decisions, G21 releases and activation separate.
