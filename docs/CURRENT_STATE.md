@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #46](https://github.com/margaryanlabs/Atelvian/pull/46)
+## Current implementation · [Draft #47](https://github.com/margaryanlabs/Atelvian/pull/47)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-history from #46 at 7754879. Fetch the exact branch head. Preserve #24–46 and owner amendments at 1e103bb.
+
+* G22 [Website history](GENESIS_PROFILES.md#g22-website-history) at 20f0aa1, 1c433af and fd95692. Open Website history from Studio or Owner overview → Digital property. Owners can browse all saved versions, compare pages and sections, preview and explicitly restore a changed version as a new private draft. Original drafts remain available. Recheck G12 and G20. G21 links stay bound to the old version. No new migrations, dependencies, grants, activation or public release.
+* [63 screenshots and two logs](VISUAL_ACCEPTANCE.md#genesis-website-history). Local Node 22 release 685/685, Python media 4/4, public Chromium 4811/4811. Three synthetic hotels. Disposable PostgreSQL with 18 migrations, 15 fixtures and 12 viewport sizes. [Hosted Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50621087930) at fd95692 returned startup_failure with zero jobs. Physical devices, WebKit, independent visual review and real operator acceptance remain open.
+* G23 Activation next. Reuse MERIDIAN, migrations 012 and 014, persistent billing.get and billing.enroll, founder entitlement controls and the existing claim flow. Verify current owner authority, invitation status, entitlement boundaries and audit before exposing any private activation decision. Keep enrollment distinct from payment, provisioning and release. Test role loss, stale versions, repeated requests and tenant isolation in the disposable harness. Preserve G24 optional AI, SOV-13 and SOV-24A. No production activation, payments or deployment.
+
+## Parent implementation · [Draft #46](https://github.com/margaryanlabs/Atelvian/pull/46)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-publishing from #45 at 233293b. Fetch the exact branch head. Preserve #24–45 and owner amendments at 1e103bb.
 

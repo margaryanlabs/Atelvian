@@ -49,3 +49,4 @@
 - #46 through 85f1966. G21 private publishing verified in isolation. Preserve #28, G12–20 and the separate release journal. G22 site versions and rollback next.
 
 - ALPHA SOV-05 · G22 Versions and rollback · feature/sovereign-factory-history from #46 at 7754879. Persistent owner-only site history, comparison and restoration. Keep profile decisions, G21 releases and activation separate.
+- #47 through fd95692. G22 owner recovery verified in a disposable environment. Preserve G12–21 scopes and the separate profile and release journals. G23 Activation next.
