@@ -6,7 +6,7 @@ import {hotelMonitoring,currentHotelEvidence} from './hotel-measurements.mjs';
 // Scopes come from a separate trusted mapping, never from a form or query string.
 export function projectHotelEvidence(scope,packet,now=Date.now()){
  if(!scope?.propertyId||scope.propertyId!==packet?.propertyId||(!packet.site&&!packet.current&&!packet.paid)
-   ||((packet.previous!==undefined||packet.history!==undefined||packet.peers!==undefined)&&!packet.current))throw Error('Invalid hotel evidence scope');
+   ||((packet.previous!=null||packet.history!==undefined||packet.peers!==undefined)&&!packet.current))throw Error('Invalid hotel evidence scope');
  const paid=packet.paid?hotelAcquisitionEconomics(packet.paid,scope,now):null;
  const site=packet.site?auditHotelSite(packet.site,scope,now):null;
  const monitoring=packet.current?hotelMonitoring(packet,scope,now):{api:null,previous:null,change:null,timeline:[],peers:[],diagnosis:null};

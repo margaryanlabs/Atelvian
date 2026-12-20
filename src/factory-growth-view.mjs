@@ -26,7 +26,7 @@ export function growthSelection(params,version){
  return {status:200,view};
 }
 
-function overview({audit,actions,url,evidence,base}){
+function overview({audit,actions,url,evidence}){
  const first=actions[0],blockers=audit.findings.filter(f=>f.severity==='blocker').length;
  return `<section class="lead"><div><p class="eyebrow">First priority · ${e(first.owner)}</p>
  <h2>${e(first.title)}</h2><p>${e(first.next)}</p></div>${link(url('actions'),'Review all actions · '+actions.length)}</section>
@@ -36,8 +36,8 @@ function overview({audit,actions,url,evidence,base}){
  <section><p class="eyebrow">HORIZON · GEO</p><h2>AI discovery</h2>
  <p>${evidence?.api?e('Unverified API sample · '+date(evidence.api.completedAt)+'. '+sample(evidence.api)):'No API samples supplied. Review the questions guests might ask when comparing hotels.'}</p>
  ${link(url('horizon'),'Explore discovery')}</section></div>
- <section><p class="eyebrow">Direct business</p><h2>Booking acquisition</h2>
- <dl>${paidPanel(evidence?.paid)}</dl>${link(base+'/report','Open owner report')}</section>`;
+ <section><h2>Booking acquisition</h2>
+ <dl>${paidPanel(evidence?.paid)}</dl></section>`;
 }
 
 function aurora({audit,checks,evidence,base,draft}){
@@ -60,15 +60,18 @@ function aurora({audit,checks,evidence,base,draft}){
 function horizon({evidence,hotel}){
  const api=evidence?.api,peers=evidence?.peers??[],d=evidence?.diagnosis;
  const details=api?`<section><h2>Guest intent</h2>
- <p>${e(api.market)} · ${e(api.season)} · ${e(api.locale)}. Weighted answer presence · ${percent(api.demand.weightedPresencePercent)}. The estimate uses the frozen question weights.</p>
+ <p>${e(api.market)} · ${e(api.season)} · ${e(api.locale)}. Weighted answer presence · ${percent(api.demand.weightedPresencePercent)}. Weighted share of named mentions · ${percent(api.demand.weightedNamedSharePercent)}. Both estimates use the frozen intent weights. Presence counts answers. Share counts the hotel and other distinct names in each answer.</p>
  ${rows(api.demand.intents.map(i=>[i.intent,'Answer presence · '+percent(i.answerPresencePercent)+' / Share of named mentions · '+percent(i.namedEntitySharePercent)]))}
+ <details class="series"><summary>Evidence by question · ${api.perQuestion.length}</summary>
+ <p>Questions follow the original order. Wilson intervals describe the sample. Repeatability estimates how consistently pairs of answers agree about a mention, including repeated absence. It uses a 0–100 scale.</p>
+ ${rows(api.perQuestion.map((q,i)=>['Question '+(i+1),sample(q)+' · '+(q.answers-q.comparable)+' excluded · Repeatability '+(q.repeatability??'unavailable')]))}</details>
  </section><section><h2>Other names in answers</h2>
  <p>Up to ten other names in comparable answers. Names can overlap. Counts cannot establish hotel market share.</p>
  ${api.competitors.length?rows(api.competitors.map(c=>[c.name,c.observations+' of '+api.comparable])):'<p>No other names observed in comparable answers.</p>'}</section>`:'';
  return `<section><h2>Evidence</h2><dl>${measurementPanel(evidence)}</dl>
  <p>Consumer results in ChatGPT, Gemini, AI Overviews, Perplexity and Copilot remain unmeasured. No live requests were made.</p></section>
  ${details}${peers.length?`<section><h2>Matched API samples</h2>
- <p>Unverified imports for the same questions and sampling rules. Models and collection times differ. Samples older than seven days are historical only.</p>
+ <p>Unverified imports for the same questions and sampling rules. Models and collection times may differ. Samples older than seven days are historical only.</p>
  ${rows([api,...peers].map(r=>[r.label+' · '+r.model,date(r.completedAt)+' · '+sample(r)+(r.stale?' · Historical only':'')]))}
  ${d?`<p>Commercial mention rates differ by ${e(d.spread)} percentage points across recent samples. The cause is unknown. ${e(d.falsification)}</p>`:''}</section>`:''}
  <section><h2>Guest questions</h2>${researchPanel(hotel.dna)||'<p>Hotel name and city required.</p>'}</section>`;
@@ -95,8 +98,12 @@ function historyView({history,evidence}){
   }
   return edits.join('\n')||'No change in findings';
  };
- return `<section><h2>Saved drafts</h2><p>Latest 12 versions at most. A flag can disappear when a page is removed. Changes here do not measure search performance.</p>
- ${rows(history.map(r=>['Version '+r.version+(r.at?' · '+date(r.at):''),r.pageCount+' pages · '+r.count+' findings · '+r.blockers+' blockers\n'+changes(r.changes)]))}</section>
+ const changed=r=>!r.changes||Object.values(r.changes).some(xs=>xs.length);
+ const entry=r=>['Version '+r.version+(r.at?' · '+date(r.at):''),r.pageCount+' pages · '+r.count+' findings · '+r.blockers+' blockers\n'+changes(r.changes)];
+ const quiet=history.filter((r,i)=>i>0&&!changed(r));
+ return `<section><h2>Saved drafts</h2><p>Up to 12 recent versions. A flag can disappear when a page is removed. Changes here do not measure search performance.</p>
+ ${rows(history.filter((r,i)=>!i||changed(r)).map(entry))}
+ ${quiet.length?`<details class="series"><summary>Other versions with unchanged findings · ${quiet.length}</summary>${rows(quiet.map(entry))}</details>`:''}</section>
  <section><h2>API mention history</h2>${timeline.length?`<p>Unverified imports · ${e(evidence.api.label)} · ${e(evidence.api.model)} · ${e(evidence.api.mode)} · ${e(evidence.api.locale)}. Change from the previous matched sample in percentage points. No causal attribution.</p>
  ${rows(timeline.toReversed().map(r=>[date(r.completedAt),sample(r)+' · '+(r.answers-r.comparable)+' excluded'+(r.change?.delta!=null?'\n'+(r.change.delta*100).toFixed(1)+' pp · '+r.change.direction:'')]))}`:'<p>No comparable measurement history supplied.</p>'}</section>`;
 }

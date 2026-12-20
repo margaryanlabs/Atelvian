@@ -62,3 +62,7 @@ Use the saved collection's paper, ink and primary surface. Place one authorized 
 ## Staff service queue
 
 Put the hotel and authorized scope first, then the status counts and service filters. Group requests by open work and history, using one row per request with the service, room, state and available action. Move the control below the task on narrow screens. Require deliberate member selection. Use the existing service progress component with an explicit current step. Avoid repeating the same status directly above it. Keep worker tabs together and let them wrap when text is enlarged. Use text labels for actions and visible keyboard focus. Preserve the private preview label and avoid photography or decorative movement that competes with room and service details.
+
+## Growth Observatory
+
+Keep the active collection's paper, ink, primary and on-primary tokens. Pair the hotel name with the permitted photograph, or use a text opening when unavailable. Reserve the full-width colour field for one immediate owner decision. Keep the two discovery paths aligned, with direct acquisition and cost estimation clearly separate. Never fill missing data with a chart or a speculative score. On small screens group the five navigation links across rows, stack the actions and preserve 44 px targets. Keep changed versions visible and group the other unchanged versions in a native disclosure.

@@ -48,3 +48,10 @@
  .growth .plan li>div+div{margin-top:1rem}
  .growth .issue{padding-block:.85rem}
 }
+@media(max-width:26rem){
+ .growth .mast nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.3rem),1fr));column-gap:.65rem}
+ .growth .mast nav a{justify-self:start}
+}
+.growth .growth-questions h3::first-letter{text-transform:uppercase}
+.growth .series{margin-top:1rem}
+.growth .series summary{margin-top:0}

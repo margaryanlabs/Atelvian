@@ -167,3 +167,14 @@ test('growth view restricts scope, version, query keys and HTML from imported na
  for(const q of ['view=history','version=2','version=3&view=__proto__','version=3&view=actions&view=history','version=3&scope=p2'])
   assert.notEqual(growthSelection(new URLSearchParams(q),3).status,200);
 });
+
+test('weighted presence and named share use different denominators and accept the legacy nullable previous',()=>{
+ const current=data(3);
+ current.observations[0].competitor_mentions=['Example','EXAMPLE','Another'];
+ const {api,timeline}=projectHotelEvidence(scope,{propertyId:'p1',current,previous:null},now);
+ assert.equal(timeline.length,1);
+ assert.equal(api.demand.weightedPresencePercent,50);
+ assert.equal(api.demand.weightedNamedSharePercent,25);
+ const absent=data(3,['abstained']);
+ assert.equal(analyzeHotelRun(absent,scope,now).demand.weightedNamedSharePercent,null);
+});

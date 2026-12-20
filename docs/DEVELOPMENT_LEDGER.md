@@ -404,3 +404,7 @@ Verified the read-only PROMPTENCE HEAD b43e2d2af51432fe292b61c6e83da898996b6169 
 ### SOV-05 · G16 · private Growth Observatory after cb8e63c
 
 Shared action list and cost report, five collection-aware views, manager and owner access, saved draft comparisons through the existing RLS role. Initial disposable PostgreSQL pass across 12 sizes and 12 saved versions. Three hotels with normal and doubled text. Initial Node release 625/625 followed by two additional passing scoped tests. Narrow navigation and repetitive unchanged history rows identified for refinement. No permissions or schema changes.
+
+### SOV-05 · G16 · review after 382d88a
+
+Refined compact navigation, grouped unchanged findings and measured disappearance and recurrence in the latest 12 of 14 disposable drafts. Reused buildShareOfDemandSummary alongside buildAnswerPresenceSummary and exposed question-level uncertainty with no original text. Retained nullable legacy previous. Node 22 release 628/628 including 87 original PROMPTENCE tests, media 4/4, public Chromium 4811/4811 and three studio hotels. Isolated PostgreSQL completed 18 migrations and 15 fixtures. [43 images and two logs](VISUAL_ACCEPTANCE.md#genesis-growth-observatory). [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50566394886) failed at startup with zero jobs. No live measurement, deployment, merge or PROMPTENCE write.

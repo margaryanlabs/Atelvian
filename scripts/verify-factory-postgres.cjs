@@ -347,7 +347,8 @@ async function exercise({id,db}){
   assert.equal(await page.locator('img').count(),0);
   await page.locator('nav a[href$=history]').click();
   assert.equal(await page.locator('dl:first-of-type dt').count(),history.length);
-  await require('./factory-viewport.cjs')(page,process.env.FACTORY_GROWTH_QA,'.mast nav').capture('versions');
+  await page.locator('details.series summary').press('Enter');
+  assert.ok(await page.locator('details.series dt').first().isVisible());
   console.log('PASS · G16 · '+history.length+' saved versions, withdrawn photo omitted, stale link blocked, no old copy');
 
   assert.equal((await page.request.get(url+'/staff?version='+before.version)).status(),409);
@@ -359,6 +360,21 @@ async function exercise({id,db}){
   assert.doesNotMatch(await page.content(),/qa-signature@example.org|proposed@example.org/);
   assert.deepEqual(await get('site.get'),current);
   console.log('PASS · G14 · stale dashboard denied, withdrawn profile photo omitted, unchanged SiteSpec');
+  // Two explicit fixture edits exercise disappearance and return of an actual flag.
+  const revision=structuredClone(current);
+  revision.pages.find(p=>p.slug==='contact').body='Ask our reception team about directions, accessible arrival options and the best way to reach the hotel.';
+  const save=(version,spec)=>application.execute(session.token,{action:'site.save',propertyId,input:{version,spec}});
+  await save(current.version,revision);
+  await save(current.version+1,current);
+  const recent=await get('growth.history');
+  assert.equal(recent.length,12);
+  assert.ok(recent[0].changes.returned.includes('contact/short_content'));
+  assert.ok(recent[1].changes.removed.includes('contact/short_content'));
+  await page.goto(url+'/growth?version='+recent[0].version+'&view=history');
+  assert.match(await page.locator('main').innerText(),/Returned · contact/);
+  assert.doesNotMatch(await page.content(),/accessible arrival options/);
+  await require('./factory-viewport.cjs')(page,process.env.FACTORY_GROWTH_QA,'.mast nav').capture('versions');
+  console.log('PASS · G16 · removed and returned contact flags after two fixture edits, window bounded at 12 of 14');
   await application.revokeSession(session.token);
   for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);

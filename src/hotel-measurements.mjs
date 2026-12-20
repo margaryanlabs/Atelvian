@@ -7,7 +7,7 @@ import {verifyPersistedMeasurementEvidence} from './promptence/measurementComple
 import {entityMentioned,citationMatchesDomain} from './promptence/measurementEvidence.mjs';
 import {isComparableObservation,observationClassification,summarizeObservations} from './promptence/measurementIntelligence.mjs';
 import {compareObservedRates} from './promptence/measurementUncertainty.mjs';
-import {buildAnswerPresenceSummary,buildDemandClusters,rankRevenueOpportunities} from './promptence/demandIntelligence.mjs';
+import {buildAnswerPresenceSummary,buildShareOfDemandSummary,buildDemandClusters,rankRevenueOpportunities} from './promptence/demandIntelligence.mjs';
 import {aggregateObservedCompetitors} from './promptence/reportEvidence.mjs';
 import {inferRootCauseCandidates} from './promptence/rootCauseIntelligence.mjs';
 import {recommendIntervention,recommendInterventionForDiagnosis} from './promptence/demandInterventions.mjs';
@@ -115,7 +115,8 @@ function evaluate(bundle,scope,now){
   recommendations:null,consumerVisibility:null,perQuestion,
   competitors:aggregateObservedCompetitors(comparable,scope.name),
   demand:{basis:'frozen_intent_weights',estimatedSearchVolume:null,
-   weightedPresencePercent:presence.answerPresence,measuredClusters:presence.measuredClusters,
+   weightedPresencePercent:presence.answerPresence,weightedNamedSharePercent:buildShareOfDemandSummary(clusters).shareOfDemand,
+   measuredClusters:presence.measuredClusters,
    intents:clusters.map(c=>({intent:c.cluster,comparable:c.repeats,mentions:c.repeats?c.ownMentions:null,
     answerPresencePercent:c.answerPresence,namedEntitySharePercent:c.namedEntityShare,
     opportunityEstimate:c.repeats?c.opportunityScore:null}))}
@@ -161,8 +162,8 @@ function disagreement(panel,now){
 // Keep repeat comparisons and simultaneous API comparisons on separate axes.
 // Earlier runs are supplied oldest first. Never reorder a suspect sequence.
 export function hotelMonitoring({current,previous,history,peers=[]},scope,now=Date.now()){
- const prior=history===undefined?(previous===undefined?[]:[previous]):history;
- requireThat(!(history!==undefined&&previous!==undefined)&&Array.isArray(prior)&&prior.length<=11&&
+ const prior=history===undefined?(previous==null?[]:[previous]):history;
+ requireThat(!(history!==undefined&&previous!=null)&&Array.isArray(prior)&&prior.length<=11&&
   Array.isArray(peers)&&peers.length<answerEngines.length&&current,'monitoring window');
  const seen=new Set(),rows=new Set(),providers=new Set();
  const read=bundle=>{
