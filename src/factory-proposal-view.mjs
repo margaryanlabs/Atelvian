@@ -23,13 +23,13 @@ function plans(v,{t,money,months}){
  const field=(name,label)=>`<label>${label}<select name="${name}">${publicPlans.map(p=>option(p,v[name])).join('')}</select></label>`;
  const row=(label,a,b)=>`<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`;
  const prices=(k,label)=>row(label,money(left[k]),money(right[k]));
- return `<section class="options" id="comparison" tabindex="-1">
+ return `<section class="options">
  <form method="get" action="${e(v.base)}/proposal#comparison">
  ${hidden('version',v.version)}${hidden('view','plans')}${hidden('lang',v.lang)}${hidden('months',v.months)}
  ${field('from',t('Starting plan','Исходный тариф'))}${field('to',t('Compare with','Второй тариф'))}
  <button>${t('Compare plans','Сравнить тарифы')}</button></form>
  ${months}
- <table><caption>${t('Public estimates in USD','Ориентировочные цены в USD')}</caption>
+ <table><caption><span id="comparison" tabindex="-1">${t('Public estimates in USD','Ориентировочные цены в USD')}</span></caption>
  <thead><tr><th scope="col">${t('Plan','Тариф')}</th><th scope="col">${e(left.name)}</th><th scope="col">${e(right.name)}</th></tr></thead>
  <tbody>${prices('setup',t('One-time setup','Подключение'))}${prices('monthly',t('Per month','В месяц'))}
  ${prices('total',t('Total for period','Итого за период'))}</tbody></table>
@@ -45,9 +45,9 @@ function plans(v,{t,money,months}){
 function offerBody(v,{t,money,months}){
  const o=v.offer;
  const date=n=>e(new Intl.DateTimeFormat(v.lang==='ru'?'ru-RU':'en-GB',{timeZone:v.zone,dateStyle:'medium',timeStyle:'medium'}).format(n));
- return `<section id="investment" class="investment" tabindex="-1">
+ return `<section class="investment">
  <div><h2>${t('Estimated cost','Ориентировочная стоимость')}</h2>
- <strong>${money(o.total)}</strong>${months}</div>
+ <strong id="investment" tabindex="-1">${money(o.total)}</strong>${months}</div>
  <dl><div><dt>${t('One-time setup','Подключение')}</dt><dd>${money(o.setup)}</dd></div>
  <div><dt>${t('Monthly fee','Плата за месяц')}</dt><dd>${money(o.monthly)}</dd></div>
  <div><dt>${v.months} × ${money(o.monthly)}</dt><dd>${money(o.recurring)}</dd></div></dl>
@@ -90,7 +90,7 @@ export function renderProposal(v,profile){
  ${!v.offer&&!v.catalog?link(url({view:'plans'}),t('Compare public plans','Сравнить публичные тарифы')):''}</div>${image}</div>
  ${v.catalog?plans(v,context):v.offer?offerBody(v,context):''}
  <section class="review-links"><div><h2>${t('Before you decide','Перед принятием решения')}</h2>
- <p>${t('Review the saved website and test your own costs. This private document does not create a contract, collect payment or activate services.','Проверьте сохранённый сайт и рассчитайте собственные расходы. Этот документ не заключает договор, не списывает средства и не активирует услуги.')}</p></div>
+ <p>${t('Review the saved website and test your own costs. This private document does not create a contract, collect payment or activate services.','Проверьте сохранённый сайт и рассчитайте собственные расходы. Просмотр предложения не влечёт заключения договора, списания средств или подключения услуг.')}</p></div>
  <div>${link(websiteURL(v.base,v.page,v.version),t('Preview hotel website','Открыть сайт отеля'))}
  ${link(revenueURL(v.base,v.version,'scenarios'),t('Open scenario simulator','Рассчитать сценарии'))}</div></section>
  </main><footer><span>${e(v.name)}</span>${link(v.base,t('Return to studio','Вернуться в студию'))}</footer></body></html>`;

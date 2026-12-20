@@ -51,6 +51,7 @@ module.exports=async function verifyProposal({page,url,get,fixture,manager,other
  assert.equal(await page.locator('html').getAttribute('lang'),'ru');
  assert.match(await page.locator('.investment strong').innerText(),/USD 793/);
  assert.match(await page.locator('.clauses').innerText(),/Ежемесячное продление/);
+ assert.equal(await page.locator('#investment:focus').count(),1);
  await capture('russian');
  await page.emulateMedia({media:'print'});
  assert.equal(await page.locator('.periods a:visible').count(),1);
@@ -63,6 +64,7 @@ module.exports=async function verifyProposal({page,url,get,fixture,manager,other
  await page.waitForURL('**to=starter#comparison');
  assert.match(await page.locator('.delta').innerText(),/USD -1\s380/);
  assert.doesNotMatch(await page.content(),/Ежемесячное продление|Monthly renewal/);
+ assert.equal(await page.locator('#comparison:focus').count(),1);
  await capture('plans');
  await page.setViewportSize({width:320,height:700});
  await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});

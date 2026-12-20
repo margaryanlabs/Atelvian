@@ -10,6 +10,7 @@
 .folio,.investment,.clauses,.review-links,.options{padding-block:var(--gap)}
 .illustrated,.investment,.clauses,.review-links{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.6rem 6vw;align-items:center}
 .folio figure{min-height:clamp(22rem,31vw,32rem);align-self:stretch}
+.folio .eyebrow{text-wrap:balance}
 .folio h1{font-size:clamp(2.55rem,5.45vw,6rem);margin:.27em 0}
 .folio .property-meta{font-size:1.05rem}
 .proposal h2{font-size:clamp(1.85rem,3.05vw,3.25rem);letter-spacing:-.03em}
@@ -28,7 +29,9 @@
 .periods span{margin-right:.65rem}
 .periods [aria-current]{background:var(--paper);color:var(--ink);box-shadow:none}
 .investment :focus-visible{outline-color:currentColor;box-shadow:none}
-.proposal [tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:-.5rem;box-shadow:none}
+.proposal [tabindex]{width:fit-content;max-width:100%;scroll-margin-top:7rem}
+.proposal [tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:.35rem;box-shadow:none}
+#comparison{display:inline-block;scroll-margin-top:10rem}
 .options{border-top:1px solid var(--line)}
 .options form{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:end}
 .options label{display:grid;gap:.4rem;flex:1 1 12rem;min-width:0}
@@ -61,7 +64,9 @@
  .folio figure{aspect-ratio:1.37}
  .periods span{width:100%;margin-bottom:.6rem}
  .options button{width:100%}
- .options th,.options td{font-size:.9rem;padding-block:.8rem}
+ .options th,.options td{font-size:.9rem;padding-block:.8rem;padding-left:.25rem}
+ .options thead th{font-size:.85rem}
+ .options tr>:first-child{width:31%}
  .options tbody tr:last-child td{font:600 1rem/1.45 Arial,sans-serif}
 }
 @media print{

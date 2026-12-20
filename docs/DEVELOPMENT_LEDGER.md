@@ -461,3 +461,7 @@ Reused private collection validation, publicPlans, offerPair and commercialCompa
 ### SOV-05 · G19 · proposal and catalog in #44
 
 After bc8ae09, added the owner-only EN/RU document, five periods, public plan comparison, private site and G18 links, print layout and browser exercises. Node 22 release 657/657, public Chromium 4811/4811, Python media 4/4. Three synthetic hotels rendered the two new views at 320 px and doubled text. Fixed the first isolated browser assertion to recognize the existing noindex, nofollow response. Hosted [Actions on bc8ae09](https://github.com/margaryanlabs/Atelvian/actions/runs/50593353043) returned startup_failure without jobs. Disposable browser evidence follows.
+
+### SOV-05 · G19 · keyboard and visual review
+
+After 90a68c7, moved fragment focus from the full panel to the comparison caption or the recalculated estimate. Rebalanced the location at narrow widths. The owner browser sequence asserts focus and tests both approval languages, hidden pending prices, manager and cross-property denial, plan changes, print media and withdrawal. Preserved 35 final images and two intermediate captures in [visual acceptance](VISUAL_ACCEPTANCE.md#genesis-private-hotel-proposal). Release 657/657, public Chromium 4811/4811, media 4/4, three studio hotels. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50593753664) on 90a68c7 returned startup_failure before any job.
