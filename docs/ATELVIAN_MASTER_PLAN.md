@@ -166,3 +166,7 @@ Allow owners to compare any saved site with the current private draft and inspec
 ### SOV-05 · G23 Private activation · #48
 
 Use the persistent owner role and current scoped invitation to register a property for free preview. Reuse MERIDIAN limits, manual terms and founder audit. Require independent verification of agreement, contacts, commercial rights, price and module tests before considering live activation. Keep the G19 offer, G20 quality evidence, G21 release, G22 recovery, founder decisions, payment and provisioning independent. Preserve G24 as optional AI later. Continue the native ARCHITECT work and retain SOV-10–13 and SOV-24A requirements for real identities and operational control.
+
+### SOV-06 · Hotel Design Studio · Draft #49
+
+[ARCHITECT](ARCHITECT.md) implements the first private owner workflow and audits the twelve existing references. Keep compatibility with G11 sections, G12 and G13, G20 review, G21 staging, G22 draft recovery and the G23 commercial boundary. A profile-bound collection change remains a trial pending compatible profile selection, explicit authorization and recovery. Preserve the existing requirements for Platform Architect, component library expansion, SOV-07 motion, SOV-08 collection publication and SOV-09 timezone scheduling with automatic return. G24 and Intelligent Architect remain separate from deterministic design selection.

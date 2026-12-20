@@ -1,6 +1,15 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #48](https://github.com/margaryanlabs/Atelvian/pull/48)
+## Current implementation · [Draft #49](https://github.com/margaryanlabs/Atelvian/pull/49)
+
+ALPHA SOV-06 · ARCHITECT · feature/sovereign-architect from #48 at 9c34f05. Preserve #24–48 and owner amendments. Fetch the current draft head.
+
+* [Hotel Design Studio](ARCHITECT.md) at db0d53a, 4fb6c4b and 096a445. Open Studio → Design studio. Manifest v1 compiles all twelve existing collections. One in-memory SiteSpec powers both the website and guest guide. Review a layout against the saved page. A covered owner can append a private version with an audit record. An active bound profile permits trying other collections only. An unbound draft also permits an eligible collection change. G22 restores a prior design as a new version.
+* [70 screenshots and four logs](VISUAL_ACCEPTANCE.md#architect-design-studio). Node 22 release 700/700, focused 20/20, media 4/4, public Chromium 4811/4811. Separate cover test passed 180 selections at 344×882. Three Studio hotels, 12 sizes, four guide languages and 36 collection / layout projections. Disposable PostgreSQL passed 18 migrations, 15 fixtures and TLS scenarios including concurrent saves, stale decisions and recovery. No changes to stays, billing or release authority.
+* [Hosted Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50654485433) at 096a445 returned startup_failure with zero jobs. Cause unconfirmed. WebKit, hardware, independent design review and operational acceptance remain open.
+* Next P0 · SOV-06 ARCHITECT. Handle collection changes for a hotel with a bound approved profile. Inspect G03 profile selection, the current collection check in factory-profiles, G12 copy approval, G21 evidence and G22 recovery. Require a compatible approved target, owner review, current authority and safe recovery across the profile file and the versioned draft. Test interrupted writes, concurrent profile changes and revoked access. Keep collection publishing, Intelligent Architect and seasonal scheduling separate. Preserve G24 optional AI, SOV-10 and SOV-24A.
+
+## Parent implementation · [Draft #48](https://github.com/margaryanlabs/Atelvian/pull/48)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-activation from #47 at 4afecae. Fetch the exact branch head. Preserve #24–47 and owner amendments at 1e103bb.
 
