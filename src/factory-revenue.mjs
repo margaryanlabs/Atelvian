@@ -11,18 +11,21 @@ const check=ok=>{if(!ok)throw Error('Invalid owner revenue snapshot')};
 const date=x=>typeof x==='string'&&/^[1-9]\d{3}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const bad={status:400,message:'Check the revenue view and arrival dates.'};
 
-export function revenueURL(base,version,view='overview',from=null,to=null){
+export function revenueURL(base,version,view='overview',from=null,to=null,plan=false){
  const q=new URLSearchParams({version,view});
- if(from&&to){q.set('from',from);q.set('to',to)}
+ if(plan)q.set('model','plan');
+ else if(from&&to){q.set('from',from);q.set('to',to)}
  return base+'/revenue?'+q;
 }
 
 export function revenueSelection(params,version){
  const view=params.get('view')??'overview',from=params.get('from'),to=params.get('to');
- if(!revenueViews.includes(view)||[...params.keys()].some(k=>!['version','view','from','to'].includes(k)||params.getAll(k).length!==1))return bad;
+ const plan=params.get('model')==='plan';
+ if(params.has('model')&&(!plan||view!=='scenarios'||from!==null||to!==null))return bad;
+ if(!revenueViews.includes(view)||[...params.keys()].some(k=>!['version','view','from','to','model'].includes(k)||params.getAll(k).length!==1))return bad;
  if((from!==null||to!==null)&&(!date(from)||!date(to)||from>to))return bad;
  if(params.get('version')!==String(version))return {status:409,message:'Reopen the current revenue report.'};
- return {status:200,view,from,to};
+ return {status:200,view,from,to,plan};
 }
 
 const sum=(rows,k)=>{
@@ -62,7 +65,7 @@ export function revenueBrief(hotel,draft,snapshot,selection,evidence=null){
  const {paid,acquisition}=scopedEvidence(hotel,draft,evidence)??{};
  if(acquisition)check(paid&&acquisition.currency===currency&&acquisition.propertyId===id&&acquisition.verification==='unverified_import');
  if(paid)check(paid.verification==='unverified_import');
- return {view,from,to,base:'/studio/project/'+id,version:draft.version,collection:draft.collection,
+ return {view,from,to,plan:selection.plan,roomCount:dna.roomCount,base:'/studio/project/'+id,version:draft.version,collection:draft.collection,
   asOf,timezone,currency,name:dna.name,city:dna.city,buckets,orders,mix,nights,
   confirmedBookingValue,cashRecorded,outstanding,ota:mix.channels.find(c=>c.channel==='ota').bookingValue,
   paid,acquisition,recognizedRevenue:null,profit:null,actualCommissionSavings:null};
@@ -72,19 +75,31 @@ export const costFields=['commission','shift','directCostRate','fixed','setup'];
 export function revenueEstimate(v,form){
  if(v.view!=='return'||Object.keys(form).some(k=>!['csrf','basis',...costFields].includes(k)))return bad;
  if(!v.ota||form.basis!==String(v.ota))return {status:409,message:'The OTA booking value changed. Reopen the calculation.'};
+ const input=costInputs(form);
+ if(!input)return {status:400,message:'Enter each cost and percentage with up to two decimal places.'};
+ return contributionEstimate(v.ota/100,input,isCalendarMonth(v));
+}
+
+export function decimalInput(raw,max){
+ if(typeof raw!=='string'||!/^(0|[1-9]\d{0,6})(\.\d{1,2})?$/.test(raw)||Number(raw)>max)return null;
+ return Number(raw);
+}
+export function costInputs(form){
  const input={};
  for(const field of costFields){
-  const raw=form[field],limit=['fixed','setup'].includes(field)?9999999.99:100;
-  if(typeof raw!=='string'||!/^(0|[1-9]\d{0,6})(\.\d{1,2})?$/.test(raw)||Number(raw)>limit)
-   return {status:400,message:'Enter each cost and percentage with up to two decimal places.'};
-  input[field]=Number(raw);
+  input[field]=decimalInput(form[field],['fixed','setup'].includes(field)?9999999.99:100);
+  if(input[field]===null)return null;
  }
- // Use booking value in hotel major units. Annualization needs a full,
- // explicitly selected calendar month. No default public USD plan is applied.
- const ota=v.ota/100,{fixed,setup}=input;
+ return input;
+}
+export function isCalendarMonth({from,to}){
+ return !!from&&from.endsWith('-01')&&from.slice(0,7)===to.slice(0,7)&&
+  new Date(Date.parse(to)+86400000).getUTCDate()===1;
+}
+// All currency inputs are in major units. Only annualize complete months.
+export function contributionEstimate(ota,input,monthly){
+ const {fixed,setup}=input;
  const r=directContribution(ota,{...input,extraMonthlyCost:0},{monthly:fixed,setup});
- const monthly=v.from&&v.from.endsWith('-01')&&v.from.slice(0,7)===v.to.slice(0,7)&&
-  new Date(Date.parse(v.to)+86400000).getUTCDate()===1;
  const cost=r.totalIncrementalCost+setup;
  return {status:200,input,commission:ota*input.commission/100,shifted:r.shifted,saving:r.saving,
   variable:r.variableDirectCost,net:r.net,afterSetup:r.net-setup,roi:cost?(r.net-setup)/cost:null,
