@@ -70,3 +70,7 @@ Keep the active collection's paper, ink, primary and on-primary tokens. Pair the
 ## Owner revenue review
 
 Lead with confirmed value, recorded cash and the remaining balance on the collection's primary field. Use tabular numbers. Pair each channel's proportional meter with count, share and currency amounts. Omit meters for missing denominators. Keep the date filter adjacent to its scope and the unfiltered services and paid evidence visibly separate. Keep assumptions and the estimated result in reading order on narrow screens. Focus the amount after a keyboard calculation and retain the entered inputs for correction.
+
+## Owner scenario comparison
+
+Use a single field in the hotel's primary colour for the comparison. Align all signed bars on a shared zero line and scale them to the largest absolute result. Place the base on the hotel's paper tone. Keep the name, shifted share and amount, signed outcome and difference readable without graphics or colour. On narrow screens keep the same reading order with one result per row and move the axis under the share. Keep focus visible on keyboard arrival, show the threshold before the detailed costs and use native disclosures for the arithmetic. Preserve the property palette and the 44 px controls.

@@ -35,3 +35,6 @@
 
 - ALPHA SOV-05 · G17 Revenue Intelligence · feature/sovereign-factory-revenue from #41 at 60d85c3. Private owner analysis, direct economics and offline PROMPTENCE attribution. No commercial or production activation.
 - #42 through e87113d. G17 owner review, attribution and local estimates recorded. Preserve the independent #41 branch. G18 Scenario Simulator next.
+
+- ALPHA SOV-05 · G18 Scenario Simulator · feature/sovereign-factory-scenarios from #42 at 7450feb. Shared sensitivity calculations and private owner comparison. No attribution joins, new dependencies, provider calls or deployment.
+- #43 through c1cab2a. Private G18 comparison and device evidence recorded. Keep #42 intact. G19 Proposal next.

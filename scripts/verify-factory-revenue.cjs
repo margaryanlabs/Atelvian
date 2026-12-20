@@ -76,6 +76,7 @@ module.exports=async function verifyRevenue({application,session,manager,other,p
  await page.getByRole('button',{name:'Calculate estimate'}).click();
  assert.match(await page.locator('.result').innerText(),/GEL 263.00[\s\S]*0.44 months/);
  await capture('monthly');
+ await require('./verify-factory-scenarios.cjs')({page,path,manager,other,start,end,fields,day,origin:new URL(url).origin});
  await page.locator('summary').press('Enter');
  await page.setViewportSize({width:320,height:700});
  await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});

@@ -404,7 +404,7 @@ async function run(){
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
     await check();
    }
-   for(const view of ['overview','channels','acquisition','return']){
+   for(const view of ['overview','channels','acquisition','return','scenarios']){
     await page.goto(url+'/revenue?version='+snapshot.version+'&view='+view);
     assert.equal(await page.locator('body.revenue.'+snapshot.collection).count(),1);
     const body=await page.locator('main').innerText();
@@ -413,6 +413,14 @@ async function run(){
     if(view==='acquisition'){
      if(i===0)assert.match(body,/2 supplied periods[\s\S]*6.25×/);
      else assert.match(body,/No acquisition data/);
+    }else if(view==='scenarios'){
+     for(const [field,value] of Object.entries({commission:'16',shift:'40',directCostRate:'7.8',setup:'1000',fixed:'100'}))
+      await page.fill('[name='+field+']',value);
+     await page.getByRole('button',{name:'Compare scenarios'}).click();
+     assert.equal(await page.locator('.comparison li').count(),3);
+     assert.ok((await page.locator('.comparison').innerText()).includes(hotel.dna.currency));
+     assert.doesNotMatch(await page.locator('main').innerText(),/private-ref|audit-token|6.25×|First-year change/);
+     await page.locator('.breakdown summary').first().press('Enter');
     }else await page.locator('summary').press('Enter');
     await check();
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
@@ -582,7 +590,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,revenueViews:4,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

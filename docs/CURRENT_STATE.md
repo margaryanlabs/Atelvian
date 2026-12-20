@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #42](https://github.com/margaryanlabs/Atelvian/pull/42)
+## Current implementation · [Draft #43](https://github.com/margaryanlabs/Atelvian/pull/43)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-scenarios from #42 at 7450feb. Fetch the exact branch head. Preserve #24–42 and owner amendments at 1e103bb.
+
+* G18 [Scenario Simulator](GENESIS_PROFILES.md#g18-scenario-simulator) at 414662b, 4093e06 and c1cab2a. Private comparison from G17 costs or a separate 30-day hotel plan. Defaults follow L16. Includes owner-set bounds, inverse margins, coincident shifts, setup-inclusive recovery threshold and monthly payback. No saved scenario, attribution joins, new provider calls, permissions, schema or pricing changes.
+* [36 images and two logs](VISUAL_ACCEPTANCE.md#genesis-scenario-simulator). Node 22 release 649/649, media 4/4, public Chromium 4811/4811, three studio projects, twelve viewport sizes and isolated PostgreSQL with 18 migrations and 15 fixtures. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50589583577) on c1cab2a returned startup_failure with zero jobs. Physical devices, WebKit and independent operator acceptance remain open.
+* G19 Proposal next. Review private-collection/hotels.mjs offer validation, public-offers.mjs, commercial-guidance.mjs and the G14 owner access boundary. Keep approved hotel terms separate from proposed public USD pricing, G18 assumptions and entitlements. Preserve profile grants, expiry and withdrawal. No automatic sending, publication, payment or activation. Preserve G20–24 and SOV-13.
+
+## Parent implementation · [Draft #42](https://github.com/margaryanlabs/Atelvian/pull/42)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-revenue from #41 at 60d85c3. Fetch the exact branch head. Preserve #24–41 and owner amendments at 1e103bb.
 

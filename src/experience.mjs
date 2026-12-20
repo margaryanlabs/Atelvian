@@ -1,4 +1,4 @@
-import {directContribution} from './direct-contribution.mjs';
+import {directContribution,roomMonth,shiftPoints} from './direct-contribution.mjs';
 import {professionalOffer} from './public-offers.mjs';
 import {collections} from './collections.mjs';
 import {renderCommercialFlagship} from './commercial-experience.mjs';
@@ -13,7 +13,7 @@ export function estimateROI(input={}){
  const number=(key,defaultValue,min,max)=>{const raw=input[key];const n=raw===undefined||raw===null||raw===''?defaultValue:Number(raw);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):defaultValue};
  const rooms=number('rooms',25,1,10000),occupancy=number('occupancy',70,0,100),adr=number('adr',80,0,100000),otaShare=number('otaShare',60,0,100),shift=number('shift',20,0,100),commission=number('commission',15,0,100);
  const directCostRate=number('directCostRate',0,0,100),extraMonthlyCost=number('extraMonthlyCost',0,0,100000);
- const revenue=rooms*30*occupancy/100*adr;
+ const revenue=roomMonth({rooms,occupancy,adr});
  const {shifted,saving,variableDirectCost,totalIncrementalCost,net}=directContribution(revenue*otaShare/100,
   {shift,commission,directCostRate,extraMonthlyCost},professionalOffer);
  return {rooms,occupancy,adr,otaShare,shift,commission,directCostRate,extraMonthlyCost,revenue,shifted,saving,variableDirectCost,totalIncrementalCost,net};
@@ -29,22 +29,13 @@ export function directEconomics(input={}){
 const percent=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format(n)+'%';
 const shareMeter=(label,n)=>'<div class="magnum-share"><div><span>'+e(label)+'</span><strong>'+percent(n)+'</strong></div><meter min="0" max="100" value="'+e(n)+'" aria-label="'+e(label)+'"></meter></div>';
 export function economicsSensitivity(input={}){
- const base=directEconomics(input),shifts=[0,Math.max(0,base.shift/2),base.shift,Math.min(100,base.shift*1.5),100];
- return [...new Set(shifts)].sort((a,b)=>a-b).map(shift=>{const r=directEconomics({...base,shift});return {shift,net:r.net,firstYearNet:r.firstYearNet,selected:shift===base.shift};});
+ return scenarioComparison(input).map(({labels,...point})=>point);
 }
-// Label existing sensitivity points by contribution direction. Equal shifts
-// share one row at the boundaries. Do not invent a better outcome at zero.
 export function scenarioComparison(input={}){
  const base=directEconomics(input);
- const low=base.shift/2,high=Math.min(100,base.shift*1.5);
- const downside=base.directCostRate>base.commission?high:low;
- const upside=downside===low?high:low;
- return economicsSensitivity(base).map(row=>{
-  const labels=[];
-  if(row.shift===downside)labels.push('Conservative');
-  if(row.selected)labels.push('Base');
-  if(row.shift===upside)labels.push('Optimistic');
-  return {...row,labels};
+ return shiftPoints(base).map(({shift,selected,labels})=>{
+  const {net,firstYearNet}=directEconomics({...base,shift});
+  return {shift,net,firstYearNet,selected,labels};
  });
 }
 function renderScenarioMethod(){

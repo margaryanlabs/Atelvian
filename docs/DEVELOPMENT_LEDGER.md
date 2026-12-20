@@ -434,3 +434,22 @@ Corrected the duplicated single-day date, booking labels and focus outline. The 
 * [57 screenshots and two logs](VISUAL_ACCEPTANCE.md#genesis-revenue-intelligence). Node 22 release 642/642 including 91 ported tests, media 4/4, public Chromium 4811/4811, three studio hotels and isolated PostgreSQL including 501 extra requests. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50569845836) on e87113d returned startup_failure with zero jobs.
 * All 59 evidence paths verified. Branch feature/sovereign-factory-revenue on #41 at 60d85c3. No merge, provider connection or deployment.
 * G18 Scenario Simulator next. Reuse directContribution, economicsSensitivity, scenarioComparison, G17 owner totals and the paid evidence boundary. Preserve L07 and L16 formula parity. Apply conservative, base and optimistic labels according to the margin direction. Keep missing costs, currency, dates and uncertainty explicit. Separate estimates from receipts and verified outcomes. Preserve G19–24 and SOV-13.
+
+### SOV-05 · G18 · shared economics from 7450feb
+
+Extracted the existing L16 shift points and 30-day convention. Private scenarios use the G17 contribution estimate and the same owner inputs. Custom shift bounds, reverse margins, duplicate labels, no volume and the inclusive setup threshold are covered. Confirmed PROMPTENCE HEAD b43e2d2. Its planBaselineBudgetForecast estimates model requests and web-search spend, outside the hotel distribution calculation. Keep the G17 paid evidence boundary unchanged. 37/37 targeted Node tests. Owner UI integration follows.
+
+### SOV-05 · G18 · private scenario comparison in #43
+
+From 414662b, integrated the owner comparison with G17, including transfer, custom shifts, costs, plan mode, reset, scope checks and keyboard disclosures. The first Chromium comparison exposed an asymmetric one-cent difference relative to the displayed base. Differences now use displayed amounts. Added a regression for a floating residual at monthly break-even that could produce an incorrect payback date. The formula and pricing remain unchanged. Targeted revenue and scenario tests 14/14, Node 22 release 649/649. Final browser pass and evidence follow.
+
+### SOV-05 · G18 · comparison evidence
+
+Rechecked 4093e06 and corrected the wrap inside a date at 344 px. The Chromium harness verifies each date occupies one line at that width. Compared G17 and G18 with identical monthly inputs. Captured [35 final screens, one intermediate and two logs](VISUAL_ACCEPTANCE.md#genesis-scenario-simulator). Release 649/649 on Node 22.24.0, Python 4/4, public Chromium 4811/4811, private Chromium on three studio projects, isolated PostgreSQL 18 migrations and 15 fixtures. No physical Fold, WebKit or operator sign-off. [Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50589324832) returned startup_failure with zero jobs on 4093e06.
+
+### SOV-05 · G18 · handoff on feature/sovereign-factory-scenarios
+
+* G18 [Scenario Simulator](GENESIS_PROFILES.md#g18-scenario-simulator) at 414662b, 4093e06 and c1cab2a. Private comparison from G17 costs or a separate 30-day hotel plan. Defaults follow L16. Includes owner-set bounds, inverse margins, coincident shifts, setup-inclusive recovery threshold and monthly payback. No saved scenario, attribution joins, new provider calls, permissions, schema or pricing changes.
+* [36 images and two logs](VISUAL_ACCEPTANCE.md#genesis-scenario-simulator). Node 22 release 649/649, media 4/4, public Chromium 4811/4811, three studio projects, twelve viewport sizes and isolated PostgreSQL with 18 migrations and 15 fixtures. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50589583577) on c1cab2a returned startup_failure with zero jobs. Physical devices, WebKit and independent operator acceptance remain open.
+* Checked all evidence paths. Draft #43 on #42 at 7450feb. No merge, deployment or external delivery.
+* G19 Proposal next. Review private-collection/hotels.mjs offer validation, public-offers.mjs, commercial-guidance.mjs and the G14 owner access boundary. Keep approved hotel terms separate from proposed public USD pricing, G18 assumptions and entitlements. Preserve profile grants, expiry and withdrawal. No automatic sending, publication, payment or activation. Preserve G20–24 and SOV-13.
