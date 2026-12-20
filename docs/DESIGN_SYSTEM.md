@@ -86,3 +86,9 @@ Use the hotel's saved type and colours. Reserve the approved cover for Overview 
 ## Private publishing
 
 Keep the hotel name, decision state and next action together beside one approved photograph. The text remains self-contained when the image is unavailable. Show the page count, approval count and hotel-local deadline in one continuous field. On compact displays stack the deadline and keep all decision text visible. Distinguish the prospective domain from the authenticated studio address. Pair the domain and version with explicit owner confirmation. Keep the entire label clickable and a 44 px keyboard-focusable checkbox target. The candidate uses the reviewed G12 theme and a short return bar. Avoid sending adjacent editorial links to the same destination.
+
+## G22 Website history
+
+Keep site recovery beside the hotel website and separate from profile selection. Reuse the active collection, G12 type scale and approved photography. Let the timeline fill the measure when the hero has no current permission. Align version numbers, page counts and local dates in ruled rows. Keep the action label specific to the version.
+
+The comparison uses one full-width band in the collection's primary colour. Read from current to selected, repeating both labels beside differences on narrow displays. Open the first changed page by default. Native disclosures keep unchanged pages accessible. In the preview keep a direct route back to comparison and omit editor controls. Use the shared G21 decision controls for the final explicit choice. Identical versions end with an explanation and no form. [Visual evidence](VISUAL_ACCEPTANCE.md#genesis-website-history).

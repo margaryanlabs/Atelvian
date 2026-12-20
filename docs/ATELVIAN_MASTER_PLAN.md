@@ -158,3 +158,7 @@ Reuse the existing structural review, Growth Passport, page composition, guest g
 ### SOV-05 · G21 Private publishing · #46
 
 Provide an owner-only release candidate with the approved G12 site, G20 checks and independent evidence for the proposed domain, authority, content, rights, booking and entitlement. Bind each decision to one reproducible version, recheck every page and photograph and preserve revocation across restarts. Keep the existing #28 invitation lifecycle, offline profile decisions, draft editor, local simulation and owner gates independent. Preserve the original public publishing, custom domain, TLS, search and rollback requirements for their authorized environments. Retain G22 versions and rollback, G23 activation, G24 optional AI and SOV-13.
+
+### SOV-05 · G22 Website history · #47
+
+Allow owners to compare any saved site with the current private draft and inspect the selected design under current permissions. Restore by appending an audited version through the existing property lock and draft save boundary. Preserve G16 reporting, earlier versions, G03 working-profile history, G12 approval scope, G20 evidence and G21 revocation. Never revive release authority or overwrite newer work. Keep public recovery, G23 activation, G24 optional AI, SOV-13 and SOV-24A requirements in force.
