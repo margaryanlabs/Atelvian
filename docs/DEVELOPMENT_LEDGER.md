@@ -419,3 +419,7 @@ Refined compact navigation, grouped unchanged findings and measured disappearanc
 ### SOV-05 · G17 · acquisition from 60d85c3
 
 Verified the PROMPTENCE HEAD and schema against the existing b43e2d2 pin. Reused aggregatePaidAiPerformance and four upstream tests. Added bounded, disjoint paid snapshots with a trusted demand-cluster binding. Kept G16 current period, missing values and spend authorization unchanged. Hotel and upstream Node 22 suites 114/114. No source writes, SDKs or external traffic from the adapter.
+
+### SOV-05 · G17 · owner revenue review after de12169
+
+Reused the owner predicate in a dedicated RLS statement. Grouped reservations before returning aggregates, avoiding the 500-row owner preview limit. Shared confirmedAmounts, channel attribution, owner money formatting, service order totals and the L07/L16 direct contribution formulas. Added English owner views, date filters and CSRF-protected, non-persistent cost estimates. Initial release 639/639. G17 disposable PostgreSQL browser pass at 12 sizes including empty, filtered, manager denial and unchanged ledger. First inspection found duplicated single-day dates and an oversized focus outline on the estimate.

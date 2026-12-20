@@ -310,6 +310,7 @@ async function exercise({id,db}){
   assert.equal((await reviewer.request.get(stagedPhoto)).status(),403);
   assert.equal((await other.page.request.get(versions)).status(),403);
   await require('./verify-factory-owner.cjs')({application,session,manager,other,propertyId,page:await page.context().newPage(),url});
+  await require('./verify-factory-revenue.cjs')({application,session,manager,other,propertyId,page:await page.context().newPage(),url,get});
   await require('./verify-factory-growth.cjs')({manager,other,propertyId,application,url,get});
   const worker=await owner(),technician=await owner();
   for(const [actor,role] of [[worker,'housekeeping'],[technician,'maintenance']]){
@@ -334,7 +335,7 @@ async function exercise({id,db}){
   const review=await (await page.request.get(url+'/profile')).text();
   assert.match(review,/qa-signature@example.org/);
   assert.doesNotMatch(review,/proposed@example.org|winter garden|GEL 610/);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',url+'/revenue?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
   await require('./verify-factory-sections.cjs')({page,other:other.page,origin,url,get,fixture});
   await require('./verify-factory-guest.cjs')({page,other:other.page,url,origin,get,fixture});
   const current=await get('site.get');
@@ -351,6 +352,7 @@ async function exercise({id,db}){
   assert.ok(await page.locator('details.series dt').first().isVisible());
   console.log('PASS · G16 · '+history.length+' saved versions, withdrawn photo omitted, stale link blocked, no old copy');
 
+  assert.equal((await page.request.get(url+'/revenue?version='+before.version)).status(),409);
   assert.equal((await page.request.get(url+'/staff?version='+before.version)).status(),409);
   assert.equal((await page.request.get(url+'/owner?version='+before.version)).status(),409);
   await page.goto(url+'/owner?version='+current.version);
@@ -376,7 +378,7 @@ async function exercise({id,db}){
   await require('./factory-viewport.cjs')(page,process.env.FACTORY_GROWTH_QA,'.mast nav').capture('versions');
   console.log('PASS · G16 · removed and returned contact flags after two fixture edits, window bounded at 12 of 14');
   await application.revokeSession(session.token);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',url+'/revenue?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
   console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, bilingual story, amenities, category photo and copy, logo, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{

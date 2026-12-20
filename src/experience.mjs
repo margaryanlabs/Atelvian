@@ -1,3 +1,4 @@
+import {directContribution} from './direct-contribution.mjs';
 import {professionalOffer} from './public-offers.mjs';
 import {collections} from './collections.mjs';
 import {renderCommercialFlagship} from './commercial-experience.mjs';
@@ -12,19 +13,18 @@ export function estimateROI(input={}){
  const number=(key,defaultValue,min,max)=>{const raw=input[key];const n=raw===undefined||raw===null||raw===''?defaultValue:Number(raw);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):defaultValue};
  const rooms=number('rooms',25,1,10000),occupancy=number('occupancy',70,0,100),adr=number('adr',80,0,100000),otaShare=number('otaShare',60,0,100),shift=number('shift',20,0,100),commission=number('commission',15,0,100);
  const directCostRate=number('directCostRate',0,0,100),extraMonthlyCost=number('extraMonthlyCost',0,0,100000);
- const revenue=rooms*30*occupancy/100*adr,shifted=revenue*otaShare/100*shift/100,saving=shifted*commission/100;
- const variableDirectCost=shifted*directCostRate/100,totalIncrementalCost=professionalOffer.monthly+variableDirectCost+extraMonthlyCost;
- return {rooms,occupancy,adr,otaShare,shift,commission,directCostRate,extraMonthlyCost,revenue,shifted,saving,variableDirectCost,totalIncrementalCost,net:saving-totalIncrementalCost};
+ const revenue=rooms*30*occupancy/100*adr;
+ const {shifted,saving,variableDirectCost,totalIncrementalCost,net}=directContribution(revenue*otaShare/100,
+  {shift,commission,directCostRate,extraMonthlyCost},professionalOffer);
+ return {rooms,occupancy,adr,otaShare,shift,commission,directCostRate,extraMonthlyCost,revenue,shifted,saving,variableDirectCost,totalIncrementalCost,net};
 }
 const currency=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
 const field=(name,label,value,min,max)=>'<label>'+label+'<input type="number" required name="'+name+'" value="'+e(value)+'" min="'+min+'" max="'+max+'" step="any"></label>';
 export function directEconomics(input={}){
  const r=estimateROI(input),otaBefore=r.revenue*r.otaShare/100,otaAfter=otaBefore-r.shifted;
  const directBefore=100-r.otaShare,directAfter=directBefore+r.otaShare*r.shift/100;
- const maximumContribution=otaBefore*(r.commission-r.directCostRate)/100,fixedMonthlyCost=professionalOffer.monthly+r.extraMonthlyCost;
- const monthlyBreakEvenShift=maximumContribution>0&&fixedMonthlyCost<=maximumContribution?fixedMonthlyCost/maximumContribution*100:null;
- const firstYearBreakEvenShift=maximumContribution>0&&fixedMonthlyCost+professionalOffer.setup/12<=maximumContribution?(fixedMonthlyCost+professionalOffer.setup/12)/maximumContribution*100:null;
- return {...r,otaBefore,otaAfter,directBefore,directAfter,commissionBefore:otaBefore*r.commission/100,commissionAfter:otaAfter*r.commission/100,monthlyBreakEvenShift,firstYearBreakEvenShift,annualNet:r.net*12,firstYearNet:r.net*12-professionalOffer.setup,paybackMonths:r.net>0?professionalOffer.setup/r.net:null};
+ return {...r,...directContribution(otaBefore,r,professionalOffer),otaBefore,otaAfter,directBefore,directAfter,
+  commissionBefore:otaBefore*r.commission/100,commissionAfter:otaAfter*r.commission/100};
 }
 const percent=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format(n)+'%';
 const shareMeter=(label,n)=>'<div class="magnum-share"><div><span>'+e(label)+'</span><strong>'+percent(n)+'</strong></div><meter min="0" max="100" value="'+e(n)+'" aria-label="'+e(label)+'"></meter></div>';

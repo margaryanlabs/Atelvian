@@ -1,3 +1,5 @@
+import {revenueBrief,revenueSelection,revenueEstimate,revenueURL} from './factory-revenue.mjs';
+import {revenueCSS,renderRevenue} from './factory-revenue-view.mjs';
 import {growthSelection,growthURL,growthCSS,renderGrowth} from './factory-growth-view.mjs';
 import {staffURL,staffQueue} from './factory-staff.mjs';
 import {renderStaff,staffCSS} from './factory-staff-view.mjs';
@@ -127,7 +129,7 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
   '</form></section>';
  return shell(dna.name,heading+'<nav class="activation-pages" aria-label="Website pages">'+tabs+add+'</nav>'+
   '<div class="activation-editor"><div class="factory-proof">'+pagePreview(spec,page,false,profile,dna.currency)+
-  '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+(adding?'':link(base+'/sections?page='+page.slug,'Page sections')+link(websiteURL(base,page.slug,draft.version),'Open hotel website')+link(guestURL(base,draft.version,dna.locale??'en'),'Guest guide')+link(staffURL(hotel.id,{version:draft.version}),'Staff preview')+link(growthURL(base,draft.version),'Growth Observatory')+(canOpenOwner?link(ownerURL(base,draft.version),'Owner overview'):''))+(profile?link(base+'/profile','Review hotel profile'):'')+'</div><p>'+(adding?'Showing an existing page. ':'')+(profile?'Private review only. ':'Images are editorial references. ')+'Save to update the preview.</p>'+
+  '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+(adding?'':link(base+'/sections?page='+page.slug,'Page sections')+link(websiteURL(base,page.slug,draft.version),'Open hotel website')+link(guestURL(base,draft.version,dna.locale??'en'),'Guest guide')+link(staffURL(hotel.id,{version:draft.version}),'Staff preview')+link(growthURL(base,draft.version),'Growth Observatory')+(canOpenOwner?link(ownerURL(base,draft.version),'Owner overview')+link(revenueURL(base,draft.version),'Revenue Intelligence'):''))+(profile?link(base+'/profile','Review hotel profile'):'')+'</div><p>'+(adding?'Showing an existing page. ':'')+(profile?'Private review only. ':'Images are editorial references. ')+'Save to update the preview.</p>'+
   sectionStream({page,spec,profile,dna,url:slug=>proofURL(base,slug,draft.version)})+'</div>'+form+'</div>'+review(spec,base,available.length>0));
 }
 export function parseCreation(f){
@@ -176,13 +178,30 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth))?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue))?$/i.exec(path);
   const actor=async()=>(await application.resolveStaff(session.raw)).userId;
   const versions=/^\/studio\/project\/([a-f0-9-]{36})\/versions(?:\/([a-f0-9]{64})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(versions&&isId(versions[1]))return versionRequest({req,res,parsed,session,origin,call,actor,factoryProfiles,adoption:factoryAdoption,match:versions,send,failure,shell,redirect});
   const intakeMatch=/^\/studio\/project\/([a-f0-9-]{36})\/intake(?:\/([a-f0-9]{32})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(intakeMatch&&isId(intakeMatch[1]))return intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake:intakeFor(intakeMatch[1]),actor:factoryAdoption?.enabled(intakeMatch[1])?actor:null,match:intakeMatch,send,failure,shell,redirect});
   const sections=form=>sectionRequest({id:project[1],call,csrf:session.csrf,params:parsed.searchParams,form,factoryProfiles,opening:pagePreview,send,failure,redirect,shell});
+  const revenue=async form=>{
+   try{
+    const p=project[1],params=parsed.searchParams;
+    if(await call('owner.access',p)!==true)throw Error();
+    const hotel=await call('hotel.get',p),draft=await call('site.get',p);
+    if(hotel?.id!==p||draft?.propertyId!==p)throw Error();
+    const selection=revenueSelection(params,draft.version);
+    if(selection.status!==200)return failure(selection.status,selection.message);
+    const {from,to,view}=selection;
+    const snapshot=await call('owner.revenue',p,{from,to});
+    const v=revenueBrief(hotel,draft,snapshot,selection,view==='acquisition'?growthEvidence?.(p):null);
+    const result=form?revenueEstimate(v,form):null;
+    if(result&&result.status!==200)return failure(result.status,result.message);
+    res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    return send(200,renderRevenue(v,session.csrf,result));
+   }catch{return failure(403,'Revenue report unavailable.')}
+  };
   const guide=async form=>{
    try{
     const p=project[1];
@@ -198,6 +217,11 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }catch{return failure(403,'Guest guide unavailable.')}
   };
   if(req.method==='GET'){
+   if(path==='/studio/revenue.css'){
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
+    return res.end(revenueCSS);
+   }
+   if(project?.[2]?.toLowerCase()==='/revenue'&&isId(project[1]))return revenue(null);
    if(project?.[2]?.toLowerCase()==='/guest'&&isId(project[1]))return guide(null);
    if(path==='/studio/growth.css'||path==='/studio/staff.css'||path==='/studio/owner.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
@@ -267,7 +291,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     return failure(404,'Page not found.');
    }catch{return failure(403,'Project unavailable.')}
   }
-  if(req.method!=='POST'||(path!=='/studio/create'&&!(['/save','/report','/sections','/guest'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
+  if(req.method!=='POST'||(path!=='/studio/create'&&!(['/save','/report','/sections','/guest','/revenue'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
   if(req.headers.origin!==origin)return failure(403,'Request not authorized.');
   if((req.headers['content-type']??'').split(';')[0]!=='application/x-www-form-urlencoded')return failure(415,'Use the studio form.');
   try{
@@ -278,6 +302,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     const r=await call('hotel.onboard',null,parseCreation(f));if(!isId(r?.property?.id)||r.state!=='private_draft')throw Error('Creation not confirmed');
     return redirect('/studio/project/'+r.property.id);
    }
+   if(project[2]?.toLowerCase()==='/revenue')return revenue(f);
    if(project[2]?.toLowerCase()==='/guest')return guide(f);
    if(project[2]?.toLowerCase()==='/sections')return sections(f);
    const p=project[1],current=await call('site.get',p);if(current?.propertyId!==p)throw Error('Access denied');
