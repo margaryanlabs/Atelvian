@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {access,hotel,validSlug} from './private-collection/hotels.mjs';
 import {normalizeSiteSpec} from './site-spec.mjs';
+import {qualityObservations} from './factory-quality-review.mjs';
 import {webpSize} from './private-collection/webp-size.mjs';
 
 const repo=fileURLToPath(new URL('../',import.meta.url));
@@ -276,5 +277,16 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
     scope:scope[lang],terms:terms[lang],approvedAt:row.approvedAt,expiresAt:row.expiresAt};
   }catch{return null}
  }
- return Object.freeze({inspect,media,ownerOffer});
+ // Keep the evidence file outside the profile revision and intake flow.
+ async function qualityReview(property,draft,revision,expected){
+  try{
+   const {folder,t,revision:current}=await load(property,draft);
+   check(revision===current);
+   let raw;
+   try{raw=await readPrivate(join(folder,'studio-quality.json'))}
+   catch(error){if(error.code==='ENOENT')return qualityObservations(null);throw error}
+   return qualityObservations(expected,JSON.parse(raw),t);
+  }catch{return {status:'invalid',results:{}}}
+ }
+ return Object.freeze({inspect,media,ownerOffer,qualityReview});
 }

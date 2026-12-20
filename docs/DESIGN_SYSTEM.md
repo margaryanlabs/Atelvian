@@ -78,3 +78,7 @@ Use a single field in the hotel's primary colour for the comparison. Align all s
 ## Private hotel proposal
 
 Set the hotel name first and the plan and approved scope beneath one rule. Use the saved collection type and palette, with the permitted hero opposite on large screens. Leave the space to the text when the image is unavailable. Keep the total and period in one primary field, with the one-time and recurring amounts aligned on the other side. Show display permission dates in the hotel's timezone next to the terms. Keep the public price comparison on a separate page. Preserve the selected period, amounts and privacy label for print.
+
+## Private hotel quality review
+
+Use the hotel's saved type and colours. Reserve the approved cover for Overview and give the first repair the same prominence with or without a photograph. Use one continuous field for the primary action and counts. Keep blockers, reviews and notes as labelled rows in priority order. Filters limit the list while the first action continues to cover the entire hotel. Keep page checks, permitted hotel data and operator observations on separate text-led views. On narrow screens place the totals below the action and use two columns for the four destinations. Keep links at least 44 px high, separate neighbouring arrows, and retain a visible keyboard focus. A missing observation stays visibly pending.

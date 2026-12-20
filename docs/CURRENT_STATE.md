@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #44](https://github.com/margaryanlabs/Atelvian/pull/44)
+## Current implementation · [Draft #45](https://github.com/margaryanlabs/Atelvian/pull/45)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-qa from #44 at 6236ab3. Fetch the exact branch head. Preserve #24–44 and owner amendments at 1e103bb.
+
+* G20 [Hotel quality review](GENESIS_PROFILES.md#g20-hotel-quality-review) at 33ea8a9, 65b0b87 and ee6b128. Open Review draft → Quality review or use the owner overview. Read-only studio findings, approved sources, language coverage and a separately scoped operator record. Withdrawing a source or changing the version invalidates the associated observations. No permission, deployment or activation changes.
+* [50 screenshots and two logs](VISUAL_ACCEPTANCE.md#genesis-hotel-quality-review). Local Node 22 release 667/667, Python media 4/4, public Chromium 4811/4811. Three studio hotels, 12 viewport sizes in the disposable PostgreSQL suite, 18 migrations and 15 fixtures. [GitHub Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50597298230) on ee6b128 returned startup_failure with zero jobs. Independent visual and hardware acceptance, WebKit and a real prepared-assets session under 15 minutes remain open.
+* G21 Publishing next. Inspect the owner-only simulatePublish in foundation.mjs, Growth Passport readiness, G12 reviewed composition, G20 findings and the #28 invitation lifecycle. Keep local simulation separate from release authority. Scope a private release candidate to the exact hotel and version. Require independent owner, domain, content, rights and booking evidence. Verify expiry, revocation, stale versions and tenant isolation. Keep public release, real delivery and deployment disabled. Retain G22 recovery, G23 activation, G24 optional AI and SOV-13.
+
+## Parent implementation · [Draft #44](https://github.com/margaryanlabs/Atelvian/pull/44)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-proposal from #43 at 3c3b8da. Fetch the exact branch head. Preserve #24–43 and owner amendments at 1e103bb.
 

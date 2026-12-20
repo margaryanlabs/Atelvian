@@ -41,3 +41,6 @@
 
 - ALPHA SOV-05 · G19 Proposal · feature/sovereign-factory-proposal from #43 at 3c3b8da. Owner review and separate public comparison. No sales delivery, acceptance, billing, activation or deployment.
 - #44 through f33e421. Preserve #43, G19 separate owner disclosure and public price comparison. G20 QA next.
+
+- ALPHA SOV-05 · G20 QA · feature/sovereign-factory-qa from #44 at 6236ab3. Per-hotel findings and separate private operator observations. No publishing or activation.
+- #45 through ee6b128. G20 private studio checks and evidence, with independent device and operator acceptance outstanding. Continue with G21 private publishing controls. Preserve #28 invitations and G12–20 access boundaries.
