@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {answerEngines,analyzeHotelRun,compareHotelRuns} from '../src/hotel-measurements.mjs';
+import {answerEngines,analyzeHotelRun,compareHotelRuns,currentHotelEvidence} from '../src/hotel-measurements.mjs';
 
 // Non-linguistic test tokens only. No provider answer or measured hotel data.
 const scope={propertyId:'p1',companyId:'c1',cohortRef:'winter-1',market:'GE',season:'winter',
@@ -97,4 +97,84 @@ test('owner view reports historical coverage without exposing questions, answers
  assert.match(html,/Explicit citations · Unavailable/);
  assert.match(html,/inconclusive/);
  assert.doesNotMatch(html,/TEST_TOKEN|QUERY_TOKEN|example.org|example.net|No provider observations supplied/);
+});
+
+const monitor=(overrides={})=>projectHotelEvidence(scope,{propertyId:'p1',current:data(3),history:[data(),data(2)],...overrides},now);
+test('monitoring keeps ordered, compact match points and rejects non-adjacent drift or replay',()=>{
+ const report=monitor();
+ assert.deepEqual(report.timeline.map(p=>p.change?.delta),[undefined,0,0]);
+ assert.equal(report.previous.runRef,'r2');
+ assert.doesNotMatch(JSON.stringify(report.timeline),/TEST_TOKEN|QUERY_TOKEN|intent|example|runRef/i);
+ const replay=data(3);replay.observations[1].id='r1-o3';
+ for(const bad of [{history:[data(2),data()]},{history:null},{history:Array(12).fill(data())},
+  {peers:null},{current:replay},{previous:data()},{peers:[data(4)]},
+  {peers:[data(4,undefined,'anthropic_messages'),data(2,undefined,'anthropic_messages')]},
+  {peers:[data(4,['target_mentioned'],'anthropic_messages')]}])assert.throws(()=>monitor(bad));
+});
+test('PROMPTENCE isolates a fresh API disagreement and selects a hotel review only with comparable evidence',()=>{
+ const current=data(3,Array(6).fill('other_companies_named'));
+ current.observations[0].competitor_mentions=['EXAMPLE'];
+ const peer=data(4,Array(6).fill('target_mentioned'),'anthropic_messages');
+ const x=monitor({current,history:[],peers:[peer]});
+ assert.equal(x.diagnosis.spread,100);
+ assert.equal(x.api.competitors[0].observations,6);
+ assert.equal(x.api.reviews[0].type,'conversion');
+ assert.deepEqual(x.peers[0].reviews,[]);
+ assert.equal(x.change,null);
+ assert.doesNotMatch(JSON.stringify(x),/TEST_TOKEN|QUERY_TOKEN|example.org/);
+ const aged=currentHotelEvidence(x,now+7*86400000);
+ assert.equal(aged.diagnosis,null);
+ assert.deepEqual(aged.api.reviews,[]);
+ assert.equal(aged.peers[0].stale,false);
+ assert.equal(x.api.reviews.length,1);
+ assert.deepEqual(monitor({current:data(3,Array(6).fill('abstained')),history:[]}).api.reviews,[]);
+ assert.equal(monitor({peers:[data(4,undefined,'anthropic_messages')]}).diagnosis,null);
+});
+
+import {growthSelection,renderGrowth} from '../src/factory-growth-view.mjs';
+import {structuralHistory} from '../src/growth-history.mjs';
+const hotel={id:'p1',dna:{name:'Test <hotel>',city:'Test city',currency:'EUR',locale:'en'}};
+const draft={version:3,propertyId:'p1',collection:'signature',pages:[{slug:'home',title:'Private title',body:'Private text'}]};
+const extended={...draft,version:2,pages:[...draft.pages,{slug:'rooms',title:'Rooms',body:'x'.repeat(81)}]};
+const history=structuralHistory('p1',[draft,extended,{...draft,version:1}]);
+test('history follows page + rule identity without retaining private page copy or attributing impact',()=>{
+ assert.deepEqual(history[0].changes,{added:[],removed:[],returned:['rooms/missing_page']});
+ assert.deepEqual(history[1].changes.removed,['rooms/missing_page']);
+ assert.equal(history[2].changes,null);
+ assert.doesNotMatch(JSON.stringify(history),/Private|title|body/);
+ for(const invalid of [[draft,{...extended,propertyId:'p2'}],[draft,draft],[draft,{...extended,version:1}],[]])
+  assert.throws(()=>structuralHistory('p1',invalid));
+});
+test('growth view restricts scope, version, query keys and HTML from imported names',()=>{
+ const current=data(3,Array(6).fill('other_companies_named'));
+ current.observations[1].competitor_mentions=['<script>bad</script>'];
+ const peer=data(4,Array(6).fill('target_mentioned'),'anthropic_messages');
+ const evidence=monitor({current,history:[],peers:[peer]});
+ const view=(view,extra={})=>renderGrowth({hotel,draft,history,view,evidence,now,...extra});
+ const html=view('horizon');
+ assert.match(html,/&lt;script&gt;bad/);
+ assert.match(html,/100 percentage points/);
+ assert.match(html,/Share of named mentions/);
+ assert.match(view('actions'),/Compare API samples/);
+ assert.match(view('actions'),/Review transactional coverage/);
+ assert.doesNotMatch(view('actions',{now:now+8*86400000}),/Review transactional coverage|Compare API samples/);
+ assert.match(view('history',{evidence:monitor()}),/0.0 pp · inconclusive/);
+ for(const k of ['overview','aurora','horizon','actions','history'])
+  assert.doesNotMatch(view(k),/<script>|TEST_TOKEN|QUERY_TOKEN|example.org|<hotel>|undefined|NaN/);
+ for(const k of ['peers','timeline'])assert.throws(()=>view('history',{evidence:{...evidence,[k]:[{propertyId:'p2'}]}}));
+ assert.throws(()=>view('history',{history:[{version:3,propertyId:'p2'}]}));
+ assert.throws(()=>view('overview',{profile:{state:'active',propertyId:'p2'}}));
+ for(const q of ['view=history','version=2','version=3&view=__proto__','version=3&view=actions&view=history','version=3&scope=p2'])
+  assert.notEqual(growthSelection(new URLSearchParams(q),3).status,200);
+});
+
+test('weighted presence and named share use different denominators and accept the legacy nullable previous',()=>{
+ const current=data(3);
+ current.observations[0].competitor_mentions=['Example','EXAMPLE','Another'];
+ const {api,timeline}=projectHotelEvidence(scope,{propertyId:'p1',current,previous:null},now);
+ assert.equal(timeline.length,1);
+ assert.equal(api.demand.weightedPresencePercent,50);
+ assert.equal(api.demand.weightedNamedSharePercent,25);
+ const absent=data(3,['abstained']);
+ assert.equal(analyzeHotelRun(absent,scope,now).demand.weightedNamedSharePercent,null);
 });

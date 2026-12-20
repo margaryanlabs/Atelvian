@@ -274,3 +274,15 @@ Open **Staff preview** in a saved project. The studio verifies project membershi
 Run `node --test test/factory-staff.test.mjs test/unity-workspace.test.mjs` and `node scripts/verify-studio-browser.cjs`. On the isolated verifier host run `ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE FACTORY_STAFF_QA=/path/to/empty-output node scripts/verify-factory-postgres.cjs`. The fixture creates a fictional stay and separate staff and guest cookies. It never connects to a real hotel. See [G15 visual evidence](VISUAL_ACCEPTANCE.md#genesis-staff-workspace).
 
 The original browser form returned 403 on the parent implementation. UNITY now uses a same-origin referrer policy so same-origin browser POSTs carry the required Origin. Exact origin, CSRF, cookie separation, optimistic versions and PostgreSQL grants remain enforced. No schema changes. A rollback to #39 at a74c873 restores the previous queue and its browser form issue. Keep the same-origin fix when rolling back presentation alone. Preserve all recorded task transitions, version history and grants.
+
+## G16 Growth Observatory
+
+Open **Growth Observatory** in the studio or the owner report. The English workspace reads the current Hotel DNA, saved SiteSpec, permitted profile image and optionally the [private operator index](PROMPTENCE_INTEGRATION.md#g16--matched-monitoring-in-41). Owner and manager membership is checked on each visit. Open the latest draft after a version conflict. No public link, write operation or approval is provided by this view.
+
+* **Overview** presents the first outstanding check, website findings, API evidence availability and direct acquisition figures when supplied. The active hotel collection controls typography and colour. Media withdrawal removes the photograph.
+* **AURORA** groups auditSEO findings by page and links to the existing editor. The release checklist and optional ZERO inspection of supplied website files have separate sources. Profile selection alone cannot verify legal identity, listings or domain ownership.
+* **HORIZON** keeps draft English guest questions separate from API results. A valid offline packet adds intent coverage, per-question uncertainty, competitors and optional matched peers. Unknown data stays unavailable.
+* **Actions** combines ownerActions, website checks and supported measurement reviews. The owner report estimates labour for the same ordered list using hours × an optional per-request hourly rate in hotel currency. Effects are uncertain. The view does not write task completions.
+* **History** reads up to twelve saved versions via the existing foundation executor and RLS. Only version, timestamp, counts and page/rule changes leave the bridge. An earlier flag can reappear. The oldest retained version is the baseline in this window. Matched API history is shown separately.
+
+The private URL is `/studio/project/<id>/growth?version=<saved version>&view=overview`. Allowed views are overview, aurora, horizon, actions and history. Extra or repeated query keys fail closed. No guest, account or booking record is required. [Visual evidence](VISUAL_ACCEPTANCE.md#genesis-growth-observatory).

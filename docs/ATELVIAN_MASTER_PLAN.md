@@ -134,3 +134,7 @@ Generate the private owner view from Hotel DNA, saved SiteSpec, current grants a
 ## SOV-05 · G15 staff acceptance
 
 Generate a read-only studio view from the saved hotel design and authorized team queue. Preserve separate staff and guest sessions. Reuse UNITY and FLOW for assignment, acceptance, service and completion. Verify department isolation, version conflicts, privacy blocking and guest-visible results using disposable fixtures. Retain G16 growth, G17 economics, G18–24, G20 device acceptance and all earlier requirements. SOV-13 retains staffing schedules, issue reporting, handoff, notifications, persistence and broader operational acceptance. Shared permissions and entitlements stay under SOV-24A.
+
+### SOV-05 · G16 Growth Intelligence · #41
+
+Generate a private Growth Observatory from the saved hotel, existing growth checklist, SOV-18–21 evidence adapters and authorized site history. Reuse PROMPTENCE analysis and tests at the approved pin. Preserve the owner report and local cost calculation. Distinguish structural changes from measured answer changes, mentions from citations and acquisition value from revenue. Protect saved versions, withdrawals, guest records and provider evidence. Keep verified search integrations, live identity, independent operator acceptance, G17 revenue, G18 scenarios and all later gates open.

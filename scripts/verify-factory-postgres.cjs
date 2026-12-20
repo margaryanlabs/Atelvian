@@ -310,6 +310,7 @@ async function exercise({id,db}){
   assert.equal((await reviewer.request.get(stagedPhoto)).status(),403);
   assert.equal((await other.page.request.get(versions)).status(),403);
   await require('./verify-factory-owner.cjs')({application,session,manager,other,propertyId,page:await page.context().newPage(),url});
+  await require('./verify-factory-growth.cjs')({manager,other,propertyId,application,url,get});
   const worker=await owner(),technician=await owner();
   for(const [actor,role] of [[worker,'housekeeping'],[technician,'maintenance']]){
    execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
@@ -317,7 +318,9 @@ async function exercise({id,db}){
      SELECT org_id,'${actor.userId}',id,'${role}' FROM atl_private.properties WHERE id='${propertyId}';`});
   }
   await require('./verify-factory-staff.cjs')({application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url,reopen:()=>createPersistentApplication(pools)});
+  await assert.rejects(application.execute(worker.session.token,{action:'growth.history',propertyId}),/Access denied/);
   await application.revokeSession(manager.session.token);
+  assert.equal((await reviewer.request.get(url+'/growth?version='+before.version)).status(),403);
   assert.equal((await reviewer.request.get(versions)).status(),403);
   await page.check('[name=confirm]');
   await page.getByRole('button',{name:'Withdraw request'}).click();
@@ -331,10 +334,23 @@ async function exercise({id,db}){
   const review=await (await page.request.get(url+'/profile')).text();
   assert.match(review,/qa-signature@example.org/);
   assert.doesNotMatch(review,/proposed@example.org|winter garden|GEL 610/);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
   await require('./verify-factory-sections.cjs')({page,other:other.page,origin,url,get,fixture});
   await require('./verify-factory-guest.cjs')({page,other:other.page,url,origin,get,fixture});
   const current=await get('site.get');
+  const history=await get('growth.history');
+  assert.equal(history.length,Math.min(12,current.version));
+  assert.equal(history[0].version,current.version);
+  assert.doesNotMatch(JSON.stringify(history),/"(spec|title|body|created_by|sections)":/);
+  assert.equal((await page.request.get(url+'/growth?version='+before.version)).status(),409);
+  await page.goto(url+'/growth?version='+current.version);
+  assert.equal(await page.locator('img').count(),0);
+  await page.locator('nav a[href$=history]').click();
+  assert.equal(await page.locator('dl:first-of-type dt').count(),history.length);
+  await page.locator('details.series summary').press('Enter');
+  assert.ok(await page.locator('details.series dt').first().isVisible());
+  console.log('PASS · G16 · '+history.length+' saved versions, withdrawn photo omitted, stale link blocked, no old copy');
+
   assert.equal((await page.request.get(url+'/staff?version='+before.version)).status(),409);
   assert.equal((await page.request.get(url+'/owner?version='+before.version)).status(),409);
   await page.goto(url+'/owner?version='+current.version);
@@ -344,8 +360,23 @@ async function exercise({id,db}){
   assert.doesNotMatch(await page.content(),/qa-signature@example.org|proposed@example.org/);
   assert.deepEqual(await get('site.get'),current);
   console.log('PASS · G14 · stale dashboard denied, withdrawn profile photo omitted, unchanged SiteSpec');
+  // Two explicit fixture edits exercise disappearance and return of an actual flag.
+  const revision=structuredClone(current);
+  revision.pages.find(p=>p.slug==='contact').body='Ask our reception team about directions, accessible arrival options and the best way to reach the hotel.';
+  const save=(version,spec)=>application.execute(session.token,{action:'site.save',propertyId,input:{version,spec}});
+  await save(current.version,revision);
+  await save(current.version+1,current);
+  const recent=await get('growth.history');
+  assert.equal(recent.length,12);
+  assert.ok(recent[0].changes.returned.includes('contact/short_content'));
+  assert.ok(recent[1].changes.removed.includes('contact/short_content'));
+  await page.goto(url+'/growth?version='+recent[0].version+'&view=history');
+  assert.match(await page.locator('main').innerText(),/Returned · contact/);
+  assert.doesNotMatch(await page.content(),/accessible arrival options/);
+  await require('./factory-viewport.cjs')(page,process.env.FACTORY_GROWTH_QA,'.mast nav').capture('versions');
+  console.log('PASS · G16 · removed and returned contact flags after two fixture edits, window bounded at 12 of 14');
   await application.revokeSession(session.token);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
   console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, bilingual story, amenities, category photo and copy, logo, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{

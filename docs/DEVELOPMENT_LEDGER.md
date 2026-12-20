@@ -396,3 +396,22 @@ Moved the member warning above assignments, showed eligible department counts in
 ### SOV-05 · Draft #40 handoff from 14928ba
 
 [43 screenshots and TLS logs](VISUAL_ACCEPTANCE.md#genesis-staff-workspace). Node 22 release 613/613, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50562260865) returned startup_failure with zero jobs. All 45 evidence paths verified. G16 next. Extend the existing private growth report, Growth Passport, ownerActions and offline PROMPTENCE port. Check the #29–30 implementation and PROMPTENCE_INTEGRATION before adding missing hotel-specific observations or action history. Preserve source provenance, authorization and unavailable metrics. Keep G17 economics and SOV-13 runtime acceptance distinct. No merge, production deployment, external identity issuance, provider calls or new paid service.
+
+### SOV-05 · G16 · offline monitoring from 89bf162
+
+Verified the read-only PROMPTENCE HEAD b43e2d2af51432fe292b61c6e83da898996b6169 against the #30 pin. Ported demandInterventions and rootCauseIntelligence with ten upstream tests. Added matched longitudinal and separate cross-API comparisons, replay protection, intent reviews and seven-day expiry for new hypotheses. Local Node 22 hotel and upstream tests 104/104. No raw provider text retained, live integrations or external calls.
+
+### SOV-05 · G16 · private Growth Observatory after cb8e63c
+
+Shared action list and cost report, five collection-aware views, manager and owner access, saved draft comparisons through the existing RLS role. Initial disposable PostgreSQL pass across 12 sizes and 12 saved versions. Three hotels with normal and doubled text. Initial Node release 625/625 followed by two additional passing scoped tests. Narrow navigation and repetitive unchanged history rows identified for refinement. No permissions or schema changes.
+
+### SOV-05 · G16 · review after 382d88a
+
+Refined compact navigation, grouped unchanged findings and measured disappearance and recurrence in the latest 12 of 14 disposable drafts. Reused buildShareOfDemandSummary alongside buildAnswerPresenceSummary and exposed question-level uncertainty with no original text. Retained nullable legacy previous. Node 22 release 628/628 including 87 original PROMPTENCE tests, media 4/4, public Chromium 4811/4811 and three studio hotels. Isolated PostgreSQL completed 18 migrations and 15 fixtures. [43 images and two logs](VISUAL_ACCEPTANCE.md#genesis-growth-observatory). [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50566394886) failed at startup with zero jobs. No live measurement, deployment, merge or PROMPTENCE write.
+
+### SOV-05 · Draft #41 handoff from c98eb42
+
+* G16 [Growth Observatory](GENESIS_PROFILES.md#g16-growth-observatory) at cb8e63c, 382d88a and c98eb42. Five private studio views, RLS-backed draft changes and matched offline monitoring. The [PROMPTENCE port](PROMPTENCE_INTEGRATION.md) reuses two more pure modules and ten original tests from b43e2d2. No provider calls, verified customer data, public release or new database grants.
+* [43 images and two logs](VISUAL_ACCEPTANCE.md#genesis-growth-observatory). Node 22 release 628/628 including 87 ported tests, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50566669529) on c98eb42 returned startup_failure with zero jobs.
+* Verified all 52 evidence links including the seven previous report screenshots. Branch feature/sovereign-factory-growth on #40 at 89bf162. No merge or deployment.
+* G17 Revenue next. Reuse revenue.mjs, distribution.mjs, hotel-acquisition-economics.mjs, owner snapshot and existing scenario formulas. Check which fields the persistent ledger actually supplies. Preserve unknown channels, attribution, dates, currency, guest privacy and owner-only authorization. Separate booking value, receipts, recognized revenue and estimates. Keep G18 scenarios, G19–24, SOV-13 and operator acceptance open.

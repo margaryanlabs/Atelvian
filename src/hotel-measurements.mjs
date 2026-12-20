@@ -7,8 +7,10 @@ import {verifyPersistedMeasurementEvidence} from './promptence/measurementComple
 import {entityMentioned,citationMatchesDomain} from './promptence/measurementEvidence.mjs';
 import {isComparableObservation,observationClassification,summarizeObservations} from './promptence/measurementIntelligence.mjs';
 import {compareObservedRates} from './promptence/measurementUncertainty.mjs';
-import {buildAnswerPresenceSummary,buildDemandClusters} from './promptence/demandIntelligence.mjs';
+import {buildAnswerPresenceSummary,buildShareOfDemandSummary,buildDemandClusters,rankRevenueOpportunities} from './promptence/demandIntelligence.mjs';
 import {aggregateObservedCompetitors} from './promptence/reportEvidence.mjs';
+import {inferRootCauseCandidates} from './promptence/rootCauseIntelligence.mjs';
+import {recommendIntervention,recommendInterventionForDiagnosis} from './promptence/demandInterventions.mjs';
 import {normalizeDomain} from './horizon.mjs';
 
 const requireThat=(ok,kind)=>{if(!ok)throw Error('Invalid PROMPTENCE '+kind)};
@@ -40,7 +42,7 @@ function evaluate(bundle,scope,now){
  const queries=parseFrozenMeasurementQuerySet(run.query_set_snapshot,run.query_set_hash);
  const byId=new Map(queries.map(q=>[q.id,q]));
  const buckets=new Map(queries.map(q=>[q.id,[]]));
- const rowIds=new Set();
+ const rowIds=new Set(),aliases=new Map();
  const strategy=observations[0]?.raw?.samplingStrategy;
  requireThat(['adaptive','fixed'].includes(strategy),'sampling');
  // Upstream OpenAI and Sonar flatten search results into the citation list.
@@ -69,7 +71,13 @@ function evaluate(bundle,scope,now){
   const names=new Map();
   for(const name of row.competitor_mentions){
    requireThat(label(name)&&!Object.hasOwn(Object.prototype,name),'competitor');
-   if(!entityMentioned(name,{name:scope.name}))names.set(name.toLowerCase(),name);
+   const normalized=name.replace(/\s+/g,' ').slice(0,120).trim();
+   requireThat(!Object.hasOwn(Object.prototype,normalized),'competitor alias');
+   if(normalized.length>=2&&!entityMentioned(normalized,{name:scope.name})){
+    const key=normalized.toLowerCase();
+    if(!aliases.has(key))aliases.set(key,normalized);
+    names.set(key,aliases.get(key));
+   }
   }
   buckets.get(query.id).push({...row,competitor_mentions:[...names.values()]});
  }
@@ -92,9 +100,13 @@ function evaluate(bundle,scope,now){
   return {answers:s.repeats,comparable:s.comparableRepeats,mentions:s.mentions,interval:s.mentionInterval,
    repeatability:s.repeatabilityScore,citations:hasCitations&&s.comparableRepeats?s.citations:null};
  });
+ // Normalize the pinned engine's percentage to the intervention contract's fraction.
+ // Do not repeat generic marketing claims or expose the original query text.
+ const reviews=rankRevenueOpportunities(clusters.filter(c=>c.repeats>=5&&c.ownMentions<c.repeats&&c.namedEntityShare!==null),5)
+  .map(c=>({intent:c.cluster,score:c.opportunityScore,type:recommendIntervention({...c,commercialIntentShare:c.commercialIntentShare/100}).type}));
  const report={
   verification:'unverified_import',propertyId:scope.propertyId,runRef:run.id,cohortRef:scope.cohortRef,
-  api:run.provider_key,label:providers.get(run.provider_key),model:run.model,locale:run.locale,
+  market:scope.market,season:scope.season,reviews,api:run.provider_key,label:providers.get(run.provider_key),model:run.model,locale:run.locale,
   completedAt:completed,mode,strategy,answers:summary.repeats,comparable:summary.comparableRepeats,
   excluded:summary.repeats-summary.comparableRepeats,abstentions:summary.abstentions,
   mentions:summary.comparableRepeats?summary.mentions:null,interval:summary.mentionInterval,
@@ -103,29 +115,109 @@ function evaluate(bundle,scope,now){
   recommendations:null,consumerVisibility:null,perQuestion,
   competitors:aggregateObservedCompetitors(comparable,scope.name),
   demand:{basis:'frozen_intent_weights',estimatedSearchVolume:null,
-   weightedPresencePercent:presence.answerPresence,measuredClusters:presence.measuredClusters,
+   weightedPresencePercent:presence.answerPresence,weightedNamedSharePercent:buildShareOfDemandSummary(clusters).shareOfDemand,
+   measuredClusters:presence.measuredClusters,
    intents:clusters.map(c=>({intent:c.cluster,comparable:c.repeats,mentions:c.repeats?c.ownMentions:null,
     answerPresencePercent:c.answerPresence,namedEntitySharePercent:c.namedEntityShare,
     opportunityEstimate:c.repeats?c.opportunityScore:null}))}
  };
- return {report,counts,rowIds};
+ return {report,counts,rowIds,queries,signals:comparable.map(r=>({
+  queryId:r.audit_query_id,measurementMode:mode,provider:run.provider_key,model:run.model,
+  mentioned:r.target_mentioned,competitors:r.competitor_mentions
+ }))};
 }
 
 export function analyzeHotelRun(bundle,scope,now=Date.now()){
  return evaluate(bundle,scope,now).report;
 }
 
-// A pair is comparable only within one market, season, locale and sampling design.
-// Keep the original questions private, even when rejecting a misaligned run.
+const freshness=7*86400000;
+const rateChange=(a,b)=>compareObservedRates({
+ currentSuccesses:b.mentions??0,currentTotal:b.comparable,
+ previousSuccesses:a.mentions??0,previousTotal:a.comparable
+});
+function matched(a,b,base,other,peer){
+ assertComparableMeasurementQuerySets(base,other);
+ const fields=['locale','measurement_mode','repeat_count','prompt_version','temperature','policy_hash'];
+ if(!peer)fields.push('provider_key','model');
+ requireThat(fields.every(k=>base[k]===other[k])&&a.report.strategy==='fixed'&&b.report.strategy==='fixed'
+  &&a.counts.every((n,i)=>n===b.counts[i]),'cohort comparability');
+}
+
+// Only test disagreement across distinct current APIs. A single mode without
+// verified first-party pages cannot explain a coverage gap or site-wide cause.
+function disagreement(panel,now){
+ const fresh=panel.filter(x=>x.report.comparable>=5&&now-x.report.completedAt<=freshness);
+ if(fresh.length<2)return null;
+ const queries=fresh[0].queries.map(q=>({id:q.id,text:q.text,weight:q.commercial_weight??q.weight,
+  intent:q.intent,funnelStage:q.funnel_stage}));
+ const observations=fresh.flatMap(x=>x.signals);
+ const candidate=inferRootCauseCandidates({queries,observations}).find(x=>x.key==='provider_specific_visibility_gap');
+ if(!candidate)return null;
+ const blueprint=recommendInterventionForDiagnosis({cluster:'hotel discovery'},candidate);
+ return {type:blueprint.type,spread:candidate.providerDisagreementPct,check:blueprint.actions[0],
+  falsification:candidate.falsification,expiresAt:Math.min(...fresh.map(x=>x.report.completedAt))+freshness};
+}
+
+// Keep repeat comparisons and simultaneous API comparisons on separate axes.
+// Earlier runs are supplied oldest first. Never reorder a suspect sequence.
+export function hotelMonitoring({current,previous,history,peers=[]},scope,now=Date.now()){
+ const prior=history===undefined?(previous==null?[]:[previous]):history;
+ requireThat(!(history!==undefined&&previous!=null)&&Array.isArray(prior)&&prior.length<=11&&
+  Array.isArray(peers)&&peers.length<answerEngines.length&&current,'monitoring window');
+ const seen=new Set(),rows=new Set(),providers=new Set();
+ const read=bundle=>{
+  const item=evaluate(bundle,scope,now);
+  requireThat(!seen.has(item.report.runRef),'replayed run');
+  seen.add(item.report.runRef);
+  for(const id of item.rowIds){
+   requireThat(!rows.has(id),'replayed observation');
+   rows.add(id);
+  }
+  return item;
+ };
+ const main=read(current);
+ providers.add(main.report.api);
+ const timeline=[];
+ const point=({propertyId,completedAt,answers,comparable,mentions,interval},change)=>({
+  propertyId,completedAt,answers,comparable,mentions,interval,change
+ });
+ let last=null;
+ for(const bundle of prior){
+  const item=read(bundle);
+  matched(main,item,current.run,bundle.run,false);
+  const r=item.report;
+  requireThat((!last||last.completedAt<r.completedAt)&&r.completedAt<main.report.completedAt,'monitoring order');
+  timeline.push(point(r,last?rateChange(last,r):null));
+  last=r;
+ }
+ const change=last?rateChange(last,main.report):null;
+ timeline.push(point(main.report,change));
+ const panel=[main];
+ for(const bundle of peers){
+  const item=read(bundle);
+  matched(main,item,current.run,bundle.run,true);
+  requireThat(!providers.has(item.report.api),'duplicate API');
+  providers.add(item.report.api);
+  panel.push(item);
+ }
+ return {api:main.report,previous:last,change,timeline,peers:panel.slice(1).map(x=>x.report),diagnosis:disagreement(panel,now)};
+}
+
 export function compareHotelRuns(previous,current,scope,now=Date.now()){
- const a=evaluate(previous,scope,now),b=evaluate(current,scope,now);
- assertComparableMeasurementQuerySets(previous.run,current.run);
- const fields=['provider_key','model','locale','measurement_mode','repeat_count','prompt_version','temperature','policy_hash'];
- requireThat(previous.run.id!==current.run.id&&a.report.completedAt<b.report.completedAt
-  &&fields.every(k=>previous.run[k]===current.run[k])&&a.report.strategy==='fixed'&&b.report.strategy==='fixed'
-  &&a.counts.every((n,i)=>n===b.counts[i])&&[...a.rowIds].every(id=>!b.rowIds.has(id)),'monitoring pair');
- return {previous:a.report,current:b.report,change:compareObservedRates({
-  currentSuccesses:b.report.mentions??0,currentTotal:b.report.comparable,
-  previousSuccesses:a.report.mentions??0,previousTotal:a.report.comparable
- })};
+ requireThat(previous,'previous run');
+ const result=hotelMonitoring({previous,current},scope,now);
+ return {previous:result.previous,current:result.api,change:result.change};
+}
+
+// Age the projection at every read, even when the operator index stays in memory.
+export function currentHotelEvidence(report,now=Date.now()){
+ if(!report)return null;
+ const copy=structuredClone(report);
+ for(const item of [copy.api,copy.previous,...(copy.peers??[])])if(item){
+  item.stale=!(now>=item.completedAt&&now-item.completedAt<=freshness);
+  if(item.stale)item.reviews=[];
+ }
+ if(copy.diagnosis&&now>copy.diagnosis.expiresAt)copy.diagnosis=null;
+ return copy;
 }

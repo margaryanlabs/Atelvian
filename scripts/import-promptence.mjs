@@ -8,7 +8,7 @@ const revision='b43e2d2af51432fe292b61c6e83da898996b6169';
 const repo=process.argv[2];
 if(!repo||process.versions.node!=='24.22.3')throw Error('Pass local PROMPTENCE Git directory to Node 24.22.3');
 const read=name=>execFileSync('git',['-C',repo,'cat-file','blob',revision+':src/lib/'+name+'.ts'],{encoding:'utf8'});
-const suites=['paidDemandIntelligence','server/measurementQueueDiagnostics','zeroIntelligenceHtml','zeroSiteDiscovery','zeroTechnicalCoverage','zeroActionPlan',
+const suites=['rootCauseIntelligence','demandInterventions','paidDemandIntelligence','server/measurementQueueDiagnostics','zeroIntelligenceHtml','zeroSiteDiscovery','zeroTechnicalCoverage','zeroActionPlan',
  'measurementIntelligence','measurementUncertainty','demandIntelligence','server/measurementQuerySet',
  'server/measurementCompletionEvidence','server/measurementFailurePolicy','server/providerCapacity','providers/openRouterGroundedCitations'];
 const sources=['domain','queryUniverse','reportEvidence','crawlerSecurity','discovery','measurementProviders','measurementEvidence',
