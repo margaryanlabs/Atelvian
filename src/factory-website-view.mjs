@@ -12,6 +12,8 @@ const label=(p,w)=>p.slug==='home'?w.home:p.title;
 const pageLink=(p,w)=>`<a class="destination" href="${e(p.href)}">${e(label(p,w))}${arrow}</a>`;
 const passage=x=>x?`<p class="passage">${e(x)}</p>`:'';
 function toolbar(v){
+ if(v.releaseBack)return `<aside class="review" lang="en" aria-label="Private candidate">
+  <a href="${e(v.releaseBack)}">← Publishing · V${v.version}</a><span>Private candidate · No bookings</span></aside>`;
  const design=collections.find(c=>c.id===v.collection);
  const mode=v.reviewed?'Reviewed pages':v.copyChecked?'Copy reviewed':'Draft copy';
  const editor=v.base+'?page='+v.current.slug;

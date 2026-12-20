@@ -1,0 +1,130 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {mkdir,mkdtemp,readFile,writeFile,rm,unlink,stat,symlink} from 'node:fs/promises';
+import {createFactoryProfiles} from '../src/factory-profiles.mjs';
+import {issue} from '../src/private-collection/hotels.mjs';
+import {conceptFor} from '../src/acquisition.mjs';
+import {releaseAssessment,releasePage,requiredGrants} from '../src/factory-release.mjs';
+import {createFactoryPublishing} from '../src/factory-publishing.mjs';
+import {fixtureProfile} from '../scripts/fixtures/genesis/profile.mjs';
+import {reviewPages,reviewSession,reviewedSite,releaseFixture} from '../scripts/fixtures/genesis/release.mjs';
+
+const at=1800000000000;
+async function setup(t){
+ const base=await mkdtemp(join(tmpdir(),'private-release-'));
+ t.after(()=>rm(base,{recursive:true,force:true}));
+ const id=randomUUID(),actor=randomUUID(),hotel={id,dna:{name:'Juniper Court',city:'Tbilisi',country:'GE',
+  currency:'GEL',locale:'en',timezone:'Asia/Tbilisi',roomCount:18}};
+ const draft=reviewedSite({propertyId:id,version:1,...conceptFor(hotel.dna,'signature')});
+ const f=await fixtureProfile(base,hotel,'signature',at);
+ f.review.website=reviewPages(hotel,draft,at);
+ await f.save();
+ const root=join(base,'journal'),dir=join(root,id);
+ await mkdir(dir,{recursive:true,mode:0o700});
+ let clock=at;
+ const now=()=>clock;
+ const profiles=createFactoryProfiles({root:base,bindings:[f.binding],now});
+ const config={root,propertyIds:[id],now};
+ const store=createFactoryPublishing(config);
+ const read=async()=>{
+  const profile=await profiles.inspect(hotel,draft);
+  const proof=profile.state==='active'?await profiles.releaseEvidence(hotel,draft,profile.revision):{};
+  return {owner:true,actor,hotel,draft,profile,...proof};
+ };
+ const inspect=()=>store.inspect(id,read);
+ const decide=(stamp,action='stage')=>store.decide(id,read,{stamp,action,confirm:'yes'});
+ const quality=reviewSession(hotel,draft,await profiles.inspect(hotel,draft),at);
+ const proof=join(f.dir,'studio-release.json');
+ await writeFile(join(f.dir,'studio-quality.json'),JSON.stringify(quality));
+ const record=releaseFixture((await inspect()).assessment.template,at);
+ await writeFile(proof,JSON.stringify(record));
+ return {id,store,read,inspect,decide,proof,record,config,clock:n=>clock=n,...f,dir,collection:f.dir};
+}
+
+test('each independent attestation, exact host, evidence, dates and scope are required',async t=>{
+ const f=await setup(t),ctx=await f.read(),r=ctx.release;
+ const ready=release=>releaseAssessment({...ctx,release},at).ready;
+ assert.equal(ready(r),true);
+ for(const key of Object.keys(requiredGrants)){
+  const x=structuredClone(r);
+  for(const change of [{host:'another.example.org'},{approved:false},{approvedAt:at+1},{evidence:' '}])
+   assert.equal(ready({...x,grants:{...x.grants,[key]:{...x.grants[key],...change}}}),false);
+ }
+ for(const patch of [{version:2},{scope:'old'},{propertyId:randomUUID()},{expiresAt:at},{expiresAt:r.expiresAt+1},{grants:null}])
+  assert.equal(ready({...r,...patch}),false);
+ for(const host of ['http://bad.test','a.test/','a.test:443','127.0.0.1','a..test','a.test@other.test']){
+  const x=structuredClone(r);
+  x.host=host;
+  for(const row of Object.values(x.grants))row.host=host;
+  assert.equal(ready(x),false);
+ }
+ assert.equal(releaseAssessment(ctx,at).publicAccess,false);
+ assert.equal(releaseAssessment({...ctx,quality:undefined},at).template,null);
+ ctx.draft.pages[0].body='Placeholder';
+ assert.equal(releaseAssessment(ctx,at).ready,false);
+});
+test('the candidate survives restart, uses bound URLs and revocation cannot be replayed',async t=>{
+ const f=await setup(t),v=await f.inspect();
+ assert.equal(v.status,'ready');
+ await f.decide(v.stamp);
+ await assert.rejects(f.decide(v.stamp));
+ const active=await createFactoryPublishing(f.config).inspect(f.id,f.read);
+ assert.equal(active.status,'active');
+ const html=releasePage(active.ctx,active.release,'home');
+ assert.ok(html.includes('release='+active.release+'&amp;page=rooms'));
+ assert.ok(html.includes('release='+active.release+'&amp;asset='));
+ assert.doesNotMatch(html,/PRIVATE TEST|\/media\/|Edit this page|Show all draft pages|<form|<script/);
+ await f.decide(active.stamp,'revoke');
+ await assert.rejects(f.decide(active.stamp,'revoke'));
+ const fresh=await f.inspect();
+ assert.equal(fresh.release,null);
+ await f.decide(fresh.stamp);
+ assert.notEqual((await f.inspect()).release,active.release);
+ assert.equal((await stat(join(f.dir,'release-0000000001.json'))).mode&0o777,0o600);
+});
+test('invalid or missing proof and grant rotation suspend the release, which remains revocable',async t=>{
+ const f=await setup(t);
+ await f.decide((await f.inspect()).stamp);
+ await unlink(f.proof);
+ assert.equal((await f.inspect()).status,'suspended');
+ await symlink(join(f.collection,'studio-review.json'),f.proof);
+ assert.equal((await f.inspect()).release,null);
+ await unlink(f.proof);
+ await writeFile(f.proof,JSON.stringify(f.record));
+ await issue(f.collection,60000,at);
+ assert.equal((await f.inspect()).status,'suspended');
+ f.clock(at+60000);
+ const expired=await f.inspect();
+ assert.equal(expired.status,'expired');
+ await f.decide(expired.stamp,'revoke');
+ assert.equal((await f.inspect()).status,'pending');
+});
+test('owner scope, property, confirmation and a fresh second authorization are mandatory',async t=>{
+ const f=await setup(t),{stamp}=await f.inspect();
+ await assert.rejects(f.store.inspect(randomUUID(),f.read));
+ for(const override of [{owner:false},{actor:null},{hotel:{id:randomUUID()}}])
+  await assert.rejects(f.store.inspect(f.id,async()=>({...await f.read(),...override})));
+ await assert.rejects(f.store.decide(f.id,f.read,{action:'stage',stamp}));
+ let reads=0;
+ await assert.rejects(f.store.decide(f.id,async()=>({...await f.read(),owner:++reads===1}),{stamp,action:'stage',confirm:'yes'}));
+ assert.equal((await f.inspect()).events.length,0);
+});
+test('concurrent staging commits once and corrupt journals fail closed',async t=>{
+ const f=await setup(t),{stamp}=await f.inspect();
+ const attempts=await Promise.allSettled([f.decide(stamp),f.decide(stamp)]);
+ assert.equal(attempts.filter(x=>x.status==='fulfilled').length,1);
+ const path=join(f.dir,'release-0000000001.json');
+ const row=JSON.parse(await readFile(path));
+ await writeFile(path,JSON.stringify({...row,version:2}));
+ await assert.rejects(f.inspect());
+});
+test('withdrawing an individual approval changes the effective projection',async t=>{
+ const f=await setup(t);
+ await f.decide((await f.inspect()).stamp);
+ f.review.contacts.phone.approved=false;
+ await f.save();
+ assert.equal((await f.inspect()).release,null);
+});
