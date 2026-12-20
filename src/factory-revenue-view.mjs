@@ -16,10 +16,11 @@ const hidden=(name,value)=>`<input type="hidden" name="${name}" value="${e(value
 const percent=n=>n==null?'Unavailable':(n*100).toFixed(2)+'%';
 const major=(amount,currency)=>amount==null?'Unavailable':currency+' '+amount.toFixed(2);
 const rate=r=>r==null?'Unavailable':r.toFixed(2)+'×';
+const bookings=n=>n+(n===1?' booking':' bookings');
 const meter=(value,max,label)=>max>0?`<meter aria-label="${e(label)}" min="0" max="${max}" value="${value}">${percent(value/max)}</meter>`:'';
 
 function period(v){
- return `<div class="period"><strong>${v.from?'Arrivals · '+e(v.from)+' through '+e(v.to):'All arrival dates'}</strong>
+ return `<div class="period"><strong>${v.from?'Arrivals · '+e(v.from)+(v.from===v.to?'':' through '+e(v.to)):'All arrival dates'}</strong>
  <details><summary>Change dates</summary><form method="get" action="${e(v.base)}/revenue">
  ${hidden('version',v.version)}${hidden('view',v.view)}
  <label>First arrival<input type="date" name="from" value="${e(v.from)}" required></label>
@@ -31,7 +32,7 @@ function overview(v,money,url){
  const {mix,confirmedBookingValue:booked,cashRecorded:cash,outstanding:due}=v;
  const total=mix.confirmedCount;
  const balance=total?`<div><p class="eyebrow">Confirmed booking value</p>
- <h2>${money(booked)}</h2><p>${total} confirmed · ${v.nights} booked nights</p></div>
+ <h2>${money(booked)}</h2><p>${total} confirmed · ${v.nights} booked ${v.nights===1?'night':'nights'}</p></div>
  <div><div class="pair"><span>Cash recorded</span><strong>${money(cash)}</strong></div>
  ${meter(cash,booked,'Cash recorded against confirmed value')}
  <div class="pair"><span>Balance due</span><strong>${money(due)}</strong></div></div>`:
@@ -40,7 +41,7 @@ function overview(v,money,url){
  return `<section class="balance">${balance}</section>
  <div class="columns"><section><p class="eyebrow">Booking mix</p><h2>Direct share</h2>
  <p class="figure">${percent(mix.directShare)}</p>
- <p>${total?mix.directCount+' of '+total+' confirmed bookings came through the website, phone or front desk. '+mix.unknownCount+' have no recorded channel.':'No confirmed booking count to divide by.'}</p>
+ <p>${total?'Direct bookings · '+mix.directCount+' of '+total+'. Includes website, phone and walk-in bookings. Unknown source · '+mix.unknownCount+'.':'No confirmed booking count to divide by.'}</p>
  ${link(url('channels'),'Compare channels')}</section>
  <section><p class="eyebrow">Distribution costs</p><h2>OTA booking value</h2>
  <p class="figure">${total?money(v.ota):'Unavailable'}</p>
@@ -49,7 +50,7 @@ function overview(v,money,url){
  <section><h2>Reservation status</h2>
  <p>Each row shows booking count and face value. The balance above includes only confirmed reservations. Cash is counted against these bookings regardless of receipt date.</p>
  ${list(v.buckets.map(b=>[states[b.status],b.count+' · '+money(b.value)]))}
- <p>Recognized revenue and profit are unavailable. The balance due is a receivable. No loss is inferred.</p></section>
+ <p>Recognized revenue and profit are unavailable. An open balance does not establish a loss.</p></section>
  <section><p class="eyebrow">Hotel services · All dates</p><h2>Additional orders</h2>
  ${orders?list([['Requested',orders.requested],['Accepted',orders.accepted+' · '+money(orders.acceptedValue)],['Fulfilled',orders.fulfilled+' · '+money(orders.fulfilledValue)]]):'<p>No service orders recorded.</p>'}
  <p>Order values are separate from room bookings. Collection and margins are unknown.</p></section>`;
@@ -60,7 +61,7 @@ function channels(v,money,url){
  return `<section><h2>${mix.confirmedCount} confirmed</h2>
  <p>Bars show each channel’s share of confirmed bookings by count. Sources are staff-entered. Unknown bookings stay in the denominator.</p>
  ${mix.confirmedCount?`<ol class="channels">${mix.channels.map(c=>`<li><div><h3>${sources[c.channel]}</h3>
- <p>${c.count} bookings · ${percent(c.count/mix.confirmedCount)}</p></div>
+ <p>${bookings(c.count)} · ${percent(c.count/mix.confirmedCount)}</p></div>
  ${meter(c.count,mix.confirmedCount,sources[c.channel])}
  <div><strong>${money(c.bookingValue)}</strong><p>Cash · ${money(c.cashRecorded)}</p></div></li>`).join('')}</ol>`:'<p>No channel breakdown for these arrival dates.</p>'}
  ${link(url('return'),'Estimate direct costs')}</section>
@@ -85,7 +86,7 @@ function acquisition(v){
  <p>Only listed periods contribute. Ratios use summed inputs. Missing exposure or value makes the corresponding ratio unavailable.</p>
  ${list([['Ad spend',money(a.spend)],['Attributed booking value',money(a.attributedValue)],['Clicks / impressions',a.clicks+' / '+(a.impressions??'unknown')],
  ['Bookings / clicks',a.conversions+' / '+a.clicks+' · '+percent(a.conversionRate)],['Spend per booking',money(a.cpa)],['Return on ad spend',rate(a.roas)]])}
- ${list(a.periods.toReversed().map(r=>[r.periodStart+' — '+r.periodEnd,r.conversions+' bookings · '+money(r.spend)+' spent · '+rate(r.roas)+' return']))}</section>`:''}
+ ${list(a.periods.toReversed().map(r=>[r.periodStart+' — '+r.periodEnd,bookings(r.conversions)+' · '+money(r.spend)+' spent · '+rate(r.roas)+' return']))}</section>`:''}
  <section><h2>Evidence limits</h2><p>Ad spend, booking value and customer acquisition costs may overlap. These figures do not authorize spending or establish profit.</p>
  ${link(v.base+'/report','Open growth report')}</section>`;
 }
@@ -100,7 +101,7 @@ function costs(v,money,url,csrf,r){
  <form action="${e(url('return'))}#estimate" method="post">${hidden('csrf',csrf)}${hidden('basis',v.ota)}
  ${costFields.map((field,i)=>`<label>${e(fields[i])}<input name="${field}" type="number" required step="0.01" min="0" max="${i<3?100:9999999.99}" inputmode="decimal" value="${e(r?.input[field])}"></label>`).join('')}
  <button>Calculate estimate</button></form></section>
- ${r?`<section id="estimate" tabindex="-1"><div class="balance"><div><p class="eyebrow">Estimated change after setup</p><h2>${amount(r.afterSetup)}</h2>
+ ${r?`<section class="result"><div class="balance"><div id="estimate" tabindex="-1"><p class="eyebrow">Estimated change after setup</p><h2>${amount(r.afterSetup)}</h2>
  <p>Selected period · Assumptions only</p></div><div><p>Return on incremental costs</p><strong class="figure">${percent(r.roi)}</strong></div></div>
  ${list([['Estimated commission before shift',amount(r.commission)],['Booking value shifted',amount(r.shifted)],['Avoided commission',amount(r.saving)],
  ['Variable direct costs',amount(r.variable)],['Fixed costs',amount(r.input.fixed)],['Change before setup',amount(r.net)],['Setup cost',amount(r.input.setup)],
@@ -110,7 +111,7 @@ function costs(v,money,url,csrf,r){
  '<p>Choose one full calendar month to estimate setup payback and first-year change.</p>'}
  <p>These estimates do not establish realized savings or profit. Results use unrounded values and display two decimals.</p></section>`:''}
  <section><h2>Calculation method</h2><p>Shifted value = confirmed OTA value × shift rate. Avoided commission = shifted value × commission rate. Direct costs = shifted value × variable rate plus fixed costs.</p>
- <p>Change after setup = avoided commission less direct costs and setup. Return = change after setup divided by direct costs plus setup, when their sum is positive. Break-even shift = fixed costs divided by the saving available if all OTA value moves direct.</p></section>`;
+ <p>Change after setup = avoided commission less direct costs and setup. Return = change after setup ÷ (direct costs + setup). A positive denominator is required. Break-even shift = fixed costs divided by the saving available if all OTA value moves direct.</p></section>`;
 }
 export function renderRevenue(v,csrf,result=null){
  const url=k=>revenueURL(v.base,v.version,k,v.from,v.to),money=x=>ownerMoney(x,v.currency);
@@ -121,7 +122,7 @@ export function renderRevenue(v,csrf,result=null){
  <meta name="robots" content="noindex,nofollow"><title>${e(v.name)} · Revenue · ${labels[v.view]}</title>
  <link rel="stylesheet" href="/studio/website.css"><link rel="stylesheet" href="/studio/revenue.css"></head>
  <body class="revenue ${e(v.collection)}"><a class="skip" href="#revenue">Skip to content</a>
- <div class="review"><a href="${e(ownerURL(v.base,v.version))}">← Owner overview</a><span>Private · V${v.version}</span></div>
+ <div class="review"><a href="${e(ownerURL(v.base,v.version))}">← Owner overview</a><span>Owner · Private · V${v.version}</span></div>
  <header class="mast"><a class="identity" href="${e(url('overview'))}">ATELVIAN</a><nav aria-label="Revenue Intelligence">${nav}</nav></header>
  <main id="revenue"><div class="heading"><p class="eyebrow">Revenue Intelligence · ${e(v.city)}</p>
  <h1>${e(titles[v.view]??v.name)}</h1><p>${v.view==='overview'?'':e(v.name)+' · '}${e(v.asOf)} · ${e(v.timezone)}</p></div>

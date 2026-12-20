@@ -56,3 +56,28 @@ test('refuse stale OTA basis, out of range prices, extra parameters and implicit
  assert.equal(revenueEstimate(brief(),{...form,basis:'42'}).status,409);
  assert.equal(revenueEstimate(brief({groups:[]}),{...form,basis:'0'}).status,409);
 });
+
+import {renderRevenue} from '../src/factory-revenue-view.mjs';
+test('owner markup omits ledger identifiers, protects hotel names and displays losses with their sign',()=>{
+ const secret='DO_NOT_RENDER';
+ const v=brief({groups:snapshot.groups.map(g=>({...g,receipt:secret,guest:secret}))});
+ const result=revenueEstimate(v,{...form,commission:'0',directCostRate:'10'});
+ const html=renderRevenue(v,'test-csrf',result);
+ assert.match(html,/GEL -1052.00/);
+ assert.match(html,/QA &lt;hotel&gt;/);
+ assert.doesNotMatch(html,/DO_NOT_RENDER|<hotel>|undefined|NaN|Infinity|USD/);
+ assert.match(html,/No positive monthly change/);
+});
+test('single arrival day is displayed once and partial months are not annualized',()=>{
+ const day='2025-02-01';
+ const selection=select('version=3&view=return&from='+day+'&to='+day);
+ const v=revenueBrief(hotel,draft,{...snapshot,from:day,to:day},selection);
+ const result=revenueEstimate(v,form);
+ assert.equal(result.firstYearNet,null);
+ assert.doesNotMatch(renderRevenue(v,'csrf',result),/through 2025-02-01|If this month repeats/);
+});
+test('projected aggregate cannot carry another currency or tenant, even on the same latest snapshot',()=>{
+ const paid={propertyId:'h',currency:'GEL',verification:'unverified_import'};
+ for(const patch of [{propertyId:'other'},{currency:'USD'},{verification:'verified'}])
+  assert.throws(()=>brief({},{propertyId:'h',paid,acquisition:{...paid,...patch}}));
+});

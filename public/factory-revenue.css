@@ -15,7 +15,8 @@
 .revenue .period,.revenue .pair{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25em 1em}
 .revenue .period{padding:.65rem 0}
 .revenue .period details[open]{width:100%}
-.revenue summary{text-decoration:underline}
+.revenue summary{font-weight:600}
+.revenue summary:hover{text-decoration:underline}
 .revenue .balance,.revenue .columns,.revenue .model{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.7rem,5vw,5rem)}
 .revenue .balance{background:var(--primary);color:var(--on);margin-inline:calc(-1 * var(--edge));padding:clamp(2rem,4.6vw,5rem) var(--edge);align-items:center}
 .revenue .balance:has(>div:only-child){display:block}
@@ -46,8 +47,10 @@
 .revenue input,.revenue button{min-height:48px;font:inherit;padding:.65rem .75rem;border:1px solid;color:inherit;background:transparent;border-radius:0;max-width:100%;min-width:0}
 .revenue button{background:var(--primary);color:var(--on);border-color:var(--primary);cursor:pointer}
 .revenue button:hover{text-decoration:underline}
-.revenue #estimate{padding-top:0}
-.revenue #estimate h3{margin-top:1.65rem}
+.revenue .result{padding-top:0}
+.revenue #estimate{scroll-margin-top:5rem}
+.revenue #estimate:focus-visible{outline:2px solid currentColor;outline-offset:.65rem;box-shadow:none}
+.revenue .result h3{margin-top:1.65rem}
 @media(max-width:55rem){
  .revenue .mast{gap:.3rem 1.5rem}
  .revenue .mast nav{gap:0 1.15rem}

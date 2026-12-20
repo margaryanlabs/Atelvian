@@ -377,6 +377,21 @@ async function exercise({id,db}){
   assert.doesNotMatch(await page.content(),/accessible arrival options/);
   await require('./factory-viewport.cjs')(page,process.env.FACTORY_GROWTH_QA,'.mast nav').capture('versions');
   console.log('PASS · G16 · removed and returned contact flags after two fixture edits, window bounded at 12 of 14');
+  // Disposable load fixture. Copy only an unconfirmed request, with fresh IDs.
+  const revenueBefore=await get('owner.revenue');
+  execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
+   input:`INSERT INTO atl_private.reservations(org_id,property_id,room_type_id,arrival,departure,guests,currency,total,quote,channel)
+    SELECT r.org_id,r.property_id,r.room_type_id,r.arrival,r.departure,r.guests,r.currency,r.total,r.quote,r.channel
+    FROM (SELECT * FROM atl_private.reservations WHERE property_id='${propertyId}' AND status='requested' AND channel='ota' LIMIT 1) r
+    CROSS JOIN generate_series(1,501);`});
+  const revenueAfter=await get('owner.revenue');
+  const pending=s=>s.groups.find(g=>g.status==='requested'&&g.channel==='ota').bookings;
+  assert.equal(pending(revenueAfter)-pending(revenueBefore),501);
+  assert.equal((await get('owner.snapshot')).reservations.length,500);
+  const totals=s=>s.groups.filter(g=>g.status==='confirmed').reduce((n,g)=>n+g.total,0);
+  assert.ok(totals(revenueBefore)>0);
+  assert.equal(totals(revenueAfter),totals(revenueBefore));
+  console.log('PASS · G17 · 501 additional requests leave confirmed totals intact beyond the 500-row owner preview');
   await application.revokeSession(session.token);
   for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',url+'/revenue?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);

@@ -423,3 +423,7 @@ Verified the PROMPTENCE HEAD and schema against the existing b43e2d2 pin. Reused
 ### SOV-05 · G17 · owner revenue review after de12169
 
 Reused the owner predicate in a dedicated RLS statement. Grouped reservations before returning aggregates, avoiding the 500-row owner preview limit. Shared confirmedAmounts, channel attribution, owner money formatting, service order totals and the L07/L16 direct contribution formulas. Added English owner views, date filters and CSRF-protected, non-persistent cost estimates. Initial release 639/639. G17 disposable PostgreSQL browser pass at 12 sizes including empty, filtered, manager denial and unchanged ledger. First inspection found duplicated single-day dates and an oversized focus outline on the estimate.
+
+### SOV-05 · G17 · calendar review after b0e2980
+
+Corrected the duplicated single-day date, booking labels and focus outline. The full-month case showed GEL 12.75 after setup and GEL 263.00 for twelve identical months on explicit test inputs. The 501 additional disposable requests left confirmed totals intact. Rechecked role denial, stale values and doubled text. Node 22 release 642/642, media 4/4, public Chromium 4811/4811, isolated PostgreSQL and three studio projects. [57 images and two logs](VISUAL_ACCEPTANCE.md#genesis-revenue-intelligence). [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50569576161) failed to start with zero jobs.

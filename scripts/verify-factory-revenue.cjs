@@ -66,7 +66,21 @@ module.exports=async function verifyRevenue({application,session,manager,other,p
  await page.getByRole('button',{name:'Calculate estimate'}).click();
  assert.match(await page.locator('#estimate h2').innerText(),/GEL 12.75/);
  assert.doesNotMatch(page.url(),/commission|directCostRate|setup|csrf/);
+ assert.doesNotMatch(await page.locator('.period').innerText(),/through/);
  await capture('estimate');
+ // The OTA booking is the only confirmed agency reservation in this fixture.
+ const start=day(38).slice(0,7)+'-01';
+ const end=new Date(Date.UTC(Number(start.slice(0,4)),Number(start.slice(5,7)),0)).toISOString().slice(0,10);
+ await page.goto(path+'&view=return&from='+start+'&to='+end);
+ for(const [k,v] of Object.entries(fields))await page.fill('[name='+k+']',v);
+ await page.getByRole('button',{name:'Calculate estimate'}).click();
+ assert.match(await page.locator('.result').innerText(),/GEL 263.00[\s\S]*0.44 months/);
+ await capture('monthly');
+ await page.locator('summary').press('Enter');
+ await page.setViewportSize({width:320,height:700});
+ await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ console.log('PASS · G17 · calendar-month return and payback, single-day filter, expanded dates and estimate at 320 px with doubled text');
  await go('acquisition');
  assert.match(await page.locator('main').innerText(),/No acquisition data/);
  await capture('acquisition');
