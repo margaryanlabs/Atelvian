@@ -66,3 +66,44 @@ test('reject bad values, accidental plan blending, unknown query and stale conte
   assert.equal(revenueSelection(new URLSearchParams('version=3&'+q),3).status,400);
  assert.equal(revenueURL(v.base,3,'scenarios',v.from,v.to,true),v.base+'/revenue?version=3&view=scenarios&model=plan');
 });
+
+import {renderRevenue} from '../src/factory-revenue-view.mjs';
+test('SSR compares private assumptions, keeps signs visible and omits keys and other evidence',()=>{
+ const context={...v,name:'Test <owner>',city:'QA',timezone:'UTC',asOf:'today',collection:'signature',
+  paid:{snapshotRef:'HIDDEN'},acquisition:{periods:['HIDDEN']}};
+ const html=renderRevenue(context,'csrf',simulate(v));
+ assert.match(html,/Test &lt;owner&gt;/);
+ assert.match(html,/GEL -1\.13/);
+ assert.match(html,/GEL 12.75/);
+ assert.match(html,/GEL -13\.88 vs base/);
+ assert.match(html,/GEL 13\.88 vs base/);
+ assert.match(html,/GEL 263.00/);
+ assert.match(html,/27.03%/);
+ assert.equal((html.match(/<svg aria-hidden="true"/g)??[]).length,3);
+ assert.doesNotMatch(html,/HIDDEN|undefined|NaN|Infinity|<owner>|USD|<script|[?&]commission=/);
+ const empty=renderRevenue({...context,ota:0},'csrf');
+ assert.doesNotMatch(empty,/name="setup"|<svg/);
+ const error=renderRevenue(context,'csrf',null,{form:{...costs,upper:'<script>'},message:'Check bounds'});
+ assert.match(error,/role="alert"/);
+ assert.doesNotMatch(error,/<script>|<svg/);
+});
+test('setup threshold is the smallest feasible hundredth of a percent at over 100 cost combinations',()=>{
+ for(const fixed of ['0','0.01','4.02','120.41','2500'])for(const commission of ['1.13','10','99.99','100'])
+ for(const basis of [1,101,55000,990001,999900009,2333444]){
+  const r=simulate({...v,ota:basis},{fixed,commission,directCostRate:'0',setup:'0'});
+  const covers=rate=>basis/100*Number(commission)*rate/10000+1e-9>=Number(fixed);
+  if(r.minimum===null)assert.ok(!covers(100));
+  else{
+   assert.ok(covers(r.minimum));
+   if(r.minimum>0)assert.ok(!covers(r.minimum-.01));
+  }
+ }
+});
+test('exact break-even never invents positive cash flow or a setup recovery date',()=>{
+ const r=simulate({...v,ota:1700},{shift:'100',fixed:'2.55',setup:'1'});
+ assert.equal(r.base.net,0);
+ assert.equal(r.base.paybackMonths,null);
+ assert.equal(r.base.firstYearNet,-1);
+ assert.equal(r.minimum,null);
+ assert.ok(simulate({...v,ota:1700},{shift:'100',fixed:'2.54',setup:'1'}).base.paybackMonths>0);
+});

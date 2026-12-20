@@ -5,7 +5,7 @@ import {directContribution} from './direct-contribution.mjs';
 import {selectedCollection} from './private-world.mjs';
 import {scopedEvidence} from './private-growth-report.mjs';
 
-export const revenueViews=['overview','channels','acquisition','return'];
+export const revenueViews=['overview','channels','acquisition','return','scenarios'];
 const count=x=>Number.isSafeInteger(x)&&x>=0;
 const check=ok=>{if(!ok)throw Error('Invalid owner revenue snapshot')};
 const date=x=>typeof x==='string'&&/^[1-9]\d{3}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;

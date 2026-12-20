@@ -1,3 +1,4 @@
+import {compareShifts} from './factory-scenarios.mjs';
 import {revenueBrief,revenueSelection,revenueEstimate,revenueURL} from './factory-revenue.mjs';
 import {revenueCSS,renderRevenue} from './factory-revenue-view.mjs';
 import {growthSelection,growthURL,growthCSS,renderGrowth} from './factory-growth-view.mjs';
@@ -196,9 +197,11 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     const {from,to,view}=selection;
     const snapshot=await call('owner.revenue',p,{from,to});
     const v=revenueBrief(hotel,draft,snapshot,selection,view==='acquisition'?growthEvidence?.(p):null);
-    const result=form?revenueEstimate(v,form):null;
-    if(result&&result.status!==200)return failure(result.status,result.message);
+    const result=form?(view==='scenarios'?compareShifts(v,form):revenueEstimate(v,form)):null;
     res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    if(result?.status===400&&view==='scenarios'&&(v.plan||v.ota))
+     return send(400,renderRevenue(v,session.csrf,null,{message:result.message,form}));
+    if(result&&result.status!==200)return failure(result.status,result.message);
     return send(200,renderRevenue(v,session.csrf,result));
    }catch{return failure(403,'Revenue report unavailable.')}
   };

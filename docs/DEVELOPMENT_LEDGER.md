@@ -438,3 +438,7 @@ Corrected the duplicated single-day date, booking labels and focus outline. The 
 ### SOV-05 · G18 · shared economics from 7450feb
 
 Extracted the existing L16 shift points and 30-day convention. Private scenarios use the G17 contribution estimate and the same owner inputs. Custom shift bounds, reverse margins, duplicate labels, no volume and the inclusive setup threshold are covered. Confirmed PROMPTENCE HEAD b43e2d2. Its planBaselineBudgetForecast estimates model requests and web-search spend, outside the hotel distribution calculation. Keep the G17 paid evidence boundary unchanged. 37/37 targeted Node tests. Owner UI integration follows.
+
+### SOV-05 · G18 · private scenario comparison in #43
+
+From 414662b, integrated the owner comparison with G17, including transfer, custom shifts, costs, plan mode, reset, scope checks and keyboard disclosures. The first Chromium comparison exposed an asymmetric one-cent difference relative to the displayed base. Differences now use displayed amounts. Added a regression for a floating residual at monthly break-even that could produce an incorrect payback date. The formula and pricing remain unchanged. Targeted revenue and scenario tests 14/14, Node 22 release 649/649. Final browser pass and evidence follow.

@@ -142,3 +142,7 @@ Generate a private Growth Observatory from the saved hotel, existing growth chec
 ### SOV-05 · G17 Revenue Intelligence · #42
 
 Build on the owner authorization boundary and hotel ledger. Use complete grouped arrival cohorts, shared distribution and contribution calculations, separate all-date service totals and optional PROMPTENCE paid snapshots. Expose currency, source, period, unknown channels and assumptions. Keep confirmed value, outstanding balances, receipts, attributed value and modeled savings distinct. No inferred recognized revenue, actual commissions or automated spend. G18 scenario comparison, G19–24, SOV-13, live attribution and accounting reconciliation remain open.
+
+### SOV-05 · G18 Scenario Simulator · #43
+
+Carry G17's owner-entered costs and confirmed cohort into a private, editable comparison. Support a separate 30-day hotel planning case without reservation history. Keep the L16 convention, custom bounds, inverse margins, equal shifts, setup-inclusive threshold, visible assumptions and monthly time limits. Never mix estimates with paid evidence or receipts. Retain G19 proposal, G20 acceptance, G21–24, SOV-13 and all earlier requirements.
