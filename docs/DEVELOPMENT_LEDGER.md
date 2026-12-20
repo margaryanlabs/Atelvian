@@ -396,3 +396,7 @@ Moved the member warning above assignments, showed eligible department counts in
 ### SOV-05 · Draft #40 handoff from 14928ba
 
 [43 screenshots and TLS logs](VISUAL_ACCEPTANCE.md#genesis-staff-workspace). Node 22 release 613/613, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50562260865) returned startup_failure with zero jobs. All 45 evidence paths verified. G16 next. Extend the existing private growth report, Growth Passport, ownerActions and offline PROMPTENCE port. Check the #29–30 implementation and PROMPTENCE_INTEGRATION before adding missing hotel-specific observations or action history. Preserve source provenance, authorization and unavailable metrics. Keep G17 economics and SOV-13 runtime acceptance distinct. No merge, production deployment, external identity issuance, provider calls or new paid service.
+
+### SOV-05 · G16 · offline monitoring from 89bf162
+
+Verified the read-only PROMPTENCE HEAD b43e2d2af51432fe292b61c6e83da898996b6169 against the #30 pin. Ported demandInterventions and rootCauseIntelligence with ten upstream tests. Added matched longitudinal and separate cross-API comparisons, replay protection, intent reviews and seven-day expiry for new hypotheses. Local Node 22 hotel and upstream tests 104/104. No raw provider text retained, live integrations or external calls.
