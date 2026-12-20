@@ -1,3 +1,4 @@
+import {siteHistoryBridge} from './site-history-bridge.mjs';
 import {structuralHistory} from './growth-history.mjs';
 import {createHash} from 'node:crypto';
 import {reviewOnboarding} from './onboarding.mjs';
@@ -32,5 +33,5 @@ export function createFoundationBridge(pool){
  function save(actor,p,v,spec){return call(actor,'SELECT atl_private.bridge_save_draft($1::uuid,$2::integer,$3::jsonb) AS result',[id(p),version(v),JSON.stringify(normalizeSiteSpec(spec))])}
  function enroll(actor,p){return call(actor,'SELECT atl_private.meridian_enroll($1::uuid) AS result',[id(p)])}
  function billing(actor,p){return call(actor,'SELECT atl_private.meridian_get($1::uuid) AS result',[id(p)])}
- return Object.freeze({onboard,projects,teamProperties,hotel,draft,growthHistory,save,enroll,billing})
+ return Object.freeze({onboard,projects,teamProperties,hotel,draft,growthHistory,save,enroll,billing,...siteHistoryBridge(call,id)})
 }

@@ -21,6 +21,7 @@ async function run(){
  const {createHotelEvidenceIndex}=await import('../src/hotel-growth-intake.mjs');
  let evidence=null;
  const {createPrivateStudio}=await import('../src/private-studio.mjs');
+ const {siteTimeline,historyWindow}=await import('../src/site-history.mjs');
  const {structuralHistory}=await import('../src/growth-history.mjs');
  const {createFoundation}=await import('../src/foundation.mjs');
  const {completeOnboarding}=await import('../src/onboarding.mjs');
@@ -57,6 +58,15 @@ async function run(){
   }
   if(action==='hotel.get')return foundation.getHotel(actor,propertyId);
   if(action==='growth.history')return structuralHistory(propertyId,foundation.listVersions(actor,propertyId).slice(-12).reverse());
+  if(action==='site.history'){
+   const {version,page}=input;
+   const {first,last}=historyWindow(version,page);
+   const versions=foundation.listVersions(actor,propertyId);
+   assert.equal(versions.at(-1).version,version);
+   const rows=versions.slice(first-1,last).reverse().map(r=>({propertyId,version:r.version,at:null,
+    title:r.pages[0].title,collection:r.collection,count:r.pages.length}));
+   return siteTimeline(propertyId,version,page,rows);
+  }
   if(action==='site.get')return foundation.getDraft(actor,propertyId);
   if(action==='site.save')return foundation.saveDraft(actor,propertyId,input.spec,input.version);
   throw Error('Unexpected request');
@@ -430,6 +440,15 @@ async function run(){
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
     await check();
    }
+   await page.goto(url+'/history?version='+snapshot.version);
+   assert.equal(await page.locator('body.history.'+snapshot.collection).count(),1);
+   assert.equal(await page.locator('.timeline li').count(),snapshot.version);
+   for(const width of [1440,1280,768,720,390,344,320]){
+    await page.setViewportSize({width,height:880});
+    await check();
+   }
+   await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+   await check();
    for(const view of ['overview','checks','history']){
     await page.goto(url+'/publishing?version='+snapshot.version+'&view='+view);
     assert.equal(await page.locator('body.publishing.'+snapshot.collection).count(),1);
@@ -643,7 +662,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,qualityViews:4,publishingViews:3,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,qualityViews:4,publishingViews:3,historyHotels:projects.length,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

@@ -390,3 +390,21 @@ Stage and revoke use the existing HTTPS origin and CSRF checks, a decision stamp
 This is a single trusted filesystem design. It cannot detect a complete rollback of both events and head by a privileged operator. Database saves and journal writes are separate operations. Requests revalidate the current draft and permissions. No historical copy is served from an expired scope. Remove the opt-in to disable the workspace while retaining evidence. G22 handles version recovery. Public routing, external provider verification, real-device acceptance and activation remain separate.
 
 See [browser evidence](VISUAL_ACCEPTANCE.md#genesis-private-publishing).
+
+## G22 Website history
+
+An owner opens **Website history** in the Studio editor or under Owner overview → Digital property. **Profile versions** still selects approved hotel material separately. Save any outstanding edits before opening the history. Only saved site versions participate.
+
+1. The newest eight records appear first. The property time zone is shown beside the page number. Older versions reaches the first draft even when it has left the G16 twelve-version summary.
+2. Choose **Compare V…**. Read changes from the current draft to the selected version. The view aligns pages by slug and sections by stable ID, including hidden sections, order, layout, text, photo subjects and page destinations. Open a page disclosure or preview the whole selected design.
+3. Preview uses the selected G12 composition. A matching active collection can supply currently permitted material. Withdrawn sources stay unavailable. Old permissions, approvals, files, inventory and rates are never loaded from an archive. Historical text may itself be outdated. Inspect it before restoring.
+4. For a changed version only, check the confirmation and save the displayed next version. This restores the entire saved SiteSpec. Every previous version remains selectable. To reverse a restore, compare the preceding draft and save it again as another new version.
+5. Recheck G12 page approvals, G20 quality and G21 evidence before staging. A previous candidate stops opening when its version is no longer current. Even restoring identical earlier content later cannot revive that link. Publication, billing, activation, access grants and the working-profile journal remain independent.
+
+### Recovery boundary
+
+The Studio route `/studio/project/<property>/history?version=<current>` accepts either a bounded page or an earlier source version. Optional preview selects one slug under that source. History and preview are read-only. The comparison form requires the existing HTTPS session, same origin and CSRF protection. The persistent actions `site.history`, `site.compare` and `site.restore` use the actor from the session. The comparison stamp identifies the property, both versions and both normalized specs. It confers no authority.
+
+The bridge reloads both property-scoped rows under RLS and owner checks. A spec must survive normalization unchanged. Unknown shapes, gaps in the requested history window, mismatched comparisons and stale writes fail closed. The final SQL reads the exact selected row, rechecks ownership and calls `bridge_save_draft` with the expected head. The existing property lock and version guard serialize saves. The same statement records `site.restored:<source>:<destination>` with actor and property. A failed write cannot leave a restore event. Reopen the editor after a conflict and compare the new head before deciding again.
+
+See [visual and database evidence](VISUAL_ACCEPTANCE.md#genesis-website-history). The private English Studio requires the persistent application. Public site rollback, infrastructure recovery and independent release approval retain their own gates.

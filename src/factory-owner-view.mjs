@@ -53,7 +53,7 @@ function property(v,publishing){
  return `<div class="columns digital"><section><h2>Website review</h2>
  <p>${v.reviewed} of ${v.content.length} pages reviewed for private use.</p>
  <ul>${v.content.map(p=>`<li><a href="${e(pageURL(p.slug))}"><span>${e(p.slug.replaceAll('-',' '))}</span><span>${p.reviewed?'Reviewed':'Pending'}</span></a></li>`).join('')}</ul>
- ${link(pageURL(v.content[0].slug),'Open hotel website')}</section>
+ ${link(pageURL(v.content[0].slug),'Open hotel website')}${link(v.base+'/history?version='+v.version,'Website history')}</section>
  <section><h2>Hotel profile</h2><p>${v.profileActive?'Current approvals for this private project.':'No active private profile. Approved details are unavailable.'}</p>
  ${list([['Design collection',v.design],['Room categories',v.categories||'Not supplied'],['Contact methods',v.contacts||'Not supplied']])}
  ${v.profileActive?link(v.base+'/profile','Review hotel profile'):''}${link(guestURL(v.base,v.version,v.locale??'en'),'Open guest guide')}</section></div>

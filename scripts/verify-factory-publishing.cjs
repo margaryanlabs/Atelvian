@@ -112,4 +112,5 @@ module.exports=async function verifyPublishing({page,url,other,origin,get,save,p
  assert.match(await page.locator('.spread').innerText(),/Access suspended/);
  await page.close();
  console.log('PASS · G21 · '+sizes.length+' sizes, owner staging, role denial, CSRF, replay, protected navigation, media, withdrawal, revoke, history, restage, stale version and unchanged draft');
+ return next;
 };
