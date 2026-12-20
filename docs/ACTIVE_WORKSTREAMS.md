@@ -34,3 +34,4 @@
 - #41 through c98eb42. G16 private interface and offline evidence acceptance recorded. Preserve the independent #40 branch. G17 Revenue next, with G18 scenario simulation separate.
 
 - ALPHA SOV-05 · G17 Revenue Intelligence · feature/sovereign-factory-revenue from #41 at 60d85c3. Private owner analysis, direct economics and offline PROMPTENCE attribution. No commercial or production activation.
+- #42 through e87113d. G17 owner review, attribution and local estimates recorded. Preserve the independent #41 branch. G18 Scenario Simulator next.
