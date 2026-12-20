@@ -415,3 +415,7 @@ Refined compact navigation, grouped unchanged findings and measured disappearanc
 * [43 images and two logs](VISUAL_ACCEPTANCE.md#genesis-growth-observatory). Node 22 release 628/628 including 87 ported tests, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50566669529) on c98eb42 returned startup_failure with zero jobs.
 * Verified all 52 evidence links including the seven previous report screenshots. Branch feature/sovereign-factory-growth on #40 at 89bf162. No merge or deployment.
 * G17 Revenue next. Reuse revenue.mjs, distribution.mjs, hotel-acquisition-economics.mjs, owner snapshot and existing scenario formulas. Check which fields the persistent ledger actually supplies. Preserve unknown channels, attribution, dates, currency, guest privacy and owner-only authorization. Separate booking value, receipts, recognized revenue and estimates. Keep G18 scenarios, G19–24, SOV-13 and operator acceptance open.
+
+### SOV-05 · G17 · acquisition from 60d85c3
+
+Verified the PROMPTENCE HEAD and schema against the existing b43e2d2 pin. Reused aggregatePaidAiPerformance and four upstream tests. Added bounded, disjoint paid snapshots with a trusted demand-cluster binding. Kept G16 current period, missing values and spend authorization unchanged. Hotel and upstream Node 22 suites 114/114. No source writes, SDKs or external traffic from the adapter.
