@@ -1,3 +1,4 @@
+import {websiteNavigation} from './theme-manifest.mjs';
 import {words} from './factory-property-language.mjs';
 import {readFile} from 'node:fs/promises';
 import {collections} from './collections.mjs';
@@ -48,10 +49,14 @@ function brand(v,profile,home){
  const logo=slotPhoto(profile,'logo');
  return `<a class="identity" href="${e(home.href)}">${logo?`<img src="${e(logo.url)}" alt="" width="${logo.width}" height="${logo.height}">`:''}${e(v.name)}</a>`;
 }
+export function navigationFor(v){
+ const w=words[v.locale]??words.en;
+ return websiteNavigation(v.pages,p=>label(p,w));
+}
 function header(v,profile,w){
  const home=v.pages.find(p=>p.slug==='home')??v.pages[0];
  const nav=`<nav aria-label="${w.menu}">${v.pages.map(p=>`<a href="${e(p.href)}"${p===v.current?' aria-current="page"':''}>${e(label(p,w))}</a>`).join('')}</nav>`;
- return `<header class="mast${v.pages.length>5||v.pages.some(p=>label(p,w).length>25)?' extended':''}">
+ return `<header class="mast${navigationFor(v)==='menu'?' extended':''}">
   ${brand(v,profile,home)}${nav}
   <details class="menu"><summary>${w.menu}</summary>${nav}</details></header>`;
 }

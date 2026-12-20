@@ -53,3 +53,5 @@
 
 - ALPHA SOV-05 · G23 Activation · feature/sovereign-factory-activation from #47 at 4afecae. Owner preview enrollment and independent manual entitlement review only.
 - #48 through 21d48e3. Private owner registration and independent operator review verified in isolation. SOV-06 ARCHITECT is the next native priority. Keep G24 optional AI and live commercial activation separate.
+
+- ALPHA SOV-06 · ARCHITECT · feature/sovereign-architect from #48 at 9c34f05. Versioned theme manifest and synchronized private G12/G13 projections. Preserve active profile bindings and G21 evidence.

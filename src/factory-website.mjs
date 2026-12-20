@@ -4,7 +4,7 @@ import {normalizeSiteSpec} from './site-spec.mjs';
 import {sectionTypes} from './site-sections.mjs';
 import {onboardingCopy,onboardingHome} from './acquisition.mjs';
 import {openingRole,slotPhoto,stayEntries} from './factory-profile-view.mjs';
-import {worldComposition} from './renaissance-worlds.mjs';
+import {heroLayout} from './theme-manifest.mjs';
 import {selectedCollection} from './private-world.mjs';
 
 export function websiteURL(base,page,version,{collection,reviewed=false}={}){
@@ -88,8 +88,7 @@ export function composeWebsite(hotel,draft,approved,params){
  const pages=selected.map(({slug,title})=>({slug,title,href:url(slug)}));
  const current=pages.find(p=>p.slug===page.slug);
  const {name,city,country,locale,currency}=hotel.dna;
- const family=worldComposition(collection).family;
- const layout=page.layout==='editorial'?family:page.layout;
+ const layout=heroLayout(collection,page.layout);
  const photos=covers({...page,layout},profile);
  const {blocks,omitted}=composeBlocks(page,profile,pages,locale);
  // A compact cover is an alternative crop, never a second gallery subject.
