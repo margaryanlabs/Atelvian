@@ -491,3 +491,7 @@ Integrated 33ea8a9 with the structural review and G14 owner overview. Four views
 ### SOV-05 · G21 · release checks from 233293b
 
 Reused G12 reviewed composition, G20 scope and manual observations, the #28 invitation and existing private file protections. Six independent attestations bind a prospective host to an exact candidate. Owner decisions are serialized and rechecked before atomic local journal writes. Revoke remains available after access expiry. Node 22 targeted publishing, quality, profiles and website checks passed 33/33. No live hosting, domain, payment or entitlement changes. Studio integration follows.
+
+### SOV-05 · G21 · owner publishing workspace · Draft #46
+
+Integrated 223763c into the opt-in identity runtime. The owner overview and G20 link to Overview, Checks and History. Staging and revocation use the existing session, same-origin and CSRF boundaries. Candidate links, pages and WebP requests require current owner access. The initial browser run found a 23 px checkbox. Increased its target to 44 px. The three-hotel studio passed after comparing property names before CSS capitalization. Node release 673/673, Python media 4/4 and public Chromium 4811/4811. Full PostgreSQL lifecycle verification follows.

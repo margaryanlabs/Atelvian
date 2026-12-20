@@ -1,3 +1,6 @@
+import {publishingRequest} from './factory-publishing-http.mjs';
+import {publishingCSS} from './factory-publishing-view.mjs';
+import {publishingURL} from './factory-release.mjs';
 import {qualityReport,qualitySelection,qualityURL,structuralRemedies as remedies} from './factory-quality.mjs';
 import {qualityCSS,renderQuality} from './factory-quality-view.mjs';
 import {prepareQualityReview,qualityObservations} from './factory-quality-review.mjs';
@@ -154,7 +157,7 @@ export function parseEdit(f,current){
  }
  return {version:current.version,spec:normalizeSiteSpec(spec)};
 }
-export function createPrivateStudio({application,resolveSession,origin,newRequestId,growthEvidence=null,factoryProfiles=null,factoryIntake=null,factoryAdoption=null,teamEnabled=false}={}){
+export function createPrivateStudio({application,resolveSession,origin,newRequestId,growthEvidence=null,factoryProfiles=null,factoryIntake=null,factoryAdoption=null,factoryPublishing=null,teamEnabled=false}={}){
  if(application?.mode!=='persistent_candidate'||typeof application.execute!=='function'||typeof resolveSession!=='function'||typeof newRequestId!=='function')throw Error('Verified persistent studio dependencies required');
  if(growthEvidence!==null&&typeof growthEvidence!=='function')throw Error('Invalid evidence reader');
  if(factoryProfiles!==null&&(!factoryProfiles||typeof factoryProfiles.inspect!=='function'||typeof factoryProfiles.media!=='function'))throw Error('Invalid profile reader');
@@ -163,6 +166,9 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   if(typeof application.resolveStaff!=='function'||!factoryAdoption.intake||
     ['enabled','inspect','decide','media'].some(k=>typeof factoryAdoption[k]!=='function'))throw Error('Invalid private adoption configuration');
  }
+ if(factoryPublishing!==null&&(typeof factoryProfiles?.releaseEvidence!=='function'||
+   typeof application.resolveStaff!=='function'||['enabled','inspect','decide'].some(k=>typeof factoryPublishing?.[k]!=='function')))
+  throw Error('Invalid private publishing configuration');
  const intakeFor=id=>factoryAdoption?.enabled(id)?factoryAdoption.intake:factoryIntake;
  const u=new URL(origin);if(u.protocol!=='https:'||u.origin!==origin)throw Error('HTTPS origin required');
  const validSession=s=>s&&typeof s.raw==='string'&&/^[A-Za-z0-9_-]{43}$/.test(s.raw)&&typeof s.csrf==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(s.csrf);
@@ -177,12 +183,14 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue|proposal|quality))?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue|proposal|quality|publishing))?$/i.exec(path);
   const actor=async()=>(await application.resolveStaff(session.raw)).userId;
   const versions=/^\/studio\/project\/([a-f0-9-]{36})\/versions(?:\/([a-f0-9]{64})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(versions&&isId(versions[1]))return versionRequest({req,res,parsed,session,origin,call,actor,factoryProfiles,adoption:factoryAdoption,match:versions,send,failure,shell,redirect});
   const intakeMatch=/^\/studio\/project\/([a-f0-9-]{36})\/intake(?:\/([a-f0-9]{32})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(intakeMatch&&isId(intakeMatch[1]))return intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake:intakeFor(intakeMatch[1]),actor:factoryAdoption?.enabled(intakeMatch[1])?actor:null,match:intakeMatch,send,failure,shell,redirect});
+  const publishing=form=>publishingRequest({id:project[1],call,actor,profiles:factoryProfiles,store:factoryPublishing,
+   params:parsed.searchParams,form,csrf:session.csrf,res,send,failure,redirect});
   const sections=form=>sectionRequest({id:project[1],call,csrf:session.csrf,params:parsed.searchParams,form,factoryProfiles,opening:pagePreview,send,failure,redirect,shell});
   const revenue=async form=>{
    try{
@@ -218,6 +226,11 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }catch{return failure(403,'Guest guide unavailable.')}
   };
   if(req.method==='GET'){
+   if(path==='/studio/publishing.css'){
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
+    return res.end(publishingCSS);
+   }
+   if(project?.[2]?.toLowerCase()==='/publishing'&&isId(project[1]))return publishing(null);
    if(path==='/studio/quality.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
     return res.end(qualityCSS);
@@ -266,7 +279,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
       const v=qualityReport(hotel,draft,profile,observations);
       const owner=await call('owner.access',p)===true;
       res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
-      return send(200,renderQuality(v,selection,profile,owner,template));
+      return send(200,renderQuality(v,selection,profile,owner,template,owner&&factoryPublishing?.enabled(p)?publishingURL(p,draft.version):null));
      }
      if(project[2]?.toLowerCase()==='/proposal'){
       if(await call('owner.access',p)!==true)throw Error('Access denied');
@@ -305,7 +318,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
       const v=ownerBrief(hotel,draft,profile,await call('owner.snapshot',p),params);
       if(v.status!==200)return failure(v.status,v.message);
       res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
-      return send(200,renderOwnerBrief(v,profile));
+      return send(200,renderOwnerBrief(v,profile,factoryPublishing?.enabled(p)?publishingURL(p,draft.version):null));
      }
      if(project[2]?.toLowerCase()==='/website'){
       if(!(await call('hotel.projects')).some(row=>row.id===p))throw Error('Access denied');
@@ -324,7 +337,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     return failure(404,'Page not found.');
    }catch{return failure(403,'Project unavailable.')}
   }
-  if(req.method!=='POST'||(path!=='/studio/create'&&!(['/save','/report','/sections','/guest','/revenue'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
+  if(req.method!=='POST'||(path!=='/studio/create'&&!(['/save','/report','/sections','/guest','/revenue','/publishing'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
   if(req.headers.origin!==origin)return failure(403,'Request not authorized.');
   if((req.headers['content-type']??'').split(';')[0]!=='application/x-www-form-urlencoded')return failure(415,'Use the studio form.');
   try{
@@ -335,6 +348,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     const r=await call('hotel.onboard',null,parseCreation(f));if(!isId(r?.property?.id)||r.state!=='private_draft')throw Error('Creation not confirmed');
     return redirect('/studio/project/'+r.property.id);
    }
+   if(project[2]?.toLowerCase()==='/publishing')return publishing(f);
    if(project[2]?.toLowerCase()==='/revenue')return revenue(f);
    if(project[2]?.toLowerCase()==='/guest')return guide(f);
    if(project[2]?.toLowerCase()==='/sections')return sections(f);

@@ -1,0 +1,50 @@
+import {publishingURL,releasePage} from './factory-release.mjs';
+import {renderPublishing} from './factory-publishing-view.mjs';
+
+export async function publishingRequest({id,call,actor,profiles,store,params,form,csrf,res,send,failure,redirect}){
+ if(!store?.enabled(id))return failure(403,'Publishing unavailable.');
+ const authorize=async propertyId=>{
+  if(propertyId!==id||await call('owner.access',id)!==true)throw Error('Owner access required');
+  const hotel=await call('hotel.get',id),draft=await call('site.get',id);
+  if(hotel?.id!==id||draft?.propertyId!==id)throw Error('Property unavailable');
+  const profile=await profiles.inspect(hotel,draft);
+  const proof=profile?.state==='active'?await profiles.releaseEvidence(hotel,draft,profile.revision):{};
+  return {owner:true,actor:await actor(),hotel,draft,profile,...proof};
+ };
+ const invalid=()=>failure(400,'Check the requested publishing view.');
+ const closed=()=>failure(410,'This private release is no longer available.');
+ const names=[...params.keys()];
+ if(names.some(k=>params.getAll(k).length!==1||!['version','view','release','page','asset'].includes(k)))return invalid();
+ const view=params.get('view')??'overview',candidate=params.has('release');
+ if(!['overview','checks','history'].includes(view)||!params.has('version'))return invalid();
+ if(candidate){
+  if(params.has('view')||params.has('page')===params.has('asset')||form)return invalid();
+ }else if(params.has('page')||params.has('asset'))return invalid();
+ let v;
+ try{v=await store.inspect(id,authorize)}catch{return failure(403,'Publishing unavailable.')}
+ if(params.get('version')!==String(v.version))return failure(409,'Reopen the latest version in Studio.');
+ if(form){
+  if(params.has('view')||Object.keys(form).some(k=>!['action','stamp','confirm','csrf'].includes(k))||
+   !['stage','revoke'].includes(form.action)||form.confirm!=='yes')return invalid();
+  if(form.stamp!==v.stamp)return failure(409,'Publishing has changed. Review the current version.');
+  try{await store.decide(id,authorize,form)}catch{return failure(409,'Decision unavailable. Reopen publishing.')}
+  return redirect(publishingURL(id,v.version));
+ }
+ const policy="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action ";
+ res.setHeader('Content-Security-Policy',policy+(candidate?"'none'":"'self'"));
+ if(!candidate)return send(200,renderPublishing(v,view,csrf));
+ if(!v.release||params.get('release')!==v.release)return closed();
+ if(params.has('page')){
+  const slug=params.get('page');
+  if(!v.ctx.draft.pages.some(p=>p.slug===slug))return failure(404,'Page unavailable.');
+  return send(200,releasePage(v.ctx,v.release,slug));
+ }
+ const {hotel,draft,profile}=v.ctx;
+ const asset=params.get('asset');
+ const match=/^([a-z][a-z0-9-]{0,50})(?:\.(640|1280))?\.webp$/.exec(asset);
+ if(!match||!profile.photos.some(p=>[p,...p.variants].some(item=>item.url.endsWith('/'+asset))))return closed();
+ const bytes=await profiles.media(hotel,draft,profile.revision,match[1],match[2]?Number(match[2]):null);
+ if(!bytes)return closed();
+ res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'private, no-store','Cross-Origin-Resource-Policy':'same-origin'});
+ return res.end(bytes);
+}
