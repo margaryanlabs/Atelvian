@@ -113,3 +113,25 @@ test('no implicit substitution, custom pricing, old versions or query overrides'
  assert.equal(proposalURL('/x',3,{lang:'ru',from:'abc'}),'/x/proposal?version=3&view=proposal&lang=ru&months=12');
  assert.throws(()=>brief(select(),{state:'active',propertyId:'wrong'}));
 });
+
+import {renderProposal} from '../src/factory-proposal-view.mjs';
+test('HTML escapes reviewed content and shows no amounts on an unavailable proposal',()=>{
+ const profile={propertyId:id,state:'active',revision:'a',expires:now+1000,slots:{},photos:[]};
+ const offer={propertyId:id,revision:'a',lang:'en',plan:'<b>Special</b>',terms:'<script>alert(1)</script>',scope:'A & B',
+  setup:0,monthly:0,currency:'AMD',approvedAt:now-2000,expiresAt:now+1000};
+ const html=renderProposal(brief(select(),profile,offer),profile);
+ assert.match(html,/&lt;b&gt;Special/);
+ assert.match(html,/A &amp; B/);
+ assert.match(html,/AMD 0/);
+ assert.doesNotMatch(html,/<script|PRIVATE COPY|USD|bookingUrl|undefined|NaN/);
+ const pending=renderProposal(brief(select()),null);
+ assert.match(pending,/Awaiting review/);
+ assert.doesNotMatch(pending,/AMD|USD|Professional|<img|<form/);
+});
+test('catalog screen shows both sides with their public scope and a separate comparison',()=>{
+ const q=select('&view=plans&from=signature&to=essential&months=3&lang=ru');
+ const html=renderProposal(brief(q),null);
+ assert.match(html,/Сравнить тарифы/);
+ assert.match(html,/USD -960/);
+ assert.doesNotMatch(html,/GEL|PRIVATE COPY|Professional is proposed|undefined|NaN/);
+});

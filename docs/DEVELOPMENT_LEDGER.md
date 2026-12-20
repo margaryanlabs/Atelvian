@@ -457,3 +457,7 @@ Rechecked 4093e06 and corrected the wrap inside a date at 344 px. The Chromium h
 ### SOV-05 · G19 · commercial boundary from 3c3b8da
 
 Reused private collection validation, publicPlans, offerPair and commercialComparison. Added a separate pending owner disclosure bound to one property, exact profile, current issuance and language. Missing explicit prices, missing approvals, expired access and mismatched revisions suppress the offer. Existing profile inspection and adoption hashes stay unchanged. Targeted Node 22 profile, owner and proposal tests 22/22 including 80 public comparison cases. Owner interface and browser evidence follow.
+
+### SOV-05 · G19 · proposal and catalog in #44
+
+After bc8ae09, added the owner-only EN/RU document, five periods, public plan comparison, private site and G18 links, print layout and browser exercises. Node 22 release 657/657, public Chromium 4811/4811, Python media 4/4. Three synthetic hotels rendered the two new views at 320 px and doubled text. Fixed the first isolated browser assertion to recognize the existing noindex, nofollow response. Hosted [Actions on bc8ae09](https://github.com/margaryanlabs/Atelvian/actions/runs/50593353043) returned startup_failure without jobs. Disposable browser evidence follows.

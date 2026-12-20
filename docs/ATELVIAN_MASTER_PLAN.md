@@ -146,3 +146,7 @@ Build on the owner authorization boundary and hotel ledger. Use complete grouped
 ### SOV-05 · G18 Scenario Simulator · #43
 
 Carry G17's owner-entered costs and confirmed cohort into a private, editable comparison. Support a separate 30-day hotel planning case without reservation history. Keep the L16 convention, custom bounds, inverse margins, equal shifts, setup-inclusive threshold, visible assumptions and monthly time limits. Never mix estimates with paid evidence or receipts. Retain G19 proposal, G20 acceptance, G21–24, SOV-13 and all earlier requirements.
+
+### SOV-05 · G19 Private hotel proposal · #44
+
+Build a versioned owner document using the existing Hotel DNA, SiteSpec and private collection offer. Show only explicitly priced, individually authorized languages under current access. Keep public plan comparisons, billing entitlements, scenarios and recipient acceptance independent. Preserve withdrawal and version checks. Verify EN and RU, keyboard, print styles, compact displays, empty states, manager denial and unchanged site data. Keep G20 device and operator acceptance, G21 publishing, G22 recovery, G23 activation, G24 optional AI and SOV-13 open.
