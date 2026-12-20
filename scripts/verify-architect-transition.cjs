@@ -81,14 +81,23 @@ module.exports=async function verifyTransition({page,url,access,fixture,other,pr
  assert.equal((await page.request.get(new URL(media,url).href)).status(),404);
  const saved=await get();
  assert.deepEqual(saved,{...draft,version:n+1,collection:'alpine'});
- assert.equal((await factoryProfiles.inspect(property,saved)).reviewedPages,undefined);
+ const projected=await factoryProfiles.inspect(property,saved);
+ assert.equal(projected.state,'active');
+ assert.equal(projected.reviewedPages,undefined);
  await capture('saved');
- for(const [route,selector] of [['website?page=home','body.alpine'],['guest?lang=en','body.alpine.guide']]){
-  await goto(url+'/'+route+'&version='+saved.version);
-  assert.equal(await page.locator(selector).count(),1);
-  assert.ok(await page.locator('img').count());
- }
- const alternateMedia=await page.locator('img').first().getAttribute('src');
+ await goto(url+'/website?page=home&version='+saved.version);
+ assert.equal(await page.locator('body.alpine').count(),1);
+ const alternateMedia=await page.locator('.opening img').first().getAttribute('src');
+ assert.equal((await page.request.get(new URL(alternateMedia,url).href)).status(),200);
+ await goto(url+'/guest?lang=en&version='+saved.version);
+ assert.equal(await page.locator('body.alpine.guide').count(),1);
+ // G22 can withdraw the hero while leaving the interior in the G12 gallery.
+ // An alternate must never reinstate that hero or substitute another photo.
+ const hero=projected.photos.find(p=>p.name===projected.slots.hero);
+ const guideImage=page.locator('.stage img');
+ assert.equal(await guideImage.count(),hero?1:0);
+ if(hero)assert.equal(await guideImage.getAttribute('src'),hero.url);
+ else assert.equal(await page.locator('img[src*="villa.webp"]').count(),0);
  await unlink(file);
  assert.equal((await page.request.get(new URL(alternateMedia,url).href)).status(),404);
  assert.equal((await page.request.get(url+'/architect?version='+saved.version)).status(),403);
