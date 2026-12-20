@@ -510,3 +510,5 @@ The end-to-end run on f447222 passed staging, owner checks, CSRF, replay, naviga
 ### SOV-05 · G22 · site version recovery from 7754879
 
 The G16 structural summary retains its 12-version window. Added owner-scoped paginated history and comparison of exact saved SiteSpecs. Reuse the existing RLS role, advisory lock, version conflict check and save function to append a draft and a source-to-destination audit event. No request can provide a replacement spec to the restore action. Unsupported shapes fail closed. Targeted Node 22 bridge, site history and private publishing tests passed 18/18. PostgreSQL and Studio verification follow.
+
+Connected the G22 timeline, comparison, historical G12 preview and explicit confirmation in Studio. Shared the native decision controls with G21. The first full run exposed an ISO date display error. Added a local-midnight regression and reran the suite with the fix. Local Node 22 release 685/685, public Chromium 4811/4811, Python media 4/4. PostgreSQL and Chromium passed including a replay, concurrent save and restore, and stale candidate denial. Added a further role-loss check for the final run.

@@ -318,6 +318,17 @@ async function exercise({id,db}){
   await require('./verify-factory-revenue.cjs')({application,session,manager,other,propertyId,page:await page.context().newPage(),url,get});
   await require('./verify-factory-proposal.cjs')({manager,other,page:await page.context().newPage(),url,get,fixture});
   await require('./verify-factory-quality.cjs')({manager,other,page:await page.context().newPage(),url,get,fixture});
+  const historyPath=url+'/history?version='+before.version;
+  for(const account of [manager,other]){
+   assert.equal((await account.page.request.get(historyPath)).status(),403);
+   await assert.rejects(application.execute(account.session.token,{action:'site.history',propertyId,input:{version:1,page:1}}));
+  }
+  assert.doesNotMatch(await (await manager.page.request.get(url)).text(),/Website history/);
+  const historyPage=await page.context().newPage();
+  await historyPage.goto(historyPath);
+  assert.match(await historyPage.locator('main').innerText(),/Your first draft is saved/);
+  await require('./factory-viewport.cjs')(historyPage,process.env.FACTORY_HISTORY_QA,'.mast nav').capture('first');
+  await historyPage.close();
   const publishing=url+'/publishing?version='+before.version;
   for(const account of [manager,other]){
    assert.equal((await account.page.request.get(publishing)).status(),403);
@@ -411,9 +422,30 @@ async function exercise({id,db}){
   assert.ok(totals(revenueBefore)>0);
   assert.equal(totals(revenueAfter),totals(revenueBefore));
   console.log('PASS · G17 · 501 additional requests leave confirmed totals intact beyond the 500-row owner preview');
-  await require('./verify-factory-publishing.cjs')({page:await page.context().newPage(),other,url,origin,get,save,
+  const oldRelease=await require('./verify-factory-publishing.cjs')({page:await page.context().newPage(),other,url,origin,get,save,
    property,fixture,firstReview,factoryProfiles});
+  const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
+  const audit=()=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-c',
+   `select action from atl_private.audit_events where property_id='${propertyId}' and action like 'site.restored:%' order by created_at`],{encoding:'utf8'}).trim();
+  await require('./verify-factory-history.cjs')({page:await page.context().newPage(),url,origin,access,save,fixture,
+   other,oldRelease,audit,propertyId});
+  // Demote the second synthetic owner after review. An editor may still
+  // save an ordinary draft but cannot use the owner recovery command.
+  const membership=sql=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{input:sql});
+  membership(`INSERT INTO atl_private.memberships(org_id,user_id,role)
+    SELECT org_id,'${other.userId}','owner' FROM atl_private.properties WHERE id='${propertyId}'`);
+  const initial=await get('site.get');
+  const decision={version:initial.version,source:12};
+  const compare=await access('site.compare',decision,other.session);
+  assert.ok(compare.changed);
+  membership(`UPDATE atl_private.memberships SET role='manager',property_id='${propertyId}'
+    WHERE user_id='${other.userId}' AND org_id=(SELECT org_id FROM atl_private.properties WHERE id='${propertyId}')`);
+  await assert.rejects(access('site.restore',{...decision,confirm:true,stamp:compare.stamp},other.session));
+  assert.equal((await other.page.request.get(url+'/history?version='+initial.version)).status(),403);
+  assert.deepEqual(await get('site.get'),initial);
+  console.log('PASS · G22 · lost ownership after comparison blocks restoration while session remains valid');
   await application.revokeSession(session.token);
+  assert.equal((await page.request.get(historyPath)).status(),403);
   assert.equal((await page.request.get(publishing)).status(),403);
   for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',url+'/revenue?version=12',url+'/proposal?version=12',url+'/quality?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);

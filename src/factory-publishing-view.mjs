@@ -4,7 +4,8 @@ import {profilePicture,slotPhoto} from './factory-profile-view.mjs';
 import {requiredGrants,publishingURL,releaseURL} from './factory-release.mjs';
 import {qualityURL} from './factory-quality.mjs';
 
-export const publishingCSS=await readFile(new URL('../public/factory-publishing.css',import.meta.url),'utf8');
+export const publishingCSS=await readFile(new URL('../public/factory-decision.css',import.meta.url),'utf8')+
+ await readFile(new URL('../public/factory-publishing.css',import.meta.url),'utf8');
 const tabs={overview:'Overview',checks:'Checks',history:'History'};
 const states={
  pending:['Review required','Complete the checks before preparing a private website.'],

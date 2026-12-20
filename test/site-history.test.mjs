@@ -77,3 +77,59 @@ test('restoring identical versions is a no-op and never creates an audit event',
  await assert.rejects(api.restore(actor,p,{...input,stamp:v.stamp,confirm:true}));
  assert.equal(writes.length,0);
 });
+
+import {historyRequest,historySelection} from '../src/factory-history.mjs';
+import {renderComparison} from '../src/factory-history-view.mjs';
+test('URL choices reject draft mismatch, duplicate versions, ambiguous modes and non-canonical input',()=>{
+ const read=q=>historySelection(new URLSearchParams(q),14);
+ for(const q of ['page=0','page=03','page=3','source=-1','source=14','source=1&page=1','preview=home',
+  'version=14','source=4&source=2','source=4&preview=../','source=4&preview=','grant=true'])
+  assert.equal(read('version=14&'+q).status,400);
+ assert.equal(read('version=13').status,409);
+ assert.equal(read('version=14&source=1&preview=home').preview,'home');
+ assert.equal(read('version=14&page=2').page,2);
+});
+test('comparison escapes hotel and historical copy, omits no-op actions and never posts site data',()=>{
+ const hotel={id:p,dna:{name:'Hotel & Lake'}};
+ const html=renderComparison(hotel,review(),'session');
+ assert.match(html,/Hotel &amp; Lake/);
+ assert.match(html,/&lt;Courtyard&gt;/);
+ assert.match(html,/Hidden/);
+ assert.match(html,/Visible/);
+ assert.doesNotMatch(html,/name="(?:spec|source|body|title)"|<Courtyard>/);
+ assert.match(html,/Save as V15/);
+ const same=compareSites(p,14,2,[rows[0],row(2,rows[0].spec)]);
+ assert.doesNotMatch(renderComparison(hotel,same,'session'),/<form/);
+});
+test('owner role is checked again on POST and preview cannot inherit historical media or copy permissions',async()=>{
+ const calls=[];
+ const hotel={id:p,dna:{name:'Juniper',city:'Tbilisi',locale:'en',currency:'GEL',country:'GE'}};
+ let owner=true;
+ const call=async k=>{
+  calls.push(k);
+  return {'owner.access':owner,'hotel.get':hotel,'site.get':{...rows[0].spec,propertyId:p,version:14},'site.compare':review()}[k];
+ };
+ const request=(query,form)=>historyRequest({id:p,params:new URLSearchParams('version=14&source=2'+query),call,form,
+  profiles:{inspect:async()=>({state:'unavailable'})},csrf:'test',res:{setHeader(){}},
+  failure:status=>({status}),send:(status,body)=>({status,body})});
+ const old=await request('&preview=home',null);
+ assert.equal(old.status,200);
+ assert.match(old.body,/Historical preview/);
+ assert.doesNotMatch(old.body,/<img|Copy reviewed|<form|\/website\?/);
+ assert.equal((await request('&preview=missing',null)).status,404);
+ assert.equal((await request('',{confirm:'yes',stamp:review().stamp,spec:'untrusted'})).status,400);
+ owner=false;
+ assert.equal((await request('',{confirm:'yes',stamp:review().stamp})).status,403);
+ assert.equal(calls.includes('site.restore'),false);
+});
+
+import {renderHistory} from '../src/factory-history-view.mjs';
+test('PostgreSQL UTC timestamps are shown in the hotel timezone, including a day rollover',()=>{
+ const date='2026-12-01T21:34:30.015+00:00';
+ const entry={propertyId:p,version:1,at:date,title:'Hotel',collection:'signature',count:2};
+ const v=siteTimeline(p,1,1,[entry]);
+ const html=renderHistory({id:p,dna:{name:'Court',city:'Tbilisi',timezone:'Asia/Tbilisi'}},rows[0].spec,v,null);
+ assert.match(html,/2 Dec 2026, 01:34/);
+ assert.match(html,/Your first draft is saved/);
+ assert.doesNotMatch(html,/Compare V1|<form/);
+});
