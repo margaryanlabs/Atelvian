@@ -82,3 +82,7 @@ Set the hotel name first and the plan and approved scope beneath one rule. Use t
 ## Private hotel quality review
 
 Use the hotel's saved type and colours. Reserve the approved cover for Overview and give the first repair the same prominence with or without a photograph. Use one continuous field for the primary action and counts. Keep blockers, reviews and notes as labelled rows in priority order. Filters limit the list while the first action continues to cover the entire hotel. Keep page checks, permitted hotel data and operator observations on separate text-led views. On narrow screens place the totals below the action and use two columns for the four destinations. Keep links at least 44 px high, separate neighbouring arrows, and retain a visible keyboard focus. A missing observation stays visibly pending.
+
+## Private publishing
+
+Keep the hotel name, decision state and next action together beside one approved photograph. The text remains self-contained when the image is unavailable. Show the page count, approval count and hotel-local deadline in one continuous field. On compact displays stack the deadline and keep all decision text visible. Distinguish the prospective domain from the authenticated studio address. Pair the domain and version with explicit owner confirmation. Keep the entire label clickable and a 44 px keyboard-focusable checkbox target. The candidate uses the reviewed G12 theme and a short return bar. Avoid sending adjacent editorial links to the same destination.

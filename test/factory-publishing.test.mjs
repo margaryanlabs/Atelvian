@@ -128,3 +128,31 @@ test('withdrawing an individual approval changes the effective projection',async
  await f.save();
  assert.equal((await f.inspect()).release,null);
 });
+
+test('a missing tail or a partially committed journal cannot restore revoked access',async t=>{
+ const f=await setup(t);
+ await f.decide((await f.inspect()).stamp);
+ const first=await f.inspect();
+ await f.decide(first.stamp,'revoke');
+ const latest=join(f.dir,'release-0000000002.json');
+ const bytes=await readFile(latest);
+ await unlink(latest);
+ await assert.rejects(f.inspect());
+ await writeFile(latest,bytes);
+ assert.equal((await f.inspect()).release,null);
+ await unlink(join(f.dir,'publishing-head.json'));
+ await assert.rejects(f.inspect());
+});
+test('earlier release deadline closes a candidate while the invitation remains valid',async t=>{
+ const f=await setup(t);
+ await writeFile(f.proof,JSON.stringify({...f.record,expiresAt:at+200}));
+ const v=await f.inspect();
+ await f.decide(v.stamp);
+ f.clock(at+199);
+ assert.equal((await f.inspect()).status,'active');
+ f.clock(at+200);
+ const expired=await f.inspect();
+ assert.equal(expired.ctx.profile.state,'active');
+ assert.equal(expired.status,'expired');
+ assert.equal(expired.release,null);
+});

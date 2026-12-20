@@ -58,7 +58,7 @@ export function releaseAssessment(ctx,now){
   ['Website structure',q.totals.blocker===0,q.totals.blocker+' blocking findings in Quality review.'],
   ['Page copy',q.reviewed===q.pages.length,q.reviewed+' of '+q.pages.length+' pages reviewed.'],
   ['Hotel information',q.rooms===q.declared&&q.contacts>0,'Check approved capacity and contact details.'],
-  ['Operator review',passed.length===checks.length,passed.length+' of '+checks.length+' checks passed, including the timed session when complete.']
+  ['Operator review',passed.length===checks.length,passed.length+' of '+checks.length+' checks passed. Include a timed session with prepared assets.']
  ];
  let template=null;
  if(gates.every(([,ok])=>ok)){

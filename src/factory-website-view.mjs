@@ -51,8 +51,11 @@ function header(v,profile,w){
   ${brand(v,profile,home)}${nav}
   <details class="menu"><summary>${w.menu}</summary>${nav}</details></header>`;
 }
+function openingTarget(v){
+ return v.pages.find(p=>p.slug==='rooms'&&p!==v.current)??v.pages.find(p=>p.slug==='contact'&&p!==v.current);
+}
 function opening(v,profile,w){
- const target=v.pages.find(p=>p.slug==='rooms'&&p!==v.current)??v.pages.find(p=>p.slug==='contact'&&p!==v.current);
+ const target=openingTarget(v);
  const photos=v.photos.map(key=>profilePicture(profile,key)).join('');
  return `<section class="opening ${photos?v.layout:'type-only'}">
   <div class="opening-text"><p class="eyebrow">${e(v.city)} · ${e(v.country)}</p>
@@ -81,7 +84,10 @@ function block(b,v,w,profile){
 
 export function renderWebsite(v,profile){
  const w=words[v.locale]??words.en;
- const next=v.pages[(v.pages.indexOf(v.current)+1)%v.pages.length];
+ const index=v.pages.indexOf(v.current);
+ let next=v.pages[(index+1)%v.pages.length];
+ if(v.releaseBack&&!v.blocks.length&&next===openingTarget(v)&&v.pages.length>2)
+  next=v.pages[(index+2)%v.pages.length];
  const onward=v.pages.length>1&&v.blocks.at(-1)?.kind!=='link'?`<div class="onward"><span class="eyebrow">${w.next}</span>${pageLink(next,w)}</div>`:'';
  return `<!doctype html><html lang="${e(v.locale)}"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">

@@ -30,6 +30,12 @@ h2+p,p+p{margin-top:.95rem}
 .ledger li strong{font-size:.92rem}
 label{display:flex;align-items:center;gap:1rem;cursor:pointer;min-height:44px}
 input{width:44px;height:44px;flex:none;cursor:pointer;margin:0;accent-color:var(--primary)}
+@media(forced-colors:none){
+ input{appearance:none;display:grid;place-content:center;color:var(--ink);margin-left:-10px}
+ input::before{content:'';width:22px;height:22px;border:1px solid;grid-area:1/1}
+ input:checked::before{background:var(--primary);border-color:var(--primary)}
+ input:checked::after{content:'';grid-area:1/1;place-self:center;width:11px;height:6px;border:solid var(--on);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+}
 button{color:var(--on);background:var(--primary);min-height:48px;border:0;padding:.85rem 1.55rem;font:inherit;cursor:pointer;margin-top:1rem}
 button:hover{text-decoration:underline;text-underline-offset:.28em}
 .record label{display:block;margin-top:1rem}

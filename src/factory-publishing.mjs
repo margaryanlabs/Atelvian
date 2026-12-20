@@ -33,6 +33,12 @@ async function journal(dir,id){
   head=checksum;
   events.push({action:row.action,version:row.version,at:row.at});
  }
+ // A truncated journal must never restore an earlier, revoked candidate.
+ // Reject a partial two-file commit until the operator reconciles it.
+ let tip;
+ try{tip=JSON.parse(await readPrivate(join(dir,'publishing-head.json')))}
+ catch(error){if(error.code!=='ENOENT'||files.length)throw error}
+ if(tip!==undefined)check(tip?.propertyId===id&&tip.sequence===events.length&&tip.head===head&&token(head));
  return {head,events,selected};
 }
 
@@ -72,7 +78,9 @@ export function createFactoryPublishing({root,propertyIds,now=Date.now}){
    check(positive(at)&&(action==='revoke'||at<expiresAt));
    const row={propertyId:id,previous:v.head,actor:v.ctx.actor,at,action,
     version:v.selected?.version??v.version,identity,expiresAt};
-   await replaceFile(join(dir,sequence(v.events.length+1)),encode({...row,checksum:hash(row)}));
+   const checksum=hash(row),index=v.events.length+1;
+   await replaceFile(join(dir,sequence(index)),encode({...row,checksum}));
+   await replaceFile(join(dir,'publishing-head.json'),encode({propertyId:id,sequence:index,head:checksum}));
   }finally{await rmdir(lock)}
  }
  return Object.freeze({enabled,inspect,decide});

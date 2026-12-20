@@ -20,7 +20,8 @@ function decision(v,path,csrf){
  return `<section class="decision"><div><p class="eyebrow">Owner decision · V${version}</p>
   <h2>${revoke?'Revoke access':'Stage privately'}</h2>
   <p>${revoke?'This closes the candidate and its image links. The draft and decision history stay intact.':
-  'This creates a private link for this version. The public domain and booking settings remain unchanged.'}</p></div>
+  'This creates a private link for this version. The public domain and booking settings remain unchanged.'}</p>
+  ${!revoke?`<p>Proposed domain · <strong>${e(v.assessment.grants.host)}</strong></p>`:''}</div>
   <form action="${e(path)}" method="post">${hidden('csrf',csrf)}${hidden('stamp',v.stamp)}${hidden('action',revoke?'revoke':'stage')}
   <label><input type="checkbox" name="confirm" value="yes" required><span>I confirm ${revoke?'revocation of':'private staging for'} version ${version}.</span></label>
   <button type="submit">${revoke?'Revoke candidate':'Stage candidate'}</button></form></section>`;

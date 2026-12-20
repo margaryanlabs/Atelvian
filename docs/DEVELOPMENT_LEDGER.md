@@ -495,3 +495,7 @@ Reused G12 reviewed composition, G20 scope and manual observations, the #28 invi
 ### SOV-05 · G21 · owner publishing workspace · Draft #46
 
 Integrated 223763c into the opt-in identity runtime. The owner overview and G20 link to Overview, Checks and History. Staging and revocation use the existing session, same-origin and CSRF boundaries. Candidate links, pages and WebP requests require current owner access. The initial browser run found a 23 px checkbox. Increased its target to 44 px. The three-hotel studio passed after comparing property names before CSS capitalization. Node release 673/673, Python media 4/4 and public Chromium 4811/4811. Full PostgreSQL lifecycle verification follows.
+
+### SOV-05 · G21 · candidate integrity and visual review
+
+The end-to-end run on f447222 passed staging, owner checks, CSRF, replay, navigation, evidence loss, image withdrawal, revocation and a new release after restart of the decision flow. Added a separate journal head to detect loss of trailing records and verified the expiry boundary independently of the invitation. Display the proposed host at confirmation and retain a 44 px target with a smaller visible checkbox. The compact candidate showed two adjacent links to Accommodation. Routed the second to the next distinct destination on short pages. Targeted tests 35/35 and Node 22 release 675/675.

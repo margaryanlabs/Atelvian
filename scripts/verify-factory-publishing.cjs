@@ -41,6 +41,11 @@ module.exports=async function verifyPublishing({page,url,other,origin,get,save,p
  await enter('Overview');
  await page.waitForSelector('form');
  await capture('ready');
+ await page.setViewportSize({width:320,height:700});
+ await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await page.evaluate(()=>{document.documentElement.style.fontSize=''});
+ assert.match(await page.locator('.decision').innerText(),/juniper.example.org/);
  const form=await page.locator('form').evaluate(el=>Object.fromEntries(new FormData(el)));
  form.confirm='yes';
  const post=(data,from=origin)=>page.request.post(path,{form:data,headers:{origin:from},maxRedirects:0});
@@ -49,6 +54,8 @@ module.exports=async function verifyPublishing({page,url,other,origin,get,save,p
  for(const data of [{confirm:''},{host:'a.test'},{action:'publish'}])assert.equal((await post({...form,...data})).status(),400);
  const decide=async name=>{
   await page.locator('input[type=checkbox]').press('Space');
+  assert.ok(await page.locator('input[type=checkbox]').isChecked());
+  if(output&&name==='Stage candidate'&&page.viewportSize().width===320)await page.locator('.decision').screenshot({path:join(output,'confirmation-320.jpg'),quality:90});
   await page.getByRole('button',{name,exact:true}).press('Enter');
   await page.waitForURL(path);
  };
@@ -71,6 +78,7 @@ module.exports=async function verifyPublishing({page,url,other,origin,get,save,p
  assert.equal((await other.page.request.get(link)).status(),403);
  assert.equal((await other.page.request.get(photo)).status(),403);
  await require('./factory-viewport.cjs')(page,output,null).capture('candidate');
+ assert.notEqual(await page.locator('.onward a').getAttribute('href'),await page.locator('.opening a').first().getAttribute('href'));
  await page.locator('.opening a').first().press('Enter');
  await page.waitForURL('**page=rooms');
  assert.match(await page.locator('main').innerText(),/Terrace suite/);
