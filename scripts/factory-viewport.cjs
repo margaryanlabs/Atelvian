@@ -16,7 +16,7 @@ module.exports=function viewportCapture(page,output,selector){
     if(selector){
      if(document.querySelectorAll('h1').length!==1)problems.push('heading');
      if(document.querySelectorAll(selector+' [aria-current=page]').length!==1)problems.push('current');
-     for(const el of document.querySelectorAll('a:not(.skip),summary,button,input:not([type=hidden])')){
+     for(const el of document.querySelectorAll('a:not(.skip),summary,button,select,input:not([type=hidden])')){
       if(!el.checkVisibility({contentVisibilityAuto:true}))continue;
       const b=el.getBoundingClientRect();
       if(b.height<43.9||b.width<43.9||b.left< -1||b.right>innerWidth+1)problems.push([el.tagName,el.textContent.slice(0,45),b.width,b.height]);

@@ -384,3 +384,7 @@ Replaced the empty money columns with a setup link and an explanation. Kept genu
 ### SOV-05 · G15 from a74c873
 
 Reused UNITY property and assigned task scopes, FLOW transitions and the existing service progression. Added bounded service and queue selections plus an allowlisted preview without task, worker or stay identifiers. Targeted model and UNITY checks passed 5/5. Captured the existing team route on the parent implementation with three synthetic guest requests. The browser's native assign form returned 403 in the TLS harness. Verify the same-origin form policy and retain origin, CSRF and database checks.
+
+### G15 · UNITY browser integration on 797320e
+
+Mounted Staff preview from the authenticated editor and the new service queue at the original team route. Kept database functions, role policies and task transitions unchanged. Scoped Referrer-Policy to same-origin on UNITY to allow native same-site forms to supply the exact Origin required by the server. Tested a separate stay cookie, guest requests, manager assignment, worker acceptance, DND denial, completion, guest refresh and rating through TLS. Wrong department, stale version, missing CSRF authorization and foreign origin denied. Three synthetic hotel previews reflowed at 200% text. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50561566509) ended at startup before any jobs.

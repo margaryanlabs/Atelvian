@@ -44,3 +44,24 @@ test('staff filters are bounded, stable and cannot override scope',()=>{
  assert.equal(read('page=42').page,1);
  assert.equal(read('kind=cleaning&queue=waiting').rows.length,0);
 });
+
+import {renderStaff} from '../src/factory-staff-view.mjs';
+import {renderTeam} from '../src/unity-workspace.mjs';
+
+test('staff preview never renders mutation fields or a link to an unmounted team runtime',()=>{
+ const v=read('version=2&kind=towels',source,draft);
+ const html=renderStaff(v);
+ assert.match(html,/Fresh towels/);
+ assert.match(html,/302 &amp; &lt;script&gt;/);
+ assert.doesNotMatch(html,/<form|<input|href="\/team|<script|undefined|private-stay/);
+ assert.match(renderStaff(v,{teamEnabled:true}),/href="\/team\/[a-f0-9-]+\?kind=towels"/);
+});
+test('staff forms require deliberate selection, hide unrelated workers and surface missing department coverage',()=>{
+ const html=renderTeam({...source,tasks:[source.tasks[1]]},'test-csrf');
+ assert.match(html,/<option value="">Choose team member/);
+ assert.ok(html.includes(workerId)&&!html.includes(techId));
+ assert.doesNotMatch(html,/Website Studio|private-stay|<script>/);
+ const missing=renderTeam({...source,workers:[]},'test-csrf');
+ assert.match(missing,/No eligible maintenance staff/);
+ assert.doesNotMatch(missing,/<form/);
+});

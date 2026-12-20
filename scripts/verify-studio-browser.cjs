@@ -32,6 +32,13 @@ async function run(){
    projects.push(r.property);
    return r;
   }
+  if(action==='task.workspace'){
+   const {dna}=foundation.getHotel(actor,propertyId);
+   return {propertyId,name:dna.name,scope:'property',workers:[],tasks:[
+    {id:randomUUID(),kind:'maintenance',room:'East wing 205',version:1,status:'requested'},
+    {id:randomUUID(),kind:'cleaning',room:'207',version:3,status:'accepted'}
+   ]};
+  }
   if(action==='owner.access')return foundation.getPropertyRole(actor,propertyId)==='owner';
   if(action==='owner.snapshot'){
    assert.equal(foundation.getPropertyRole(actor,propertyId),'owner');
@@ -377,6 +384,15 @@ async function run(){
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
     await check();
    }
+   await page.goto(url+'/staff?version='+snapshot.version);
+   assert.equal(await page.locator('body.'+snapshot.collection).count(),1);
+   assert.equal(await page.locator('h1').textContent(),hotel.dna.name);
+   assert.equal(await page.locator('.job').count(),2);
+   assert.equal(await page.locator('form, a[href^="/team"]').count(),0);
+   for(const [j,other] of projects.entries())if(i!==j)assert.ok(!(await page.locator('body').textContent()).includes(other.dna.name));
+   await check();
+   await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+   await check();
    const guest=url+'/guest?version='+snapshot.version;
    await page.goto(guest+'&view=hotel&lang=en');
    assert.match(await page.locator('#desk').innerText(),new RegExp('qa-'+design+'@example.org'));
@@ -523,7 +539,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,ownerViews:3,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();
