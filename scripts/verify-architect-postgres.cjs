@@ -82,8 +82,8 @@ module.exports=async function verifyArchitect({page,url,origin,access,fixture,ot
  assert.equal((await post(page,restore,await formOn(page))).status(),303);
  assert.equal((await run('site.get')).collection,'signature');
  assert.equal((await run('site.get')).version,3);
- await require('./verify-architect-transition.cjs')({page,url,access,fixture,other,property,sql,issue,
-  foundationPool,factoryProfiles,post,formOn,stays,assign,originalStays});
+ await require('./verify-architect-transition.cjs')({page,url,origin,access,fixture,other,property,sql,
+  foundationPool,factoryProfiles});
  await page.close();
  console.log('PASS · ARCHITECT · '+sizes.length+' sizes, profile renewal, manager, plan limits, suspension, CSRF, audited layout save, concurrent collection change and G22 restore');
 };

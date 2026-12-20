@@ -107,6 +107,21 @@ async function exercise({id,db}){
   const factoryPublishing=createFactoryPublishing({root:releaseRoot,propertyIds:[propertyId]});
   const firstReview=structuredClone(fixture.review);
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
+  const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
+  const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
+  if(process.argv[2]==='--architect-pilot'){
+   // Run on V1 with all approved photo slots. The full workflow separately
+   // exercises the same transition on a later draft after G22 withdrawal.
+   console.log('Focused ARCHITECT pilot only · initial private draft');
+   await issue(fixture.dir,300000);
+   const founder=await owner();
+   sql(`insert into atl_private.commercial_founders(user_id) values('${founder.userId}')`);
+   await access('billing.enroll');
+   await access('founder.entitlement',{expectedVersion:0,plan:'professional',state:'active',
+    expiresAt:Date.now()+3600000,evidenceRef:'PRIVATE QA'},founder.session);
+   return await require('./verify-architect-transition.cjs')({page,url,origin,access,fixture,other:manager,
+    property,sql,foundationPool:pools.foundationPool,factoryProfiles});
+  }
   await page.reload();
   await page.getByRole('link',{name:'Prepare profile'}).click();
   await page.getByRole('link',{name:'Contacts'}).click();
@@ -430,7 +445,6 @@ async function exercise({id,db}){
    await page.goto(url+'/owner?version=16&view=property');
    await require('./factory-viewport.cjs')(page,output,null).capture('entry');
   }
-  const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
   const audit=()=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-c',
    `select action from atl_private.audit_events where property_id='${propertyId}' and action like 'site.restored:%' order by created_at`],{encoding:'utf8'}).trim();
   await require('./verify-factory-history.cjs')({page:await page.context().newPage(),url,origin,access,save,fixture,
@@ -450,7 +464,6 @@ async function exercise({id,db}){
   assert.equal((await other.page.request.get(url+'/history?version='+initial.version)).status(),403);
   assert.deepEqual(await get('site.get'),initial);
   console.log('PASS · G22 · lost ownership after comparison blocks restoration while session remains valid');
-  const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
   await require('./verify-factory-activation.cjs')({page:await page.context().newPage(),url,origin,access,save,fixture,
    other,property,sql,owner,factoryProfiles,firstReview,issue,application,foundationPool:pools.foundationPool});
   await require('./verify-architect-postgres.cjs')({page:await page.context().newPage(),url,origin,access,fixture,other,property,sql,owner,issue,application,session,foundationPool:pools.foundationPool,factoryProfiles});

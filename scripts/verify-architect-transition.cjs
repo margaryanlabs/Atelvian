@@ -1,14 +1,17 @@
-// Disposable PostgreSQL only. Runs after the bound layout save in ARCHITECT.
+// Disposable PostgreSQL only. V1 pilot or the full GENESIS sequence.
 const assert=require('node:assert/strict');
 const {dirname,join}=require('node:path');
 const {readFile,writeFile,rename,unlink}=require('node:fs/promises');
 
-module.exports=async function verifyTransition({page,url,access,fixture,other,property,sql,foundationPool,
- factoryProfiles,post,formOn,stays,originalStays}){
+module.exports=async function verifyTransition({page,url,origin,access,fixture,other,property,sql,foundationPool,factoryProfiles}){
  const {prepareDesignReview}=await import('../src/factory-profiles.mjs');
  const output=process.env.ARCHITECT_TRANSITION_QA;
  const {capture,sizes}=require('./factory-viewport.cjs')(page,output,'.mast nav');
  const id=property.id;
+ const post=(p,path,form)=>p.request.post(path,{form,headers:{origin},maxRedirects:0});
+ const formOn=p=>p.locator('form[method=post]').evaluate(el=>({...Object.fromEntries(new FormData(el)),confirm:'yes'}));
+ const stays=()=>sql(`select to_jsonb(s) from atl_private.stays s where property_id='${id}' order by id`);
+ const originalStays=stays();
  const get=()=>access('site.get');
  const draft=await get(),n=draft.version;
  const plan=await access('billing.get');
