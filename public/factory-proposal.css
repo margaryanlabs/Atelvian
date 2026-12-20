@@ -1,0 +1,84 @@
+/* Private owner document. All colours and display type follow the saved collection. */
+.proposal{--edge:max(5.75vw,(100vw - 82rem)/2);--gap:clamp(2rem,4.4vw,4.5rem);font-variant-numeric:tabular-nums}
+.proposal .review>span{display:block}
+.proposal .review>a::after{content:none}
+.proposal .mast{gap:.35rem 3vw;padding-block:1rem}
+.proposal .mast nav{display:flex}
+.proposal .languages{gap:0}
+.proposal .languages a,.periods a{justify-content:center}
+.proposal main{margin-inline:var(--edge)}
+.folio,.investment,.clauses,.review-links,.options{padding-block:var(--gap)}
+.illustrated,.investment,.clauses,.review-links{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.6rem 6vw;align-items:center}
+.folio figure{min-height:clamp(22rem,31vw,32rem);align-self:stretch}
+.folio .eyebrow{text-wrap:balance}
+.folio h1{font-size:clamp(2.55rem,5.45vw,6rem);margin:.27em 0}
+.folio .property-meta{font-size:1.05rem}
+.proposal h2{font-size:clamp(1.85rem,3.05vw,3.25rem);letter-spacing:-.03em}
+.folio h2{margin-top:1.25em;border-top:1px solid var(--line);padding-top:.72em}
+.folio .passage,.clauses .passage{margin-top:.8rem;line-height:1.52}
+.folio .destination{margin-top:1.2rem}
+.investment{background:var(--primary);color:var(--on);margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge)}
+.investment h2{font:600 .8rem/1.6 Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em}
+.investment strong{display:block;font:400 clamp(2.65rem,5.1vw,5.4rem)/1.12 var(--display);letter-spacing:-.04em;margin-block:.1em .35em}
+.proposal dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem 1.2rem;flex-wrap:wrap;border-top:1px solid var(--line);padding:1rem 0}
+.proposal dd{font-weight:600}
+.investment dl{border-bottom:1px solid var(--line)}
+.investment dd{font:400 clamp(1.5rem,2.25vw,2.4rem)/1.2 var(--display)}
+.investment>p,.clauses>p{grid-column:1/-1;max-width:77ch}
+.periods{align-items:center;gap:0 .25rem}
+.periods span{margin-right:.65rem}
+.periods [aria-current]{background:var(--paper);color:var(--ink);box-shadow:none}
+.investment :focus-visible{outline-color:currentColor;box-shadow:none}
+.proposal [tabindex]{width:fit-content;max-width:100%;scroll-margin-top:7rem}
+.proposal [tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:.35rem;box-shadow:none}
+#comparison{display:inline-block;scroll-margin-top:10rem}
+.options{border-top:1px solid var(--line)}
+.options form{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:end}
+.options label{display:grid;gap:.4rem;flex:1 1 12rem;min-width:0}
+.options select,.options button{min-height:48px;min-width:0;max-width:100%;padding:.5rem .8rem;color:inherit;background:var(--paper);font:inherit;border:1px solid currentColor}
+.options button,.options .periods [aria-current]{cursor:pointer;background:var(--primary);color:var(--on)}
+.options .periods{margin-block:1.3rem}
+.options table{width:100%;table-layout:fixed;border-collapse:collapse}
+.options caption{text-align:left;padding-bottom:1rem;font-weight:600}
+.options td,.options th{border-top:1px solid var(--line);text-align:right;padding:1.15rem 0 1.15rem .5rem}
+.options tr>:first-child{text-align:left;padding-left:0;width:35%}
+.options tbody tr:last-child td{font:400 clamp(1.25rem,2.8vw,2.75rem)/1.2 var(--display)}
+.delta{background:var(--primary);color:var(--on);padding:1.3rem;margin-bottom:1.5rem;font-size:1.125rem}
+.options h2{margin-block:var(--gap) 1rem}
+.features section{display:grid;grid-template-columns:1fr 1fr;align-items:baseline;gap:1.4rem 6vw;border-top:1px solid var(--line);padding-block:1.5rem}
+.features h3{font-size:clamp(1.35rem,2.1vw,2rem)}
+.features dl>div{padding:.35rem 0;border:none}
+.features{margin-bottom:1rem}
+.review-links{border-top:1px solid var(--line)}
+.review-links p{margin-top:1rem;max-width:58ch}
+.review-links>div+div{display:grid;gap:1rem}
+@media(max-width:52rem){
+ .illustrated,.investment,.clauses,.review-links,.features section{grid-template-columns:minmax(0,1fr)}
+ .folio figure{min-height:0;aspect-ratio:1.85}
+ .proposal .mast nav:first-of-type{order:3;width:100%;gap:0 1.5rem}
+ .features section{gap:.7rem}
+}
+@media(max-width:34rem){
+ .proposal .mast nav:first-of-type{gap:0 1rem}
+ .proposal .mast a:not(.identity){font-size:.9rem}
+ .folio figure{aspect-ratio:1.37}
+ .periods span{width:100%;margin-bottom:.6rem}
+ .options button{width:100%}
+ .options th,.options td{font-size:.9rem;padding-block:.8rem;padding-left:.25rem}
+ .options thead th{font-size:.85rem}
+ .options tr>:first-child{width:31%}
+ .options tbody tr:last-child td{font:600 1rem/1.45 Arial,sans-serif}
+}
+@media print{
+ .proposal{--edge:0px;--gap:1.25rem;background:white;color:black;font-size:10pt}
+ .proposal .mast,.proposal .review>a,.proposal footer,.proposal .review-links,.options form,.folio figure,.folio a,.periods a:not([aria-current]){display:none}
+ .proposal .review,.investment,.proposal .delta,.proposal .periods [aria-current]{color:black;background:white}
+ .periods span{width:auto;margin:0}
+ .periods a{min-height:0}
+ .illustrated{display:block}
+ .investment,.clauses,.options table,.features section{break-inside:avoid}
+ .folio h1{font-size:30pt}
+ .investment strong{font-size:26pt}
+ .proposal .passage{max-width:none;font-size:11pt}
+ .proposal .investment{border-block:1px solid}
+}

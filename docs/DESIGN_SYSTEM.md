@@ -74,3 +74,7 @@ Lead with confirmed value, recorded cash and the remaining balance on the collec
 ## Owner scenario comparison
 
 Use a single field in the hotel's primary colour for the comparison. Align all signed bars on a shared zero line and scale them to the largest absolute result. Place the base on the hotel's paper tone. Keep the name, shifted share and amount, signed outcome and difference readable without graphics or colour. On narrow screens keep the same reading order with one result per row and move the axis under the share. Keep focus visible on keyboard arrival, show the threshold before the detailed costs and use native disclosures for the arithmetic. Preserve the property palette and the 44 px controls.
+
+## Private hotel proposal
+
+Set the hotel name first and the plan and approved scope beneath one rule. Use the saved collection type and palette, with the permitted hero opposite on large screens. Leave the space to the text when the image is unavailable. Keep the total and period in one primary field, with the one-time and recurring amounts aligned on the other side. Show display permission dates in the hotel's timezone next to the terms. Keep the public price comparison on a separate page. Preserve the selected period, amounts and privacy label for print.

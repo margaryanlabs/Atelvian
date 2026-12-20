@@ -453,3 +453,22 @@ Rechecked 4093e06 and corrected the wrap inside a date at 344 px. The Chromium h
 * [36 images and two logs](VISUAL_ACCEPTANCE.md#genesis-scenario-simulator). Node 22 release 649/649, media 4/4, public Chromium 4811/4811, three studio projects, twelve viewport sizes and isolated PostgreSQL with 18 migrations and 15 fixtures. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50589583577) on c1cab2a returned startup_failure with zero jobs. Physical devices, WebKit and independent operator acceptance remain open.
 * Checked all evidence paths. Draft #43 on #42 at 7450feb. No merge, deployment or external delivery.
 * G19 Proposal next. Review private-collection/hotels.mjs offer validation, public-offers.mjs, commercial-guidance.mjs and the G14 owner access boundary. Keep approved hotel terms separate from proposed public USD pricing, G18 assumptions and entitlements. Preserve profile grants, expiry and withdrawal. No automatic sending, publication, payment or activation. Preserve G20–24 and SOV-13.
+
+### SOV-05 · G19 · commercial boundary from 3c3b8da
+
+Reused private collection validation, publicPlans, offerPair and commercialComparison. Added a separate pending owner disclosure bound to one property, exact profile, current issuance and language. Missing explicit prices, missing approvals, expired access and mismatched revisions suppress the offer. Existing profile inspection and adoption hashes stay unchanged. Targeted Node 22 profile, owner and proposal tests 22/22 including 80 public comparison cases. Owner interface and browser evidence follow.
+
+### SOV-05 · G19 · proposal and catalog in #44
+
+After bc8ae09, added the owner-only EN/RU document, five periods, public plan comparison, private site and G18 links, print layout and browser exercises. Node 22 release 657/657, public Chromium 4811/4811, Python media 4/4. Three synthetic hotels rendered the two new views at 320 px and doubled text. Fixed the first isolated browser assertion to recognize the existing noindex, nofollow response. Hosted [Actions on bc8ae09](https://github.com/margaryanlabs/Atelvian/actions/runs/50593353043) returned startup_failure without jobs. Disposable browser evidence follows.
+
+### SOV-05 · G19 · keyboard and visual review
+
+After 90a68c7, moved fragment focus from the full panel to the comparison caption or the recalculated estimate. Rebalanced the location at narrow widths. The owner browser sequence asserts focus and tests both approval languages, hidden pending prices, manager and cross-property denial, plan changes, print media and withdrawal. Preserved 35 final images and two intermediate captures in [visual acceptance](VISUAL_ACCEPTANCE.md#genesis-private-hotel-proposal). Release 657/657, public Chromium 4811/4811, media 4/4, three studio hotels. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50593753664) on 90a68c7 returned startup_failure before any job.
+
+### SOV-05 · G19 handoff from #44
+
+* G19 [Private hotel proposal](GENESIS_PROFILES.md#g19-private-hotel-proposal) at bc8ae09, 90a68c7 and f33e421. EN/RU owner terms use explicit offer prices and a separate, issuance-bound per-language permission. Public USD comparison, operating currency, G18 inputs and entitlements remain independent. No acceptance, outreach, payment, provider call or activation.
+* [37 screenshots and two logs](VISUAL_ACCEPTANCE.md#genesis-private-hotel-proposal). Node 22 release 657/657, Python 4/4, public Chromium 4811/4811, three studio hotels and twelve viewport sizes. Disposable PostgreSQL 18 migrations and 15 fixtures. [GitHub Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50593979383) on f33e421 returned startup_failure with zero jobs. Hardware and operator acceptance remain open.
+* Verified 40 evidence links, including the G14 reference. Branch feature/sovereign-factory-proposal on #43 at 3c3b8da. No merge or deployment.
+* G20 QA next. Reuse inspectSite, the studio structural review, G12 page approvals, profile permissions, G14 access checks and the existing Chromium and disposable PostgreSQL harnesses. Consolidate per-hotel checks with actionable links. Separate automated checks from visual approval, rights, timed operator review and recipient eligibility. Retain the under-15-minute prepared-assets target and four device classes, G21–24 and SOV-13. Do not publish or activate.

@@ -267,13 +267,18 @@ async function run(){
   assert.equal(await page.locator('.opening.type-only').count(),1);
   assert.equal(await page.locator('img').count(),0);
   // Opt in only after exercising the existing studio without bindings.
-  const {createFactoryProfiles}=await import('../src/factory-profiles.mjs');
+  const {createFactoryProfiles,prepareOfferReview}=await import('../src/factory-profiles.mjs');
   const {fixtureProfile}=await import('./fixtures/genesis/profile.mjs');
   const {unlink}=require('node:fs/promises');
   const startTime=Date.UTC(2026,11,1);
   let now=startTime;
   const fixtures=[];
   for(const [i,hotel] of projects.entries())fixtures.push(await fixtureProfile(dir,hotel,examples[i][5],startTime));
+  for(const [i,fixture] of fixtures.entries()){
+   const grant=await prepareOfferReview(dir,fixture.slug,projects[i].id,now);
+   for(const approval of Object.values(grant.languages))Object.assign(approval,{approved:true,source:'QA only',approvedAt:now-1});
+   await require('node:fs/promises').writeFile(join(fixture.dir,'studio-offer.json'),JSON.stringify(grant),{mode:0o600});
+  }
   const factoryProfiles=createFactoryProfiles({root:dir,bindings:fixtures.map(f=>f.binding),now:()=>now});
   // Numerical test inputs only. No ad identifiers or real performance data.
   const samplePeriod={company_id:'qa',audit_id:'audit-token',demand_cluster_id:'d',provider:'fixture',source:'fixture',currency_code:'GEL',
@@ -400,6 +405,17 @@ async function run(){
      assert.ok(!(await page.locator('body').textContent()).includes(other.dna.name));
      assert.equal(await page.locator('img[src*="'+other.id+'"]').count(),0);
     }
+    await check();
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+    await check();
+   }
+   for(const view of ['proposal','plans']){
+    await page.goto(url+'/proposal?version='+snapshot.version+'&view='+view+'&lang=ru');
+    assert.equal(await page.locator('body.proposal.'+snapshot.collection).count(),1);
+    assert.equal(await page.locator('.folio img').count(),1);
+    assert.equal(await page.locator(view==='proposal'?'.investment':'.options').count(),1);
+    for(const [j,other] of projects.entries())if(i!==j)assert.ok(!(await page.locator('body').textContent()).includes(other.dna.name));
+    await page.setViewportSize({width:320,height:700});
     await check();
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
     await check();
@@ -590,7 +606,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

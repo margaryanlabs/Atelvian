@@ -311,3 +311,24 @@ Open **Revenue → Costs** as an authorized hotel owner. Enter commission, share
 * **Time** requires one complete calendar month or the explicit planning month for first-year change and payback. Repeat the pre-setup change twelve times and deduct setup once. Divide positive setup by positive monthly change for payback. Seasonality, demand changes and commissions are uncertain. No probabilities, reconciled savings or guaranteed returns are inferred.
 
 The existing owner checks, session, POST origin and CSRF rules apply. The request includes the hotel path, version, period, model and currency for mismatch detection. The server re-reads the authorized total and rejects a stale booking value. Neither context nor the submitted basis grants access. Invalid bounds retain numeric inputs for correction and suppress results. The private form has no external requests or write path. Reverting the G18 code requires no data migration. See [browser evidence](VISUAL_ACCEPTANCE.md#genesis-scenario-simulator).
+
+## G19 Private hotel proposal
+
+Owners can open **Hotel proposal** from the studio or Owner overview. The private page uses the saved hotel design, name, location, declared capacity and currently authorized hero image. Select EN or RU and a period of 1, 3, 6, 12 or 24 months. The default is twelve. The browser's print command uses the selected period. Recheck access in the studio before use. A printed copy cannot follow later withdrawal.
+
+**Individual terms.** The owner projection uses the existing private collection offer. Provide plan, complete localized scope and terms, and explicit setup, monthly and currency in profile.json. Amounts are whole currency units from 0 through 1,000,000 under the existing contract. A negotiated zero is valid. Missing prices inferred by the older collection renderer are ineligible. No conversion to hotel operating currency. To amend an offer, follow the existing controlled profile replacement, review and grant process. Keep the prior record for recovery.
+
+**Private disclosure.** After verifying the exact profile, matching studio review and current issuance, run the following as a trusted operator with the existing ATELVIAN_COLLECTION_DIR, slug and property UUID. The command prints a pending template only. Store it outside the checkout in the protected property directory. Never overwrite an active approval with the pending output.
+
+```sh
+node scripts/prepare-factory-offer.mjs "$slug" "$property_id"
+```
+
+1. Independently verify the property, amounts, currency, scope and terms for each requested language against the authorized source. The template carries no prices or invitation code.
+2. In the matching languages.en or languages.ru record, set approved to true, supply a short source reference, approvedAt as positive epoch milliseconds and a future expiresAt no later than the prefilled access deadline. Unchecked languages remain pending. This is permission to display terms privately to the hotel owner only.
+3. Install the file as studio-offer.json in the same protected folder using a mode 0600 temporary file and atomic rename. Retain the template kind, schemaVersion, propertyId and binding. The reader verifies the current profile bytes, invitation issuance, hotel, studio review revision, locale and approval dates on each offer request. Changing the separate grant leaves the shared profile inspection and existing adoption checksums unchanged.
+4. Withdraw one language by clearing its approval or withdraw both by removing the grant. Rotating the invitation requires a new template and independent approval. Expiry, malformed evidence and missing access withhold the terms on the next read. The studio and public plan comparison remain available to authorized owners.
+
+**Public plans.** The comparison uses the existing USD catalog and scope matrix. Essential and Professional are the initial comparison pair. Owners may choose any two published plans. The difference is the second total less the first. Each total includes setup once plus the monthly fee multiplied by the selected duration. Prices stay separate from the individual offer and G18 estimates. Account activation, payment, external transmission, CRM, publication and access grants remain separate. The existing #28 recipient flow stays independent.
+
+**Rollback.** Withhold the commercial grant and revert the G19 routes, view and reader together. No database migration, plan changes or access rotation required to remove this feature. Preserve the protected evidence under the applicable retention policy. [G19 browser checks](VISUAL_ACCEPTANCE.md#genesis-private-hotel-proposal).
