@@ -152,6 +152,25 @@ export async function prepareReview(root,slug,propertyId){
   content:Object.fromEntries(Object.keys(contentFields(h)).map(k=>[k,pending()]))};
 }
 
+// Commercial disclosure has its own file. Editing it must not change profile
+// revisions, invalidate intake receipts or expose offers to ordinary inspect().
+function explicitPrice(config){
+ return ['setup','monthly','currency'].every(k=>Object.hasOwn(config.offer,k));
+}
+function offerBinding(propertyId,pass){
+ return digest(JSON.stringify(['owner-offer-v1',propertyId,pass.profile,pass.hash]));
+}
+export async function prepareOfferReview(root,slug,propertyId,at=Date.now()){
+ check(id(propertyId)&&Number.isSafeInteger(at)&&at>0);
+ const folder=await privateDirectory(root,slug);
+ const pass=await access(folder,at,readPrivate);
+ check(pass);
+ const config=JSON.parse(pass.raw),h=hotel(config);
+ check(explicitPrice(config));
+ return {schemaVersion:1,kind:'private-owner-offer',propertyId,binding:offerBinding(propertyId,pass),
+  languages:Object.fromEntries(h.languages.map(lang=>[lang,{...pending(),expiresAt:pass.expires}]))};
+}
+
 function matching(h,property,draft){
  return draft.propertyId===property.id&&draft.collection===h.brand.design&&
   ['name','city','country','currency','timezone','roomCount','locale'].every(k=>h[k]===property.dna[k]);
@@ -184,13 +203,14 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
   check(Number.isSafeInteger(t)&&t>0);
   const pass=await access(folder,t,readPrivate);
   check(pass);
-  const h=hotel(JSON.parse(pass.raw));
+  const config=JSON.parse(pass.raw),h=hotel(config);
   check(matching(h,property,draft));
   const raw=await readPrivate(join(folder,'studio-review.json'));
   const review=JSON.parse(raw);
   check(review.schemaVersion===1&&review.propertyId===property.id&&review.profileSha256===pass.profile);
   const revision=digest(JSON.stringify([property.id,draft.version,pass.hash,pass.profile,digest(raw)])).slice(0,32);
-  return {folder,t,h,review,revision,expires:pass.expires};
+  return {folder,t,h,review,revision,expires:pass.expires,
+   offerKey:explicitPrice(config)?offerBinding(property.id,pass):null};
  }
  async function inspect(property,draft){
   if(!byId.has(property.id))return null;
@@ -242,5 +262,19 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
    return (await approvedVariant(data.folder,name,r,width)).bytes;
   }catch{return null}
  }
- return Object.freeze({inspect,media});
+ // Only the owner-authorized route may request this separate projection.
+ async function ownerOffer(property,draft,revision,lang){
+  try{
+   const {folder,t,h,revision:current,expires,offerKey}=await load(property,draft);
+   check(offerKey&&revision===current&&h.languages.includes(lang));
+   const grant=JSON.parse(await readPrivate(join(folder,'studio-offer.json')));
+   check(grant.schemaVersion===1&&grant.kind==='private-owner-offer'&&grant.propertyId===property.id&&grant.binding===offerKey);
+   const row=own(grant.languages,lang);
+   check(isApproved(row,t)&&Number.isSafeInteger(row.expiresAt)&&row.expiresAt<=expires);
+   const {plan,setup,monthly,currency,scope,terms}=h.offer;
+   return {propertyId:property.id,revision,lang,plan,setup,monthly,currency,
+    scope:scope[lang],terms:terms[lang],approvedAt:row.approvedAt,expiresAt:row.expiresAt};
+  }catch{return null}
+ }
+ return Object.freeze({inspect,media,ownerOffer});
 }
