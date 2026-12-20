@@ -119,3 +119,9 @@ See the [operator guide](GENESIS_PROFILES.md#private-adoption-and-rollback) befo
 * G14 [private owner overview](GENESIS_PROFILES.md#g14-private-owner-overview) from 9c65b09, 48573a5 and 9d85249. Owner-only operational snapshot, status-filtered reservation ledger and digital property review. Confirmed balances cover the latest 500 entries at most. Keep the existing growth report independent. Read only, English studio, no new grants or migrations.
 * [42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-owner-overview). Node 22 release 608/608, media 4/4, public Chromium 4811/4811, three fictional studio projects and disposable PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50520558296) returned startup_failure with zero jobs.
 * G20 partial. Physical hardware, real upstream identity, WebKit and operator review remain open. Preserve G15–24, Hotel Command and the accounting and publication gates.
+
+## SOV-05 · Draft #40 · G15 Staff
+
+* G15 [staff workspace](GENESIS_PROFILES.md#g15-staff-workspace) from 797320e, e7c6915 and 14928ba. Read-only studio queue, scoped UNITY coordination and individual assignments, department filters, FLOW actions and guest feedback. Preserve the same-origin form fix. No schema or permission changes.
+* [43 screenshots and TLS logs](VISUAL_ACCEPTANCE.md#genesis-staff-workspace). Node 22 release 613/613, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50562260865) returned startup_failure with zero jobs.
+* G20 and SOV-13 partial. Member verification, scheduling, issue handling, full history, notification delivery, restart testing, operator acceptance and real devices remain open. No real guest or production use.

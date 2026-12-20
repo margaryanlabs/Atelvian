@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #39](https://github.com/margaryanlabs/Atelvian/pull/39)
+## Current implementation · [Draft #40](https://github.com/margaryanlabs/Atelvian/pull/40)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-staff from #39 at a74c873. Fetch the exact branch head. Preserve #24–39 and owner amendments at 1e103bb.
+
+* G15 [staff workspace](GENESIS_PROFILES.md#g15-staff-workspace) from 797320e, e7c6915 and 14928ba. Read-only studio queue, scoped UNITY coordination and individual assignments, department filters, FLOW actions and guest feedback. Preserve the same-origin form fix. No schema or permission changes.
+* [43 screenshots and TLS logs](VISUAL_ACCEPTANCE.md#genesis-staff-workspace). Node 22 release 613/613, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50562260865) returned startup_failure with zero jobs.
+* G16 next. Extend the existing private growth report, Growth Passport, ownerActions and offline PROMPTENCE port. Check the #29–30 implementation and PROMPTENCE_INTEGRATION before adding missing hotel-specific observations or action history. Preserve source provenance, authorization and unavailable metrics. Keep G17 economics and SOV-13 runtime acceptance distinct.
+
+## Parent implementation · [Draft #39](https://github.com/margaryanlabs/Atelvian/pull/39)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-owner from #38 at eac3e28. Fetch the exact branch head. Preserve #24–38 and owner amendments at 1e103bb.
 
