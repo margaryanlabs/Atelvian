@@ -41,6 +41,13 @@ async function run(){
    ]};
   }
   if(action==='owner.access')return foundation.getPropertyRole(actor,propertyId)==='owner';
+  if(action==='owner.revenue'){
+   assert.equal(foundation.getPropertyRole(actor,propertyId),'owner');
+   const {currency}=foundation.getHotel(actor,propertyId).dna;
+   return {propertyId,currency,...input,asOf:new Date().toISOString(),
+    services:[{currency,requested:1,accepted:1,accepted_value:4400,fulfilled:1,fulfilled_value:10000}],
+    groups:[{status:'confirmed',channel:'ota',bookings:3,nights:9,total:9000000000,paid:12345678,currency}]};
+  }
   if(action==='owner.snapshot'){
    assert.equal(foundation.getPropertyRole(actor,propertyId),'owner');
    const {currency}=foundation.getHotel(actor,propertyId).dna;
@@ -268,7 +275,14 @@ async function run(){
   const fixtures=[];
   for(const [i,hotel] of projects.entries())fixtures.push(await fixtureProfile(dir,hotel,examples[i][5],startTime));
   const factoryProfiles=createFactoryProfiles({root:dir,bindings:fixtures.map(f=>f.binding),now:()=>now});
-  studio=createPrivateStudio({origin,application,factoryProfiles,newRequestId:randomUUID,resolveSession:async()=>({raw:'x'.repeat(43),csrf:'y'.repeat(43)})});
+  // Numerical test inputs only. No ad identifiers or real performance data.
+  const samplePeriod={company_id:'qa',audit_id:'audit-token',demand_cluster_id:'d',provider:'fixture',source:'fixture',currency_code:'GEL',
+   clicks:20,impressions:100,conversions:2,spend:20,conversion_value:125};
+  evidence=createHotelEvidenceIndex([{scope:{propertyId,companyId:'qa',paidClusterId:'d',currency:'GEL',conversionEvent:'confirmed_direct_booking'},
+   packet:{propertyId,paid:{propertyId,targets:{maxCpa:12},customers:{newCustomers:2,allAcquisitionCosts:40},
+    snapshot:{...samplePeriod,id:'private-ref',period_start:'2025-02-01',period_end:'2025-02-28'},
+    history:[{propertyId,snapshot:{...samplePeriod,id:'earlier',period_start:'2025-01-01',period_end:'2025-01-31'}}]}}}]);
+  studio=createPrivateStudio({origin,application,factoryProfiles,growthEvidence:p=>evidence?.(p),newRequestId:randomUUID,resolveSession:async()=>({raw:'x'.repeat(43),csrf:'y'.repeat(43)})});
   const external=[];
   page.on('request',req=>{if(new URL(req.url()).origin!==origin)external.push(req.resourceType())});
   const sources=[];
@@ -386,6 +400,20 @@ async function run(){
      assert.ok(!(await page.locator('body').textContent()).includes(other.dna.name));
      assert.equal(await page.locator('img[src*="'+other.id+'"]').count(),0);
     }
+    await check();
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+    await check();
+   }
+   for(const view of ['overview','channels','acquisition','return']){
+    await page.goto(url+'/revenue?version='+snapshot.version+'&view='+view);
+    assert.equal(await page.locator('body.revenue.'+snapshot.collection).count(),1);
+    const body=await page.locator('main').innerText();
+    for(const [j,other] of projects.entries())if(i!==j)assert.ok(!body.includes(other.dna.name));
+    assert.doesNotMatch(body,/private-ref|audit-token|undefined|NaN/);
+    if(view==='acquisition'){
+     if(i===0)assert.match(body,/2 supplied periods[\s\S]*6.25×/);
+     else assert.match(body,/No acquisition data/);
+    }else await page.locator('summary').press('Enter');
     await check();
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
     await check();
@@ -554,7 +582,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,revenueViews:4,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

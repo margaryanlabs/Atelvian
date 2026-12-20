@@ -1,3 +1,4 @@
+import {revenueURL} from './factory-revenue.mjs';
 import {readFile} from 'node:fs/promises';
 import {ownerURL,ownerViews,statuses} from './factory-owner.mjs';
 import {ownerMoney,ownerTable} from './owner-command.mjs';
@@ -34,7 +35,7 @@ function overview(v,url){
  ${r.total?list([['Ready',r.ready],['Occupied',r.occupied],['Awaiting inspection',r.inspection],['Needs cleaning',r.dirty]]):'<p>No registered rooms. Readiness is unavailable.</p>'}</section>
  <section><h2>Service pulse</h2><p>Property-wide tasks · Overdue tasks are included in open tasks.</p>
  ${list([['Open',s.open],['Overdue',s.overdue],['Completed',s.completed],['Cancelled',s.cancelled]])}</section></div>
- <div class="closing">${link(url('property'),'Review website and guest guide')}${link(v.base+'/report','Open owner report')}</div>`;
+ <div class="closing">${link(revenueURL(v.base,v.version),'Revenue Intelligence')}${link(url('property'),'Review website and guest guide')}${link(v.base+'/report','Open owner report')}</div>`;
 }
 function reservations(v,url){
  const ledger=status=>url('reservations',status);

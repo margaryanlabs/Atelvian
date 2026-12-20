@@ -68,6 +68,27 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
   if(!result||result.propertyId!==p)throw Error('Access denied');
   return result;
  }
+ // Same owner predicate and snapshot transaction as G14. Group before
+ // leaving PostgreSQL so a busy property is not truncated to 500 bookings.
+ async function ownerRevenue(a,p,{from=null,to=null}={}){
+  if(from!==null||to!==null){
+   if(date(from)>date(to))throw Error('Invalid arrival window');
+  }
+  const result=await scalar(a,`SELECT jsonb_build_object(
+   'propertyId',p.id,'currency',p.currency,'asOf',statement_timestamp(),
+   'from',$2::date,'to',$3::date,
+   'services',atl_private.aurora_report(p.id)->'byCurrency',
+   'groups',coalesce((SELECT jsonb_agg(to_jsonb(g)) FROM (
+    SELECT status,channel,currency,count(*) AS bookings,sum(total) AS total,sum(paid) AS paid,
+     sum(departure-arrival) AS nights
+    FROM atl_private.reservations
+    WHERE property_id=p.id AND org_id=p.org_id
+     AND ($2::date IS NULL OR arrival BETWEEN $2::date AND $3::date)
+    GROUP BY status,channel,currency
+   ) g),'[]'::jsonb)) AS result ${ownerScope}`,[requireId(p),from,to]);
+  if(!result||result.propertyId!==p)throw Error('Access denied');
+  return result;
+ }
  function list(a,p){return scalar(a,'SELECT atl_private.continuum_list($1::uuid) AS result',[requireId(p)])}
  function assignTask(a,p,i){return scalar(a,'SELECT atl_private.flow_assign($1::uuid,$2::uuid,$3::uuid,$4::integer) AS result',[requireId(p),requireId(i.taskId),requireId(i.workerId),version(i.version)])}
  function advanceTask(a,p,i){if(!['accepted','in_progress','completed'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.flow_advance($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.taskId),version(i.version),i.status])}
@@ -81,5 +102,5 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  function serviceActive(a,p,i){if(typeof i.active!=='boolean')throw Error('Invalid active flag');return scalar(a,'SELECT atl_private.aurora_active($1::uuid,$2::uuid,$3::integer,$4::boolean) AS result',[requireId(p),requireId(i.serviceId),version(i.version),i.active])}
  function orderTransition(a,p,i){if(!['accepted','declined','fulfilled','cancelled'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.aurora_transition($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.orderId),version(i.version),i.status])}
  function commerceReport(a,p){return scalar(a,'SELECT atl_private.aurora_report($1::uuid) AS result',[requireId(p)])}
- return Object.freeze({ownerAccess,ownerSnapshot,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,serviceActive,orderTransition,commerceReport})
+ return Object.freeze({ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,serviceActive,orderTransition,commerceReport})
 }

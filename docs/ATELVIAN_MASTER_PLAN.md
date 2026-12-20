@@ -138,3 +138,7 @@ Generate a read-only studio view from the saved hotel design and authorized team
 ### SOV-05 · G16 Growth Intelligence · #41
 
 Generate a private Growth Observatory from the saved hotel, existing growth checklist, SOV-18–21 evidence adapters and authorized site history. Reuse PROMPTENCE analysis and tests at the approved pin. Preserve the owner report and local cost calculation. Distinguish structural changes from measured answer changes, mentions from citations and acquisition value from revenue. Protect saved versions, withdrawals, guest records and provider evidence. Keep verified search integrations, live identity, independent operator acceptance, G17 revenue, G18 scenarios and all later gates open.
+
+### SOV-05 · G17 Revenue Intelligence · #42
+
+Build on the owner authorization boundary and hotel ledger. Use complete grouped arrival cohorts, shared distribution and contribution calculations, separate all-date service totals and optional PROMPTENCE paid snapshots. Expose currency, source, period, unknown channels and assumptions. Keep confirmed value, outstanding balances, receipts, attributed value and modeled savings distinct. No inferred recognized revenue, actual commissions or automated spend. G18 scenario comparison, G19–24, SOV-13, live attribution and accounting reconciliation remain open.

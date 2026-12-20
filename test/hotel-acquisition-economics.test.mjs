@@ -34,3 +34,31 @@ test('rejects foreign, inconsistent, unbounded and cross-currency attribution',(
  assert.throws(()=>make({},{targets:{targetConversionRate:2}}));
  assert.throws(()=>make({},{targets:{spend:1}}));
 });
+
+const period={...snapshot,demand_cluster_id:'d1',impressions:1000};
+const early={...period,id:'earlier',period_start:'2025-09-01',period_end:'2025-09-30',clicks:50,spend:100,conversions:2,conversion_value:200};
+const series=(overrides={},patch={})=>projectHotelEvidence({...scope,paidClusterId:'d1'},{propertyId:'p',paid:{
+ propertyId:'p',snapshot:{...period,...patch},history:[{propertyId:'p',snapshot:{...early,...overrides}}]}});
+test('PROMPTENCE paid rollup uses pooled denominators and preserves the current G16 report',()=>{
+ const {paid,acquisition:a}=series({external_ad_account_id:'NEVER_RENDER',evidence:'RAW_CONTACT'});
+ assert.deepEqual([a.impressions,a.clicks,a.conversions,a.spend,a.ctr,a.cpc,a.cpa,a.conversionRate,a.roas],
+  [2000,150,6,300,.075,2,50,.04,4]);
+ assert.equal(paid.roas,5);
+ assert.equal(a.periods.length,2);
+ assert.doesNotMatch(JSON.stringify(a),/NEVER_RENDER|RAW_CONTACT|paidOutcomeVerified|audit|provider|customer/i);
+ assert.equal(a.spendAuthorized,false);
+ assert.equal(a.verification,'unverified_import');
+});
+test('missing values, zero outcomes, and missing exposure retain distinct meanings',()=>{
+ const {acquisition:a}=series({conversion_value:null,impressions:null});
+ assert.deepEqual([a.attributedValue,a.roas,a.ctr,a.impressions],[null,null,null,null]);
+ assert.equal(series({conversion_value:0},{conversion_value:0}).acquisition.roas,0);
+ assert.equal(make().acquisition.impressions,null);
+});
+test('paid periods require the same mapped cluster, disjoint dates, unique snapshots and safe totals',()=>{
+ for(const bad of [{id:'ref'},{audit_id:'x'},{source:'x'},{provider:'x'},{demand_cluster_id:null},{demand_cluster_id:'d2'},
+  {currency_code:'EUR'},{period_end:'2025-10-01'},{impressions:1},{impressions:Number.MAX_SAFE_INTEGER}])
+  assert.throws(()=>series(bad));
+ for(const history of [[{propertyId:'another',snapshot:early}],null,Array(12).fill(early),[{propertyId:'p',snapshot:early,history:[]}]])
+  assert.throws(()=>make({},{history}));
+});

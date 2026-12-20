@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #41](https://github.com/margaryanlabs/Atelvian/pull/41)
+## Current implementation · [Draft #42](https://github.com/margaryanlabs/Atelvian/pull/42)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-revenue from #41 at 60d85c3. Fetch the exact branch head. Preserve #24–41 and owner amendments at 1e103bb.
+
+* G17 [Revenue Intelligence](GENESIS_PROFILES.md#g17-revenue-intelligence) at de12169, b0e2980 and e87113d. Private owner reports use complete scoped arrival groups, channel mix, separate service totals and explicit direct costs. The [PROMPTENCE adapter](PROMPTENCE_INTEGRATION.md#g17--paid-performance-in-42) adds aggregatePaidAiPerformance and four upstream cases at b43e2d2. No provider spending, accounting recognition, new permissions or production writes.
+* [57 screenshots and two logs](VISUAL_ACCEPTANCE.md#genesis-revenue-intelligence). Node 22 release 642/642 including 91 ported tests, media 4/4, public Chromium 4811/4811, three studio hotels and isolated PostgreSQL including 501 extra requests. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50569845836) on e87113d returned startup_failure with zero jobs.
+* G18 Scenario Simulator next. Reuse directContribution, economicsSensitivity, scenarioComparison, G17 owner totals and the paid evidence boundary. Preserve L07 and L16 formula parity. Apply conservative, base and optimistic labels according to the margin direction. Keep missing costs, currency, dates and uncertainty explicit. Separate estimates from receipts and verified outcomes. Preserve G19–24 and SOV-13.
+
+## Parent implementation · [Draft #41](https://github.com/margaryanlabs/Atelvian/pull/41)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-growth from #40 at 89bf162. Fetch the exact branch head. Preserve #24–40 and owner amendments at 1e103bb.
 

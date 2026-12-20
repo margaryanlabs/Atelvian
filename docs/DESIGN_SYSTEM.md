@@ -66,3 +66,7 @@ Put the hotel and authorized scope first, then the status counts and service fil
 ## Growth Observatory
 
 Keep the active collection's paper, ink, primary and on-primary tokens. Pair the hotel name with the permitted photograph, or use a text opening when unavailable. Reserve the full-width colour field for one immediate owner decision. Keep the two discovery paths aligned, with direct acquisition and cost estimation clearly separate. Never fill missing data with a chart or a speculative score. On small screens group the five navigation links across rows, stack the actions and preserve 44 px targets. Keep changed versions visible and group the other unchanged versions in a native disclosure.
+
+## Owner revenue review
+
+Lead with confirmed value, recorded cash and the remaining balance on the collection's primary field. Use tabular numbers. Pair each channel's proportional meter with count, share and currency amounts. Omit meters for missing denominators. Keep the date filter adjacent to its scope and the unfiltered services and paid evidence visibly separate. Keep assumptions and the estimated result in reading order on narrow screens. Focus the amount after a keyboard calculation and retain the entered inputs for correction.

@@ -20,6 +20,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'founder.presentation_transition':(a,p,i)=>{if(!commercial)throw Error('Commercial pool required');return commercial.transitionPresentation(a,p,i)},
   'hotel.team_properties':a=>foundation.teamProperties(a),
   'owner.access':(a,p)=>ops.ownerAccess(a,p),
+  'owner.revenue':(a,p,i)=>ops.ownerRevenue(a,p,i),
   'owner.snapshot':(a,p)=>ops.ownerSnapshot(a,p),
   'hotel.projects':a=>foundation.projects(a),
   'hotel.get':(a,p)=>foundation.hotel(a,p),

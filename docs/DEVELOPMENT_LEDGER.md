@@ -415,3 +415,22 @@ Refined compact navigation, grouped unchanged findings and measured disappearanc
 * [43 images and two logs](VISUAL_ACCEPTANCE.md#genesis-growth-observatory). Node 22 release 628/628 including 87 ported tests, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50566669529) on c98eb42 returned startup_failure with zero jobs.
 * Verified all 52 evidence links including the seven previous report screenshots. Branch feature/sovereign-factory-growth on #40 at 89bf162. No merge or deployment.
 * G17 Revenue next. Reuse revenue.mjs, distribution.mjs, hotel-acquisition-economics.mjs, owner snapshot and existing scenario formulas. Check which fields the persistent ledger actually supplies. Preserve unknown channels, attribution, dates, currency, guest privacy and owner-only authorization. Separate booking value, receipts, recognized revenue and estimates. Keep G18 scenarios, G19–24, SOV-13 and operator acceptance open.
+
+### SOV-05 · G17 · acquisition from 60d85c3
+
+Verified the PROMPTENCE HEAD and schema against the existing b43e2d2 pin. Reused aggregatePaidAiPerformance and four upstream tests. Added bounded, disjoint paid snapshots with a trusted demand-cluster binding. Kept G16 current period, missing values and spend authorization unchanged. Hotel and upstream Node 22 suites 114/114. No source writes, SDKs or external traffic from the adapter.
+
+### SOV-05 · G17 · owner revenue review after de12169
+
+Reused the owner predicate in a dedicated RLS statement. Grouped reservations before returning aggregates, avoiding the 500-row owner preview limit. Shared confirmedAmounts, channel attribution, owner money formatting, service order totals and the L07/L16 direct contribution formulas. Added English owner views, date filters and CSRF-protected, non-persistent cost estimates. Initial release 639/639. G17 disposable PostgreSQL browser pass at 12 sizes including empty, filtered, manager denial and unchanged ledger. First inspection found duplicated single-day dates and an oversized focus outline on the estimate.
+
+### SOV-05 · G17 · calendar review after b0e2980
+
+Corrected the duplicated single-day date, booking labels and focus outline. The full-month case showed GEL 12.75 after setup and GEL 263.00 for twelve identical months on explicit test inputs. The 501 additional disposable requests left confirmed totals intact. Rechecked role denial, stale values and doubled text. Node 22 release 642/642, media 4/4, public Chromium 4811/4811, isolated PostgreSQL and three studio projects. [57 images and two logs](VISUAL_ACCEPTANCE.md#genesis-revenue-intelligence). [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50569576161) failed to start with zero jobs.
+
+### SOV-05 · Draft #42 handoff from e87113d
+
+* G17 [Revenue Intelligence](GENESIS_PROFILES.md#g17-revenue-intelligence) at de12169, b0e2980 and e87113d. Private owner reports use complete scoped arrival groups, channel mix, separate service totals and explicit direct costs. The [PROMPTENCE adapter](PROMPTENCE_INTEGRATION.md#g17--paid-performance-in-42) adds aggregatePaidAiPerformance and four upstream cases at b43e2d2. No provider spending, accounting recognition, new permissions or production writes.
+* [57 screenshots and two logs](VISUAL_ACCEPTANCE.md#genesis-revenue-intelligence). Node 22 release 642/642 including 91 ported tests, media 4/4, public Chromium 4811/4811, three studio hotels and isolated PostgreSQL including 501 extra requests. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50569845836) on e87113d returned startup_failure with zero jobs.
+* All 59 evidence paths verified. Branch feature/sovereign-factory-revenue on #41 at 60d85c3. No merge, provider connection or deployment.
+* G18 Scenario Simulator next. Reuse directContribution, economicsSensitivity, scenarioComparison, G17 owner totals and the paid evidence boundary. Preserve L07 and L16 formula parity. Apply conservative, base and optimistic labels according to the margin direction. Keep missing costs, currency, dates and uncertainty explicit. Separate estimates from receipts and verified outcomes. Preserve G19–24 and SOV-13.
