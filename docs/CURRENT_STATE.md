@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #45](https://github.com/margaryanlabs/Atelvian/pull/45)
+## Current implementation · [Draft #46](https://github.com/margaryanlabs/Atelvian/pull/46)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-publishing from #45 at 233293b. Fetch the exact branch head. Preserve #24–45 and owner amendments at 1e103bb.
+
+* G21 [Private publishing](GENESIS_PROFILES.md#g21-private-publishing) at 223763c, f447222, 674304c and 85f1966. In an enabled hotel use Owner overview or Quality review → Publishing. Authorized owners can stage, inspect and revoke a private version. A stale link, changed scope, missing evidence or expired invitation closes access. The operator supplies independent attestations. No public routing, DNS, service calls, activation, billing or release authority.
+* [66 screenshots and two logs](VISUAL_ACCEPTANCE.md#genesis-private-publishing). Node 22 release 675/675, targeted 35/35, Python media 4/4, public Chromium 4811/4811. Three studio hotels, 12 sizes in isolated PostgreSQL, 18 migrations and 15 fixtures. [Hosted Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50619071760) on 674304c returned startup_failure with zero jobs. Real devices, WebKit, timed operator acceptance and independent real-world verification are open.
+* G22 Versions and rollback next. Review foundation.restoreDraft, the RLS-backed site_versions history and bridge_save_draft, the G16 twelve-version summary and the separate G03 working-profile journal. Compare a selected saved site against the current version and restore it as a new version after an explicit owner decision. Test concurrent saves, tenant isolation, lost permissions and stale release links. Preserve G12 approvals, G20 scope, G21 revocation and the distinct G23 activation, G24 optional AI and SOV-13 work. No automatic release or public deployment.
+
+## Parent implementation · [Draft #45](https://github.com/margaryanlabs/Atelvian/pull/45)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-qa from #44 at 6236ab3. Fetch the exact branch head. Preserve #24–44 and owner amendments at 1e103bb.
 
