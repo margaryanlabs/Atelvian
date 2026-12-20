@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
-module.exports=async function verifyArchitect({page,url,origin,access,fixture,other,property,sql,owner,issue,application,session}){
+module.exports=async function verifyArchitect({page,url,origin,access,fixture,other,property,sql,owner,issue,application,session,foundationPool,factoryProfiles}){
  const {capture,sizes}=require('./factory-viewport.cjs')(page,process.env.ARCHITECT_DB_QA,'.mast nav');
  const id=property.id;
  const post=(p,path,form,from=origin)=>p.request.post(path,{form,headers:{origin:from},maxRedirects:0});
@@ -76,9 +76,14 @@ module.exports=async function verifyArchitect({page,url,origin,access,fixture,ot
  assert.deepEqual(responses.map(r=>r.status()).sort(),[303,409]);
  assert.equal((await run('site.get')).collection,'alpine');
  const c=await run('site.compare',{version:2,source:1});
- await run('site.restore',{version:2,source:1,stamp:c.stamp,confirm:true});
+ await assert.rejects(run('site.restore',{version:2,source:1,stamp:c.stamp,confirm:true}));
+ const restore=origin+'/studio/project/'+propertyId+'/history?version=2&source=1';
+ await page.goto(restore);
+ assert.equal((await post(page,restore,await formOn(page))).status(),303);
  assert.equal((await run('site.get')).collection,'signature');
  assert.equal((await run('site.get')).version,3);
+ await require('./verify-architect-transition.cjs')({page,url,access,fixture,other,property,sql,issue,
+  foundationPool,factoryProfiles,post,formOn,stays,assign,originalStays});
  await page.close();
  console.log('PASS · ARCHITECT · '+sizes.length+' sizes, profile renewal, manager, plan limits, suspension, CSRF, audited layout save, concurrent collection change and G22 restore');
 };

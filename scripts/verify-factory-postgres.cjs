@@ -453,7 +453,7 @@ async function exercise({id,db}){
   const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
   await require('./verify-factory-activation.cjs')({page:await page.context().newPage(),url,origin,access,save,fixture,
    other,property,sql,owner,factoryProfiles,firstReview,issue,application,foundationPool:pools.foundationPool});
-  await require("./verify-architect-postgres.cjs")({page:await page.context().newPage(),url,origin,access,fixture,other,property,sql,owner,issue,application,session});
+  await require('./verify-architect-postgres.cjs')({page:await page.context().newPage(),url,origin,access,fixture,other,property,sql,owner,issue,application,session,foundationPool:pools.foundationPool,factoryProfiles});
   await application.revokeSession(session.token);
   assert.equal((await page.request.get(url+'/activation?version=19')).status(),403);
   assert.equal((await page.request.get(historyPath)).status(),403);

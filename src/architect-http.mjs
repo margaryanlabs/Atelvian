@@ -3,11 +3,11 @@ import {architectPreview,architectURL} from './architect-preview.mjs';
 import {renderArchitect} from './architect-view.mjs';
 import {renderWebsite} from './factory-website-view.mjs';
 import {renderGuestGuide} from './factory-guest-view.mjs';
-import {planStatus} from './factory-activation.mjs';
+import {targetFor,websiteGrant} from './architect-permission.mjs';
 
-function scope(v,profile,grant){
- return createHash('sha256').update(JSON.stringify(['architect-v1',v.base,v.selection,v.manifest,
-  v.original,v.proposed,profile??null,grant])).digest('hex');
+function scope(v,profile,grant,target){
+ return createHash('sha256').update(JSON.stringify(['architect-v2',v.base,v.selection,v.manifest,
+  v.original,v.proposed,profile??null,grant,target])).digest('hex');
 }
 export async function architectRequest({id,call,profiles,params,form,csrf,res,send,redirect,failure}){
  const closed=()=>failure(403,'This design is unavailable.');
@@ -24,33 +24,40 @@ export async function architectRequest({id,call,profiles,params,form,csrf,res,se
   v=architectPreview(hotel,draft,profile,params);
  }catch{return closed()}
  if(v.status!==200)return failure(v.status,v.message);
- let message='',grant;
+ let message='',grant,target=null;
+ const readTarget=async current=>{
+  if(!v.changeCollection||!current)return null;
+  const result=await targetFor(profiles,hotel,draft.version,v.proposed);
+  if(!result)throw Error('Missing design approval');
+  return result;
+ };
  if(v.surface==='review'){
   if(!v.changed)message='The selected design already matches the saved draft.';
-  else if(profile&&v.changeCollection)message='The approved hotel profile is tied to '+v.saved.name+'. You can try other collections here. Return to the saved collection to change the page layout.';
   else{
-   let owner=false;
-   try{owner=await call('owner.access',id)===true}catch{}
-   if(!owner)message='Only a hotel owner can confirm a design change.';
-   else{
-    try{
-     const plan=planStatus(await call('billing.get',id),hotel.dna.roomCount,Date.now());
-     if(plan.eligible&&plan.features.includes('website'))grant=plan.version;
-    }catch{}
-    if(!grant)message='Saving this design requires a current website plan that covers the hotel’s room count.';
+   try{target=await readTarget(profile)}catch{
+    message='The approved hotel profile does not include this collection. You can still preview it or return to '+v.saved.name+' to edit the layout.';
+   }
+   if(!message){
+    let owner=false;
+    try{owner=await call('owner.access',id)===true}catch{}
+    if(!owner)message='Only a hotel owner can confirm a design change.';
+    else{
+     try{grant=await websiteGrant(call,hotel)}catch{}
+     if(!grant)message='Saving this design requires a current website plan that covers the hotel’s room count.';
+    }
    }
   }
  }
- const stamp=grant?scope(v,profile,grant):null;
+ const stamp=grant?scope(v,profile,grant,target):null;
  if(form){
   if(!stamp||stamp!==form.stamp)return stale();
   try{
    const recheck=async()=>{
     const latest=await profiles?.inspect(hotel,draft);
-    return scope(v,latest,grant)===stamp;
+    return scope(v,latest,grant,await readTarget(latest))===stamp;
    };
    const result=await call('site.design',id,{version:draft.version,source:v.original,page:v.current.slug,layout:v.chosen,
-    collection:v.theme.id,grant,recheck,confirm:true,stamp});
+    collection:v.theme.id,grant,expires:profile?Math.min(profile.expires,target?.expires??profile.expires):null,recheck,confirm:true,stamp});
    if(result?.propertyId!==id||result.version!==draft.version+1)return stale();
    return redirect(architectURL(v,{version:result.version,layout:'saved'}));
   }catch{return stale()}
@@ -59,5 +66,5 @@ export async function architectRequest({id,call,profiles,params,form,csrf,res,se
  res.setHeader('Content-Security-Policy',policy+(v.surface==='pair'||stamp?"'self'":"'none'"));
  if(v.surface==='website')return send(200,renderWebsite(v.site,profile));
  if(v.surface==='guide')return send(200,renderGuestGuide(v.guide,profile,null));
- return send(200,renderArchitect(v,profile,{message,stamp,csrf}));
+ return send(200,renderArchitect(v,profile,{message,stamp,csrf,target}));
 }
