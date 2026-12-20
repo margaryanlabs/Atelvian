@@ -125,3 +125,9 @@ See the [operator guide](GENESIS_PROFILES.md#private-adoption-and-rollback) befo
 * G15 [staff workspace](GENESIS_PROFILES.md#g15-staff-workspace) from 797320e, e7c6915 and 14928ba. Read-only studio queue, scoped UNITY coordination and individual assignments, department filters, FLOW actions and guest feedback. Preserve the same-origin form fix. No schema or permission changes.
 * [43 screenshots and TLS logs](VISUAL_ACCEPTANCE.md#genesis-staff-workspace). Node 22 release 613/613, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50562260865) returned startup_failure with zero jobs.
 * G20 and SOV-13 partial. Member verification, scheduling, issue handling, full history, notification delivery, restart testing, operator acceptance and real devices remain open. No real guest or production use.
+
+## SOV-05 · Draft #41 · G16 Growth Intelligence
+
+* G16 [Growth Observatory](GENESIS_PROFILES.md#g16-growth-observatory) at cb8e63c, 382d88a and c98eb42. Five private studio views, RLS-backed draft changes and matched offline monitoring. The [PROMPTENCE port](PROMPTENCE_INTEGRATION.md) reuses two more pure modules and ten original tests from b43e2d2. No provider calls, verified customer data, public release or new database grants.
+* [43 images and two logs](VISUAL_ACCEPTANCE.md#genesis-growth-observatory). Node 22 release 628/628 including 87 ported tests, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50566669529) on c98eb42 returned startup_failure with zero jobs.
+* SOV-18–21 partial. Historical API samples require a trusted offline packet. No durable provider monitor, verified consumer results, real search account or manual action-completion workflow. G20 physical device and operator acceptance remain open.

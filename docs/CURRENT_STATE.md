@@ -1,6 +1,14 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #40](https://github.com/margaryanlabs/Atelvian/pull/40)
+## Current implementation · [Draft #41](https://github.com/margaryanlabs/Atelvian/pull/41)
+
+ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-growth from #40 at 89bf162. Fetch the exact branch head. Preserve #24–40 and owner amendments at 1e103bb.
+
+* G16 [Growth Observatory](GENESIS_PROFILES.md#g16-growth-observatory) at cb8e63c, 382d88a and c98eb42. Five private studio views, RLS-backed draft changes and matched offline monitoring. The [PROMPTENCE port](PROMPTENCE_INTEGRATION.md) reuses two more pure modules and ten original tests from b43e2d2. No provider calls, verified customer data, public release or new database grants.
+* [43 images and two logs](VISUAL_ACCEPTANCE.md#genesis-growth-observatory). Node 22 release 628/628 including 87 ported tests, media 4/4, public Chromium 4811/4811, three studio projects and isolated PostgreSQL. [Hosted run](https://github.com/margaryanlabs/Atelvian/actions/runs/50566669529) on c98eb42 returned startup_failure with zero jobs.
+* G17 Revenue next. Reuse revenue.mjs, distribution.mjs, hotel-acquisition-economics.mjs, owner snapshot and existing scenario formulas. Check which fields the persistent ledger actually supplies. Preserve unknown channels, attribution, dates, currency, guest privacy and owner-only authorization. Separate booking value, receipts, recognized revenue and estimates. Keep G18 scenarios, G19–24, SOV-13 and operator acceptance open.
+
+## Parent implementation · [Draft #40](https://github.com/margaryanlabs/Atelvian/pull/40)
 
 ALPHA SOV-05 · GENESIS Factory · feature/sovereign-factory-staff from #39 at a74c873. Fetch the exact branch head. Preserve #24–39 and owner amendments at 1e103bb.
 

@@ -31,3 +31,4 @@
 - Draft #40 through 14928ba · ALPHA G15 staff. Continue G16 from the existing private growth report and reviewed offline port. Keep FLOW ownership, SOV-13 operations and SOV-24A boundaries intact.
 
 - SOV-05 · feature/sovereign-factory-growth from #40 at 89bf162. G16 owns the private Growth Observatory, scoped history, offline PROMPTENCE projection and its evidence. No provider transport or production changes.
+- #41 through c98eb42. G16 private interface and offline evidence acceptance recorded. Preserve the independent #40 branch. G17 Revenue next, with G18 scenario simulation separate.
