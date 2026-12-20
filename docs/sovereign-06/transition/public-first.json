@@ -1,0 +1,128 @@
+{
+  "status": "failed",
+  "fatal": null,
+  "checks": 4811,
+  "failures": [
+    {
+      "label": "412px / I07 signature home",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "412px / I07 signature rooms",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "412px / I07 signature restaurant",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "412px / I07 signature experiences",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "412px / I07 signature gallery",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "412px / I07 signature reservations",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "1440px / I07 signature home",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "1440px / I07 signature rooms",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "1440px / I07 signature restaurant",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "1440px / I07 signature experiences",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "1440px / I07 signature gallery",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    },
+    {
+      "label": "1440px / I07 signature reservations",
+      "detail": {
+        "properties": [],
+        "pages": []
+      }
+    }
+  ],
+  "images": [
+    {
+      "width": 390,
+      "broken": []
+    },
+    {
+      "width": 1440,
+      "broken": []
+    }
+  ],
+  "sceneCaptures": 99,
+  "lab": [
+    {
+      "width": 390,
+      "height": 844,
+      "route": "/",
+      "lcp": 200,
+      "cls": 0,
+      "scope": "local browser diagnostics, not field Core Web Vitals; no INP claim"
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "route": "/",
+      "lcp": 728,
+      "cls": 0,
+      "scope": "local browser diagnostics, not field Core Web Vitals; no INP claim"
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "route": "/",
+      "lcp": 1112,
+      "cls": 0,
+      "scope": "local browser diagnostics, not field Core Web Vitals; no INP claim"
+    }
+  ]
+}
