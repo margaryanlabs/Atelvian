@@ -130,3 +130,40 @@ test('PROMPTENCE isolates a fresh API disagreement and selects a hotel review on
  assert.deepEqual(monitor({current:data(3,Array(6).fill('abstained')),history:[]}).api.reviews,[]);
  assert.equal(monitor({peers:[data(4,undefined,'anthropic_messages')]}).diagnosis,null);
 });
+
+import {growthSelection,renderGrowth} from '../src/factory-growth-view.mjs';
+import {structuralHistory} from '../src/growth-history.mjs';
+const hotel={id:'p1',dna:{name:'Test <hotel>',city:'Test city',currency:'EUR',locale:'en'}};
+const draft={version:3,propertyId:'p1',collection:'signature',pages:[{slug:'home',title:'Private title',body:'Private text'}]};
+const extended={...draft,version:2,pages:[...draft.pages,{slug:'rooms',title:'Rooms',body:'x'.repeat(81)}]};
+const history=structuralHistory('p1',[draft,extended,{...draft,version:1}]);
+test('history follows page + rule identity without retaining private page copy or attributing impact',()=>{
+ assert.deepEqual(history[0].changes,{added:[],removed:[],returned:['rooms/missing_page']});
+ assert.deepEqual(history[1].changes.removed,['rooms/missing_page']);
+ assert.equal(history[2].changes,null);
+ assert.doesNotMatch(JSON.stringify(history),/Private|title|body/);
+ for(const invalid of [[draft,{...extended,propertyId:'p2'}],[draft,draft],[draft,{...extended,version:1}],[]])
+  assert.throws(()=>structuralHistory('p1',invalid));
+});
+test('growth view restricts scope, version, query keys and HTML from imported names',()=>{
+ const current=data(3,Array(6).fill('other_companies_named'));
+ current.observations[1].competitor_mentions=['<script>bad</script>'];
+ const peer=data(4,Array(6).fill('target_mentioned'),'anthropic_messages');
+ const evidence=monitor({current,history:[],peers:[peer]});
+ const view=(view,extra={})=>renderGrowth({hotel,draft,history,view,evidence,now,...extra});
+ const html=view('horizon');
+ assert.match(html,/&lt;script&gt;bad/);
+ assert.match(html,/100 percentage points/);
+ assert.match(html,/Share of named mentions/);
+ assert.match(view('actions'),/Compare API samples/);
+ assert.match(view('actions'),/Review transactional coverage/);
+ assert.doesNotMatch(view('actions',{now:now+8*86400000}),/Review transactional coverage|Compare API samples/);
+ assert.match(view('history',{evidence:monitor()}),/0.0 pp · inconclusive/);
+ for(const k of ['overview','aurora','horizon','actions','history'])
+  assert.doesNotMatch(view(k),/<script>|TEST_TOKEN|QUERY_TOKEN|example.org|<hotel>|undefined|NaN/);
+ for(const k of ['peers','timeline'])assert.throws(()=>view('history',{evidence:{...evidence,[k]:[{propertyId:'p2'}]}}));
+ assert.throws(()=>view('history',{history:[{version:3,propertyId:'p2'}]}));
+ assert.throws(()=>view('overview',{profile:{state:'active',propertyId:'p2'}}));
+ for(const q of ['view=history','version=2','version=3&view=__proto__','version=3&view=actions&view=history','version=3&scope=p2'])
+  assert.notEqual(growthSelection(new URLSearchParams(q),3).status,200);
+});

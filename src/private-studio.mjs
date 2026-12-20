@@ -1,3 +1,4 @@
+import {growthSelection,growthURL,growthCSS,renderGrowth} from './factory-growth-view.mjs';
 import {staffURL,staffQueue} from './factory-staff.mjs';
 import {renderStaff,staffCSS} from './factory-staff-view.mjs';
 import {ownerBrief,ownerURL} from './factory-owner.mjs';
@@ -126,7 +127,7 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
   '</form></section>';
  return shell(dna.name,heading+'<nav class="activation-pages" aria-label="Website pages">'+tabs+add+'</nav>'+
   '<div class="activation-editor"><div class="factory-proof">'+pagePreview(spec,page,false,profile,dna.currency)+
-  '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+(adding?'':link(base+'/sections?page='+page.slug,'Page sections')+link(websiteURL(base,page.slug,draft.version),'Open hotel website')+link(guestURL(base,draft.version,dna.locale??'en'),'Guest guide')+link(staffURL(hotel.id,{version:draft.version}),'Staff preview')+(canOpenOwner?link(ownerURL(base,draft.version),'Owner overview'):''))+(profile?link(base+'/profile','Review hotel profile'):'')+'</div><p>'+(adding?'Showing an existing page. ':'')+(profile?'Private review only. ':'Images are editorial references. ')+'Save to update the preview.</p>'+
+  '<div class="factory-open">'+link(proofURL(base,page.slug,draft.version),'Preview saved site')+(adding?'':link(base+'/sections?page='+page.slug,'Page sections')+link(websiteURL(base,page.slug,draft.version),'Open hotel website')+link(guestURL(base,draft.version,dna.locale??'en'),'Guest guide')+link(staffURL(hotel.id,{version:draft.version}),'Staff preview')+link(growthURL(base,draft.version),'Growth Observatory')+(canOpenOwner?link(ownerURL(base,draft.version),'Owner overview'):''))+(profile?link(base+'/profile','Review hotel profile'):'')+'</div><p>'+(adding?'Showing an existing page. ':'')+(profile?'Private review only. ':'Images are editorial references. ')+'Save to update the preview.</p>'+
   sectionStream({page,spec,profile,dna,url:slug=>proofURL(base,slug,draft.version)})+'</div>'+form+'</div>'+review(spec,base,available.length>0));
 }
 export function parseCreation(f){
@@ -175,7 +176,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff))?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth))?$/i.exec(path);
   const actor=async()=>(await application.resolveStaff(session.raw)).userId;
   const versions=/^\/studio\/project\/([a-f0-9-]{36})\/versions(?:\/([a-f0-9]{64})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(versions&&isId(versions[1]))return versionRequest({req,res,parsed,session,origin,call,actor,factoryProfiles,adoption:factoryAdoption,match:versions,send,failure,shell,redirect});
@@ -198,9 +199,9 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   };
   if(req.method==='GET'){
    if(project?.[2]?.toLowerCase()==='/guest'&&isId(project[1]))return guide(null);
-   if(path==='/studio/staff.css'||path==='/studio/owner.css'){
+   if(path==='/studio/growth.css'||path==='/studio/staff.css'||path==='/studio/owner.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(path==='/studio/staff.css'?staffCSS:ownerCSS);
+    return res.end(path==='/studio/growth.css'?growthCSS:path==='/studio/staff.css'?staffCSS:ownerCSS);
    }
    if(path==='/studio/website.css'||path==='/studio/guest.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
@@ -234,6 +235,15 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
      if(profile?.state==='active'&&profile.propertyId!==p)throw Error('Access denied');
      if(project[2]?.toLowerCase()==='/profile')return profile?send(200,shell('Hotel profile',renderFactoryProfile(hotel,draft,profile))):failure(404,'No private profile.');
      const params=parsed.searchParams;
+     if(project[2]?.toLowerCase()==='/growth'){
+      if(!(await call('hotel.projects')).some(row=>row.id===p))throw Error('Access denied');
+      const v=growthSelection(params,draft.version);
+      if(v.status!==200)return failure(v.status,v.message);
+      const history=v.view==='history'?await call('growth.history',p):null;
+      if(history&&history[0]?.version!==draft.version)return failure(409,'Reopen the latest draft.');
+      res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+      return send(200,renderGrowth({hotel,draft,profile,view:v.view,history,evidence:growthEvidence?.(p)}));
+     }
      if(project[2]?.toLowerCase()==='/owner'){
       const v=ownerBrief(hotel,draft,profile,await call('owner.snapshot',p),params);
       if(v.status!==200)return failure(v.status,v.message);

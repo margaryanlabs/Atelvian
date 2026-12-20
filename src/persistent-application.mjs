@@ -24,6 +24,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'hotel.projects':a=>foundation.projects(a),
   'hotel.get':(a,p)=>foundation.hotel(a,p),
   'site.get':(a,p)=>foundation.draft(a,p),
+  'growth.history':(a,p)=>foundation.growthHistory(a,p),
   'site.save':(a,p,i)=>foundation.save(a,p,i.version,i.spec),
   'booking.type':(a,p,i)=>ops.addType(a,p,i),
   'room.register':(a,p,i)=>ops.addRoom(a,p,i),

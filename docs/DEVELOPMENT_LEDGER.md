@@ -400,3 +400,7 @@ Moved the member warning above assignments, showed eligible department counts in
 ### SOV-05 · G16 · offline monitoring from 89bf162
 
 Verified the read-only PROMPTENCE HEAD b43e2d2af51432fe292b61c6e83da898996b6169 against the #30 pin. Ported demandInterventions and rootCauseIntelligence with ten upstream tests. Added matched longitudinal and separate cross-API comparisons, replay protection, intent reviews and seven-day expiry for new hypotheses. Local Node 22 hotel and upstream tests 104/104. No raw provider text retained, live integrations or external calls.
+
+### SOV-05 · G16 · private Growth Observatory after cb8e63c
+
+Shared action list and cost report, five collection-aware views, manager and owner access, saved draft comparisons through the existing RLS role. Initial disposable PostgreSQL pass across 12 sizes and 12 saved versions. Three hotels with normal and doubled text. Initial Node release 625/625 followed by two additional passing scoped tests. Narrow navigation and repetitive unchanged history rows identified for refinement. No permissions or schema changes.

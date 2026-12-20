@@ -21,6 +21,7 @@ async function run(){
  const {createHotelEvidenceIndex}=await import('../src/hotel-growth-intake.mjs');
  let evidence=null;
  const {createPrivateStudio}=await import('../src/private-studio.mjs');
+ const {structuralHistory}=await import('../src/growth-history.mjs');
  const {createFoundation}=await import('../src/foundation.mjs');
  const {completeOnboarding}=await import('../src/onboarding.mjs');
  const foundation=createFoundation(),actor={userId:'studio-qa'},projects=[];
@@ -48,6 +49,7 @@ async function run(){
     reservations:[{arrival:'2027-02-03',departure:'2027-02-06',currency,status:'confirmed',total:9000000000,paid:0}]};
   }
   if(action==='hotel.get')return foundation.getHotel(actor,propertyId);
+  if(action==='growth.history')return structuralHistory(propertyId,foundation.listVersions(actor,propertyId).slice(-12).reverse());
   if(action==='site.get')return foundation.getDraft(actor,propertyId);
   if(action==='site.save')return foundation.saveDraft(actor,propertyId,input.spec,input.version);
   throw Error('Unexpected request');
@@ -205,6 +207,10 @@ async function run(){
   }]);
   await page.reload();
   assert.equal(await page.locator('.growth-source strong').textContent(),'7 / 9');
+  await page.getByRole('link',{name:'Growth Observatory'}).click();
+  await page.getByRole('link',{name:'AURORA'}).click();
+  assert.equal(await page.locator('.growth-source strong').textContent(),'7 / 9');
+  await page.goto(project+'/report');
   await page.fill('[name=rate]','45.25');
   await page.click('.factory-report button');
   await page.waitForSelector('[name=rate][value="45.25"]');
@@ -384,6 +390,15 @@ async function run(){
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
     await check();
    }
+   for(const view of ['overview','aurora','horizon','actions','history']){
+    await page.goto(url+'/growth?version='+snapshot.version+'&view='+view);
+    assert.equal(await page.locator('body.growth.'+snapshot.collection).count(),1);
+    for(const [j,other] of projects.entries())if(i!==j)assert.ok(!(await page.locator('body').textContent()).includes(other.dna.name));
+    if(view==='horizon')await page.locator('summary').press('Enter');
+    await check();
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+    await check();
+   }
    await page.goto(url+'/staff?version='+snapshot.version);
    assert.equal(await page.locator('body.'+snapshot.collection).count(),1);
    assert.equal(await page.locator('h1').textContent(),hotel.dna.name);
@@ -539,7 +554,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

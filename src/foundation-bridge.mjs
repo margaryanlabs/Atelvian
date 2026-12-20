@@ -1,3 +1,4 @@
+import {structuralHistory} from './growth-history.mjs';
 import {createHash} from 'node:crypto';
 import {reviewOnboarding} from './onboarding.mjs';
 import {normalizeSiteSpec} from './site-spec.mjs';
@@ -20,8 +21,16 @@ export function createFoundationBridge(pool){
  function projects(actor){return call(actor,'SELECT atl_private.bridge_projects() AS result',[])}
  function hotel(actor,p){return call(actor,'SELECT atl_private.bridge_hotel($1::uuid) AS result',[id(p)])}
  function draft(actor,p){return call(actor,'SELECT atl_private.bridge_draft($1::uuid) AS result',[id(p)])}
+ async function growthHistory(actor,p){
+  const rows=await call(actor,`SELECT jsonb_agg(jsonb_build_object(
+    'propertyId',property_id,'version',version,'at',created_at,'spec',spec) ORDER BY version DESC) AS result
+   FROM (SELECT property_id,version,created_at,spec FROM atl_private.site_versions
+    WHERE property_id=$1::uuid AND atl_private.has_role(org_id,property_id,array['owner','manager'])
+    ORDER BY version DESC LIMIT 12) AS recent`,[id(p)]);
+  return structuralHistory(p,rows);
+ }
  function save(actor,p,v,spec){return call(actor,'SELECT atl_private.bridge_save_draft($1::uuid,$2::integer,$3::jsonb) AS result',[id(p),version(v),JSON.stringify(normalizeSiteSpec(spec))])}
  function enroll(actor,p){return call(actor,'SELECT atl_private.meridian_enroll($1::uuid) AS result',[id(p)])}
  function billing(actor,p){return call(actor,'SELECT atl_private.meridian_get($1::uuid) AS result',[id(p)])}
- return Object.freeze({onboard,projects,teamProperties,hotel,draft,save,enroll,billing})
+ return Object.freeze({onboard,projects,teamProperties,hotel,draft,growthHistory,save,enroll,billing})
 }

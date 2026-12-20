@@ -1,3 +1,4 @@
+import {currentHotelEvidence} from './hotel-measurements.mjs';
 import {prepareHotelAudit} from './hotel-audit-preflight.mjs';
 import {ownerActions} from './growth-observatory.mjs';
 import {buildGrowthPassport} from './growth-passport.mjs';
@@ -18,7 +19,7 @@ function labourCost(hours,rate,currency){
  return currency+' '+values.map(n=>(Math.round(n*rate)/100).toFixed(2)).join('–');
 }
 const date=ms=>new Date(ms).toISOString().slice(0,10);
-function paidPanel(paid){
+export function paidPanel(paid){
  if(!paid)return '<div><dt>Direct business</dt><dd>Booking attribution, acquisition cost and revenue are unavailable in this report.</dd></div>';
  const money=value=>value===null?'Unavailable':e(paid.currency)+' '+value.toFixed(2);
  return `<div><dt>Direct business</dt><dd>Unverified import · ${e(paid.periodStart)} to ${e(paid.periodEnd)}. ${paid.conversions} attributed direct bookings from ${paid.clicks} clicks. Spend · ${money(paid.spend)}. Attributed value · ${money(paid.attributedValue)}.</dd></div>
@@ -26,7 +27,7 @@ function paidPanel(paid){
  <div><dt>Acquisition cost</dt><dd>All acquisition costs (${money(paid.allAcquisitionCosts)}) ÷ new customers (${paid.newCustomers??'unknown'}) · ${money(paid.cac)}.</dd></div>
  <div><dt>Return on ad spend</dt><dd>Attributed value ÷ spend · ${paid.roas===null?'Unavailable':paid.roas.toFixed(2)+'×'}. Booking value does not establish revenue or profit.</dd></div>`;
 }
-function technicalPanel(site){
+export function technicalPanel(site){
  if(!site)return '';
  const status={not_checked:'Not supplied',not_found:'HTTP 404',observed:'Present',invalid:'Unrecognized format'};
  const checks=[
@@ -45,17 +46,17 @@ function technicalPanel(site){
   <dl>${checks.map(([key,value])=>`<div><dt>${key}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>
  </section>`;
 }
-function measurementPanel(evidence){
+export function measurementPanel(evidence){
  const {api,change,previous}=evidence??{};
  if(!api)return '<div><dt>HORIZON · AI discovery</dt><dd>Visibility, citations and competitor share are unavailable. No provider observations supplied.</dd></div>';
  const percent=rate=>rate===null?'Unavailable':(rate*100).toFixed(1)+'%';
  const detail=api.comparable?`${api.mentions} of ${api.comparable} comparable answers mention the hotel. Wilson 95% interval ${percent(api.interval.lower)}–${percent(api.interval.upper)}.`:'No comparable answers.';
  const trend=change?`<div><dt>Repeat assessment</dt><dd>${date(previous.completedAt)} to ${date(api.completedAt)} · ${e(change.direction)}. ${change.delta===null?'No estimate.':(change.delta*100).toFixed(1)+' percentage points.'} No causal attribution.</dd></div>`:'';
- return `<div><dt>HORIZON · API sample</dt><dd>Unverified import · ${date(api.completedAt)} UTC<br>${e(api.label)} · ${e(api.model)} · ${e(api.locale)} · ${e(api.mode)}. Consumer visibility and recommendations remain unknown.</dd></div>
+ return `<div><dt>HORIZON · API sample</dt><dd>Unverified import · ${date(api.completedAt)} UTC${api.stale?' · Historical only':''}<br>${e(api.label)} · ${e(api.model)} · ${e(api.locale)} · ${e(api.mode)}. Consumer visibility and recommendations remain unknown.</dd></div>
   <div><dt>Answer presence</dt><dd>${detail} ${api.excluded} excluded out of ${api.answers}. Domain source matches · ${api.domainSourceMatches??'Unavailable'}. Explicit citations · ${api.citations??'Unavailable'}.</dd></div>
   <div><dt>Intent coverage</dt><dd>${api.demand.intents.map(x=>e(x.intent)+' · '+(x.comparable?x.mentions+' of '+x.comparable:'No comparable answers')).join('<br>')}<br>Intent weights do not measure demand volume.</dd></div>${trend}`;
 }
-function researchPanel(dna){
+export function researchPanel(dna){
  if(!dna.name?.trim()||!dna.city?.trim())return '';
  const {questions,summary}=prepareHotelAudit(dna);
  const groups=new Map();
@@ -77,18 +78,47 @@ function technicalActions(site){
   effect:'Review may clarify how the hotel page is described. Remediation is priced separately.'
  }));
 }
-export function ownerDraftReport(hotel,draft,csrf,rate=null,evidence=null){
- if(evidence&&(evidence.propertyId!==hotel.id||[evidence.site,evidence.api,evidence.previous,evidence.paid].some(x=>x&&x.propertyId!==hotel.id)))throw Error('Evidence scope mismatch');
- if(rate!==null&&(!Number.isSafeInteger(rate)||rate<0||rate>999999999))throw Error('Invalid rate');
+export function scopedEvidence(hotel,draft,evidence,now=Date.now()){
  if(!hotel.id||hotel.id!==draft.propertyId)throw Error('Scope mismatch');
+ if(!evidence)return null;
+ const parts=[evidence,evidence.site,evidence.api,evidence.previous,evidence.paid,...(evidence.timeline??[]),...(evidence.peers??[])];
+ if(parts.some(x=>x&&x.propertyId!==hotel.id))throw Error('Evidence scope mismatch');
+ if(evidence.paid&&evidence.paid.currency!==hotel.dna.currency)throw Error('Currency mismatch');
+ return currentHotelEvidence(evidence,now);
+}
+const interventions={
+ conversion:'Check that the room page states occupancy, booking conditions and how to reserve.',
+ authority:'Compare verified hotel amenities and location details with the alternatives named in this sample.',
+ content:'Check that the relevant room or service page answers this guest question with approved facts.',
+ citation:'Check whether the official page and authorized listings agree on the hotel name, address and contact details.'
+};
+export function growthActions(passport,evidence){
+ const order=['High','Medium','Low'];
+ const actions=[...ownerActions(passport,{sample:false}),...technicalActions(evidence?.site)];
+ const api=evidence?.api,d=evidence?.diagnosis;
+ if(api&&!api.stale){
+  const review={priority:'Medium',owner:'Hotel marketing',status:'Verify import',difficulty:'Moderate',hours:'1–2'};
+  if(d)actions.push({...review,title:'Compare API samples',
+   reason:'Commercial mention rates differ by '+d.spread+' percentage points in unverified samples.',
+   next:d.check+' '+d.falsification,effect:'A repeat could distinguish sampling variation from an API-specific difference.'});
+  for(const r of api.reviews??[]){
+   const sample=api.demand.intents.find(i=>i.intent===r.intent);
+   actions.push({...review,title:'Review '+r.intent+' coverage',
+    reason:'Unverified API sample · '+sample.mentions+' mentions in '+sample.comparable+' comparable answers for this intent.',
+    next:interventions[r.type]+' Repeat the same question set after checking any change.',
+    effect:'Clearer hotel information may help guests compare options. Search and booking effects remain unknown.'});
+  }
+ }
+ return actions.sort((a,b)=>order.indexOf(a.priority)-order.indexOf(b.priority));
+}
+export function ownerDraftReport(hotel,draft,csrf,rate=null,evidence=null){
+ evidence=scopedEvidence(hotel,draft,evidence);
+ if(rate!==null&&(!Number.isSafeInteger(rate)||rate<0||rate>999999999))throw Error('Invalid rate');
  const passport=buildGrowthPassport({spec:draft});
- if(evidence?.paid&&evidence.paid.currency!==hotel.dna.currency)throw Error('Currency mismatch');
  const {dna}=hotel,base='/studio/project/'+hotel.id;
  const currency=/^[A-Z]{3}$/.test(dna.currency??'')?dna.currency:null;
  const amount=rate===null?'':(rate/100).toFixed(2);
- const order=['High','Medium','Low'];
- const actions=[...ownerActions(passport,{sample:false}),...technicalActions(evidence?.site)];
- const rows=actions.sort((a,b)=>order.indexOf(a.priority)-order.indexOf(b.priority)).map((a,i)=>`
+ const rows=growthActions(passport,evidence).map((a,i)=>`
   <li><div><p class="ga-index">${String(i+1).padStart(2,'0')} · ${e(a.priority)} priority</p>
    <h3>${e(a.title)}</h3><p>${e(a.owner)} · ${e(a.status)}</p></div>
    <div><p><strong>Reason</strong> ${e(a.reason)}</p><p><strong>Action</strong> ${e(a.next)}</p>
@@ -101,6 +131,7 @@ export function ownerDraftReport(hotel,draft,csrf,rate=null,evidence=null){
   <h1>${e(dna.name)}</h1>
   <p>${e(dna.city)} · ${e(dna.country)} · ${e(dna.roomCount)} rooms · Profile language ${e(dna.locale??'unavailable')}</p>
   <a class="ga-link" href="${e(base)}#review">Review draft pages</a>
+  <a class="ga-link" href="${e(base)}/growth?version=${e(draft.version)}">Growth Observatory</a>
   <section><h2>Growth Observatory</h2>
   <dl>
    <div><dt>AURORA · Structure</dt><dd>${passport.audit.pageCount} saved pages. ${issues.filter(f=>f.code==='missing_page').length} missing essentials. ${issues.length} structural findings.</dd></div>
@@ -110,7 +141,7 @@ export function ownerDraftReport(hotel,draft,csrf,rate=null,evidence=null){
    ${paidPanel(evidence?.paid)}
   </dl>${researchPanel(dna)}</section>
   ${technicalPanel(evidence?.site)}
-  <section><h2>Priority actions</h2><p>Based on the saved draft${evidence?.site?' and the separate website capture':''}. Status reflects checklist evidence. Confirm checks with the owner before taking action.</p>
+  <section id="estimates"><h2>Priority actions</h2><p>Based on the saved draft${evidence?.site?' and the separate website capture':''}${evidence?.api?' and unverified API evidence':''}. Status reflects checklist evidence. Confirm checks with the owner before taking action.</p>
   <form action="${e(base)}/report" method="post">
    <input type="hidden" name="csrf" value="${e(csrf)}"><input type="hidden" name="version" value="${e(draft.version)}">
    <label>Hourly labour rate (${e(currency??'currency unavailable')})<input name="rate" type="number" inputmode="decimal" min="0" max="9999999.99" step="0.01" value="${amount}"></label>
