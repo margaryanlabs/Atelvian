@@ -380,3 +380,7 @@ Replaced the empty money columns with a setup link and an explanation. Kept genu
 ### SOV-05 · Draft #39 handoff from 9d85249
 
 [42 images and TLS run](VISUAL_ACCEPTANCE.md#genesis-private-owner-overview). Node 22 release 608/608, media 4/4, public Chromium 4811/4811, three fictional studio projects and disposable PostgreSQL. [Hosted CI](https://github.com/margaryanlabs/Atelvian/actions/runs/50520558296) returned startup_failure with zero jobs. All 43 evidence paths checked. The existing UNITY workspace uses a property queue for management and assigned tasks for workers. Retain that separation for G15. No merge, deployment, third-party integration, paid service or real guest data.
+
+### SOV-05 · G15 from a74c873
+
+Reused UNITY property and assigned task scopes, FLOW transitions and the existing service progression. Added bounded service and queue selections plus an allowlisted preview without task, worker or stay identifiers. Targeted model and UNITY checks passed 5/5. Captured the existing team route on the parent implementation with three synthetic guest requests. The browser's native assign form returned 403 in the TLS harness. Verify the same-origin form policy and retain origin, CSRF and database checks.

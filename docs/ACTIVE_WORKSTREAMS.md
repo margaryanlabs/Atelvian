@@ -27,3 +27,4 @@
 - Draft #38 through 5888616 · G13 property-bound guide and local questions. Continue G14 from this branch. Keep OMEGA guest operations separate and preserve all earlier studio and private profile work.
 - ALPHA G14 · feature/sovereign-factory-owner from #38 at eac3e28. Read-only owner projection, no public data, new roles, entitlements or schema changes. Preserve G15 and SOV-24A.
 - Draft #39 through 9d85249 · G14 owner overview. Continue G15 from this branch. Reuse the existing UNITY management and worker scopes. Leave OMEGA SOV-13 transitions and shared grants under their existing ownership.
+- ALPHA G15 · feature/sovereign-factory-staff from #39 at a74c873. Studio service preview and UNITY team presentation. Preserve OMEGA FLOW transitions, database grants and SOV-13 scope.
