@@ -300,5 +300,17 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
   const release=await record('studio-release.json');
   return {quality,release};
  }
- return Object.freeze({inspect,media,ownerOffer,qualityReview,releaseEvidence});
+ // Check the original invitation again after loading the owner projections.
+ async function activationReview(property,draft,revision){
+  const {folder,t,revision:current,review,expires,h}=await load(property,draft);
+  check(revision===current);
+  const until=row=>isApproved(row,t)?row.expiresAt??expires:0;
+  const contacts=['phone','email'].map(key=>h.contacts?.[key]?until(own(review.contacts,key)):0);
+  const validUntil=Math.min(expires,until(review.inventory),Math.max(...contacts));
+  let record;
+  try{record=JSON.parse(await readPrivate(join(folder,'studio-activation.json')))}
+  catch(error){if(error.code!=='ENOENT')record=null}
+  return {now:t,validUntil,record};
+ }
+ return Object.freeze({inspect,media,ownerOffer,qualityReview,releaseEvidence,activationReview});
 }

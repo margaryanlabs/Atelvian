@@ -12,7 +12,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
  const vault=createIdentityVault(identityPool),foundation=createFoundationBridge(foundationPool),ops=createPostgresAdapter(operationsPool,{selectRole:true,commercialMode});
  const actions={
   'hotel.onboard':(a,p,i)=>foundation.onboard(a,i),
-  'billing.enroll':(a,p)=>foundation.enroll(a,p),
+  'billing.enroll':(a,p,i)=>foundation.enroll(a,p,i),
   'billing.get':(a,p)=>foundation.billing(a,p),
   'founder.entitlement':(a,p,i)=>{if(!commercial)throw Error('Commercial pool required');return commercial.assign(a,p,i)},
   'founder.entitlement_audit':(a,p)=>{if(!commercial)throw Error('Commercial pool required');return commercial.audit(a,p)},
