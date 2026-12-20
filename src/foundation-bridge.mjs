@@ -1,3 +1,4 @@
+import {saveDesign} from './architect-bridge.mjs';
 import {siteHistoryBridge} from './site-history-bridge.mjs';
 import {structuralHistory} from './growth-history.mjs';
 import {createHash} from 'node:crypto';
@@ -8,16 +9,16 @@ const id=x=>{if(typeof x!=='string'||!uuid.test(x))throw Error('Access denied');
 const version=x=>{if(!Number.isInteger(x)||x<0||x>=2147483647)throw Error('Invalid version');return x};
 export function createFoundationBridge(pool){
  if(!pool||typeof pool.connect!=='function')throw Error('Foundation pool required');
- async function call(actor,sql,args,enrollment=null){
+ async function call(actor,sql,args,decision=null){
   const u=id(actor?.userId),c=await pool.connect();let begun=false,committing=false,discard=false;
   try{await c.query('BEGIN');begun=true;await c.query('SET LOCAL ROLE atl_foundation_executor');await c.query("SELECT set_config('atelvian.actor_id', $1, true)",[u]);
    // Take locks in a separate statement so the READ COMMITTED snapshot
    // for the following owner and version checks includes a waiting writer.
-   if(enrollment){
+   if(decision){
     await c.query("SELECT pg_advisory_xact_lock(hashtextextended('site:'||$1::uuid::text,0))",[args[0]]);
     await c.query("SELECT pg_advisory_xact_lock(hashtextextended('entitlement:'||$1::uuid::text,0))",[args[0]]);
     // Only an in-process Studio decision can supply this read-only check.
-    if(enrollment.recheck&&await enrollment.recheck()!==true)throw Error('Review expired');
+    if(decision.recheck&&await decision.recheck()!==true)throw Error('Review expired');
    }
    const r=await c.query(sql,args);const value=r.rows[0]?.result;if(value==null)throw Error('Access denied');committing=true;await c.query('COMMIT');return value}
   catch(e){if(committing||!begun)discard=true;if(begun)try{await c.query('ROLLBACK')}catch{discard=true}throw e}finally{c.release(discard)}
@@ -40,6 +41,7 @@ export function createFoundationBridge(pool){
   return structuralHistory(p,rows);
  }
  function save(actor,p,v,spec){return call(actor,'SELECT atl_private.bridge_save_draft($1::uuid,$2::integer,$3::jsonb) AS result',[id(p),version(v),JSON.stringify(normalizeSiteSpec(spec))])}
+ function design(actor,p,input){return saveDesign(call,actor,id(p),input)}
  function enroll(actor,p,input={}){
   // Existing internal callers may still request idempotent preview enrollment.
   // Studio always submits a version-bound, expiring decision.
@@ -63,5 +65,5 @@ export function createFoundationBridge(pool){
     WHERE $2::integer IS NULL AND NOT EXISTS (SELECT 1 FROM enrolled)`,[id(p),input.version??null,guarded?new Date(input.expiresAt).toISOString():null,input.scope??'internal'],{recheck:guarded?input.recheck:null})
  }
  function billing(actor,p){return call(actor,'SELECT atl_private.meridian_get($1::uuid) AS result',[id(p)])}
- return Object.freeze({onboard,projects,teamProperties,hotel,draft,growthHistory,save,enroll,billing,...siteHistoryBridge(call,id)})
+ return Object.freeze({onboard,projects,teamProperties,hotel,draft,growthHistory,save,design,enroll,billing,...siteHistoryBridge(call,id)})
 }

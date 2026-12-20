@@ -45,11 +45,11 @@ function answer(g,w,url){
 function questions(g,w,url,csrf){
  const topics=['breakfast','checkout','location','policy','services','reception'];
  return `<div class="ask"><div><h1>${w.ask}</h1>
-  <form method="post" action="${g.base}/guest" autocomplete="off">
+  ${g.architectBack?'':`<form method="post" action="${g.base}/guest" autocomplete="off">
    <input type="hidden" name="version" value="${g.version}"><input type="hidden" name="lang" value="${g.lang}"><input type="hidden" name="csrf" value="${e(csrf)}">
    <label for="question">${w.question}</label><div class="query"><input id="question" name="question" maxlength="500" required placeholder="${w.example}" aria-describedby="privacy"><button>${w.submit}${guestIcon('arrow')}</button></div>
    <small id="privacy">${w.privacy}</small>
-  </form>${answer(g,w,url)}</div>
+  </form>`}${answer(g,w,url)}</div>
   <aside><h2>${w.suggest}</h2>${topics.map(k=>link(url('concierge',k)+'#answer',k==='reception'?w.contact:w[k])).join('')}</aside></div>`;
 }
 function content(g,w,url,csrf){
@@ -76,7 +76,7 @@ export const guideWords=lang=>({...words[lang],...titles[lang]});
 export const guideSlot=view=>({home:'hero',dining:'restaurant',services:'services',hotel:'exterior'})[view];
 export function renderGuestGuide(g,profile,csrf){
  const w=guideWords(g.lang);
- const url=(view,topic=null,lang=g.lang)=>guestURL(g.base,g.version,lang,view,topic);
+ const url=(view,topic=null,lang=g.lang)=>g.architectURL?g.architectURL(view,topic,lang):guestURL(g.base,g.version,lang,view,topic);
  const languagesList=Object.entries(languages).map(([lang,label])=>`<a href="${e(url(g.view,g.topic,lang))}" lang="${lang}" hreflang="${lang}"${g.lang===lang?' aria-current="true"':''}>${label}</a>`).join('');
  const tabbar=guestViews.map(view=>`<a href="${e(url(view))}"${view===g.view?' aria-current="page"':''}>${guestNavContent(navIcons[view],w[view])}</a>`).join('');
  const slot=guideSlot(g.view);
@@ -86,7 +86,7 @@ export function renderGuestGuide(g,profile,csrf){
  <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
  <title>${w[g.view]} · ${e(g.name)}</title><link rel="stylesheet" href="/studio/website.css"><link rel="stylesheet" href="/studio/guest.css"></head>
  <body class="${g.collection} guide"><a class="skip" href="#guide-main">${w.skip}</a>
- <div class="preview"><a lang="en" href="${g.base}">← Studio</a><span>${translate(g.lang,'preview')} · V${g.version}</span></div>
+ <div class="preview"><a lang="en" href="${e(g.architectBack??g.base)}">← ${g.architectBack?'Architect':'Studio'}</a><span>${translate(g.lang,'preview')} · V${g.version}</span></div>
  <header class="mast"><a class="identity" href="${e(url('home'))}">${logo?`<img src="${e(logo.url)}" width="${logo.width}" height="${logo.height}" alt="">`:''}${e(g.name)}</a>
  <details class="languages"><summary aria-label="${w.language} · ${languages[g.lang]}">${g.lang.toUpperCase()}</summary><div>${languagesList}</div></details></header>
  <nav class="guide-nav" aria-label="${w.info}">${tabbar}</nav>

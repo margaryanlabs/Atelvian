@@ -13,6 +13,8 @@ const label=(p,w)=>p.slug==='home'?w.home:p.title;
 const pageLink=(p,w)=>`<a class="destination" href="${e(p.href)}">${e(label(p,w))}${arrow}</a>`;
 const passage=x=>x?`<p class="passage">${e(x)}</p>`:'';
 function toolbar(v){
+ if(v.architectBack)return `<aside class="review" lang="en" aria-label="Private design preview">
+  <a href="${e(v.architectBack)}">← Architect</a><span>Design preview · V${v.version}</span></aside>`;
  if(v.historyBack)return `<aside class="review history-preview" lang="en" aria-label="Historical website preview">
   <a href="${e(v.historyBack)}">← Compare V${v.version}</a>
   <details><summary>Historical preview</summary><div><p>Saved copy and layout with currently permitted hotel data. No earlier approvals, publishing or bookings.</p>

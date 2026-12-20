@@ -1,3 +1,5 @@
+import {architectRequest} from './architect-http.mjs';
+import {architectCSS} from './architect-view.mjs';
 import {activationRequest} from './factory-activation-http.mjs';
 import {activationCSS} from './factory-activation-view.mjs';
 import {historyRequest} from './factory-history.mjs';
@@ -122,7 +124,7 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
  const facts=[['Language',dna.locale],['Currency',dna.currency],['Time zone',dna.timezone]];
  const heading='<div class="factory-heading"><div><p class="ga-kicker">PRIVATE DRAFT · VERSION '+e(draft.version)+'</p><h1>'+e(dna.name)+'</h1><p>'+e([dna.city,dna.country].filter(Boolean).join(', '))+' · '+e(dna.roomCount)+' rooms</p></div>'+
   '<div><dl>'+facts.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+e(value??'Not supplied')+'</dd></div>').join('')+'</dl>'+
-  '<div class="factory-links">'+link('#page-editor',adding?'New page':'Edit page')+link('#review','Review draft')+(canOpenOwner?link(base+'/history?version='+draft.version,'Website history'):'')+(canPrepare?link(base+'/intake','Prepare profile'):'')+(canReview?link(base+'/versions','Profile versions'):'')+link('/team/'+hotel.id,'Open hotel operations')+'</div></div></div>';
+  '<div class="factory-links">'+link('#page-editor',adding?'New page':'Edit page')+link('#review','Review draft')+link(base+'/architect?version='+draft.version+'&page='+page.slug,'Design studio')+(canOpenOwner?link(base+'/history?version='+draft.version,'Website history'):'')+(canPrepare?link(base+'/intake','Prepare profile'):'')+(canReview?link(base+'/versions','Profile versions'):'')+link('/team/'+hotel.id,'Open hotel operations')+'</div></div></div>';
  const move=(op,title,disabled)=>'<button type="submit" name="operation" value="'+op+'"'+(disabled?' disabled':'')+'>'+title+'</button>';
  const form='<section class="activation-card" id="page-editor"><h2>'+(adding?'Add a page.':'Refine your page.')+'</h2>'+
   '<form method="post" action="'+e(base+'/save')+'" class="activation-form">'+hidden('csrf',csrf)+hidden('version',draft.version)+
@@ -187,12 +189,14 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue|proposal|quality|publishing|history|activation))?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue|proposal|quality|publishing|history|activation|architect))?$/i.exec(path);
   const actor=async()=>(await application.resolveStaff(session.raw)).userId;
   const versions=/^\/studio\/project\/([a-f0-9-]{36})\/versions(?:\/([a-f0-9]{64})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(versions&&isId(versions[1]))return versionRequest({req,res,parsed,session,origin,call,actor,factoryProfiles,adoption:factoryAdoption,match:versions,send,failure,shell,redirect});
   const intakeMatch=/^\/studio\/project\/([a-f0-9-]{36})\/intake(?:\/([a-f0-9]{32})\/([a-z]+|category-(?:[0-9]|[1-3][0-9]))\.webp)?$/.exec(path);
   if(intakeMatch&&isId(intakeMatch[1]))return intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake:intakeFor(intakeMatch[1]),actor:factoryAdoption?.enabled(intakeMatch[1])?actor:null,match:intakeMatch,send,failure,shell,redirect});
+  const architect=form=>architectRequest({id:project[1],call,profiles:factoryProfiles,params:parsed.searchParams,
+   form,csrf:session.csrf,res,send,failure,redirect});
   const activation=form=>activationRequest({id:project[1],call,profiles:factoryProfiles,params:parsed.searchParams,
    form,csrf:session.csrf,res,send,failure,redirect});
   const history=form=>historyRequest({id:project[1],call,profiles:factoryProfiles,params:parsed.searchParams,
@@ -234,6 +238,11 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }catch{return failure(403,'Guest guide unavailable.')}
   };
   if(req.method==='GET'){
+   if(path==='/studio/architect.css'){
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
+    return res.end(architectCSS);
+   }
+   if(project?.[2]?.toLowerCase()==='/architect'&&isId(project[1]))return architect(null);
    if(path==='/studio/activation.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
     return res.end(activationCSS);
@@ -355,7 +364,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     return failure(404,'Page not found.');
    }catch{return failure(403,'Project unavailable.')}
   }
-  if(req.method!=='POST'||(path!=='/studio/create'&&!(['/save','/report','/sections','/guest','/revenue','/publishing','/history','/activation'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
+  if(req.method!=='POST'||(path!=='/studio/create'&&!(['/save','/report','/sections','/guest','/revenue','/publishing','/history','/activation','/architect'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
   if(req.headers.origin!==origin)return failure(403,'Request not authorized.');
   if((req.headers['content-type']??'').split(';')[0]!=='application/x-www-form-urlencoded')return failure(415,'Use the studio form.');
   try{
@@ -366,6 +375,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     const r=await call('hotel.onboard',null,parseCreation(f));if(!isId(r?.property?.id)||r.state!=='private_draft')throw Error('Creation not confirmed');
     return redirect('/studio/project/'+r.property.id);
    }
+   if(project[2]?.toLowerCase()==='/architect')return architect(f);
    if(project[2]?.toLowerCase()==='/activation')return activation(f);
    if(project[2]?.toLowerCase()==='/history')return history(f);
    if(project[2]?.toLowerCase()==='/publishing')return publishing(f);
