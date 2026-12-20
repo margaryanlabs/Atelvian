@@ -21,6 +21,9 @@ module.exports=function viewportCapture(page,output,selector){
       const b=el.getBoundingClientRect();
       if(b.height<43.9||b.width<43.9||b.left< -1||b.right>innerWidth+1)problems.push([el.tagName,el.textContent.slice(0,45),b.width,b.height]);
      }
+     for(const step of document.querySelectorAll('.command-progress small')){
+      if(step.getClientRects().length>1)problems.push(['wrapped step',step.textContent]);
+     }
      if([...document.links].some(a=>a.origin!==location.origin))problems.push('external');
      if(document.querySelector('img:not([alt])'))problems.push('alt');
     }

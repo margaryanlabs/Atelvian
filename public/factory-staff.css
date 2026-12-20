@@ -39,15 +39,17 @@ select,button{background:transparent;border:1px solid var(--line);border-radius:
 select{width:100%;background:var(--mj-canvas-paper)}
 button{background:var(--primary);color:var(--on);border-color:transparent;padding-inline:1.3rem}
 button:hover{text-decoration:underline;text-underline-offset:.25rem}
-.command-progress{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
-.command-progress li{flex:1 1 3.8rem;border-top:2px solid var(--line);padding-top:.3rem}
+.command-progress{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem}
+.command-progress li{flex:1 0 max-content;overflow-wrap:normal;border-top:2px solid var(--line);padding-top:.3rem}
 .command-progress .command-reached{border-color:currentColor}
 .command-progress span{display:none}
 .command-progress [aria-current]{font-weight:bold}
 .command-progress small{font-size:.83rem}
 .job:has(.command-progress){grid-template-columns:1fr 1.6fr .95fr}
 .empty,.pager,.note{padding-top:1.65rem}
-.note{font-size:.93rem}
+.note{font-size:.92rem;padding:0 0 1.25rem;max-width:none}
+.eligibility{text-align:right}
+.personal .tools{margin-left:auto}
 footer{padding-block:2.5rem}
 @media(max-width:60rem){
  .job,.job:has(.command-progress){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -59,10 +61,17 @@ footer{padding-block:2.5rem}
 }
 @media(max-width:39rem){
  .heading{padding-bottom:.75rem}
+ .eligibility{text-align:left}
+ .personal .queue-nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5rem),1fr))}
+ .personal .queue-nav a{flex-direction:column-reverse;align-items:start;gap:.15rem}
+ .personal .heading{display:block}
+ .personal .tools{width:auto;margin:0}
+ .personal .tools a:last-child{border:none;padding:0;text-decoration:underline}
+ .personal .context{font-size:.9rem}
  h1{font-size:clamp(2.5rem,10.3vw,3.5rem)}
  .tools{justify-content:space-between;width:100%;gap:.5rem}
  .context,.tools a{font-size:.94rem}
- .queue-nav,.services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem 1rem}
+ .queue-nav,.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr));gap:.4rem 1rem}
  .queue-nav{margin-top:1.35rem;padding:.75rem 1rem}
  .queue-nav a{font-size:.9rem;justify-content:space-between;line-height:1.25}
  .queue-nav span{font-size:1.4rem}

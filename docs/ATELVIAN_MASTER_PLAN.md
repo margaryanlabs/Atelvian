@@ -130,3 +130,7 @@ Generate a private guest experience from the current property, collection and ap
 ## SOV-05 · G14 owner acceptance
 
 Generate the private owner view from Hotel DNA, saved SiteSpec, current grants and owner-authorized operating data. Verify role scope at read time. Keep room registration distinct from declared capacity, confirmed balances distinct from revenue, and private page approvals distinct from publication. Preserve the existing growth report. Exercise empty, populated, filtered and withdrawn states without issuing guest credentials or changing operations. G15 staff, G16 growth, G17 economics, G18 scenarios, subsequent GENESIS work and the broader Hotel Command, SOV-12 and SOV-24A contracts remain in force.
+
+## SOV-05 · G15 staff acceptance
+
+Generate a read-only studio view from the saved hotel design and authorized team queue. Preserve separate staff and guest sessions. Reuse UNITY and FLOW for assignment, acceptance, service and completion. Verify department isolation, version conflicts, privacy blocking and guest-visible results using disposable fixtures. Retain G16 growth, G17 economics, G18–24, G20 device acceptance and all earlier requirements. SOV-13 retains staffing schedules, issue reporting, handoff, notifications, persistence and broader operational acceptance. Shared permissions and entitlements stay under SOV-24A.

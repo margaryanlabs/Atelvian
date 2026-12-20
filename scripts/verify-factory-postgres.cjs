@@ -316,7 +316,7 @@ async function exercise({id,db}){
     input:`INSERT INTO atl_private.memberships(org_id,user_id,property_id,role)
      SELECT org_id,'${actor.userId}',id,'${role}' FROM atl_private.properties WHERE id='${propertyId}';`});
   }
-  await require('./verify-factory-staff.cjs')({application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url});
+  await require('./verify-factory-staff.cjs')({application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url,reopen:()=>createPersistentApplication(pools)});
   await application.revokeSession(manager.session.token);
   assert.equal((await reviewer.request.get(versions)).status(),403);
   await page.check('[name=confirm]');
@@ -331,10 +331,11 @@ async function exercise({id,db}){
   const review=await (await page.request.get(url+'/profile')).text();
   assert.match(review,/qa-signature@example.org/);
   assert.doesNotMatch(review,/proposed@example.org|winter garden|GEL 610/);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',currentPhoto])assert.equal((await other.page.request.get(path)).status(),403);
   await require('./verify-factory-sections.cjs')({page,other:other.page,origin,url,get,fixture});
   await require('./verify-factory-guest.cjs')({page,other:other.page,url,origin,get,fixture});
   const current=await get('site.get');
+  assert.equal((await page.request.get(url+'/staff?version='+before.version)).status(),409);
   assert.equal((await page.request.get(url+'/owner?version='+before.version)).status(),409);
   await page.goto(url+'/owner?version='+current.version);
   assert.equal(await page.locator('.balances').count(),1);
@@ -344,7 +345,7 @@ async function exercise({id,db}){
   assert.deepEqual(await get('site.get'),current);
   console.log('PASS · G14 · stale dashboard denied, withdrawn profile photo omitted, unchanged SiteSpec');
   await application.revokeSession(session.token);
-  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
+  for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
   console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, bilingual story, amenities, category photo and copy, logo, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');
  }finally{

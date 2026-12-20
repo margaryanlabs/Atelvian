@@ -36,7 +36,7 @@ export function staffQueue(propertyId,data,params=new URLSearchParams(),draft=nu
  const selected=staffSelection(params,draft?.version);
  if(selected.status!==200)return selected;
  const {kind,queue}=selected;
- const workers=management&&!preview?data.workers:[];
+ const workers=management?data.workers:[];
  check(Array.isArray(workers));
  const departments={housekeeping:[],maintenance:[]};
  for(const w of workers){
@@ -57,13 +57,13 @@ export function staffQueue(propertyId,data,params=new URLSearchParams(),draft=nu
   totals[group]++;
   if(queue!=='all'&&queue!==group)continue;
   const row={room:t.room,kind:t.kind,status:t.status,group};
-  if(!preview){
-   if(management&&t.status==='requested'){
-    const department=t.kind==='maintenance'?'maintenance':'housekeeping';
-    Object.assign(row,{id:t.id,version:t.version,department,choices:departments[department]});
-   }else if(!management&&Object.hasOwn(next,t.status)){
-    Object.assign(row,{id:t.id,version:t.version,advance:next[t.status]});
-   }
+  if(management&&t.status==='requested'){
+   row.department=t.kind==='maintenance'?'maintenance':'housekeeping';
+   const team=departments[row.department];
+   if(preview)row.eligible=team.length;
+   else Object.assign(row,{id:t.id,version:t.version,choices:team});
+  }else if(!management&&Object.hasOwn(next,t.status)){
+   Object.assign(row,{id:t.id,version:t.version,advance:next[t.status]});
   }
   tasks.push(row);
  }

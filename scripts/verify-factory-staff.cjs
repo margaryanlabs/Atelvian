@@ -4,7 +4,7 @@ const {randomBytes}=require('node:crypto');
 const {mkdir}=require('node:fs/promises');
 const viewport=require('./factory-viewport.cjs');
 
-module.exports=async function verifyStaff({application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url}){
+module.exports=async function verifyStaff({application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url,reopen}){
  const output=process.env.FACTORY_STAFF_QA;
  if(output)await mkdir(output,{recursive:true});
  const call=(action,input={})=>application.execute(session.token,{action,propertyId,input});
@@ -92,24 +92,33 @@ module.exports=async function verifyStaff({application,session,manager,worker,te
  assert.doesNotMatch(await own.content(),/Website Studio|Owner overview|GEL|qa-signature@example.org|name="workerId"/);
  await technician.page.goto(team);
  assert.equal(await technician.page.locator('.job').count(),0);
+ assert.equal(await own.locator('.command-progress [aria-current=step]').innerText(),'Assigned');
  await ownSnap.capture('assigned');
  await press(own,'Accept task');
  await press(guest,'Turn on');
  await press(own,'Start service',409);
- await click(own,'Return to queue ↗');
+ await click(own,'Return to queue');
  await press(guest,'Turn off');
  await press(own,'Start service');
  await ownSnap.capture('working');
  await press(own,'Complete service');
  await ownSnap.capture('completed');
+ await own.setViewportSize({width:320,height:700});
+ await own.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+ assert.equal(await own.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  await guest.reload();
  assert.match(await guest.locator('main').innerText(),/Completed/);
  await guest.selectOption('select[name=rating]','5');
  await press(guest,'Send rating');
  assert.equal((await guestCall('guest.view')).requests.find(r=>r.id===cleaning.id).rating,5);
+ const restored=await reopen().execute(worker.session.token,{propertyId,action:'task.workspace'});
+ assert.equal(restored.scope,'assigned_tasks');
+ assert.deepEqual(restored.tasks.map(t=>t.status),['completed']);
  await page.reload();
  assert.equal(await page.locator('.job.history').count(),1);
  assert.equal((await call('owner.snapshot')).pulse.summary.completed,1);
+ await page.goto(team);
+ await page.setViewportSize({width:320,height:700});
  await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  assert.deepEqual(await call('site.get'),before);

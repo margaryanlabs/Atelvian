@@ -86,7 +86,7 @@ export function createUnity({application,resolveStaffSession,resolveGuestSession
    res.writeHead(303,{Location:guest?path:staffURL(p,selection)});res.end();
   }catch{
    if(guest)return fail(409,'Your request could not be completed.');
-   return send(409,page('Check service status','<h1>Update not confirmed.</h1><p>Refresh the queue to check the current assignment, status and room access before trying again.</p>'+link(staffURL(p,selection),'Return to queue')));
+   return send(409,page('Check service status','<h1>Update not confirmed.</h1><p>Refresh the queue to check the current assignment, status and room access before trying again.</p>'+'<a class="ga-link" href="'+e(staffURL(p,selection))+'">Return to queue</a>'));
   }
  };
 }

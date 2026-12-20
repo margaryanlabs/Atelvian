@@ -7,11 +7,12 @@ export const staffCSS=websiteThemeCSS()+'\n'+await readFile(new URL('../public/f
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label)=>`<a href="${e(url)}">${e(label)}</a>`;
 const filter=(href,label,current,count)=>`<a href="${e(href)}"${current?' aria-current="page"':''}>${e(label)}${count===undefined?'':` <span>${count}</span>`}</a>`;
-const queues={all:'All tasks',waiting:'Unassigned',active:'Under way',history:'History'};
+const queues={all:'All tasks',waiting:'Unassigned',active:'Active',history:'History'};
 
 function controls(t,path,csrf,form){
+ const department=t.department==='maintenance'?'Maintenance':'Housekeeping';
+ if(t.eligible!==undefined)return `<p class="eligibility">${department} · ${t.eligible} eligible ${t.eligible===1?'member':'members'}</p>`;
  if(t.choices){
-  const department=t.department==='maintenance'?'Maintenance':'Housekeeping';
   if(!t.choices.length)return `<p>No eligible ${department.toLowerCase()} staff available.</p>`;
   const options=t.choices.map((id,i)=>`<option value="${e(id)}">${department} · Member ${i+1}</option>`).join('');
   const select=`<label><span class="sr">Team member for ${e(kinds[t.kind])}, room ${e(t.room)}</span><select name="workerId" required><option value="">Choose team member</option>${options}</select></label>`;
@@ -33,10 +34,10 @@ export function renderStaff(v,{csrf,form,studioAccess=false,teamEnabled=false}={
  const scope=preview?'Staff preview':management?'Service coordination':'My assignments';
  const actions=v.rows.map((t,i)=>{
   const title='service-'+i;
-  const control=preview?'':controls(t,current,csrf,form);
+  const control=controls(t,current,csrf,form);
   return `<article class="job ${t.group}" aria-labelledby="${title}">
    <div class="subject"><h2 id="${title}"><span>Room ${e(t.room)}</span>${kinds[t.kind]}</h2></div>
-   <div class="state"><p>${stages[t.status]}</p>${serviceProgress(t.status)}</div>
+   <div class="state">${serviceProgress(t.status)||'<p>'+stages[t.status]+'</p>'}</div>
    ${control?`<div class="control">${control}</div>`:''}</article>`;
  }).join('');
  const empty=queue!=='all'||kind!=='all'?`No tasks match these filters. ${link(url({queue:'all',kind:'all'}),'Clear filters')}`:
@@ -46,15 +47,15 @@ export function renderStaff(v,{csrf,form,studioAccess=false,teamEnabled=false}={
  const hasAssignment=!preview&&management&&v.rows.some(r=>r.choices?.length);
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex,nofollow"><title>${scope} · ${e(v.name)}</title><link rel="stylesheet" href="${path}"></head>
- <body class="${v.collection}"><a class="skip" href="#tasks">Skip to tasks</a>
+ <body class="${v.collection} ${management?'coordination':'personal'}"><a class="skip" href="#tasks">Skip to tasks</a>
  <header>${link(preview?base:'/team',preview?'← Studio':'← Your team')}<span>${preview?'Private preview · V'+v.version:'ATELVIAN · Staff'}</span></header>
  <main><div class="heading"><div><p class="eyebrow">${scope}</p><h1>${e(v.name)}</h1></div>
  <div class="tools">${switcher}${link(current,'Refresh')}</div></div>
- <p class="context">${preview?'Read only. Assignments are managed in the team workspace.':management?'Service requests across this property.':'Only tasks assigned to you are shown.'} ${v.limited?'Showing the latest 500 authorized tasks. ':''}Refresh for updates.</p>
+ <p class="context">${preview?'Read only. Assignments are managed in the team workspace.':management?'Service requests across this property.':'Only your assigned tasks appear here.'} ${v.limited?'Showing the latest 500 authorized tasks. ':''}Refresh for updates.</p>
  <nav class="queue-nav" aria-label="Task status">${group}</nav>
  <nav class="services" aria-label="Service type">${services}</nav>
+ ${hasAssignment?'<p class="note">Confirm the member number before assigning. Numbers follow the current department list. Verified names are unavailable.</p>':''}
  <section id="tasks" tabindex="-1" aria-label="Service tasks">${actions||`<p class="empty">${empty}</p>`}</section>
  ${v.pages>1?`<nav class="pager" aria-label="Task pages">${previous}<span>Page ${v.page} of ${v.pages}</span>${following}</nav>`:''}
- ${hasAssignment?'<p class="note">Member numbers follow the current department list. Confirm the team member before assigning. Verified names are unavailable.</p>':''}
  </main><footer>${e(v.name)} · Private workspace</footer></body></html>`;
 }
