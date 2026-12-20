@@ -96,3 +96,9 @@ The comparison uses one full-width band in the collection's primary colour. Read
 ## G23 Private activation
 
 Keep the hotel name beside the plan state. For an eligible preview, put the explicit owner decision before the photograph in source order. Prefer the approved interior photograph and use the current hero only if needed. Preserve a text-only version when neither is available. Keep a capacity conflict beside the status, above photography on compact screens. Show hotel size and plan limit on separate lines, alongside hotel-local expiry dates. The secondary view separates hotel records from independent operator checks. Use the shared G21 decision controls, G12 collection tokens and native disclosures. [Before and after](VISUAL_ACCEPTANCE.md#genesis-private-activation).
+
+## SOV-06 · Private Design studio
+
+The [authored recipe index](ARCHITECT.md#authored-recipes) is the shared source for Studio and website color roles. Reserve accent for decoration. Validate paper and ink plus primary and its foreground at 4.5:1 or better. The private trial uses the hotel’s approved image roles and focus metadata. Missing photos leave a typographic opening. Website and guide share the selected collection while preserving the guest navigation, language and content rules.
+
+Use one compact selector, a website opening and a guide with aligned captions. At tablet widths put the document links below their titles. At 41rem and below use one reading column. Position the cover first when a split cannot fit. The full document controls remain keyboard links. Motion is optional and CSS-only. Keep the owner decision on a separate page with old and proposed values. [Visual comparison](VISUAL_ACCEPTANCE.md#architect-design-studio).

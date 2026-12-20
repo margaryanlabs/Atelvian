@@ -1,13 +1,15 @@
 import {randomUUID} from 'node:crypto';
 import {applyPageEdit,normalizeSiteSpec,inspectSite} from './site-spec.mjs';
+export function architectChange(draft,command){
+ if(command?.type==='edit_page')return applyPageEdit(draft,command.slug,command.patch);
+ if(command?.type==='change_collection')return normalizeSiteSpec({...draft,collection:command.collection});
+ throw Error('Unsupported Architect command');
+}
 export function createArchitect({foundation,id=randomUUID,now=Date.now}){
  const proposals=new Map();
  function propose(actor,p,{version,command}){
   const draft=foundation.getDraft(actor,p);if(!draft||draft.version!==version)throw Error('Version conflict');
-  let next;
-  if(command?.type==='edit_page')next=applyPageEdit(draft,command.slug,command.patch);
-  else if(command?.type==='change_collection')next=normalizeSiteSpec({...draft,collection:command.collection});
-  else throw Error('Unsupported Architect command');
+  const next=architectChange(draft,command);
   const pr={id:id(),propertyId:p,proposer:actor.userId,baseVersion:version,before:normalizeSiteSpec(draft),after:next,inspection:inspectSite(next),state:'pending',expiresAt:now()+900000};
   proposals.set(pr.id,pr);return structuredClone(pr)
  }

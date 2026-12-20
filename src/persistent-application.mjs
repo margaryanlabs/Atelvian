@@ -27,6 +27,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'site.get':(a,p)=>foundation.draft(a,p),
   'site.history':(a,p,i)=>foundation.history(a,p,i),
   'site.compare':(a,p,i)=>foundation.compare(a,p,i),
+  'site.design':(a,p,i)=>foundation.design(a,p,i),
   'site.restore':(a,p,i)=>foundation.restore(a,p,i),
   'growth.history':(a,p)=>foundation.growthHistory(a,p),
   'site.save':(a,p,i)=>foundation.save(a,p,i.version,i.spec),

@@ -1,3 +1,4 @@
+import {websiteNavigation} from './theme-manifest.mjs';
 import {words} from './factory-property-language.mjs';
 import {readFile} from 'node:fs/promises';
 import {collections} from './collections.mjs';
@@ -12,6 +13,8 @@ const label=(p,w)=>p.slug==='home'?w.home:p.title;
 const pageLink=(p,w)=>`<a class="destination" href="${e(p.href)}">${e(label(p,w))}${arrow}</a>`;
 const passage=x=>x?`<p class="passage">${e(x)}</p>`:'';
 function toolbar(v){
+ if(v.architectBack)return `<aside class="review" lang="en" aria-label="Private design preview">
+  <a href="${e(v.architectBack)}">← Architect</a><span>Design preview · V${v.version}</span></aside>`;
  if(v.historyBack)return `<aside class="review history-preview" lang="en" aria-label="Historical website preview">
   <a href="${e(v.historyBack)}">← Compare V${v.version}</a>
   <details><summary>Historical preview</summary><div><p>Saved copy and layout with currently permitted hotel data. No earlier approvals, publishing or bookings.</p>
@@ -48,10 +51,14 @@ function brand(v,profile,home){
  const logo=slotPhoto(profile,'logo');
  return `<a class="identity" href="${e(home.href)}">${logo?`<img src="${e(logo.url)}" alt="" width="${logo.width}" height="${logo.height}">`:''}${e(v.name)}</a>`;
 }
+export function navigationFor(v){
+ const w=words[v.locale]??words.en;
+ return websiteNavigation(v.pages,p=>label(p,w));
+}
 function header(v,profile,w){
  const home=v.pages.find(p=>p.slug==='home')??v.pages[0];
  const nav=`<nav aria-label="${w.menu}">${v.pages.map(p=>`<a href="${e(p.href)}"${p===v.current?' aria-current="page"':''}>${e(label(p,w))}</a>`).join('')}</nav>`;
- return `<header class="mast${v.pages.length>5||v.pages.some(p=>label(p,w).length>25)?' extended':''}">
+ return `<header class="mast${navigationFor(v)==='menu'?' extended':''}">
   ${brand(v,profile,home)}${nav}
   <details class="menu"><summary>${w.menu}</summary>${nav}</details></header>`;
 }

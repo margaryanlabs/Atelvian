@@ -485,3 +485,38 @@ On the [first trial layout at 320px](sovereign-05/activation/trial-before-320.jp
 [PostgreSQL and Chromium](sovereign-05/activation/postgres-studio.txt) exercised all ten states at the seven sizes above and 1920×1080, 1024×768, 673×841, 360×740 and 844×390. The trial term elapsed under the database clock. The keyboard confirmation used double root text size at 320px. [Studio](sovereign-05/activation/studio.json) exercised both views with three synthetic hotel identities and enlarged text. 344px and 720px approximate Fold cover and inner displays. Physical devices, WebKit, independent visual approval and a real prepared-assets session remain open.
 
 Reproduce with `ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE FACTORY_ACTIVATION_QA=/private/output node scripts/verify-factory-postgres.cjs` using a private writable directory, then `node scripts/verify-studio-browser.cjs`. No real permissions, agreement, payment or destination were used. The extra [public cover check](sovereign-05/activation/cover.txt) exercised ten pointer-driven cycles of three themes and six pages on the local flagship after a 344px automated selection failure.
+
+## ARCHITECT Design studio
+
+[Draft #49](https://github.com/margaryanlabs/Atelvian/pull/49) · 9c34f05 → 096a445 · [Scope and reproduction](ARCHITECT.md)
+
+**Before and after.** Baseline is the bound editor from #48. Entry is the same Juniper Court V5 project after adding Design studio. Compare the project name, contact-free summary, page tabs, image and editing controls. At 1280 px the extra link fits the existing toolbar and preserves the image and field positions. There was no paired studio in #48. Signature shows the new saved view. Panorama uses Alpine, Reverse uses Metropolitan and Gallery shows Heritage with a Russian guide. All photographs are local fixture material.
+
+| Viewport | Baseline | Entry | Signature | Panorama | Reverse |
+| --- | --- | --- | --- | --- | --- |
+| 1440×960 | [Baseline](sovereign-06/architect/baseline-1440.jpg) | [Entry](sovereign-06/architect/entry-1440.jpg) | [Signature](sovereign-06/architect/signature-1440.jpg) | [Panorama](sovereign-06/architect/panorama-1440.jpg) | [Reverse](sovereign-06/architect/reverse-1440.jpg) |
+| 1280×800 | [Baseline](sovereign-06/architect/baseline-1280.jpg) | [Entry](sovereign-06/architect/entry-1280.jpg) | [Signature](sovereign-06/architect/signature-1280.jpg) | [Panorama](sovereign-06/architect/panorama-1280.jpg) | [Reverse](sovereign-06/architect/reverse-1280.jpg) |
+| 768×1024 | [Baseline](sovereign-06/architect/baseline-768.jpg) | [Entry](sovereign-06/architect/entry-768.jpg) | [Signature](sovereign-06/architect/signature-768.jpg) | [Panorama](sovereign-06/architect/panorama-768.jpg) | [Reverse](sovereign-06/architect/reverse-768.jpg) |
+| 720×900 | [Baseline](sovereign-06/architect/baseline-720.jpg) | [Entry](sovereign-06/architect/entry-720.jpg) | [Signature](sovereign-06/architect/signature-720.jpg) | [Panorama](sovereign-06/architect/panorama-720.jpg) | [Reverse](sovereign-06/architect/reverse-720.jpg) |
+| 390×844 | [Baseline](sovereign-06/architect/baseline-390.jpg) | [Entry](sovereign-06/architect/entry-390.jpg) | [Signature](sovereign-06/architect/signature-390.jpg) | [Panorama](sovereign-06/architect/panorama-390.jpg) | [Reverse](sovereign-06/architect/reverse-390.jpg) |
+| 344×882 | [Baseline](sovereign-06/architect/baseline-344.jpg) | [Entry](sovereign-06/architect/entry-344.jpg) | [Signature](sovereign-06/architect/signature-344.jpg) | [Panorama](sovereign-06/architect/panorama-344.jpg) | [Reverse](sovereign-06/architect/reverse-344.jpg) |
+| 320×700 | [Baseline](sovereign-06/architect/baseline-320.jpg) | [Entry](sovereign-06/architect/entry-320.jpg) | [Signature](sovereign-06/architect/signature-320.jpg) | [Panorama](sovereign-06/architect/panorama-320.jpg) | [Reverse](sovereign-06/architect/reverse-320.jpg) |
+
+**Review and decision.** Website and Guide are the full private documents reached from Gallery. Review shows a profile-bound collection change restricted to preview. Decision is a separate disposable PostgreSQL hotel with a current plan, showing an authorized layout change at V20. The checkbox is initially clear.
+
+| Viewport | Gallery | Website | Guide | Review | Decision |
+| --- | --- | --- | --- | --- | --- |
+| 1440×960 | [Gallery](sovereign-06/architect/gallery-1440.jpg) | [Website](sovereign-06/architect/website-1440.jpg) | [Guide](sovereign-06/architect/guide-1440.jpg) | [Review](sovereign-06/architect/review-1440.jpg) | [Decision](sovereign-06/architect/decision-1440.jpg) |
+| 1280×800 | [Gallery](sovereign-06/architect/gallery-1280.jpg) | [Website](sovereign-06/architect/website-1280.jpg) | [Guide](sovereign-06/architect/guide-1280.jpg) | [Review](sovereign-06/architect/review-1280.jpg) | [Decision](sovereign-06/architect/decision-1280.jpg) |
+| 768×1024 | [Gallery](sovereign-06/architect/gallery-768.jpg) | [Website](sovereign-06/architect/website-768.jpg) | [Guide](sovereign-06/architect/guide-768.jpg) | [Review](sovereign-06/architect/review-768.jpg) | [Decision](sovereign-06/architect/decision-768.jpg) |
+| 720×900 | [Gallery](sovereign-06/architect/gallery-720.jpg) | [Website](sovereign-06/architect/website-720.jpg) | [Guide](sovereign-06/architect/guide-720.jpg) | [Review](sovereign-06/architect/review-720.jpg) | [Decision](sovereign-06/architect/decision-720.jpg) |
+| 390×844 | [Gallery](sovereign-06/architect/gallery-390.jpg) | [Website](sovereign-06/architect/website-390.jpg) | [Guide](sovereign-06/architect/guide-390.jpg) | [Review](sovereign-06/architect/review-390.jpg) | [Decision](sovereign-06/architect/decision-390.jpg) |
+| 344×882 | [Gallery](sovereign-06/architect/gallery-344.jpg) | [Website](sovereign-06/architect/website-344.jpg) | [Guide](sovereign-06/architect/guide-344.jpg) | [Review](sovereign-06/architect/review-344.jpg) | [Decision](sovereign-06/architect/decision-344.jpg) |
+| 320×700 | [Gallery](sovereign-06/architect/gallery-320.jpg) | [Website](sovereign-06/architect/website-320.jpg) | [Guide](sovereign-06/architect/guide-320.jpg) | [Review](sovereign-06/architect/review-320.jpg) | [Decision](sovereign-06/architect/decision-320.jpg) |
+
+**Inspection.** The first desktop pilot left an empty strip below the split image. The revised image fills the opening down to the bottom of the adjacent guide. On the 720 px pilot the second caption wrapped, pushing its photograph down. Stacked caption links and shared grid tracks align both headings and previews. The browser now checks both positions. On a narrow cover the previews follow one another, with the website first. The 320 px Russian guide keeps its five navigation choices. On narrow screens the user must scroll past the form to reach the paired content. The compact study intentionally crops imagery and shortens long passages. Inspect the full documents for complete content.
+
+**Local scope.** Synthetic TLS Studio in Chromium, reduced motion. The 12-size sweep also includes 1920×1080, 1024×768, 673×841, 360×740 and 844×390. Three hotels, all twelve collections, EN/RU/KA/HY guide selections, doubled text at 320 px, keyboard navigation and denied access after invitation withdrawal. Cover and open Fold dimensions are emulations. WebKit, real hardware, motion comfort, independent visual acceptance and timed owner use remain open.
+
+* [Studio](sovereign-06/architect/studio.json) and [isolated PostgreSQL](sovereign-06/architect/postgres-studio.txt)
+* [Public Chromium](sovereign-06/architect/public.json) and [344 px cover repeat](sovereign-06/architect/cover.txt) via `node scripts/verify-flagship-cover.cjs`. The earlier intermittent G23 selection failure did not reproduce. Its cause remains unknown.
