@@ -287,7 +287,13 @@ async function run(){
    packet:{propertyId,paid:{propertyId,targets:{maxCpa:12},customers:{newCustomers:2,allAcquisitionCosts:40},
     snapshot:{...samplePeriod,id:'private-ref',period_start:'2025-02-01',period_end:'2025-02-28'},
     history:[{propertyId,snapshot:{...samplePeriod,id:'earlier',period_start:'2025-01-01',period_end:'2025-01-31'}}]}}}]);
-  studio=createPrivateStudio({origin,application,factoryProfiles,growthEvidence:p=>evidence?.(p),newRequestId:randomUUID,resolveSession:async()=>({raw:'x'.repeat(43),csrf:'y'.repeat(43)})});
+  const {createFactoryPublishing}=await import('../src/factory-publishing.mjs');
+  const releaseRoot=join(dir,'journal');
+  for(const hotel of projects)await mkdir(join(releaseRoot,hotel.id),{recursive:true,mode:0o700});
+  const factoryPublishing=createFactoryPublishing({root:releaseRoot,propertyIds:projects.map(h=>h.id),now:()=>now});
+  const ownerId=randomUUID();
+  application.resolveStaff=async()=>({userId:ownerId});
+  studio=createPrivateStudio({origin,application,factoryProfiles,factoryPublishing,growthEvidence:p=>evidence?.(p),newRequestId:randomUUID,resolveSession:async()=>({raw:'x'.repeat(43),csrf:'y'.repeat(43)})});
   const external=[];
   page.on('request',req=>{if(new URL(req.url()).origin!==origin)external.push(req.resourceType())});
   const sources=[];
@@ -417,6 +423,20 @@ async function run(){
     assert.doesNotMatch(content,/audit-token|private-ref|@example.org|Professional/);
     for(const [j,other] of projects.entries())if(i!==j)assert.ok(!content.includes(other.dna.name));
     if(view==='evidence')await page.locator('summary').press('Enter');
+    for(const width of [1440,1280,768,720,390,344,320]){
+     await page.setViewportSize({width,height:880});
+     await check();
+    }
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+    await check();
+   }
+   for(const view of ['overview','checks','history']){
+    await page.goto(url+'/publishing?version='+snapshot.version+'&view='+view);
+    assert.equal(await page.locator('body.publishing.'+snapshot.collection).count(),1);
+    const content=await page.locator('main').textContent();
+    assert.ok(content.includes(hotel.dna.name));
+    assert.equal(await page.locator('form').count(),0);
+    for(const [j,other] of projects.entries())if(i!==j)assert.ok(!content.includes(other.dna.name));
     for(const width of [1440,1280,768,720,390,344,320]){
      await page.setViewportSize({width,height:880});
      await check();
@@ -623,7 +643,7 @@ async function run(){
   for(const path of sources)assert.equal((await page.request.get(origin+path)).status(),404);
   assert.deepEqual(external,[]);
   assert.deepEqual(failures,[]);
-  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,qualityViews:4,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
+  console.log(JSON.stringify({browser:browser.version(),fixtureDrafts:projects.length,websiteCollections:12,guestLocales:4,growthViews:5,qualityViews:4,publishingViews:3,proposalViews:2,revenueViews:5,ownerViews:3,staffPreviews:projects.length,coverTextScale:2,automatedFormMs:durations}));
  }finally{
   await browser?.close();
   server?.close();

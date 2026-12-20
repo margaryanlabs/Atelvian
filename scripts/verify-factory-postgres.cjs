@@ -101,7 +101,12 @@ async function exercise({id,db}){
    input:`INSERT INTO atl_private.memberships(org_id,user_id,property_id,role)
     SELECT org_id,'${manager.userId}',id,'manager' FROM atl_private.properties WHERE id='${propertyId}';`});
   const factoryAdoption=createFactoryAdoption({intakeRoot,outputRoot,bindings:[{propertyId,reviewerIds:[manager.userId]}]});
-  studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption});
+  const {createFactoryPublishing}=await import('../src/factory-publishing.mjs');
+  const releaseRoot=join(root,'releases');
+  await mkdir(join(releaseRoot,propertyId),{recursive:true,mode:0o700});
+  const factoryPublishing=createFactoryPublishing({root:releaseRoot,propertyIds:[propertyId]});
+  const firstReview=structuredClone(fixture.review);
+  studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
   await page.reload();
   await page.getByRole('link',{name:'Prepare profile'}).click();
   await page.getByRole('link',{name:'Contacts'}).click();
@@ -313,6 +318,11 @@ async function exercise({id,db}){
   await require('./verify-factory-revenue.cjs')({application,session,manager,other,propertyId,page:await page.context().newPage(),url,get});
   await require('./verify-factory-proposal.cjs')({manager,other,page:await page.context().newPage(),url,get,fixture});
   await require('./verify-factory-quality.cjs')({manager,other,page:await page.context().newPage(),url,get,fixture});
+  const publishing=url+'/publishing?version='+before.version;
+  for(const account of [manager,other]){
+   assert.equal((await account.page.request.get(publishing)).status(),403);
+  }
+  assert.doesNotMatch(await (await manager.page.request.get(url+'/quality?version='+before.version)).text(),/href="[^"]*publishing/);
   await require('./verify-factory-growth.cjs')({manager,other,propertyId,application,url,get});
   const worker=await owner(),technician=await owner();
   for(const [actor,role] of [[worker,'housekeeping'],[technician,'maintenance']]){
@@ -401,7 +411,10 @@ async function exercise({id,db}){
   assert.ok(totals(revenueBefore)>0);
   assert.equal(totals(revenueAfter),totals(revenueBefore));
   console.log('PASS · G17 · 501 additional requests leave confirmed totals intact beyond the 500-row owner preview');
+  await require('./verify-factory-publishing.cjs')({page:await page.context().newPage(),other,url,origin,get,save,
+   property,fixture,firstReview,factoryProfiles});
   await application.revokeSession(session.token);
+  assert.equal((await page.request.get(publishing)).status(),403);
   for(const path of [url+'/intake',url+'/profile',url+'/sections',url+'/website?page=home&version=12',url+'/guest?version=12',url+'/owner?version=12',url+'/staff?version=12',url+'/growth?version=12',url+'/revenue?version=12',url+'/proposal?version=12',url+'/quality?version=12',currentPhoto])assert.equal((await page.request.get(path)).status(),403);
   await application.revokeSession(other.session.token);
   console.log('PASS · persistent studio · three synthetic identities · onboarding, email, WebP, room and service, inactive assembly, draft verification, manager acceptance, bilingual story, amenities, category photo and copy, logo, two revisions, rollback, baseline reset, withdrawal, unchanged proof, owner boundary and revoked session');

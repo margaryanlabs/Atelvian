@@ -66,7 +66,7 @@ function evidence(v,template){
  '<p>A matching private profile is required for a review record.</p>'}
  <p>Operator observations never authorize publication, outreach, payments or activation.</p></section>`;
 }
-export function renderQuality(v,selection,profile,owner,template){
+export function renderQuality(v,selection,profile,owner,template,publishing=null){
  const {view,filter}=selection;
  const url=(key,level)=>qualityURL(v.base,v.version,key,level);
  const image=view==='overview'&&slotPhoto(profile,'hero')?profilePicture(profile,'hero'):'';
@@ -81,5 +81,5 @@ export function renderQuality(v,selection,profile,owner,template){
  <main id="quality"><div class="title${image?' illustrated':''}"><div><p class="eyebrow">Quality review · ${e(v.city)}</p>
  <h1>${e(view==='overview'?v.name:qualityViews[view])}</h1>
  <p>${view==='overview'?plural(v.pages.length,'saved page'):e(v.name)} · ${e(v.collection)} · Private preview only</p></div>${image}</div>
- ${body}</main><footer><span>Publication disabled</span>${owner?link(ownerURL(v.base,v.version),'Owner overview'):''}${link(v.base,'Return to studio')}</footer></body></html>`;
+ ${body}</main><footer><span>Public access disabled</span>${publishing?link(publishing,'Publishing'):''}${owner?link(ownerURL(v.base,v.version),'Owner overview'):''}${link(v.base,'Return to studio')}</footer></body></html>`;
 }

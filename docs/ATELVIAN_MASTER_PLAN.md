@@ -154,3 +154,7 @@ Build a versioned owner document using the existing Hotel DNA, SiteSpec and priv
 ### SOV-05 · G20 Hotel quality review · #45
 
 Reuse the existing structural review, Growth Passport, page composition, guest guide and private profile permissions to locate repairs for one saved hotel version. Retain the original structural panel. Keep operator observations independent and bound to the property, normalized draft, effective profile and expiry. Require separate visual, physical device, rights, facts, recipient and prepared-assets checks. Preserve the strict target below 15 minutes and the original acceptance requirements. G20 has no publication authority. G21 publishing, G22 recovery, G23 activation, G24 optional AI and SOV-13 remain separate.
+
+### SOV-05 · G21 Private publishing · #46
+
+Provide an owner-only release candidate with the approved G12 site, G20 checks and independent evidence for the proposed domain, authority, content, rights, booking and entitlement. Bind each decision to one reproducible version, recheck every page and photograph and preserve revocation across restarts. Keep the existing #28 invitation lifecycle, offline profile decisions, draft editor, local simulation and owner gates independent. Preserve the original public publishing, custom domain, TLS, search and rollback requirements for their authorized environments. Retain G22 versions and rollback, G23 activation, G24 optional AI and SOV-13.

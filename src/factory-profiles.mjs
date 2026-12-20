@@ -288,5 +288,17 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
    return qualityObservations(expected,JSON.parse(raw),t);
   }catch{return {status:'invalid',results:{}}}
  }
- return Object.freeze({inspect,media,ownerOffer,qualityReview});
+ // Trusted publishing controller only. Never serialize evidence references to the studio.
+ async function releaseEvidence(property,draft,revision){
+  const {folder,revision:current}=await load(property,draft);
+  check(revision===current);
+  async function record(name){
+   try{return JSON.parse(await readPrivate(join(folder,name)))}
+   catch(error){return error.code==='ENOENT'?undefined:null}
+  }
+  const quality=await record('studio-quality.json');
+  const release=await record('studio-release.json');
+  return {quality,release};
+ }
+ return Object.freeze({inspect,media,ownerOffer,qualityReview,releaseEvidence});
 }

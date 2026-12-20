@@ -352,3 +352,41 @@ Use **Prepare a review record** to copy the pending template for an active profi
 4. A changed property, normalized site, effective profile, invitation or version invalidates the previous scope. Invalid, malformed or expired records cannot contribute a pass. Recheck the effective projection before replacing the evidence. Remove the file to withdraw all observations. The browser receives result labels and duration only, with no retained evidence references. The separate pending template contains no completed observations.
 
 Rollback removes the G20 entry points and optional evidence reader together. Preserve the protected evidence under the applicable retention policy. No data migration, approval rewrite or grant change is needed. See [visual evidence](VISUAL_ACCEPTANCE.md#genesis-hotel-quality-review).
+
+## G21 Private publishing
+
+Draft #46 adds an owner-controlled release candidate to the authenticated studio. A staged site stays under the existing Studio host. The proposed domain is a recorded destination only. This workflow never modifies DNS, registers a domain, routes visitors, delivers invitations, activates a plan, connects reservations or enables indexing. The original in-memory simulatePublish remains a separate local simulation.
+
+### Enable a private workspace
+
+Use the existing trusted #28 collection and G20 reader. Provision a separate local journal root and one empty directory named for each authorized property UUID. Both directory levels must be canonical, private (0700), outside the checkout, collection, intake, offline packages and served paths. Allow the application to write only the journal. Keep the collection operator-controlled. Configure this in the trusted composition root, never from a request.
+
+```js
+import {createFactoryPublishing} from './src/factory-publishing.mjs';
+
+const factoryPublishing = createFactoryPublishing({
+  root: privateJournalRoot,
+  propertyIds: [hotel.id]
+});
+// Pass factoryProfiles and factoryPublishing to composeIdentityRuntime
+// or createPrivateStudio with the existing persistent application.
+```
+
+Without this opt-in the publishing links remain hidden and requests are denied. The studio requires the current owner role and authenticated identity on every read and action, including images. A copied link confers no authority. The separate operator and manager review paths remain unchanged.
+
+### Prepare and stage a version
+
+1. In **Quality review**, repair all blockers and review each saved page. Confirm approved room capacity and at least one contact. Complete the independent G20 device, visual, rights, facts and timing checks with current evidence. The timed session must be below 900 seconds. Recipient eligibility remains a separate requirement for any future delivery. G21 sends nothing.
+2. From the owner overview or Quality review, open **Publishing → Checks**. Once all five hotel checks pass, copy the pending template under **Prepare a release record**. The scope binds the property, current SiteSpec, invitation, effective permissions, G20 record, rendered G12 website and stylesheet. Recompute the template whenever any of these changes. Keep the material reviewed for this release.
+3. A trusted operator checks the six independent approvals for this exact hotel, version and destination. Record a lowercase ASCII hostname without scheme, path, credentials, port or trailing dot in host and again in each grant. Confirm owner authority, domain control and TLS, approved content, brand and media rights, booking path and entitlement. Every grant requires approved true, approvedAt in positive UTC epoch milliseconds at or before review time, and a nonempty private reference in evidence (up to 240 characters). Use the earliest evidence deadline for expiresAt, never later than the template expiry. Never insert bearer tokens, credentials or guest data. These are operator attestations. No network check, paid subscription or live verification is implied.
+4. Keep kind, schemaVersion, propertyId, version and scope unchanged. Atomically install the completed JSON as studio-release.json next to studio-quality.json in the protected profile directory with mode 0600. The interface presents the proposed host and check states. Evidence references never appear in the response. A partial record cannot authorize staging.
+5. The owner returns to **Overview**, verifies the proposed host, version and deadline, confirms the decision and selects **Stage candidate**. **Open candidate** displays only the reviewed site. Navigation and photos require the same current candidate. Times use the hotel's timezone. **History** shows stage and revoke decisions in reverse order.
+6. Use **Revoke candidate** for permanent withdrawal of this link, including when access is suspended or expired. A missing record temporarily suspends access and restoring identical evidence can lift the suspension. Explicit revocation survives restoration and re-staging issues a different link. A new save never silently replaces the staged version. Previously delivered bytes cannot be recalled.
+
+### Recovery and limits
+
+Stage and revoke use the existing HTTPS origin and CSRF checks, a decision stamp, an exclusive property lock, repeated owner checks and atomic local file replacements. The journal stores the property, actor, time, version, content identity, expiry and predecessor digest. The separate publishing-head.json records the last sequence and digest. An interrupted write, gap or mismatched head closes the workspace. Preserve the full directory, including the head and events. Quiesce writers before maintenance, verify the latest complete history against independent records and resolve any abandoned lock offline. Never discard a revocation to reopen access. If history cannot be established, disable the binding and rotate the collection grant before recovery.
+
+This is a single trusted filesystem design. It cannot detect a complete rollback of both events and head by a privileged operator. Database saves and journal writes are separate operations. Requests revalidate the current draft and permissions. No historical copy is served from an expired scope. Remove the opt-in to disable the workspace while retaining evidence. G22 handles version recovery. Public routing, external provider verification, real-device acceptance and activation remain separate.
+
+See [browser evidence](VISUAL_ACCEPTANCE.md#genesis-private-publishing).

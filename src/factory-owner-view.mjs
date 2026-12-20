@@ -26,7 +26,7 @@ function moneyBand(v){
  <dl>${fact('Booking value',amount(a.confirmedBookingValue))}${fact('Cash recorded',amount(a.cashRecorded))}${fact('Balance due',amount(a.outstanding))}</dl>
  <p class="note">Balance due is booking value less recorded cash. ${e(scope)} Revenue and profit are not measured here.</p></section>`;
 }
-function overview(v,url){
+function overview(v,url,publishing){
  const r=v.rooms,s=v.service,n=v.counts.requested;
  return `${moneyBand(v)}
  ${v.rowCount?`<section class="attention"><div><h2>${n?n+' booking request'+(n===1?'':'s'):'Reservation review'}</h2>
@@ -37,7 +37,7 @@ function overview(v,url){
  ${r.total?list([['Ready',r.ready],['Occupied',r.occupied],['Awaiting inspection',r.inspection],['Needs cleaning',r.dirty]]):'<p>No registered rooms. Readiness is unavailable.</p>'}</section>
  <section><h2>Service pulse</h2><p>Property-wide tasks · Overdue tasks are included in open tasks.</p>
  ${list([['Open',s.open],['Overdue',s.overdue],['Completed',s.completed],['Cancelled',s.cancelled]])}</section></div>
- <div class="closing">${link(revenueURL(v.base,v.version),'Revenue Intelligence')}${link(url('property'),'Review website and guest guide')}${link(v.base+'/report','Open owner report')}${link(proposalURL(v.base,v.version,{lang:v.locale==='ru'?'ru':'en'}),'Hotel proposal')}</div>`;
+ <div class="closing">${link(revenueURL(v.base,v.version),'Revenue Intelligence')}${link(url('property'),'Review website and guest guide')}${publishing?link(publishing,'Publishing'):''}${link(v.base+'/report','Open owner report')}${link(proposalURL(v.base,v.version,{lang:v.locale==='ru'?'ru':'en'}),'Hotel proposal')}</div>`;
 }
 function reservations(v,url){
  const ledger=status=>url('reservations',status);
@@ -48,7 +48,7 @@ function reservations(v,url){
  <nav class="filters" aria-label="Filter by status">${filters}</nav>${table}
  ${v.pages>1?`<nav class="pager" aria-label="Ledger pages">${v.page>1?link(page(v.page-1),'Previous'):''}<span>Page ${v.page} of ${v.pages}</span>${v.page<v.pages?link(page(v.page+1),'Next'):''}</nav>`:''}</section>`;
 }
-function property(v){
+function property(v,publishing){
  const pageURL=slug=>websiteURL(v.base,slug,v.version);
  return `<div class="columns digital"><section><h2>Website review</h2>
  <p>${v.reviewed} of ${v.content.length} pages reviewed for private use.</p>
@@ -57,10 +57,10 @@ function property(v){
  <section><h2>Hotel profile</h2><p>${v.profileActive?'Current approvals for this private project.':'No active private profile. Approved details are unavailable.'}</p>
  ${list([['Design collection',v.design],['Room categories',v.categories||'Not supplied'],['Contact methods',v.contacts||'Not supplied']])}
  ${v.profileActive?link(v.base+'/profile','Review hotel profile'):''}${link(guestURL(v.base,v.version,v.locale??'en'),'Open guest guide')}</section></div>
- <div class="closing">${link(qualityURL(v.base,v.version),'Quality review')}${link(v.base+'/report','Open owner report')}${link(v.base,'Return to editor')}</div>`;
+ <div class="closing">${link(qualityURL(v.base,v.version),'Quality review')}${publishing?link(publishing,'Publishing'):''}${link(v.base+'/report','Open owner report')}${link(v.base,'Return to editor')}</div>`;
 }
 
-export function renderOwnerBrief(v,profile){
+export function renderOwnerBrief(v,profile,publishing=null){
  const url=(view,status,page)=>ownerURL(v.base,v.version,view,status,page);
  const nav=ownerViews.map(k=>tab(url(k),label[k],k===v.view)).join('');
  const image=v.view==='overview'&&v.profileActive&&slotPhoto(profile,'hero')?profilePicture(profile,'hero'):'';
@@ -75,6 +75,6 @@ export function renderOwnerBrief(v,profile){
  <main id="brief"><div class="headline${image?' illustrated':''}"><div>
  <p class="eyebrow">${v.view==='overview'?'Owner overview':e(v.name)} · ${e(v.city)}</p>
  <h1>${e(heading)}</h1><p class="clock">As of ${e(v.asOf)} · ${e(v.zone)}</p></div>${image}</div>
- ${v.view==='reservations'?reservations(v,url):v.view==='property'?property(v):overview(v,url)}</main>
+ ${v.view==='reservations'?reservations(v,url):v.view==='property'?property(v,publishing):overview(v,url,publishing)}</main>
  <footer><span>${e(v.name)}</span><small>Private workspace · Read only</small></footer></body></html>`;
 }

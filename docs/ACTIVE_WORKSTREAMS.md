@@ -44,3 +44,6 @@
 
 - ALPHA SOV-05 · G20 QA · feature/sovereign-factory-qa from #44 at 6236ab3. Per-hotel findings and separate private operator observations. No publishing or activation.
 - #45 through ee6b128. G20 private studio checks and evidence, with independent device and operator acceptance outstanding. Continue with G21 private publishing controls. Preserve #28 invitations and G12–20 access boundaries.
+
+- ALPHA SOV-05 · G21 Publishing · feature/sovereign-factory-publishing from #45 at 233293b. Owner-only private candidate, controlled revocation and protected decision history. Public access and activation remain disabled.
+- #46 through 85f1966. G21 private publishing verified in isolation. Preserve #28, G12–20 and the separate release journal. G22 site versions and rollback next.
