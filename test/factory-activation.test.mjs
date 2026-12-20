@@ -69,3 +69,50 @@ test('guarded MERIDIAN enrollment takes both transaction locks before the versio
  assert.match(queries[5],/billing.enrolled/);
  assert.equal(queries.at(-1),'ROLLBACK');
 });
+
+import {activationRequest} from '../src/factory-activation-http.mjs';
+import {renderActivation} from '../src/factory-activation-view.mjs';
+
+test('the operator review suppresses references and a hotel without photo permission keeps a text-only introduction',()=>{
+ const v=brief({billing:active});
+ const r=structuredClone(v.template);
+ for(const row of Object.values(r.checks))Object.assign(row,{approved:true,checkedAt:now,evidence:'PRIVATE REF'});
+ const proof=activationEvidence(v,r,now);
+ const html=renderActivation(v,proof,{...profile,slots:{},photos:[]},false,'unused');
+ assert.match(html,/River &amp; &lt;Lake&gt;/);
+ assert.match(html,/Plan active/);
+ assert.doesNotMatch(html,/<img|<form|<Lake>|PRIVATE REF|unused|monthlyUsd/);
+ const review=renderActivation(v,proof,profile,true,'unused');
+ assert.match(review,/All listed checks/);
+ assert.match(review,/readonly/);
+ assert.doesNotMatch(review,/PRIVATE REF|unused|terms|monthlyUsd|<form/);
+});
+test('lost role and unrelated projects fail before any private record or billing query',async()=>{
+ for(const allowed of [false,true]){
+  const calls=[];
+  const result=await activationRequest({id,params:new URLSearchParams('version=8'),
+   call:async name=>{
+    calls.push(name);
+    return {'owner.access':allowed,'hotel.get':hotel,'site.get':{...draft,propertyId:randomUUID()}}[name];
+   },failure:status=>status});
+  assert.equal(result,403);
+  assert.deepEqual(calls,allowed?['owner.access','hotel.get','site.get']:['owner.access']);
+ }
+});
+test('revocation while waiting for a transaction lock stops enrollment before the write statement',async()=>{
+ const queries=[];
+ const bridge=createFoundationBridge({connect:async()=>({release(){},async query(sql){
+  queries.push(sql);return {rows:[{result:{}}]};
+ }})});
+ await assert.rejects(bridge.enroll({userId:randomUUID()},id,{confirm:true,version:8,expiresAt:expires,
+  scope:brief().scope,recheck:async()=>{assert.match(queries.at(-1),/entitlement:/);return false}}),/Review expired/);
+ assert.equal(queries.at(-1),'ROLLBACK');
+ assert.equal(queries.some(sql=>sql.includes('meridian_enroll')),false);
+});
+test('request rejects form data that could substitute a plan or an actor',async()=>{
+ for(const field of ['plan','state','actor','scope','recheck','expiresAt','version']){
+  const status=await activationRequest({id,params:new URLSearchParams('version=8'),
+   form:{confirm:'yes',stamp:brief().scope,[field]:'forged'},failure:code=>code});
+  assert.equal(status,400);
+ }
+});

@@ -408,3 +408,27 @@ The Studio route `/studio/project/<property>/history?version=<current>` accepts 
 The bridge reloads both property-scoped rows under RLS and owner checks. A spec must survive normalization unchanged. Unknown shapes, gaps in the requested history window, mismatched comparisons and stale writes fail closed. The final SQL reads the exact selected row, rechecks ownership and calls `bridge_save_draft` with the expected head. The existing property lock and version guard serialize saves. The same statement records `site.restored:<source>:<destination>` with actor and property. A failed write cannot leave a restore event. Reopen the editor after a conflict and compare the new head before deciding again.
 
 See [visual and database evidence](VISUAL_ACCEPTANCE.md#genesis-website-history). The private English Studio requires the persistent application. Public site rollback, infrastructure recovery and independent release approval retain their own gates.
+
+## G23 Private activation
+
+An owner with a current matching private profile can open **Activation** from Owner overview or Digital property. Plan and Checks are private Studio views. Management access to the project alone does not open either view. Earlier claim links and invitation acceptance receipts do not establish the owner role. The reference ACQUISITION claim workflow creates a property in memory. It cannot authenticate a persistent owner. The persistent flow starts with an existing, server-verified membership.
+
+### Free preview
+
+1. Verify the hotel, room count, plan and invitation dates. Studio uses hotel-local time. A withdrawn invitation closes this route. A missing approved room inventory or direct phone/email withholds the form. A website URL alone cannot serve as the contact.
+2. Check the confirmation and choose **Register preview**. The existing MERIDIAN enrollment records a free preview for the property. Only an authorized operator with a separate commercial identity can assign, change or suspend a term. G19 pricing, offer acceptance, manual plan assignment and money collection remain independent. The Studio action cannot change plan limits, grant access to modules, open bookings, publish or send messages.
+3. An active or trial term displays its own room limit and included modules from MERIDIAN. Exceeding the limit, suspension and expiration prevent a positive capacity check. Expiration or suspension does not delete the draft. Review a changed term with the platform operator.
+
+### Verification
+
+Checks reads the current G19 offer permission for the Studio proposal language (RU for a Russian hotel locale, EN otherwise), G20 fact and image observations, approved inventory and direct contact, and current plan coverage. G19 approval permits presentation of terms. The operator independently checks agreement to those terms. Changed prices and new versions require a fresh record.
+
+When the hotel checks pass, expand **Operator review form** for the blank JSON. Only the trusted operator writes `studio-activation.json` in the protected, bound profile directory. Preserve its kind, schema version, property, draft version, exact scope and check keys. Keep the expiry at or below the template limit. Set each independently verified row's `approved` to true with `checkedAt` in Unix milliseconds and a private `evidence` reference of 1–240 characters. Include the agreement, verified contact, commercial media rights and one actual test per assigned module. Use references without customer information or credentials. Store by atomic replacement in the private directory, with owner-only file permissions. Never commit real records.
+
+The review is scoped to the effective approved profile, invitation, saved design, offer, operator observations and manual entitlement version. Studio reads the current sources again on navigation. An expired or mismatched record cannot complete the checklist. The review discloses only statuses and a blank template. A completed checklist does not provision services. G21 candidate authority and G22 history stay independent.
+
+### Transaction and deployment boundary
+
+The form accepts only CSRF, comparison stamp and explicit confirmation over the existing same-origin session. The server derives the property, decision scope and expiry. The guarded `billing.enroll` path takes the existing site and entitlement advisory locks in order, rereads private invitation and approval validity, then checks the owner role, latest draft, expiry and absence of a prior enrollment under RLS. A single database transaction calls `meridian_enroll` and appends `billing.enrolled:<draft version>:<scope>` to the property audit. Replays and stale submissions fail. The internal, parameterless enrollment API retains idempotent behavior. Founder assignments retain the dedicated MERIDIAN event history. A browser cannot supply the in-process approval callback.
+
+A filesystem and PostgreSQL cannot commit atomically. A withdrawal after the final file read can leave the free property registration intact. Future access still requires a live profile. Preview registration provides no commercial grant. Retain the existing [MERIDIAN limitations](MERIDIAN.md), staging restrictions and SOV-24A requirements for shared identity, audit, entitlements and deployment. [Verification and screenshots](VISUAL_ACCEPTANCE.md#genesis-private-activation).
