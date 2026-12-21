@@ -151,7 +151,7 @@ test('a held request shows history and closure without stale approvals or a new 
 });
 test('work queues keep contact data out of links and accept only named stages',()=>{
  const read=inboxBridge((a,sql,args)=>args,x=>x);
- for(const view of ['qualify','verify','reviewed','replies','holds','handoffs']){
+ for(const view of ['qualify','verify','reviewed','replies','holds','handoffs','followup','due','expired','removed']){
   assert.deepEqual(read({},{view,page:2}),[null,view,12]);
   assert.throws(()=>read({},{view,request}));
   const page=renderInbox({...data,total:13},{view},'unused');
@@ -159,4 +159,13 @@ test('work queues keep contact data out of links and accept only named stages',(
   assert.doesNotMatch(page,/example.org|Do not disclose|<form|unused/);
  }
  for(const view of ['constructor','__proto__','email',['holds'],{},null])assert.throws(()=>read({},{view}));
+});
+
+test('onboarding review shows the UTC deadline or removal with no access claim',()=>{
+ const row={...data.rows[0],deadline:'2027-01-05T09:30:00Z'};
+ const show=view=>renderInbox({...data,rows:[row]},{view},'unused');
+ assert.match(show('due'),/Original deadline · .*09:30 UTC/);
+ row.removed_at='2027-01-04T08:00:00Z';
+ assert.match(show('removed'),/Link removed · .*08:00 UTC/);
+ assert.doesNotMatch(show('removed'),/09:30 UTC|example.org/);
 });

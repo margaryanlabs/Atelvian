@@ -30,10 +30,17 @@ function withdrawal(r,csrf){
  <button name="state" value="withdrawn" class="close">Record withdrawal</button>
  </form></details>`;
 }
+const guidance=Object.freeze({
+ followup:'Review the recorded response and verify the owner before onboarding. A response does not grant permission to send a proposal.',
+ due:'Check onboarding with the verified owner. Original deadlines appear soonest first. Confirm current access separately.',
+ expired:'The original deadline has passed. Require a fresh verified decision before resuming onboarding.',
+ removed:'The owner link was removed. Keep onboarding paused and respect withdrawal.'
+});
 function row(r,detailView,csrf){
  const history=[{state:'received',at:r.received_at},...r.history??[]];
  return `<article><div class="line"><time>${date(r.received_at)}</time><span class="status">${stages[r.state]}</span></div>
  <h2>${e(r.hotel_name)}</h2><p>${goals[r.goal]} · ${e(r.size)} property</p>
+ ${r.removed_at?`<p>Link removed · ${date(r.removed_at)}</p>`:r.deadline?`<p>Original deadline · ${date(r.deadline)}</p>`:''}
  ${r.held?'<p class="note">Do not contact · This address is on hold. Draft approvals and presentation links are suspended.</p>':''}
  ${detailView?`<details><summary>Request history · V${r.version}</summary><ol>${history.map(h=>
   `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${responseDraft(r,csrf,date)}${decisions(r,csrf)}${r.held?'':reviewPanel(r,csrf,date)}${withdrawal(r,csrf)}`:
@@ -55,6 +62,7 @@ export function renderInbox(data,{request,view='open',page=1},csrf){
  <p class="note">${request?(data.total===1?'One presentation request. Status changes send no messages.':(page===1?'The selected request appears first. ':'')+'These requests share a hotel name and email address. Review each separately. Status changes send no messages.'):
  queue?`${data.total} individual requests. Review opens the selected request first, followed by related submissions. A recorded decision does not establish current access or permission to contact.`:
  'Requests from the presentation form are grouped by hotel name and email address. Each group shows the most recent open request, or the last closed one.'}</p>
+ ${queue&&Object.hasOwn(guidance,view)?`<p class="note">${guidance[view]}</p>`:''}
  <nav aria-label="Inbox filters">${Object.entries(filters).map(([key,label])=>
  `<a href="${path}?view=${key}"${!request&&key===view?' aria-current="page"':''}>${label} <strong>${data[key]}</strong></a>`).join('')}</nav>
  ${!request?`<details class="queues"${queue?' open':''}><summary>Work by stage</summary>
