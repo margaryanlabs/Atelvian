@@ -292,3 +292,7 @@ feature/sovereign-p0-room-gallery 3a7a6f6 from #56 2cff077 · partial commercial
 ### P0 · SOV-16 / SOV-24A / G23 · #58
 
 feature/sovereign-p0-module-controls f1b03c1 from #57 f50cd7c · implemented-private for two restricting layers, partial SOV-16. MERIDIAN 012 → 021, fixture 018, [validated internal contract](MERIDIAN.md#sov-16--module-controls-v1--candidate-021), G23, ARCHITECT and G22. Next independent RLS review, confirm dependency graph, all operational gates, owner and platform settings UI and catalogue mapping. SOV-10 / 22 founder CRM next in the commercial sequence.
+
+### P0 · SOV-10 / SOV-22 · #59
+
+feature/sovereign-p0-inbox 6481c28 from #58 4695a31 · partial. Cycle 039 and 013 presentation intake → commercial role → [inbound grouping and decisions](FOUNDER_SOVEREIGN.md#p0--private-inbound-review--59) → local draft only. Evidence in scripts/verify-inbox.cjs and [screenshots](sovereign-22/inbox). Remaining gates include contact handling, privacy, provenance, geography, preview and proposal binding, independent approvals, receipt evidence and handoff to verified hotel onboarding. No sales inferred. SOV-23 still requires authorized scope. P1–P3 and all original variant targets retained.

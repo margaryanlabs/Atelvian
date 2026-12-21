@@ -632,3 +632,13 @@ At 344 px the [original action](sovereign-05/timing/signature-before.png) become
 Synthetic Juniper Court using existing fictional media. Compare [Classic desktop](sovereign-08/journal/classic-1440.jpg) with [Journal desktop](sovereign-08/journal/rooms-1440.jpg), and [Classic phone](sovereign-08/journal/classic-390.jpg) with [Journal phone](sovereign-08/journal/rooms-390.jpg). Additional [tablet](sovereign-08/journal/rooms-768.jpg), [344](sovereign-08/journal/rooms-344.jpg) and [320](sovereign-08/journal/rooms-320.jpg) captures.
 
 Run the disposable PostgreSQL harness with `--journal-pilot` and optionally set JOURNAL_QA to an existing output directory. Chromium 156, 12 viewports from 320 to 1920 including landscape. Reviewed original desktop word break and replaced a sample crop with a distinct subject. Final run checks the sample heading at normal size, no overflow including 200% root text at 320, decoded images, duplicate sources, keyboard contact navigation, reduced interaction surface, reset and recovery. Separate `--library-pilot` retains opening and navigation coverage. Physical Fold, independent WebKit, assistive technology and hotel acceptance remain open.
+
+## P0 · Presentation inbox · #59
+
+Synthetic submissions only. Run `ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node scripts/verify-factory-postgres.cjs --inbox-pilot` with an optional INBOX_QA output directory. Chromium 156 covered 12 sizes for each of three states, keyboard navigation, form submission and double text at 320 pixels. Device and independent engine review remain open.
+
+| View | Desktop | Phone | Fold width |
+| --- | --- | --- | --- |
+| Inbox | [1440](sovereign-22/inbox/overview-1440.jpg) | [390](sovereign-22/inbox/overview-390.jpg) | [344](sovereign-22/inbox/overview-344.jpg) |
+| History | [1440](sovereign-22/inbox/requests-1440.jpg) | [390](sovereign-22/inbox/requests-390.jpg) | [344](sovereign-22/inbox/requests-344.jpg) |
+| Reply draft | [1440](sovereign-22/inbox/draft-1440.jpg) | [390](sovereign-22/inbox/draft-390.jpg) | [344](sovereign-22/inbox/draft-344.jpg) |
