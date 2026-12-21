@@ -1,3 +1,4 @@
+import {libraryBar,libraryPath} from './design-library-view.mjs';
 import {cinemaPolicy,renderCinema} from './cinematic-view.mjs';
 import {createHash} from 'node:crypto';
 import {architectPreview,architectURL} from './architect-preview.mjs';
@@ -7,7 +8,7 @@ import {renderGuestGuide} from './factory-guest-view.mjs';
 import {targetFor,websiteGrant} from './architect-permission.mjs';
 
 function scope(v,profile,grant,target){
- return createHash('sha256').update(JSON.stringify(['architect-v2',v.base,v.selection,v.manifest,
+ return createHash('sha256').update(JSON.stringify(['architect-v3',v.base,v.selection,v.manifest,libraryPath,
   v.original,v.proposed,profile??null,grant,target])).digest('hex');
 }
 export async function architectRequest({id,call,profiles,params,form,csrf,res,send,redirect,failure}){
@@ -58,9 +59,9 @@ export async function architectRequest({id,call,profiles,params,form,csrf,res,se
     return scope(v,latest,grant,await readTarget(latest))===stamp;
    };
    const result=await call('site.design',id,{version:draft.version,source:v.original,page:v.current.slug,layout:v.chosen,
-    collection:v.theme.id,grant,expires:profile?Math.min(profile.expires,target?.expires??profile.expires):null,recheck,confirm:true,stamp});
+    collection:v.theme.id,navigation:v.proposed.navigation??'auto',grant,expires:profile?Math.min(profile.expires,target?.expires??profile.expires):null,recheck,confirm:true,stamp});
    if(result?.propertyId!==id||result.version!==draft.version+1)return stale();
-   return redirect(architectURL(v,{version:result.version,layout:'saved'}));
+   return redirect(architectURL(v,{version:result.version,layout:'saved',navigation:'saved'}));
   }catch{return stale()}
  }
  if(v.surface==='cinema'){
@@ -68,7 +69,8 @@ export async function architectRequest({id,call,profiles,params,form,csrf,res,se
   return send(200,renderCinema(v,profile));
  }
  const policy="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action ";
- res.setHeader('Content-Security-Policy',policy+(v.surface==='pair'||stamp?"'self'":"'none'"));
+ res.setHeader('Content-Security-Policy',policy+(v.surface==='pair'||v.surface==='library'||stamp?"'self'":"'none'"));
+ if(v.surface==='library')return send(200,renderWebsite(v.site,profile,libraryBar(v,extra=>architectURL(v,{surface:'library',...extra}))));
  if(v.surface==='website')return send(200,renderWebsite(v.site,profile));
  if(v.surface==='guide')return send(200,renderGuestGuide(v.guide,profile,null));
  return send(200,renderArchitect(v,profile,{message,stamp,csrf,target}));

@@ -1,4 +1,5 @@
-import {websiteNavigation} from './theme-manifest.mjs';
+import {libraryStyle} from './design-library-view.mjs';
+import {resolveNavigation} from './design-library.mjs';
 import {words} from './factory-property-language.mjs';
 import {readFile} from 'node:fs/promises';
 import {collections} from './collections.mjs';
@@ -53,21 +54,42 @@ function brand(v,profile,home){
 }
 export function navigationFor(v){
  const w=words[v.locale]??words.en;
- return websiteNavigation(v.pages,p=>label(p,w));
+ return resolveNavigation(v.navigation,v.pages,p=>label(p,w));
 }
 function header(v,profile,w){
  const home=v.pages.find(p=>p.slug==='home')??v.pages[0];
  const nav=`<nav aria-label="${w.menu}">${v.pages.map(p=>`<a href="${e(p.href)}"${p===v.current?' aria-current="page"':''}>${e(label(p,w))}</a>`).join('')}</nav>`;
- return `<header class="mast${navigationFor(v)==='menu'?' extended':''}">
+ const mode=navigationFor(v);
+ if(mode==='index'){
+  return `<header class="mast directory">${brand(v,profile,home)}
+  <details><summary>${w.menu}</summary>${nav}</details></header>`;
+ }
+ if(mode==='priority'){
+  const quick=['rooms','contact'].map(slug=>v.pages.find(p=>p.slug===slug&&p!==v.current))
+   .filter(Boolean).map(p=>pageLink(p,w)).join('');
+  return `<header class="mast priority">${brand(v,profile,home)}
+  <div class="shortcuts">${quick}</div><details><summary>${w.menu}</summary>${nav}</details></header>`;
+ }
+ if(mode==='centered'||mode==='rail')return `<header class="mast ${mode}">
+  ${brand(v,profile,home)}${nav}
+  <details class="menu"><summary>${w.menu}</summary>${nav}</details></header>`;
+ return `<header class="mast${mode==='menu'?' extended':''}">
   ${brand(v,profile,home)}${nav}
   <details class="menu"><summary>${w.menu}</summary>${nav}</details></header>`;
 }
 function openingTarget(v){
  return v.pages.find(p=>p.slug==='rooms'&&p!==v.current)??v.pages.find(p=>p.slug==='contact'&&p!==v.current);
 }
+const custom=v=>!['editorial','gallery','panorama','reverse','immersive'].includes(v.layout);
 function opening(v,profile,w){
  const target=openingTarget(v);
  const photos=v.photos.map(key=>profilePicture(profile,key)).join('');
+ if(photos&&custom(v))return `<section class="opening library-opening" data-scene="${v.layout}">
+  <div class="opening-text scene-copy"><p class="eyebrow">${e(v.city)} · ${e(v.country)}</p>
+   <h1>${e(v.current.title)}</h1>${passage(v.body)}
+   ${target?pageLink(target,w):''}</div>
+  <div class="covers scene-media">${photos}</div>
+ </section>`;
  return `<section class="opening ${photos?v.layout:'type-only'}">
   <div class="opening-text"><p class="eyebrow">${e(v.city)} · ${e(v.country)}</p>
    <h1>${e(v.current.title)}</h1>${passage(v.body)}
@@ -93,17 +115,18 @@ function block(b,v,w,profile){
  return `<section class="chapter facts">${title}<dl>${b.values.map(x=>`<div><dt>${e(x.title??w[x.key])}${x.price!=null?' · '+e(v.currency)+' '+e(x.price):''}</dt><dd>${e(x.value)}</dd></div>`).join('')}</dl></section>`;
 }
 
-export function renderWebsite(v,profile){
+export function renderWebsite(v,profile,bar=''){
+ const enhanced=custom(v)||!['inline','menu'].includes(navigationFor(v));
  const w=words[v.locale]??words.en;
  const index=v.pages.indexOf(v.current);
  let next=v.pages[(index+1)%v.pages.length];
- if(v.releaseBack&&!v.blocks.length&&next===openingTarget(v)&&v.pages.length>2)
+ if((v.releaseBack||enhanced)&&!v.blocks.length&&next===openingTarget(v)&&v.pages.length>2)
   next=v.pages[(index+2)%v.pages.length];
  const onward=v.pages.length>1&&v.blocks.at(-1)?.kind!=='link'?`<div class="onward"><span class="eyebrow">${w.next}</span>${pageLink(next,w)}</div>`:'';
  return `<!doctype html><html lang="${e(v.locale)}"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
- <title>${e(v.current.title)} · ${e(v.name)}</title><link rel="stylesheet" href="/studio/website.css"></head>
- <body class="${v.collection}" id="start"><a class="skip" href="#content">${w.skip}</a>${toolbar(v)}${header(v,profile,w)}
+ <title>${e(v.current.title)} · ${e(v.name)}</title><link rel="stylesheet" href="/studio/website.css">${enhanced||bar?libraryStyle:''}</head>
+ <body class="${v.collection}" id="start"><a class="skip" href="#content">${w.skip}</a>${bar||toolbar(v)}${header(v,profile,w)}
  <main id="content">${opening(v,profile,w)}${v.blocks.map(b=>block(b,v,w,profile)).join('')}${onward}</main>
  <footer><span>${e(v.name)} · ${e(v.city)}</span><a href="#start">${w.top} ↑</a></footer></body></html>`;
 }

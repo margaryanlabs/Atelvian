@@ -65,3 +65,7 @@
 - ALPHA SOV-07 · feature/sovereign-cinematic from #50 at 071ba3e. Private ARCHITECT scene composition and playback. Reuse SOV-06 selections, G12 and G13 projections, preserve G21 renderer and stylesheet bytes, stay data and publication controls.
 
 - #51 · [SOV-07 private Cinema](ARCHITECT.md#private-cinema) checked with the V1 pilot and GENESIS regression. Use the current draft head on feature/sovereign-cinematic for SOV-08. Preserve no-script reading, entitlement and G21 boundaries. Hardware and independent acceptance remain open.
+
+- ALPHA SOV-08 · feature/sovereign-design-library from #51 at 38302c3. Expand the existing five image openings and two website navigation modes. Preserve the text fallback, G13 guide, owner decision, G21 candidate evidence and G22 restoration.
+
+- #52 · [Design Library](ARCHITECT.md#design-library). Website openings and navigation have private selection, owner confirmation and history. Continue SOV-08 with room and gallery components on the exact #52 head. Keep the remaining component families, platform authoring and independent acceptance open.

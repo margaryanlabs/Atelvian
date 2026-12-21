@@ -1,6 +1,6 @@
 import {normalizeSections,visibleCopy} from './site-sections.mjs';
 import {collectionIds as collections} from './collections.mjs';
-const layouts=['editorial','immersive','gallery'];
+import {layoutNames,navigationNames,known} from './design-library.mjs';
 const text=(x,n,max)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw new TypeError('Invalid '+n);return x.trim()};
 export function normalizeSiteSpec(spec){
  if(!spec||!collections.includes(spec.collection)||!Array.isArray(spec.pages)||!spec.pages.length||spec.pages.length>30)throw new TypeError('Invalid SiteSpec');
@@ -8,7 +8,7 @@ export function normalizeSiteSpec(spec){
  const pages=spec.pages.map(p=>{
   if(!p||typeof p!=='object')throw new TypeError('Invalid page');
   const slug=text(p.slug,'slug',64);if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||seen.has(slug))throw new TypeError('Invalid or duplicate slug');seen.add(slug);
-  const layout=p.layout??'editorial';if(!layouts.includes(layout))throw new TypeError('Invalid layout');
+  const layout=p.layout??'editorial';if(!known(layoutNames,layout))throw new TypeError('Invalid layout');
   const title=text(p.title,'title',160),body=text(p.body,'body',5000);
   return {slug,title,body,layout};
  });
@@ -18,7 +18,12 @@ export function normalizeSiteSpec(spec){
   const sections=normalizeSections(spec.pages[i].sections,p.slug,seen);
   if(sections.length)p.sections=sections;
  });
- return {schemaVersion:2,collection:spec.collection,pages};
+ const out={schemaVersion:2,collection:spec.collection,pages};
+ if(Object.hasOwn(spec,'navigation')){
+  if(!known(navigationNames,spec.navigation))throw new TypeError('Invalid navigation');
+  if(spec.navigation!=='auto')out.navigation=spec.navigation;
+ }
+ return out;
 }
 export function inspectSite(spec){
  const s=normalizeSiteSpec(spec);const findings=[];

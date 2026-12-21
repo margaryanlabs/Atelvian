@@ -1,7 +1,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {siteVersion} from './site-history.mjs';
 import {normalizeSiteSpec} from './site-spec.mjs';
-import {architectChange} from './architect.mjs';
+import {proposeDesign} from './architect.mjs';
 
 // Shared by an ARCHITECT save and G22 recovery to an alternate collection.
 // Only fixed parameter positions from these two statements are interpolated.
@@ -25,12 +25,11 @@ export function saveDesign(call,actor,id,input){
  const {version,source,page,layout,collection,grant,recheck,confirm,stamp}=input;
  if(!siteVersion(version)||!siteVersion(grant)||confirm!==true||typeof recheck!=='function'||
   typeof stamp!=='string'||!/^[0-9a-f]{64}$/.test(stamp)||typeof layout!=='string'||
-  Object.keys(input).some(k=>!['version','source','page','layout','collection','grant','expires','recheck','confirm','stamp'].includes(k)))
+  Object.keys(input).some(k=>!['version','source','page','layout','collection','navigation','grant','expires','recheck','confirm','stamp'].includes(k)))
   throw Error('Invalid design decision');
  const before=normalizeSiteSpec(source);
  if(!isDeepStrictEqual(before,source))throw Error('Invalid saved design');
- const after=architectChange(architectChange(before,{type:'change_collection',collection}),
-  {type:'edit_page',slug:page,patch:{layout}});
+ const after=proposeDesign(before,{collection,page,layout,navigation:input.navigation});
  if(isDeepStrictEqual(before,after))throw Error('No design change');
  // Foundation takes the same site and entitlement locks as enrollment, then
  // rereads permissions and site state in the next READ COMMITTED statement.

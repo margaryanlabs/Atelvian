@@ -4,7 +4,7 @@ SOV-06 · Private preview and owner decision · [Draft #49](https://github.com/m
 
 ## Try a design
 
-Open a saved project in Studio, choose **Design studio**, then choose the collection, page, layout and guest language. **Preview together** shows a compact website opening and a guest guide for the same hotel and version. **Open website** follows saved pages and visible G11 sections. **Open guide** follows localized suggestions without accepting a guest request. Return through **Architect** to keep the proposed page and layout. **Reset preview** returns to the saved design and hotel language.
+Open a saved project in Studio, choose **Design studio**, then choose the collection, page, layout, website navigation and guest language. **Preview together** shows a compact website opening and a guest guide for the same hotel and version. **Open website** follows saved pages and visible G11 sections. **Open guide** follows localized suggestions without accepting a guest request. Return through **Architect** to keep the proposed page and layout. **Reset preview** returns to the saved design and hotel language.
 
 **Review changes** compares the saved and proposed values. An authorized owner must check the confirmation and choose **Save design as V…**. Saving appends a private SiteSpec. Review copy, media, G20 checks and G21 candidate eligibility again. To reverse the change, open **Website history**, compare the old version to the current one and restore it through G22. This copies the old site into another new draft. No permission or release history is restored.
 
@@ -12,8 +12,8 @@ Open a saved project in Studio, choose **Design studio**, then choose the collec
 | --- | --- | --- |
 | Project manager | Yes | No |
 | Owner with missing, suspended, expired or undersized website coverage | Yes | No |
-| Covered owner, active approved profile | Other collections and layouts | Page layout and separately approved collections |
-| Covered owner, no profile binding | Text and available sections | Collection and page layout |
+| Covered owner, active approved profile | Other collections and layouts | Page layout, site navigation and separately approved collections |
+| Covered owner, no profile binding | Text and available sections | Collection, page layout and site navigation |
 | Unrelated account or unavailable bound profile | No | No |
 
 Coverage currently means an active or trial MERIDIAN term with website access and enough rooms. This uses the existing product feature per property. There is no separate design subscription. Ordinary Studio content editing retains its existing rules. For a bound profile the original design remains the default. Each additional collection needs a current operator decision for the exact profile and recipe. The private site version selects the active design. No profile replacement or second guest data source is involved.
@@ -61,7 +61,7 @@ The schema v1 manifest in [theme-manifest.mjs](../src/theme-manifest.mjs) compil
 
 Heritage, Metropolitan, Coastal, Alpine and Mediterranean match names in the master plan. Signature and Imperial merit review for Quiet Luxury and Grand Signature, Nordic for Minimal, and Wellness for Botanical. Nature, Art Deco and Tropical still need authored directions. Urban Loft, Desert and Avant-Garde keep their own identities. No automatic aliases, remapping or new collection approvals.
 
-The supported slots reflect the current G12 and G13 renderers. Page overrides allow Gallery and Immersive. A missing cover resolves to text. The website switches between inline and compact menus. Guest navigation stays dedicated to the guide. Rooms require inventory, galleries use one or two approved photos, and stories and services require available sections or localized data. A reservations page is a link only. The type classes use existing system fonts. Arrow and arrival motion honor reduced motion. These variants are a subset of the SOV-08 library targets.
+At SOV-06 the supported slots reflected the current G12 and G13 renderers. Page overrides allow Gallery and Immersive. A missing cover resolves to text. The website switches between inline and compact menus. Guest navigation stays dedicated to the guide. Rooms require inventory, galleries use one or two approved photos, and stories and services require available sections or localized data. A reservations page is a link only. The type classes use existing system fonts. Arrow and arrival motion honor reduced motion. These variants are a subset of the SOV-08 library targets.
 
 ## Decision and storage boundaries
 
@@ -78,7 +78,7 @@ Set `ARCHITECT_TRANSITION_QA` to capture the five transition states in the dispo
 
 ## Private Cinema
 
-Open **Studio → Design studio → Cinema** on a current private draft. Choose collection, page, layout and guest language in Preview first. The three possible chapters use the selected website page, a distinct rooms page if it exists and the guest guide. When starting from rooms, there are two chapters. Select a chapter number or use Left, Right, Home and End on the chapter links. Open the full website page or guide from the active frame. Architect returns to the same trial. Use Review separately to decide whether to save a change.
+Open **Studio → Design studio → Cinema** on a current private draft. Choose collection, page, layout, website navigation and guest language in Preview first. The three possible chapters use the selected website page, a distinct rooms page if it exists and the guest guide. When starting from rooms, there are two chapters. Select a chapter number or use Left, Right, Home and End on the chapter links. Open the full website page or guide from the active frame. Architect returns to the same trial. Use Review separately to decide whether to save a change.
 
 * The new GET surface uses the same hotel, membership, draft version, profile and strict parameter checks as the paired view. The website keeps its property locale. The guide uses the selected supported language. A trial remains private and can include draft copy. No writes, approval, new media permission, external player or publication.
 * Composition reads G12 and G13 projections. G12 chooses eligible photos, deduplicates a gallery pair and respects hidden room sections. The optional rooms chapter lists only names already in its projection. Focus metadata controls both cropping and camera origin. A missing opening image leaves a title on the collection primary color. Rights are checked on a fresh request. A revoked file is denied on refetch. Previously displayed pixels cannot be withdrawn from a browser.
@@ -88,3 +88,24 @@ Open **Studio → Design studio → Cinema** on a current private draft. Choose 
 ### Reproduce Cinema
 
 Use a private output directory and the local disposable setup above. Run `ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE CINEMA_QA=/path/to/private/output node scripts/verify-factory-postgres.cjs --cinema-pilot`. This creates a synthetic Juniper Court V1, exercises the private browser with separate accounts and withdraws fixture approvals. The [screens and checks](VISUAL_ACCEPTANCE.md#private-cinema) include an independent capture of the paired view on 071ba3e. The default GENESIS run and the focused Cinema run are separate.
+
+## Design Library
+
+SOV-08 · [Draft #52](https://github.com/margaryanlabs/Atelvian/pull/52) · [Visual comparisons](VISUAL_ACCEPTANCE.md#design-library)
+
+1. Open **Studio → Design studio**. Set the collection, target page and guest language, then choose **Preview together**. Enter **Library** for the full G12 page with all visible sections and real internal navigation.
+2. Choose the page opening and site navigation. Use **Preview design** to apply both in the trial. The arrows step through the twelve openings from the last rendered choice. **Reset to saved** discards the proposed changes. The studio preview and Cinema remain available through **Architect**.
+3. **Review changes** separates the collection, the opening of the selected page and navigation across the website. The existing owner and MERIDIAN checks govern confirmation. The ordinary editor can still change content and move pages. Change a Library-specific layout through Design studio.
+4. **Website history** shows both navigation settings even for a navigation-only difference. Restore the selected SiteSpec as a new draft. Check current media permissions, copy and candidate eligibility again.
+
+### Compatibility and storage
+
+The [registry](../src/design-library.mjs) supplies the IDs to SiteSpec, the theme manifest, projections and controls. Existing `editorial` still follows the collection family. Explicit `split` pins the editorial split. The optional site-wide `navigation` key is absent for Automatic, preserving the existing canonical v2 shape. The G13 guide retains its own navigation. Cinema maps new openings to its existing shot treatments.
+
+Inline falls back to Menu beyond five pages or a label of more than 25 characters. Centered does so beyond eight pages or 32 characters. The Library reports the effective mode. Key pages uses only existing rooms and contact pages other than the active page. All modes keep the full list reachable on compact screens. Missing media uses the collection’s text treatment, with no substitution of unapproved photos. A diptych may use one approved subject.
+
+The preview and write paths use one proposal function. The signed-in review covers the manifest, selection, proposal, current profile, authorization and exact Library stylesheet path. The generic PostgreSQL save compares the site navigation and the slug-to-layout mapping for Library-specific openings while allowing page reordering and legacy content edits. The existing site version, owner, profile and entitlement controls still apply to design changes. G21 hashes the rendered pages. New treatments link a stylesheet named by its content digest. Parent pages keep their original HTML and base stylesheet when the extra CSS is unnecessary. No database migration or script is required.
+
+### Reproduce the library pilot
+
+Use Node 22, the existing Playwright environment and the local disposable PostgreSQL setup. Supply a private path to `ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE LIBRARY_QA=/path/to/private/output node scripts/verify-factory-postgres.cjs --library-pilot`. The pilot creates only synthetic records. Run the default harness and `--cinema-pilot` separately. Keep all three output directories separate.

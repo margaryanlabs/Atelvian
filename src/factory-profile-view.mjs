@@ -1,3 +1,4 @@
+import {pairedOpening} from './design-library.mjs';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
 const names={phone:'Phone',email:'Email',website:'Website'};
@@ -30,8 +31,8 @@ export function profilePhotos(profile,page){
  const role=openingRole(page.slug);
  const main=pick(profile,role);
  const compact=role==='hero'?pick(profile,'compact'):null;
- const extra=page.layout==='gallery'?['interior','exterior','hero'].map(r=>pick(profile,r)).find(p=>p&&![main,compact].some(x=>x&&(p.duplicateOf??p.name)===(x.duplicateOf??x.name))):null;
- return figure(main,compact)+(page.layout==='gallery'?figure(extra):'');
+ const extra=pairedOpening(page.layout)?['interior','exterior','hero'].map(r=>pick(profile,r)).find(p=>p&&![main,compact].some(x=>x&&(p.duplicateOf??p.name)===(x.duplicateOf??x.name))):null;
+ return figure(main,compact)+(pairedOpening(page.layout)?figure(extra):'');
 }
 const stayNames={location:'Location',policy:'Hotel policy',breakfast:'Breakfast',checkout:'Check-out'};
 function stayRow(field,currency,review=false){
