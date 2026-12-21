@@ -23,7 +23,7 @@ do $$ declare t text; begin
  if exists(select from atl_private.presentation_reviews group by request_id having count(*)<>max(revision))
  then raise exception 'property review gap'; end if;
  foreach t in array array['commercial_founders','presentation_requests','presentation_events',
-   'presentation_reviews','presentation_withdrawals','presentation_handoffs','entitlements','entitlement_events','module_events'] loop
+   'presentation_reviews','presentation_replies','presentation_withdrawals','presentation_handoffs','entitlements','entitlement_events','module_events'] loop
   execute format('drop policy if exists recovery_hold on atl_private.%I',t);
   execute format('create policy recovery_hold on atl_private.%I as restrictive for all to public using(false) with check(false)',t);
  end loop;
@@ -42,6 +42,7 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline}){
    perform atl_private.sovereign_transition('${request}',1,'qualified');
    perform atl_private.sovereign_review('${request}',2,0,'business_register',gen_random_uuid(),'GE','Test');
    perform atl_private.sovereign_review('${request}',2,1,'owner_confirmation','${proof}','GE','Tbilisi');
+   insert into atl_private.presentation_replies values('${request}',2,'email',1,2,repeat('b',64),'approve',gen_random_uuid(),default,'${b}');
   end $$;
   set local role atl_foundation_executor;
   set local atelvian.actor_id='${a}';
@@ -58,11 +59,14 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline}){
   set local role atl_commercial_executor;
   set local atelvian.actor_id='${b}';
   do $$ begin
-   perform atl_private.sovereign_transition('${request}',2,'withdrawn');
+   insert into atl_private.presentation_replies values('${request}',2,'email',2,2,repeat('b',64),'revoke',null,default,'${b}');
+   perform atl_private.sovereign_withdraw('${request}',2,gen_random_uuid());
    perform atl_private.meridian_assign('${hotel}',1,'professional','suspended',now()+interval '1 day','Synthetic suspension');
   end $$;`,
   original:`select
    exists(select from atl_private.presentation_requests where request_id='${request}' and state='withdrawn')
+   and exists(select from atl_private.presentation_replies where request_id='${request}' and decision='revoke')
+   and exists(select from atl_private.presentation_withdrawals where request_id='${request}')
    and exists(select from atl_private.presentation_handoffs where request_id='${request}' and revoked_by='${a}')
    and exists(select from atl_private.entitlements where property_id='${hotel}' and state='suspended');`,
   beforeHold:`begin read only;
@@ -73,6 +77,7 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline}){
    rollback;`,
   retained:`select
    exists(select from atl_private.presentation_requests where request_id='${request}' and state='qualified')
+   and exists(select from atl_private.presentation_replies where request_id='${request}' and decision='approve')
    and exists(select from atl_private.presentation_reviews where request_id='${request}' and evidence_id='${proof}')
    and exists(select from atl_private.presentation_handoffs where request_id='${request}' and revoked_at is null)
    and exists(select from atl_private.entitlements where property_id='${hotel}' and state='trial')
@@ -84,6 +89,7 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline}){
   set local role atl_commercial_executor;
   set local atelvian.actor_id='${b}';
   select not atl_private.meridian_is_founder() and not exists(select from atl_private.presentation_requests)
+    and not exists(select request_id from atl_private.presentation_replies)
     and not exists(select from atl_private.presentation_reviews) and not exists(select request_id from atl_private.presentation_handoffs)
     and atl_private.meridian_settings('${hotel}') is null;
   set local role atl_foundation_executor;

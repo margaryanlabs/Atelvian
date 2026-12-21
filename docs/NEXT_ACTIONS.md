@@ -1,3 +1,7 @@
+# Resume P0 · #72
+
+Fetch feature/sovereign-p0-replies and verify the latest remote tip, PRs and workstream claims. Review cross-request suppression and the legacy state writer with the SOV-24A owner. Require a separate approved evidence custody and retention process before recording delivery or response. Confirm real provider roles, operator timing, offer/plan mapping and pilot acceptance. Preserve all P1–P3 tasks. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.
+
 # Resume P0 · #71
 
 Fetch feature/sovereign-p0-pool-isolation and verify the latest remote tip, PRs and workstream claims. Bind manual CRM reply decisions to an exact receipt and versioned text. Revalidate current consent, latest non-AM review and scope. No automatic sending, contact disclosure or delivery claims. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.
