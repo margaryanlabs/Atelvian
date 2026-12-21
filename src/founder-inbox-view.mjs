@@ -67,7 +67,7 @@ export function renderInbox(data,{request,view='open',page=1},csrf){
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex,nofollow"><title>${title} · ATELVIAN</title>
  <link rel="stylesheet" href="/studio/inbox.css"></head><body>
- <header><span>ATELVIAN</span><a href="/studio">← Hotel studio</a></header><main>
+ <header><span>ATELVIAN</span><a href="/studio/command">Founder Command</a><a href="/studio">← Hotel studio</a></header><main>
  <p class="kicker">Founder workspace</p><h1>${title}</h1>
  <p class="note">${request?(data.total===1?'One presentation request. Status changes send no messages.':'These requests share a hotel name and email address. Review each separately. Status changes send no messages.'):
  'Requests from the presentation form are grouped by hotel name and email address. Each group shows the most recent open request, or the last closed one.'}</p>

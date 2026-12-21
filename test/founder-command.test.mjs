@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {commandBridge,renderCommand} from '../src/founder-command.mjs';
+import {createPersistentApplication} from '../src/persistent-application.mjs';
+
+const at='2026-12-01T00:00:00.000Z';
+const requests={received:7,qualified:3,ready:1,contacted:1,closed:4,unchecked:1,excluded:2,recent:8};
+const terms={preview:2,active:1,trial:3,expired:1,suspended:1,due:1};
+
+test('commercial overview has no property parameter, identifiers or user-selected query',()=>{
+ const actor={userId:'founder'};
+ let calls=0;
+ const read=commandBridge((a,sql,args)=>{
+  assert.equal(a,actor);
+  assert.deepEqual(args,[]);
+  assert.match(sql,/meridian_is_founder/);
+  assert.doesNotMatch(sql,/hotel_name|contact_name|email|evidence_id|property_id|actor_id/);
+  calls++;
+ });
+ for(const inputs of [[actor,'other',{}],[actor,null,{filter:'all'}],[actor,null,{probe:true}]])
+  assert.throws(()=>read(...inputs));
+ read(actor,null,{});
+ assert.equal(calls,1);
+});
+
+test('disabled inbox blocks overview before any staff or commercial pool access',async()=>{
+ const pool=()=>({connect(){assert.fail('unexpected connection')}});
+ const app=createPersistentApplication({identityPool:pool(),foundationPool:pool(),operationsPool:pool(),commercialPool:pool()});
+ await assert.rejects(app.execute('test',{action:'founder.command.v1'}),/Access denied/);
+});
+
+test('overview counts receipts separately from terms without implying collections or disclosing extra fields',()=>{
+ const data={at,requests:{...requests,email:'ignored@example.invalid'},terms:{...terms,hotel:'Secret'}};
+ const html=renderCommand(data);
+ assert.match(html,/12 open/);
+ assert.match(html,/8 enrolled/);
+ assert.match(html,/1 trial or active term expires/);
+ assert.doesNotMatch(html,/example.invalid|Secret|<script|<form|studio\/platform|MRR|ARR|\$/);
+ assert.match(renderCommand(data,true),/studio\/platform/);
+});
+
+test('overview rejects inconsistent, missing, negative and unsafe counts',()=>{
+ for(const change of [{received:-1},{recent:17},{unchecked:2},{qualified:null},{ready:'<img>'},{received:Number.MAX_SAFE_INTEGER+1}])
+  assert.throws(()=>renderCommand({at,requests:{...requests,...change},terms}));
+ for(const change of [{due:5},{preview:undefined},{active:1.1}])
+  assert.throws(()=>renderCommand({at,requests,terms:{...terms,...change}}));
+});

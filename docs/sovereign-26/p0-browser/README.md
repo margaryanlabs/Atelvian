@@ -15,6 +15,7 @@ Each name also runs independently via node scripts/verify-factory-postgres.cjs w
 | onboarding | Three fictional tenants, local identity transport, prepared sessions, invitation and membership checks |
 | flagship-pilot | Native form submission, strict Origin, rate decision, consent, durable receipt and founder review |
 | inbox-pilot | Founder-only access, repeat enquiries, optimistic edits, manual property checks and consent withdrawal |
+| command-pilot | Founder aggregates, current term expiry, repeat and withdrawal handling, role revocation |
 | handoff-pilot | Owner-only association of a checked receipt with an offer and candidate, suspension and removal |
 | settings-pilot | Manual trial, dependency restrictions, hotel restore, suspension and role revocation |
 | information-pilot | Owner-only contact page, denial of inquiry and other pages, scope and media withdrawal |

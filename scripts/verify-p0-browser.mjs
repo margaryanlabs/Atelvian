@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 
 const harness=fileURLToPath(new URL('./verify-factory-postgres.cjs',import.meta.url));
-export const scenarios=Object.freeze(['onboarding','flagship-pilot','inbox-pilot','handoff-pilot',
+export const scenarios=Object.freeze(['onboarding','flagship-pilot','inbox-pilot','command-pilot','handoff-pilot',
  'settings-pilot','information-pilot','inquiry-pilot','journal-pilot','library-pilot','cinema-pilot']);
 
 export function verifyBrowser({engine=process.env.FACTORY_BROWSER??'chromium',run=spawnSync,
