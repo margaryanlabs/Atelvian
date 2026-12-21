@@ -201,3 +201,69 @@ See the [operator guide](GENESIS_PROFILES.md#private-adoption-and-rollback) befo
 * [125 screenshots and seven logs](VISUAL_ACCEPTANCE.md#design-library). Node 22 release 714/714, targeted 44/44 and Python media 4/4. The 864 data combinations and 144 + 24 Chromium cases have different scopes. Three Studio hotels, public Chromium 4811/4811 and 180 cover selections. Full GENESIS, Cinema and Design Library each passed in a separate disposable PostgreSQL cluster with 18 migrations and 15 fixtures. Three original G21 candidate pages and the base stylesheet matched 38302c3.
 * [Hosted Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50718630797) at e93f484 returned startup_failure with zero jobs. Cause unconfirmed. WebKit, physical Fold testing and independent design and operational reviews remain open.
 * Next · SOV-08 rooms and galleries. Reuse the G11 rooms and feature sections, G12 inventory and gallery projections, approved subject deduplication, G13 operational guide and SOV-07 motion. Preserve room capacity and rates, booking boundaries, owner decisions, G21 candidate evidence and G22 recovery. The targets remain eight room and eight gallery treatments. Keep story, services, booking, motion, type, platform authoring and collection publication in scope. SOV-09 seasonal scheduling, SOV-10, SOV-24A and optional G24 remain separate.
+
+## P0–P3 reconciliation · #53
+
+Source for each row is the corresponding section of [the full plan](ATELVIAN_MASTER_PLAN.md), including owner extensions, with [commercial order](COMMERCIAL_EXECUTION_PRIORITY.md) d311056. This index adds sequencing and dependencies to the per-PR evidence above. Legacy G, L, A, W, R, ATL and F mappings and original acceptance lists remain in force. Unless otherwise specified, paths refer to feature/sovereign-design-library at 631a422. A private implementation still needs its independent acceptance.
+
+| ID | Priority | Dependency | Status | Evidence | Next acceptance |
+|---|---|---|---|---|---|
+| SOV-01A | continuous | remote refs | verified | #53 feature/sovereign-p0-identity 72f660a, ledger below | Recheck heads before resuming |
+| SOV-01B | continuous | shared core, SOMI | partial | migrations 001–018, Somiinn 134c461 still HEAD | Reconfirm pilot scope before live work |
+| SOV-02 | P2, CTA P0 | 22 | partial | #25, #27, flagship R01–09 | Trace verified inquiry to CRM, retain L01–20 and guest extension |
+| SOV-03 | P2 | W15 | partial | #2, #26 e6e4815 separate history | Reconcile 15 chapters and physical checks |
+| SOV-04 | P2 | 02,03 | partial | #28 16b02f0 | Verify all eight scenarios, including replay and labels |
+| SOV-05 | P0 | 24A,16 | partial | G rows below and #53 72f660a | Verified operator, protected approvals and authorized delivery |
+| SOV-06 | P0/P2 | G11–13,16 | implemented-private | #49–50 theme-manifest | Entitled owner and platform publication |
+| SOV-07 | P0/P2 | 06 | implemented-private | #51 cinematic | Accessible motion plus hardware and independent review |
+| SOV-08 | P0/P2 | 06,07 | partial | #52 design-library | 12 openings, 6 nav retained. Add room, gallery, story, services and inquiry. Complete 8/8/6/8/4, motion 6 and type 12 in P2 |
+| SOV-09 | P2 | 06,16 | deferred | ARCHITECT.md | Timezone activation and automatic return |
+| SOV-10 | P0 | 05,16,24A | partial | founder-sovereign, commercial-bridge | Authorized UI for founder access, activation and tracking |
+| SOV-11 | P1 | 24,16 | partial | unity-workspace, factory-owner | Persist stay → staff → guest and website edits |
+| SOV-12 | P1 | 11,24 | partial | identity-vault, guest-pairing, G13 | Real stay QR, consent, PWA, notifications and full guest extension |
+| SOV-13 | P1 | 11,12 | partial | 009_flow, 015_unity, G15 | Concurrent requests, restart, handoff and notification |
+| SOV-14 | P1 | 12,13,16 | planned | MASTER PLAN, demo only | Atomic single redemption and audit |
+| SOV-15 | P1 | 11,13,16 | planned | 008_continuum prerequisites | Conflict and housekeeping checks before confirmation |
+| SOV-16 | P0 | 24A | partial | 012_meridian, G23 | Four-layer versioned controls, rollback and approved catalogue |
+| SOV-17 | P2 | 16,24A | deferred | ai-router prerequisite | Structured diff and approval |
+| SOV-18 | P1 | G16 | partial | #30 9a0c366 PROMPTENCE_INTEGRATION | Native audit with authorized provider evidence |
+| SOV-19 | P1 | 18 | partial | #30 offline measurements | Verify live sources, locale, date, sample size |
+| SOV-20 | P1 | 18,19 | partial | #30 monitoring | Repeated cohort observations and verified action |
+| SOV-21 | P1 | 18–20 | partial | #30 attribution | Reconcile paid evidence and Prompt Lab categories |
+| SOV-22 | P0 | 05,10 | partial | 013_sovereign, lead-intake, G19 | Dedupe, provenance, manual drafts, approval and verified history |
+| SOV-23 | P0 | 05,24,owner | blocked | Somiinn 134c461, prior read-only review | Confirm scope and owner acceptance before any delivery test |
+| SOV-24 | P0 | 01B | partial | 001–018, #53 TLS test | Tenant roles, abuse limits, recovery drill and operational sign-off |
+| SOV-24A | P0 | 24 | in progress | foundation-bridge, identity-runtime | Versioned contracts and shared review |
+| SOV-25 | P3 | 24, operations | deferred | pms-contract | Authorized adapters, load, recovery and cost tests |
+| SOV-26 | continuous | all | in progress | #53 ledger, VISUAL_ACCEPTANCE | Hosted startup, WebKit, physical Fold, field and owner review |
+
+### SOV-05 · issue #23 · P0 unless marked
+
+The evidence column refers to the detailed draft sections above on the #52 line. Each next action retains the original gate.
+
+| ID | Dependency | Status | Evidence | Next acceptance |
+|---|---|---|---|---|
+| G01 DNA | 24 | implemented-private | #29,31–35,53 | Confirm prepared facts per tenant |
+| G02 classification | G01 | partial | #31 profile | Verify complete property classes |
+| G03 import | G01 | implemented-private | #32,34 | Independent correction and withdrawal |
+| G04 brand | G03 | implemented-private | #35 | Verify supplied identity rights |
+| G05 media | G03 | implemented-private | #31–35 | Check crop, variants and rights per hotel |
+| G06 composition | G01–05 | implemented-private | #29,35–37 | Operator generation without code edits |
+| G07 matching | G06 | partial | #29,49,50 | Validate recommended matches |
+| G08 copy | G03 | implemented-private | #35–37 | Reviewed native content |
+| G09 localization | G08 | partial | #35–38 | All authorized translations |
+| G10 layout | G06 | implemented-private | #36,49–52 | Remaining component families |
+| G11 sections | G10 | implemented-private | #36 | Compatibility across variants |
+| G12 website | G11 | implemented-private | #37,53 | Independent device and owner review |
+| G13 guest | G12 | implemented-private | #38 | Stay-linked operational acceptance |
+| G14 owner | 24 | implemented-private | #39 | Verify operational controls under 11 |
+| G15 staff | G14 | implemented-private | #40 | Live assignment and delivery under 13 |
+| G16 growth | G12 | implemented-private | #41 | Verified live observations |
+| G17 revenue | G14 | implemented-private | #42 | Reconcile accounting |
+| G18 simulator | G17 | implemented-private | #43 | Owner assumptions review |
+| G19 proposal | G14 | implemented-private | #44 | Recipient approval and CRM handoff |
+| G20 QA | G12–19 | partial | #45,53 | Independent prepared operator timing below 900 s |
+| G21 publication | G20,16 | implemented-private | #46 | Authorized domain, TLS, publication and revocation |
+| G22 rollback | G21 | implemented-private | #47 | Rehearse public recovery under permission |
+| G23 activation | G19–22,16,24 | implemented-private | #48 | Agreement, price, contact, rights, module and owner approvals |
+| G24 optional AI | G01–23 | deferred P2 | original plan | Preserve deterministic operation |

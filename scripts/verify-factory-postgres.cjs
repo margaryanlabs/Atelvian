@@ -54,6 +54,9 @@ async function exercise({id,db}){
   const cookies=createSessionCookies({key:randomBytes(32).toString('base64url')});
   const key=join(root,'key.pem'),cert=join(root,'cert.pem');
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',key,'-out',cert],{stdio:'ignore'});
+  if(process.argv[2]==='--onboarding'){
+   return await require('./verify-onboarding.cjs')({pools,root,key,cert,fixtureProfile});
+  }
   const app=createServer({unity:(req,res)=>unity(req,res),privateStudio:(req,res)=>studio(req,res)});
   server=tls({key:await readFile(key),cert:await readFile(cert)},app.listeners('request')[0]);
   server.listen(0,'127.0.0.1');await once(server,'listening');
