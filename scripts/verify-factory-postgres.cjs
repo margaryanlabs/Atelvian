@@ -40,7 +40,8 @@ async function exercise({id,db}){
  const pools={};
  let browser,server,studio,unity;
  try{
-  for(const role of ['identity','foundation','operations','commercial']){
+  const inboxEnabled=process.argv[2]==='--inbox-pilot';
+  for(const role of ['identity','foundation','operations','commercial',...(inboxEnabled?['intake']:[])]){
    const user='qa_factory_'+role;
    execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
     input:`CREATE ROLE ${user} LOGIN NOINHERIT NOBYPASSRLS; GRANT atl_${role}_executor TO ${user};`});
@@ -50,7 +51,7 @@ async function exercise({id,db}){
    const {rows}=await pool.query('SELECT current_user AS actor, current_database() AS db');
    assert.deepEqual(rows,[{actor:user,db}]);
   }
-  const application=createPersistentApplication({...pools,accessEnabled:true});
+  const application=createPersistentApplication({...pools,accessEnabled:true,inboxEnabled});
   const cookies=createSessionCookies({key:randomBytes(32).toString('base64url')});
   const key=join(root,'key.pem'),cert=join(root,'cert.pem');
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',key,'-out',cert],{stdio:'ignore'});
@@ -116,6 +117,9 @@ async function exercise({id,db}){
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
   const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
+  if(inboxEnabled){
+   return await require('./verify-inbox.cjs')({pools,owner,other,manager,sql,application,origin,page});
+  }
   if(process.argv[2]==='--module-pilot'){
    return await require('./verify-module-controls.cjs')({pools,access,owner,other,manager,sql,propertyId,session,page,url});
   }

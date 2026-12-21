@@ -1,0 +1,100 @@
+import {readFile} from 'node:fs/promises';
+import {e,hidden} from './factory-revenue-format.mjs';
+
+export const inboxCSS=await readFile(new URL('../public/founder-inbox.css',import.meta.url));
+const path='/studio/inbox';
+const stages={received:'Received',qualified:'Qualified',presentation_ready:'Presentation ready',contacted:'Contact recorded',closed:'Closed'};
+const goals={bookings:'Direct bookings',design:'Website design',guest:'Guest experience',growth:'Growth'};
+const filters={open:'Open',repeats:'Repeat enquiries',closed:'Closed'};
+const dates=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
+const date=t=>dates.format(new Date(t))+' UTC';
+const detail=id=>path+'?request='+encodeURIComponent(id);
+
+function responseDraft(r){
+ if(r.state!=='qualified')return '';
+ const prompt={
+  bookings:'How do guests currently reach you to request a room, and where would you like that enquiry to arrive?',
+  design:'Which rooms and details of the property would you most like a guest to see first?',
+  guest:'What do guests most often ask your team before or during their stay?',
+  growth:'Which guest markets or seasons would you like us to focus on?'
+ };
+ return `<details class="draft"><summary>Review a reply draft</summary>
+ <p>Source · Presentation form · Contact request v1</p>
+ <p>Check the request, scope and contact permission before approval. Nothing has been sent.</p>
+ <label>Draft email<textarea rows="10" readonly>Hello,
+
+Thank you for requesting an ATELVIAN presentation for ${e(r.hotel_name)}.
+
+${prompt[r.goal]}
+
+A short reply will help us tailor the presentation to your hotel.
+
+ATELVIAN</textarea></label></details>`;
+}
+
+function decisions(r,csrf){
+ if(r.state==='closed')return '';
+ return `<form action="${path}" method="post">${hidden('request',r.request_id)}${hidden('version',r.version)}${hidden('csrf',csrf)}
+ <label><input type="checkbox" required name="confirm" value="yes"> Apply to this request only</label>
+ ${r.state==='received'?'<button name="state" value="qualified">Qualify request</button>':''}
+ <button class="close" name="state" value="closed">Close request</button></form>`;
+}
+function row(r,detailView,csrf){
+ const history=[{state:'received',at:r.received_at},...r.history??[]];
+ return `<article><div class="line"><time>${date(r.received_at)}</time><span class="status">${stages[r.state]}</span></div>
+ <h2>${e(r.hotel_name)}</h2><p>${goals[r.goal]} · ${e(r.size)} property</p>
+ ${detailView?`<details><summary>Request history · V${r.version}</summary><ol>${history.map(h=>
+  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${responseDraft(r)}${decisions(r,csrf)}`:
+ `<div class="line base"><span>${r.copies===1?'One request':r.copies+' requests · '+r.active+' open'}</span>
+ <a href="${detail(r.request_id)}" aria-label="Review ${e(r.hotel_name)}">Review →</a></div>`}
+ </article>`;
+}
+
+export function renderInbox(data,{request,view='open',page=1},csrf){
+ const href=n=>(request?detail(request):path+'?view='+view)+'&amp;page='+n;
+ const last=Math.max(Math.ceil(data.total/12),1);
+ const title=request?'Request history':'Presentation inbox';
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex,nofollow"><title>${title} · ATELVIAN</title>
+ <link rel="stylesheet" href="/studio/inbox.css"></head><body>
+ <header><span>ATELVIAN</span><a href="/studio">← Hotel studio</a></header><main>
+ <p class="kicker">Founder workspace</p><h1>${title}</h1>
+ <p class="note">${request?(data.total===1?'One presentation request. Status changes send no messages.':'These requests share a hotel name and email address. Review each separately. Status changes send no messages.'):
+ 'Requests from the presentation form are grouped by hotel name and email address. Each group shows the most recent open request, or the last closed one.'}</p>
+ <nav aria-label="Inbox filters">${Object.entries(filters).map(([key,label])=>
+ `<a href="${path}?view=${key}"${!request&&key===view?' aria-current="page"':''}>${label} <strong>${data[key]}</strong></a>`).join('')}</nav>
+ <div class="${request?'records':'overview'}">${data.rows.map(r=>row(r,!!request,csrf)).join('')||'<p>No requests in this view.</p>'}</div>
+ ${last>1?`<nav aria-label="Pages">${page>1?`<a href="${href(page-1)}">← Previous</a>`:''}<span>Page ${page} of ${last}</span>
+ ${page<last?`<a href="${href(page+1)}">Next →</a>`:''}</nav>`:''}</main></body></html>`;
+}
+
+export async function inboxRequest({call,params,csrf,form,send,failure,redirect,res,isId}){
+ res.setHeader('Cache-Control','private, no-store');
+ res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+ const invalid=()=>failure(400,'Check the inbox selection.');
+ if(form){
+  if(params.size||Object.keys(form).length!==5||form.csrf!==csrf||form.confirm!=='yes'||!isId(form.request)||
+   !/^[1-9]\d{0,9}$/.test(form.version)||Number(form.version)>=2147483647||!['qualified','closed'].includes(form.state))return invalid();
+  try{
+   const result=await call('founder.presentation_transition',form.request,{state:form.state,version:Number(form.version)});
+   if(result.requestId!==form.request||result.state!==form.state||result.version!==Number(form.version)+1)throw Error();
+   return redirect(detail(form.request));
+  }catch(err){
+   if(err.message==='version conflict')return failure(409,'Reopen the latest request.');
+   return failure(403,'Request unavailable.');
+  }
+ }
+ if([...params.keys()].some(k=>!['request','page','view'].includes(k)||params.getAll(k).length!==1))return invalid();
+ const selection=Object.fromEntries(params);
+ if(params.has('request')&&(!isId(selection.request)||params.has('view'))||
+  params.has('view')&&!Object.hasOwn(filters,selection.view))return invalid();
+ if(params.has('page')){
+  if(!/^[1-9]\d{0,5}$/.test(selection.page)||Number(selection.page)>100000)return invalid();
+  selection.page=Number(selection.page);
+ }
+ try{
+  const data=await call('founder.inbox.v1',null,selection);
+  if(!data.rows.length&&(selection.request||selection.page>1))return failure(404,'Request unavailable.');
+  return send(200,renderInbox(data,selection,csrf));
+ }catch{return failure(403,'Inbox unavailable.')}
+}

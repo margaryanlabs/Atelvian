@@ -1,3 +1,4 @@
+import {inboxBridge} from './founder-inbox.mjs';
 import {moduleControls} from './module-controls.mjs';
 // Trusted separate pool: founder entitlement changes, never hotel guest data.
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,5 +17,5 @@ export function createCommercialBridge(pool){
  function audit(a,p){return call(a,'SELECT atl_private.meridian_audit($1::uuid) AS result',[id(p)])}
  function presentations(a){return call(a,'SELECT atl_private.sovereign_list() AS result',[])}
  function transitionPresentation(a,p,i){if(!Number.isInteger(i.version)||i.version<1||i.version>=2147483647||!['qualified','presentation_ready','contacted','closed','withdrawn'].includes(i.state))throw Error('Invalid presentation transition');return call(a,'SELECT atl_private.sovereign_transition($1::uuid,$2::integer,$3::text) AS result',[id(p),i.version,i.state])}
- return Object.freeze({modules:moduleControls(call,id),assign,audit,presentations,transitionPresentation})
+ return Object.freeze({inbox:inboxBridge(call,id),modules:moduleControls(call,id),assign,audit,presentations,transitionPresentation})
 }
