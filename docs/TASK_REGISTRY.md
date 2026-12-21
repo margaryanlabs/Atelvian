@@ -320,3 +320,7 @@ feature/sovereign-p0-commercial-recovery · b496803 from #63 631ae40 · implemen
 ### P0 · SOV-02 / 10 / 22 · [Draft #65](https://github.com/margaryanlabs/Atelvian/pull/65)
 
 feature/sovereign-p0-flagship-intake · 3d2709c61e8a93ec718f01b389a1e92142a94caf from #64 df4d6ff · implemented-private in this scope. Opt-in presentation form with separate writer, native HTTPS Origin fix and idempotent retry after ambiguous save. Remove presentation to disable without affecting the private inbox. Complete withdrawal and privacy controls, approve retention and abuse policy, rehearse trusted grants and independent identity before enabling real leads.
+
+### P0 · SOV-10 / 22 / 24 · [Draft #66](https://github.com/margaryanlabs/Atelvian/pull/66)
+
+feature/sovereign-p0-consent · 19a39e45a17fe14c67a7158b4da4d6d3064e37be from #65 2ba1805 · implemented-private in this scope. Migration 024, [founder receipt withdrawal](sovereign-22/consent/), atomic proof reference and isolated custodian clearance of name, hotel and email. Disable inbox and remove custodian grants to suspend. No erasure of historical backups or related records. Policy and identity verification remain external. Verify P0 journeys in WebKit. Keep cross-channel suppression, privacy policy, restoration reconciliation and independent review of 024 before real intake.

@@ -23,7 +23,7 @@ do $$ declare t text; begin
  if exists(select from atl_private.presentation_reviews group by request_id having count(*)<>max(revision))
  then raise exception 'property review gap'; end if;
  foreach t in array array['commercial_founders','presentation_requests','presentation_events',
-   'presentation_reviews','presentation_handoffs','entitlements','entitlement_events','module_events'] loop
+   'presentation_reviews','presentation_withdrawals','presentation_handoffs','entitlements','entitlement_events','module_events'] loop
   execute format('drop policy if exists recovery_hold on atl_private.%I',t);
   execute format('create policy recovery_hold on atl_private.%I as restrictive for all to public using(false) with check(false)',t);
  end loop;

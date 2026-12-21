@@ -1,3 +1,7 @@
+# Resume P0 · #66
+
+Fetch feature/sovereign-p0-consent and verify the latest remote tip, PRs and workstream claims. Verify P0 journeys in WebKit. Keep cross-channel suppression, privacy policy, restoration reconciliation and independent review of 024 before real intake. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, WebKit, hardware, owner-approved SOMI scope and P1 → P2 → P3 after P0 acceptance.
+
 # Resume P0 · #65
 
 Fetch feature/sovereign-p0-flagship-intake and verify the latest remote tip, PRs and workstream claims. Complete withdrawal and privacy controls, approve retention and abuse policy, rehearse trusted grants and independent identity before enabling real leads. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, WebKit, hardware, owner-approved SOMI scope and P1 → P2 → P3 after P0 acceptance.

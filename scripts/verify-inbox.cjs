@@ -50,8 +50,9 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await page.waitForSelector('form');
  assert.equal(await page.locator('article').count(),2);
  const form=page.locator('form').first();
+ const token=await form.locator('[name=csrf]').inputValue();
  const post=async (patch,originHeader=origin)=>page.request.post(base,{headers:{Origin:originHeader},form:{
-  request:b.requestId,state:'qualified',confirm:'yes',version:'1',csrf:await form.locator('[name=csrf]').inputValue(),...patch
+  request:b.requestId,state:'qualified',confirm:'yes',version:'1',csrf:token,...patch
  },maxRedirects:0});
  assert.equal((await post({csrf:'wrong'})).status(),403);
  assert.equal((await post({},'https://invalid.example.org')).status(),403);
@@ -108,7 +109,19 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.equal((await inbox({})).rows.find(r=>r.copies===2).request_id,a.requestId);
  await transition(a.requestId,'closed',1);
  assert.equal((await inbox({view:'closed'})).total,1);
- await transition(b.requestId,'withdrawn',3);
+ const consent=page.locator('article').first().locator('.withdrawal');
+ const proof=randomUUID();
+ await consent.locator('summary').press('Enter');
+ await consent.locator('[name=evidence]').fill(proof);
+ await consent.locator('input[type=checkbox]').check();
+ await audit('withdrawal');
+ assert.equal((await post({version:'2',state:'withdrawn',evidence:proof})).status(),409);
+ await consent.locator('button').press('Enter');
+ await page.waitForURL(base);
+ assert.equal(sql("select count(*) from atl_private.presentation_withdrawals where request_id='"+b.requestId+"' and version=4 and evidence_id='"+proof+"'"),'1');
+ await assert.rejects(store.save(b));
+ assert.equal((await inbox({request:a.requestId})).rows[0].state,'closed');
+ console.log('PASS · per-receipt consent withdrawal, stale request, retained sibling and replay denial · 12 additional viewport checks');
  await go(base+'?request='+b.requestId,404);
  assert.equal((await inbox({view:'repeats'})).total,0);
  await go(base+'?view=open&view=closed',400);
