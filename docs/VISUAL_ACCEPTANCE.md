@@ -614,3 +614,11 @@ Library shows the full trial. Pair places it beside the guide. Review compares t
 The data tests exercise all 864 combinations of twelve collections, twelve openings and six navigation settings. Chromium runs one navigation choice per opening at twelve sizes (144 cases), plus all twelve populated openings with the directory at two widths (24 cases). It checks overflow, target geometry, headings, local links, image decoding, keyboard menus and owner decisions. The seven main sizes above are supplemented by 1920×1080, 1024×768, 673×841, 360×740 and 844×390. Fold sizes are CSS viewport approximations. Physical hardware, WebKit, screen readers and independent visual and operational review remain open.
 
 [Library + PostgreSQL](sovereign-08/library/library.txt) · [GENESIS regression](sovereign-08/library/full.txt) · [Cinema](sovereign-08/library/cinema.txt) · [Studio](sovereign-08/library/studio.json) · [Public Chromium](sovereign-08/library/public.json) · [Cover](sovereign-08/library/cover.txt) · [Release summary](sovereign-08/library/release.txt).
+
+### P0 · Hotel access · #54
+
+New owner and recipient screens in the existing private Studio shell. Before this change the editor exposed operations but no invitation workflow. Reused editorial typography, native forms and visible confirmation. At 320 px the role guidance precedes the form. At 1440 px they sit side by side. Fictional Juniper Court before issuing any code, no session or account identifiers in captures.
+
+[1440](sovereign-05/access/access-1440.png) · [768](sovereign-05/access/access-768.png) · [390](sovereign-05/access/access-390.png) · [344](sovereign-05/access/access-344.png) · [320](sovereign-05/access/access-320.png)
+
+Chromium 156, reduced motion, keyboard confirmation, document width checks including doubled root text at 320. These are lab checks. Independent assistive technology, physical Fold, WebKit and owner sign-off remain open.
