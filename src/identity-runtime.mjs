@@ -1,3 +1,4 @@
+import {presentationGuard} from './presentation-budget.mjs';
 import {createLeadIntake} from './lead-intake.mjs';
 import {createPresentationStore} from './presentation-store.mjs';
 import {randomUUID} from 'node:crypto';
@@ -16,7 +17,11 @@ export function presentationIntake(pools,origin,options){
  if(inboxEnabled!==true||!intakePool||!commercialPool||
   [identityPool,foundationPool,operationsPool,commercialPool].includes(intakePool))
   throw Error('Separate intake pool and private inbox required');
- const {allowRequest,privacyApproved,privacyPage}=options;
+ const {budgetPool}=pools;
+ if([identityPool,foundationPool,operationsPool,commercialPool,intakePool].includes(budgetPool))
+  throw Error('Separate budget pool required');
+ const {attemptsPerMinute,privacyApproved,privacyPage}=options;
+ const allowRequest=presentationGuard(budgetPool,attemptsPerMinute,options.allowRequest);
  return createLeadIntake({origin,store:createPresentationStore(intakePool),allowRequest,privacyPage,privacyApproved});
 }
 export function composeIdentityRuntime({pools,createClient,supabaseUrl,publishableKey,origin,sessionKey,allowAttempt,growthEvidence=null,factoryProfiles=null,factoryIntake=null,factoryAdoption=null,factoryPublishing=null,inquiryRehearsals=[],presentation=null,runtimeMode='development-preview'}={}){

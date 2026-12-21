@@ -1,7 +1,7 @@
 // Only the disposable TLS identity harness can mount this synthetic workflow.
 const assert=require('node:assert/strict');
 const frames=require('./factory-viewport.cjs');
-module.exports=async function verify({mount,login,browser,origin,sql}){
+module.exports=async function verify({mount,login,browser,origin,sql,pools}){
  const context=await browser.newContext({ignoreHTTPSErrors:true,reducedMotion:'reduce'});
  await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
  const page=await context.newPage();
@@ -10,7 +10,28 @@ module.exports=async function verify({mount,login,browser,origin,sql}){
  await page.goto(request);
  assert.equal(await page.locator('form').count(),0);
  let permitted=false;
- const config={allowRequest:async()=>permitted,privacyApproved:true,privacyPage:()=>'<p>Local QA only</p>'};
+ const {presentationGuard}=await import('../src/presentation-budget.mjs');
+ // Independent workers share the same PostgreSQL minute. Retry the test
+ // once if the clock crossed a boundary during the concurrent requests.
+ const capacity=5;
+ const worker=()=>presentationGuard(pools.budgetPool,capacity,()=>true);
+ const workers=[worker(),worker()];
+ const minute=()=>sql("select floor(extract(epoch from clock_timestamp())/60)");
+ for(let n=0;n<2;n++){
+  sql('truncate atl_private.presentation_budget');
+  const start=minute();
+  const race=await Promise.all(Array.from({length:12},(_,i)=>workers[i%2]({})));
+  const afterRestart=await worker()({});
+  const changed=await presentationGuard(pools.budgetPool,99,()=>true)({});
+  if(start!==minute()&&!n)continue;
+  assert.equal(race.filter(Boolean).length,capacity);
+  assert.equal(afterRestart,false);
+  assert.equal(changed,false);
+  assert.equal(sql('select used from atl_private.presentation_budget'),'5');
+  break;
+ }
+ sql('truncate atl_private.presentation_budget');
+ const config={attemptsPerMinute:20,allowRequest:async()=>permitted,privacyApproved:true,privacyPage:()=>'<p>Local QA only</p>'};
  mount(config);
  const founder=await login('founder@example.invalid');
  assert.equal((await founder.page.goto(inbox)).status(),403);
@@ -40,6 +61,7 @@ module.exports=async function verify({mount,login,browser,origin,sql}){
  await capture('request');
  const blocked=await exercise(429);
  assert.equal(sql('select count(*) from atl_private.presentation_requests'),'0');
+ assert.equal(sql('select count(*) from atl_private.presentation_budget'),'0');
  permitted=true;
  const post=(form,from=origin)=>page.request.post(request,{headers:{Origin:from},form});
  assert.equal((await post(blocked,'null')).status(),403);
@@ -60,6 +82,17 @@ module.exports=async function verify({mount,login,browser,origin,sql}){
  await review.check('[name=confirm]');
  await review.getByText('Qualify request').click();
  await review.waitForSelector('.status:text("Qualified")');
+ // Exhaust the shared limit on the isolated database, then recompose.
+ for(let n=0;n<2;n++){
+  const start=minute();
+  sql("update atl_private.presentation_budget set minute_start=date_bin('1 minute',clock_timestamp(),timestamptz 'epoch'),used=capacity");
+  mount(config);
+  const limited=await post(saved);
+  if(start!==minute()&&!n)continue;
+  assert.equal(limited.status(),429);
+  break;
+ }
+ console.log('PASS · presentation budget · 12 concurrent attempts, 5 accepted, changed configuration and restart denied, browser 429');
  mount();
  assert.equal((await post(saved)).status(),503);
  assert.equal((await review.goto(inbox)).status(),404);

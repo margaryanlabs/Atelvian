@@ -126,3 +126,5 @@
 - ALPHA · feature/sovereign-p0-command from #68 cbb6c4f · SOV-10 / 16 / 22 aggregate founder overview, RLS and browser checks.
 
 - ALPHA · #69 saved · feature/sovereign-p0-command · 33ecddd1f060dd1eb4f05204c1ee0476d6520891 from #68 cbb6c4f. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · feature/sovereign-p0-intake-budget from #69 38bc893 · SOV-22 / 24 opt-in shared presentation budget, migration 025, synthetic concurrency and browser evidence.
