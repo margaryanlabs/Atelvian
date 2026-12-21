@@ -1,3 +1,4 @@
+import {responseDraft,replyInput} from './founder-reply.mjs';
 import {reviewPanel,reviewInput} from './founder-review.mjs';
 import {readFile} from 'node:fs/promises';
 import {e,hidden} from './factory-revenue-format.mjs';
@@ -10,28 +11,6 @@ const filters={open:'Open',repeats:'Repeat enquiries',closed:'Closed'};
 const dates=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
 const date=t=>dates.format(new Date(t))+' UTC';
 const detail=id=>path+'?request='+encodeURIComponent(id);
-
-function responseDraft(r){
- if(r.state!=='qualified'||r.review?.country==='AM')return '';
- const prompt={
-  bookings:'How do guests currently reach you to request a room, and where would you like that enquiry to arrive?',
-  design:'Which rooms and details of the property would you most like a guest to see first?',
-  guest:'What do guests most often ask your team before or during their stay?',
-  growth:'Which guest markets or seasons would you like us to focus on?'
- };
- return `<details class="draft"><summary>Review a reply draft</summary>
- <p>Source · Presentation form · Contact request v1</p>
- <p>Check the request, scope and contact permission before approval. Nothing has been sent.</p>
- <label>Draft email<textarea rows="10" readonly>Hello,
-
-Thank you for requesting an ATELVIAN presentation for ${e(r.hotel_name)}.
-
-${prompt[r.goal]}
-
-A short reply will help us tailor the presentation to your hotel.
-
-ATELVIAN</textarea></label></details>`;
-}
 
 function decisions(r,csrf){
  if(r.state==='closed')return '';
@@ -54,7 +33,7 @@ function row(r,detailView,csrf){
  return `<article><div class="line"><time>${date(r.received_at)}</time><span class="status">${stages[r.state]}</span></div>
  <h2>${e(r.hotel_name)}</h2><p>${goals[r.goal]} · ${e(r.size)} property</p>
  ${detailView?`<details><summary>Request history · V${r.version}</summary><ol>${history.map(h=>
-  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${responseDraft(r)}${decisions(r,csrf)}${reviewPanel(r,csrf,date)}${withdrawal(r,csrf)}`:
+  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${responseDraft(r,csrf,date)}${decisions(r,csrf)}${reviewPanel(r,csrf,date)}${withdrawal(r,csrf)}`:
  `<div class="line base"><span>${r.copies===1?'One request':r.copies+' requests · '+r.active+' open'}</span>
  <a href="${detail(r.request_id)}" aria-label="Review ${e(r.hotel_name)}">Review →</a></div>`}
  </article>`;
@@ -85,6 +64,22 @@ export async function inboxRequest({call,params,csrf,form,send,failure,redirect,
  if(form){
   if(params.size||form.csrf!==csrf||form.confirm!=='yes'||!isId(form.request)||
    !/^[1-9]\d{0,9}$/.test(form.version)||Number(form.version)>=2147483647)return invalid();
+  if(Object.hasOwn(form,'channel')){
+   const {request,csrf:token,confirm,version,revision,sequence,...fields}=form;
+   if(!/^[1-9]\d{0,9}$/.test(revision)||!/^(0|[1-9]\d{0,9})$/.test(sequence))return invalid();
+   const input={...fields,version:Number(version),revision:Number(revision),sequence:Number(sequence)};
+   if(!replyInput(input)||input.evidence?.toLowerCase()===request.toLowerCase())return invalid();
+   try{
+    const result=await call('founder.reply.v1',request,input);
+    if(result.requestId!==request||result.sequence!==input.sequence+1||result.channel!==input.channel||
+     result.decision!==input.decision)throw Error();
+    return redirect(detail(request));
+   }catch(err){
+    if(err.message==='version conflict')return failure(409,'Reopen the latest request and review the wording.');
+    if(err.code==='23505')return failure(400,'Use a separate evidence reference for this decision.');
+    return failure(403,'Reply approval unavailable.');
+   }
+  }
   if(Object.hasOwn(form,'method')){
    const {request,csrf:token,confirm,version,revision,...fields}=form;
    if(!/^(0|[1-9]\d{0,9})$/.test(revision))return invalid();
