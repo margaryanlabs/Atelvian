@@ -24,7 +24,7 @@ export function architectPreview(hotel,draft,profile,params){
  if(!hotel.id||hotel.id!==draft.propertyId||!Number.isSafeInteger(draft.version)||draft.version<1||
   profile!=null&&(profile.state!=='active'||profile.propertyId!==hotel.id))throw Error('Design unavailable');
  const surface=params.get('surface')??'pair';
- if(!['pair','website','guide','review'].includes(surface))return bad;
+ if(!['pair','website','guide','review','cinema'].includes(surface))return bad;
  const keys=allowed.concat(surface==='website'?['read']:surface==='guide'?['view','topic']:[]);
  if([...params.keys()].some(k=>!keys.includes(k)||params.getAll(k).length!==1))return bad;
  const version=draft.version;
@@ -54,10 +54,14 @@ export function architectPreview(hotel,draft,profile,params){
  const selection={version,collection,page,layout,lang};
  const guestSlot=guideSlot(guide.view);
  const guestPhoto=!!guestSlot&&!!slotPhoto(source,guestSlot);
- const v={status:200,base:site.base,surface,selection,theme:themeFor(collection),saved:themeFor(original.collection),
+ const v={status:200,propertyId:hotel.id,base:site.base,surface,selection,theme:themeFor(collection),saved:themeFor(original.collection),
   manifest:themeManifest.revision,original,proposed,site,guide,guestSlot:guestPhoto?guestSlot:null,
   components:componentsFor(site,guide,{guestPhoto,nav:navigationFor(site)}),
   changeCollection,changeLayout,changed:changeCollection||changeLayout,current,chosen};
+ if(surface==='cinema'&&page!=='rooms'&&site.pages.some(p=>p.slug==='rooms')){
+  v.rooms=composeWebsite(hotel,next,source,new URLSearchParams({page:'rooms',version}));
+  if(v.rooms.status!==200)return bad;
+ }
  for(const item of site.pages)item.href=architectURL(v,{surface:'website',read:item.slug});
  const back=architectURL(v);
  site.architectBack=back;

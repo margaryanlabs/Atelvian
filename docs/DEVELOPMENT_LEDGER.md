@@ -559,3 +559,7 @@ Added a pending-only operator template and an optional, property-specific permis
 * Next · SOV-07 Cinematic Engine. Reuse the SOV-06 manifest and existing G12, G13 and ARCHITECT motion. Verify a private scene with reduced motion, static fallback, approved image focus and narrow-screen performance before expanding. Preserve G21 stylesheet fingerprints and the full SOV-08 library, SOV-09 scheduling, SOV-10 permissions, SOV-24A controls and optional G24 scope. Do not infer live privileges or installed Markarian engines.
 
 An early full run loaded an older review before its new photograph was available. A later assertion expected a guest hero even after G22 withdrew it. Corrected the assertion to verify the approved G12 interior, its subsequent revocation and the precise G13 hero permission. Retained both the clean profile pilot and the full workflow. File authorization is read before the SQL write and again during future access. The filesystem is outside the database transaction.
+
+### SOV-07 · Private Cinema from 071ba3e
+
+The existing G12 arrow transition, G13 arrival and ARCHITECT guide study are local effects. None sequences an authorized site and guest guide. Captured the prior Juniper Court V1 paired view on seven sizes. Reused the SOV-06 recipe and selected G12 page, optional room projection and G13 guide with the same version, collection and approved roles. Selection, absent media, hidden room inventory, cross-property and round-trip tests passed with the existing suites, 20/20 on Node 22.
