@@ -8,7 +8,8 @@ export const activationURL=(base,version,checks=false)=>base+'/activation?versio
 const check=ok=>{if(!ok)throw Error('Activation unavailable')};
 const stamp=value=>digest(JSON.stringify(value));
 const time=t=>Number.isSafeInteger(t)&&t>0&&t<=8640000000000000;
-const labels={authority:'Owner agreement',contact:'Verified contact',rights:'Commercial media rights'};
+const labels={authority:'Owner agreement',contact:'Verified contact',rights:'Commercial media rights',
+ price:'Agreed setup and monthly price',planFit:'Proposal covers the assigned plan and modules'};
 
 // MERIDIAN owns plan limits. Keep catalog prices, customer-facing offers and
 // operational permissions out of this projection.
@@ -62,23 +63,35 @@ export function activationBrief({hotel,draft,profile,billing,offer,observations}
  // A new entitlement version, draft, profile, invitation or offer needs
  // independent evidence. No release or entitlement can be written from it.
  const template=checks.every(([,ok])=>ok)?{
-  kind:'private-activation',schemaVersion:1,propertyId:id,version:draft.version,
-  scope:stamp(['activation-review-v1',scope,proposal.offer,observations]),
+  kind:'private-activation',schemaVersion:2,propertyId:id,version:draft.version,
+  scope:stamp(['activation-review-v2',scope,proposal.lang,proposal.offer,observations]),
   expiresAt:Math.min(profile.expires,plan.expires,proposal.offer.expiresAt),
   checks:Object.fromEntries([...Object.keys(labels),...plan.features].map(key=>[key,{approved:false,checkedAt:null,evidence:''}]))
  }:null;
- return {base:proposal.base,version:draft.version,name:dna.name,city:dna.city,zone:dna.timezone,lang,
+ // The operator transcribes agreed terms independently. A matching name or
+ // a public catalogue price never supplies an attestation.
+ if(template){
+  Object.assign(template.checks.price,{currency:null,setup:null,monthly:null});
+  Object.assign(template.checks.planFit,{plan:null,modules:null});
+ }
+ const quote=priced?proposal.offer:null;
+ return {quote,base:proposal.base,version:draft.version,name:dna.name,city:dna.city,zone:dna.timezone,lang,
   collection:proposal.collection,rooms:dna.roomCount,plan,checks,template,enroll,scope,expires:profile.expires};
 }
 
 export function activationEvidence(v,record,now){
  const t=v.template;
- const bound=t&&record&&['kind','schemaVersion','propertyId','version','scope'].every(k=>record[k]===t[k])&&
-  time(record.expiresAt)&&record.expiresAt<=t.expiresAt&&record.expiresAt>now&&record.checks&&
+ const bound=t&&time(now)&&record&&['kind','schemaVersion','propertyId','version','scope'].every(k=>record[k]===t[k])&&
+  time(record.expiresAt)&&record.expiresAt<=t.expiresAt&&record.expiresAt>now&&record.checks&&!Array.isArray(record.checks)&&
   Object.keys(record.checks).length===Object.keys(t.checks).length&&Object.keys(t.checks).every(k=>Object.hasOwn(record.checks,k));
  const rows=[...Object.keys(labels),...v.plan.features].map(k=>{
   const r=bound&&record.checks[k];
-  return [labels[k]??modules[k]+' test',r?.approved===true&&time(r.checkedAt)&&r.checkedAt<=now&&
+  let matches=true;
+  if(k==='price')matches=!!r&&r.checkedAt>=v.quote.approvedAt&&
+   r.currency===v.quote.currency&&r.setup===v.quote.setup&&r.monthly===v.quote.monthly;
+  if(k==='planFit')matches=!!r&&r.checkedAt>=v.quote.approvedAt&&r.plan===v.plan.plan&&
+   Array.isArray(r.modules)&&r.modules.length===v.plan.features.length&&v.plan.features.every(f=>r.modules.includes(f));
+  return [labels[k]??modules[k]+' test',matches&&r?.approved===true&&time(r.checkedAt)&&r.checkedAt<=now&&
    typeof r.evidence==='string'&&r.evidence.trim().length>0&&r.evidence.length<=240&&!/[\x00-\x1f\x7f]/.test(r.evidence)];
  });
  return {rows,complete:!!bound&&rows.every(([,ok])=>ok),invalid:record!==undefined&&!bound};

@@ -45,13 +45,27 @@ function overview(v,profile,csrf){
  '<p>No operating modules are assigned. You can continue editing the private website.</p>'}
  ${link(activationURL(v.base,v.version,true),'Review activation checks')}</div></section>`;
 }
+function comparison(v){
+ const q=v.quote,p=v.plan;
+ if(!q)return '<p class="notice">An approved hotel proposal is required to compare prices and modules.</p>';
+ const money=n=>q.currency+' '+n.toLocaleString('en-US');
+ return `<section class="split comparison"><div><h2>Hotel proposal</h2>
+ ${list([['Offer',q.plan],['One-time setup',money(q.setup)],['Monthly fee',money(q.monthly)],['First 12 months',money(q.total)]])}
+ <p>${e(q.scope)}</p><p>${e(q.terms)}</p></div>
+ <div><h2>Assigned coverage</h2>
+ ${list([['Plan code',p.plan],['Room limit',p.roomLimit||'Pending'],['Available modules',p.features.join(', ')||'None']])}
+ <p>Check the agreed price and scope against this assignment, including any restrictions. A plan name alone cannot confirm coverage.</p>
+ ${p.restricted?.length?`<p>Restricted · ${e(p.restricted.join(', '))}</p>`:''}</div></section>`;
+}
 function review(v,proof){
  const template=v.template?`<details><summary>Operator review form</summary>
  <p>Give this blank record to the authorized operator. Record evidence separately for this version and plan. Changing this copy has no effect.</p>
+ <p>Enter the agreed currency, setup and monthly amounts under price. Under planFit enter the assigned plan code and the exact list of module codes covered by the agreement. Leave either check pending if the agreement differs.</p>
  <textarea readonly aria-label="Blank operator record" rows="10" spellcheck="false">${e(JSON.stringify(v.template,null,2))}</textarea></details>`:'';
  return `<section class="heading"><p class="eyebrow">${e(v.name)} · V${v.version}</p><h1>Activation checks</h1>
  <p class="intro">${proof.complete?'All listed checks have current evidence. A separate decision is required to open services.':
- 'Review the hotel records first. The operator verifies the agreement, contact details, media rights and each assigned module.'}</p></section>
+ 'Review the hotel records first. The operator verifies the agreement, price, contact details, media rights and module coverage.'}</p></section>
+ ${comparison(v)}
  <div class="split checks"><section><h2>Hotel records</h2>${ledger(v.checks)}
  <div class="actions">${link(qualityURL(v.base,v.version),'Quality review')}${link(proposalURL(v.base,v.version,{lang:v.lang}),'Hotel proposal')}</div></section>
  <section><h2>Operator review</h2>${ledger(proof.rows)}

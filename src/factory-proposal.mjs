@@ -61,6 +61,6 @@ export function proposalBrief(hotel,draft,profile,selection,offer){
   [offer.setup,offer.monthly].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000)&&
   Number.isSafeInteger(offer.approvedAt)&&Number.isSafeInteger(offer.expiresAt)&&offer.approvedAt>0&&
   offer.approvedAt<offer.expiresAt&&offer.expiresAt<=profile.expires);
- return {...v,offer:{plan:offer.plan,scope:offer.scope,terms:offer.terms,currency:offer.currency,
+ return {...v,activationLanguage:dna.locale==='ru'?'ru':'en',offer:{plan:offer.plan,scope:offer.scope,terms:offer.terms,currency:offer.currency,
   approvedAt:offer.approvedAt,expiresAt:offer.expiresAt,...schedule(offer,months)}};
 }

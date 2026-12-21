@@ -1472,3 +1472,11 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
 .website-copy-review{margin-top:1.75rem;border-top:1px solid #c9bba6;line-height:1.6}
 .website-copy-review summary{padding:1rem 0;cursor:pointer;font-weight:600}
 .website-copy-review textarea{display:block;margin-top:.5rem;max-width:100%;width:100%;padding:1rem;font-size:1rem;box-sizing:border-box}
+
+.activation-form .first-website{grid-column:1/-1;min-width:0;border-block:1px solid #c4c8bd;padding-block:.75rem}
+.first-website summary{font:400 clamp(1.4rem,2.4vw,2.1rem)/1.35 Georgia,serif;padding-block:.65rem;color:#234338;cursor:pointer}
+.first-website>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.25rem;margin-block:1.75rem}
+.first-website p{max-width:66ch;line-height:1.6}
+.activation-form .first-website label{display:grid;min-width:0;gap:.6rem}
+.activation-form .first-website textarea{width:100%;min-width:0;max-width:100%;resize:vertical;font:1rem/1.5 Arial,sans-serif;color:#101917;background:#fffefa;padding:.85rem;box-sizing:border-box}
+.first-website textarea::placeholder{color:#535f58}
