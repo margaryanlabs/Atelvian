@@ -1,3 +1,7 @@
+# P0 · [Draft #58](https://github.com/margaryanlabs/Atelvian/pull/58)
+
+feature/sovereign-p0-module-controls · f1b03c1 from #57 f50cd7c. MERIDIAN v1 policy restrictions, rollback and revalidation under existing executor boundaries. Local release 727/727. 21 migrations and 18 fixtures. Hosted CI startup_failure. See [contract and assumptions](MERIDIAN.md#sov-16--module-controls-v1--candidate-021). No new catalogue or commercial activation approved.
+
 # P0 · [Draft #57](https://github.com/margaryanlabs/Atelvian/pull/57)
 
 feature/sovereign-p0-room-gallery · 3a7a6f6 from #56 2cff077. Private [Hotel Journal](ARCHITECT.md#hotel-journal) verified in disposable Studio. Review the [desktop and mobile comparisons](VISUAL_ACCEPTANCE.md#p0--hotel-journal--57). 724 native tests. Hosted Actions failed at startup. Keep human timing, real identity, approved publication, contact delivery and independent hardware gates open.

@@ -288,3 +288,7 @@ feature/sovereign-p0-timing acc7e1a from #55 f03c5a1 · implemented-private. G01
 ### P0 · SOV-08 / SOV-06 / SOV-07 · #57
 
 feature/sovereign-p0-room-gallery 3a7a6f6 from #56 2cff077 · partial commercial minimum. G11/G12 approved sources → ARCHITECT + MERIDIAN owner decision → G21 candidate and G22 recovery. [Hotel Journal](ARCHITECT.md#hotel-journal) and [evidence](VISUAL_ACCEPTANCE.md#p0--hotel-journal--57). Contact navigation remains informational. Authorized inquiry, real booking verification and independent device review remain open. Keep all eight room and eight gallery treatments, typography, collection breadth and original publishing gates.
+
+### P0 · SOV-16 / SOV-24A / G23 · #58
+
+feature/sovereign-p0-module-controls f1b03c1 from #57 f50cd7c · implemented-private for two restricting layers, partial SOV-16. MERIDIAN 012 → 021, fixture 018, [validated internal contract](MERIDIAN.md#sov-16--module-controls-v1--candidate-021), G23, ARCHITECT and G22. Next independent RLS review, confirm dependency graph, all operational gates, owner and platform settings UI and catalogue mapping. SOV-10 / 22 founder CRM next in the commercial sequence.
