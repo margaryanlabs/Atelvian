@@ -352,3 +352,7 @@ feature/sovereign-p0-replies · 24e23a910d16a8c3799dc39247073f36d9e9ef24 from #7
 ### P0 · SOV-22 / 24A · [Draft #73](https://github.com/margaryanlabs/Atelvian/pull/73)
 
 feature/sovereign-p0-contact-hold · ae40ebb from #72 5ded96e · implemented-private in this scope. [Verified objections](FOUNDER_SOVEREIGN.md#verified-mailbox-objection) block email and WhatsApp draft decisions and owner associations across receipts with one normalized email. Receipt withdrawal remains the default. Preserve restricted keys and history if disabling the inbox. Restrict the legacy receipt writer and retest both browser flows. Obtain independent review of extension permissions, key custody, retention, objection scope beyond an address and evidence before live use.
+
+### P0 · SOV-22 / 24A · [Draft #74](https://github.com/margaryanlabs/Atelvian/pull/74)
+
+feature/sovereign-p0-receipt-writer · 3a787ce from #73 166b7df · implemented-private in this scope. [Audited transitions](FOUNDER_SOVEREIGN.md#receipt-writer-boundary) reserve qualification and closure for the generic action. Withdrawals require evidence. Direct event and state writes by the commercial executor are denied. Existing history remains readable. Disable the inbox during incompatible client upgrades. Keep delivery and response evidence separate from draft decisions. Rehearse the independent custodian path on synthetic data. Review provider permissions, evidence custody, privacy and retention before any real integration.
