@@ -169,3 +169,23 @@ test('G23 independently reconciles exact approved money and effective entitlemen
  const free={...r,scope:gratis.template.scope,checks:{...r.checks,price:{...r.checks.price,monthly:0,setup:0}}};
  assert.equal(activationEvidence(gratis,free,now).complete,true);
 });
+
+import {ownerOnboarding} from '../src/factory-activation-http.mjs';
+test('onboarding requires physical alignment, current approvals, offer and independent evidence',async()=>{
+ const record=structuredClone(brief({billing:active}).template);
+ attest(record);
+ for(const row of Object.values(record.checks))Object.assign(row,{approved:true,checkedAt:now,evidence:'PRIVATE REF'});
+ const read=(inventory=[{issues:[]}],quote=offer,validUntil=expires)=>ownerOnboarding(hotel,draft,profile,{
+  ownerOffer:async()=>quote,qualityReview:async()=>observations,activationReview:async()=>({now,record,validUntil})
+ },async(action,p)=>{assert.equal(action,'billing.get');assert.equal(p,id);return active},inventory);
+ const result=await read();
+ assert.equal(result.complete,true);
+ assert.equal(result.quote.total,78);
+ assert.doesNotMatch(JSON.stringify(result),/PRIVATE REF|issued|Stay/);
+ for(const other of [await read([]),await read([{issues:['Base rate']}]),await read(undefined,null),
+   await read(undefined,{...offer,setup:200}),await read(undefined,offer,now)]){
+  assert.equal(other.complete,false);
+  assert.ok(other.pending.length);
+ }
+ assert.equal((await read(undefined,{...offer,expiresAt:now})).quote,null);
+});

@@ -50,3 +50,20 @@ export async function activationRequest({id,params,profiles,call,form,csrf,res,s
   return send(200,renderActivation(v,activationEvidence(v,record,now),profile,checks,csrf));
  }catch{return stale()}
 }
+
+// Called only after the owner snapshot. Keep evidence, identifiers, offer text
+// and enrollment credentials out of the daily operations model.
+export async function ownerOnboarding(hotel,draft,profile,profiles,call,inventory){
+ const {brief,record,now,validUntil}=await readActivation(hotel,draft,profile,profiles,call);
+ const evidence=activationEvidence(brief,record,now);
+ const quote=brief.quote;
+ const inventoryOK=inventory.length>0&&inventory.every(row=>!row.issues.length);
+ const checks=[...brief.checks,['Registered rooms and rates',inventoryOK],
+  ['Inventory and contact approvals current',validUntil>now]];
+ const pending=checks.filter(([,ok])=>!ok).map(([label])=>label);
+ if(brief.template)pending.push(...evidence.rows.filter(([,ok])=>!ok).map(([label])=>label));
+ return {pending,complete:pending.length===0&&evidence.complete,
+  plan:brief.plan.state,lang:brief.lang,
+  quote:quote?{currency:quote.currency,setup:quote.setup,monthly:quote.monthly,
+   total:quote.total,expiresAt:quote.expiresAt}:null};
+}
