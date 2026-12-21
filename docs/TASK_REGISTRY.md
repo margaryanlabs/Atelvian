@@ -296,3 +296,7 @@ feature/sovereign-p0-module-controls f1b03c1 from #57 f50cd7c · implemented-pri
 ### P0 · SOV-10 / SOV-22 · #59
 
 feature/sovereign-p0-inbox 6481c28 from #58 4695a31 · partial. Cycle 039 and 013 presentation intake → commercial role → [inbound grouping and decisions](FOUNDER_SOVEREIGN.md#p0--private-inbound-review--59) → local draft only. Evidence in scripts/verify-inbox.cjs and [screenshots](sovereign-22/inbox). Remaining gates include contact handling, privacy, provenance, geography, preview and proposal binding, independent approvals, receipt evidence and handoff to verified hotel onboarding. No sales inferred. SOV-23 still requires authorized scope. P1–P3 and all original variant targets retained.
+
+### P0 · SOV-10 / 22 / 24A · [Draft #60](https://github.com/margaryanlabs/Atelvian/pull/60)
+
+feature/sovereign-p0-provenance · 04f3a15 from #59 f7020aa · implemented-private in this scope. 013 receipts → 022 founder review log and [private form](FOUNDER_SOVEREIGN.md#property-checks). Location and method are manual attestations. No verified external document or ownership inferred. Connect a reviewed request to the designated owner, current G21 candidate and approved G19 terms. Require contact evidence and revocation. Keep CRM separate from tenant permissions.

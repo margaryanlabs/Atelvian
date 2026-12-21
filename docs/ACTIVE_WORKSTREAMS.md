@@ -87,3 +87,5 @@
 - #53–59 saved as a sequential draft stack. Resume from the latest remote tip of feature/sovereign-p0-inbox after refetching and verifying concurrent work. Each earlier package is an ancestor. Shared contracts remain candidates for independent review.
 
 - ALPHA · SOV-10 / 22 / 24A · feature/sovereign-p0-provenance from #59 f7020aa. Single writer for candidate 022, founder inbox and evidence tests. Verify independent per-receipt location and source decisions, RLS, withdrawal and concurrent corrections. No outbound authorization or tenant access.
+
+- ALPHA · #60 saved · feature/sovereign-p0-provenance · 04f3a15 from #59 f7020aa. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
