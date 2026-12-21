@@ -1,4 +1,4 @@
-import {discoveryPreview,launchReview} from "../src/factory-launch.mjs";
+import {discoveryPreview,launchReview,operationalReview} from "../src/factory-launch.mjs";
 import {readActivation} from "../src/factory-activation-http.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -223,7 +223,12 @@ test('launch review requires a staged candidate and current price, plan and cove
  const expires=at+60000;
  const billing={plan:'professional',state:'active',effectiveState:'active',version:1,enrolled:true,
   billingMode:'manual_candidate',expiresAt:new Date(expires).toISOString(),limits:{features:['website','operations'],roomLimit:40}};
- const call=async(action,id)=>{assert.equal(action,'billing.get');assert.equal(id,f.id);return billing};
+ const call=async(action,id)=>{
+  assert.equal(id,f.id);
+  if(action==='owner.snapshot')return null;
+  assert.equal(action,'billing.get');
+  return billing;
+ };
  let record;
  const profiles={
   ownerOffer:async()=>({propertyId:f.id,revision:profile.revision,lang:'en',plan:'Private',scope:'Stay',terms:'Proposal',currency:'USD',
@@ -244,4 +249,23 @@ test('launch review requires a staged candidate and current price, plan and cove
  assert.equal((await launchReview(active,profiles,call)).current,false);
  await f.decide(active.stamp,'revoke');
  assert.equal(discoveryPreview(await f.inspect()),null);
+});
+
+test('launch reports inventory differences and roster coverage without exposing ledger or staff data',()=>{
+ const hotel={id:randomUUID(),dna:{currency:'GEL',roomCount:2}};
+ const profile={propertyId:hotel.id,state:'active',inventory:true,rooms:[{name:'Suite',count:2,guests:3,night:120}]};
+ const room={name:'Suite',count:2,capacity:3,rate:12000};
+ const snapshot={propertyId:hotel.id,currency:'GEL',pulse:{scope:'property',asOf:new Date(at).toISOString()},
+  inventory:[room],rooms:{total:2,ready:1,occupied:0,dirty:0,inspection:1},
+  staffing:{housekeeping:1,maintenance:0,worker:'PRIVATE'},reservations:['SECRET']};
+ const read=changes=>operationalReview(hotel,profile,{...snapshot,...changes});
+ const v=read();
+ assert.equal(v.at,at);
+ assert.equal(v.aligned,true);
+ assert.equal(v.inspection,1);
+ assert.equal(v.maintenance,0);
+ assert.doesNotMatch(JSON.stringify(v),/Suite|PRIVATE|SECRET|propertyId/);
+ assert.equal(read({inventory:[{...room,rate:11999}]}).differences,1);
+ for(const change of [{inventory:[]},{staffing:null},{currency:'EUR'},{propertyId:randomUUID()},
+   {pulse:{scope:'assigned_tasks'}},{rooms:{...snapshot.rooms,total:10}}])assert.equal(read(change),null);
 });

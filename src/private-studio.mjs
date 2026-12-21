@@ -247,7 +247,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    form,csrf:session.csrf,res,send,failure,redirect});
   const history=form=>historyRequest({id:project[1],call,profiles:factoryProfiles,params:parsed.searchParams,
    form,csrf:session.csrf,res,send,failure,redirect});
-  const publishing=form=>publishingRequest({id:project[1],call,actor,
+  const publishing=form=>publishingRequest({id:project[1],call,actor,accessEnabled,teamEnabled,
    inquiry:inquiries.has(project[1]),handoff:application.ownerHandoff?.bind(application,session.raw),profiles:factoryProfiles,store:factoryPublishing,
    params:parsed.searchParams,form,csrf:session.csrf,res,send,failure,redirect});
   const sections=form=>sectionRequest({id:project[1],call,csrf:session.csrf,params:parsed.searchParams,form,factoryProfiles,opening:pagePreview,send,failure,redirect,shell});
