@@ -81,3 +81,12 @@ test('handoff preserves department numbering and requires confirmation before fr
  assigned.status='in_progress';
  assert.doesNotMatch(renderTeam(input,'fixture'),/Hand over task/);
 });
+
+test('recovery queue separates open follow-ups from unrelated work and keeps assignment controls',()=>{
+ const tasks=[{...task('cleaning','requested'),recovery:true},...source.tasks,...source.tasks.map(t=>({...t,id:randomUUID(),recovery:true}))];
+ const v=read('queue=recovery&kind=cleaning',{...source,tasks});
+ assert.equal(v.recoveries,2);
+ assert.deepEqual(v.rows.map(r=>r.status),['requested','assigned']);
+ assert.deepEqual(v.rows[0].choices,[workerId]);
+ assert.ok(v.rows.every(r=>r.recovery));
+});

@@ -5,7 +5,7 @@ const p='10000000-0000-4000-8000-000000000001',tid='10000000-0000-4000-8000-0000
 test('fixed actions and separate role projection',()=>{assert.equal(teamAction({action:'advance',taskId:tid,version:'2',status:'accepted'}).action,'task.advance');assert.throws(()=>teamAction({action:'advance',taskId:tid,version:'2',status:'paid'}));assert.throws(()=>stayAction({action:'assign',taskId:tid}));assert.equal(stayAction({action:'dnd',version:'1',enabled:'yes'}).input.enabled,true);const data={propertyId:p,name:'Hotel',scope:'assigned_tasks',workers:[],tasks:[{id:tid,kind:'cleaning',room:'204',status:'assigned',version:2,assignedToMe:true}]};assert.match(renderTeam(data,csrf),/Accept task/);assert.doesNotMatch(renderTeam(data,csrf),/Assign service/);assert.doesNotMatch(renderStay({room:{label:'204',dnd:true,version:1},requests:[]},csrf),/name="kind" value="cleaning"/)});
 test('HTTP shared workspace candidate with independent session resolvers',async t=>{
  const calls=[];let handler;const s=createServer({unity:(req,res)=>handler(req,res)});await new Promise(r=>s.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>s.close(r)));const url='http://127.0.0.1:'+s.address().port,origin='https://127.0.0.1:'+s.address().port;
- let status='requested',version=1;const application={mode:'persistent_candidate',async execute(raw,x){calls.push([raw,x]);if(x.action==='guest.view')return {room:{label:'204',dnd:false,version:1},requests:[{id:tid,kind:'cleaning',status,version,rating:null}]};if(x.action==='task.workspace')return {propertyId:p,name:'Hotel',scope:'property',workers:[{id:worker,role:'housekeeping'}],tasks:[{id:tid,kind:'cleaning',status,version,room:'204'}]};if(x.action==='task.assign'){status='assigned';version++;return {id:tid,status,version}}throw Error('Access denied')}};
+ let status='requested',version=1;const application={mode:'persistent_candidate',async execute(raw,x){calls.push([raw,x]);if(x.action==='guest.view')return {room:{label:'204',dnd:false,version:1},requests:[{id:tid,kind:'cleaning',status,version,rating:null}]};if(x.action==='task.workspace')return {propertyId:p,name:'Hotel',scope:'property',workers:[{id:worker,role:'housekeeping'}],tasks:[{id:tid,kind:'cleaning',status,version,room:'204'}]};if(x.action==='guest.recover'||x.action==='task.handoff')return {id:tid};if(x.action==='task.assign'){status='assigned';version++;return {id:tid,status,version}}throw Error('Access denied')}};
  handler=createUnity({application,origin,resolveStaffSession:async()=>({raw:staff,csrf}),resolveGuestSession:async()=>({raw:guest,csrf})});
  const post=(path,fields,from=origin)=>fetch(url+path,{method:'POST',redirect:'manual',headers:{Origin:from},body:new URLSearchParams(fields)});
  assert.match(await (await fetch(url+'/team/'+p)).text(),/Assign service/);
@@ -13,6 +13,15 @@ test('HTTP shared workspace candidate with independent session resolvers',async 
  assert.equal((await post('/team/'+p,{csrf,action:'assign',taskId:tid,version:'1',workerId:worker})).status,303);
  assert.match(await (await fetch(url+'/stay')).text(),/Assigned/);
  assert.equal(calls.at(-1)[0],guest);assert.equal(calls.at(-1)[1].propertyId,null);
+ const retry={csrf,action:'recover',taskId:tid,version:'4',confirm:'yes'};
+ assert.equal((await post('/stay',{...retry,roomId:p})).status,400);
+ assert.equal((await post('/stay',{...retry,csrf:'bad'})).status,403);
+ assert.equal((await post('/stay',retry)).headers.get('location'),'/stay#live');
+ assert.equal(calls.at(-1)[0],guest);
+ assert.equal(calls.at(-1)[1].action,'guest.recover');
+ assert.equal((await post('/team/'+p+'?queue=recovery',{...retry,action:'handoff',workerId:worker})).status,303);
+ assert.equal(calls.at(-1)[0],staff);
+ assert.equal(calls.at(-1)[1].action,'task.handoff');
  assert.equal((await post('/stay',{csrf,action:'assign',taskId:tid,version:'2'})).status,409);
  assert.equal((await post('/stay',{csrf,action:'dnd',version:'1',enabled:'yes'},'https://wrong.example')).status,403);
 });
@@ -116,4 +125,19 @@ test('PULSE shows only unread updates and binds acknowledgement to the visible v
  assert.doesNotMatch(render(true),/Mark as read/);
  assert.deepEqual(stayAction({action:'read',taskId:tid,version:'2'}),{action:'guest.read',input:{taskId:tid,version:2}});
  assert.throws(()=>stayAction({action:'read',taskId:tid,version:'-1'}));
+});
+
+test('follow-up needs guest confirmation, keeps ratings and respects DND and open requests',()=>{
+ const completed={id:tid,version:6,kind:'cleaning',status:'completed',rating:4,followedUp:false};
+ const render=(dnd,requests)=>renderStay({room:{label:'204',version:1,dnd},requests},csrf);
+ assert.match(render(false,[completed]),/Request a follow-up/);
+ assert.doesNotMatch(render(true,[completed]),/Request a follow-up/);
+ assert.doesNotMatch(render(false,[completed,{...completed,status:'assigned'}]),/Request a follow-up/);
+ const html=render(false,[{...completed,followedUp:true},{...completed,status:'requested',rating:null,recovery:true}]);
+ assert.match(html,/Follow-up · Housekeeping/);
+ assert.match(html,/Rating: 4/);
+ assert.doesNotMatch(html,/Still need help/);
+ const fields={action:'recover',version:'6',taskId:tid};
+ assert.throws(()=>stayAction(fields));
+ assert.deepEqual(stayAction({...fields,confirm:'yes'}),{action:'guest.recover',input:{taskId:tid,version:6}});
 });

@@ -15,9 +15,10 @@ const {randomUUID}=require('node:crypto');
  const {staffCSS}=await import('../src/factory-staff-view.mjs');
  const workers=[randomUUID(),randomUUID()].map(id=>({id,role:'housekeeping'}));
  const team=renderTeam({propertyId:randomUUID(),name:'Example House',scope:'property',workers,
-  tasks:[{id:request,kind:'cleaning',room:'204',status:'accepted',version:3,assignedTo:workers[0].id}]},'fixture');
+  tasks:[{id:request,kind:'cleaning',room:'204',status:'accepted',recovery:true,version:3,assignedTo:workers[0].id}]},'fixture');
  const stay=renderStay({room:{label:'204',version:1,dnd:false},requests:[
-  {id:request,kind:'towels',version:2,status:'assigned',read:false}]},'fixture');
+  {id:request,kind:'towels',version:2,status:'assigned',read:false},
+  {id:randomUUID(),kind:'cleaning',status:'completed',rating:3,version:6,read:true,followedUp:false}]},'fixture');
  const reconciliation=compareInventory({inventory:true,rooms:[{name:'Suite',count:3,night:150,guests:2}]},
   [{name:'Suite',count:2,rate:14999,capacity:2}],'GEL');
  const owner=renderOwnerBrief({base:'/studio/project/'+request,version:1,name:'Example House',city:'Test',
@@ -49,6 +50,7 @@ const {randomUUID}=require('node:crypto');
    await fits();
    await show(team);
    await page.addStyleTag({content:staffCSS});
+   assert.equal(await page.getByText('Guest follow-up',{exact:true}).count(),1);
    await page.locator('.control summary').click();
    await page.locator('select').selectOption(workers[1].id);
    assert.equal(await page.locator('form').evaluate(f=>f.checkValidity()),false);
@@ -58,6 +60,10 @@ const {randomUUID}=require('node:crypto');
    await show(stay,'styles');
    await page.locator('a[href="#inbox"]').click();
    assert.equal(await page.locator('#inbox button:visible').count(),1);
+   await fits();
+   await page.getByText('Still need help?').click();
+   await page.locator('#live input[name=confirm]').check();
+   assert.ok(await page.locator('#live form').evaluate(f=>f.checkValidity()));
    await fits();
    await show(owner,'factory-website','factory-owner');
    assert.match(await page.locator('main').innerText(),/GEL 149.99/);
