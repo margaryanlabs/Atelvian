@@ -1,3 +1,7 @@
+# P0 · [Draft #57](https://github.com/margaryanlabs/Atelvian/pull/57)
+
+feature/sovereign-p0-room-gallery · 3a7a6f6 from #56 2cff077. Private [Hotel Journal](ARCHITECT.md#hotel-journal) verified in disposable Studio. Review the [desktop and mobile comparisons](VISUAL_ACCEPTANCE.md#p0--hotel-journal--57). 724 native tests. Hosted Actions failed at startup. Keep human timing, real identity, approved publication, contact delivery and independent hardware gates open.
+
 # P0 · [Draft #56](https://github.com/margaryanlabs/Atelvian/pull/56)
 
 feature/sovereign-p0-timing · acc7e1a from #55 f03c5a1. Private prepared session measurement at G20, separate from independent approval. Three fictional properties generated, edited and reviewed via the disposable Studio pilot. 722 native tests and two-cluster recovery passed. Hosted startup and human timing remain open.

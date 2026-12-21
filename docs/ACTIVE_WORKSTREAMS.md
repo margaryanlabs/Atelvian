@@ -77,3 +77,5 @@
 - P0 · SOV-24 · feature/sovereign-p0-recovery from #54 at 026e681. Single writer for the disposable recovery exercise. No live database endpoint, migration changes or provider resources.
 
 - P0 · G20 / SOV-24A · feature/sovereign-p0-timing from #55 f03c5a1. Single writer for Studio operator timing, migration 020, G20 presentation and disposable evidence. Independent approvals remain read-only.
+
+- P0 · SOV-08 / 06 · feature/sovereign-p0-room-gallery from #56 at 2cff077. Single writer for optional website presentation, ARCHITECT decisions, G11/G12 projections, G22 comparison and tests. Keep original default bytes, private scopes and the full component targets.

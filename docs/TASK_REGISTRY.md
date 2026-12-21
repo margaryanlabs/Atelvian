@@ -284,3 +284,7 @@ feature/sovereign-p0-recovery cfe3841 from #54 026e681. SOV-24 backup and restor
 ### P0 · SOV-05 G20 / 24A · #56
 
 feature/sovereign-p0-timing acc7e1a from #55 f03c5a1 · implemented-private. G01 request identity → reviewed G12 → G20 reference under the original owner. See migration 020, fixture 017 and [timing workflow](GENESIS_PROFILES.md#measure-a-prepared-session). The sub-15-minute human target remains unverified. Rehearse with an independent operator, approved prepared content and real device evidence.
+
+### P0 · SOV-08 / SOV-06 / SOV-07 · #57
+
+feature/sovereign-p0-room-gallery 3a7a6f6 from #56 2cff077 · partial commercial minimum. G11/G12 approved sources → ARCHITECT + MERIDIAN owner decision → G21 candidate and G22 recovery. [Hotel Journal](ARCHITECT.md#hotel-journal) and [evidence](VISUAL_ACCEPTANCE.md#p0--hotel-journal--57). Contact navigation remains informational. Authorized inquiry, real booking verification and independent device review remain open. Keep all eight room and eight gallery treatments, typography, collection breadth and original publishing gates.
