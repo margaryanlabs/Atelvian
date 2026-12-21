@@ -148,3 +148,5 @@
 - ALPHA · #74 saved · feature/sovereign-p0-receipt-writer · 3a787ce from #73 166b7df. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
 
 - ALPHA · feature/sovereign-p0-outcomes from #74 1df5028 · SOV-22 / 24A private custodian attestations, SQL 029. Synthetic only.
+
+- ALPHA · #75 saved · feature/sovereign-p0-outcomes · 2b891a4 from #74 1df5028. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
