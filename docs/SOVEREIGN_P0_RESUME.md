@@ -2,7 +2,7 @@
 
 ## Resume without overwriting another session
 
-Use the newest verified head in GitHub. At this checkpoint the ALPHA branch is feature/sovereign-p0-command-evidence. The last state commit on the branch contains this handoff and updates the five checkpoint files. Its parent is the code checkpoint. Compare both against the open PR and branch tip before continuing. Check all open and recently closed PRs, remote refs, local changes and [writer claims](ACTIVE_WORKSTREAMS.md). Create a new feature branch from the selected tip. Do not merge the stack automatically, rewrite another session's refs, deploy or use real guest data. The original checkpoint was [#59](https://github.com/margaryanlabs/Atelvian/pull/59) at f7020aadc02a7d0f9cb28e541778ae18e98dd83a.
+Use the newest verified head in GitHub. At this checkpoint the ALPHA branch is feature/sovereign-accelerated-launch. The last state commit on the branch contains this handoff and updates the five checkpoint files. Its parent is the code checkpoint. Compare both against the open PR and branch tip before continuing. Check all open and recently closed PRs, remote refs, local changes and [writer claims](ACTIVE_WORKSTREAMS.md). Create a new feature branch from the selected tip. Do not merge the stack automatically, rewrite another session's refs, deploy or use real guest data. The original checkpoint was [#59](https://github.com/margaryanlabs/Atelvian/pull/59) at f7020aadc02a7d0f9cb28e541778ae18e98dd83a.
 
 Read AGENTS.md, [baseline](MASTER_PLAN.md), [original master plan](https://github.com/margaryanlabs/Atelvian/blob/docs/project-sovereign/docs/ATELVIAN_MASTER_PLAN.md), [current addenda](ATELVIAN_MASTER_PLAN.md), [priority decision](COMMERCIAL_EXECUTION_PRIORITY.md), [execution protocol](SOVEREIGN_EXECUTION.md), [state](CURRENT_STATE.md), [next actions](NEXT_ACTIONS.md), [registry](TASK_REGISTRY.md) and [ledger](DEVELOPMENT_LEDGER.md). Newer dated decisions take precedence for the affected scope. Earlier task IDs and deferred acceptance requirements remain in force.
 
@@ -28,7 +28,15 @@ All increments below are private candidates on successive draft branches. The fi
 | [73](https://github.com/margaryanlabs/Atelvian/pull/73) | ae40ebb | 166b7df | [Verified mailbox objections](FOUNDER_SOVEREIGN.md#verified-mailbox-objection) survive contact clearance |
 | [74](https://github.com/margaryanlabs/Atelvian/pull/74) | 3a787ce | 1df5028 | [Controlled transitions](FOUNDER_SOVEREIGN.md#receipt-writer-boundary) and restricted history writes |
 | [75](https://github.com/margaryanlabs/Atelvian/pull/75) | 2b891a4 | b4d1d8f | [Separate attestations](FOUNDER_SOVEREIGN.md#independent-reply-evidence) for reported sends, deliveries and responses |
-| [76](https://github.com/margaryanlabs/Atelvian/pull/76) | 378a087 | branch tip at save | [Founder Command v2](FOUNDER_SOVEREIGN.md#founder-command-evidence) counts each current receipt once per reported event |
+| [76](https://github.com/margaryanlabs/Atelvian/pull/76) | 378a087 | 7fc10d9 | [Founder Command v2](FOUNDER_SOVEREIGN.md#founder-command-evidence) counts each current receipt once per reported event |
+| [77](https://github.com/margaryanlabs/Atelvian/pull/77) | de5514b | a0cb61f | GENESIS creation and independent price and plan checks |
+| [78](https://github.com/margaryanlabs/Atelvian/pull/78) | 4f66f1a | 45449e0 | Founder work queues and trial extensions |
+| [79](https://github.com/margaryanlabs/Atelvian/pull/79) | 8447c30 | 5fb9b30 | Front desk, verified guest experience and approved answers |
+| [80](https://github.com/margaryanlabs/Atelvian/pull/80) | 648bea6 | branch tip at save | Commercial readiness, AURORA and HORIZON review |
+
+## Accelerated continuation
+
+Follow the [approved sequence](COMMERCIAL_EXECUTION_PRIORITY.md#accelerated-commercial-execution--owner-direction-after-76) across priority tiers. Independent product work continues while external acceptance is pending. Check [current state](CURRENT_STATE.md), [next actions](NEXT_ACTIONS.md), [registry](TASK_REGISTRY.md) and [ledger](DEVELOPMENT_LEDGER.md) on the same SHA. Every previous deferred item remains in scope.
 
 ## Remaining P0 work
 
@@ -37,7 +45,7 @@ All increments below are private candidates on successive draft branches. The fi
 3. **SOV-16, 24, 24A.** Review actual provider roles, account recovery and grants with the shared-core writer. Reconcile commercial offers and internal plan limits before activation. Verify agreement, module tests, approved prices, term changes and controls independently. Approve privacy text, cross-channel suppression, retention, archival reconciliation, trusted source protection and operating limits. Complete live backup and recovery acceptance separately. Hosted CI startup failures require repository-level investigation. Local checks cannot establish hosted success.
 4. **SOV-23.** User reports owner confirmation of information and contacts only. Leave the separate Somiinn repository, DNS, production and real accounts untouched. Its last read-only checkpoint was 134c4616578eb59d7b125cad877dbc6257f78a83. Recheck its head before any authorized follow-up. Real content, image rights, verified contacts, domain and pilot acceptance remain pending. Prior Direct Inquiry, payments, delivery and service requirements stay deferred for this scope. No synthetic acceptance may authorize live changes.
 
-P0 is partial. Preserve SOV-01 and SOV-26 as continuous work. After P0 acceptance follow P1 for SOV-11–15 and SOV-18–21, P2 for all remaining design and flagship acceptance, SOV-09, SOV-17 and optional G24, then P3 for SOV-25. Retain the full registry, extensions, design variants and commercial dependencies.
+P0 is partial. Preserve SOV-01 and SOV-26 as continuous work. Keep the original tier assignments under the accelerated sequence. P1 covers SOV-11–15 and SOV-18–21, P2 for all remaining design and flagship acceptance, SOV-09, SOV-17 and optional G24, then P3 for SOV-25. Retain the full registry, extensions, design variants and commercial dependencies.
 
 ## Local validation
 
@@ -49,6 +57,9 @@ export ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE
 npm run verify:db:isolated
 FACTORY_BROWSER=chromium npm run verify:p0:browser -- flagship-pilot command-pilot inbox-pilot handoff-pilot settings-pilot
 FACTORY_BROWSER=webkit npm run verify:p0:browser -- information-pilot
+node scripts/verify-factory-postgres.cjs --activation-pilot
+node scripts/verify-factory-postgres.cjs --hospitality-pilot
+node scripts/verify-factory-postgres.cjs
 node scripts/verify-recovery.mjs
 ```
 

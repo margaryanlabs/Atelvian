@@ -4,6 +4,7 @@ import {auditSEO,buildSearchArtifacts} from './growth.mjs';
 const deny=()=>{throw Error('Access denied')};
 const clean=(x,max)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max||/[\u0000-\u001f\u007f]/.test(x))throw Error('Invalid field');return x.trim()};
 const copy=x=>structuredClone(x);
+export function hotelSchema(dna,origin,profile){return {'@context':'https://schema.org','@type':'Hotel',name:dna.name,url:origin,telephone:profile.phone,address:{'@type':'PostalAddress',streetAddress:profile.address,addressLocality:dna.city,addressCountry:dna.country}}}
 export function normalizeDomain(value){
  const x=clean(value,253).toLowerCase().replace(/\.$/,'');
  if(!/^[a-z0-9.-]+$/.test(x)||!x.includes('.')||x.split('.').some(p=>!p||p.length>63||! /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(p))||!/[a-z]/.test(x.split('.').at(-1))||/\.(localhost|local|internal|test|invalid|example)$/.test(x))throw Error('Invalid public domain');
@@ -40,7 +41,7 @@ export function createHorizon({foundation,now=Date.now,id=randomUUID,challenge=(
   let referenceArtifacts=null;
   if(eligible){const dna=foundation.getHotel(a,p).dna,origin='https://'+domainRecord.host;
    const search=buildSearchArtifacts(draft,{verifiedOrigin:origin,published:true,approved:true});
-   referenceArtifacts={pages:search.pages,sitemap:search.sitemap,robots:search.robots,structuredData:{'@context':'https://schema.org','@type':'Hotel',name:dna.name,url:origin,telephone:profile.phone,address:{'@type':'PostalAddress',streetAddress:profile.address,addressLocality:dna.city,addressCountry:dna.country}},referenceOnly:true}
+   referenceArtifacts={pages:search.pages,sitemap:search.sitemap,robots:search.robots,structuredData:hotelSchema(dna,origin,profile),referenceOnly:true}
   }
   return {inspection:inspectHotelArtifacts(referenceArtifacts),audit,domains:[...domains.values()].filter(r=>r.propertyId===p).map(copy),profile:profile?{version:profile.version,ownerSupplied:true}:null,approval:approval?copy(approval):null,referenceReady:eligible,referenceArtifacts,livePublished:false,indexable:false,liveRanking:null}
  }

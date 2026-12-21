@@ -166,3 +166,7 @@
 - ALPHA · feature/sovereign-accelerated-hospitality from #78 45449e0 · Hotel Command shift and guest information, verified stay, UNITY, SYNAPSE. Disposable data only.
 
 - #79 saved · ALPHA · feature/sovereign-accelerated-hospitality · 8447c30 from #78 45449e0. Resume from the handoff commit on this branch.
+
+- ALPHA · feature/sovereign-accelerated-launch from #79 5fb9b30 · Owner launch review for private releases, commercial evidence, AURORA and HORIZON.
+
+- #80 saved · ALPHA · feature/sovereign-accelerated-launch · 648bea6 from #79 5fb9b30. Resume from the handoff commit on this branch.

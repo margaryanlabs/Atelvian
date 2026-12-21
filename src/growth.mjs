@@ -16,13 +16,14 @@ export function auditSEO(spec){
  }
  return {source:'site_spec_structural_audit',pageCount:s.pages.length,findings,liveRanking:null,liveIndexing:null};
 }
+export function searchPage(p,origin){return {slug:p.slug,title:p.title,description:p.body.replace(/\s+/g,' ').slice(0,155),canonical:origin+(p.slug==='home'?'/':'/'+p.slug)}}
 // Explicit server approval is required; preview remains noindex with empty sitemap.
 // verifiedOrigin is a trusted server input, not proof of DNS ownership.
 export function buildSearchArtifacts(spec,{verifiedOrigin,published=false,approved=false}={}){
  const s=normalizeSiteSpec(spec);
  if(published!==true||approved!==true||auditSEO(s).findings.some(f=>f.severity==='blocker'))return {indexable:false,robots:'User-agent: *\nDisallow: /',sitemap:null,pages:[]};
  const origin=baseURL(verifiedOrigin);
- const pages=s.pages.map(p=>({slug:p.slug,title:p.title,description:p.body.replace(/\s+/g,' ').slice(0,155),canonical:origin+(p.slug==='home'?'/':'/'+p.slug)}));
+ const pages=s.pages.map(p=>searchPage(p,origin));
  return {indexable:true,robots:'User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml',sitemap:'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.map(p=>'<url><loc>'+esc(p.canonical)+'</loc></url>').join('')+'</urlset>',pages};
 }
 export function createGrowth({foundation,now=Date.now}){

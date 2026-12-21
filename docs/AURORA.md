@@ -2,3 +2,15 @@
 Migration 011 adds catalog versioning, order name/price/currency snapshot, stay-scoped mandatory request key and guarded staff transitions. Guest orders are requests, not payments or guaranteed bookings of external services. A late-checkout service order does not extend a stay. Existing accepted orders may be fulfilled or cancelled after checkout, but new acceptance requires active unexpired stay. Price is calculated by SQL; catalog version required on initial order. Same key + same service and quantity returns original order even after catalog changes. No tax, POS, payment processing or refund. Reports group accepted and fulfilled values by currency; cash collected and recognized revenue remain null. Lists limited to 500; aggregates not truncated.
 Guest preference consent explicitly confirmed, three bounded non-sensitive fields only, no cross-stay profile. Revocation deletes row. Checkout trigger deletes preferences in same transaction; expired stays not checked out require a separate retention job. Staff preference access and actual personalization are not added. Trusted NOLOGIN roles and RLS require independent audit, including security-definer trigger ownership, lock and expiry races; no browser grants or runtime login. Existing application remains a separate memory demo. SQL unexecuted; JS tests use mocked pools. No live infrastructure or SOMI changes.
 Fixture 009 covers catalog, replay/conflict, price snapshot, consent denial/revoke, fulfillment report and checkout purge. Authored, not executed.
+
+## Owner launch review
+
+Open Publishing → Launch review from a hotel with a private release. The review uses the same owner check, version, active candidate, current approvals and deadline as the website. It checks the journal again after reading the commercial evidence. A new or withdrawn release invalidates the review. Reopen the current candidate to inspect changes.
+
+For regular hotel sites the commercial section reuses the G23 evidence reader. A trial, missing independent evidence, mismatched setup or monthly fee, changed module set or unavailable evidence keeps commercial review pending. Open Compare price and coverage for the exact offer and assignments. Even a complete internal review confers no permission to publish or charge.
+
+AURORA shows proposed titles, addresses and excerpts for each reviewed page. Open each private page alongside the structural audit. The review does not request a public URL, issue a sitemap or change crawler access. See [HORIZON](HORIZON.md#candidate-identity) for the matching hotel description.
+
+For information-only releases the review uses the one approved contacts page. The regular draft, inventory, commercial review and inquiry paths are excluded. SOMI INN remains in this category. External permissions, domain verification, independently reviewed live content, delivery, indexing and real measurements remain separate.
+
+Synthetic [wide review](sovereign-05/launch/launch-1440.jpg) · [mobile review](sovereign-05/launch/launch-390.jpg).

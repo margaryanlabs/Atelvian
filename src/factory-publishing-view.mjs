@@ -1,3 +1,5 @@
+import {growthURL} from './factory-growth-view.mjs';
+import {activationURL} from './factory-activation.mjs';
 import {handoffPanel} from './presentation-handoff.mjs';
 import {readFile} from 'node:fs/promises';
 import {e,link,hidden} from './factory-revenue-format.mjs';
@@ -7,7 +9,7 @@ import {qualityURL} from './factory-quality.mjs';
 
 export const publishingCSS=await readFile(new URL('../public/factory-decision.css',import.meta.url),'utf8')+
  await readFile(new URL('../public/factory-publishing.css',import.meta.url),'utf8');
-const tabs={overview:'Overview',checks:'Checks',history:'History'};
+const tabs={overview:'Overview',checks:'Checks',launch:'Launch review',history:'History'};
 const states={
  pending:['Review required','Complete the checks before preparing a private website.'],
  ready:['Ready to stage','All required records are present. Confirm this version to open a private candidate.'],
@@ -59,6 +61,38 @@ function checks(v,quality){
  <label>Version ${v.version} template<textarea readonly rows="9" spellcheck="false">${e(JSON.stringify(template,null,2))}</textarea></label></details>`:
  '<p class="record">Complete the hotel review to prepare the release record.</p>'}`;
 }
+function launch(v,base,path,format){
+ const {preview,plan,current,checks=[]}=v.launch;
+ const limited=v.ctx.informationOnly;
+ const heading=`<div class="heading"><p class="eyebrow">${e(v.ctx.hotel.dna.name)} · V${v.version}</p><h1>Launch review</h1>
+ <p>Private review only. No public traffic, indexing or billing is enabled here.</p></div>`;
+ if(!preview)return heading+`<section class="ledger"><div><h2>Candidate required</h2><p>Complete release checks and stage this version privately to inspect its search appearance.</p>${link(path,'Review publishing')}</div></section>`;
+ const {pages,findings,structuredData,missing}=preview;
+ const pending=checks.filter(([,ok])=>!ok);
+ const details=limited?'Information and contacts only':current?'Commercial checks recorded':'Commercial review pending';
+ const commercial=limited?'':`<section class="ledger"><div><h2>Commercial terms</h2>
+ <p>${plan?'Term · '+e(plan):'Term unavailable'}. A current active term and all activation checks are required before a commercial handoff.</p>
+ ${link(activationURL(base,v.version,true),'Compare price and coverage')}</div>
+ <ul>${pending.map(([label])=>`<li>${e(label)}<strong>Pending</strong></li>`).join('')||
+  '<li>'+(current?'Terms and module evidence recorded.':'Verify assignment and evidence in Activation.')+'</li>'}</ul></section>`;
+ const missingLabels={telephone:'international phone number',streetAddress:'street address',addressCountry:'country',addressLocality:'city'};
+ return heading+`<dl class="strip"><div><dt>Website</dt><dd>Private · ${pages.length} ${pages.length===1?'page':'pages'}</dd></div>
+ <div><dt>Scope</dt><dd>${details}</dd></div><div><dt>Candidate expires</dt><dd>${format(v.selected.expiresAt)}</dd></div></dl>
+ ${commercial}
+ <section class="ledger"><div><p class="eyebrow">AURORA · SEO</p><h2>Search previews</h2>
+ <p>Proposed titles, addresses and descriptions for approved pages. Search engines may display different text.</p>
+ ${limited?'':link(growthURL(base,v.version,'aurora'),'Check website quality')}</div>
+ <ol class="results">${pages.map(p=>`<li><article><small>${e(p.canonical)}</small><h3>${e(p.title)}</h3><p>${e(p.description||'Description needed')}</p>
+ ${findings.filter(f=>f.page===p.slug).map(f=>`<p>${e(f.severity)} · ${e(f.code.replaceAll('_',' '))}</p>`).join('')}
+ ${link(releaseURL(v.ctx.hotel.id,v.version,v.release,p.slug),'Review '+p.title)}</article></li>`).join('')}</ol></section>
+ <section class="ledger"><div><p class="eyebrow">HORIZON · GEO</p><h2>Hotel identity</h2><p>Compare these proposed Hotel fields with the reviewed website. They cannot establish visibility in AI answers.</p>
+ ${limited?'':link(growthURL(base,v.version,'horizon'),'Review discovery evidence')}</div>
+ <div><p>${missing.length?'Still needed · '+e(missing.map(k=>missingLabels[k]||k).join(', ')):'Required fields present.'}</p>
+ <pre>${e(JSON.stringify(structuredData,null,2))}</pre></div></section>
+ <section class="ledger"><div><h2>Next decision</h2><p>Resolve pending items with the operator. Confirm domain control, TLS, independent acceptance and separate production authorization before opening access.</p>
+ ${link(path+'&view=checks','Check release approvals')}</div></section>`;
+}
+
 function history(v,format){
  return `<div class="heading"><p class="eyebrow">${e(v.ctx.hotel.dna.name)} · Publishing</p><h1>Decision history</h1></div>
  <section class="ledger"><div><h2>Private releases</h2><p>Owner decisions appear here in reverse order. Deadlines and access changes can close a candidate before revocation.</p></div>
@@ -73,10 +107,10 @@ export function renderPublishing(v,view,csrf){
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex,nofollow"><title>${e(hotel.dna.name)} · Publishing · ${tabs[view]}</title>
  <link rel="stylesheet" href="/studio/website.css"><link rel="stylesheet" href="/studio/publishing.css"></head>
- <body class="publishing ${e(draft.collection)}"><a class="skip" href="#publishing">Skip to content</a>
+ <body class="publishing ${e(draft.collection)}${view==='launch'?' launch':''}"><a class="skip" href="#publishing">Skip to content</a>
  <div class="review"><a href="${base}">← Studio</a><span>Owner access · V${v.version}</span></div>
  <header class="mast"><a class="identity" href="${base}">ATELVIAN</a>
  <nav aria-label="Publishing">${Object.entries(tabs).map(([key,title])=>`<a href="${e(path+'&view='+key)}"${key===view?' aria-current="page"':''}>${title}</a>`).join('')}</nav></header>
- <main id="publishing">${view==='overview'?overview(v,path,csrf,format):view==='checks'?checks(v,quality):history(v,format)}</main>
+ <main id="publishing">${view==='overview'?overview(v,path,csrf,format):view==='checks'?checks(v,quality):view==='launch'?launch(v,base,path,format):history(v,format)}</main>
  <footer><span>Public access disabled</span>${view==='checks'?'':link(quality,'Quality review')}${link(base,'Return to studio')}</footer></body></html>`;
 }
