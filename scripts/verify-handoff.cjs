@@ -42,6 +42,21 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await page.getByText('Stage candidate').click();
  await page.waitForSelector('a[href*="release="]');
  assert.equal(await page.locator('.handoff form').count(),0);
+ await page.getByRole('link',{name:'Launch review'}).press('Enter');
+ assert.equal(await page.locator('.results article').count(),process.argv[2]==='--information-pilot'?1:3,await page.innerText('main'));
+ assert.equal(await page.locator('form').count(),0);
+ assert.equal((await manager.page.request.get(page.url())).status(),403);
+ assert.equal((await other.page.request.get(page.url())).status(),403);
+ assert.doesNotMatch(await page.content(),/PRIVATE TEST|evidenceRef|sourceRef|application\/ld\+json/);
+ if(process.argv[2]==='--information-pilot'){
+  assert.doesNotMatch(await page.innerText('main'),/courtyard opens|terrace suite|Commercial terms|price and coverage/i);
+ }else{
+  assert.match(await page.innerText('main'),/Term · trial/);
+  assert.match(await page.innerText('main'),/Commercial review pending/);
+ }
+ await require('./factory-viewport.cjs')(page,process.env.HANDOFF_QA,'.mast nav').capture('launch');
+ console.log('PASS · owner launch review, authorized scope and search preview · 12 sizes');
+ await page.goto(path);
  if(process.argv[2]==='--information-pilot'){
   return await require('./verify-information.cjs')({page,path,origin,other,manager,founder,fixture,application,session});
  }

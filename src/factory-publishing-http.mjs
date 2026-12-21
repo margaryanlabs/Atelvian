@@ -1,3 +1,4 @@
+import {launchReview} from './factory-launch.mjs';
 import {informationPhotos} from './factory-information.mjs';
 import {checkInquiry,inquiryContext,renderInquiry} from './factory-inquiry.mjs';
 import {handoffDecision,handoffState} from './presentation-handoff.mjs';
@@ -20,7 +21,7 @@ export async function publishingRequest({id,call,actor,handoff,inquiry,profiles,
  const names=[...params.keys()];
  if(names.some(k=>params.getAll(k).length!==1||!['version','view','release','page','asset',...(rehearsal?['lang']:[])].includes(k)))return invalid();
  const view=params.get('view')??'overview',candidate=params.has('release');
- if((!rehearsal&&!['overview','checks','history'].includes(view))||!params.has('version'))return invalid();
+ if((!rehearsal&&!['overview','checks','history','launch'].includes(view))||!params.has('version'))return invalid();
  if(candidate){
   if(params.has('view')||params.has('page')===params.has('asset')||form)return invalid();
  }else if(params.has('page')||params.has('asset'))return invalid();
@@ -46,6 +47,17 @@ export async function publishingRequest({id,call,actor,handoff,inquiry,profiles,
   v.inquiryAvailable=!!context;
  }
  if(rehearsal)return closed();
+ if(view==='launch'){
+  if(form)return invalid();
+  const stamp=v.stamp;
+  try{
+   const review=await launchReview(v,profiles,call);
+   // A second check catches changes while commercial evidence was loading.
+   v=await store.inspect(id,authorize);
+   if(v.stamp!==stamp||v.version!==Number(params.get('version'))||review.preview&&!v.release)return closed();
+   v.launch=review;
+  }catch{return closed()}
+ }
  // A failed handoff must never prevent the owner from revoking G21.
  if(handoff&&!candidate&&view==='overview'){
   const context=async current=>handoffState(current,profiles,call).catch(()=>null);
@@ -76,7 +88,7 @@ export async function publishingRequest({id,call,actor,handoff,inquiry,profiles,
   return redirect(publishingURL(id,v.version));
  }
  const policy="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action ";
- res.setHeader('Content-Security-Policy',policy+(candidate?"'none'":"'self'"));
+ res.setHeader('Content-Security-Policy',policy+(candidate||view==='launch'?"'none'":"'self'"));
  if(!candidate)return send(200,renderPublishing(v,view,csrf));
  if(!v.release||params.get('release')!==v.release)return closed();
  if(params.has('page')){

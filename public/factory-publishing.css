@@ -60,3 +60,9 @@ footer{border-top:1px solid var(--line)}
 .rehearsal dd{font:1.45rem/1.35 var(--display);white-space:pre-wrap}
 .rehearsal [role=alert]{border-left:3px solid currentColor;padding-left:1rem}
 @media(max-width:55rem){.rehearsal{grid-template-columns:minmax(0,1fr)}.rehearsal figure{aspect-ratio:2/1}}
+
+.publishing .mast nav{flex-wrap:wrap}
+.publishing .results article,.publishing .ledger pre{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.publishing .results h3{font:400 clamp(1.4rem,2.5vw,2rem)/1.25 var(--display);margin:.45rem 0}
+.publishing .ledger pre{white-space:pre-wrap;font:.9rem/1.65 monospace;padding:1.1rem;border:1px solid var(--line)}
+@media print{.publishing.launch :is(.review,.mast,.destination,footer){display:none}.publishing.launch .results li,.publishing.launch pre{break-inside:avoid}}

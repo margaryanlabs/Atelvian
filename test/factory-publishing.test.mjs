@@ -1,3 +1,5 @@
+import {discoveryPreview,launchReview} from "../src/factory-launch.mjs";
+import {readActivation} from "../src/factory-activation-http.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -178,6 +180,9 @@ test('information-only release needs fresh evidence and cannot inherit or expand
  const active=await inspect();
  assert.equal(active.status,'active');
  assert.equal((await f.inspect()).status,'suspended');
+ const preview=await launchReview(active,null,()=>assert.fail("Commercial read for information only"));
+ assert.deepEqual(preview.preview.pages.map(x=>x.slug),["home"]);
+ assert.doesNotMatch(JSON.stringify(preview),/shaded terrace|rooms|PRIVATE TEST/);
  const html=releasePage(active.ctx,active.release,'home');
  assert.match(html,/Hotel contacts/);
  assert.match(html,/qa-signature@example.org/);
@@ -199,4 +204,44 @@ test('contact card only accepts one approved phone and email for an active profi
  for(const contacts of [[email],[phone],[phone,email,phone],[email,{...phone,value:'<script>'}],[phone,{...email,value:'q@x.y\n'}]])
   assert.equal(approvedContacts({state:'active',contacts}),null);
  assert.equal(approvedContacts({state:'expired',contacts:[phone,email]}),null);
+});
+
+test('launch review requires a staged candidate and current price, plan and coverage evidence',async t=>{
+ const f=await setup(t),v=await f.inspect();
+ assert.equal(discoveryPreview(v),null);
+ await f.decide(v.stamp);
+ const active=await f.inspect();
+ const {hotel,draft,profile}=active.ctx;
+ const preview=discoveryPreview(active);
+ assert.equal(preview.pages.length,3);
+ assert.equal(preview.pages[0].title,'Juniper Court · Tbilisi');
+ assert.match(preview.structuredData.telephone,/^\+/);
+ assert.equal(preview.pages[1].canonical,'https://juniper.example.org/rooms');
+ assert.match(preview.pages[0].description,/shaded terrace/);
+ assert.ok(preview.missing.includes('streetAddress'));
+ assert.doesNotMatch(JSON.stringify(preview),/PRIVATE TEST|propertyId|sourceRef|revision|evidenceRef/);
+ const expires=at+60000;
+ const billing={plan:'professional',state:'active',effectiveState:'active',version:1,enrolled:true,
+  billingMode:'manual_candidate',expiresAt:new Date(expires).toISOString(),limits:{features:['website','operations'],roomLimit:40}};
+ const call=async(action,id)=>{assert.equal(action,'billing.get');assert.equal(id,f.id);return billing};
+ let record;
+ const profiles={
+  ownerOffer:async()=>({propertyId:f.id,revision:profile.revision,lang:'en',plan:'Private',scope:'Stay',terms:'Proposal',currency:'USD',
+   setup:30,monthly:4,approvedAt:at-10,expiresAt:expires}),
+  qualityReview:async()=>({results:{facts:{result:'pass'},rights:{result:'pass'}}}),
+  activationReview:async()=>({record,now:at,validUntil:expires})
+ };
+ assert.equal((await launchReview(active,profiles,call)).current,false);
+ record=(await readActivation(hotel,draft,profile,profiles,call)).brief.template;
+ for(const row of Object.values(record.checks))Object.assign(row,{approved:true,checkedAt:at,evidence:'PRIVATE TEST'});
+ Object.assign(record.checks.price,{setup:30,monthly:4,currency:'USD'});
+ Object.assign(record.checks.planFit,{plan:'professional',modules:['website','operations']});
+ assert.equal((await launchReview(active,profiles,call)).current,true);
+ record.checks.price.monthly=5;
+ assert.equal((await launchReview(active,profiles,call)).current,false);
+ record.checks.price.monthly=4;
+ record.checks.planFit.modules.pop();
+ assert.equal((await launchReview(active,profiles,call)).current,false);
+ await f.decide(active.stamp,'revoke');
+ assert.equal(discoveryPreview(await f.inspect()),null);
 });

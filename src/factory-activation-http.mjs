@@ -2,6 +2,17 @@ import {activationBrief,activationEvidence,activationURL} from './factory-activa
 import {prepareQualityReview} from './factory-quality-review.mjs';
 import {renderActivation} from './factory-activation-view.mjs';
 
+export async function readActivation(hotel,draft,profile,profiles,call){
+  const id=hotel.id;
+  const billing=await call('billing.get',id);
+  const lang=hotel.dna.locale==='ru'?'ru':'en';
+  const offer=await profiles.ownerOffer(hotel,draft,profile.revision,lang);
+  const observations=await profiles.qualityReview(hotel,draft,profile.revision,prepareQualityReview(hotel,draft,profile));
+  const {record,now,validUntil}=await profiles.activationReview(hotel,draft,profile.revision);
+  const v=activationBrief({hotel,draft,profile,billing,offer,observations},now);
+  return {brief:v,record,now,validUntil};
+}
+
 export async function activationRequest({id,params,profiles,call,form,csrf,res,send,redirect,failure}){
  const invalid=()=>failure(400,'Check the activation view and confirmation.');
  const stale=()=>failure(409,'Reopen Activation to review the latest hotel and plan.');
@@ -22,12 +33,7 @@ export async function activationRequest({id,params,profiles,call,form,csrf,res,s
   if(profile?.state!=='active'||profile.propertyId!==id)return closed();
  }catch{return closed()}
  try{
-  const billing=await call('billing.get',id);
-  const lang=hotel.dna.locale==='ru'?'ru':'en';
-  const offer=await profiles.ownerOffer(hotel,draft,profile.revision,lang);
-  const observations=await profiles.qualityReview(hotel,draft,profile.revision,prepareQualityReview(hotel,draft,profile));
-  const {record,now,validUntil}=await profiles.activationReview(hotel,draft,profile.revision);
-  const v=activationBrief({hotel,draft,profile,billing,offer,observations},now);
+  const {brief:v,record,now,validUntil}=await readActivation(hotel,draft,profile,profiles,call);
   v.enroll=v.enroll&&validUntil>now;
   if(form){
    if(!v.enroll||v.scope!==form.stamp)return stale();
