@@ -43,6 +43,7 @@ function overview(v,url,publishing,team,deskEnabled){
  ${r.total?list([['Ready',r.ready],['Occupied',r.occupied],['Awaiting inspection',r.inspection],['Needs cleaning',r.dirty]]):'<p>No registered rooms. Readiness is unavailable.</p>'}</section>
  <section><h2>Service pulse</h2><p>Property-wide tasks · Overdue tasks are included in open tasks.</p>
  ${list([['Open',s.open],['Overdue',s.overdue],['Completed',s.completed],['Cancelled',s.cancelled]])}</section></div>
+ ${onboarding(v,url)}
  <div class="closing">${link(revenueURL(v.base,v.version),'Revenue Intelligence')}${link(url('property'),'Review website and guest guide')}${publishing?link(publishing,'Publishing'):''}${v.profileActive?link(activationURL(v.base,v.version),'Activation'):''}${link(v.base+'/report','Open owner report')}${link(proposalURL(v.base,v.version,{lang:v.locale==='ru'?'ru':'en'}),'Hotel proposal')}</div>`;
 }
 function reservations(v,url){
@@ -95,4 +96,26 @@ function inventoryReview(v){
  <p>${differences.length} of ${rows.length} groups need review. Compare reference and base rates per night. Confirm changes with the hotel in Rooms and arrivals. This review changes no bookings or rates.</p>
  ${[...differences,...rows.filter(row=>!row.issues.length)].map(row=>`<details${row.issues.length?' open':''}><summary>${e((row.approved[0]??row.registered[0]).name)} · ${e(row.issues.join(', ')||'Matched')}</summary>
  ${list([['Approved',row.approved.map(r=>describe(r,true)).join(' / ')||'None'],['Registered',row.registered.map(r=>describe(r,false)).join(' / ')||'None']])}</details>`).join('')}</section>`;
+}
+
+function onboarding(v,url){
+ if(!v.profileActive)return '';
+ const o=v.onboarding;
+ if(!o)return '<section class="attention"><h2>Onboarding review unavailable</h2>'+
+  link(activationURL(v.base,v.version),'Check current activation record')+'</section>';
+ const q=o.quote;
+ const money=n=>q.currency+' '+n.toLocaleString('en-US');
+ return `<div class="columns"><section><p class="eyebrow">GENESIS · Owner proposal</p>
+ <h2>Commercial terms</h2>
+ ${q?list([['Setup',money(q.setup)],['Monthly',money(q.monthly)],['First 12 months',money(q.total)]])+
+ '<p>Expires '+e(new Date(q.expiresAt).toISOString().slice(0,16).replace('T',' '))+' UTC</p>':
+ '<p>No current approved proposal. Review terms with your operator.</p>'}
+ ${link(proposalURL(v.base,v.version,{lang:o.lang}),'Review hotel proposal')}</section>
+ <section><p class="eyebrow">Onboarding · Plan ${e(o.plan)}</p>
+ <h2>${o.complete?'Private checks complete':'Before activation'}</h2>
+ ${o.pending.length?`<ul>${o.pending.map(label=>'<li>'+e(label)+'</li>').join('')}</ul>`:''}
+ <p>Private review only. No publication, billing or access changes.</p>
+ ${v.reconciliation.some(row=>row.issues.length)||!v.reconciliation.length?link(url('property'),'Compare registered rooms'):''}
+ ${link(qualityURL(v.base,v.version,'evidence'),'Check quality evidence')}
+ ${link(activationURL(v.base,v.version),'Review activation')}</section></div>`;
 }

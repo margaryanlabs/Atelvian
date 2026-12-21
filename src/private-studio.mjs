@@ -10,7 +10,7 @@ import {layoutNames,originalLayouts,pairedOpening} from './design-library.mjs';
 import {cinemaCSS,cinemaPlayer} from './cinematic-view.mjs';
 import {architectRequest} from './architect-http.mjs';
 import {architectCSS} from './architect-view.mjs';
-import {activationRequest} from './factory-activation-http.mjs';
+import {activationRequest,ownerOnboarding} from './factory-activation-http.mjs';
 import {activationCSS} from './factory-activation-view.mjs';
 import {historyRequest} from './factory-history.mjs';
 import {historyCSS} from './factory-history-view.mjs';
@@ -436,6 +436,15 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
       const v=ownerBrief(hotel,draft,profile,await call('owner.snapshot',p),params);
       if(v.status!==200)return failure(v.status,v.message);
       res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+      if(v.view==='overview'&&v.profileActive){
+       try{
+        v.onboarding=await ownerOnboarding(hotel,draft,profile,factoryProfiles,call,v.reconciliation);
+       }catch{
+        // Stale profile or unavailable billing must never imply approval.
+        v.onboarding=null;
+       }
+       if(await call('owner.access',p)!==true)throw Error('Access denied');
+      }
       return send(200,renderOwnerBrief(v,profile,factoryPublishing?.enabled(p)?publishingURL(p,draft.version):null,teamEnabled===true?staffURL(p):null,factoryPublishing?.reservationDesk?.(p)===true));
      }
      if(project[2]?.toLowerCase()==='/website'){
