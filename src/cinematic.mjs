@@ -17,7 +17,11 @@ export function composeTour(v,profile){
  function chapter(key,label,page){
   const {locale,city,country,current,body,photos}=page;
   const slots=photos.filter(k=>slotPhoto(profile,k));
-  const arrangement=key==='rooms'?'reverse':page.layout;
+  // Use the existing motion director. The static website composition
+  // stays attached to the selected page when opening a destination.
+  const cinema={terrace:'editorial',arch:'reverse',dusk:'editorial',folio:'panorama',
+   diptych:'gallery',horizon:'panorama',salon:'immersive'};
+  const arrangement=key==='rooms'?'reverse':cinema[page.layout]??page.layout;
   const layout=slots.length?arrangement:'type-only';
   const roomNames=page.blocks.find(b=>b.kind==='rooms')?.values.map(room=>room.name);
   frames.push({key,label,lang:locale,layout,slots,kicker:city+' · '+country,

@@ -1,0 +1,135 @@
+/* SOV-08. All color and typography roles come from the active G12 collection. */
+.library{background:#101917;color:#f5f1e8;padding:0 var(--edge);font: .91rem/1.45 Arial,sans-serif}
+.library-line,.library form,.leaf{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1.25rem;min-height:44px}
+.library-line:last-child{font-size:.85rem}
+.library form{border-block:1px solid #ffffff40;padding:.85rem 0;align-items:end;gap:.75rem 2.6vw}
+.library label{display:grid;min-width:0;flex:1 1 11rem}
+.library select,.library button{font:1rem/1.35 Arial,sans-serif;min-height:46px;min-width:0;border:none;cursor:pointer}
+.library select{background:#101917;border-bottom:1px solid #ffffff80;color:inherit;width:100%}
+.library button{background:#f5f1e8;color:#101917;padding:.6rem 1.25rem;overflow-wrap:anywhere}
+.library button:hover{text-decoration:underline;text-underline-offset:.25rem}
+.leaf{font-variant-numeric:tabular-nums;gap:.75rem}
+.leaf a{min-width:46px;justify-content:center}
+.leaf a:first-child{transform:rotate(180deg)}
+.leaf a:hover{background:#ffffff20}
+.library :focus-visible{outline-color:#fff;box-shadow:none}
+@media(max-width:44rem){
+ .library form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1rem}
+ .library-line{gap:0 1rem}
+ .library-line:first-child span{order:-1;width:100%;padding-top:.6rem}
+ .library button{padding-inline:.5rem}
+ .leaf{gap:0}
+}
+@media(max-width:24rem){
+ .library form{column-gap:.5rem}
+ .library button{font-size:.9rem}
+ .leaf{justify-content:space-between;gap:0;font-size:.78rem}
+ .leaf a{min-width:44px}
+ .library-line{gap:0 .5rem}
+}
+/* The compact disclosure and the full list use the same authorized links. */
+.mast.centered{flex-direction:column;gap:.6rem;padding-bottom:.55rem}
+.centered nav{justify-content:center}
+.mast:is(.directory,.priority) details[open]{width:100%}
+.mast:is(.directory,.priority) details[open] summary{margin-left:auto}
+.mast:is(.directory,.priority) details[open] nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:0 2rem;margin-top:1rem}
+.mast:is(.directory,.priority) details a{border-top:1px solid var(--line);padding:.85rem 0;gap:1.15em;font:1.5rem/1.15 var(--display)}
+.directory nav{counter-reset:page}
+.directory nav a:before{counter-increment:page;content:counter(page,decimal-leading-zero);font:.82rem/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums}
+.shortcuts{display:flex;flex-wrap:wrap;margin-left:auto;gap:.5rem 2.75vw}
+.shortcuts .destination{margin:0;font-size:.94rem;gap:.85rem}
+@media(max-width:55rem){
+ .mast.centered{flex-direction:row;padding-block:1.2rem}
+ .priority .shortcuts{order:1;width:100%;margin:0;justify-content:space-between}
+}
+@media(min-width:55.01rem){
+ body:has(>.rail){display:grid;grid-template-columns:minmax(12rem,19%) minmax(0,1fr)}
+ body:has(>.rail)>:is(aside,footer){grid-column:1/-1}
+ .mast.rail{margin:0;padding:clamp(2rem,4vw,5rem) 2.3vw;display:block;border-right:1px solid var(--line);border-bottom:0}
+ .rail .identity{font-size:clamp(1.6rem,2.25vw,2.5rem);display:flex;flex-direction:column;align-items:start}
+ .rail>nav{display:grid;grid-template-columns:minmax(0,1fr);margin-top:3rem;gap:0}
+ .rail>nav a{padding-block:.9rem;border-top:1px solid var(--line)}
+ .rail>nav [aria-current]{font-weight:bold}
+ .rail+main{--edge:4vw}
+}
+/* Use the actual width available beside the guide or navigation rail. */
+main:has(>.library-opening){container-type:inline-size}
+:is(.opening,.web) [class~="scene-copy"]{min-width:0}
+.library-opening,.web .composition:is([data-scene=terrace],[data-scene=arch],[data-scene=dusk],[data-scene=folio],[data-scene=diptych],[data-scene=horizon],[data-scene=salon]){
+ --pad:clamp(1.4rem,4.8cqw,5.4rem);--depth:clamp(25rem,46cqw,50rem);
+ display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate;position:relative}
+.library-opening .scene-copy{align-self:center}
+.library-opening h1{font-size:clamp(2.75rem,6.4cqw,7rem);text-wrap:balance}
+.library-opening .passage{max-width:49ch}
+.library-opening .scene-media,.web .composition[data-scene] .scene-media{min-width:0}
+.library-opening .scene-media{min-height:var(--depth)}
+.library-opening:has(+.onward){margin-bottom:clamp(1.6rem,3.6cqw,4rem)}
+/* Terrace. An ivory caption crosses the edge of a panoramic photograph. */
+[data-scene=terrace] .scene-copy{grid-area:1/1;align-self:end;z-index:1;background:var(--paper);padding:var(--pad);width:min(57%,50rem);margin-top:20cqw}
+[data-scene=terrace] .scene-media{grid-area:1/1;margin:0 0 4cqw 12cqw;min-height:var(--depth)}
+/* Archway. Tall portrait cut into the solid color field. */
+:is(.opening,.web .composition)[data-scene=arch]{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);padding:var(--pad);background:var(--primary);color:var(--on)}
+[data-scene=arch] .scene-media{border-radius:50% 50% 0 0 / min(20cqw,50%) min(20cqw,50%) 0 0;overflow:hidden;min-height:var(--depth)}
+[data-scene=arch] .scene-copy{padding:0 var(--pad) 0 0}
+:is(.opening,.web) [class~="scene-copy"] .destination{max-width:100%}
+:is(.opening,.web) [data-scene=arch] .destination,.opening[data-scene=arch] .destination{background:var(--paper);color:var(--ink)}
+/* After light. Always hold the copy on a dark photographic ground. */
+.opening[data-scene=dusk],.opening[data-scene=salon]{margin:0}
+[data-scene=dusk] .scene-copy{grid-area:1/1;align-self:end;color:#fff;padding:var(--pad);z-index:1;max-width:65%}
+[data-scene=dusk] .scene-media{grid-area:1/1;position:relative;background:#101917;min-height:var(--depth)}
+[data-scene=dusk] .scene-media:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,15,13,.86),rgba(7,15,13,.61) 63%,transparent 94%)}
+:is(.opening,.web) [data-scene=dusk] .destination,.opening[data-scene=dusk] .destination{background:transparent;color:#fff;border-bottom:1px solid;padding-inline:0}
+/* Folio. The heading spans the plate, with a narrow column for the text. */
+:is(.opening,.web .composition)[data-scene=folio]{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:0 var(--pad)}
+[data-scene=folio] .scene-copy,[data-scene=horizon] .scene-copy{display:contents}
+[data-scene=folio] :is(h1,h3,.eyebrow){grid-column:1/-1}
+[data-scene=folio] :is(h1,h3){margin:.08em 0 .38em;font-size:clamp(3rem,9cqw,11rem);letter-spacing:-.057em}
+[data-scene=folio] .scene-media{grid-row:3/5;grid-column:1;min-height:clamp(17rem,31cqw,38rem)}
+[data-scene=folio] .scene-copy :is(.passage,.excerpt){grid-area:3/2;margin:0;padding-top:1rem;border-top:1px solid var(--line)}
+[data-scene=folio] .destination{grid-area:4/2;align-self:end;justify-self:start}
+[data-scene=folio]:not(:has(.passage,.excerpt)) .scene-media{grid-column:1/-1;grid-row:4}
+[data-scene=folio]:not(:has(.passage,.excerpt)) .destination{grid-row:2;grid-column:2;justify-self:end;margin:0 0 2rem}
+[data-scene=folio]:not(:has(.passage,.excerpt)):has(.destination) :is(h1,h3){grid-column:1;grid-row:2}
+/* Diptych. Staggered pair, or a single plate when approval is partial. */
+:is(.opening,.web .composition)[data-scene=diptych]{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:3cqw}
+[data-scene=diptych] .scene-copy{padding:var(--pad) 0}
+[data-scene=diptych] .scene-media{min-height:var(--depth)}
+[data-scene=diptych] .scene-media:has(figure+figure){grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:1.5cqw}
+[data-scene=diptych] figure:has(+figure){margin-bottom:7cqw}
+[data-scene=diptych] figure+figure{margin-top:7cqw}
+/* Horizon. One wide landscape separates the place and title from the invitation. */
+[data-scene=horizon] .scene-media{grid-row:3;min-height:clamp(13rem,24cqw,28rem);margin-block:1.8rem}
+[data-scene=horizon] :is(h1,h3){grid-row:2;text-align:right}
+[data-scene=horizon] .scene-copy .destination{justify-self:end;margin-top:1rem}
+[data-scene=horizon] .scene-copy :is(.passage,.excerpt){margin:0}
+/* Salon. A quiet invitation surrounded by the setting. */
+[data-scene=salon] .scene-copy{grid-area:1/1;align-self:center;justify-self:center;z-index:1;text-align:center;background:var(--paper);padding:var(--pad);width:min(80%,47rem);margin-block:7cqw}
+[data-scene=salon] .eyebrow{justify-content:center}
+[data-scene=salon] .eyebrow:before{display:none}
+[data-scene=salon] .scene-media{grid-area:1/1;min-height:var(--depth)}
+@container (max-width:44rem){
+ .library-opening h1{font-size:clamp(2.2rem,10cqw,4rem)}
+ .library-opening .scene-copy .destination{padding-inline:1rem;gap:1rem}
+ [data-scene=terrace] .scene-media{margin:0;min-height:clamp(20rem,82cqw,32rem);grid-row:1}
+ [data-scene=terrace] .scene-copy{width:92%;grid-row:2;margin:-4rem 0 0;padding-left:0}
+ :is(.opening,.web .composition)[data-scene=arch],:is(.opening,.web .composition)[data-scene=diptych],:is(.opening,.web .composition)[data-scene=folio]{grid-template-columns:minmax(0,1fr)}
+ [data-scene=arch] .scene-media{grid-row:1;border-radius:50% 50% 0 0 / 35cqw 35cqw 0 0;min-height:clamp(15rem,82cqw,30rem)}
+ [data-scene=arch] .scene-copy{padding:var(--pad) 0 0}
+ [data-scene=dusk] .scene-copy{max-width:none;padding-top:11rem}
+ [data-scene=dusk] .scene-media:after{background:linear-gradient(0deg,rgba(7,15,13,.9),rgba(7,15,13,.62) calc(100% - 10rem),transparent)}
+ [data-scene=folio] .scene-media{grid-row:3;min-height:clamp(14rem,65cqw,26rem)}
+ [data-scene=folio] .scene-copy :is(.passage,.excerpt){grid-area:4/1}
+ [data-scene=folio] .destination{grid-area:5/1}
+ [data-scene=folio]:not(:has(.passage,.excerpt)) .destination{grid-area:5/1;margin:1rem 0;justify-self:start}
+ [data-scene=folio]:not(:has(.passage,.excerpt)) .scene-media{grid-row:3}
+ [data-scene=diptych] .scene-media{grid-row:1;min-height:clamp(16rem,73cqw,31rem)}
+ [data-scene=diptych] .scene-copy{padding:1rem 0}
+ [data-scene=salon] .scene-copy{width:84%;margin-block:6rem}
+}
+@container (max-width:22rem){
+ .scene-copy .destination .arrow{display:none}
+ .scene-copy .eyebrow:before{display:none}
+}
+@media(forced-colors:active){
+ .scene-copy{background:Canvas;color:CanvasText}
+}

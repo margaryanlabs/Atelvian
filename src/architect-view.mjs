@@ -1,3 +1,5 @@
+import {navigationNames,openingName} from './design-library.mjs';
+import {libraryStyle,options,navigationOptions} from './design-library-view.mjs';
 import {readFile} from 'node:fs/promises';
 import {themeManifest} from './theme-manifest.mjs';
 import {architectURL,layoutLabels} from './architect-preview.mjs';
@@ -9,10 +11,6 @@ import {words} from './factory-property-language.mjs';
 
 export const architectCSS=await readFile(new URL('../public/factory-decision.css',import.meta.url),'utf8')+
  await readFile(new URL('../public/architect.css',import.meta.url),'utf8');
-const options=(pairs,selected)=>pairs.map(([value,label])=>
- `<option value="${e(value)}"${value===selected?' selected':''}>${e(label)}</option>`).join('');
-const layoutName={editorial:'Editorial split',reverse:'Image first',panorama:'Panorama',gallery:'Gallery',
- immersive:'Immersive', 'type-only':'Text only'};
 const palettes=themeManifest.collections;
 const swatches='<span class="chips" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
 const saved=v=>v.base+'/architect?version='+v.selection.version+'&page='+v.selection.page;
@@ -29,6 +27,7 @@ function picker(v){
  <label>Collection<select name="collection">${options(palettes.map(c=>[c.id,c.name+(c===v.saved?' · saved':'')]),s.collection)}</select></label>
  <label>Website page<select name="page">${options(v.site.pages.map(p=>[p.slug,'/'+p.slug]),s.page)}</select></label>
  <label>Page layout<select name="layout">${options(Object.entries(layoutLabels),s.layout)}</select></label>
+ <label>Site navigation<select name="navigation">${navigationOptions(s.navigation)}</select></label>
  <label>Guide language<select name="lang">${options(Object.entries(languages),s.lang)}</select></label>
  <button>Preview together</button></form>`;
 }
@@ -43,11 +42,11 @@ function web(v,profile){
  <article lang="${e(s.locale)}" class="web" data-layout="${v.components.web.hero}">
  <header><strong>${e(s.name)}</strong><details><summary>${e(w.menu)}</summary>
  <nav aria-label="${e(w.menu)}">${s.pages.map(p=>`<a href="${e(p.href)}">${e(p.slug==='home'?w.home:p.title)}</a>`).join('')}</nav></details></header>
- <div class="composition"><div class="letter"><p class="eyebrow">${e(s.city)} · ${e(s.country)}</p>
+ <div class="composition" data-scene="${v.components.web.hero}"><div class="letter scene-copy"><p class="eyebrow">${e(s.city)} · ${e(s.country)}</p>
  <h3>${e(s.current.title)}</h3>${s.body?`<p class="excerpt">${e(s.body)}</p>`:''}
  ${target?link(target.href,target.title):''}</div>
- ${photos?`<div class="images">${photos}</div>`:''}</div></article>
- <p class="annotation">${layoutName[v.components.web.hero]} · ${s.blocks.length} visible section${s.blocks.length===1?'':'s'}${s.omitted?' · '+s.omitted+' unavailable':''}</p></section>`;
+ ${photos?`<div class="images scene-media">${photos}</div>`:''}</div></article>
+ <p class="annotation">${openingName(v.components.web.hero)} · ${s.blocks.length} visible section${s.blocks.length===1?'':'s'}${s.omitted?' · '+s.omitted+' unavailable':''}</p></section>`;
 }
 function guide(v,profile){
  const g=v.guide,w=guideWords(g.lang);
@@ -65,7 +64,7 @@ function summary(v){
  const web=v.components.web;
  return `<div class="specs"><div>${swatches}<span>${e(v.theme.materials)}</span></div>
  <details><summary>Design details</summary><dl>
- ${[['Collection',v.theme.name],['Website opening',layoutName[web.hero]],['Navigation',web.navigation==='menu'?'Menu':'Inline on wide screens'],
+ ${[['Collection',v.theme.name],['Website opening',openingName(web.hero)],['Navigation',navigationNames[web.navigation]],
   ['Type',web.type==='serif'?'Serif and sans serif':'Sans serif'],['Cover proportion',v.theme.composition.cover.replace('/', ' × ')],
   ['Room inventory',web.rooms?'Included':'Outside this page'],['Reservations',web.booking?'Page only':'No reservation page'],
   ['Theme manifest','V'+themeManifest.schemaVersion+' · '+v.manifest.slice(0,8)]].map(([k,value])=>`<div><dt>${k}</dt><dd>${e(value)}</dd></div>`).join('')}
@@ -81,6 +80,7 @@ function review(v,profile,{stamp,csrf,message,target}){
  ${approved?`<div class="materials">${swatches}${e(v.theme.materials)}</div>`:''}</div>${photo}</section>
  <div class="decision"><section><h2>Proposed changes</h2><dl>
  ${line('Collection',v.saved.name,v.theme.name)}${line('/'+v.current.slug+' layout',layoutLabels[v.current.layout],layoutLabels[v.chosen])}
+ ${line('Site navigation',navigationNames[v.original.navigation??'auto'],navigationNames[v.proposed.navigation??'auto'])}
  </dl><p>Page copy, sections, rates and guest records stay unchanged.</p>
  ${approved?`<p>${target.kind==='base'?'Original profile collection':'Approved for this hotel'} · Website and guest guide</p>
  <p>To undo this change, restore V${v.selection.version} in Website history.</p>`:''}
@@ -100,11 +100,11 @@ export function renderArchitect(v,profile,decision){
  ${v.changed?link(saved(v),'Reset preview')+link(architectURL(v,{surface:'review'}),'Review changes'):''}</div>`;
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex,nofollow"><title>Architect · ${e(v.site.name)}</title>
- <link rel="stylesheet" href="/studio/website.css"><link rel="stylesheet" href="/studio/architect.css"></head>
+ <link rel="stylesheet" href="/studio/website.css"><link rel="stylesheet" href="/studio/architect.css">${libraryStyle}</head>
  <body class="architect ${v.theme.id}"><a class="skip" href="#main">Skip to content</a>
  <div class="review"><a href="${v.base}">← Studio</a><span>Private draft · V${v.selection.version}</span></div>
  <header class="mast"><a class="identity" href="${v.base}">ATELVIAN <span>Architect</span></a>
- <nav aria-label="Design studio">${tab(false,'Preview')}<a href="${e(architectURL(v,{surface:'cinema'}))}">Cinema</a>${tab(true,'Review')}</nav></header>
+ <nav aria-label="Design studio">${tab(false,'Preview')}<a href="${e(architectURL(v,{surface:'library'}))}">Library</a><a href="${e(architectURL(v,{surface:'cinema'}))}">Cinema</a>${tab(true,'Review')}</nav></header>
  <main id="main">${comparing?review(v,profile,decision):pair}</main>
  <footer><p>Design preview only. No live stays, bookings or publication.</p>${link(v.base+'?page='+v.current.slug,'Return to editor')}</footer></body></html>`;
 }

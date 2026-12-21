@@ -27,7 +27,7 @@ export function architectPreview(hotel,draft,profile,params){
  if(!hotel.id||hotel.id!==draft.propertyId||!Number.isSafeInteger(draft.version)||draft.version<1||
   profile!=null&&(profile.state!=='active'||profile.propertyId!==hotel.id))throw Error('Design unavailable');
  const surface=params.get('surface')??'pair';
- if(!['pair','website','guide','review','cinema'].includes(surface))return bad;
+ if(!['pair','website','guide','review','cinema','library'].includes(surface))return bad;
  const keys=allowed.concat(surface==='website'?['read']:surface==='guide'?['view','topic']:[]);
  if([...params.keys()].some(k=>!keys.includes(k)||params.getAll(k).length!==1))return bad;
  const version=draft.version;

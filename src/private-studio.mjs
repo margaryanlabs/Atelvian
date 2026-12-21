@@ -1,3 +1,4 @@
+import {libraryPath,libraryCSS} from './design-library-view.mjs';
 import {layoutNames,originalLayouts} from './design-library.mjs';
 import {cinemaCSS,cinemaPlayer} from './cinematic-view.mjs';
 import {architectRequest} from './architect-http.mjs';
@@ -243,6 +244,10 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }catch{return failure(403,'Guest guide unavailable.')}
   };
   if(req.method==='GET'){
+   if(path===libraryPath){
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
+    return res.end(libraryCSS);
+   }
    if(path==='/studio/cinema.css'||path==='/studio/cinema.js'){
     const script=path.endsWith('.js');
     res.writeHead(200,{'Content-Type':script?'text/javascript; charset=utf-8':'text/css; charset=utf-8',

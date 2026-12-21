@@ -1,3 +1,4 @@
+import {libraryBar} from './design-library-view.mjs';
 import {cinemaPolicy,renderCinema} from './cinematic-view.mjs';
 import {createHash} from 'node:crypto';
 import {architectPreview,architectURL} from './architect-preview.mjs';
@@ -68,7 +69,8 @@ export async function architectRequest({id,call,profiles,params,form,csrf,res,se
   return send(200,renderCinema(v,profile));
  }
  const policy="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action ";
- res.setHeader('Content-Security-Policy',policy+(v.surface==='pair'||stamp?"'self'":"'none'"));
+ res.setHeader('Content-Security-Policy',policy+(v.surface==='pair'||v.surface==='library'||stamp?"'self'":"'none'"));
+ if(v.surface==='library')return send(200,renderWebsite(v.site,profile,libraryBar(v,extra=>architectURL(v,{surface:'library',...extra}))));
  if(v.surface==='website')return send(200,renderWebsite(v.site,profile));
  if(v.surface==='guide')return send(200,renderGuestGuide(v.guide,profile,null));
  return send(200,renderArchitect(v,profile,{message,stamp,csrf,target}));
