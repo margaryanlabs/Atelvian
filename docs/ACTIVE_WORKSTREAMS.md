@@ -95,3 +95,5 @@
 - ALPHA · #61 saved · feature/sovereign-p0-handoff · 157e2f3 from #60 e943a5e. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
 
 - ALPHA · SOV-16 / 10 / 24A · feature/sovereign-p0-plan-settings from #61. Single writer for Studio module settings using 012 and 021. Separate commercial and hotel actors, no price approval, no provider or production change.
+
+- ALPHA · #62 saved · feature/sovereign-p0-plan-settings · 6a9ab44 from #61 6a05fdd. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
