@@ -42,6 +42,10 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await page.getByText('Stage candidate').click();
  await page.waitForSelector('a[href*="release="]');
  assert.equal(await page.locator('.handoff form').count(),0);
+ if(process.argv[2]==='--inquiry-pilot'){
+  return await require('./verify-inquiry.cjs')({page,path,origin,other,manager,founder,access,fixture,application,session,crm,property});
+ }
+ assert.equal(await page.getByText('Rehearse a stay inquiry').count(),0);
  const offer=await prepareOfferReview(dirname(fixture.dir),fixture.slug,property.id);
  Object.assign(offer.languages.en,{approved:true,source:'Synthetic approval',approvedAt:Date.now()-100});
  await write('studio-offer',offer);

@@ -175,7 +175,9 @@ export function parseEdit(f,current){
  }
  return {version:current.version,spec:normalizeSiteSpec(spec)};
 }
-export function createPrivateStudio({application,resolveSession,origin,newRequestId,growthEvidence=null,factoryProfiles=null,factoryIntake=null,factoryAdoption=null,factoryPublishing=null,teamEnabled=false}={}){
+export function createPrivateStudio({application,resolveSession,origin,newRequestId,growthEvidence=null,factoryProfiles=null,factoryIntake=null,factoryAdoption=null,factoryPublishing=null,teamEnabled=false,inquiryRehearsals=[]}={}){
+ if(!Array.isArray(inquiryRehearsals)||!inquiryRehearsals.every(isId))throw Error('Invalid inquiry selection');
+ const inquiries=new Set(inquiryRehearsals);
  if(application?.mode!=='persistent_candidate'||typeof application.execute!=='function'||typeof resolveSession!=='function'||typeof newRequestId!=='function')throw Error('Verified persistent studio dependencies required');
  if(growthEvidence!==null&&typeof growthEvidence!=='function')throw Error('Invalid evidence reader');
  if(factoryProfiles!==null&&(!factoryProfiles||typeof factoryProfiles.inspect!=='function'||typeof factoryProfiles.media!=='function'))throw Error('Invalid profile reader');
@@ -232,7 +234,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   const history=form=>historyRequest({id:project[1],call,profiles:factoryProfiles,params:parsed.searchParams,
    form,csrf:session.csrf,res,send,failure,redirect});
   const publishing=form=>publishingRequest({id:project[1],call,actor,
-   handoff:application.ownerHandoff?.bind(application,session.raw),profiles:factoryProfiles,store:factoryPublishing,
+   inquiry:inquiries.has(project[1]),handoff:application.ownerHandoff?.bind(application,session.raw),profiles:factoryProfiles,store:factoryPublishing,
    params:parsed.searchParams,form,csrf:session.csrf,res,send,failure,redirect});
   const sections=form=>sectionRequest({id:project[1],call,csrf:session.csrf,params:parsed.searchParams,form,factoryProfiles,opening:pagePreview,send,failure,redirect,shell});
   const revenue=async form=>{

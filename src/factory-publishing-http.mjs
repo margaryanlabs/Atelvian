@@ -1,8 +1,9 @@
+import {checkInquiry,inquiryContext,renderInquiry} from './factory-inquiry.mjs';
 import {handoffDecision,handoffState} from './presentation-handoff.mjs';
 import {publishingURL,releasePage} from './factory-release.mjs';
 import {renderPublishing} from './factory-publishing-view.mjs';
 
-export async function publishingRequest({id,call,actor,handoff,profiles,store,params,form,csrf,res,send,failure,redirect}){
+export async function publishingRequest({id,call,actor,handoff,inquiry,profiles,store,params,form,csrf,res,send,failure,redirect}){
  if(!store?.enabled(id))return failure(403,'Publishing unavailable.');
  const authorize=async propertyId=>{
   if(propertyId!==id||await call('owner.access',id)!==true)throw Error('Owner access required');
@@ -14,16 +15,32 @@ export async function publishingRequest({id,call,actor,handoff,profiles,store,pa
  };
  const invalid=()=>failure(400,'Check the requested publishing view.');
  const closed=()=>failure(410,'This private release is no longer available.');
+ const rehearsal=inquiry&&params.get('view')==='inquiry';
  const names=[...params.keys()];
- if(names.some(k=>params.getAll(k).length!==1||!['version','view','release','page','asset'].includes(k)))return invalid();
+ if(names.some(k=>params.getAll(k).length!==1||!['version','view','release','page','asset',...(rehearsal?['lang']:[])].includes(k)))return invalid();
  const view=params.get('view')??'overview',candidate=params.has('release');
- if(!['overview','checks','history'].includes(view)||!params.has('version'))return invalid();
+ if((!rehearsal&&!['overview','checks','history'].includes(view))||!params.has('version'))return invalid();
  if(candidate){
   if(params.has('view')||params.has('page')===params.has('asset')||form)return invalid();
  }else if(params.has('page')||params.has('asset'))return invalid();
  let v;
  try{v=await store.inspect(id,authorize)}catch{return failure(403,'Publishing unavailable.')}
  if(params.get('version')!==String(v.version))return failure(409,'Reopen the latest version in Studio.');
+ if(inquiry&&!candidate&&(rehearsal||!form&&view==='overview')&&v.release){
+  let context;
+  try{context=inquiryContext(v,await call('billing.get',id),Date.now())}catch{}
+  if(rehearsal){
+   const lang=params.get('lang')??(v.ctx.hotel.dna.locale==='ru'?'ru':'en');
+   if(!['en','ru'].includes(lang))return invalid();
+   if(!context)return closed();
+   if(form&&form.scope!==context.scope)return failure(409,'Reopen the current inquiry rehearsal.');
+   const result=form?checkInquiry(context,form):null;
+   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+   return send(result?.error?422:200,renderInquiry(v,context,csrf,result,lang));
+  }
+  v.inquiryAvailable=!!context;
+ }
+ if(rehearsal)return closed();
  // A failed handoff must never prevent the owner from revoking G21.
  if(handoff&&!candidate&&view==='overview'){
   const context=async current=>handoffState(current,profiles,call).catch(()=>null);

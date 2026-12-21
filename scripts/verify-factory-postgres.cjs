@@ -40,7 +40,7 @@ async function exercise({id,db}){
  const pools={};
  let browser,server,studio,unity;
  try{
-  const inboxEnabled=['--inbox-pilot','--handoff-pilot'].includes(process.argv[2]);
+  const inboxEnabled=['--inbox-pilot','--handoff-pilot','--inquiry-pilot'].includes(process.argv[2]);
   for(const role of ['identity','foundation','operations','commercial',...(inboxEnabled?['intake']:[])]){
    const user='qa_factory_'+role;
    execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
@@ -117,7 +117,8 @@ async function exercise({id,db}){
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
   const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
-  if(process.argv[2]==='--handoff-pilot'){
+  if(process.argv[2]==='--inquiry-pilot'||process.argv[2]==='--handoff-pilot'){
+   if(process.argv[2]==='--inquiry-pilot')studio=createPrivateStudio({...deps,factoryProfiles,factoryPublishing,inquiryRehearsals:[propertyId]});
    return await require('./verify-handoff.cjs')({pools,owner,other,manager,sql,application,origin,page,access,url,
     property,fixture,factoryProfiles,before,session});
   }
