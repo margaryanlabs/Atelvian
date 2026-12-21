@@ -1,3 +1,4 @@
+import {cinemaPolicy,renderCinema} from './cinematic-view.mjs';
 import {createHash} from 'node:crypto';
 import {architectPreview,architectURL} from './architect-preview.mjs';
 import {renderArchitect} from './architect-view.mjs';
@@ -61,6 +62,10 @@ export async function architectRequest({id,call,profiles,params,form,csrf,res,se
    if(result?.propertyId!==id||result.version!==draft.version+1)return stale();
    return redirect(architectURL(v,{version:result.version,layout:'saved'}));
   }catch{return stale()}
+ }
+ if(v.surface==='cinema'){
+  res.setHeader('Content-Security-Policy',cinemaPolicy);
+  return send(200,renderCinema(v,profile));
  }
  const policy="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action ";
  res.setHeader('Content-Security-Policy',policy+(v.surface==='pair'||stamp?"'self'":"'none'"));

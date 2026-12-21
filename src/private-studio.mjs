@@ -1,3 +1,4 @@
+import {cinemaCSS,cinemaPlayer} from './cinematic-view.mjs';
 import {architectRequest} from './architect-http.mjs';
 import {architectCSS} from './architect-view.mjs';
 import {activationRequest} from './factory-activation-http.mjs';
@@ -238,6 +239,12 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }catch{return failure(403,'Guest guide unavailable.')}
   };
   if(req.method==='GET'){
+   if(path==='/studio/cinema.css'||path==='/studio/cinema.js'){
+    const script=path.endsWith('.js');
+    res.writeHead(200,{'Content-Type':script?'text/javascript; charset=utf-8':'text/css; charset=utf-8',
+     'Cross-Origin-Resource-Policy':'same-origin','Cache-Control':'private, no-store'});
+    return res.end(script?cinemaPlayer:cinemaCSS);
+   }
    if(path==='/studio/architect.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
     return res.end(architectCSS);

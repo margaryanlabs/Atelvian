@@ -104,7 +104,7 @@ export function renderArchitect(v,profile,decision){
  <body class="architect ${v.theme.id}"><a class="skip" href="#main">Skip to content</a>
  <div class="review"><a href="${v.base}">← Studio</a><span>Private draft · V${v.selection.version}</span></div>
  <header class="mast"><a class="identity" href="${v.base}">ATELVIAN <span>Architect</span></a>
- <nav aria-label="Design studio">${tab(false,'Preview')}${tab(true,'Review')}</nav></header>
+ <nav aria-label="Design studio">${tab(false,'Preview')}<a href="${e(architectURL(v,{surface:'cinema'}))}">Cinema</a>${tab(true,'Review')}</nav></header>
  <main id="main">${comparing?review(v,profile,decision):pair}</main>
  <footer><p>Design preview only. No live stays, bookings or publication.</p>${link(v.base+'?page='+v.current.slug,'Return to editor')}</footer></body></html>`;
 }

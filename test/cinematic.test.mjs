@@ -50,3 +50,22 @@ test('scene parameters and cross-property sources cannot override authorized inp
  assert.throws(()=>composeTour(v,{...profile,propertyId:randomUUID()}));
  assert.throws(()=>composeTour({...v,guide:{...v.guide,collection:'nordic'}},profile));
 });
+
+import {createHash} from 'node:crypto';
+import {cinemaCSS,cinemaPlayer,cinemaPolicy,renderCinema} from '../src/cinematic-view.mjs';
+
+test('only the pinned local player can execute and hotel copy stays text',()=>{
+ const v=preview();
+ v.site.current.title='</h2><script>alert(1)</script>';
+ const html=renderCinema(v,profile);
+ assert.match(html,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+ const digest='sha256-'+createHash('sha256').update(cinemaPlayer).digest('base64');
+ assert.ok(cinemaPolicy.includes("script-src '"+digest+"';"));
+ assert.ok(html.includes('src="/studio/cinema.js" integrity="'+digest+'"'));
+ assert.equal(html.match(/<script/g).length,1);
+ assert.doesNotMatch(cinemaPolicy,/unsafe-|connect-src/);
+ assert.doesNotMatch(cinemaCSS.toString(),/@import|url\(/i);
+ assert.doesNotMatch(html,/<form|<iframe|<video|<audio|https?:\/\//i);
+ assert.match(html,/data-focus="left"/);
+ assert.doesNotMatch(renderCinema(preview('',null),null),/<img|<picture|<figure/);
+});
