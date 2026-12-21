@@ -40,7 +40,7 @@ async function exercise({id,db}){
  const pools={};
  let browser,server,studio,unity;
  try{
-  const inboxEnabled=['--information-pilot','--inbox-pilot','--handoff-pilot','--inquiry-pilot','--flagship-pilot'].includes(process.argv[2]);
+  const inboxEnabled=['--command-pilot','--information-pilot','--inbox-pilot','--handoff-pilot','--inquiry-pilot','--flagship-pilot'].includes(process.argv[2]);
   for(const role of ['identity','foundation','operations','commercial',...(inboxEnabled?['intake']:[])]){
    const user='qa_factory_'+role;
    execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
@@ -122,6 +122,11 @@ async function exercise({id,db}){
    if(information||process.argv[2]==='--inquiry-pilot')studio=createPrivateStudio({...deps,factoryProfiles,factoryPublishing,inquiryRehearsals:[propertyId]});
    return await require('./verify-handoff.cjs')({pools,owner,other,manager,sql,application,origin,page,access,url,
     property,fixture,factoryProfiles,before,session});
+  }
+  if(process.argv[2]==='--command-pilot'){
+   const commercial=createPersistentApplication({...pools,commercialMode:true,settingsEnabled:true,inboxEnabled:true});
+   studio=createPrivateStudio({...deps,application:commercial,factoryProfiles,factoryPublishing});
+   return await require('./verify-founder-command.cjs')({pools,owner,other,manager,sql,application:commercial,origin,page,access,propertyId});
   }
   if(inboxEnabled){
    return await require('./verify-inbox.cjs')({pools,owner,other,manager,sql,application,origin,page});

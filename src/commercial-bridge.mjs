@@ -1,3 +1,4 @@
+import {commandBridge} from './founder-command.mjs';
 import {reviewBridge} from './founder-review.mjs';
 import {inboxBridge} from './founder-inbox.mjs';
 import {moduleControls} from './module-controls.mjs';
@@ -23,5 +24,5 @@ export function createCommercialBridge(pool){
    !/[1-9a-f]/i.test(id(i.evidence))||id(p).toLowerCase()===i.evidence.toLowerCase())throw Error('Invalid withdrawal');
   return call(a,'SELECT atl_private.sovereign_withdraw($1::uuid,$2::integer,$3::uuid) AS result',[p,i.version,i.evidence])
  }
- return Object.freeze({withdraw,review:reviewBridge(call,id),inbox:inboxBridge(call,id),modules:moduleControls(call,id),assign,audit,presentations,transitionPresentation})
+ return Object.freeze({command:commandBridge(call),withdraw,review:reviewBridge(call,id),inbox:inboxBridge(call,id),modules:moduleControls(call,id),assign,audit,presentations,transitionPresentation})
 }

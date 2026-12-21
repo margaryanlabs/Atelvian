@@ -48,3 +48,13 @@ Do not assign the new NOLOGIN roles to web credentials. Keep atl_privacy_guard i
 Only the current request's contact name, email and submitted hotel name are nulled. Receipt ID, dates, version, form choices, audit history, review details and external references remain. This is partial minimization. It does not certify erasure from archives, backups, logs, related systems or other submissions. Keep restored copies quarantined until all later privacy decisions have been reconciled. To stop further use disable the inbox, remove presentation configuration and revoke custodian access while preserving the audit and replay guards.
 
 Verification uses database/tests/021_presentation_privacy.sql, --inbox-pilot, --handoff-pilot and scripts/verify-recovery.mjs. [Screenshots](sovereign-22/consent/) contain only synthetic test values.
+
+## Founder Command
+
+With the existing commercial pool and inboxEnabled, an enabled commercial founder can open /studio/command from Studio or the inbox. The internal founder.command.v1 action takes no property or filters. A single read under the current actor and forced RLS produces the UTC timestamp and counts. No contact fields, tenant IDs, booking details, prices, evidence references or payment data are returned. The private page has no mutation form. A revoked founder loses access on the next request. Disable the inbox to hide both surfaces.
+
+The overview counts individual receipts, including repeats. The inbox separately groups them. Open receipts include received, qualified, presentation-ready and contacted states. Withdrawals disappear from every count. Property checks reflect the latest revision of each qualified receipt. Missing or retracted checks need review. The AM count marks exclusions from initial outreach. No count establishes a right to contact, delivery, reply, payment or launch.
+
+Enrolled counts only properties with entitlement rows. Trial and active terms whose deadline has passed are counted as expired. Suspension takes precedence. The lookback and expiry horizon are rolling 168-hour windows evaluated against the database clock. Access restrictions can independently disable a feature. Platform settings are linked only if enabled. Review read performance at scale before exposing the overview to larger portfolios.
+
+Use npm run verify:p0:browser -- command-pilot in the isolated QA environment. The [synthetic views](sovereign-10/command/) include empty and populated states. The scenario uses a disposable database only to exercise expiry, repeated submissions, changing roles and withdrawal. The existing owner snapshot demo stays independent.

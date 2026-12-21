@@ -122,3 +122,5 @@
 - ALPHA · feature/sovereign-p0-information from #67 24a23af · SOV-23 / G21 informational private candidate, owner scope confirmed, no SOMI mutation.
 
 - ALPHA · #68 saved · feature/sovereign-p0-information · 5e620d151b5594f4cd8c3a5ea139bd6d942c7fae from #67 24a23af. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · feature/sovereign-p0-command from #68 cbb6c4f · SOV-10 / 16 / 22 aggregate founder overview, RLS and browser checks.
