@@ -6,6 +6,10 @@ function fixture({fail=[],result=true}={}){
  const calls=[],releases=[];
  const pool={async connect(){return {
   async query(sql,args){
+   if(sql.endsWith('AS isolated')){
+    assert.deepEqual(args,['atl_budget_executor']);
+    return {rows:[{isolated:true}]};
+   }
    calls.push([sql,args]);
    if(fail.some(k=>sql.startsWith(k)))throw Error('Database failure');
    return {rows:[{result}]};
@@ -32,7 +36,7 @@ test('budget passes only the capacity to PostgreSQL and requires a committed boo
   const allow=presentationGuard(pool,4,async r=>r===req);
   assert.equal(await allow(req),result);
   assert.deepEqual(calls,[
-   ['BEGIN',undefined],['SET LOCAL ROLE atl_budget_executor',undefined],
+   ['BEGIN',undefined],['SET LOCAL ROLE atl_budget_executor',undefined],['SET LOCAL search_path = pg_catalog',undefined],
    ['SELECT atl_private.presentation_attempt($1::integer) AS result',[4]],['COMMIT',undefined]
   ]);
   assert.deepEqual(releases,[false]);
@@ -40,10 +44,10 @@ test('budget passes only the capacity to PostgreSQL and requires a committed boo
 });
 
 test('failed decisions cannot grant capacity or leak an uncertain connection to another request',async()=>{
- for(const fail of [['BEGIN'],['SET'],['SELECT'],['COMMIT'],['SELECT','ROLLBACK'],[]]){
+ for(const fail of [['BEGIN'],['SET'],['SELECT atl_private.'],['COMMIT'],['SELECT atl_private.','ROLLBACK'],[]]){
   const {pool,calls,releases}=fixture({fail,result:fail.length?true:'true'});
   await assert.rejects(presentationGuard(pool,1,()=>true)({}));
   assert.equal(calls.at(-1)[0],fail.includes('BEGIN')?'BEGIN':'ROLLBACK');
-  assert.deepEqual(releases,[fail.some(k=>['BEGIN','COMMIT','ROLLBACK'].includes(k))]);
+  assert.deepEqual(releases,[fail.some(k=>['BEGIN','SET','COMMIT','ROLLBACK'].includes(k))]);
  }
 });
