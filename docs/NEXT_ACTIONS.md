@@ -1,3 +1,11 @@
+# Accelerated · Rooms, arrivals and guest access · [Draft #82](https://github.com/margaryanlabs/Atelvian/pull/82)
+
+Resume feature/sovereign-accelerated-arrivals at its documentation tip after comparing all remote heads, PRs and writer claims. Confirm the parent is 5639f54328e746624bd2823e0127f76487e7f68d or inspect any newer delta. Work in a new branch. Preserve every original ID, deferred gate, product, variant and the commercial sequence.
+
+Next under [accelerated execution](COMMERCIAL_EXECUTION_PRIORITY.md#accelerated-commercial-execution--owner-direction-after-76), reconcile owner-approved GENESIS categories with operational inventory in a private review. Compare currency, minor units, capacity and physical counts. Preserve mismatches and require explicit hotel confirmation before any change. Reuse factory-inventory, profile approval and room.board. Continue Guest Intelligence with a stay-scoped in-app inbox for service updates, using FLOW and the existing PULSE reference. Test read state across restart, revocation and checkout before any opt-in transport. Keep independent Founder and CRM work moving while providers are pending.
+
+Private candidate only. Shared-core review of migration 030, provider access and rate controls, approved inventory and identity procedures, retention, physical QR and device testing, real hotel and owner acceptance remain open. No production, SOMI, delivery, payment or merge. Use High reasoning for authorization and data integration. Keep SOMI INN information and contacts only and leave its separate repository untouched.
+
 # Accelerated continuation · #81
 
 Fetch feature/sovereign-accelerated-front-desk and recheck all remote heads, PRs and claims. Next connect approved room inventory and verified reception check-in to Hotel Command, preserving role boundaries, room inspection and the existing stay and QR contracts. Continue independent GENESIS and CRM work while real identity, domain, opt-ins, commercial evidence, device checks and hosted CI remain open. Use High reasoning for authorization. Retain external gates, the full master plan and the acceleration amendment. SOMI INN remains information and contacts only. No separate repository changes.
