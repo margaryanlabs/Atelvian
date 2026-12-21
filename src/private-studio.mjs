@@ -1,3 +1,4 @@
+import {finishTiming,timingPanel} from './factory-timing.mjs';
 import {accessRequest} from './hotel-access-http.mjs';
 import {libraryPath,libraryCSS} from './design-library-view.mjs';
 import {layoutNames,originalLayouts,pairedOpening} from './design-library.mjs';
@@ -51,10 +52,12 @@ const shell=(title,body)=>'<!doctype html><html lang="en"><head><meta charset="u
 export function activationClosed(){return shell('Private studio','<p class="ga-kicker">YOUR DIGITAL HOTEL</p><h1>Your private workspace.</h1><p>Verified account access is required. Account connection is not enabled in this environment.</p>'+link('/welcome','Explore a concept'))}
 const options=(xs,value)=>xs.map(([v,n])=>'<option value="'+e(v)+'"'+(v===value?' selected':'')+'>'+e(n)+'</option>').join('');
 const input=(n,t,max)=>'<label>'+e(t)+'<input name="'+e(n)+'" required maxlength="'+max+'"></label>';
-export function renderProjects(rows,csrf,requestKey,collection=null,access=false){
+export function renderProjects(rows,csrf,requestKey,collection=null,access=false,timing=false){
  const direction=selectedCollection(collection)??'signature';
+ const timer=timing===true?'<details class="activation-card"><summary>Time a prepared session</summary><p>Begin before entering hotel details. Time continues until the preview is ready for independent review.</p><form method="post" action="/studio/begin" class="activation-form">'+hidden('csrf',csrf)+hidden('collection',direction)+'<label class="activation-confirm"><input type="checkbox" name="prepared" value="yes" required> The facts and assets are ready.</label>'+submit('Start timed project')+'</form></details>':
+  timing?.startedAt?'<p class="identity-selection">Timing started '+e(new Date(timing.startedAt).toISOString())+'. Create this project here, then finish in Quality review → Operator review.</p>':'';
  const cards=rows.map(p=>'<article class="activation-card"><p class="ga-index">PRIVATE HOTEL</p><h2>'+e(p.name)+'</h2><p>'+e(p.city)+' · '+e(p.roomCount)+' rooms</p>'+link('/studio/project/'+p.id,'Open studio')+'</article>').join('');
- return shell('Your hotels','<p class="ga-kicker">WELCOME TO YOUR WORKSPACE</p><h1>Your hotels.</h1>'+(access?link('/studio/join','Join a hotel')+link('/team','Team workspace'):'')+'<div class="activation-projects">'+(cards||'<p>Your first private hotel concept starts here.</p>')+'</div><section class="activation-card"><h2>Create your digital hotel.</h2><p>Create a private draft. This does not publish a website or start a paid subscription.</p><div class="identity-selection">'+(collection?'Your selected direction: '+e(collections.find(c=>c.id===direction).name):'Choose your creative direction below.')+'</div><form method="post" action="/studio/create" class="activation-form">'+hidden('csrf',csrf)+hidden('requestKey',requestKey)+input('name','Hotel name',160)+input('city','City',160)+input('country','Country code (e.g. GE)',2)+input('currency','Currency code (e.g. GEL)',3)+input('timezone','Time zone (e.g. Asia/Tbilisi)',160)+'<label>Rooms<input type="number" name="roomCount" min="1" max="10000" required></label><label>Language<select name="locale">'+options([['en','English'],['ru','Русский'],['ka','ქართული'],['hy','Հայերեն']],'en')+'</select></label><label>Creative direction<select name="collection">'+options(collections.map(c=>[c.id,c.name]),direction)+'</select></label><label class="activation-confirm"><input type="checkbox" name="confirm" value="yes" required> Create a private project for this property.</label>'+submit('Create private hotel')+'</form></section>');
+ return shell('Your hotels','<p class="ga-kicker">WELCOME TO YOUR WORKSPACE</p><h1>Your hotels.</h1>'+(access?link('/studio/join','Join a hotel')+link('/team','Team workspace'):'')+'<div class="activation-projects">'+(cards||(timing?.startedAt?'':'<p>Your first private hotel concept starts here.</p>'))+'</div>'+timer+'<section class="activation-card"><h2>Create your digital hotel.</h2><p>Create a private draft. This does not publish a website or start a paid subscription.</p><div class="identity-selection">'+(collection?'Your selected direction: '+e(collections.find(c=>c.id===direction).name):'Choose your creative direction below.')+'</div><form method="post" action="/studio/create" class="activation-form">'+hidden('csrf',csrf)+hidden('requestKey',requestKey)+input('name','Hotel name',160)+input('city','City',160)+input('country','Country code (e.g. GE)',2)+input('currency','Currency code (e.g. GEL)',3)+input('timezone','Time zone (e.g. Asia/Tbilisi)',160)+'<label>Rooms<input type="number" name="roomCount" min="1" max="10000" required></label><label>Language<select name="locale">'+options([['en','English'],['ru','Русский'],['ka','ქართული'],['hy','Հայերեն']],'en')+'</select></label><label>Creative direction<select name="collection">'+options(collections.map(c=>[c.id,c.name]),direction)+'</select></label><label class="activation-confirm"><input type="checkbox" name="confirm" value="yes" required> Create a private project for this property.</label>'+submit('Create private hotel')+'</form></section>');
 }
 const layouts=[['editorial','Editorial'],['immersive','Immersive'],['gallery','Gallery']];
 const pageURL=(base,slug)=>base+'?page='+encodeURIComponent(slug);
@@ -196,8 +199,13 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   try{session=await resolveSession(req)}catch{return failure(503,'Account connection unavailable.')}
   if(!validSession(session))return send(401,activationClosed());
   const call=(action,propertyId=null,input={})=>application.execute(session.raw,{action,propertyId,input});
-  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue|proposal|quality|publishing|history|activation|architect|access))?$/i.exec(path);
+  const parsed=new URL(req.url,origin),path=parsed.pathname,project=/^\/studio\/project\/([0-9a-f-]{36})(\/(?:save|report|profile|sections|website|guest|owner|staff|growth|revenue|proposal|quality|publishing|history|activation|architect|access|timing))?$/i.exec(path);
   const actor=async()=>(await application.resolveStaff(session.raw)).userId;
+  const timingEnabled=application.timingEnabled===true&&!!factoryProfiles?.qualityReview;
+  const begin=timingEnabled&&path==='/studio/begin';
+  const finish=timingEnabled&&project?.[2]==='/timing'&&isId(project[1]);
+  if(project?.[2]?.toLowerCase()==='/timing'&&(!finish||req.method!=='POST'||parsed.search))
+   return failure(404,'Page not found.');
   const accessEnabled=application.accessEnabled===true;
   const accessPath=accessEnabled&&(path==='/studio/join'||(project?.[2]==='/access'&&isId(project[1])));
   const access=form=>accessRequest({p:project?.[1],form,actor,csrf:session.csrf,call,send,redirect,failure,
@@ -306,7 +314,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }
    if(project?.[2]?.toLowerCase()==='/sections'&&isId(project[1]))return sections(null);
    try{
-    if(path==='/studio'){const rows=await call('hotel.projects');if(!Array.isArray(rows)||rows.some(x=>!isId(x.id)))throw Error('Invalid projects');return send(200,renderProjects(rows,session.csrf,newRequestId(),collectionFromQuery(parsed.searchParams),accessEnabled))}
+    if(path==='/studio'){const rows=await call('hotel.projects');if(!Array.isArray(rows)||rows.some(x=>!isId(x.id)))throw Error('Invalid projects');return send(200,renderProjects(rows,session.csrf,newRequestId(),collectionFromQuery(parsed.searchParams),accessEnabled,timingEnabled))}
     const media=/^\/studio\/project\/([0-9a-f-]{36})\/media\/([0-9a-f]{32})\/([a-z][a-z0-9-]{0,50})(?:\.(640|1280))?\.webp$/.exec(path);
     if(media&&factoryProfiles&&isId(media[1])){
      const [,p,revision,name,width]=media;
@@ -329,8 +337,10 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
       const observations=template?await factoryProfiles.qualityReview(hotel,draft,profile.revision,template):qualityObservations(null);
       const v=qualityReport(hotel,draft,profile,observations);
       const owner=await call('owner.access',p)===true;
-      res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
-      return send(200,renderQuality(v,selection,profile,owner,template,owner&&factoryPublishing?.enabled(p)?publishingURL(p,draft.version):null));
+      const timing=timingEnabled&&owner&&selection.view==='evidence'?
+       timingPanel(v,template,await call('factory.timing',p),session.csrf):'';
+      res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action "+(timing?"'self'":"'none'"));
+      return send(200,renderQuality(v,selection,profile,owner,template,owner&&factoryPublishing?.enabled(p)?publishingURL(p,draft.version):null,timing));
      }
      if(project[2]?.toLowerCase()==='/proposal'){
       if(await call('owner.access',p)!==true)throw Error('Access denied');
@@ -388,13 +398,20 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     return failure(404,'Page not found.');
    }catch{return failure(403,'Project unavailable.')}
   }
-  if(req.method!=='POST'||(!accessPath&&path!=='/studio/create'&&!(['/save','/report','/sections','/guest','/revenue','/publishing','/history','/activation','/architect'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
+  if(req.method!=='POST'||(!begin&&!finish&&!accessPath&&path!=='/studio/create'&&!(['/save','/report','/sections','/guest','/revenue','/publishing','/history','/activation','/architect'].includes(project?.[2]?.toLowerCase())&&isId(project[1]))))return failure(405,'Action unavailable.');
   if(req.headers.origin!==origin)return failure(403,'Request not authorized.');
   if((req.headers['content-type']??'').split(';')[0]!=='application/x-www-form-urlencoded')return failure(415,'Use the studio form.');
   try{
    let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>32768)return failure(413,'Request too large.');chunks.push(chunk)}
    const q=new URLSearchParams(Buffer.concat(chunks).toString('utf8')),keys=[...q.keys()];if(keys.length!==new Set(keys).size)return failure(400,'Invalid form.');
    const f=Object.fromEntries(q);if(f.csrf!==session.csrf)return failure(403,'Request not authorized.');
+   if(begin){
+    if(parsed.search||f.prepared!=='yes'||!selectedCollection(f.collection)||Object.keys(f).length!==3)return failure(400,'Confirm prepared assets.');
+    const measurement=await call('factory.begin',null,{prepared:true});
+    if(!isId(measurement?.requestKey)||!measurement.startedAt)throw Error();
+    return send(200,renderProjects([],session.csrf,measurement.requestKey,f.collection,false,measurement));
+   }
+   if(finish)return finishTiming({call,id:project[1],form:f,profiles:factoryProfiles,redirect,failure});
    if(accessPath)return access(f);
    if(path==='/studio/create'){
     const r=await call('hotel.onboard',null,parseCreation(f));if(!isId(r?.property?.id)||r.state!=='private_draft')throw Error('Creation not confirmed');

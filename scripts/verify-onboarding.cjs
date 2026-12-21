@@ -18,6 +18,9 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile}){
  const {composeIdentityRuntime}=await import('../src/identity-runtime.mjs');
  const {createFactoryProfiles}=await import('../src/factory-profiles.mjs');
  const {issue}=await import('../src/private-collection/hotels.mjs');
+ const {reviewedSite,reviewPages}=await import('./fixtures/genesis/release.mjs');
+ const {normalizeSiteSpec}=await import('../src/site-spec.mjs');
+ const {conceptFor}=await import('../src/acquisition.mjs');
  const upstream='https://identity.invalid';
  const users=new Map(),tokens=new Map(),attempts=[];
  async function localFetch(input,options){
@@ -47,7 +50,7 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile}){
   // Simulate operator installation of reviewed packages. No mapping comes from the browser.
   function mount(){
    const factoryProfiles=createFactoryProfiles({root:folder,bindings});
-   const app=composeIdentityRuntime({pools:{...pools,accessEnabled:true},origin,sessionKey,factoryProfiles,
+   const app=composeIdentityRuntime({pools:{...pools,accessEnabled:true,timingEnabled:true},origin,sessionKey,factoryProfiles,
     createClient:(url,key,options)=>createClient(url,key,{...options,global:{fetch:localFetch}}),
     supabaseUrl:upstream,publishableKey:'sb_publishable_fixture',
     allowAttempt:async(req,action)=>{attempts.push(action);return true}});
@@ -81,6 +84,10 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile}){
   for(const [name,city,country,currency,timezone,collection,roomCount] of examples){
    const {page,user}=await login(collection+'@example.invalid');
    const start=performance.now();
+   await page.getByText('Time a prepared session',{exact:true}).click();
+   await page.check('[name=prepared]');
+   await page.getByRole('button',{name:'Start timed project'}).click();
+   await page.waitForURL(origin+'/studio/begin');
    for(const [field,value] of Object.entries({name,city,country,currency,timezone,roomCount}))
     await page.fill('[name='+field+']',value);
    await page.selectOption('[name=collection]',collection);
@@ -92,7 +99,19 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile}){
    const fixture=await fixtureProfile(folder,{id,dna:{name,city,country,currency,timezone,roomCount:Number(roomCount)}},collection,Date.now());
    await issue(fixture.dir,300000);
    bindings.push(fixture.binding);mount();
-   const home=url+'/website?page=home&version=1';
+   const property={id,dna:{name,city,country,currency,timezone,roomCount:Number(roomCount),locale:'en'}};
+   const draft={...reviewedSite(normalizeSiteSpec(conceptFor(property.dna,collection))),version:4,propertyId:id};
+   await page.goto(url+'/quality?version=1&view=evidence');
+   assert.equal(await page.locator('form.session-time').count(),0);
+   for(const row of draft.pages){
+    await page.goto(url+'?page='+row.slug);
+    await page.fill('[name=body]',row.body);
+    await page.getByRole('button',{name:'Save private draft'}).click();
+    await page.waitForSelector('[name=body]');
+   }
+   fixture.review.website=reviewPages(property,draft,Date.now()-1);
+   await fixture.save();
+   const home=url+'/website?page=home&version=4&view=reviewed';
    for(const [width,height] of [[1440,900],[768,1024],[390,844],[344,882]]){
     await page.setViewportSize({width,height});
     const res=await page.goto(home);
@@ -106,16 +125,40 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile}){
    }
    const photo=await page.locator('.opening img').first().evaluate(img=>img.currentSrc);
    assert.ok(photo.startsWith(url+'/'));
-   await page.goto(url+'/website?page=contact&version=1');
+   await page.goto(url+'/website?page=contact&version=4&view=reviewed');
    assert.ok((await page.locator('main').innerText()).includes('qa-'+collection+'@example.org'));
-   const qa=await page.goto(url+'/quality?version=1');
+   const evidence=url+'/quality?version=4&view=evidence';
+   const qa=await page.goto(evidence);
    assert.equal(qa.status(),200);
+   const timing=page.locator('form.session-time');
+   if(process.env.TIMING_QA)await page.screenshot({path:join(process.env.TIMING_QA,collection+'-before.png'),fullPage:true});
+   await timing.locator('input[type=checkbox]').check();
+   const form=await timing.evaluate(f=>Object.fromEntries(new FormData(f)));
+   const finish=data=>page.request.post(url+'/timing',{form:data,headers:{Origin:origin},maxRedirects:0});
+   assert.equal((await finish({...form,version:'1'})).status(),409);
+   assert.equal((await finish({...form,scope:'0'.repeat(64)})).status(),409);
+   if(collection==='signature'){
+    const attempts=await Promise.all([finish(form),finish(form)]);
+    assert.deepEqual(attempts.map(r=>r.status()).sort(),[303,409]);
+    await page.reload();
+   }else await timing.getByRole('button').press('Enter');
+   await page.waitForSelector('[data-elapsed]');
+   const elapsed=Number(await page.locator('[data-elapsed]').getAttribute('data-elapsed'));
+   assert.ok(elapsed>0);
+   assert.equal((await finish(form)).status(),409);
+   assert.match(await page.locator('#check-timing').innerText(),/Pending/);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   if(process.env.TIMING_QA)await page.screenshot({path:join(process.env.TIMING_QA,collection+'.png'),fullPage:true});
+   mount();
+   await page.reload();
+   assert.equal(Number(await page.locator('[data-elapsed]').getAttribute('data-elapsed')),elapsed);
+   console.log('PASS · automated prepared session, reviewed G12 and unchanged independent G20 check (ms)',elapsed);
    console.log('PASS ·',collection,'· automated form through QA (ms)',Math.round(performance.now()-start));
    hotels.push({page,user,url,home,photo,fixture});
   }
   assert.deepEqual(attempts,Array(4).fill('login'));
   for(const a of hotels)for(const b of hotels.filter(x=>x!==a)){
-   for(const path of [b.url,b.home,b.photo,b.url+'/quality?version=1']){
+   for(const path of [b.url,b.home,b.photo,b.url+'/quality?version=4']){
     const r=await a.page.request.get(path);
     assert.ok([403,404].includes(r.status()),'unrelated identity must be denied');
    }

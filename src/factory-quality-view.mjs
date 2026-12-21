@@ -49,13 +49,13 @@ function data(v){
  <p>${l.missing.length?'Missing · '+e(l.missing.join(', ')):'All four facts available'} · ${plural(l.services,'service')}</p></div>
  ${link(l.url,'Open guide · '+l.lang.toUpperCase())}</li>`).join('')}</ol></section>`;
 }
-function evidence(v,template){
+function evidence(v,template,timing){
  const {status,results}=v.observations;
  const explanation=status==='invalid'?'The retained record is invalid, expired or no longer matches. Recheck the protected file.':
   status==='reported'?'These observations were supplied by an operator. Keep supporting records with the private project.':
   'No current observations. Screen emulation does not confirm performance on physical devices.';
- return `<section class="evidence"><h2>Independent checks</h2><p>${explanation}</p>
- <p>Time the complete session with assets prepared. The target is under 15 minutes.</p>
+ return `<section class="evidence">${timing}<h2>Independent checks</h2><p>${explanation}</p>
+ ${timing?'<p>Verify the timing reference and record the operator’s result separately. Automated trials do not count.</p>':'<p>Time the complete session with assets prepared. The target is under 15 minutes.</p>'}
  <dl>${Object.entries(manualChecks).map(([key,title])=>{
   const measured=results[key];
   return `<div id="check-${key}"><dt>${title}</dt><dd>${measured?.ms?e(measured.ms/1000)+' s · ':''}${recordLabels[measured?.result]??'Pending'}</dd></div>`;
@@ -66,11 +66,11 @@ function evidence(v,template){
  '<p>A matching private profile is required for a review record.</p>'}
  <p>Operator observations never authorize publication, outreach, payments or activation.</p></section>`;
 }
-export function renderQuality(v,selection,profile,owner,template,publishing=null){
+export function renderQuality(v,selection,profile,owner,template,publishing=null,timing=''){
  const {view,filter}=selection;
  const url=(key,level)=>qualityURL(v.base,v.version,key,level);
  const image=view==='overview'&&slotPhoto(profile,'hero')?profilePicture(profile,'hero'):'';
- const body=view==='overview'?summary(v,filter,url):view==='pages'?pages(v):view==='profile'?data(v):evidence(v,template);
+ const body=view==='overview'?summary(v,filter,url):view==='pages'?pages(v):view==='profile'?data(v):evidence(v,template,timing);
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex,nofollow"><title>${e(v.name)} · Quality review · ${qualityViews[view]}</title>
  <link rel="stylesheet" href="/studio/website.css"><link rel="stylesheet" href="/studio/quality.css"></head>
