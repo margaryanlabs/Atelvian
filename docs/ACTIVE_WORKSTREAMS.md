@@ -89,3 +89,7 @@
 - ALPHA · SOV-10 / 22 / 24A · feature/sovereign-p0-provenance from #59 f7020aa. Single writer for candidate 022, founder inbox and evidence tests. Verify independent per-receipt location and source decisions, RLS, withdrawal and concurrent corrections. No outbound authorization or tenant access.
 
 - ALPHA · #60 saved · feature/sovereign-p0-provenance · 04f3a15 from #59 f7020aa. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · SOV-05 / 10 / 22 / 24A · feature/sovereign-p0-handoff from #60 e943a5e. Single writer for candidate 023, G19 and G21 private presentation association and verification tests. No new public access, automatic CRM promotion or delivery.
+
+- ALPHA · #61 saved · feature/sovereign-p0-handoff · 157e2f3 from #60 e943a5e. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.

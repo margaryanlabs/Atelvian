@@ -24,7 +24,9 @@ const query=`WITH source AS MATERIALIZED (
    FROM atl_private.presentation_events e WHERE e.request_id=s.request_id
  ) END AS history,
  CASE WHEN $1 IS NOT NULL AND s.state='qualified' THEN (
-  SELECT jsonb_build_object('method',c.method,'revision',c.revision,'country',c.country,'city',c.city,'at',c.reviewed_at)
+  SELECT jsonb_build_object('method',c.method,'revision',c.revision,'country',c.country,'city',c.city,'at',c.reviewed_at,
+   'decision',(SELECT jsonb_build_object('linked',h.linked_at,'revoked',h.revoked_at,'expires',h.expires_at)
+    FROM atl_private.presentation_handoffs h WHERE h.request_id=c.request_id AND h.revision=c.revision))
   FROM atl_private.presentation_reviews c WHERE c.request_id=s.request_id ORDER BY revision DESC LIMIT 1
  ) END AS review FROM selection s ORDER BY received_at DESC,request_id LIMIT 12 OFFSET $3::integer
 )

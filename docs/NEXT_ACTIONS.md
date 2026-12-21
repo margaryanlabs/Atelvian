@@ -1,3 +1,7 @@
+# Resume P0 · #61
+
+Fetch feature/sovereign-p0-handoff and verify the latest remote tip, PRs and workstream claims. Continue SOV-16 native platform and hotel settings with MERIDIAN v1. Keep commercial prices provisional. Require separate verification of ownership, recipient handling, contact and evidence of delivery before any manual outreach. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, WebKit, hardware, owner-approved SOMI scope and P1 → P2 → P3 after P0 acceptance.
+
 # Resume P0 · #60
 
 Fetch feature/sovereign-p0-provenance and verify the latest remote tip, PRs and workstream claims. Connect a reviewed request to the designated owner, current G21 candidate and approved G19 terms. Require contact evidence and revocation. Keep CRM separate from tenant permissions. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, WebKit, hardware, owner-approved SOMI scope and P1 → P2 → P3 after P0 acceptance.

@@ -1,3 +1,4 @@
+import {handoffBridge} from './presentation-handoff.mjs';
 import {moduleControls} from './module-controls.mjs';
 import {timingBridge} from './factory-timing.mjs';
 import {hotelAccessBridge} from './hotel-access.mjs';
@@ -81,5 +82,5 @@ export function createFoundationBridge(pool){
  function billing(actor,p){return call(actor,`SELECT b ||
   CASE WHEN (b->>'version')::int>0 THEN jsonb_build_object('controls',atl_private.meridian_modules($1::uuid,b->>'plan'))
    ELSE '{}'::jsonb END AS result FROM atl_private.meridian_get($1::uuid) b`,[id(p)])}
- return Object.freeze({modules:moduleControls(call,id),...timingBridge(call,id),access:hotelAccessBridge(call,id),onboard,projects,teamProperties,hotel,draft,growthHistory,save,design,enroll,billing,...siteHistoryBridge(call,id)})
+ return Object.freeze({handoff:handoffBridge(call,id),modules:moduleControls(call,id),...timingBridge(call,id),access:hotelAccessBridge(call,id),onboard,projects,teamProperties,hotel,draft,growthHistory,save,design,enroll,billing,...siteHistoryBridge(call,id)})
 }

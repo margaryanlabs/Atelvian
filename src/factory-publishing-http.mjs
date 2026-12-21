@@ -1,7 +1,8 @@
+import {handoffDecision,handoffState} from './presentation-handoff.mjs';
 import {publishingURL,releasePage} from './factory-release.mjs';
 import {renderPublishing} from './factory-publishing-view.mjs';
 
-export async function publishingRequest({id,call,actor,profiles,store,params,form,csrf,res,send,failure,redirect}){
+export async function publishingRequest({id,call,actor,handoff,profiles,store,params,form,csrf,res,send,failure,redirect}){
  if(!store?.enabled(id))return failure(403,'Publishing unavailable.');
  const authorize=async propertyId=>{
   if(propertyId!==id||await call('owner.access',id)!==true)throw Error('Owner access required');
@@ -23,6 +24,28 @@ export async function publishingRequest({id,call,actor,profiles,store,params,for
  let v;
  try{v=await store.inspect(id,authorize)}catch{return failure(403,'Publishing unavailable.')}
  if(params.get('version')!==String(v.version))return failure(409,'Reopen the latest version in Studio.');
+ // A failed handoff must never prevent the owner from revoking G21.
+ if(handoff&&!candidate&&view==='overview'){
+  const context=async current=>handoffState(current,profiles,call).catch(()=>null);
+  if(form&&['link','unlink'].includes(form.action)){
+   if(params.has('view'))return invalid();
+   const state=form.action==='link'?await context(v):null;
+   const decision=handoffDecision(form,state);
+   if(!decision)return invalid();
+   try{
+    const recheck=async()=>state?.scope===(await context(await store.inspect(id,authorize)))?.scope;
+    const result=await handoff(id,decision,state,recheck);
+    if(result.linked!==(form.action==='link'))throw Error();
+    return redirect(publishingURL(id,v.version));
+   }catch{return failure(409,'Reopen publishing and check the receipt and permissions.')}
+  }
+  if(!form){
+   try{
+    const state=await context(v);
+    v.handoff={...await handoff(id,{},state),state};
+   }catch{v.handoff=null}
+  }
+ }
  if(form){
   if(params.has('view')||Object.keys(form).some(k=>!['action','stamp','confirm','csrf'].includes(k))||
    !['stage','revoke'].includes(form.action)||form.confirm!=='yes')return invalid();
