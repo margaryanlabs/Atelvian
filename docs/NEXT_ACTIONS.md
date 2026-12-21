@@ -1,3 +1,7 @@
+# Resume P0 · #71
+
+Fetch feature/sovereign-p0-pool-isolation and verify the latest remote tip, PRs and workstream claims. Bind manual CRM reply decisions to an exact receipt and versioned text. Revalidate current consent, latest non-AM review and scope. No automatic sending, contact disclosure or delivery claims. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.
+
 # Resume P0 · #70
 
 Fetch feature/sovereign-p0-intake-budget and verify the latest remote tip, PRs and workstream claims. Verify actual commercial, intake and budget database roles and reject overlapping credentials before processing opted-in requests. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.
