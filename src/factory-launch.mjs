@@ -1,4 +1,5 @@
 // Owner-only review for the current staged edition. No publication side effects.
+import {compareInventory} from './factory-inventory.mjs';
 import {auditSEO,searchPage} from './growth.mjs';
 import {hotelSchema} from './horizon.mjs';
 import {inspectHotelArtifacts} from './growth-observatory.mjs';
@@ -38,6 +39,25 @@ export function discoveryPreview(v){
  return {pages,findings,structuredData,missing};
 }
 
+// Operational evidence is independent of approval to stage a website.
+// Only aggregate data is projected into the launch screen.
+export function operationalReview(hotel,profile,snapshot){
+ const {id,dna}=hotel;
+ const {rooms,staffing,pulse,inventory}=snapshot??{};
+ if(!id||profile?.state!=='active'||profile.propertyId!==id||snapshot?.propertyId!==id||
+    snapshot.currency!==dna.currency||pulse?.scope!=='property'||!Number.isFinite(Date.parse(pulse.asOf))||
+    !Array.isArray(inventory)||!rooms||!staffing)return null;
+ const {total,ready,occupied,dirty,inspection}=rooms;
+ const {housekeeping,maintenance}=staffing;
+ if(![total,ready,occupied,dirty,inspection,housekeeping,maintenance,...inventory.map(r=>r.count)]
+  .every(n=>Number.isSafeInteger(n)&&n>=0)||total!==ready+occupied+dirty+inspection||
+  inventory.reduce((sum,r)=>sum+r.count,0)!==total)return null;
+ const groups=compareInventory(profile,inventory,dna.currency);
+ const differences=groups.filter(r=>r.issues.length).length;
+ return {at:Date.parse(pulse.asOf),registered:total,declared:dna.roomCount,inspection,dirty,housekeeping,maintenance,
+  compared:groups.length,differences,aligned:total===dna.roomCount&&groups.length>0&&!differences};
+}
+
 export async function launchReview(v,profiles,call){
  const preview=discoveryPreview(v);
  if(!preview||v.ctx.informationOnly)return {preview};
@@ -45,7 +65,12 @@ export async function launchReview(v,profiles,call){
   const {hotel,draft,profile}=v.ctx;
   const {brief,record,now,validUntil}=await readActivation(hotel,draft,profile,profiles,call);
   const evidence=activationEvidence(brief,record,now);
-  return {preview,plan:brief.plan.state,checks:[...brief.checks,...evidence.rows],
+  let operations;
+  if(brief.plan.features.includes('operations')){
+   try{operations=operationalReview(hotel,profile,await call('owner.snapshot',hotel.id))}
+   catch{operations=null}
+  }
+  return {preview,operations,plan:brief.plan.state,checks:[...brief.checks,...evidence.rows],
    current:validUntil>now&&evidence.complete&&brief.plan.state==='active'};
  }catch{
   // G23 may be unavailable. Keep the release review readable and unconfirmed.

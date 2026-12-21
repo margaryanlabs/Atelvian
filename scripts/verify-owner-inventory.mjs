@@ -25,6 +25,7 @@ await verifyIsolatedDB({afterFixtures:async({id,db})=>{
  }
  })});
  const snapshot=await adapter.ownerSnapshot(owner,property);
+ assert.deepEqual(snapshot.staffing,{housekeeping:1,maintenance:1});
  assert.deepEqual(snapshot.inventory,[{name:'Double',rate:12345,count:1,capacity:2}]);
  console.log('PASS owner snapshot and denied housekeeping');
 }});

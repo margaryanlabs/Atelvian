@@ -57,9 +57,11 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
   const desk=origin+'/team/'+property.id+'/reservations';
   assert.equal((await page.request.get(desk)).status(),403);
   assert.equal((await page.request.get(origin+'/team/'+property.id.toUpperCase()+'/reservations')).status(),403);
-  assert.doesNotMatch(await page.innerText('main'),/courtyard opens|terrace suite|Commercial terms|price and coverage/i);
+  assert.doesNotMatch(await page.innerText('main'),/courtyard opens|terrace suite|Commercial terms|price and coverage|Registered rooms|Housekeeping visits/i);
  }else{
   assert.match(await page.innerText('main'),/Term · trial/);
+  assert.match(await page.innerText('main'),/Registered rooms/);
+  assert.equal(await page.getByRole('link',{name:'Reconcile rooms and rates'}).count(),1);
   assert.match(await page.innerText('main'),/Commercial review pending/);
  }
  await require('./factory-viewport.cjs')(page,process.env.HANDOFF_QA,'.mast nav').capture('launch');

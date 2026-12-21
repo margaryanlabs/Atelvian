@@ -1,3 +1,4 @@
+import {ownerURL} from './factory-owner.mjs';
 import {growthURL} from './factory-growth-view.mjs';
 import {activationURL} from './factory-activation.mjs';
 import {handoffPanel} from './presentation-handoff.mjs';
@@ -61,6 +62,26 @@ function checks(v,quality){
  <label>Version ${v.version} template<textarea readonly rows="9" spellcheck="false">${e(JSON.stringify(template,null,2))}</textarea></label></details>`:
  '<p class="record">Complete the hotel review to prepare the release record.</p>'}`;
 }
+function operationsPanel(v,base,format){
+ const {operations:o,accessEnabled,teamEnabled,deskEnabled}=v.launch;
+ if(v.ctx.informationOnly||o===undefined)return '';
+ const team='/team/'+v.ctx.hotel.id;
+ const inventory=link(ownerURL(base,v.version,'property'),'Reconcile rooms and rates');
+ if(!o)return `<section class="ledger"><div><h2>Hotel operations</h2><p>Current register unavailable. Recheck with the owner.</p>${inventory}</div></section>`;
+ const stock=!o.compared?'Comparison unavailable':o.aligned?'Matched':
+  o.differences?o.differences+' groups to check':'Check declared count';
+ return `<section class="ledger"><div><p class="eyebrow">Hotel Command · ${format(o.at)}</p>
+ <h2>Hotel operations</h2><p>Confirm inventory and shift coverage before opening guest services. Roster counts show eligible members. Duty hours require confirmation.</p>
+ ${inventory}${deskEnabled?link(team+'/rooms?view=turnover','Inspect turnover'):''}
+ ${accessEnabled?link(base+'/access','Manage staff access'):''}
+ ${teamEnabled?link(team+'?queue=visits','Review housekeeping visits'):''}</div>
+ <ul><li>Registered rooms<strong>${o.registered} of ${o.declared}</strong></li>
+ <li>Categories and rates<strong>${stock}</strong></li>
+ <li>Cleaning due<strong>${o.dirty}</strong></li><li>Inspection due<strong>${o.inspection}</strong></li>
+ <li>Housekeeping<strong>${o.housekeeping||'Assign staff'}</strong></li>
+ <li>Maintenance<strong>${o.maintenance||'Assign staff'}</strong></li></ul></section>`;
+}
+
 function launch(v,base,path,format){
  const {preview,plan,current,checks=[]}=v.launch;
  const limited=v.ctx.informationOnly;
@@ -79,6 +100,7 @@ function launch(v,base,path,format){
  return heading+`<dl class="strip"><div><dt>Website</dt><dd>Private · ${pages.length} ${pages.length===1?'page':'pages'}</dd></div>
  <div><dt>Scope</dt><dd>${details}</dd></div><div><dt>Candidate expires</dt><dd>${format(v.selected.expiresAt)}</dd></div></dl>
  ${commercial}
+ ${operationsPanel(v,base,format)}
  <section class="ledger"><div><p class="eyebrow">AURORA · SEO</p><h2>Search previews</h2>
  <p>Proposed titles, addresses and descriptions for approved pages. Search engines may display different text.</p>
  ${limited?'':link(growthURL(base,v.version,'aurora'),'Check website quality')}</div>
