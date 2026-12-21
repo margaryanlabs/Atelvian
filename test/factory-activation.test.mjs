@@ -15,6 +15,10 @@ const active={...billing,plan:'professional',state:'active',effectiveState:'acti
 const offer={propertyId:id,revision:'issued',lang:'en',plan:'Private',scope:'Stay',terms:'Proposal',currency:'USD',
  setup:30,monthly:4,approvedAt:now-10,expiresAt:expires};
 const observations={results:{facts:{result:'pass'},rights:{result:'pass'}}};
+function attest(r){
+ Object.assign(r.checks.price,{setup:offer.setup,monthly:offer.monthly,currency:offer.currency});
+ Object.assign(r.checks.planFit,{plan:active.plan,modules:['operations','website']});
+}
 const brief=extra=>activationBrief({hotel,draft,profile,billing,offer,observations,...extra},now);
 
 test('only an unenrolled, correctly scoped hotel with approved capacity and direct contact can register',()=>{
@@ -41,7 +45,8 @@ test('manual limits, trial expiry, suspension and hotel capacity stay independen
 });
 test('operator review binds the offer, site, invitation, entitlement and every included module',()=>{
  const v=brief({billing:active}),r=structuredClone(v.template);
- assert.deepEqual(Object.keys(r.checks),['authority','contact','rights','website','operations']);
+ assert.deepEqual(Object.keys(r.checks),['authority','contact','rights','price','planFit','website','operations']);
+ attest(r);
  for(const row of Object.values(r.checks))Object.assign(row,{approved:true,checkedAt:now,evidence:'PRIVATE REF'});
  assert.equal(activationEvidence(v,r,now).complete,true);
  assert.doesNotMatch(JSON.stringify(activationEvidence(v,r,now)),/PRIVATE REF/);
@@ -76,6 +81,7 @@ import {renderActivation} from '../src/factory-activation-view.mjs';
 test('the operator review suppresses references and a hotel without photo permission keeps a text-only introduction',()=>{
  const v=brief({billing:active});
  const r=structuredClone(v.template);
+ attest(r);
  for(const row of Object.values(r.checks))Object.assign(row,{approved:true,checkedAt:now,evidence:'PRIVATE REF'});
  const proof=activationEvidence(v,r,now);
  const html=renderActivation(v,proof,{...profile,slots:{},photos:[]},false,'unused');
@@ -134,4 +140,32 @@ test('MERIDIAN revisions invalidate G23 evidence even after an exact configurati
   {features:['growth']},{features:['website','website']},{platform:['constructor']}]){
   assert.throws(()=>view(bad===null?null:{...controls,...bad}));
  }
+});
+test('G23 independently reconciles exact approved money and effective entitlements without comparing display names',()=>{
+ const v=brief({billing:active}),r=structuredClone(v.template);
+ assert.equal(r.schemaVersion,2);
+ for(const row of Object.values(r.checks))Object.assign(row,{approved:true,checkedAt:now,evidence:'PRIVATE REF'});
+ const evaluate=()=>activationEvidence(v,r,now);
+ assert.deepEqual(evaluate().rows.filter(([,ok])=>!ok).map(([k])=>k),
+  ['Agreed setup and monthly price','Proposal covers the assigned plan and modules']);
+ attest(r);
+ assert.equal(evaluate().complete,true);
+ const html=renderActivation(v,evaluate(),profile,true,'unused');
+ assert.match(html,/USD 30[\s\S]*USD 4[\s\S]*USD 78/);
+ assert.doesNotMatch(html,/PRIVATE REF|monthlyUsd/);
+ for(const [key,patches] of Object.entries({
+  price:[{approved:false},{currency:'EUR'},{monthly:49},{monthly:'4'},{setup:0},{checkedAt:offer.approvedAt-1}],
+  planFit:[{approved:false},{plan:'Private'},{plan:'starter'},{modules:['website']},{modules:['website','website']},
+   {modules:['website','operations','growth']},{modules:'website,operations'},{checkedAt:offer.approvedAt-1}]
+ })){
+  for(const patch of patches){
+   const changed=structuredClone(r);
+   Object.assign(changed.checks[key],patch);
+   assert.equal(activationEvidence(v,changed,now).complete,false);
+  }
+ }
+ assert.equal(activationEvidence(v,{...r,schemaVersion:1},now).invalid,true);
+ const gratis=brief({billing:active,offer:{...offer,monthly:0,setup:0}});
+ const free={...r,scope:gratis.template.scope,checks:{...r.checks,price:{...r.checks.price,monthly:0,setup:0}}};
+ assert.equal(activationEvidence(gratis,free,now).complete,true);
 });

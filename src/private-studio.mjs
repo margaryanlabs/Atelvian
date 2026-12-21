@@ -1,3 +1,4 @@
+import {startPages} from './onboarding.mjs';
 import {settingsRequest,settingsCSS} from './module-settings.mjs';
 import {renderCommand} from './founder-command.mjs';
 import {informationCSS} from './factory-information.mjs';
@@ -56,12 +57,22 @@ const shell=(title,body)=>'<!doctype html><html lang="en"><head><meta charset="u
 export function activationClosed(){return shell('Private studio','<p class="ga-kicker">YOUR DIGITAL HOTEL</p><h1>Your private workspace.</h1><p>Verified account access is required. Account connection is not enabled in this environment.</p>'+link('/welcome','Explore a concept'))}
 const options=(xs,value)=>xs.map(([v,n])=>'<option value="'+e(v)+'"'+(v===value?' selected':'')+'>'+e(n)+'</option>').join('');
 const input=(n,t,max)=>'<label>'+e(t)+'<input name="'+e(n)+'" required maxlength="'+max+'"></label>';
+function firstWebsite(){
+ const hints={home:'Introduce the hotel and its setting.',rooms:'Describe your rooms and who they suit.',
+  gallery:'Introduce the photographs. Only approved images will appear.',services:'Describe services offered at the hotel.',
+  location:'Give directions and local landmarks.',contact:'Explain how guests can reach the hotel.'};
+ return `<details class="first-website"><summary>Build the website now</summary>
+ <p>Write in the selected hotel language. Home, rooms and contact are always included. Writing a gallery, services or location introduction adds that page. You can edit every page later.</p>
+ <div>${startPages.map(slug=>`<label>${pageCatalog.find(p=>p.slug===slug).title}
+ <textarea name="copy-${slug}" maxlength="450" rows="4" placeholder="${hints[slug]}"></textarea></label>`).join('')}</div>
+ <p>Adding text opens your private website after creation. Images, contact details and rates still require review.</p></details>`;
+}
 export function renderProjects(rows,csrf,requestKey,collection=null,access=false,timing=false,inbox=false,settings=false,platform=false){
  const direction=selectedCollection(collection)??'signature';
  const timer=timing===true?'<details class="activation-card"><summary>Time a prepared session</summary><p>Begin before entering hotel details. Time continues until the preview is ready for independent review.</p><form method="post" action="/studio/begin" class="activation-form">'+hidden('csrf',csrf)+hidden('collection',direction)+'<label class="activation-confirm"><input type="checkbox" name="prepared" value="yes" required> The facts and assets are ready.</label>'+submit('Start timed project')+'</form></details>':
   timing?.startedAt?'<p class="identity-selection">Timing started '+e(new Date(timing.startedAt).toISOString())+'. Create this project here, then finish in Quality review → Operator review.</p>':'';
  const cards=rows.map(p=>'<article class="activation-card"><p class="ga-index">PRIVATE HOTEL</p><h2>'+e(p.name)+'</h2><p>'+e(p.city)+' · '+e(p.roomCount)+' rooms</p>'+link('/studio/project/'+p.id,'Open studio')+(settings?link('/studio/project/'+p.id+'/modules','Plan and modules'):'')+'</article>').join('');
- return shell('Your hotels','<p class="ga-kicker">WELCOME TO YOUR WORKSPACE</p><h1>Your hotels.</h1>'+(platform?link('/studio/platform','Platform settings'):'')+(inbox?link('/studio/command','Founder Command')+link('/studio/inbox','Presentation inbox'):'')+(access?link('/studio/join','Join a hotel')+link('/team','Team workspace'):'')+'<div class="activation-projects">'+(cards||(timing?.startedAt?'':'<p>Your first private hotel concept starts here.</p>'))+'</div>'+timer+'<section class="activation-card"><h2>Create your digital hotel.</h2><p>Create a private draft. This does not publish a website or start a paid subscription.</p><div class="identity-selection">'+(collection?'Your selected direction: '+e(collections.find(c=>c.id===direction).name):'Choose your creative direction below.')+'</div><form method="post" action="/studio/create" class="activation-form">'+hidden('csrf',csrf)+hidden('requestKey',requestKey)+input('name','Hotel name',160)+input('city','City',160)+input('country','Country code (e.g. GE)',2)+input('currency','Currency code (e.g. GEL)',3)+input('timezone','Time zone (e.g. Asia/Tbilisi)',160)+'<label>Rooms<input type="number" name="roomCount" min="1" max="10000" required></label><label>Language<select name="locale">'+options([['en','English'],['ru','Русский'],['ka','ქართული'],['hy','Հայերեն']],'en')+'</select></label><label>Creative direction<select name="collection">'+options(collections.map(c=>[c.id,c.name]),direction)+'</select></label><label class="activation-confirm"><input type="checkbox" name="confirm" value="yes" required> Create a private project for this property.</label>'+submit('Create private hotel')+'</form></section>');
+ return shell('Your hotels','<p class="ga-kicker">WELCOME TO YOUR WORKSPACE</p><h1>Your hotels.</h1>'+(platform?link('/studio/platform','Platform settings'):'')+(inbox?link('/studio/command','Founder Command')+link('/studio/inbox','Presentation inbox'):'')+(access?link('/studio/join','Join a hotel')+link('/team','Team workspace'):'')+'<div class="activation-projects">'+(cards||(timing?.startedAt?'':'<p>Your first private hotel concept starts here.</p>'))+'</div>'+timer+'<section class="activation-card"><h2>Create your digital hotel.</h2><p>Create a private draft. This does not publish a website or start a paid subscription.</p><div class="identity-selection">'+(collection?'Your selected direction: '+e(collections.find(c=>c.id===direction).name):'Choose your creative direction below.')+'</div><form method="post" action="/studio/create" class="activation-form">'+hidden('csrf',csrf)+hidden('requestKey',requestKey)+input('name','Hotel name',160)+input('city','City',160)+input('country','Country code (e.g. GE)',2)+input('currency','Currency code (e.g. GEL)',3)+input('timezone','Time zone (e.g. Asia/Tbilisi)',160)+'<label>Rooms<input type="number" name="roomCount" min="1" max="10000" required></label><label>Language<select name="locale">'+options([['en','English'],['ru','Русский'],['ka','ქართული'],['hy','Հայերեն']],'en')+'</select></label><label>Creative direction<select name="collection">'+options(collections.map(c=>[c.id,c.name]),direction)+'</select></label>'+firstWebsite()+'<label class="activation-confirm"><input type="checkbox" name="confirm" value="yes" required> Create a private project for this property.</label>'+submit('Create private hotel')+'</form></section>');
 }
 const layouts=[['editorial','Editorial'],['immersive','Immersive'],['gallery','Gallery']];
 const pageURL=(base,slug)=>base+'?page='+encodeURIComponent(slug);
@@ -153,7 +164,8 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
 }
 export function parseCreation(f){
  if(f.confirm!=='yes'||!isId(f.requestKey)||!collections.some(c=>c.id===f.collection))throw Error('Invalid creation');
- return {requestKey:f.requestKey,confirmDraft:true,collection:f.collection,dna:{name:f.name,city:f.city,country:f.country,currency:f.currency,timezone:f.timezone,roomCount:Number(f.roomCount),locale:f.locale}};
+ const siteCopy=Object.fromEntries(startPages.filter(k=>f['copy-'+k]?.trim()).map(k=>[k,f['copy-'+k].replace(/\r\n?/g,'\n')]));
+ return {requestKey:f.requestKey,confirmDraft:true,collection:f.collection,...(Object.keys(siteCopy).length?{siteCopy}:{}),dna:{name:f.name,city:f.city,country:f.country,currency:f.currency,timezone:f.timezone,roomCount:Number(f.roomCount),locale:f.locale}};
 }
 export function parseEdit(f,current){
  if(typeof f.version!=='string'||!/^[1-9]\d{0,9}$/.test(f.version)||Number(f.version)!==current.version)throw Error('Version or edit conflict');
@@ -461,8 +473,10 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    if(finish)return finishTiming({call,id:project[1],form:f,profiles:factoryProfiles,redirect,failure});
    if(accessPath)return access(f);
    if(path==='/studio/create'){
-    const r=await call('hotel.onboard',null,parseCreation(f));if(!isId(r?.property?.id)||r.state!=='private_draft')throw Error('Creation not confirmed');
-    return redirect('/studio/project/'+r.property.id);
+    const input=parseCreation(f);
+    const r=await call('hotel.onboard',null,input);if(!isId(r?.property?.id)||r.state!=='private_draft')throw Error('Creation not confirmed');
+    const base='/studio/project/'+r.property.id;
+    return redirect(input.siteCopy&&!r.replayed?websiteURL(base,'home',1):base);
    }
    if(project[2]?.toLowerCase()==='/architect')return architect(f);
    if(project[2]?.toLowerCase()==='/activation')return activation(f);

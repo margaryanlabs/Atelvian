@@ -455,3 +455,18 @@ With a trusted private Studio composition, pass inquiryRehearsals as an explicit
 Use English or Russian and fictional notes. The test address must be guest@example.invalid or guest followed by one to four digits at that same reserved domain. The request is checked in memory. Arrival uses the hotel's calendar date. The existing stayNights rule enforces valid dates and 1–90 nights. Check capacity for one preferred room or any approved room type. The owner can review an escaped summary. No personal data should be entered. No message, storage, reservation, availability claim, payment or integration follows. Changes to the release, permissions or configuration invalidate stale forms.
 
 Reproduce with the disposable PostgreSQL harness and --inquiry-pilot, optionally setting INQUIRY_QA to a private capture directory. Remove the property from inquiryRehearsals to disable. No migration. This does not authorize a change to SOMI or establish its operating mode. Before a real pilot, obtain confirmed hotel instructions, approved contact and privacy terms, consent and retention handling, abuse controls and separate permission to test delivery. Verify actual receipt independently. Do not infer booking confirmation or payment from a request.
+
+## Accelerated creation and commercial review · #77
+
+In Studio, expand **Build the website now** when creating a hotel. Supply up to 450 characters of plain text per page in the selected hotel language. Home, rooms and contact remain editable even when left blank. Copy for gallery, services or location adds those pages. One onboarding transaction writes the first SiteSpec with localized headings. The private website opens immediately when copy is supplied. Blank creation still opens the original editor. The existing approval process supplies eligible rates, photography and profile details. Reopen the editor to correct the draft or use existing G22 recovery after later changes.
+
+From an approved G19 offer in the hotel's proposal language choose **Check price and modules**. G23 displays the quoted currency, setup, monthly and 12-month amounts with the scope, terms, capacity, assigned plan code and effective module codes. Public catalogue comparisons and alternate languages cannot establish the basis for review.
+
+The protected operator record described above now requires schema version 2. Generate a fresh blank record. Keep every earlier check and independently verify these two additional rows against the agreement.
+
+- In `checks.price` enter `currency`, `setup` and `monthly` exactly as agreed. Use numeric amounts in the G19 currency, including zero when explicitly agreed.
+- In `checks.planFit` enter the assigned MERIDIAN `plan` code and the agreed `modules` as an array of unique codes. The set must exactly match effective coverage after both restriction layers. Confirm the scope with the operator. No automatic text or title mapping exists.
+
+Both rows also need independent approval, a private reference and a timestamp at or after offer approval. Legacy records, missing evidence, changed scope and expired terms cannot complete the review. Resolve differences by correcting the approved offer or authorized assignment and repeating review. This record does not create a subscription, grant access or publish anything.
+
+Run the disposable harness with --activation-pilot. See [creation](sovereign-05/accelerated/creation-1440.jpg), [mobile](sovereign-05/accelerated/creation-390.jpg), [checks](sovereign-05/accelerated/checks-1440.jpg) and [narrow checks](sovereign-05/accelerated/checks-320.jpg) on a fictional hotel.

@@ -84,8 +84,27 @@ async function exercise({id,db}){
   assert.equal((await page.goto(origin+'/studio')).status(),200);
   for(const [k,v] of Object.entries({name:'Juniper Court',city:'Tbilisi',country:'GE',currency:'GEL',timezone:'Asia/Tbilisi',roomCount:'18'}))await page.fill('[name='+k+']',v);
   await page.selectOption('[name=collection]','signature');
+  const accelerated=process.argv[2]==='--activation-pilot';
+  const copy={home:'A courtyard retreat in the old town.',rooms:'Choose a room facing the garden.',
+   gallery:'Discover the terraces and the pool.',services:'Breakfast and help planning your visit.',
+   location:'Enter through the garden gate.',contact:'Ask reception about your arrival.'};
+  if(accelerated){
+   await page.locator('.first-website summary').click();
+   for(const [key,value] of Object.entries(copy))await page.fill('[name=copy-'+key+']',value);
+   for(const width of [1440,390,320]){
+    await page.setViewportSize({width,height:900});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    if(process.env.FACTORY_ACTIVATION_QA)await page.screenshot({path:join(process.env.FACTORY_ACTIVATION_QA,'creation-'+width+'.jpg'),quality:85,fullPage:true});
+   }
+  }
   await page.check('[name=confirm]');
   await page.click('button[type=submit]');
+  if(accelerated){
+   await page.waitForURL('**/website?page=home&version=1');
+   assert.ok((await page.innerText('main')).includes(copy.home));
+   assert.equal(await page.locator('main img').count(),0);
+   await page.goto(page.url().split('/website?')[0]);
+  }
   await page.waitForURL('**/studio/project/*',{waitUntil:'domcontentloaded'});
   const url=page.url(),propertyId=url.split('/').at(-1);
   const get=action=>application.execute(session.token,{action,propertyId});
@@ -122,6 +141,22 @@ async function exercise({id,db}){
    if(information||process.argv[2]==='--inquiry-pilot')studio=createPrivateStudio({...deps,factoryProfiles,factoryPublishing,inquiryRehearsals:[propertyId]});
    return await require('./verify-handoff.cjs')({pools,owner,other,manager,sql,application,origin,page,access,url,
     property,fixture,factoryProfiles,before,session});
+  }
+  if(accelerated){
+   assert.deepEqual(before.pages.map(p=>p.slug),Object.keys(copy));
+   for(const [slug,body] of Object.entries(copy)){
+    const path=url+'/website?page='+slug+'&version=1';
+    assert.equal((await page.goto(path)).status(),200);
+    assert.ok((await page.innerText('main')).includes(body));
+    assert.equal((await other.page.request.get(path)).status(),403);
+    if(slug==='rooms')assert.equal(await page.locator('.inventory article').count(),3);
+    if(slug==='gallery')assert.ok(await page.locator('.opening img').count()>0);
+    if(slug==='contact')assert.match(await page.innerText('main'),/qa-signature@example.org/);
+   }
+   console.log('PASS · six-page V1, private preview, approved media and rates, cross-hotel denial');
+   const save=(version,spec)=>access('site.save',{version,spec});
+   return await require('./verify-factory-activation.cjs')({page,url,origin,access,save,fixture,
+    other,property,sql,owner,factoryProfiles,firstReview,issue,application,foundationPool:pools.foundationPool});
   }
   if(process.argv[2]==='--command-pilot'){
    const commercial=createPersistentApplication({...pools,commercialMode:true,settingsEnabled:true,inboxEnabled:true});

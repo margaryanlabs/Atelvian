@@ -1,3 +1,4 @@
+import {activationURL} from './factory-activation.mjs';
 import {readFile} from 'node:fs/promises';
 import {e,link,hidden} from './factory-revenue-format.mjs';
 import {slotPhoto,profilePicture} from './factory-profile-view.mjs';
@@ -92,6 +93,7 @@ export function renderProposal(v,profile){
  <section class="review-links"><div><h2>${t('Before you decide','Перед принятием решения')}</h2>
  <p>${t('Review the saved website and test your own costs. This private document does not create a contract, collect payment or activate services.','Проверьте сохранённый сайт и рассчитайте собственные расходы. Просмотр предложения не влечёт заключения договора, списания средств или подключения услуг.')}</p></div>
  <div>${link(websiteURL(v.base,v.page,v.version),t('Preview hotel website','Открыть сайт отеля'))}
+ ${v.offer&&profile?.state==='active'&&v.lang===v.activationLanguage?link(activationURL(v.base,v.version,true),t('Check price and modules','Проверить цену и модули')):''}
  ${link(revenueURL(v.base,v.version,'scenarios'),t('Open scenario simulator','Рассчитать сценарии'))}</div></section>
  </main><footer><span>${e(v.name)}</span>${link(v.base,t('Return to studio','Вернуться в студию'))}</footer></body></html>`;
 }

@@ -33,3 +33,5 @@ footer .destination{margin:0}
  .illustrated figure{aspect-ratio:1.85}
  li,dl div{padding-block:.8rem}
 }
+.comparison p{margin-top:1.1rem;white-space:pre-wrap}
+.comparison dd{min-width:0;overflow-wrap:anywhere}

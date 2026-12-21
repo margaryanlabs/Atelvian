@@ -32,3 +32,24 @@ test('native HTTP private studio delegates writes only to persistent application
  assert.equal(calls.filter(x=>x==='site.save').length,1);
 });
 test('default server never mounts account access',async t=>{const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>s.close(r)));assert.equal((await fetch('http://127.0.0.1:'+s.address().port+'/studio')).status,503)});
+
+test('Studio creates translated, editable SiteSpec pages from prepared copy without granting rights',async()=>{
+ const {reviewOnboarding,startPages}=await import('../src/onboarding.mjs');
+ const {inspectSite}=await import('../src/site-spec.mjs');
+ for(const locale of ['en','ru','ka','hy']){
+  const input=parseCreation({...creation,locale,...Object.fromEntries(startPages.map(k=>['copy-'+k,k+'\r\nIntro']))});
+  const {spec}=reviewOnboarding(input);
+  assert.deepEqual(spec.pages.map(p=>p.slug),startPages);
+  assert.ok(spec.pages.every(p=>p.title&&p.body===p.slug+'\nIntro'));
+  assert.equal(spec.pages[2].layout,'gallery');
+  assert.equal(inspectSite(spec).ready,true);
+  assert.equal(spec.edition,undefined);
+ }
+ const plain=parseCreation({...creation,'copy-home':'   '});
+ assert.deepEqual(plain,parseCreation(creation));
+ const partial=reviewOnboarding({...plain,siteCopy:{home:'Welcome',services:'Breakfast'}});
+ assert.deepEqual(partial.spec.pages.map(p=>p.slug),['home','rooms','services','contact']);
+ assert.equal(inspectSite(partial.spec).ready,false);
+ for(const siteCopy of [{plan:'paid'},{home:'<script>evil</script>'},{home:42},{rooms:'X'.repeat(451)},{sections:[]},[]])
+  assert.throws(()=>reviewOnboarding({...plain,siteCopy}));
+});

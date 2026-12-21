@@ -1,3 +1,7 @@
+# Accelerated continuation · #77
+
+Fetch feature/sovereign-accelerated-genesis and recheck all remote heads, PRs and claims. Continue SOV-10 / 22 from the Command counts to actionable receipt queues and owner handoff. Keep independent agreement, operator and device approvals pending. Use High reasoning for authorization. Retain external gates, the full master plan and the acceleration amendment. SOMI INN remains information and contacts only. No separate repository changes.
+
 # Resume P0 · #76
 
 Fetch feature/sovereign-p0-command-evidence and verify the latest remote tip, PRs and workstream claims. Add separate G23 checks for approved price and proposal-to-entitlement fit before reporting complete evidence. Retain current enrollment and paid activation boundaries. Do not infer mapping from tier names. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.
