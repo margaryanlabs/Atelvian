@@ -19,7 +19,7 @@ export function createLeadIntake({origin,store,allowRequest,privacyPage,privacyA
 }
 export async function handleLeadRequest(req,res,intake){
  const send=(status,body)=>{res.writeHead(status,{'Content-Type':'text/html; charset=utf-8'});res.end(body)};
- const page=(status='',code=200)=>send(code,renderRequestPage({enabled:!!intake,status,token:randomUUID()}));
+ const page=(status='',code=200,token=randomUUID())=>send(code,renderRequestPage({enabled:!!intake,status,token}));
  if(!intake)return send(503,renderRequestPage());
  if(req.method!=='POST'||req.headers.origin!==intake.origin||req.headers.host!==intake.host||req.headers['sec-fetch-site']==='cross-site')return page('Request could not be accepted.',403);
  if(!/^application\/x-www-form-urlencoded(?:\s*;.*)?$/i.test(req.headers['content-type']??''))return page('Please use the presentation form.',415);
@@ -30,7 +30,11 @@ export async function handleLeadRequest(req,res,intake){
   const p=new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
   if([...p.keys()].length!==new Set(p.keys()).size)return page('Please check your request.',400);
   let lead;try{lead=validateLead(Object.fromEntries(p))}catch{return page('Please check the required fields and consent.',400)}
-  await intake.save(lead);
+  // A lost acknowledgement may follow COMMIT. Retry that exact receipt,
+  // without echoing any submitted contact data into the response.
+  try{await intake.save(lead)}catch{
+   return page('We could not confirm your request. Retry with the same details.',503,lead.requestId);
+  }
   return send(201,renderRequestPage({enabled:true,status:'received'}));
  }catch{return page('We could not save your request. Please try again.',503)}
 }

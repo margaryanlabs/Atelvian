@@ -316,3 +316,7 @@ feature/sovereign-p0-inquiry · dfe4203 from #62 e9253fb · implemented-private 
 ### P0 · SOV-24 / 10 / 22 / 16 · [Draft #64](https://github.com/margaryanlabs/Atelvian/pull/64)
 
 feature/sovereign-p0-commercial-recovery · b496803 from #63 631ae40 · implemented-private in this scope. Two-cluster [commercial quarantine](RECOVERY.md#commercial-quarantine-after-023) includes receipt correction, post-snapshot withdrawal, owner unlink and suspension. Recovery script only. No live database change. Fix the observed Chromium 403 during native presentation form submission and trace the authorized Flagship request to CRM. Preserve exact Origin and the default intake-off behavior.
+
+### P0 · SOV-02 / 10 / 22 · [Draft #65](https://github.com/margaryanlabs/Atelvian/pull/65)
+
+feature/sovereign-p0-flagship-intake · 3d2709c61e8a93ec718f01b389a1e92142a94caf from #64 df4d6ff · implemented-private in this scope. Opt-in presentation form with separate writer, native HTTPS Origin fix and idempotent retry after ambiguous save. Remove presentation to disable without affecting the private inbox. Complete withdrawal and privacy controls, approve retention and abuse policy, rehearse trusted grants and independent identity before enabling real leads.

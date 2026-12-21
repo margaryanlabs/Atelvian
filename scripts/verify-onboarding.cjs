@@ -14,7 +14,7 @@ const examples=[
  ['Cedar Pass','Dilijan','AM','AMD','Asia/Yerevan','alpine','12'],
  ['Marea House','Lisbon','PT','EUR','Europe/Lisbon','coastal','27']
 ];
-module.exports=async function onboarding({pools,root,key,cert,fixtureProfile}){
+module.exports=async function onboarding({pools,root,key,cert,fixtureProfile,sql}){
  const {composeIdentityRuntime}=await import('../src/identity-runtime.mjs');
  const {createFactoryProfiles}=await import('../src/factory-profiles.mjs');
  const {issue}=await import('../src/private-collection/hotels.mjs');
@@ -48,9 +48,9 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile}){
   const folder=join(root,'hotels'),bindings=[],hotels=[];
   await mkdir(folder,{mode:0o700});
   // Simulate operator installation of reviewed packages. No mapping comes from the browser.
-  function mount(){
+  function mount(presentation=null){
    const factoryProfiles=createFactoryProfiles({root:folder,bindings});
-   const app=composeIdentityRuntime({pools:{...pools,accessEnabled:true,timingEnabled:true},origin,sessionKey,factoryProfiles,
+   const app=composeIdentityRuntime({pools:{...pools,accessEnabled:true,timingEnabled:true,inboxEnabled:!!presentation},presentation,origin,sessionKey,factoryProfiles,
     createClient:(url,key,options)=>createClient(url,key,{...options,global:{fetch:localFetch}}),
     supabaseUrl:upstream,publishableKey:'sb_publishable_fixture',
     allowAttempt:async(req,action)=>{attempts.push(action);return true}});
@@ -81,6 +81,9 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile}){
    return {page,user};
   }
   await login('pending@example.invalid',false);
+  if(process.argv[2]==='--flagship-pilot'){
+   return await require('./verify-flagship-intake.cjs')({mount,login,browser,origin,sql});
+  }
   for(const [name,city,country,currency,timezone,collection,roomCount] of examples){
    const {page,user}=await login(collection+'@example.invalid');
    const start=performance.now();
