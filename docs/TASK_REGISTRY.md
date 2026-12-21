@@ -300,3 +300,7 @@ feature/sovereign-p0-inbox 6481c28 from #58 4695a31 · partial. Cycle 039 and 01
 ### P0 · SOV-10 / 22 / 24A · [Draft #60](https://github.com/margaryanlabs/Atelvian/pull/60)
 
 feature/sovereign-p0-provenance · 04f3a15 from #59 f7020aa · implemented-private in this scope. 013 receipts → 022 founder review log and [private form](FOUNDER_SOVEREIGN.md#property-checks). Location and method are manual attestations. No verified external document or ownership inferred. Connect a reviewed request to the designated owner, current G21 candidate and approved G19 terms. Require contact evidence and revocation. Keep CRM separate from tenant permissions.
+
+### P0 · G19 / G21 / SOV-10 / 22 / 24A · [Draft #61](https://github.com/margaryanlabs/Atelvian/pull/61)
+
+feature/sovereign-p0-handoff · 157e2f3 from #60 e943a5e · implemented-private in this scope. 022 reviewed receipt → 023 owner association, [private Publishing and G19](FOUNDER_SOVEREIGN.md#owner-presentation-handoff). Independent owner, approved mailbox and geography, recipient check and current website entitlement required. No delivery, new tenant access or activation. Continue SOV-16 native platform and hotel settings with MERIDIAN v1. Keep commercial prices provisional. Require separate verification of ownership, recipient handling, contact and evidence of delivery before any manual outreach.
