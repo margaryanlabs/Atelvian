@@ -63,6 +63,7 @@ function property(v,publishing){
  <section><h2>Hotel profile</h2><p>${v.profileActive?'Current approvals for this private project.':'No active private profile. Approved details are unavailable.'}</p>
  ${list([['Design collection',v.design],['Room categories',v.categories||'Not supplied'],['Contact methods',v.contacts||'Not supplied']])}
  ${v.profileActive?link(v.base+'/profile','Review hotel profile'):''}${link(guestURL(v.base,v.version,v.locale??'en'),'Open guest guide')}</section></div>
+ ${inventoryReview(v)}
  <div class="closing">${link(qualityURL(v.base,v.version),'Quality review')}${publishing?link(publishing,'Publishing'):''}${v.profileActive?link(activationURL(v.base,v.version),'Activation'):''}${link(v.base+'/report','Open owner report')}${link(v.base,'Return to editor')}</div>`;
 }
 
@@ -83,4 +84,15 @@ export function renderOwnerBrief(v,profile,publishing=null,team=null,deskEnabled
  <h1>${e(heading)}</h1><p class="clock">As of ${e(v.asOf)} · ${e(v.zone)}</p></div>${image}</div>
  ${v.view==='reservations'?reservations(v,url):v.view==='property'?property(v,publishing):overview(v,url,publishing,team,deskEnabled)}</main>
  <footer><span>${e(v.name)}</span><small>Private workspace · Read only</small></footer></body></html>`;
+}
+
+function inventoryReview(v){
+ const rows=v.reconciliation;
+ if(!rows?.length)return '<p>Inventory comparison requires approved categories and a current room register.</p>';
+ const differences=rows.filter(row=>row.issues.length);
+ const describe=(r,approved)=>r.name+' · '+r.count+' rooms · sleeps '+(approved?r.guests:r.capacity)+' · '+ownerMoney(approved?r.night*100:r.rate,r.currency??v.currency);
+ return `<section><p class="eyebrow">GENESIS · Hotel Command</p><h2>Inventory review</h2>
+ <p>${differences.length} of ${rows.length} groups need review. Compare reference and base rates per night. Confirm changes with the hotel in Rooms and arrivals. This review changes no bookings or rates.</p>
+ ${[...differences,...rows.filter(row=>!row.issues.length)].map(row=>`<details${row.issues.length?' open':''}><summary>${e((row.approved[0]??row.registered[0]).name)} · ${e(row.issues.join(', ')||'Matched')}</summary>
+ ${list([['Approved',row.approved.map(r=>describe(r,true)).join(' / ')||'None'],['Registered',row.registered.map(r=>describe(r,false)).join(' / ')||'None']])}</details>`).join('')}</section>`;
 }

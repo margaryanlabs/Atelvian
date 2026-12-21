@@ -86,3 +86,15 @@ test('daily links use the hotel day and exclude other statuses and settled balan
   assert.deepEqual(v.ledger.map(r=>r.arrival),[expected.arrival]);
  }
 });
+
+test('private inventory comparison preserves discrepancies and ambiguous names',()=>{
+ const a={name:'Suite',guests:2,count:3,night:150};
+ const r={name:' SUITE ',capacity:2,count:3,rate:15000};
+ const review=(inventory,rooms=[a])=>read('&view=property',{...data,inventory},{...profile,inventory:true,rooms}).reconciliation.map(x=>x.issues);
+ assert.deepEqual(review([r]),[[]]);
+ assert.deepEqual(review([{...r,count:1,capacity:1,rate:15001}]),[['Room count','Capacity','Base rate']]);
+ assert.deepEqual(review([r],[{...a,currency:'EUR'}]),[['Currency']]);
+ assert.deepEqual(review([r,r]),[['Ambiguous name']]);
+ assert.deepEqual(review([{...r,name:'Twin'}]),[['Category missing'],['Outside approved inventory']]);
+ assert.deepEqual(review([r],[]),[]);
+});
