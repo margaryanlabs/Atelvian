@@ -1,6 +1,6 @@
 import {finishTiming,timingPanel} from './factory-timing.mjs';
 import {accessRequest} from './hotel-access-http.mjs';
-import {libraryPath,libraryCSS} from './design-library-view.mjs';
+import {libraryPath,libraryCSS,journalPath,journalCSS} from './design-library-view.mjs';
 import {layoutNames,originalLayouts,pairedOpening} from './design-library.mjs';
 import {cinemaCSS,cinemaPlayer} from './cinematic-view.mjs';
 import {architectRequest} from './architect-http.mjs';
@@ -260,9 +260,9 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   };
   if(req.method==='GET'){
    if(accessPath)return access(null);
-   if(path===libraryPath){
+   if(path===libraryPath||path===journalPath){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(libraryCSS);
+    return res.end(path===journalPath?journalCSS:libraryCSS);
    }
    if(path==='/studio/cinema.css'||path==='/studio/cinema.js'){
     const script=path.endsWith('.js');

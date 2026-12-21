@@ -1,4 +1,4 @@
-import {libraryBar,libraryPath} from './design-library-view.mjs';
+import {libraryBar,libraryPath,journalPath} from './design-library-view.mjs';
 import {cinemaPolicy,renderCinema} from './cinematic-view.mjs';
 import {createHash} from 'node:crypto';
 import {architectPreview,architectURL} from './architect-preview.mjs';
@@ -8,7 +8,7 @@ import {renderGuestGuide} from './factory-guest-view.mjs';
 import {targetFor,websiteGrant} from './architect-permission.mjs';
 
 function scope(v,profile,grant,target){
- return createHash('sha256').update(JSON.stringify(['architect-v3',v.base,v.selection,v.manifest,libraryPath,
+ return createHash('sha256').update(JSON.stringify(['architect-v3',v.base,v.selection,v.manifest,libraryPath,journalPath,
   v.original,v.proposed,profile??null,grant,target])).digest('hex');
 }
 export async function architectRequest({id,call,profiles,params,form,csrf,res,send,redirect,failure}){
@@ -59,9 +59,9 @@ export async function architectRequest({id,call,profiles,params,form,csrf,res,se
     return scope(v,latest,grant,await readTarget(latest))===stamp;
    };
    const result=await call('site.design',id,{version:draft.version,source:v.original,page:v.current.slug,layout:v.chosen,
-    collection:v.theme.id,navigation:v.proposed.navigation??'auto',grant,expires:profile?Math.min(profile.expires,target?.expires??profile.expires):null,recheck,confirm:true,stamp});
+    collection:v.theme.id,navigation:v.proposed.navigation??'auto',edition:v.proposed.edition??'classic',grant,expires:profile?Math.min(profile.expires,target?.expires??profile.expires):null,recheck,confirm:true,stamp});
    if(result?.propertyId!==id||result.version!==draft.version+1)return stale();
-   return redirect(architectURL(v,{version:result.version,layout:'saved',navigation:'saved'}));
+   return redirect(architectURL(v,{version:result.version,layout:'saved',navigation:'saved',edition:'saved'}));
   }catch{return stale()}
  }
  if(v.surface==='cinema'){

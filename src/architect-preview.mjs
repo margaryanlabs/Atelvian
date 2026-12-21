@@ -1,4 +1,4 @@
-import {layoutNames,navigationNames,known} from './design-library.mjs';
+import {layoutNames,navigationNames,editions,known} from './design-library.mjs';
 import {proposeDesign} from './architect.mjs';
 import {themeManifest,themeFor,componentsFor} from './theme-manifest.mjs';
 import {normalizeSiteSpec} from './site-spec.mjs';
@@ -10,12 +10,13 @@ import {guideSlot} from './factory-guest-view.mjs';
 import {slotPhoto} from './factory-profile-view.mjs';
 import {supportedLocales} from './locale.mjs';
 
-const allowed=['version','collection','page','layout','lang','surface','navigation'];
+const allowed=['version','collection','page','layout','lang','surface','navigation','edition'];
 export const layoutLabels=Object.freeze({saved:'Saved layout',...layoutNames});
 export function architectURL(v,extra={}){
  const {version,collection,page,layout,lang}=v.selection;
  const q=new URLSearchParams({version,collection,page,layout,lang,
-  ...(v.selection.navigation?{navigation:v.selection.navigation}:{}),...extra});
+  ...(v.selection.navigation?{navigation:v.selection.navigation}:{}),...(v.selection.edition?{edition:v.selection.edition}:{}),...extra});
+ if(q.get('edition')==='saved')q.delete('edition');
  if(q.get('navigation')==='saved')q.delete('navigation');
  return v.base+'/architect?'+q;
 }
@@ -42,7 +43,10 @@ export function architectPreview(hotel,draft,profile,params){
  const chosen=layout==='saved'?current.layout:layout;
  const navigation=params.get('navigation')??'saved';
  if(navigation!=='saved'&&!known(navigationNames,navigation))return bad;
+ const edition=params.get('edition')??'saved';
+ if(edition!=='saved'&&!known(editions,edition))return bad;
  const proposed=proposeDesign(original,{collection,page,layout:chosen,
+  edition:edition==='saved'?original.edition:edition,
   navigation:navigation==='saved'?original.navigation:navigation});
  const changeNavigation=original.navigation!==proposed.navigation;
  const changeCollection=collection!==original.collection;
@@ -59,12 +63,13 @@ export function architectPreview(hotel,draft,profile,params){
  if(guide.status!==200)return bad;
  const selection={version,collection,page,layout,lang};
  if(navigation!=='saved')selection.navigation=navigation;
+ if(edition!=='saved')selection.edition=edition;
  const guestSlot=guideSlot(guide.view);
  const guestPhoto=!!guestSlot&&!!slotPhoto(source,guestSlot);
  const v={status:200,propertyId:hotel.id,base:site.base,surface,selection,theme:themeFor(collection),saved:themeFor(original.collection),
   manifest:themeManifest.revision,original,proposed,site,guide,guestSlot:guestPhoto?guestSlot:null,
   components:componentsFor(site,guide,{guestPhoto,nav:navigationFor(site)}),
-  changeCollection,changeLayout,changeNavigation,changed:changeCollection||changeLayout||changeNavigation,current,chosen};
+  changeCollection,changeLayout,changeNavigation,changed:original.edition!==proposed.edition||changeCollection||changeLayout||changeNavigation,current,chosen};
  if(surface==='cinema'&&page!=='rooms'&&site.pages.some(p=>p.slug==='rooms')){
   v.rooms=composeWebsite(hotel,next,source,new URLSearchParams({page:'rooms',version}));
   if(v.rooms.status!==200)return bad;

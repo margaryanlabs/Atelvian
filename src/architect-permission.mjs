@@ -19,13 +19,15 @@ export async function targetFor(profiles,hotel,version,spec){
 }
 
 export async function restoreDecision(profiles,call,hotel,view){
- if(view.current.collection===view.selected.collection)return {stamp:view.stamp};
+ const addingJournal=view.selected.edition==='journal'&&view.current.edition!=='journal';
+ if(!addingJournal&&view.current.collection===view.selected.collection)return {stamp:view.stamp};
  // A withdrawn alternative must never trap an owner in that collection.
  // The original profile and unbound drafts retain ordinary G22 recovery.
  const read=()=>targetFor(profiles,hotel,view.version,view.selected);
  const target=await read();
- const grant=target?.kind==='approved'?await websiteGrant(call,hotel):null;
- if(target?.kind==='approved'&&!grant)throw Error('Website coverage required');
+ const requiresCoverage=addingJournal||target?.kind==='approved';
+ const grant=requiresCoverage?await websiteGrant(call,hotel):null;
+ if(requiresCoverage&&!grant)throw Error('Website coverage required');
  const stamp=createHash('sha256').update(JSON.stringify(['restore-design-v1',view.stamp,target,grant])).digest('hex');
  const recheck=async()=>JSON.stringify(await read())===JSON.stringify(target);
  return {stamp,transition:{grant,expires:target?.expires??null,recheck}};

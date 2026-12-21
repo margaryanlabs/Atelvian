@@ -7,6 +7,7 @@ export const openings=Object.freeze({
 export const navigation=Object.freeze({
  inline:'Inline',menu:'Menu',centered:'Centered',index:'Numbered index',rail:'Side directory',priority:'Key pages'
 });
+export const editions=Object.freeze({classic:'Classic',journal:'Hotel Journal'});
 export const layoutNames=Object.freeze({editorial:'Collection default',...openings});
 export const navigationNames=Object.freeze({auto:'Automatic',...navigation});
 export const originalLayouts=Object.freeze(['editorial','immersive','gallery']);

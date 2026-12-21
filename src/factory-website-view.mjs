@@ -1,4 +1,4 @@
-import {libraryStyle} from './design-library-view.mjs';
+import {libraryStyle,journalStyle} from './design-library-view.mjs';
 import {resolveNavigation} from './design-library.mjs';
 import {words} from './factory-property-language.mjs';
 import {readFile} from 'node:fs/promises';
@@ -115,6 +115,49 @@ function block(b,v,w,profile){
  return `<section class="chapter facts">${title}<dl>${b.values.map(x=>`<div><dt>${e(x.title??w[x.key])}${x.price!=null?' · '+e(v.currency)+' '+e(x.price):''}</dt><dd>${e(x.value)}</dd></div>`).join('')}</dl></section>`;
 }
 
+// Keep G11 order, including captions for pictures already used in the opening.
+// Resolve media on the supplied profile so G21 retains its release-scoped URLs.
+function journal(v,profile,w){
+ const used=new Set(v.photos.map(key=>slotPhoto(profile,key)).filter(Boolean).map(p=>p.duplicateOf??p.name));
+ let plates=[],html='',ordinal=0;
+ const number=i=>String(i).padStart(2,'0');
+ const flush=()=>{
+  if(plates.length)html+='<section class="chapter journal-plates">'+plates.join('')+'</section>';
+  plates=[];
+ };
+ for(const b of v.blocks){
+  if(b.kind==='feature'){
+   const photo=slotPhoto(profile,b.subject);
+   const key=photo?.duplicateOf??photo?.name;
+   if(!photo)continue;
+   const picture=used.has(key)?'':profilePicture(profile,b.subject,{lazy:true});
+   used.add(key);
+   plates.push(`<article>${picture}<div class="caption"><span aria-hidden="true">${number(++ordinal)}</span>
+    <div><h2>${e(b.title)}</h2>${passage(b.body)}</div></div></article>`);
+   continue;
+  }
+  flush();
+  const title=`<h2>${e(b.title??w[b.kind]??v.current.title)}</h2>`;
+  if(b.kind==='rooms'){
+   const contact=v.inquiry?v.pages.find(p=>p.slug==='contact'&&p!==v.current):null;
+   html+=`<section class="chapter journal-register"><div class="register-head">${title}<p>${e(w.notice)}</p></div>
+    <ol>${b.values.map((r,i)=>`<li><span class="ordinal" aria-hidden="true">${number(i+1)}</span>
+     <div><h3>${e(r.name)}</h3>${passage(r.description)}</div>
+     <p class="capacity"><span>${e(w.guests)} · ${e(r.guests)}</span>${r.area?`<span>${e(r.area)} m²</span>`:''}</p>
+     <p class="price">${e(v.currency)} ${e(r.night)}<small>${e(w.rate)}</small></p></li>`).join('')}</ol>
+    ${contact?pageLink(contact,w):''}</section>`;
+  }else if(b.kind==='story'||b.kind==='text'){
+   html+=`<section class="chapter journal-column">${title}${passage(b.body??b.values)}</section>`;
+  }else if(b.kind==='services'||b.kind==='contact'){
+   html+=`<section class="chapter journal-directory">${title}<dl>${b.values.map(x=>
+    `<div><dt>${e(x.title??w[x.key])}${x.price!=null?`<small>${e(v.currency)} ${e(x.price)}</small>`:''}</dt>
+     <dd>${e(x.value)}</dd></div>`).join('')}</dl></section>`;
+  }else html+=block(b,v,w,profile);
+ }
+ flush();
+ return html;
+}
+
 export function renderWebsite(v,profile,bar=''){
  const enhanced=custom(v)||!['inline','menu'].includes(navigationFor(v));
  const w=words[v.locale]??words.en;
@@ -125,8 +168,8 @@ export function renderWebsite(v,profile,bar=''){
  const onward=v.pages.length>1&&v.blocks.at(-1)?.kind!=='link'?`<div class="onward"><span class="eyebrow">${w.next}</span>${pageLink(next,w)}</div>`:'';
  return `<!doctype html><html lang="${e(v.locale)}"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
- <title>${e(v.current.title)} · ${e(v.name)}</title><link rel="stylesheet" href="/studio/website.css">${enhanced||bar?libraryStyle:''}</head>
+ <title>${e(v.current.title)} · ${e(v.name)}</title><link rel="stylesheet" href="/studio/website.css">${enhanced||bar?libraryStyle:''}${v.edition==='journal'?journalStyle:''}</head>
  <body class="${v.collection}" id="start"><a class="skip" href="#content">${w.skip}</a>${bar||toolbar(v)}${header(v,profile,w)}
- <main id="content">${opening(v,profile,w)}${v.blocks.map(b=>block(b,v,w,profile)).join('')}${onward}</main>
+ <main id="content">${opening(v,profile,w)}${v.edition==='journal'?journal(v,profile,w):v.blocks.map(b=>block(b,v,w,profile)).join('')}${onward}</main>
  <footer><span>${e(v.name)} · ${e(v.city)}</span><a href="#start">${w.top} ↑</a></footer></body></html>`;
 }

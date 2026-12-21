@@ -6,8 +6,9 @@ export function architectChange(draft,command){
  throw Error('Unsupported Architect command');
 }
 // The preview and write paths construct exactly the same proposal.
-export function proposeDesign(source,{collection,page,layout,navigation}){
+export function proposeDesign(source,{collection,page,layout,navigation,edition}){
  const site=architectChange(source,{type:'change_collection',collection});
+ if(edition!==undefined)site.edition=edition;
  if(navigation!==undefined)site.navigation=navigation;
  return architectChange(site,{type:'edit_page',slug:page,patch:{layout}});
 }

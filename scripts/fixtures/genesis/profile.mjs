@@ -8,7 +8,7 @@ import {prepareReview} from '../../../src/factory-profiles.mjs';
 
 const alts={villa:'Lake villa and sunlit pool',lake:'Lake terrace at sunset',suite:'Suite with arched balcony doors',
  alpine:'Timber terrace overlooking snow-covered peaks',coastal:'Shaded balcony overlooking a coastal bay'};
-export async function fixtureProfile(root,property,design,at){
+export async function fixtureProfile(root,property,design,at,{exterior}={}){
  const slug='qa-'+design,dir=join(root,slug);
  const media=join(dir,'media');
  await mkdir(dir,{mode:0o700});
@@ -30,7 +30,8 @@ export async function fixtureProfile(root,property,design,at){
  for(const k of Object.keys(h.photos))h.photos[k]=hero;
  h.photos.compact=compact;
  h.photos.interior='suite';
- for(const k of new Set([hero,compact,'suite']))await copyFile(new URL(k+'.webp',import.meta.url),join(media,k+'.webp'));
+ if(exterior)h.photos.exterior=exterior;
+ for(const k of new Set([hero,compact,'suite',h.photos.exterior??hero]))await copyFile(new URL(k+'.webp',import.meta.url),join(media,k+'.webp'));
  if(design==='signature')await copyFile(new URL('lake.640.webp',import.meta.url),join(media,'lake.640.webp'));
  await writeFile(join(dir,'profile.json'),JSON.stringify(h),{mode:0o600});
  const review=await prepareReview(root,slug,property.id);

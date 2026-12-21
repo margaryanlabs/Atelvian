@@ -1,6 +1,6 @@
 import {normalizeSections,visibleCopy} from './site-sections.mjs';
 import {collectionIds as collections} from './collections.mjs';
-import {layoutNames,navigationNames,known} from './design-library.mjs';
+import {layoutNames,navigationNames,editions,known} from './design-library.mjs';
 const text=(x,n,max)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw new TypeError('Invalid '+n);return x.trim()};
 export function normalizeSiteSpec(spec){
  if(!spec||!collections.includes(spec.collection)||!Array.isArray(spec.pages)||!spec.pages.length||spec.pages.length>30)throw new TypeError('Invalid SiteSpec');
@@ -22,6 +22,10 @@ export function normalizeSiteSpec(spec){
  if(Object.hasOwn(spec,'navigation')){
   if(!known(navigationNames,spec.navigation))throw new TypeError('Invalid navigation');
   if(spec.navigation!=='auto')out.navigation=spec.navigation;
+ }
+ if(Object.hasOwn(spec,'edition')){
+  if(!known(editions,spec.edition))throw new TypeError('Invalid edition');
+  if(spec.edition!=='classic')out.edition=spec.edition;
  }
  return out;
 }
