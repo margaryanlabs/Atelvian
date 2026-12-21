@@ -150,3 +150,5 @@
 - ALPHA · feature/sovereign-p0-outcomes from #74 1df5028 · SOV-22 / 24A private custodian attestations, SQL 029. Synthetic only.
 
 - ALPHA · #75 saved · feature/sovereign-p0-outcomes · 2b891a4 from #74 1df5028. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · feature/sovereign-p0-command-evidence from #75 b4d1d8f · SOV-10 / 22 versioned Founder Command evidence overview.

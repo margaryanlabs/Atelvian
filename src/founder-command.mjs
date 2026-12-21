@@ -1,10 +1,25 @@
 // One snapshot on the existing founder-only executor. No guest data,
 // recipient fields, property IDs, evidence IDs or billing assumptions.
-const command=`WITH receipt AS (
+const contactCounts=`
+ 'contact',(select jsonb_build_object(
+  'held',count(*) filter(where held),
+  'checked',count(*) filter(where not held and country<>'AM' and method<>'retracted'),
+  'sent',count(*) filter(where facts.sent),
+  'delivered',count(*) filter(where facts.delivered),
+  'response',count(*) filter(where facts.response)
+ ) from receipt r
+ left join lateral (
+  select bool_or(kind='sent') as sent,bool_or(kind='delivered') as delivered,bool_or(kind='response') as response
+  from atl_private.reply_outcomes where request_id=r.request_id and revision=r.revision
+ ) facts on not r.held and r.country<>'AM' and r.method<>'retracted'
+ where r.state='qualified'),`;
+
+const command=extended=>`WITH receipt AS MATERIALIZED (
  SELECT r.state, r.received_at, c.method,c.country
+ ${extended?",r.request_id,c.revision,case when r.state='qualified' then atl_private.contact_held(r.request_id) end as held":''}
  FROM atl_private.presentation_requests r
  LEFT JOIN LATERAL (
-  SELECT method,country FROM atl_private.presentation_reviews
+  SELECT method,country,revision FROM atl_private.presentation_reviews
    WHERE request_id=r.request_id ORDER BY revision DESC LIMIT 1
  ) c ON r.state='qualified'
  WHERE r.state<>'withdrawn'
@@ -13,7 +28,7 @@ const command=`WITH receipt AS (
   expires_at FROM atl_private.entitlements
 )
 SELECT CASE WHEN atl_private.meridian_is_founder() THEN jsonb_build_object(
- 'at',now(),
+ 'at',now(),${extended?contactCounts:''}
  'requests',(select jsonb_build_object(
   'received',count(*) filter(where state='received'),
   'qualified',count(*) filter(where state='qualified'),
@@ -34,15 +49,16 @@ SELECT CASE WHEN atl_private.meridian_is_founder() THEN jsonb_build_object(
  ) from terms)
 ) END AS result`;
 
-export function commandBridge(call){
+export function commandBridge(call,extended=false){
+ const query=command(extended);
  return (actor,property,input)=>{
   if(property!=null||Object.keys(input).length)throw Error('Invalid overview');
-  return call(actor,command,[]);
+  return call(actor,query,[]);
  };
 }
 
 const dates=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
-export function renderCommand({at,requests:r,terms:t},settings=false){
+export function renderCommand({at,requests:r,terms:t,contact:c},settings=false){
  const count=n=>{
   if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid snapshot');
   return n;
@@ -51,6 +67,19 @@ export function renderCommand({at,requests:r,terms:t},settings=false){
  const open=count(r.received)+count(r.qualified)+count(r.ready)+count(r.contacted);
  const enrolled=count(t.preview)+count(t.trial)+count(t.active)+count(t.suspended)+count(t.expired);
  if(r.unchecked+r.excluded>r.qualified||t.due>t.active+t.trial||r.recent>open+r.closed)throw Error('Inconsistent snapshot');
+ let evidence='';
+ if(c!==undefined){
+  if(count(c.held)+count(c.checked)>r.qualified||c.checked>r.qualified-r.unchecked-r.excluded||count(c.sent)>c.checked||
+   count(c.delivered)>c.sent||count(c.response)>c.sent)throw Error('Inconsistent evidence');
+  evidence=`<div class="brief evidence"><section><p class="kicker">Current property checks</p>
+  <h2>${c.checked} reviewed</h2>
+  <p>Qualified requests with a current check outside Armenia and no address hold. Verify contact permission separately.</p>
+  <dl>${line('On hold · all qualified requests',c.held)}</dl>
+  <p>A hold may overlap with a missing check or a geographic exclusion.</p></section>
+  <section><p class="kicker">Custodian reports</p><h2>Contact history</h2>
+  <dl>${line('Sent',c.sent)}${line('Delivered',c.delivered)}${line('Response received',c.response)}</dl>
+  <p>Each reviewed request counts once per event type across channels. A response can be recorded without delivery evidence.</p></section></div>`;
+ }
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex,nofollow"><title>Founder Command · ATELVIAN</title>
  <link rel="stylesheet" href="/studio/inbox.css"></head><body>
@@ -69,6 +98,6 @@ export function renderCommand({at,requests:r,terms:t},settings=false){
  <dl>${line('Preview',t.preview)}${line('Trial',t.trial)}${line('Active',t.active)}${line('Expired',t.expired)}${line('Suspended',t.suspended)}</dl>
  <p>Plan status does not confirm payment or publication.</p></section></div>
  <aside><h2>Qualified requests</h2><dl>${line('Property check needed',r.unchecked)}${line('Armenia · excluded from initial outreach',r.excluded)}</dl>
- <p>Review current consent and ownership before any contact. A recorded status alone does not establish delivery or a reply.</p></aside>
+ <p>Review current consent and ownership before any contact. A recorded status alone does not establish delivery or a reply.</p></aside>${evidence}
  </main></body></html>`;
 }
