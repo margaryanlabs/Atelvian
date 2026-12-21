@@ -48,3 +48,9 @@ Inventory approval and identity checks are human attestations. Never enter guest
 Owner overview shows current GENESIS proposal amounts in offer currency, independently from reservation accounting and CRM estimates. Open the hotel proposal for scope and terms. Use the property view to reconcile approved room counts, capacity and reference rates with registered inventory. Confirm corrections with the hotel. This read cannot change availability, prices or assignments.
 
 Use quality evidence and Activation to inspect remaining approvals. The overview also checks the room register before reporting its own checklist as complete. A completed review has no effect on billing, publication or module permissions. If evidence cannot be loaded, recheck Activation. Guest follow-ups opens the authorized team queue for this property.
+
+## Operations in Launch review
+
+For a staged hotel whose effective plan includes operations, open Publishing → Launch review. Compare the register, cleaning backlog, pending inspections and team coverage with the GENESIS profile before enabling guest services. Use Reconcile rooms and rates for per-category differences. Where configured, open staff access, turnover or housekeeping visits directly.
+
+The review uses the owner snapshot at the displayed hotel time. Roster counts are eligible department memberships only. Confirm the duty roster separately. Commercial evidence, operational status and permission to publish remain independent. Unavailable data is shown as unavailable. Information-only releases do not load this panel or its data.
