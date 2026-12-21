@@ -2,7 +2,7 @@
 
 ## Resume without overwriting another session
 
-Use the newest verified head in GitHub. At this checkpoint the ALPHA branch is feature/sovereign-p0-outcomes. The last state commit on the branch contains this handoff and updates the five checkpoint files. Its parent is the code checkpoint. Compare both against the open PR and branch tip before continuing. Check all open and recently closed PRs, remote refs, local changes and [writer claims](ACTIVE_WORKSTREAMS.md). Create a new feature branch from the selected tip. Do not merge the stack automatically, rewrite another session's refs, deploy or use real guest data. The original checkpoint was [#59](https://github.com/margaryanlabs/Atelvian/pull/59) at f7020aadc02a7d0f9cb28e541778ae18e98dd83a.
+Use the newest verified head in GitHub. At this checkpoint the ALPHA branch is feature/sovereign-p0-command-evidence. The last state commit on the branch contains this handoff and updates the five checkpoint files. Its parent is the code checkpoint. Compare both against the open PR and branch tip before continuing. Check all open and recently closed PRs, remote refs, local changes and [writer claims](ACTIVE_WORKSTREAMS.md). Create a new feature branch from the selected tip. Do not merge the stack automatically, rewrite another session's refs, deploy or use real guest data. The original checkpoint was [#59](https://github.com/margaryanlabs/Atelvian/pull/59) at f7020aadc02a7d0f9cb28e541778ae18e98dd83a.
 
 Read AGENTS.md, [baseline](MASTER_PLAN.md), [original master plan](https://github.com/margaryanlabs/Atelvian/blob/docs/project-sovereign/docs/ATELVIAN_MASTER_PLAN.md), [current addenda](ATELVIAN_MASTER_PLAN.md), [priority decision](COMMERCIAL_EXECUTION_PRIORITY.md), [execution protocol](SOVEREIGN_EXECUTION.md), [state](CURRENT_STATE.md), [next actions](NEXT_ACTIONS.md), [registry](TASK_REGISTRY.md) and [ledger](DEVELOPMENT_LEDGER.md). Newer dated decisions take precedence for the affected scope. Earlier task IDs and deferred acceptance requirements remain in force.
 
@@ -27,7 +27,8 @@ All increments below are private candidates on successive draft branches. The fi
 | [72](https://github.com/margaryanlabs/Atelvian/pull/72) | 24e23a9 | 5ded96e | [Manual reply decisions](FOUNDER_SOVEREIGN.md#manual-reply-decisions) with channel-specific proof and revocation |
 | [73](https://github.com/margaryanlabs/Atelvian/pull/73) | ae40ebb | 166b7df | [Verified mailbox objections](FOUNDER_SOVEREIGN.md#verified-mailbox-objection) survive contact clearance |
 | [74](https://github.com/margaryanlabs/Atelvian/pull/74) | 3a787ce | 1df5028 | [Controlled transitions](FOUNDER_SOVEREIGN.md#receipt-writer-boundary) and restricted history writes |
-| [75](https://github.com/margaryanlabs/Atelvian/pull/75) | 2b891a4 | branch tip at save | [Separate attestations](FOUNDER_SOVEREIGN.md#independent-reply-evidence) for reported sends, deliveries and responses |
+| [75](https://github.com/margaryanlabs/Atelvian/pull/75) | 2b891a4 | b4d1d8f | [Separate attestations](FOUNDER_SOVEREIGN.md#independent-reply-evidence) for reported sends, deliveries and responses |
+| [76](https://github.com/margaryanlabs/Atelvian/pull/76) | 378a087 | branch tip at save | [Founder Command v2](FOUNDER_SOVEREIGN.md#founder-command-evidence) counts each current receipt once per reported event |
 
 ## Remaining P0 work
 
