@@ -92,6 +92,12 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await write('studio-offer',offer);
  await page.reload();
  assert.match(await panel.innerText(),/Presentation linked/);
+ const related=await lead('QA-SIGNATURE@example.org');
+ await crm('founder.hold.v1',related,{version:2,evidence:randomUUID()});
+ await page.reload();
+ assert.match(await panel.innerText(),/Link suspended/);
+ assert.equal(await panel.locator('a').count(),0);
+ assert.equal((await record()).held,true);
  await crm('founder.withdraw.v1',request,{version:2,evidence:randomUUID()});
  await page.reload();
  assert.match(await panel.innerText(),/Link suspended/);

@@ -9,7 +9,7 @@ import {verifyIsolatedDB} from './verify-isolated-db.mjs';
 const target='atelvian_qa_recovery';
 const digest=()=>createHash('sha256').update(randomBytes(32)).digest('hex');
 const [a,b,staff,org,otherOrg,hotel,peer,category,room,booking,stay]=Array.from({length:11},()=>randomUUID());
-const crm=commercialFixture({hotel,a,b,request:randomUUID(),proof:randomUUID(),scope:digest(),
+const crm=commercialFixture({blocked:randomUUID(),repeat:randomUUID(),hotel,a,b,request:randomUUID(),proof:randomUUID(),scope:digest(),
  deadline:new Date(Date.now()+3600000).toISOString()});
 const session=digest(),guest=digest(),pending=digest();
 function execute(id,args,input){
@@ -145,8 +145,10 @@ async function snapshot({id,db}){
     err=>err.stderr?.toString().includes('allocation mismatch'));
   assert.ok(query(other,target,inventory)===expected,'failed check changed recovered rows');
   for(const [fault,message] of [
-   ['delete from atl_private.presentation_events','receipt audit mismatch'],
+   ["delete from atl_private.presentation_events where state='qualified'",'receipt audit mismatch'],
    ['delete from atl_private.presentation_reviews where revision=1','property review gap'],
+   ['delete from atl_private.contact_holds','contact hold mismatch'],
+   ['delete from atl_private.contact_key','contact hold mismatch'],
    ['delete from atl_private.entitlement_events','term audit mismatch'],
    ['grant connect on database '+target+' to atl_intake_executor','restore must remain isolated']
   ]){

@@ -123,3 +123,29 @@ test('withdrawal contract rejects contact data and invalid or reused receipt ide
   assert.throws(()=>bridge.withdraw({userId:randomUUID()},request,{...valid,...patch}),/Invalid withdrawal|Access denied/);
  }
 });
+
+test('only an explicit mailbox objection changes withdrawal scope',async()=>{
+ const evidence=randomUUID(),calls=[];
+ const post=patch=>inboxRequest({params:new URLSearchParams(),csrf:'test',res:{setHeader(){}},
+  isId:id=>[request,evidence].includes(id),failure:s=>s,redirect:url=>url,
+  form:{csrf:'test',request,version:'2',confirm:'yes',state:'withdrawn',evidence,...patch},
+  call:async(action,id,input)=>{
+   calls.push(action);
+   assert.deepEqual(input,{version:2,evidence});
+   return {requestId:id,state:'withdrawn',version:3};
+  }});
+ for(const patch of [{hold:''},{hold:'all'},{hold:'mailbox',email:'x'},{hold:'mailbox',confirm:'no'}])
+  assert.equal(await post(patch),400);
+ assert.equal(await post({}),'/studio/inbox');
+ assert.equal(await post({hold:'mailbox'}),'/studio/inbox');
+ assert.deepEqual(calls,['founder.withdraw.v1','founder.hold.v1']);
+});
+test('a held request shows history and closure without stale approvals or a new draft',()=>{
+ for(const state of ['received','qualified']){
+  const rows=[{...data.rows[0],state,held:true,review:{revision:1,country:'GE',city:'Tbilisi',method:'owner_confirmation'}}];
+  const html=renderInbox({...data,rows},{request},'test');
+  assert.match(html,/Do not contact/);
+  assert.match(html,/Close request/);
+  assert.doesNotMatch(html,/textarea|Qualify request|Tbilisi|name="hold"/);
+ }
+});
