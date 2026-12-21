@@ -287,7 +287,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
     if(parsed.search)return failure(400,'No overview filters are available.');
     try{
-     const snapshot=await call('founder.command.v1');
+     const snapshot=await call('founder.command.v2');
      return send(200,renderCommand(snapshot,settingsEnabled));
     }catch{return failure(403,'Overview unavailable.')}
    }

@@ -7,6 +7,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  const {page,userId,session}=await owner();
  const url=origin+'/studio/command';
  const read=()=>application.execute(session.token,{action:'founder.command.v1'});
+ const evidence=async()=> (await application.execute(session.token,{action:'founder.command.v2'})).contact;
  const call=(action,propertyId,input)=>application.execute(session.token,{action,propertyId,input});
  for(const p of [hotel,other.page,manager.page,page])assert.equal((await p.goto(url)).status(),403);
  sql(`insert into atl_private.commercial_founders(user_id) values('${userId}')`);
@@ -71,12 +72,36 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.deepEqual(changed.requests,{received:0,qualified:1,closed:1,recent:2,unchecked:1,excluded:0,ready:0,contacted:0});
  assert.equal(changed.terms.due,0);
  assert.equal(changed.terms.suspended,1);
+ const empty={held:0,checked:0,sent:0,delivered:0,response:0};
+ assert.deepEqual(await evidence(),empty);
+ await call('founder.review.v1',b,{version:2,revision:0,method:'owner_confirmation',country:'GE',city:'Tbilisi',evidence:randomUUID()});
+ const {replyDraft}=await import('../src/founder-reply.mjs');
+ const {rows}=await call('founder.inbox.v1',null,{request:b});
+ const record=rows.find(row=>row.request_id===b);
+ for(const channel of ['email','whatsapp']){
+  const {scope}=replyDraft(record,channel);
+  await call('founder.reply.v1',b,{version:2,revision:1,sequence:0,decision:'approve',channel,evidence:randomUUID(),scope});
+  if(channel==='email')assert.deepEqual(await evidence(),{...empty,checked:1});
+  for(const kind of ['sent','response']){
+   sql(`begin; set local role atl_outcome_executor;
+    select atl_private.attest_reply('${b}',1,'${channel}',1,'${scope}','${kind}',clock_timestamp(),'${randomUUID()}'); commit;`);
+  }
+  assert.deepEqual(await evidence(),{...empty,checked:1,sent:1,response:1});
+ }
+ await page.goto(url);
+ assert.match(await page.innerText('main'),/Custodian reports/i);
+ await capture('evidence');
+ await call('founder.review.v1',b,{version:2,revision:1,method:'owner_confirmation',country:'GE',city:'Batumi',evidence:randomUUID()});
+ assert.deepEqual(await evidence(),{...empty,checked:1});
+ await call('founder.hold.v1',c,{version:2,evidence:randomUUID()});
+ assert.deepEqual(await evidence(),{...empty,held:1});
  await assign(2,'trial');
  sql(`update atl_private.entitlements set expires_at=now() where property_id='${propertyId}'`);
  assert.equal((await read()).terms.expired,1);
  assert.equal((await read()).terms.due,0);
  sql(`update atl_private.commercial_founders set enabled=false where user_id='${userId}'`);
  await assert.rejects(read());
+ await assert.rejects(evidence());
  assert.equal((await page.goto(url)).status(),403);
- console.log('PASS · aggregate Founder Command · 24 viewport checks, enlarged text, live receipt states, repeats, withdrawal, plan expiry, suspension, revocation');
+ console.log('PASS · aggregate Founder Command · 36 viewport checks, multi-channel evidence, new review and address hold, enlarged text, live receipt states, repeats, withdrawal, plan expiry, suspension, revocation');
 };

@@ -360,3 +360,7 @@ feature/sovereign-p0-receipt-writer · 3a787ce from #73 166b7df · implemented-p
 ### P0 · SOV-22 / 24A · [Draft #75](https://github.com/margaryanlabs/Atelvian/pull/75)
 
 feature/sovereign-p0-outcomes · 2b891a4 from #74 1df5028 · implemented-private in this scope. [Independent reply evidence](FOUNDER_SOVEREIGN.md#independent-reply-evidence) requires a separate custodian role and the exact approval, channel, event time and proof reference. Keep the role unassigned pending external policy approval. Founder history is read-only and limited to 24 recent events for the current check. Expose receipt-level evidence counts separately from unverified states in Founder Command. Check duplicate channels, mailbox holds, authorization, privacy and revision changes. Continue independent custody and correction process review before any live records.
+
+### P0 · SOV-10 / 22 · [Draft #76](https://github.com/margaryanlabs/Atelvian/pull/76)
+
+feature/sovereign-p0-command-evidence · 378a087 from #75 b4d1d8f · implemented-private in this scope. [Founder Command v2](FOUNDER_SOVEREIGN.md#founder-command-evidence) counts current checked requests and separate custodian reports across channels. The earlier v1 response is unchanged. Disable the inbox to suspend the view. Add separate G23 checks for approved price and proposal-to-entitlement fit before reporting complete evidence. Retain current enrollment and paid activation boundaries. Do not infer mapping from tier names.

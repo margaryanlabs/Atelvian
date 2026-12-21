@@ -1,3 +1,7 @@
+# P0 · SOV-10 / 22 · [Draft #76](https://github.com/margaryanlabs/Atelvian/pull/76)
+
+feature/sovereign-p0-command-evidence · 378a087 from #75 b4d1d8f. [Founder Command v2](FOUNDER_SOVEREIGN.md#founder-command-evidence) counts current checked requests and separate custodian reports across channels. The earlier v1 response is unchanged. Disable the inbox to suspend the view. Node 22.24.0 verify:release passed 775/775. Chromium 156 and WebKit WPE 27.2 passed 36 viewport checks each, 200% text, duplicate channels, changed review, hold and access revocation on disposable PostgreSQL 16 with 29 migrations and 26 fixtures. P0 remains partial. No merge, production change, external sending or charges.
+
 # P0 · SOV-22 / 24A · [Draft #75](https://github.com/margaryanlabs/Atelvian/pull/75)
 
 feature/sovereign-p0-outcomes · 2b891a4 from #74 1df5028. [Independent reply evidence](FOUNDER_SOVEREIGN.md#independent-reply-evidence) requires a separate custodian role and the exact approval, channel, event time and proof reference. Keep the role unassigned pending external policy approval. Founder history is read-only and limited to 24 recent events for the current check. Node 22.24.0 verify:release passed 773/773. Chromium 156 and WebKit WPE 27.2 passed inbox with synthetic custodial records at 12 sizes and enlarged text. PG16 passed 29 migrations, 26 fixtures and two-cluster recovery with the missing-send probe. P0 remains partial. No merge, production change, external sending or charges.

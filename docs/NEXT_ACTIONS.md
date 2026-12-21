@@ -1,3 +1,7 @@
+# Resume P0 · #76
+
+Fetch feature/sovereign-p0-command-evidence and verify the latest remote tip, PRs and workstream claims. Add separate G23 checks for approved price and proposal-to-entitlement fit before reporting complete evidence. Retain current enrollment and paid activation boundaries. Do not infer mapping from tier names. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.
+
 # Resume P0 · #75
 
 Fetch feature/sovereign-p0-outcomes and verify the latest remote tip, PRs and workstream claims. Expose receipt-level evidence counts separately from unverified states in Founder Command. Check duplicate channels, mailbox holds, authorization, privacy and revision changes. Continue independent custody and correction process review before any live records. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.

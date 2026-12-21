@@ -30,7 +30,7 @@ export function createCommercialBridge(pool){
    !/[1-9a-f]/i.test(id(i.evidence))||id(p).toLowerCase()===i.evidence.toLowerCase())throw Error('Invalid withdrawal');
   return call(a,sql,[p,i.version,i.evidence])
  }
- return Object.freeze({reply:replyBridge(pool,id),command:commandBridge(call),
+ return Object.freeze({reply:replyBridge(pool,id),command:commandBridge(call),commandEvidence:commandBridge(call,true),
   withdraw:withdrawal('SELECT atl_private.sovereign_withdraw($1::uuid,$2::integer,$3::uuid) AS result'),
   hold:withdrawal('SELECT atl_private.sovereign_hold($1::uuid,$2::integer,$3::uuid) AS result'),review:reviewBridge(call,id),inbox:inboxBridge(call,id),modules:moduleControls(call,id),assign,audit,presentations,transitionPresentation})
 }

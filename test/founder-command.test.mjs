@@ -45,3 +45,25 @@ test('overview rejects inconsistent, missing, negative and unsafe counts',()=>{
  for(const change of [{due:5},{preview:undefined},{active:1.1}])
   assert.throws(()=>renderCommand({at,requests,terms:{...terms,...change}}));
 });
+
+test('v2 adds a founder-only contact aggregate without expanding v1 or returning identifiers',()=>{
+ const statements=[];
+ const read=(actor,query)=>statements.push(query);
+ commandBridge(read)({},null,{});
+ commandBridge(read,true)({},null,{});
+ assert.doesNotMatch(statements[0],/reply_outcomes|contact_held/);
+ assert.match(statements[1],/reply_outcomes/);
+ assert.match(statements[1],/contact_held/);
+ assert.doesNotMatch(statements[1],/hotel_name|contact_name|email|evidence_id|property_id|actor_id|recorded_by/);
+ assert.throws(()=>commandBridge(read,true)({},'hotel',{}));
+ assert.throws(()=>commandBridge(read,true)({},null,{channel:'email'}));
+});
+test('an attested response does not require a delivery claim or introduce contact details',()=>{
+ const contact={checked:1,held:1,sent:1,delivered:0,response:1,email:'hidden@example.invalid'};
+ const render=patch=>renderCommand({at,requests:{...requests,excluded:1},terms,contact:{...contact,...patch}});
+ assert.match(render({}),/Response received<\/dt><dd>1/);
+ assert.match(render({}),/Delivered<\/dt><dd>0/);
+ assert.doesNotMatch(render({}),/example.invalid|<form|<script/);
+ for(const change of [{sent:2},{delivered:2},{response:2},{held:-1},{held:3},{checked:2},{response:undefined}])
+  assert.throws(()=>render(change));
+});
