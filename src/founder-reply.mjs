@@ -9,7 +9,7 @@ const prompts={
  guest:'What do guests most often ask your team before or during their stay?',
  growth:'Which guest markets or seasons would you like us to focus on?'
 };
-const eligible=r=>r.state==='qualified'&&['owner_confirmation','business_register'].includes(r.review?.method)&&
+const eligible=r=>!r.held&&r.state==='qualified'&&['owner_confirmation','business_register'].includes(r.review?.method)&&
  /^[A-Z]{2}$/.test(r.review.country)&&r.review.country!=='AM';
 export function replyDraft(r,channel){
  if(!Object.hasOwn(channels,channel)||!Object.hasOwn(prompts,r.goal))throw Error('Invalid draft');
@@ -47,7 +47,7 @@ export function replyBridge(pool,id){
   return commercialTransaction(pool,'commercial',async c=>{
    await c.query("SELECT set_config('atelvian.actor_id', $1, true)",[u]);
    // Match the lock order used by property checks and receipt transitions.
-   const {rows:[row]}=await c.query(`SELECT request_id,hotel_name,goal,state,version FROM atl_private.presentation_requests
+   const {rows:[row]}=await c.query(`SELECT request_id,hotel_name,goal,state,version,atl_private.contact_held(request_id) AS held FROM atl_private.presentation_requests
     WHERE request_id=$1 AND consent_scope='presentation_contact' AND privacy_version='request-v1' FOR UPDATE`,[rid]);
    if(!row)throw Error('Access denied');
    const conflict=()=>{throw Error('version conflict')};
@@ -68,7 +68,7 @@ export function replyBridge(pool,id){
 }
 
 export function responseDraft(r,csrf,date){
- if(r.state!=='qualified'||r.review?.country==='AM'||r.review?.method==='retracted')return '';
+ if(r.held||r.state!=='qualified'||r.review?.country==='AM'||r.review?.method==='retracted')return '';
  const checked=eligible(r);
  return (checked?Object.keys(channels):['email']).map(channel=>{
   const {body,scope}=replyDraft(r,channel);

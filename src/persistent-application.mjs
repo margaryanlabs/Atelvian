@@ -18,6 +18,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   ...(inboxEnabled?{
    'founder.reply.v1':(a,p,i)=>commercial.reply(a,p,i),
    'founder.command.v1':(a,p,i)=>commercial.command(a,p,i),
+   'founder.hold.v1':(a,p,i)=>commercial.hold(a,p,i),
    'founder.withdraw.v1':(a,p,i)=>commercial.withdraw(a,p,i),'founder.review.v1':(a,p,i)=>commercial.review(a,p,i),'founder.inbox.v1':(a,p,i)=>commercial.inbox(a,i)}:{}),
   ...(commercialMode===true?{
    ...(settingsEnabled?{'founder.settings_access':a=>commercial.inbox(a,{probe:true})}:{}),

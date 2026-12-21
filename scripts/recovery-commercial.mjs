@@ -22,23 +22,32 @@ do $$ declare t text; begin
  then raise exception 'term audit mismatch'; end if;
  if exists(select from atl_private.presentation_reviews group by request_id having count(*)<>max(revision))
  then raise exception 'property review gap'; end if;
+ if (select count(*) from atl_private.contact_key)<>1 or exists(
+  select from atl_private.presentation_withdrawals w left join atl_private.contact_holds h using(request_id)
+  join atl_private.presentation_requests r on r.request_id=w.request_id
+  where (w.scope='mailbox')<>(h.tag is not null)
+   or (h.tag is not null and r.email is not null and h.tag is distinct from atl_private.contact_tag(w.request_id)))
+ then raise exception 'contact hold mismatch'; end if;
  foreach t in array array['commercial_founders','presentation_requests','presentation_events',
-   'presentation_reviews','presentation_replies','presentation_withdrawals','presentation_handoffs','entitlements','entitlement_events','module_events'] loop
+   'contact_key','contact_holds','presentation_reviews','presentation_replies','presentation_withdrawals','presentation_handoffs','entitlements','entitlement_events','module_events'] loop
   execute format('drop policy if exists recovery_hold on atl_private.%I',t);
   execute format('create policy recovery_hold on atl_private.%I as restrictive for all to public using(false) with check(false)',t);
  end loop;
 end $$;`;
 
-export function commercialFixture({hotel,a,b,request,proof,scope,deadline}){
+export function commercialFixture({hotel,a,b,request,proof,scope,deadline,blocked,repeat}){
  return {
   seed:`
   set local role atl_intake_executor;
   do $$ begin
+   perform atl_private.sovereign_receive('${blocked}','Test','First','stop@example.invalid','small','design','presentation_contact','request-v1');
+   perform atl_private.sovereign_receive('${repeat}','Test','Second','STOP@example.invalid','small','design','presentation_contact','request-v1');
    perform atl_private.sovereign_receive('${request}','Test','Juniper Court','guest@example.invalid','small','design','presentation_contact','request-v1');
   end $$;
   set local role atl_commercial_executor;
   set local atelvian.actor_id='${b}';
   do $$ begin
+   perform atl_private.sovereign_hold('${blocked}',1,gen_random_uuid());
    perform atl_private.sovereign_transition('${request}',1,'qualified');
    perform atl_private.sovereign_review('${request}',2,0,'business_register',gen_random_uuid(),'GE','Test');
    perform atl_private.sovereign_review('${request}',2,1,'owner_confirmation','${proof}','GE','Tbilisi');
@@ -70,6 +79,11 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline}){
    and exists(select from atl_private.presentation_handoffs where request_id='${request}' and revoked_by='${a}')
    and exists(select from atl_private.entitlements where property_id='${hotel}' and state='suspended');`,
   beforeHold:`begin read only;
+   set local role atl_commercial_executor;
+   set local atelvian.actor_id='${b}';
+   do $$ begin
+    if not atl_private.contact_held('${repeat}') or atl_private.contact_held('${request}') then raise exception 'restored hold failed'; end if;
+   end $$;
    set local role atl_foundation_executor;
    set local atelvian.actor_id='${a}';
    select atl_private.meridian_settings('${hotel}')->'features'='["website","reservations"]'::jsonb

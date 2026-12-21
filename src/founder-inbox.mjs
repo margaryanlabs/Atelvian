@@ -19,11 +19,11 @@ const query=`WITH source AS MATERIALIZED (
   SELECT 1 FROM source s WHERE s.request_id=$1 AND (r.hotel_key,r.mailbox)=(s.hotel_key,s.mailbox))
  ELSE position=1 AND CASE $2::text WHEN 'open' THEN active>0 WHEN 'closed' THEN active=0 ELSE copies>1 END END
 ), slice AS (
- SELECT *,CASE WHEN $1 IS NOT NULL THEN (
+ SELECT *,atl_private.contact_held(s.request_id) AS held,CASE WHEN $1 IS NOT NULL THEN (
    SELECT jsonb_agg(jsonb_build_object('state',e.state,'at',e.created_at) ORDER BY e.version)
    FROM atl_private.presentation_events e WHERE e.request_id=s.request_id
  ) END AS history,
- CASE WHEN $1 IS NOT NULL AND s.state='qualified' THEN (
+ CASE WHEN $1 IS NOT NULL AND s.state='qualified' AND NOT atl_private.contact_held(s.request_id) THEN (
   SELECT jsonb_build_object('method',c.method,'revision',c.revision,'country',c.country,'city',c.city,'at',c.reviewed_at,
    'replies',(SELECT jsonb_object_agg(latest.channel,jsonb_build_object('sequence',latest.sequence,
      'decision',latest.decision,'scope',latest.draft_scope,'at',latest.decided_at))

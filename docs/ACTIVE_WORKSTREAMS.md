@@ -138,3 +138,5 @@
 - ALPHA · feature/sovereign-p0-replies from #71 27276e5 · SOV-22 manual per-channel draft decisions for qualified receipts, private synthetic work only.
 
 - ALPHA · #72 saved · feature/sovereign-p0-replies · 24e23a910d16a8c3799dc39247073f36d9e9ef24 from #71 27276e5. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · feature/sovereign-p0-contact-hold from #72 5ded96e · SOV-22 / 24A separate verified mailbox objection, SQL 027, CRM and handoff guards. No real contacts.

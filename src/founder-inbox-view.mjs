@@ -16,7 +16,7 @@ function decisions(r,csrf){
  if(r.state==='closed')return '';
  return `<form action="${path}" method="post">${hidden('request',r.request_id)}${hidden('version',r.version)}${hidden('csrf',csrf)}
  <label><input type="checkbox" required name="confirm" value="yes"> Apply to this request only</label>
- ${r.state==='received'?'<button name="state" value="qualified">Qualify request</button>':''}
+ ${!r.held&&r.state==='received'?'<button name="state" value="qualified">Qualify request</button>':''}
  <button class="close" name="state" value="closed">Close request</button></form>`;
 }
 function withdrawal(r,csrf){
@@ -25,15 +25,17 @@ function withdrawal(r,csrf){
  <form action="${path}" method="post">${hidden('request',r.request_id)}${hidden('version',r.version)}${hidden('csrf',csrf)}
  <label>Withdrawal evidence ID<input name="evidence" maxlength="36" minlength="36" required autocomplete="off"></label>
  <label class="agree"><input type="checkbox" required name="confirm" value="yes"> I verified the requester and the scope of this withdrawal.</label>
- <button name="state" value="withdrawn" class="close">Withdraw consent for this request</button>
+ ${r.held?'':'<label class="agree"><input type="checkbox" name="hold" value="mailbox"> The verified objection covers this email address across all properties. Block email and WhatsApp drafts and presentation links for current and future requests using this address.</label>'}
+ <button name="state" value="withdrawn" class="close">Record withdrawal</button>
  </form></details>`;
 }
 function row(r,detailView,csrf){
  const history=[{state:'received',at:r.received_at},...r.history??[]];
  return `<article><div class="line"><time>${date(r.received_at)}</time><span class="status">${stages[r.state]}</span></div>
  <h2>${e(r.hotel_name)}</h2><p>${goals[r.goal]} · ${e(r.size)} property</p>
+ ${r.held?'<p class="note">Do not contact · This address is on hold. Draft approvals and presentation links are suspended.</p>':''}
  ${detailView?`<details><summary>Request history · V${r.version}</summary><ol>${history.map(h=>
-  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${responseDraft(r,csrf,date)}${decisions(r,csrf)}${reviewPanel(r,csrf,date)}${withdrawal(r,csrf)}`:
+  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${responseDraft(r,csrf,date)}${decisions(r,csrf)}${r.held?'':reviewPanel(r,csrf,date)}${withdrawal(r,csrf)}`:
  `<div class="line base"><span>${r.copies===1?'One request':r.copies+' requests · '+r.active+' open'}</span>
  <a href="${detail(r.request_id)}" aria-label="Review ${e(r.hotel_name)}">Review →</a></div>`}
  </article>`;
@@ -96,10 +98,11 @@ export async function inboxRequest({call,params,csrf,form,send,failure,redirect,
    }
   }
   if(form.state==='withdrawn'){
-   if(Object.keys(form).length!==6||!isId(form.evidence)||!/[1-9a-f]/i.test(form.evidence)||
+   const hold=Object.hasOwn(form,'hold');
+   if(hold&&form.hold!=='mailbox'||Object.keys(form).length!==(hold?7:6)||!isId(form.evidence)||!/[1-9a-f]/i.test(form.evidence)||
     form.evidence.toLowerCase()===form.request.toLowerCase())return invalid();
    try{
-    const result=await call('founder.withdraw.v1',form.request,{version:Number(form.version),evidence:form.evidence});
+    const result=await call(hold?'founder.hold.v1':'founder.withdraw.v1',form.request,{version:Number(form.version),evidence:form.evidence});
     if(result.requestId!==form.request||result.state!=='withdrawn'||result.version!==Number(form.version)+1)throw Error();
     return redirect(path);
    }catch(err){
