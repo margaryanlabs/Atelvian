@@ -136,3 +136,5 @@
 - ALPHA · #71 saved · feature/sovereign-p0-pool-isolation · 13c1944c9973ca3cbd9e3ef6de7ff7d449761248 from #70 1d5d83c. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
 
 - ALPHA · feature/sovereign-p0-replies from #71 27276e5 · SOV-22 manual per-channel draft decisions for qualified receipts, private synthetic work only.
+
+- ALPHA · #72 saved · feature/sovereign-p0-replies · 24e23a910d16a8c3799dc39247073f36d9e9ef24 from #71 27276e5. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
