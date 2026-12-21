@@ -1,3 +1,4 @@
+import {commercialTransaction} from './commercial-transaction.mjs';
 import {commandBridge} from './founder-command.mjs';
 import {reviewBridge} from './founder-review.mjs';
 import {inboxBridge} from './founder-inbox.mjs';
@@ -8,9 +9,13 @@ const id=x=>{if(typeof x!=='string'||!uuid.test(x))throw Error('Access denied');
 export function createCommercialBridge(pool){
  if(!pool||typeof pool.connect!=='function')throw Error('Commercial pool required');
  async function call(actor,sql,args){
-  const u=id(actor?.userId),c=await pool.connect();let begun=false,committing=false,discard=false;
-  try{await c.query('BEGIN');begun=true;await c.query('SET LOCAL ROLE atl_commercial_executor');await c.query("SELECT set_config('atelvian.actor_id', $1, true)",[u]);const r=await c.query(sql,args);if(r.rows[0]?.result==null)throw Error('Access denied');committing=true;await c.query('COMMIT');return r.rows[0].result}
-  catch(e){if(committing||!begun)discard=true;if(begun)try{await c.query('ROLLBACK')}catch{discard=true}throw e}finally{c.release(discard)}
+  const u=id(actor?.userId);
+  return commercialTransaction(pool,'commercial',async c=>{
+   await c.query("SELECT set_config('atelvian.actor_id', $1, true)",[u]);
+   const r=await c.query(sql,args);
+   if(r.rows[0]?.result==null)throw Error('Access denied');
+   return r.rows[0].result;
+  });
  }
  function assign(a,p,i){
   if(!['starter','professional','intelligence'].includes(i.plan)||!['trial','active','suspended'].includes(i.state)||!Number.isInteger(i.expectedVersion)||i.expectedVersion<0||i.expectedVersion>=2147483647||!Number.isSafeInteger(i.expiresAt)||!Number.isFinite(new Date(i.expiresAt).getTime())||typeof i.evidenceRef!=='string'||!i.evidenceRef.trim()||i.evidenceRef.trim().length>500)throw Error('Invalid entitlement');

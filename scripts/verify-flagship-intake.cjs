@@ -16,6 +16,21 @@ module.exports=async function verify({mount,login,browser,origin,sql,pools}){
  const capacity=5;
  const worker=()=>presentationGuard(pools.budgetPool,capacity,()=>true);
  const workers=[worker(),worker()];
+ // Simulate configuration drift on disposable credentials, without
+ // changing the application or trusting separate pool object identities.
+ const deny=async(change,restore)=>{
+  sql(change);
+  try{await assert.rejects(worker()({}),/isolation required/)}
+  finally{sql(restore)}
+  assert.equal(sql('select count(*) from atl_private.presentation_budget'),'0');
+ };
+ await deny('grant atl_intake_executor to qa_factory_budget','revoke atl_intake_executor from qa_factory_budget');
+ await deny('grant usage on schema atl_private to qa_factory_budget','revoke usage on schema atl_private from qa_factory_budget');
+ await deny('grant select(email) on atl_private.presentation_requests to atl_budget_executor',
+  'revoke select(email) on atl_private.presentation_requests from atl_budget_executor');
+ await deny('alter table atl_private.presentation_requests no force row level security',
+  'alter table atl_private.presentation_requests force row level security');
+ console.log('PASS · budget login overlap, direct schema usage, column privilege and RLS drift rejected');
  const minute=()=>sql("select floor(extract(epoch from clock_timestamp())/60)");
  for(let n=0;n<2;n++){
   sql('truncate atl_private.presentation_budget');
@@ -67,6 +82,10 @@ module.exports=async function verify({mount,login,browser,origin,sql,pools}){
  assert.equal((await post(blocked,'null')).status(),403);
  assert.equal((await post(blocked,'https://other.invalid')).status(),403);
  assert.equal((await post({...blocked,consent:'no'})).status(),400);
+ sql('grant atl_commercial_executor to qa_factory_intake');
+ try{assert.equal((await post(blocked)).status(),503)}
+ finally{sql('revoke atl_commercial_executor from qa_factory_intake')}
+ assert.equal(sql('select count(*) from atl_private.presentation_requests'),'0');
  const saved=await exercise(201);
  await capture('receipt');
  assert.equal((await post(saved)).status(),201);
@@ -74,6 +93,10 @@ module.exports=async function verify({mount,login,browser,origin,sql,pools}){
  assert.equal((await page.request.get(inbox)).status(),401);
  mount(config);
  const review=founder.page;
+ sql('grant atl_budget_executor to qa_factory_commercial');
+ try{assert.equal((await review.goto(inbox)).status(),403)}
+ finally{sql('revoke atl_budget_executor from qa_factory_commercial')}
+ console.log('PASS · intake credential overlap blocked before writing, founder overlap denied before reads');
  assert.equal((await review.goto(inbox)).status(),200);
  await review.getByRole('link',{name:/Review Juniper Court/}).click();
  assert.equal(await review.locator('article').count(),1);

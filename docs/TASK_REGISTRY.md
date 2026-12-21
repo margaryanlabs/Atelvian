@@ -340,3 +340,7 @@ feature/sovereign-p0-command · 33ecddd1f060dd1eb4f05204c1ee0476d6520891 from #6
 ### P0 · SOV-22 / 24 · [Draft #70](https://github.com/margaryanlabs/Atelvian/pull/70)
 
 feature/sovereign-p0-intake-budget · aa99d77903a75717fa3d29d27334fea40da92fa0 from #69 38bc893 · implemented-private in this scope. Migration 025. [Shared presentation budget](FOUNDER_SOVEREIGN.md#shared-presentation-budget) with explicit operator capacity and trusted source check. Disable presentation to suspend. Keep per-source controls and policy approval separate. Verify actual commercial, intake and budget database roles and reject overlapping credentials before processing opted-in requests.
+
+### P0 · SOV-22 / 24A / 26 · [Draft #71](https://github.com/margaryanlabs/Atelvian/pull/71)
+
+feature/sovereign-p0-pool-isolation · 13c1944c9973ca3cbd9e3ef6de7ff7d449761248 from #70 1d5d83c · implemented-private in this scope. [Resume and full P0 stack](SOVEREIGN_P0_RESUME.md). Each commercial, budget and intake transaction checks the actual login, memberships, role and private table RLS before business queries. Disable affected features before rotating roles. Independent grant and provider review remain open. Bind manual CRM reply decisions to an exact receipt and versioned text. Revalidate current consent, latest non-AM review and scope. No automatic sending, contact disclosure or delivery claims.

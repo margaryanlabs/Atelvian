@@ -1,0 +1,50 @@
+# PROJECT SOVEREIGN · Commercial P0 handoff
+
+## Resume without overwriting another session
+
+Use the newest verified head in GitHub. At this checkpoint the ALPHA branch is feature/sovereign-p0-pool-isolation. The last state commit on the branch contains this handoff. Its parent is the code checkpoint. Compare both against the open PR and branch tip before continuing. Check all open and recently closed PRs, remote refs, local changes and [writer claims](ACTIVE_WORKSTREAMS.md). Create a new feature branch from the selected tip. Do not merge the stack automatically, rewrite another session's refs, deploy or use real guest data. The original checkpoint was [#59](https://github.com/margaryanlabs/Atelvian/pull/59) at f7020aadc02a7d0f9cb28e541778ae18e98dd83a.
+
+Read AGENTS.md, [baseline](MASTER_PLAN.md), [original master plan](https://github.com/margaryanlabs/Atelvian/blob/docs/project-sovereign/docs/ATELVIAN_MASTER_PLAN.md), [current addenda](ATELVIAN_MASTER_PLAN.md), [priority decision](COMMERCIAL_EXECUTION_PRIORITY.md), [execution protocol](SOVEREIGN_EXECUTION.md), [state](CURRENT_STATE.md), [next actions](NEXT_ACTIONS.md), [registry](TASK_REGISTRY.md) and [ledger](DEVELOPMENT_LEDGER.md). Newer dated decisions take precedence for the affected scope. Earlier task IDs and deferred acceptance requirements remain in force.
+
+## Saved increments
+
+All increments below are private candidates on successive draft branches. The first SHA is the implementation. The second is the saved state for that stage. The ledger includes individual checks, CI run links and remaining gates. Earlier counts refer to the tests present in that revision.
+
+| PR | Code | State | New evidence |
+| --- | --- | --- | --- |
+| [60](https://github.com/margaryanlabs/Atelvian/pull/60) | 04f3a15 | e943a5e | Per-request geography, evidence, correction, retraction and AM exclusion |
+| [61](https://github.com/margaryanlabs/Atelvian/pull/61) | 157e2f3 | 6a05fdd | Owner confirmation of a reviewed receipt against the private proposal and candidate |
+| [62](https://github.com/margaryanlabs/Atelvian/pull/62) | 6a9ab44 | e9253fb | [MERIDIAN](MERIDIAN.md) manual trial, settings, restrictions, history and suspension |
+| [63](https://github.com/margaryanlabs/Atelvian/pull/63) | dfe4203 | 631ae40 | [EN/RU inquiry rehearsal](sovereign-23/inquiry/) for fictional properties only |
+| [64](https://github.com/margaryanlabs/Atelvian/pull/64) | b496803 | df4d6ff | Offline two-cluster commercial rollback and quarantine drill |
+| [65](https://github.com/margaryanlabs/Atelvian/pull/65) | 3d2709c | 2ba1805 | [Flagship](sovereign-22/flagship/) form, strict Origin and replay through qualification |
+| [66](https://github.com/margaryanlabs/Atelvian/pull/66) | 19a39e4 | 3c1624c | [Consent withdrawal](sovereign-22/consent/) and separate custodian field clearance |
+| [67](https://github.com/margaryanlabs/Atelvian/pull/67) | ae04de4 | 24a23af | [WebKit WPE and Chromium QA](sovereign-26/p0-browser/) with serial teardown |
+| [68](https://github.com/margaryanlabs/Atelvian/pull/68) | 5e620d1 | cbb6c4f | [Information and contacts only](sovereign-23/information/) under G21 approval |
+| [69](https://github.com/margaryanlabs/Atelvian/pull/69) | 33ecddd | 38bc893 | [Founder Command](sovereign-10/command/) receipt states and effective plan counts |
+| [70](https://github.com/margaryanlabs/Atelvian/pull/70) | aa99d77 | 1d5d83c | [Shared intake budget](FOUNDER_SOVEREIGN.md#shared-presentation-budget) across database connections |
+| [71](https://github.com/margaryanlabs/Atelvian/pull/71) | see ledger | branch tip at save | [Commercial privileges](FOUNDER_SOVEREIGN.md#commercial-transaction-boundary) checked inside each transaction |
+
+## Remaining P0 work
+
+1. **SOV-05, 06, 07, 08.** Run independent prepared-operator timing under 15 minutes, preserve timed evidence and validate owner-approved identity, tenant mapping, assets, translations and rights. Complete accessible hardware review and approved publication and rollback operations. G21 remains a scoped private candidate. G23 review and enrollment confer no live payment or deployment.
+2. **SOV-10, 22.** Next private change is evidence-bound manual approval for a versioned reply. Require current consent and jurisdiction, bind evidence to the exact receipt and draft, invalidate after scope changes and handle overlapping requests. Add channel-specific permissions and manual history before any external connector. Do not count a draft, state label, owner association or approval as a send, delivery or response. Keep AM excluded. Platform role delegation and domains still need independent review.
+3. **SOV-16, 24, 24A.** Review actual provider roles, account recovery and grants with the shared-core writer. Reconcile commercial offers and internal plan limits before activation. Verify agreement, module tests, approved prices, term changes and controls independently. Approve privacy text, cross-channel suppression, retention, archival reconciliation, trusted source protection and operating limits. Complete live backup and recovery acceptance separately. Hosted CI startup failures require repository-level investigation. Local checks cannot establish hosted success.
+4. **SOV-23.** User reports owner confirmation of information and contacts only. Leave the separate Somiinn repository, DNS, production and real accounts untouched. Its last read-only checkpoint was 134c4616578eb59d7b125cad877dbc6257f78a83. Recheck its head before any authorized follow-up. Real content, image rights, verified contacts, domain and pilot acceptance remain pending. Prior Direct Inquiry, payments, delivery and service requirements stay deferred for this scope. No synthetic acceptance may authorize live changes.
+
+P0 is partial. Preserve SOV-01 and SOV-26 as continuous work. After P0 acceptance follow P1 for SOV-11–15 and SOV-18–21, P2 for all remaining design and flagship acceptance, SOV-09, SOV-17 and optional G24, then P3 for SOV-25. Retain the full registry, extensions, design variants and commercial dependencies.
+
+## Local validation
+
+Use the repository lockfile, Node 22 and a reviewed Playwright setup outside shipping dependencies. See the [browser runbook](sovereign-26/p0-browser/) and [commercial contract](FOUNDER_SOVEREIGN.md). No credentials or database URLs are embedded here.
+
+```sh
+npm run verify:release
+export ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE
+npm run verify:db:isolated
+FACTORY_BROWSER=chromium npm run verify:p0:browser -- flagship-pilot command-pilot inbox-pilot handoff-pilot settings-pilot
+FACTORY_BROWSER=webkit npm run verify:p0:browser -- information-pilot
+node scripts/verify-recovery.mjs
+```
+
+Use only a disposable local Docker daemon with the reviewed postgres:16 image already available. Reserve sufficient space for two clusters before the recovery drill. Never substitute a hosted application database. The identity rehearsal uses the real SDK with local synthetic responses. Physical devices, field performance, provider verification and owner checks remain independent. Roll back exposure by disabling optional surfaces, revoking links and retaining private audit evidence. Avoid destructive migration rollback.

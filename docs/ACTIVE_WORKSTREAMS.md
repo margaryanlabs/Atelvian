@@ -130,3 +130,7 @@
 - ALPHA · feature/sovereign-p0-intake-budget from #69 38bc893 · SOV-22 / 24 opt-in shared presentation budget, migration 025, synthetic concurrency and browser evidence.
 
 - ALPHA · #70 saved · feature/sovereign-p0-intake-budget · aa99d77903a75717fa3d29d27334fea40da92fa0 from #69 38bc893. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · feature/sovereign-p0-pool-isolation from #70 1d5d83c · SOV-24A / 22 verify effective commercial pools in identity runtime with PostgreSQL role drift checks.
+
+- ALPHA · #71 saved · feature/sovereign-p0-pool-isolation · 13c1944c9973ca3cbd9e3ef6de7ff7d449761248 from #70 1d5d83c. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
