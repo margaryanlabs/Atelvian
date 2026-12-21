@@ -1,3 +1,19 @@
+# P0 · [Draft #59](https://github.com/margaryanlabs/Atelvian/pull/59) · cumulative private checkpoint
+
+Resume from `feature/sovereign-p0-inbox` after checking for newer work. Code 6481c28, based on #58 at 4695a31. Seven sequential drafts from d311056 preserve the approved overlay above 631a422. The remote branch tip also contains this handoff. No merges or deployments.
+
+| PR | Code | Private outcome |
+| --- | --- | --- |
+| #53 | 72f660a | Native sign-in fix and three isolated owners |
+| #54 | c0b8893 | Account-bound team grants, cancellation and revocation |
+| #55 | cfe3841 | Two-cluster PostgreSQL recovery and quarantine |
+| #56 | acc7e1a | Prepared session timing independent of operator approval |
+| #57 | 3a7a6f6 | Hotel Journal with permission-aware candidate and restore |
+| #58 | f1b03c1 | MERIDIAN restrictions, dependencies and rollback |
+| #59 | 6481c28 | [Presentation inbox](FOUNDER_SOVEREIGN.md#p0--private-inbound-review--59), grouped review and local reply draft |
+
+732 tests passed. Latest two isolated runs applied 21 migrations and 18 fixtures each. Hosted startup_failure remains unresolved. [Ledger](DEVELOPMENT_LEDGER.md) has per-stage commands and limitations. P0 is partial. See [registry](TASK_REGISTRY.md) for the original acceptance gates and deferred tasks.
+
 # P0 · [Draft #58](https://github.com/margaryanlabs/Atelvian/pull/58)
 
 feature/sovereign-p0-module-controls · f1b03c1 from #57 f50cd7c. MERIDIAN v1 policy restrictions, rollback and revalidation under existing executor boundaries. Local release 727/727. 21 migrations and 18 fixtures. Hosted CI startup_failure. See [contract and assumptions](MERIDIAN.md#sov-16--module-controls-v1--candidate-021). No new catalogue or commercial activation approved.

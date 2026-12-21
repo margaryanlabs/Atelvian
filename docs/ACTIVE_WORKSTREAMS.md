@@ -81,3 +81,7 @@
 - P0 · SOV-08 / 06 · feature/sovereign-p0-room-gallery from #56 at 2cff077. Single writer for optional website presentation, ARCHITECT decisions, G11/G12 projections, G22 comparison and tests. Keep original default bytes, private scopes and the full component targets.
 
 - P0 · SOV-16 / 24A · feature/sovereign-p0-module-controls from #57 f50cd7c. Single writer for MERIDIAN module policies, migration 021, application contract, commercial guard and private review. No pricing approvals or activation.
+
+- P0 · SOV-10 / 22 · feature/sovereign-p0-inbox from #58 4695a31. Single writer for private founder inbox, grouping, pipeline, 013-backed read and audit tests. No outbound transport, new consent scope, hotel authority or change to the fictional demo.
+
+- #53–59 saved as a sequential draft stack. Resume from the latest remote tip of feature/sovereign-p0-inbox after refetching and verifying concurrent work. Each earlier package is an ancestor. Shared contracts remain candidates for independent review.

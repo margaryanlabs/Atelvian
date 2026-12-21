@@ -1,0 +1,45 @@
+// The normalized key never leaves the commercial executor. Group before paging,
+// keeping each receipt, consent record, goal and transition independent.
+const query=`WITH source AS MATERIALIZED (
+ SELECT request_id,hotel_name,size,goal,state,version,received_at,
+  lower(regexp_replace(btrim(hotel_name),'[[:space:]]+',' ','g')) AS hotel_key,
+  lower(btrim(email)) AS mailbox
+ FROM atl_private.presentation_requests WHERE state<>'withdrawn'
+), ranked AS (
+ SELECT *,count(*) OVER family AS copies,
+  count(*) FILTER (WHERE state<>'closed') OVER family AS active,
+  row_number() OVER (family ORDER BY (state='closed'),received_at DESC,request_id) AS position
+ FROM source WINDOW family AS (PARTITION BY hotel_key,mailbox)
+), cases AS MATERIALIZED (
+ SELECT * FROM ranked WHERE position=1
+), selection AS MATERIALIZED (
+ SELECT request_id,hotel_name,size,goal,state,version,received_at,copies,active
+ FROM ranked r
+ WHERE CASE WHEN $1::uuid IS NOT NULL THEN EXISTS(
+  SELECT 1 FROM source s WHERE s.request_id=$1 AND (r.hotel_key,r.mailbox)=(s.hotel_key,s.mailbox))
+ ELSE position=1 AND CASE $2::text WHEN 'open' THEN active>0 WHEN 'closed' THEN active=0 ELSE copies>1 END END
+), slice AS (
+ SELECT *,CASE WHEN $1 IS NOT NULL THEN (
+   SELECT jsonb_agg(jsonb_build_object('state',e.state,'at',e.created_at) ORDER BY e.version)
+   FROM atl_private.presentation_events e WHERE e.request_id=s.request_id
+ ) END AS history FROM selection s ORDER BY received_at DESC,request_id LIMIT 12 OFFSET $3::integer
+)
+SELECT CASE WHEN atl_private.meridian_is_founder() THEN jsonb_build_object(
+ 'open',(SELECT count(*) FROM cases WHERE active>0),
+ 'closed',(SELECT count(*) FROM cases WHERE active=0),
+ 'repeats',(SELECT count(*) FROM cases WHERE copies>1),
+ 'total',(SELECT count(*) FROM selection),
+ 'rows',coalesce((SELECT jsonb_agg(to_jsonb(slice) ORDER BY received_at DESC,request_id) FROM slice),'[]'::jsonb)
+) END AS result`;
+
+export function inboxBridge(call,id){
+ return (actor,input={})=>{
+  if(Object.keys(input).length===1&&input.probe===true)
+   return call(actor,'SELECT atl_private.meridian_is_founder() AS result',[]);
+  const {page=1,view='open',request}=input;
+  if(!Number.isInteger(page)||page<1||page>100000||!['open','closed','repeats'].includes(view)||
+   Object.keys(input).some(k=>!['page','view','request'].includes(k))||
+   Object.hasOwn(input,'request')&&(Object.hasOwn(input,'view')||typeof request!=='string'))throw Error('Invalid inbox view');
+  return call(actor,query,[request===undefined?null:id(request),view,(page-1)*12]);
+ };
+}

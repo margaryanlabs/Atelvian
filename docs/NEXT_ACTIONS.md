@@ -1,3 +1,9 @@
+# Resume P0 · #59
+
+Fetch `feature/sovereign-p0-inbox` and compare remote branches, PRs and workstream claims before editing. Keep the existing stack intact. Read COMMERCIAL_EXECUTION_PRIORITY.md and the full master plan. Continue SOV-10 / SOV-22 from the private inbox. Add verified provenance and location, then bind an independently authorized hotel preview and approved G19 proposal to one qualified request. Require verified ownership, reversible access and current permissions. No broad founder tenant access. Keep Armenia out of initial outreach. Keep outbound messages, charges, merges and deployments disabled until separately authorized.
+
+Use High reasoning for the shared authorization and privacy contract. Continue independent SOV-16 review and native settings controls, real provider and retention checks, G20 human timing, WebKit and physical Fold, approved domain and activation procedures, backup/storage operations and owner-scoped SOMI acceptance. Investigate hosted Actions startup separately. Resume P1 after P0 acceptance, then P2 and P3 under the full master plan.
+
 # Resume P0 · #58
 
 Fetch feature/sovereign-p0-module-controls and check for newer work. Continue SOV-10 / SOV-22 using existing 013 presentation requests, consent and transitions. Add conservative duplicate detection and a founder-scoped pipeline without public contact disclosure or sending. Keep the demo independent. High reasoning for authorization and privacy. Retain domain, review, G20, hardware, tariff, operator and owner-approved SOMI gates from previous checkpoints.
