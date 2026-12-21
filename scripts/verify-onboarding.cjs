@@ -47,7 +47,7 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile}){
   // Simulate operator installation of reviewed packages. No mapping comes from the browser.
   function mount(){
    const factoryProfiles=createFactoryProfiles({root:folder,bindings});
-   const app=composeIdentityRuntime({pools,origin,sessionKey,factoryProfiles,
+   const app=composeIdentityRuntime({pools:{...pools,accessEnabled:true},origin,sessionKey,factoryProfiles,
     createClient:(url,key,options)=>createClient(url,key,{...options,global:{fetch:localFetch}}),
     supabaseUrl:upstream,publishableKey:'sb_publishable_fixture',
     allowAttempt:async(req,action)=>{attempts.push(action);return true}});
@@ -120,6 +120,7 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile}){
     assert.ok([403,404].includes(r.status()),'unrelated identity must be denied');
    }
   }
+  await require('./verify-hotel-access.cjs')({origin,hotels});
   const [a,b,c]=hotels;
   await unlink(join(a.fixture.dir,'access.json'));
   await issue(b.fixture.dir,1,Date.now()-1000);
