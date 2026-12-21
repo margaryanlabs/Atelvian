@@ -41,7 +41,7 @@ function overview(v,path,csrf,format){
   <dl class="strip"><div><dt>Reviewed pages</dt><dd>${a.reviewed} of ${a.count}</dd></div>
   <div><dt>Release approvals</dt><dd>${a.grants.passed.length} of ${Object.keys(requiredGrants).length}</dd></div>
   <div><dt>${v.selected?'Candidate deadline':'Approval deadline'}</dt><dd>${expires?format(expires):'Pending'}</dd></div></dl>
-  ${decision(v,path,csrf)}${handoffPanel(v,path,csrf)}`;
+  ${v.inquiryAvailable?link(path+'&view=inquiry','Rehearse a stay inquiry'):''}${decision(v,path,csrf)}${handoffPanel(v,path,csrf)}`;
 }
 function checks(v,quality){
  const {gates,grants,template}=v.assessment;

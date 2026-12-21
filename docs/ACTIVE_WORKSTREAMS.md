@@ -97,3 +97,7 @@
 - ALPHA · SOV-16 / 10 / 24A · feature/sovereign-p0-plan-settings from #61. Single writer for Studio module settings using 012 and 021. Separate commercial and hotel actors, no price approval, no provider or production change.
 
 - ALPHA · #62 saved · feature/sovereign-p0-plan-settings · 6a9ab44 from #61 6a05fdd. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · SOV-05 / 08 / 23 · feature/sovereign-p0-inquiry from #62 e9253fb. Private owner rehearsal with synthetic input only in Atelvian. Preserve informational default, existing release bytes, no access to SOMI systems or delivery.
+
+- ALPHA · #63 saved · feature/sovereign-p0-inquiry · dfe4203 from #62 e9253fb. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
