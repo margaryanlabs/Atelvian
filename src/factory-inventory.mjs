@@ -83,3 +83,29 @@ export function handoffIssues(property,draft,profile,snapshot){
   issues.push('Recheck and save changes made against an earlier site or profile.');
  return issues;
 }
+
+// GENESIS prices are whole units. CONTINUUM stores hundredths.
+export function compareInventory(profile,types,currency){
+ if(!profile?.inventory||!profile.rooms?.length||!Array.isArray(types))return [];
+ const groups=new Map();
+ for(const [side,rows] of [['approved',profile.rooms],['registered',types]]){
+  for(const row of rows){
+   const key=normalized(row.name);
+   if(!groups.has(key))groups.set(key,{approved:[],registered:[]});
+   groups.get(key)[side].push(row);
+  }
+ }
+ return [...groups.values()].map(({approved,registered})=>{
+  const issues=[],a=approved[0],r=registered[0];
+  if(approved.length>1||registered.length>1)issues.push('Ambiguous name');
+  else if(!a)issues.push('Outside approved inventory');
+  else if(!r)issues.push('Category missing');
+  else{
+   if(a.count!==r.count)issues.push('Room count');
+   if(a.guests!==r.capacity)issues.push('Capacity');
+   if((a.currency??currency)!==currency)issues.push('Currency');
+   else if(a.night*100!==r.rate)issues.push('Base rate');
+  }
+  return {approved,registered,issues};
+ });
+}

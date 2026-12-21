@@ -104,6 +104,10 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  async function ownerSnapshot(a,p){
   const result=await scalar(a,`SELECT jsonb_build_object(
    'propertyId',p.id,'currency',p.currency,'pulse',atl_private.synapse_pulse(p.id),
+   'inventory',coalesce((SELECT jsonb_agg(jsonb_build_object(
+    'name',t.name,'capacity',t.capacity,'rate',t.base_rate,
+    'count',(SELECT count(*) FROM atl_private.rooms r WHERE r.property_id=p.id AND r.org_id=p.org_id AND r.room_type_id=t.id)
+   ) ORDER BY t.name,t.id) FROM atl_private.room_types t WHERE t.property_id=p.id AND t.org_id=p.org_id),'[]'::jsonb),
    'rooms',(SELECT jsonb_build_object('total',count(*),
     'ready',count(*) filter(where readiness='ready'),
     'inspection',count(*) filter(where readiness='inspection_required'),

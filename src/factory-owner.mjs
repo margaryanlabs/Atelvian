@@ -1,3 +1,4 @@
+import {compareInventory} from './factory-inventory.mjs';
 import {confirmedAmounts} from './revenue.mjs';
 import {normalizeSiteSpec} from './site-spec.mjs';
 import {collections} from './collections.mjs';
@@ -67,5 +68,6 @@ export function ownerBrief(hotel,draft,profile,snapshot,params){
   counts,today,amounts:confirmedAmounts(reservations,currency),rowCount:rows.length,
   ledger:view==='reservations'?subset.slice((Number(page)-1)*size,Number(page)*size):[],
   content,reviewed:content.filter(p=>p.reviewed).length,profileActive:!!active,
+  reconciliation:view==='property'?compareInventory(active,snapshot.inventory,currency):[],
   categories:active?.rooms?.length??0,contacts:active?.contacts?.length??0};
 }

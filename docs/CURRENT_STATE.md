@@ -1,3 +1,13 @@
+## ALPHA · Accelerated commercial execution · [Draft #83](https://github.com/margaryanlabs/Atelvian/pull/83)
+
+SOV-11 · feature/sovereign-inventory-review · implementation ebfa0b5bc77ffcb4266fb6d56ab7f7d8625c5853. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.
+
+Owner property review compares approved category names, capacity, whole-unit rates in hotel currency against operational hundredths and registered counts. Duplicate names stay unresolved. No writes. Roll back by hiding the comparison.
+
+Evidence on Node 24.22.3 · 7 focused, npm test 794/794. Live SQL and browser checks pending. Private candidate. External gates remain open for shared review, hosted CI, operator approval, devices, providers and real data. No merge, deployment, delivery or SOMI changes.
+
+Next · SOV-13 PULSE stay inbox, then Founder CRM.
+
 # Accelerated · Rooms, arrivals and guest access · [Draft #82](https://github.com/margaryanlabs/Atelvian/pull/82)
 
 ALPHA · SOV-11 / 12 / 13 / 24A · feature/sovereign-accelerated-arrivals from #81 dee10b30aeff4e7eb145bb7f0c63e58e5be74888. [Implementation 5639f54](https://github.com/margaryanlabs/Atelvian/commit/5639f54328e746624bd2823e0127f76487e7f68d). The following documentation commit is the state checkpoint. The [room board](OWNER_COMMAND.md#rooms-and-arrivals) connects manager inventory, phone and walk-in requests, allocation, inspection, local check-in, [one-time guest pairing](VAULT.md#reception-pairing), guest service and rating, revocation and due checkout through cleaning and reinspection. Existing CONTINUUM, UNITY, VAULT, FLOW, GUARDIAN, MERIDIAN and account paths remain authoritative. Information-only properties stay excluded. Manual verification by hotel staff is required.
