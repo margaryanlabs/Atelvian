@@ -178,3 +178,7 @@ Use the persistent owner role and current scoped invitation to register a proper
 ### SOV-07 · Private Cinematic Engine · Draft #51
 
 [Cinema](ARCHITECT.md#private-cinema) sequences the current ARCHITECT trial on request. The static story, manual controls and one-pass motion share authorized projections and approved focus metadata. Keep collection decisions, G21 publication, hotel business data, public surfaces and operational controls separate. Preserve the original SOV-06–09 component targets, Platform Architect, seasonal fallback and hardware acceptance requirements. No unfinished Markarian engine is required.
+
+### SOV-08 · Design Library · Draft #52
+
+[Hotel openings and website navigation](ARCHITECT.md#design-library) extend the SOV-06 registry and the SOV-07 preview. The first group covers twelve openings and six navigation treatments. Preserve the full targets for rooms, galleries, story, services, booking, motion and type. Platform collection authoring and publication, the broader collection list, SOV-09 scheduling and independent design acceptance remain separate.

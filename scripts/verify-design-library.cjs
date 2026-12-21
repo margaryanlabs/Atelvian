@@ -94,6 +94,8 @@ module.exports=async function library({page,url,fixture,property,origin,browser,
   await page.setViewportSize({width:344,height:882});
   await page.locator('.mast summary').press('Enter');
   await check(layout+' expanded');
+  if(output&&i<variants.length)
+   await page.screenshot({path:join(output,'nav-'+nav+'-344.jpg'),quality:86,fullPage:true});
   assert.equal(await page.locator('.mast nav:visible [aria-current=page]').count(),1);
   await page.locator('.mast nav:visible a').nth(1).press('Enter');
   await page.waitForURL(/read=rooms/);
@@ -166,9 +168,26 @@ module.exports=async function library({page,url,fixture,property,origin,browser,
  await page.locator('form[method=post] button').click();
  await page.waitForURL(/version=4/);
  assert.deepEqual(await access('site.get'),{...second,version:4});
+ // Ordinary editorial permission still permits a text edit with these
+ // choices intact. Use the resulting copy to inspect the populated designs.
+ const copy=structuredClone(second);
+ copy.pages[0].body='Through the archway, the courtyard opens onto a shaded terrace. The path along the water starts just beyond the garden.';
+ await access('site.save',{version:4,spec:copy},manager.session);
+ assert.deepEqual(await access('site.get'),{...copy,version:5});
+ for(const layout of Object.keys(openings)){
+  await go(url+'/architect?version=5&layout='+layout+'&navigation=rail&surface=website');
+  assert.match(await body(),/Through the archway/);
+  for(const [width,height] of [[1440,960],[344,882]]){
+   await page.setViewportSize({width,height});
+   await check(layout+' populated '+width);
+   if(output&&['folio','terrace','dusk'].includes(layout))
+    await page.screenshot({path:join(output,'copy-'+layout+'-'+width+'.jpg'),quality:86,fullPage:true});
+  }
+ }
+ console.log('PASS · manager copy edit preserved the composition and navigation · 24 populated website checks');
  fixture.review.media.villa.approved=false;
  await fixture.save();
- await go(url+'/architect?version=4&surface=library');
+ await go(url+'/architect?version=5&surface=library');
  assert.equal(await page.locator('.opening img').count(),0);
  assert.match(await body(),/No approved cover/);
  await capture('limited');

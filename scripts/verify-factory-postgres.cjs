@@ -119,7 +119,7 @@ async function exercise({id,db}){
     expiresAt:Date.now()+3600000,evidenceRef:'PRIVATE QA'},founder.session);
    await require('./verify-design-library.cjs')({page,url,fixture,property,origin,browser,other,manager,access,sql});
    await application.revokeSession(session.token);
-   assert.equal((await page.request.get(url+'/architect?version=4&surface=library')).status(),403);
+   assert.equal((await page.request.get(url+'/architect?version=5&surface=library')).status(),403);
    console.log('Revoked Studio session denied');
    return;
   }
