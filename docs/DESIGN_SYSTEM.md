@@ -106,3 +106,11 @@ Use one compact selector, a website opening and a guide with aligned captions. A
 ## SOV-06 · Approved collection decision
 
 In the [collection review](VISUAL_ACCEPTANCE.md#architect-approved-collections), lead with the proposed collection name, the current hotel and version, then use the target palette and an approved opening photo. Omit the image when unavailable. The changes and explicit confirmation stay in separate columns above 41rem. On compact screens retain reading order from change summary to recovery instructions to the unchecked owner decision. Keep the original design and proposed values visible together. Never use the palette alone to communicate permission.
+
+## SOV-07 · Cinema
+
+Start with a still image. On wide screens, give the approved focal subject room beside the title. Reverse the reading direction for the guide after the rooms chapter. Keep the two gallery crops distinct. Center the immersive title with a fixed contrast layer and a single light change behind it. On compact screens place the text over the lower part of the image. For enlarged type, stack the chapter links and let the excerpt expand. [Comparisons](VISUAL_ACCEPTANCE.md#private-cinema).
+
+Reserve space for the tallest chapter so the controls stay still. A manual change is immediate. An explicit Play starts one pass. The opening lasts 5.6–7.2 seconds according to the recipe family, subsequent chapters 5.6 seconds. The heading settles over 850 ms. Wide layouts move the photograph at a different rate around its approved focus. At 44rem wide or less or 32rem high or less, remove camera movement and exposure changes, reduce the title offset to 5px and shorten dissolves to 240 ms. Finish any dissolve on pause so two titles cannot remain superimposed.
+
+Pause on focus leaving Play, page hide or Escape. A change to reduced motion cancels the tracks. Hide timed playback for reduced motion, Save Data, 2G, reported device memory at most 2 GiB, at most two reported logical cores or missing Web Animations support. Leave manual chapter links available. Respect actual browser capabilities and test motion comfort separately.

@@ -39,6 +39,17 @@ module.exports=async function cinema({page,url,fixture,origin,other,manager,brow
  await play.press('Enter');
  await page.waitForSelector('.playing');
  assert.equal(await activePhotos(),0);
+ const compact=await page.evaluate(async()=>{
+  const frames=[],controls=document.querySelector('#chapters');
+  const top=controls.getBoundingClientRect().top;
+  let drift=0;
+  do{
+   frames.push(await new Promise(r=>requestAnimationFrame(r)));
+   drift=Math.max(drift,Math.abs(controls.getBoundingClientRect().top-top));
+  }while(frames.at(-1)-frames[0]<850);
+  return {width:innerWidth,intervals:frames.length-1,ms:Math.round(frames.at(-1)-frames[0]),drift};
+ });
+ assert.equal(compact.drift,0);
  await page.keyboard.press('Escape');
  assert.equal(await play.innerText(),'Resume');
  await chapter.first().press('ArrowRight');
@@ -107,6 +118,39 @@ module.exports=async function cinema({page,url,fixture,origin,other,manager,brow
  await capture('gallery');
  await page.locator('.return').click();
  await page.waitForURL(/collection=heritage.*layout=gallery&lang=ru$/);
+ await page.goto(tour+'&layout=immersive');
+ await ready();
+ await capture('immersive');
+ await wide();
+ await pulse();
+ await play.click();
+ assert.equal(await page.locator('.current .visual').evaluate(el=>el.getAnimations().length),1);
+ // Let this opening advance on its own clock. Other timing tests seek
+ // the actual WAAPI clock to its end so the suite does not need fixed sleeps.
+ await page.waitForSelector('#film-rooms.current',{timeout:14000});
+ await chapter.first().click();
+ assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
+ const {collectionIds}=await import('../src/collections.mjs');
+ for(const id of collectionIds){
+  await page.goto(tour+'&collection='+id+'#film-rooms');
+  await current('rooms');
+  for(const [width,height] of [[320,700],[720,900]]){
+   await page.setViewportSize({width,height});
+   const lines=await page.locator('.current h2').evaluate(el=>{
+    const range=document.createRange();
+    range.selectNodeContents(el);
+    return range.getClientRects().length;
+   });
+   assert.equal(lines,1,id+' room title at '+width);
+  }
+ }
+ await page.setViewportSize({width:320,height:700});
+ await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+ await pulse();
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'double text width');
+ assert.ok(await page.locator('header').evaluate(h=>h.offsetHeight<120),'double text header');
+ assert.equal(await page.locator('#chapters').evaluate(el=>getComputedStyle(el).gridAutoFlow),'row');
+ await still('double-320');
  const plain=await browser.newContext({javaScriptEnabled:false,ignoreHTTPSErrors:true,viewport:{width:390,height:844}});
  try{
   await plain.addCookies(await page.context().cookies(origin));
@@ -140,10 +184,12 @@ module.exports=async function cinema({page,url,fixture,origin,other,manager,brow
  await ready();
  assert.deepEqual(await page.locator('.current picture').evaluate(el=>[
   getComputedStyle(el.querySelector('img')).objectPosition,
-  parseFloat(getComputedStyle(el).transformOrigin)===el.offsetWidth||
   Math.abs(parseFloat(getComputedStyle(el).transformOrigin)-el.offsetWidth)<1
  ]),['100% 50%',true]);
- const bytes=await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.initiatorType==='img').map(r=>r.encodedBodySize));
+ const bytes=await page.evaluate(async()=>{
+  await Promise.all(Array.from(document.images,i=>i.decode()));
+  return performance.getEntriesByType('resource').filter(r=>r.initiatorType==='img').map(r=>r.encodedBodySize).sort((a,b)=>a-b);
+ });
  const status=async (p,x)=>(await p.request.get(x)).status();
  assert.equal(await status(page,tour+'&focus=top'),400);
  assert.equal(await status(page,tour.replace('version=1','version=2')),409);
@@ -162,6 +208,6 @@ module.exports=async function cinema({page,url,fixture,origin,other,manager,brow
  await unlink(join(fixture.dir,'access.json'));
  assert.equal(await status(page,tour),403);
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({viewports:sizes,chromium:browser.version(),gzipBytes:{player:gzipSync(cinemaPlayer).length,
+ console.log(JSON.stringify({viewports:sizes,roomTitles:collectionIds.length*2,compact,chromium:browser.version(),gzipBytes:{player:gzipSync(cinemaPlayer).length,
   styles:gzipSync(cinemaCSS).length},imageBytes:bytes,errors}));
 };

@@ -75,6 +75,11 @@
   track(shot.querySelector('h2'),[{transform:'translateY('+lift+'px)'},{transform:'none'}],850,ease);
   const images=Array.from(shot.querySelectorAll('picture'));
   if(!compact.matches){
+   // One exposure change during the immersive opening, independent
+   // of the text and its fixed contrast layer. No ambient loop at rest.
+   if(shot.dataset.layout==='immersive'){
+    track(shot.querySelector('.visual'),[{opacity:.62},{opacity:1}],duration,'ease-out');
+   }
    images.forEach((photo,i)=>{
     const amount=i===1?1.026:shot.dataset.layout==='panorama'?1.055:1.04;
     const move=[{transform:'scale('+amount+')'},{transform:'scale(1)'}];

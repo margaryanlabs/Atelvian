@@ -36,7 +36,7 @@ export function renderCinema(v,profile){
  <script defer src="/studio/cinema.js" integrity="${integrity}"></script></head>
  <body class="cinema ${theme.id}" data-family="${theme.composition.family}">
  <a class="skip" href="#chapters">Skip to chapters</a>
- <header><a class="return" href="${e(back)}">${icon('M21 12H3m7-7-7 7 7 7')}Architect</a>
+ <header><a class="return" href="${e(back)}">${icon('M21 12H3m7-7-7 7 7 7')}<span>Architect</span></a>
  <h1>ATELVIAN<span class="sr"> · ${e(name)} · Cinema</span></h1>
  <button type="button" id="expand" hidden>${icon('M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6')}<span>Full screen</span></button></header>
  <main><div class="film">${frames.map(f=>scene(f,profile)).join('')}</div>
