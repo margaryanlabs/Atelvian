@@ -24,7 +24,7 @@ export function createCommercialBridge(pool){
  }
  function audit(a,p){return call(a,'SELECT atl_private.meridian_audit($1::uuid) AS result',[id(p)])}
  function presentations(a){return call(a,'SELECT atl_private.sovereign_list() AS result',[])}
- function transitionPresentation(a,p,i){if(!Number.isInteger(i.version)||i.version<1||i.version>=2147483647||!['qualified','presentation_ready','contacted','closed','withdrawn'].includes(i.state))throw Error('Invalid presentation transition');return call(a,'SELECT atl_private.sovereign_transition($1::uuid,$2::integer,$3::text) AS result',[id(p),i.version,i.state])}
+ function transitionPresentation(a,p,i){if(!Number.isInteger(i.version)||i.version<1||i.version>=2147483647||Object.keys(i).length!==2||!['qualified','closed'].includes(i.state))throw Error('Invalid presentation transition');return call(a,'SELECT atl_private.sovereign_transition($1::uuid,$2::integer,$3::text) AS result',[id(p),i.version,i.state])}
  const withdrawal=sql=>(a,p,i)=>{
   if(!Number.isInteger(i.version)||i.version<1||i.version>=2147483647||Object.keys(i).length!==2||
    !/[1-9a-f]/i.test(id(i.evidence))||id(p).toLowerCase()===i.evidence.toLowerCase())throw Error('Invalid withdrawal');
