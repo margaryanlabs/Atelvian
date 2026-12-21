@@ -1,3 +1,4 @@
+import {originalLayouts} from './design-library.mjs';
 import {saveDesign} from './architect-bridge.mjs';
 import {siteHistoryBridge} from './site-history-bridge.mjs';
 import {structuralHistory} from './growth-history.mjs';
@@ -40,9 +41,16 @@ export function createFoundationBridge(pool){
     ORDER BY version DESC LIMIT 12) AS recent`,[id(p)]);
   return structuralHistory(p,rows);
  }
+ // Generic editing keeps Library selections intact, including across page
+ // reordering. Only the authorized design path may change them.
  function save(actor,p,v,spec){return call(actor,`SELECT atl_private.bridge_save_draft($1::uuid,$2::integer,$3::jsonb) AS result
   FROM atl_private.site_versions s WHERE s.property_id=$1::uuid AND s.version=$2::integer
-   AND s.spec->>'collection'=$3::jsonb->>'collection'`,[id(p),version(v),JSON.stringify(normalizeSiteSpec(spec))])}
+   AND s.spec->>'collection'=$3::jsonb->>'collection'
+   AND (s.spec->>'navigation') IS NOT DISTINCT FROM ($3::jsonb->>'navigation')
+   AND (SELECT jsonb_object_agg(x->>'slug',x->>'layout') FROM jsonb_array_elements(s.spec->'pages') x
+        WHERE NOT (x->>'layout'=ANY($4::text[]))) IS NOT DISTINCT FROM
+       (SELECT jsonb_object_agg(x->>'slug',x->>'layout') FROM jsonb_array_elements($3::jsonb->'pages') x
+        WHERE NOT (x->>'layout'=ANY($4::text[])))`,[id(p),version(v),JSON.stringify(normalizeSiteSpec(spec)),originalLayouts])}
  function design(actor,p,input){return saveDesign(call,actor,id(p),input)}
  function enroll(actor,p,input={}){
   // Existing internal callers may still request idempotent preview enrollment.

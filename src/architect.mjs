@@ -5,6 +5,12 @@ export function architectChange(draft,command){
  if(command?.type==='change_collection')return normalizeSiteSpec({...draft,collection:command.collection});
  throw Error('Unsupported Architect command');
 }
+// The preview and write paths construct exactly the same proposal.
+export function proposeDesign(source,{collection,page,layout,navigation}){
+ const site=architectChange(source,{type:'change_collection',collection});
+ if(navigation!==undefined)site.navigation=navigation;
+ return architectChange(site,{type:'edit_page',slug:page,patch:{layout}});
+}
 export function createArchitect({foundation,id=randomUUID,now=Date.now}){
  const proposals=new Map();
  function propose(actor,p,{version,command}){

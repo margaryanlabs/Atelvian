@@ -1,3 +1,4 @@
+import {layoutNames,originalLayouts} from './design-library.mjs';
 import {cinemaCSS,cinemaPlayer} from './cinematic-view.mjs';
 import {architectRequest} from './architect-http.mjs';
 import {architectCSS} from './architect-view.mjs';
@@ -132,7 +133,7 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
   (adding?hidden('operation','add')+'<label>Page type<select name="page">'+options(available.map(x=>[x.slug,x.title]),newSlug)+'</select></label>':hidden('page',page.slug))+
   '<label>Heading<input name="title" required maxlength="160" value="'+e(adding?'':page.title)+'"></label>'+
   '<label>Page content<textarea name="body" required maxlength="5000" rows="5">'+e(adding?'':page.body)+'</textarea></label>'+
-  '<label>Composition<select name="layout">'+options(layouts,adding?'editorial':page.layout)+'</select></label>'+
+  '<label>Composition<select name="layout">'+options(adding||originalLayouts.includes(page.layout)?layouts:[[page.layout,layoutNames[page.layout]+' · Design studio']],adding?'editorial':page.layout)+'</select></label>'+
   submit(adding?'Add to private draft':'Save private draft')+
   (adding?link(pageURL(base,page.slug),'Cancel'):spec.pages.length>1?'<div class="factory-move">'+move('earlier','Save & move earlier',index===0)+move('later','Save & move later',index===spec.pages.length-1)+'</div>':'')+
   '</form></section>';
@@ -146,9 +147,12 @@ export function parseCreation(f){
  return {requestKey:f.requestKey,confirmDraft:true,collection:f.collection,dna:{name:f.name,city:f.city,country:f.country,currency:f.currency,timezone:f.timezone,roomCount:Number(f.roomCount),locale:f.locale}};
 }
 export function parseEdit(f,current){
- if(typeof f.version!=='string'||!/^[1-9]\d{0,9}$/.test(f.version)||Number(f.version)!==current.version||!layouts.some(([id])=>id===f.layout))throw Error('Version or edit conflict');
+ if(typeof f.version!=='string'||!/^[1-9]\d{0,9}$/.test(f.version)||Number(f.version)!==current.version)throw Error('Version or edit conflict');
  const patch={title:f.title,body:f.body,layout:f.layout},op=f.operation??'edit';
  const spec=normalizeSiteSpec(current);
+ const prior=op==='add'?null:spec.pages.find(p=>p.slug===f.page);
+ if(prior&&!originalLayouts.includes(prior.layout)?f.layout!==prior.layout:!originalLayouts.includes(f.layout))
+  throw Error('Use Design studio to change this composition');
  if(op==='add'){
   if(!pageCatalog.some(p=>p.slug===f.page))throw Error('Unknown page type');
   spec.pages.push({slug:f.page,...patch});

@@ -1,4 +1,4 @@
-import {websiteNavigation} from './theme-manifest.mjs';
+import {resolveNavigation} from './design-library.mjs';
 import {words} from './factory-property-language.mjs';
 import {readFile} from 'node:fs/promises';
 import {collections} from './collections.mjs';
@@ -53,7 +53,7 @@ function brand(v,profile,home){
 }
 export function navigationFor(v){
  const w=words[v.locale]??words.en;
- return websiteNavigation(v.pages,p=>label(p,w));
+ return resolveNavigation(v.navigation,v.pages,p=>label(p,w));
 }
 function header(v,profile,w){
  const home=v.pages.find(p=>p.slug==='home')??v.pages[0];

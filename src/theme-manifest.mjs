@@ -1,3 +1,4 @@
+import {openings,navigation,known,layoutNames,pairedOpening,resolveNavigation} from './design-library.mjs';
 // Only authored sources are compiled. Requests select an immutable recipe by ID.
 import {createHash} from 'node:crypto';
 import {collections} from './collections.mjs';
@@ -19,8 +20,8 @@ const freeze=value=>{
 const check=x=>{if(!x)throw Error('Invalid theme recipe')};
 const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
 const choices={
- hero:['editorial','reverse','panorama','gallery','immersive','type-only'],
- navigation:['inline','menu','guide'],
+ hero:Object.keys(openings).map(k=>k==='split'?'editorial':k).concat('type-only'),
+ navigation:[...Object.keys(navigation),'guide'],
  rooms:['inventory'],gallery:['single','pair'],story:['essay','passage'],
  services:['facts','disclosure'],booking:['page-link'],motion:['arrow','arrival','still'],
  type:['serif','sans']
@@ -52,11 +53,12 @@ export function themeFor(id){
 }
 export function heroLayout(collection,layout){
  const theme=themeFor(collection);
- check(['editorial','immersive','gallery'].includes(layout));
+ check(known(layoutNames,layout));
+ if(layout==='split')return 'editorial';
  return layout==='editorial'?theme.composition.family:layout;
 }
 export function websiteNavigation(pages,label){
- return pages.length>5||pages.some(p=>label(p).length>25)?'menu':'inline';
+ return resolveNavigation('auto',pages,label);
 }
 
 // Resolve only from the normalized G11 / G12 / G13 projections. A theme
@@ -66,8 +68,8 @@ export function componentsFor(site,guide,{guestPhoto=false,reducedMotion=false,n
   String(site.version)===String(guide.version)&&site.base===guide.base);
  const theme=themeFor(site.collection);
  const blocks=site.blocks.map(b=>b.kind);
- check(['inline','menu'].includes(nav)&&site.photos.length<=2&&
-  (site.photos.length<2||site.layout==='gallery'));
+ check(known(navigation,nav)&&site.photos.length<=2&&
+  (site.photos.length<2||pairedOpening(site.layout)));
  const web={hero:site.photos.length?site.layout:'type-only',navigation:nav,type:theme.type,
   motion:reducedMotion?'still':'arrow'};
  if(site.photos.length)web.gallery=site.photos.length===2?'pair':'single';

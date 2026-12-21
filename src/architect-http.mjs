@@ -58,9 +58,9 @@ export async function architectRequest({id,call,profiles,params,form,csrf,res,se
     return scope(v,latest,grant,await readTarget(latest))===stamp;
    };
    const result=await call('site.design',id,{version:draft.version,source:v.original,page:v.current.slug,layout:v.chosen,
-    collection:v.theme.id,grant,expires:profile?Math.min(profile.expires,target?.expires??profile.expires):null,recheck,confirm:true,stamp});
+    collection:v.theme.id,navigation:v.proposed.navigation??'auto',grant,expires:profile?Math.min(profile.expires,target?.expires??profile.expires):null,recheck,confirm:true,stamp});
    if(result?.propertyId!==id||result.version!==draft.version+1)return stale();
-   return redirect(architectURL(v,{version:result.version,layout:'saved'}));
+   return redirect(architectURL(v,{version:result.version,layout:'saved',navigation:'saved'}));
   }catch{return stale()}
  }
  if(v.surface==='cinema'){
