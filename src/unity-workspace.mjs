@@ -54,12 +54,21 @@ export function renderStay(data,csrf,question=null,result=null){
   const action=pending?link('#live',known(stages,pending.status)):room.dnd&&kind==='cleaning'?link('#personal','Review privacy mode'):form('/stay',csrf,'request',{kind},'Request service');
   return `<article><h3>${e(name)}</h3>${action}</article>`;
  }).join('');
+ const subject=t=>(t.recovery===true?'Follow-up · ':'')+e(known(kinds,t.kind));
  const unread=requests.filter(t=>t.read===false);
- const inbox=unread.map(t=>`<article class="unity-line"><h3>${e(known(kinds,t.kind))}</h3>
+ const inbox=unread.map(t=>`<article class="unity-line"><h3>${subject(t)}</h3>
  <p>${e(known(stages,t.status))}</p>${form('/stay',csrf,'read',{taskId:t.id,version:t.version},'Mark as read')}</article>`).join('');
  const history=requests.map(t=>{
+  let followup='';
+  if(t.status==='completed'&&t.followedUp===true)followup='<p>Follow-up requested. Check its status in Live.</p>';
+  if(t.status==='completed'&&t.followedUp===false&&!live.some(other=>other.kind===t.kind)){
+   followup=room.dnd&&t.kind==='cleaning'?link('#personal','Review privacy before asking for another visit'):
+    `<details><summary>Still need help?</summary><p>Ask the same department to follow up. Your earlier rating stays on record.</p>
+    ${form('/stay',csrf,'recover',{taskId:t.id,version:t.version},'Request a follow-up',
+     '<label class="stay-confirm"><input type="checkbox" name="confirm" value="yes" required> I still need this service.</label>')}</details>`;
+  }
   const rating=t.status==='completed'&&t.rating===null?form('/stay',csrf,'rate',{taskId:t.id,version:t.version},'Send rating','<label>Service rating<select name="rating">'+[1,2,3,4,5].map(x=>'<option value="'+x+'">'+x+' / 5</option>').join('')+'</select></label>'):t.rating?'<p>Rating: '+e(t.rating)+' / 5</p>':'';
-  return `<article class="unity-line"><h3>${e(known(kinds,t.kind))}</h3><p>${e(known(stages,t.status))}</p>${serviceProgress(t.status)}${rating}</article>`;
+  return `<article class="unity-line"><h3>${subject(t)}</h3><p>${e(known(stages,t.status))}</p>${serviceProgress(t.status)}${rating}${followup}</article>`;
  }).join('');
  const answered=question&&validQuestion(question)&&result?.status==='answered'&&result.topic===question.topic&&result.locale===question.locale&&typeof result.text==='string'&&result.text.trim();
  const answer=question?`<div role="status" class="stay-answer"><h3>${e(topics[question.topic])} · ${e(languages[question.locale])}</h3>${answered?`<p class="stay-copy" lang="${question.locale}">${e(result.text)}</p>`:'<p>No verified answer is available in this language. Please ask reception.</p>'}</div>`:'';
@@ -85,6 +94,7 @@ export function teamAction(f){
 export function stayAction(f){
  if(f.action==='request'&&Object.hasOwn(kinds,f.kind))return {action:'guest.request',input:{kind:f.kind}};
  if(f.action==='dnd'&&['yes','no'].includes(f.enabled))return {action:'guest.dnd',input:{version:version(f.version),enabled:f.enabled==='yes'}};
+ if(f.action==='recover'&&f.confirm==='yes'&&isId(f.taskId))return {action:'guest.recover',input:{taskId:f.taskId,version:version(f.version)}};
  if(f.action==='read'&&isId(f.taskId))return {action:'guest.read',input:{taskId:f.taskId,version:version(f.version)}};
  if(f.action==='rate'&&isId(f.taskId)&&/^[1-5]$/.test(f.rating))return {action:'guest.rate',input:{taskId:f.taskId,version:version(f.version),rating:Number(f.rating)}};
  throw Error('Invalid action');
@@ -229,7 +239,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
     res.writeHead(303,{Location:path});return res.end();
    }
    if(guest){
-    const fields={read:['taskId','version'],request:['kind'],dnd:['version','enabled'],rate:['taskId','version','rating']};
+    const fields={recover:['taskId','version','confirm'],read:['taskId','version'],request:['kind'],dnd:['version','enabled'],rate:['taskId','version','rating']};
     if(Object.hasOwn(fields,f.action)&&keys.some(k=>!['csrf','action',...fields[f.action]].includes(k)))return fail(400,'Invalid form.');
    }else{
     const allowed=['csrf','action','taskId','version',...(f.action==='handoff'?['workerId','confirm']:[f.action==='assign'?'workerId':'status'])];
@@ -239,7 +249,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    // Database remains the authority, including actor, department, version, DND and active stay.
    const result=await call(a.action,a.input);
    if(!result||typeof result!=='object')throw Error('Action not confirmed');
-   res.writeHead(303,{Location:guest?(f.action==='read'?'/stay#inbox':path):staffURL(p,selection)});res.end();
+   res.writeHead(303,{Location:guest?(f.action==='read'?'/stay#inbox':f.action==='recover'?'/stay#live':path):staffURL(p,selection)});res.end();
   }catch{
    if(rooms)return send(409,page('Check room','<h1>Check the room</h1><p>Review the latest room, reservation and access status. Check the hotel limit, permissions and any open service before retrying.</p>'+link(path,'Return to rooms')));
    if(desk)return send(409,page('Check reservation','<h1>Check the reservation</h1><p>The request may have changed or the room may be unavailable. Review its current status before another decision.</p>'+link(path,'Return to reservation desk')));

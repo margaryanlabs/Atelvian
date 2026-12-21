@@ -58,6 +58,46 @@ do $$ declare t uuid:=current_setting('atelvian.fixture_task')::uuid; j jsonb; b
  begin perform atl_private.guest_pulse(repeat('b',64),'view','{}'); exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; blocked:=true; end;
  if not blocked then raise exception 'unknown token accepted'; end if;
 end $$;
+-- The stay, service and room come from the completed task, never the form.
+do $$ declare t uuid:=current_setting('atelvian.fixture_task')::uuid;
+ arg jsonb:=jsonb_build_object('taskId',t,'version',6,'kind','maintenance','roomId',gen_random_uuid());
+ h text:=repeat('a',64); j jsonb; follow uuid;
+begin
+ begin perform atl_private.guest_pulse(h,'recover',arg||'{"version":5}'); raise exception 'stale version';
+ exception when raise_exception then if sqlerrm<>'refresh service' then raise; end if; end;
+ begin perform atl_private.guest_pulse(h,'recover',arg||jsonb_build_object('taskId',gen_random_uuid())); raise exception 'unknown task';
+ exception when raise_exception then if sqlerrm<>'refresh service' then raise; end if; end;
+ perform atl_private.flow_guest(h,'dnd','{"enabled":true,"version":3}');
+ begin perform atl_private.guest_pulse(h,'recover',arg); raise exception 'DND bypass';
+ exception when raise_exception then if sqlerrm<>'refresh service' then raise; end if; end;
+ perform atl_private.flow_guest(h,'dnd','{"enabled":false,"version":4}');
+ follow:=(atl_private.guest_pulse(h,'recover',arg)->>'id')::uuid;
+ perform set_config('atelvian.fixture_followup',follow::text,true);
+ j:=atl_private.guest_pulse(h,'view','{}')->'requests';
+ if jsonb_array_length(j)<>2 or not j @> '[{"rating":5,"followedUp":true,"read":true},{"kind":"cleaning","status":"requested","recovery":true,"read":false}]' then
+  raise exception 'guest follow-up projection'; end if;
+end $$;
+reset role;
+set local role atl_operations_executor;
+do $$ declare p uuid:='20000000-0000-0000-0000-000000000001';
+ t uuid:=current_setting('atelvian.fixture_followup')::uuid;
+ w uuid:='30000000-0000-0000-0000-000000000002';
+begin
+ perform set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
+ if atl_private.unity_team(p)#>>'{tasks,0,recovery}' is distinct from 'true' then raise exception 'missing follow-up'; end if;
+ perform atl_private.flow_assign(p,t,w,1);
+ perform set_config('atelvian.actor_id',w::text,true);
+ perform atl_private.flow_advance(p,t,2,'accepted');
+ perform atl_private.flow_advance(p,t,3,'in_progress');
+ perform atl_private.flow_advance(p,t,4,'completed');
+end $$;
+reset role;
+set local role atl_identity_executor;
+select set_config('atelvian.actor_id','',true);
+do $$ begin
+ perform atl_private.guest_pulse(repeat('a',64),'recover',jsonb_build_object('taskId',current_setting('atelvian.fixture_task'),'version',6));
+ raise exception 'duplicate after follow-up completed';
+exception when raise_exception then if sqlerrm<>'refresh service' then raise; end if; end $$;
 reset role;
 update atl_private.stays set state='checked_out',checked_out_at=now() where id='70000000-0000-0000-0000-000000000001';
 set local role atl_identity_executor;

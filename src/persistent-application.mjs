@@ -91,7 +91,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'stay.access':(a,p,i)=>vault.issueGuest(a,p,i.stayId),
   'stay.access_revoke':(a,p,i)=>vault.revokeGuest(a,p,i.stayId)
  };
- const guestActions={'guest.read':'read','guest.view':'view','guest.request':'request','guest.dnd':'dnd','guest.rate':'rate'};
+ const guestActions={'guest.recover':'recover','guest.read':'read','guest.view':'view','guest.request':'request','guest.dnd':'dnd','guest.rate':'rate'};
  const commerceActions={'guest.catalog':'catalog','guest.order':'order','guest.orders':'orders','guest.memory_grant':'memory_grant','guest.memory_write':'memory_write','guest.memory_read':'memory_read','guest.memory_revoke':'memory_revoke'};
  async function execute(raw,{action,propertyId,input={}}={}){
   if(typeof action!=='string'||(!Object.hasOwn(actions,action)&&!Object.hasOwn(guestActions,action)&&action!=='guest.fact'&&!Object.hasOwn(commerceActions,action))||!input||typeof input!=='object'||Array.isArray(input))throw Error('Access denied');
