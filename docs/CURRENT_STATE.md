@@ -1,6 +1,15 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #51](https://github.com/margaryanlabs/Atelvian/pull/51)
+## Current implementation · [Draft #52](https://github.com/margaryanlabs/Atelvian/pull/52)
+
+ALPHA SOV-08 · feature/sovereign-design-library from #51 at 38302c3. Preserve #24–51 and owner amendments. Fetch the exact remote head.
+
+* [Design Library](ARCHITECT.md#design-library) at a049345, 6d21208, 1d171b9 and e93f484. Studio → Design studio → Library. Choose a page opening and site-wide navigation, compare with the guide, then review and confirm as a covered owner. Existing arrangements and automatic behavior remain available. G22 can restore a navigation-only change. The generic editor retains Library-specific selections. No new dependency, migration or platform publication.
+* [125 screenshots and seven logs](VISUAL_ACCEPTANCE.md#design-library). Node 22 release 714/714, targeted 44/44 and Python media 4/4. The 864 data combinations and 144 + 24 Chromium cases have different scopes. Three Studio hotels, public Chromium 4811/4811 and 180 cover selections. Full GENESIS, Cinema and Design Library each passed in a separate disposable PostgreSQL cluster with 18 migrations and 15 fixtures. Three original G21 candidate pages and the base stylesheet matched 38302c3.
+* [Hosted Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50718630797) at e93f484 returned startup_failure with zero jobs. Cause unconfirmed. WebKit, physical Fold testing and independent design and operational reviews remain open.
+* Next · SOV-08 rooms and galleries. Reuse the G11 rooms and feature sections, G12 inventory and gallery projections, approved subject deduplication, G13 operational guide and SOV-07 motion. Preserve room capacity and rates, booking boundaries, owner decisions, G21 candidate evidence and G22 recovery. The targets remain eight room and eight gallery treatments. Keep story, services, booking, motion, type, platform authoring and collection publication in scope. SOV-09 seasonal scheduling, SOV-10, SOV-24A and optional G24 remain separate.
+
+## Parent implementation · [Draft #51](https://github.com/margaryanlabs/Atelvian/pull/51)
 
 ALPHA SOV-07 · feature/sovereign-cinematic from #50 at 071ba3e. Preserve #24–50 and owner amendments. Fetch the exact remote head.
 
