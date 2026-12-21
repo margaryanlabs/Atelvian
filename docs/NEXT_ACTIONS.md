@@ -1,3 +1,7 @@
+# Accelerated continuation · #79
+
+Fetch feature/sovereign-accelerated-hospitality and recheck all remote heads, PRs and claims. Continue commercial readiness, AURORA and HORIZON on approved owner candidates. Physical QR, install, reception pairing, provider, operator and production checks remain pending. Use High reasoning for authorization. Retain external gates, the full master plan and the acceleration amendment. SOMI INN remains information and contacts only. No separate repository changes.
+
 # Accelerated continuation · #78
 
 Fetch feature/sovereign-accelerated-command and recheck all remote heads, PRs and claims. Continue Hotel Command and Guest Intelligence. Independent acceptance, credentials, verified permissions, domain and paid launch remain gated. Use High reasoning for authorization. Retain external gates, the full master plan and the acceleration amendment. SOMI INN remains information and contacts only. No separate repository changes.

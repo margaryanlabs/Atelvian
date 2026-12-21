@@ -162,3 +162,7 @@
 - Accelerated 2–3 · SOV-10 / 22 · feature/sovereign-accelerated-command from #77 a0cb61f. Command to CRM and term operations on existing authorized reads only.
 
 - #78 saved · ALPHA · feature/sovereign-accelerated-command · 4f66f1a from #77 a0cb61f. Resume from the handoff commit on this branch.
+
+- ALPHA · feature/sovereign-accelerated-hospitality from #78 45449e0 · Hotel Command shift and guest information, verified stay, UNITY, SYNAPSE. Disposable data only.
+
+- #79 saved · ALPHA · feature/sovereign-accelerated-hospitality · 8447c30 from #78 45449e0. Resume from the handoff commit on this branch.
