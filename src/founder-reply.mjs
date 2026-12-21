@@ -9,7 +9,7 @@ const prompts={
  guest:'What do guests most often ask your team before or during their stay?',
  growth:'Which guest markets or seasons would you like us to focus on?'
 };
-const eligible=r=>!r.held&&r.state==='qualified'&&['owner_confirmation','business_register'].includes(r.review?.method)&&
+export const eligible=r=>!r.held&&r.state==='qualified'&&['owner_confirmation','business_register'].includes(r.review?.method)&&
  /^[A-Z]{2}$/.test(r.review.country)&&r.review.country!=='AM';
 export function replyDraft(r,channel){
  if(!Object.hasOwn(channels,channel)||!Object.hasOwn(prompts,r.goal))throw Error('Invalid draft');

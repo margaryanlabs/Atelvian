@@ -28,7 +28,7 @@ export function proposalSelection(params,version,locale){
  return validPlan(from)&&validPlan(to)?{...selected,from,to}:bad;
 }
 
-function schedule({setup,monthly},months){
+export function schedule({setup,monthly},months){
  return {setup,monthly,recurring:monthly*months,total:setup+monthly*months};
 }
 function catalog({from,to,months}){
