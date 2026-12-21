@@ -66,3 +66,7 @@ footer{border-top:1px solid var(--line)}
 .publishing .results h3{font:400 clamp(1.4rem,2.5vw,2rem)/1.25 var(--display);margin:.45rem 0}
 .publishing .ledger pre{white-space:pre-wrap;font:.9rem/1.65 monospace;padding:1.1rem;border:1px solid var(--line)}
 @media print{.publishing.launch :is(.review,.mast,.destination,footer){display:none}.publishing.launch .results li,.publishing.launch pre{break-inside:avoid}}
+.publishing .answers article{min-width:0;overflow-wrap:anywhere}
+.publishing .answers h3{font:400 clamp(1.3rem,2vw,1.8rem)/1.28 var(--display);margin:.25rem 0}
+.publishing .repairs{margin-top:1rem;border-left:2px solid currentColor;padding-left:1rem}
+.publishing .repairs p{margin:.45rem 0}

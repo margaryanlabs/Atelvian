@@ -1,4 +1,4 @@
-import {discoveryPreview,launchReview,operationalReview} from "../src/factory-launch.mjs";
+import {discoveryPreview,launchReview,operationalReview,previewFindings} from "../src/factory-launch.mjs";
 import {readActivation} from "../src/factory-activation-http.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -268,4 +268,33 @@ test('launch reports inventory differences and roster coverage without exposing 
  assert.equal(read({inventory:[{...room,rate:11999}]}).differences,1);
  for(const change of [{inventory:[]},{staffing:null},{currency:'EUR'},{propertyId:randomUUID()},
    {pulse:{scope:'assigned_tasks'}},{rooms:{...snapshot.rooms,total:10}}])assert.equal(read(change),null);
+});
+
+test('AURORA flags repeated final excerpts on both pages without duplicating existing alerts',()=>{
+ const title='Room '.repeat(14);
+ const original=[{page:'home',severity:'advisory',code:'long_title'}];
+ const findings=previewFindings([{slug:'home',title,description:'A   Terrace'},
+  {slug:'rooms',title:'Rooms',description:'a terrace '},{slug:'contact',title:'Call',description:''}],original);
+ assert.equal(original.length,1);
+ assert.deepEqual(findings.map(x=>x.code).sort(),['duplicate_description','duplicate_description','long_title','missing_description']);
+ assert.deepEqual(findings.filter(x=>x.code==='duplicate_description').map(x=>x.page),['home','rooms']);
+});
+
+test('HORIZON cites visible approved sections and drops telephone if contact placement is hidden',async t=>{
+ const f=await setup(t),v=await f.inspect();
+ await f.decide(v.stamp);
+ const active=await f.inspect();
+ const draft=structuredClone(active.ctx.draft);
+ const read=()=>discoveryPreview({...active,ctx:{...active.ctx,draft}});
+ const sources=key=>read().answers.find(row=>row.key===key).sources;
+ assert.deepEqual(sources('phone'),['contact']);
+ assert.deepEqual(sources('rooms'),['rooms']);
+ assert.deepEqual(sources('breakfast'),[]);
+ draft.pages.find(p=>p.slug==='contact').sections=[{id:randomUUID(),kind:'contact',title:'Contact us',hidden:true}];
+ assert.deepEqual(sources('phone'),[]);
+ assert.equal(read().structuredData.telephone,undefined);
+ assert.ok(read().missing.includes('telephone'));
+ draft.pages.find(p=>p.slug==='home').sections=[{id:randomUUID(),kind:'contact',title:'Contact us',hidden:false}];
+ assert.deepEqual(sources('phone'),['home']);
+ assert.doesNotMatch(JSON.stringify(read().answers),/qa-signature|PRIVATE TEST|sourceRef|@/);
 });

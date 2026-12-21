@@ -57,10 +57,18 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
   const desk=origin+'/team/'+property.id+'/reservations';
   assert.equal((await page.request.get(desk)).status(),403);
   assert.equal((await page.request.get(origin+'/team/'+property.id.toUpperCase()+'/reservations')).status(),403);
+  assert.equal(await page.locator('.answers').count(),0);
   assert.doesNotMatch(await page.innerText('main'),/courtyard opens|terrace suite|Commercial terms|price and coverage|Registered rooms|Housekeeping visits/i);
  }else{
   assert.match(await page.innerText('main'),/Term · trial/);
   assert.match(await page.innerText('main'),/Registered rooms/);
+  assert.equal(await page.locator('.answers article').count(),7);
+  const source=page.locator('.answers article').filter({hasText:'Can I call the hotel?'}).locator('a').first();
+  const sourceURL=new URL(await source.getAttribute('href'),origin);
+  assert.equal(sourceURL.origin,origin);
+  assert.equal(sourceURL.searchParams.get('page'),'contact');
+  assert.equal((await page.request.get(sourceURL.href)).status(),200);
+  assert.equal((await other.page.request.get(sourceURL.href)).status(),403);
   assert.equal(await page.getByRole('link',{name:'Reconcile rooms and rates'}).count(),1);
   assert.match(await page.innerText('main'),/Commercial review pending/);
  }
