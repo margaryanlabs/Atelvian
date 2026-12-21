@@ -4,10 +4,11 @@ import {createIdentityVault} from './identity-vault.mjs';
 import {createFoundationBridge} from './foundation-bridge.mjs';
 import {createCommercialBridge} from './commercial-bridge.mjs';
 import {createPostgresAdapter} from './postgres-adapter.mjs';
-export function createPersistentApplication({identityPool,foundationPool,operationsPool,commercialPool=null,commercialMode=false,inboxEnabled=false,accessEnabled=false,timingEnabled=false}={}){
+export function createPersistentApplication({identityPool,foundationPool,operationsPool,commercialPool=null,commercialMode=false,settingsEnabled=false,inboxEnabled=false,accessEnabled=false,timingEnabled=false}={}){
  if(!identityPool||!foundationPool||!operationsPool||new Set([identityPool,foundationPool,operationsPool]).size!==3)throw Error('Separate trusted pools required');
  if(commercialPool&&[identityPool,foundationPool,operationsPool].includes(commercialPool))throw Error('Separate commercial pool required');
  if(typeof inboxEnabled!=='boolean'||inboxEnabled&&!commercialPool)throw Error('Private inbox requires a commercial pool');
+ if(typeof settingsEnabled!=='boolean'||settingsEnabled&&commercialMode!==true)throw Error('Settings require commercial mode');
  if(commercialMode&&!commercialPool)throw Error('Commercial pool required');
  const commercial=commercialPool?createCommercialBridge(commercialPool):null;
  const vault=createIdentityVault(identityPool),foundation=createFoundationBridge(foundationPool),ops=createPostgresAdapter(operationsPool,{selectRole:true,commercialMode});
@@ -16,6 +17,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
  const actions={
   ...(inboxEnabled?{'founder.review.v1':(a,p,i)=>commercial.review(a,p,i),'founder.inbox.v1':(a,p,i)=>commercial.inbox(a,i)}:{}),
   ...(commercialMode===true?{
+   ...(settingsEnabled?{'founder.settings_access':a=>commercial.inbox(a,{probe:true})}:{}),
    'hotel.modules.v1':(a,p,i)=>foundation.modules(a,p,i),
    'founder.modules.v1':(a,p,i)=>commercial.modules(a,p,i)
   }:{}),
@@ -82,5 +84,5 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   return await actions[action](actor,propertyId,input)
  }
  const ownerHandoff=async(raw,p,decision,state,recheck)=>foundation.handoff(await vault.resolveStaff(raw),p,decision,state,recheck);
- return Object.freeze({...(inboxEnabled?{ownerHandoff}:{}),inboxEnabled,timingEnabled,accessEnabled,execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
+ return Object.freeze({settingsEnabled,...(inboxEnabled?{ownerHandoff}:{}),inboxEnabled,timingEnabled,accessEnabled,execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
 }

@@ -304,3 +304,7 @@ feature/sovereign-p0-provenance · 04f3a15 from #59 f7020aa · implemented-priva
 ### P0 · G19 / G21 / SOV-10 / 22 / 24A · [Draft #61](https://github.com/margaryanlabs/Atelvian/pull/61)
 
 feature/sovereign-p0-handoff · 157e2f3 from #60 e943a5e · implemented-private in this scope. 022 reviewed receipt → 023 owner association, [private Publishing and G19](FOUNDER_SOVEREIGN.md#owner-presentation-handoff). Independent owner, approved mailbox and geography, recipient check and current website entitlement required. No delivery, new tenant access or activation. Continue SOV-16 native platform and hotel settings with MERIDIAN v1. Keep commercial prices provisional. Require separate verification of ownership, recipient handling, contact and evidence of delivery before any manual outreach.
+
+### P0 · SOV-16 / 10 / 24A · [Draft #62](https://github.com/margaryanlabs/Atelvian/pull/62)
+
+feature/sovereign-p0-plan-settings · 6a9ab44 from #61 6a05fdd · implemented-private in this scope. 012 and 021 → [private settings](MERIDIAN.md#studio-plan-settings). Owners and platform can restrict modules and restore their layer. Managers read only. Confirmed trial assignment and suspension are manual. Legacy codes and catalogue offers remain separate. Continue private inquiry readiness for G12 / SOV-08 and SOV-23. Keep the hotel informational pending approved scope, do not modify SOMI or contact recipients. Review operator evidence, price and quota mapping, shared access and commercial enforcement separately.

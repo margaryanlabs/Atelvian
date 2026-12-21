@@ -8,7 +8,13 @@ export function moduleControls(call,id){
  return (actor,property,input={})=>{
   const p=id(property);
   const exact=(...keys)=>keys.length===Object.keys(input).length&&keys.every(k=>Object.hasOwn(input,k));
-  if(exact())return call(actor,'SELECT atl_private.meridian_settings($1::uuid) AS result',[p]);
+  if(exact())return call(actor,`SELECT atl_private.meridian_settings(e.property_id) ||
+   jsonb_build_object('term',jsonb_build_object('plan',e.plan,'state',v->>'effectiveState',
+    'expiresAt',e.expires_at,'rooms',v#>'{limits,roomLimit}','included',v#>'{limits,features}'),
+    'trials',(SELECT jsonb_object_agg(code,atl_private.meridian_limits(code)->'roomLimit')
+     FROM unnest(array['starter','professional','intelligence']) code)) AS result
+   FROM atl_private.entitlements e CROSS JOIN LATERAL atl_private.meridian_view(e) v
+   WHERE e.property_id=$1::uuid`,[p]);
   const {expectedVersion,planVersion,disabled,restore,confirm}=input;
   const fields=['expectedVersion','planVersion','confirm'];
   const setting=exact(...fields,'disabled')&&Array.isArray(disabled)&&disabled.length<=names.length&&
