@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "fatal": null,
+  "checks": 4811,
+  "failures": [],
+  "images": [
+    {
+      "width": 390,
+      "broken": []
+    },
+    {
+      "width": 1440,
+      "broken": []
+    }
+  ],
+  "sceneCaptures": 100,
+  "lab": [
+    {
+      "width": 390,
+      "height": 844,
+      "route": "/",
+      "lcp": 268,
+      "cls": 0,
+      "scope": "local browser diagnostics, not field Core Web Vitals; no INP claim"
+    },
+    {
+      "width": 829,
+      "height": 690,
+      "route": "/",
+      "lcp": 580,
+      "cls": 0,
+      "scope": "local browser diagnostics, not field Core Web Vitals; no INP claim"
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "route": "/",
+      "lcp": 740,
+      "cls": 0,
+      "scope": "local browser diagnostics, not field Core Web Vitals; no INP claim"
+    }
+  ]
+}

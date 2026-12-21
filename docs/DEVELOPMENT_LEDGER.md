@@ -563,3 +563,9 @@ An early full run loaded an older review before its new photograph was available
 ### SOV-07 · Private Cinema from 071ba3e
 
 The existing G12 arrow transition, G13 arrival and ARCHITECT guide study are local effects. None sequences an authorized site and guest guide. Captured the prior Juniper Court V1 paired view on seven sizes. Reused the SOV-06 recipe and selected G12 page, optional room projection and G13 guide with the same version, collection and approved roles. Selection, absent media, hidden room inventory, cross-property and round-trip tests passed with the existing suites, 20/20 on Node 22.
+
+### SOV-07 · [Draft #51](https://github.com/margaryanlabs/Atelvian/pull/51) · Playback and validation
+
+Private scene composer e9c757e, browser integration 6a6d329, isolated checks ff4bb90 and enlarged type and immersive direction b37c284. The first compact capture showed a one-letter wrap in Accommodation. Changed the split title scale and checked all twelve collections at 320 and 720 px. The first 200% text sample passed overflow checks but crowded the header and chapters. Added a narrow text container rule, vertical chapters and visible full excerpts. A mid-fade pause now completes the dissolve. [Before and after evidence](VISUAL_ACCEPTANCE.md#private-cinema).
+
+Node 22.24.0 release 708/708, focused Cinema and ARCHITECT 17/17, media 4/4. Public Chromium 4811/4811, cover 180 selections, three Studio hotels. The V1 pilot and complete separate GENESIS test passed with PostgreSQL 16, local TLS, 18 migrations and 15 fixtures each. The pilot checked current profile, unrelated identity, owner and manager access, stale version, session revocation, per-file withdrawal and unchanged V1. The full test repeated G21, G22, G23 and SOV-06 transitions. Hosted Actions at b37c284 stopped before any job. Independent hardware, WebKit and motion review are still outstanding.

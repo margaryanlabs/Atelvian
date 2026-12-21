@@ -63,3 +63,5 @@
 - #50 · SOV-06 profile-bound transitions checked in isolation. One draft selects the effective collection with no mutable design pointer. Keep the G22 original-design exit, the operator file boundary and the unapproved preview intact. Next private motion work belongs to SOV-07.
 
 - ALPHA SOV-07 · feature/sovereign-cinematic from #50 at 071ba3e. Private ARCHITECT scene composition and playback. Reuse SOV-06 selections, G12 and G13 projections, preserve G21 renderer and stylesheet bytes, stay data and publication controls.
+
+- #51 · [SOV-07 private Cinema](ARCHITECT.md#private-cinema) checked with the V1 pilot and GENESIS regression. Use the current draft head on feature/sovereign-cinematic for SOV-08. Preserve no-script reading, entitlement and G21 boundaries. Hardware and independent acceptance remain open.

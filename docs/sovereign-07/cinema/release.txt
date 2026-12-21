@@ -1,0 +1,16 @@
+v22.24.0
+> atelvian@0.1.0 verify:release
+> node scripts/verify-release.mjs
+
+SQL delimiter guard passed for 33 source files.
+Syntax passed for 369 modules; local QR reference matched.
+1..642
+# tests 708
+# suites 16
+# pass 708
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10746.925519
+Native JavaScript checks passed. Live PostgreSQL, browser, identity, dependency lock and deployment remain separate acceptance gates.
