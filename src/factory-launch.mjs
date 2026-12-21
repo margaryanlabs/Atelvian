@@ -18,7 +18,8 @@ export function discoveryPreview(v){
  const contacts=approvedContacts(profile);
  // Information-only releases use their own one-page renderer. Do not project
  // draft copy, inventory, services, questions or reservation links into it.
- let pages,findings;
+ const views=[];
+ let pages,findings,answers;
  if(informationOnly){
   if(!contacts)return null;
   pages=[searchPage({slug:'home',title:name+' · '+city,body:[name,city,country,contacts.phone,contacts.email].join(' · ')},origin)];
@@ -28,15 +29,18 @@ export function discoveryPreview(v){
   pages=draft.pages.map(({slug})=>{
    const w=composeWebsite(hotel,draft,profile,new URLSearchParams({version:v.version,page:slug,view:'reviewed'}));
    if(w.status!==200||!w.copyChecked||w.omitted||w.pages.length!==draft.pages.length)throw Error('Unreviewed page');
+   views.push(w);
    const title=w.current.title.trim().toLowerCase()===name.trim().toLowerCase()?name+' · '+city:w.current.title+' · '+name;
    return searchPage({slug,title,body:w.body},origin);
   });
+  findings=previewFindings(pages,findings);
+  answers=travelerEvidence(views);
  }
  const phones=profile.contacts.filter(c=>c.key==='phone');
- const number=(informationOnly?contacts.phone:phones.length===1?phones[0].value:'').replace(/[ ()-]/g,'');
+ const number=(informationOnly?contacts.phone:phones.length===1&&answers.some(a=>a.key==='phone'&&a.sources.length)?phones[0].value:'').replace(/[ ()-]/g,'');
  const structuredData=hotelSchema(hotel.dna,origin,{phone:/^\+[1-9]\d{6,14}$/.test(number)?number:undefined});
  const {missing}=inspectHotelArtifacts({structuredData,pages});
- return {pages,findings,structuredData,missing};
+ return {pages,findings,structuredData,missing,answers};
 }
 
 // Operational evidence is independent of approval to stage a website.
@@ -76,4 +80,52 @@ export async function launchReview(v,profiles,call){
   // G23 may be unavailable. Keep the release review readable and unconfirmed.
   return {preview,current:false};
  }
+}
+
+// Check the final preview after hotel branding and snippet truncation.
+// Duplicate findings belong to every affected page, including the first.
+export function previewFindings(pages,structural){
+ const findings=[...structural];
+ const add=(page,code,severity='advisory')=>{
+  if(!findings.some(f=>f.page===page&&f.code===code))findings.push({page,code,severity});
+ };
+ for(const field of ['title','description']){
+  const groups=new Map();
+  for(const page of pages){
+   const key=page[field].normalize('NFKC').toLowerCase().trim().replace(/\s+/gu,' ');
+   if(!key){add(page.slug,'missing_'+field,'warning');continue}
+   if(field==='title'&&[...page.title].length>60)add(page.slug,'long_title');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(page.slug);
+  }
+  for(const group of groups.values())if(group.length>1)
+   for(const slug of group)add(slug,'duplicate_'+field,'warning');
+ }
+ return findings;
+}
+
+// Use the same visible, localized profile sections as the release renderer.
+// No inference from prose or private source notes. Only return page references.
+const questions=[
+ ['rooms','Which rooms and reference rates can I compare?','Rooms and rates'],
+ ['location','How do I reach the hotel?','Location'],
+ ['breakfast','What are the breakfast arrangements?','Breakfast'],
+ ['checkout','When should I check out?','Stay policies'],
+ ['services','What guest services are offered?','Guest services'],
+ ['phone','Can I call the hotel?','Contact details'],
+ ['email','Can I email the hotel?','Contact details']
+];
+export function travelerEvidence(views){
+ return questions.map(([key,question,section])=>{
+  const sources=[];
+  for(const {current,blocks} of views){
+   const shown=blocks.some(block=>{
+    if(!Array.isArray(block.values))return false;
+    if(key==='rooms'||key==='services')return block.kind===key&&block.values.length>0;
+    return block.values.some(row=>row.key===key&&typeof row.value==='string'&&row.value.trim());
+   });
+   if(shown)sources.push(current.slug);
+  }
+  return {key,question,section,sources};
+ });
 }

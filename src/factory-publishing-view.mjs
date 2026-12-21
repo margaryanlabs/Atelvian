@@ -82,6 +82,37 @@ function operationsPanel(v,base,format){
  <li>Maintenance<strong>${o.maintenance||'Assign staff'}</strong></li></ul></section>`;
 }
 
+const repairs={
+ long_title:'Consider shortening the title including the hotel name.',
+ duplicate_title:'Give this page a distinct title.',
+ duplicate_description:'Open with a different detail. The proposed excerpt matches another page.',
+ short_content:'Add verified details that a traveler needs to decide.',
+ missing_description:'Add an approved opening paragraph.',
+ missing_title:'Provide a descriptive page title.',
+ unverified_content:'Replace provisional wording with reviewed facts.'
+};
+function fixes(page,findings,base){
+ const issues=findings.filter(f=>f.page===page.slug);
+ if(!issues.length)return '';
+ return `<div class="repairs">${issues.map(f=>`<p>${e(f.severity)} · ${e(repairs[f.code]??f.code)}</p>`).join('')}
+ ${link(base+'?page='+encodeURIComponent(page.slug)+'#page-editor','Edit draft · '+page.title)}</div>`;
+}
+
+function travelerPanel(v,base){
+ const {answers,pages}=v.launch.preview;
+ if(v.ctx.informationOnly||!answers)return '';
+ const pageTitles=new Map(pages.map(page=>[page.slug,page.title]));
+ const home=pageTitles.has('home')?'home':pages[0].slug;
+ return `<section class="ledger"><div><p class="eyebrow">HORIZON · ${e(v.ctx.hotel.dna.locale)}</p>
+ <h2>Traveler questions</h2>
+ <p>Follow each link to verify the approved section on this edition. This check covers visible profile sections only. It does not measure recommendations by AI services.</p>
+ <p>For gaps, verify the fact in the hotel profile and add its section to a draft page. Review changes before staging another edition.</p>
+ ${link(base+'/profile','Review hotel profile')}${link(base+'/sections?page='+encodeURIComponent(home),'Review page sections')}</div>
+ <ol class="answers">${answers.map(a=>`<li><article><h3>${e(a.question)}</h3>
+ ${a.sources.length?a.sources.map(slug=>link(releaseURL(v.ctx.hotel.id,v.version,v.release,slug),pageTitles.get(slug))).join(''):
+ `<p>Check the ${e(a.section)} section.</p>`}</article></li>`).join('')}</ol></section>`;
+}
+
 function launch(v,base,path,format){
  const {preview,plan,current,checks=[]}=v.launch;
  const limited=v.ctx.informationOnly;
@@ -103,14 +134,16 @@ function launch(v,base,path,format){
  ${operationsPanel(v,base,format)}
  <section class="ledger"><div><p class="eyebrow">AURORA · SEO</p><h2>Search previews</h2>
  <p>Proposed titles, addresses and descriptions for approved pages. Search engines may display different text.</p>
+ ${findings.filter(f=>f.code==='missing_page').map(f=>`<p>Missing page · ${e(f.page)}</p>`).join('')}
  ${limited?'':link(growthURL(base,v.version,'aurora'),'Check website quality')}</div>
  <ol class="results">${pages.map(p=>`<li><article><small>${e(p.canonical)}</small><h3>${e(p.title)}</h3><p>${e(p.description||'Description needed')}</p>
- ${findings.filter(f=>f.page===p.slug).map(f=>`<p>${e(f.severity)} · ${e(f.code.replaceAll('_',' '))}</p>`).join('')}
+ ${limited?'':fixes(p,findings,base)}
  ${link(releaseURL(v.ctx.hotel.id,v.version,v.release,p.slug),'Review '+p.title)}</article></li>`).join('')}</ol></section>
  <section class="ledger"><div><p class="eyebrow">HORIZON · GEO</p><h2>Hotel identity</h2><p>Compare these proposed Hotel fields with the reviewed website. They cannot establish visibility in AI answers.</p>
  ${limited?'':link(growthURL(base,v.version,'horizon'),'Review discovery evidence')}</div>
  <div><p>${missing.length?'Still needed · '+e(missing.map(k=>missingLabels[k]||k).join(', ')):'Required fields present.'}</p>
  <pre>${e(JSON.stringify(structuredData,null,2))}</pre></div></section>
+ ${travelerPanel(v,base)}
  <section class="ledger"><div><h2>Next decision</h2><p>Resolve pending items with the operator. Confirm domain control, TLS, independent acceptance and separate production authorization before opening access.</p>
  ${link(path+'&view=checks','Check release approvals')}</div></section>`;
 }
