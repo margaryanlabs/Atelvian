@@ -1,6 +1,15 @@
 # PROJECT SOVEREIGN · Flagship
 
-## Current implementation · [Draft #50](https://github.com/margaryanlabs/Atelvian/pull/50)
+## Current implementation · [Draft #51](https://github.com/margaryanlabs/Atelvian/pull/51)
+
+ALPHA SOV-07 · feature/sovereign-cinematic from #50 at 071ba3e. Preserve #24–50 and owner amendments. Fetch the exact remote head.
+
+* [Private Cinema](ARCHITECT.md#private-cinema) at e9c757e, 6a6d329, ff4bb90 and b37c284. Studio → Design studio → Cinema. Select a page, distinct rooms chapter or localized guide. Optional one-pass playback, pause, replay, full screen, keyboard controls and a complete static document. G12 and G13 supply the content and approved images. No draft write, new library, public effect, commercial privilege or G21 stylesheet change.
+* [60 captures and six logs](VISUAL_ACCEPTANCE.md#private-cinema). Node 22 release 708/708, focused ARCHITECT and Cinema 17/17, media 4/4. Three Studio hotels, public Chromium 4811/4811, 180 cover selections. The V1 pilot and full GENESIS regression use separate disposable PostgreSQL clusters, each with 18 migrations and 15 fixtures. Twelve viewport sizes, 24 room-title checks, 200% text, no-script navigation and revoked permissions.
+* [Hosted Actions](https://github.com/margaryanlabs/Atelvian/actions/runs/50716650094) at b37c284 returned startup_failure with zero jobs. Cause unconfirmed. WebKit, real Fold devices, motion comfort and independent design and operational acceptance remain open.
+* Next · SOV-08 Design Library. Audit the existing theme manifest, component selection and SOV-07 treatments against the full component targets before adding compatible variants. Start with website openings and navigation. Preserve G12, G13, G21 fingerprints, G22 recovery, explicit operator approval and the paired, Cinema and static views. Keep platform publication, SOV-09 seasonal return, SOV-10 permissions, SOV-24A controls and optional G24 separate.
+
+## Parent implementation · [Draft #50](https://github.com/margaryanlabs/Atelvian/pull/50)
 
 ALPHA SOV-06 · ARCHITECT · feature/sovereign-architect-transitions from #49 at 1d613e9. Preserve #24–49 and owner amendments. Fetch the exact remote head.
 

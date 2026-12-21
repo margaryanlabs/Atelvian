@@ -109,6 +109,16 @@ async function exercise({id,db}){
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
   const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
+  if(process.argv[2]==='--cinema-pilot'){
+   console.log('Focused SOV-07 Cinema pilot · private V1');
+   await issue(fixture.dir,300000);
+   await require('./verify-cinematic.cjs')({page,url,fixture,origin,other,manager,browser});
+   assert.deepEqual(await access('site.get'),before);
+   await application.revokeSession(session.token);
+   assert.equal((await page.request.get(url+'/architect?version=1&surface=cinema')).status(),403);
+   console.log('Private V1 unchanged · revoked session denied');
+   return;
+  }
   if(process.argv[2]==='--architect-pilot'){
    // Run on V1 with all approved photo slots. The full workflow separately
    // exercises the same transition on a later draft after G22 withdrawal.
