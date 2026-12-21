@@ -1,3 +1,9 @@
+# Commercial P0 · [Draft #53](https://github.com/margaryanlabs/Atelvian/pull/53)
+
+Resume feature/sovereign-p0-identity at its fetched head. Parent #52 → d311056 → implementation 72f660a. [Commercial order](COMMERCIAL_EXECUTION_PRIORITY.md) supersedes earlier sequencing. [Registry](TASK_REGISTRY.md#p0p3-reconciliation--53) preserves the original scope.
+
+SOV-05 / 24A · Chromium form sign-in repaired. Three isolated projects created through TLS Studio, PostgreSQL and locked SDK with synthetic responses. 715 native, 4811 public Chromium, 18 migrations, 15 fixtures. Hosted startup failed before jobs. Operator time, actual identity provider and release remain unverified.
+
 # PROJECT SOVEREIGN · Flagship
 
 ## Current implementation · [Draft #52](https://github.com/margaryanlabs/Atelvian/pull/52)

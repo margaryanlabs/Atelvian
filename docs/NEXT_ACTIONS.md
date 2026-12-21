@@ -1,3 +1,7 @@
+# Resume P0 · #53
+
+Fetch feature/sovereign-p0-identity. Compare newer PRs with 72f660a and the [priority decision](COMMERCIAL_EXECUTION_PRIORITY.md). Next SOV-05 / 24A / 10 · replace manual manager provisioning in disposable GENESIS with owner-issued, expiring, revocable, identity-bound hotel access and audit. Check concurrent redemption, wrong account, tenant and role denial, immediate loss of authorization, and preserve G20–23. High reasoning for implementation, independent security review before deployment. Keep approved content onboarding, measured operator time, recovery and tariff gates open. Earlier “next” entries are history.
+
 # Resume from #52
 
 Fetch feature/sovereign-design-library and compare the exact draft head, CURRENT_STATE, TASK_REGISTRY and final DEVELOPMENT_LEDGER entries. Preserve #25 R06, #24 and the R07–09 evidence. Use High reasoning. Run npm run verify:release under Node 22 and CHROME_BIN=/usr/bin/chromium npm run verify:magnum:browser. Inspect GitHub Actions separately. Startup failures with zero jobs need repository runner or billing diagnostics before attributing a cause.
