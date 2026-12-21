@@ -7,9 +7,11 @@ export const staffCSS=websiteThemeCSS()+'\n'+await readFile(new URL('../public/f
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label)=>`<a href="${e(url)}">${e(label)}</a>`;
 const filter=(href,label,current,count)=>`<a href="${e(href)}"${current?' aria-current="page"':''}>${e(label)}${count===undefined?'':` <span>${count}</span>`}</a>`;
-const queues={all:'All tasks',waiting:'Unassigned',active:'Active',recovery:'Open follow-ups',history:'History'};
+const queues={all:'All tasks',waiting:'Unassigned',active:'Active',visits:'Housekeeping visits',recovery:'Open follow-ups',history:'History'};
 
 function controls(t,path,csrf,form){
+ if(t.missed)return '<p>Window passed. Contact reception to arrange a new visit.</p>';
+ if(t.early&&t.advance==='in_progress')return '<p>Refresh when the arrival window opens.</p>';
  const department=t.department==='maintenance'?'Maintenance':'Housekeeping';
  if(t.eligible!==undefined)return `<p class="eligibility">${department} · ${t.eligible} eligible ${t.eligible===1?'member':'members'}</p>`;
  if(t.choices){
@@ -21,7 +23,7 @@ function controls(t,path,csrf,form){
    <p>The incoming member must accept before starting.</p>
    ${form(path,csrf,'handoff',{taskId:t.id,version:t.version},'Hand over task',select+
     '<label class="handoff"><input type="checkbox" name="confirm" value="yes" required> I verified the incoming team member.</label>')}</details>`;
-  return form(path,csrf,'assign',{taskId:t.id,version:t.version},'Assign service',select);
+  return form(path,csrf,'assign',{taskId:t.id,version:t.version},t.visit?'Confirm visit and assign':'Assign service',select);
  }
  if(t.advance)return form(path,csrf,'advance',{taskId:t.id,version:t.version,status:t.advance},verbs[t.advance]);
  return '';
@@ -33,15 +35,19 @@ export function renderStaff(v,{csrf,form,studioAccess=false,teamEnabled=false,de
  const url=patch=>staffURL(id,{...v,page:1,...patch});
  const current=url({page:v.page});
  const group=Object.entries(queues).filter(([k])=>management||k!=='waiting').map(([k,label])=>
-  filter(url({queue:k}),label,queue===k,k==='recovery'?v.recoveries:v.totals[k])).join('');
+  filter(url({queue:k}),label,queue===k,k==='visits'?v.visits:k==='recovery'?v.recoveries:v.totals[k])).join('');
  const services=Object.entries({all:'All services',...kinds}).map(([k,label])=>filter(url({kind:k}),label,kind===k)).join('');
  const path=preview?'/studio/staff.css':'/team/staff.css';
  const scope=preview?'Staff preview':management?'Service coordination':'My assignments';
  const actions=v.rows.map((t,i)=>{
   const title='service-'+i;
-  const control=controls(t,current,csrf,form);
+  const cancel=t.cancel?form(current,csrf,'cancelVisit',{taskId:t.id,version:t.version},
+   t.status==='requested'?'Decline visit':'Cancel visit',
+   '<label class="handoff"><input type="checkbox" name="confirm" value="yes" required> Close this appointment and notify the guest in Live.</label>'):'';
+  const control=controls(t,current,csrf,form)+cancel;
   return `<article class="job ${t.group}" aria-labelledby="${title}">
-   <div class="subject">${t.recovery?'<p class="eyebrow">Guest follow-up</p>':''}<h2 id="${title}"><span>Room ${e(t.room)}</span>${kinds[t.kind]}</h2></div>
+   <div class="subject">${t.recovery?'<p class="eyebrow">Guest follow-up</p>':''}<h2 id="${title}"><span>Room ${e(t.room)}</span>${kinds[t.kind]}</h2>
+   ${t.window?`<p>${e(t.window)}</p>${t.guestCancelled?'<p>Cancelled by guest</p>':''}`:''}</div>
    <div class="state">${t.handedOver?'<p>Shift handoff</p>':''}${serviceProgress(t.status)||'<p>'+stages[t.status]+'</p>'}</div>
    ${control?`<div class="control">${control}</div>`:''}</article>`;
  }).join('');

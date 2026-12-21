@@ -94,3 +94,5 @@ footer{padding-block:2.5rem}
 .control summary{cursor:pointer;text-decoration:underline;text-underline-offset:.25em;padding:.7rem 0}
 .control .handoff{display:flex;gap:.6rem;align-items:center;font-size:.9rem}
 .control .handoff input{min-width:1.25rem;height:1.25rem;accent-color:var(--primary)}
+.control form+form,.control details+form{border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem}
+.control .handoff input{flex:none;width:44px;height:44px;margin:0}

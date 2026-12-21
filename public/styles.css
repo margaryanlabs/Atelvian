@@ -3409,3 +3409,7 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .stay-layout #live summary::after{content:"+";margin-left:.75rem}
 .stay-layout #live details[open] summary::after{content:"−"}
 .stay-layout #stay-connection:not([hidden]){background:#f7ecd5;color:#352716;padding:1rem;line-height:1.55}
+.stay-layout .visit{margin-top:1.4rem;border-top:1px solid #d8d4c6;padding-top:.65rem}
+.stay-layout .visit summary{display:list-item;min-height:48px;cursor:pointer;line-height:1.5;padding:.8rem 0}
+.stay-layout .visit select{min-width:0}
+.stay-layout .visit label{width:100%}

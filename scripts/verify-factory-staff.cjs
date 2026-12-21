@@ -389,6 +389,28 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
   const fresh=await reopen().execute(pass.token,{action:'guest.view'});
   assert.equal(fresh.requests.find(r=>r.id===follow.id).read,true);
   assert.equal(fresh.requests.find(r=>r.id===cleaning.id).rating,5);
+  await guest.goto(stay);
+  await guest.locator('#care summary').click();
+  await guest.selectOption('[name=slot]',{index:3});
+  await guestSnap.capture('visit-request');
+  await press(guest,'Request this time');
+  await guest.waitForURL(stay+'#live');
+  assert.match(await guest.innerText('#live'),/Awaiting hotel confirmation/);
+  await page.goto(team+'?queue=visits');
+  await page.selectOption('select',worker.userId);
+  await press(page,'Confirm visit and assign');
+  await guest.goto(stay);
+  assert.match(await guest.innerText('#inbox'),/Visit confirmed/);
+  await own.goto(team+'?queue=visits');
+  await press(own,'Accept task');
+  assert.match(await own.innerText('main'),/Refresh when the arrival window opens/);
+  await guest.reload();
+  await apply(guest,'unschedule');
+  await guest.waitForURL(stay+'#live');
+  assert.match(await guest.innerText('#live'),/You cancelled this visit/);
+  await own.reload();
+  assert.equal(await own.locator('.job').count(),0);
+  console.log('PASS · hotel-time visit, desk confirmation, worker acceptance, early entry guard and guest cancellation');
   await application.revokeSession(alternate.session.token);
   console.log('PASS · recovery, shift handoff, worker isolation, fresh acceptance and PULSE receipt');
  }

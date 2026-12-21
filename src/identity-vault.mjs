@@ -72,11 +72,14 @@ export function createIdentityVault(pool){
   if(action==='request'){if(!['cleaning','towels','maintenance'].includes(input.kind))deny();payload={kind:input.kind}}
   else if(action==='dnd'){if(typeof input.enabled!=='boolean'||!Number.isSafeInteger(input.version)||input.version<1||input.version>2147483647)deny();payload={enabled:input.enabled,version:input.version}}
   else if(action==='rate'){if(!Number.isInteger(input.rating)||input.rating<1||input.rating>5||!Number.isSafeInteger(input.version)||input.version<1||input.version>2147483647)deny();payload={taskId:id(input.taskId),rating:input.rating,version:input.version}}
-  else if(action==='read'||action==='recover'){
+  else if(action==='schedule'){
+   if(!Number.isSafeInteger(input.slot)||input.slot<=0||input.slot%1800)deny();
+   payload={slot:input.slot};
+  }else if(action==='read'||action==='recover'||action==='unschedule'){
    if(!Number.isSafeInteger(input.version)||input.version<1||input.version>2147483647)deny();
    payload={taskId:id(input.taskId),version:input.version};
   }else if(action!=='view')deny();
-  if(action==='read'||action==='recover'||action==='view')return call('SELECT atl_private.guest_pulse($1::text,$2::text,$3::jsonb) AS result',[h,action,JSON.stringify(payload)]);
+  if(['read','recover','view','schedule','unschedule'].includes(action))return call('SELECT atl_private.guest_pulse($1::text,$2::text,$3::jsonb) AS result',[h,action,JSON.stringify(payload)]);
   return call('SELECT atl_private.flow_guest($1::text,$2::text,$3::jsonb) AS result',[h,action,JSON.stringify(payload)])
  }
  function guestFact(raw,input={}){

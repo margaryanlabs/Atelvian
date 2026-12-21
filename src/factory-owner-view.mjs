@@ -33,7 +33,7 @@ function overview(v,url,publishing,team,deskEnabled){
  <h2>At the front desk</h2>
  <nav aria-label="Daily reservation shortcuts">${['arrivals','departures','balance'].map(k=>link(url('reservations',k),label[k]+' · '+v.counts[k])).join('')}</nav>
  <p>Confirmed reservations${v.rowCount===500?' among the latest 500 entries':''}. Unpaid balances cover all dates. Scheduled dates do not confirm physical check-in or departure.</p>
- ${team?'<nav aria-label="Hotel operations">'+(deskEnabled?link(team+'/reservations','Reservation desk')+link(team+'/rooms','Rooms and arrivals'):'')+link(team+'?queue=waiting','Assign waiting requests')+link(team+'?queue=active','Follow active service')+link(team+'?queue=recovery','Guest follow-ups')+link(team+'/concierge','Guest answers')+'</nav>':''}</section>
+ ${team?'<nav aria-label="Hotel operations">'+(deskEnabled?link(team+'/reservations','Reservation desk')+link(team+'/rooms','Rooms and arrivals'):'')+link(team+'?queue=waiting','Assign waiting requests')+link(team+'?queue=active','Follow active service')+link(team+'?queue=visits','Housekeeping visits')+link(team+'?queue=recovery','Guest follow-ups')+link(team+'/concierge','Guest answers')+'</nav>':''}</section>
  ${moneyBand(v)}
  ${v.rowCount?`<section class="attention"><div><h2>${n?n+' booking request'+(n===1?'':'s'):'Reservation review'}</h2>
  <p>${n?'Awaiting a decision in the reservation system.':'No pending requests in the current ledger window.'}</p></div>
