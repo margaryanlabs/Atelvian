@@ -1,3 +1,4 @@
+import {moduleControls} from './module-controls.mjs';
 import {timingBridge} from './factory-timing.mjs';
 import {hotelAccessBridge} from './hotel-access.mjs';
 import {originalLayouts} from './design-library.mjs';
@@ -77,6 +78,8 @@ export function createFoundationBridge(pool){
     UNION ALL SELECT atl_private.meridian_enroll($1::uuid)
     WHERE $2::integer IS NULL AND NOT EXISTS (SELECT 1 FROM enrolled)`,[id(p),input.version??null,guarded?new Date(input.expiresAt).toISOString():null,input.scope??'internal'],{recheck:guarded?input.recheck:null})
  }
- function billing(actor,p){return call(actor,'SELECT atl_private.meridian_get($1::uuid) AS result',[id(p)])}
- return Object.freeze({...timingBridge(call,id),access:hotelAccessBridge(call,id),onboard,projects,teamProperties,hotel,draft,growthHistory,save,design,enroll,billing,...siteHistoryBridge(call,id)})
+ function billing(actor,p){return call(actor,`SELECT b ||
+  CASE WHEN (b->>'version')::int>0 THEN jsonb_build_object('controls',atl_private.meridian_modules($1::uuid,b->>'plan'))
+   ELSE '{}'::jsonb END AS result FROM atl_private.meridian_get($1::uuid) b`,[id(p)])}
+ return Object.freeze({modules:moduleControls(call,id),...timingBridge(call,id),access:hotelAccessBridge(call,id),onboard,projects,teamProperties,hotel,draft,growthHistory,save,design,enroll,billing,...siteHistoryBridge(call,id)})
 }

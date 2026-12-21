@@ -116,6 +116,9 @@ async function exercise({id,db}){
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
   const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
+  if(process.argv[2]==='--module-pilot'){
+   return await require('./verify-module-controls.cjs')({pools,access,owner,other,manager,sql,propertyId,session,page,url});
+  }
   if(['--library-pilot','--journal-pilot'].includes(process.argv[2])){
    console.log('Focused SOV-08 Design Library · private V1');
    await issue(fixture.dir,300000);

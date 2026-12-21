@@ -45,6 +45,15 @@ insert into staff_sessions(token_hash,user_id,expires_at) values('${session}','$
 insert into commercial_founders(user_id) values('${b}');
 set local role atl_foundation_executor;
 set local atelvian.actor_id='${a}';
+do $$ begin perform atl_private.meridian_enroll('${hotel}'); end $$;
+set local role atl_commercial_executor;
+set local atelvian.actor_id='${b}';
+do $$ begin
+ perform atl_private.meridian_assign('${hotel}',0,'professional','trial',now()+interval '1 day','QA only');
+ perform atl_private.meridian_configure('${hotel}',0,1,array['operations'],null);
+end $$;
+set local role atl_foundation_executor;
+set local atelvian.actor_id='${a}';
 select atl_private.hotel_access_v1('issue','${hotel}','${b}','reception','${pending}') is not null;
 commit;`;
 
@@ -89,6 +98,7 @@ set local atelvian.actor_id='${staff}';
 select atl_private.bridge_projects()='[]'::jsonb and atl_private.bridge_draft('${hotel}') is null;
 set local atelvian.actor_id='${a}';
 select atl_private.bridge_draft('${hotel}')->>'collection'='signature' and atl_private.bridge_draft('${peer}') is null
+ and atl_private.meridian_settings('${hotel}')->'features'='["website","reservations"]'::jsonb
  and atl_private.hotel_access_v1('list','${hotel}',null,null,null)->'invitations'='[]'::jsonb;
 set local atelvian.actor_id='${b}';
 select atl_private.bridge_draft('${peer}')->>'collection'='alpine' and atl_private.bridge_draft('${hotel}') is null;
