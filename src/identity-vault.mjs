@@ -1,3 +1,4 @@
+import {pairingCode,pairingDigest} from './guest-pairing.mjs';
 import {randomBytes,createHash} from 'node:crypto';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const deny=()=>{throw Error('Access denied')};
@@ -37,6 +38,34 @@ export function createIdentityVault(pool){
   const r=await call('SELECT atl_private.vault_resolve_guest($1::text) AS result',[digest(token)]);
   if(!r)deny();return {stayId:id(r.stayId),propertyId:id(r.propertyId),expiresAt:new Date(r.expiresAt).getTime()}
  }
+ async function pairingIssue(actor,p,{stayId,previous}){
+  const code=pairingCode();
+  const expiry=await call('SELECT atl_private.vault_pairing_issue($1::uuid,$2::uuid,$3::text,$4::uuid) AS result',
+   [id(p),id(stayId),pairingDigest(code),previous===null?null:id(previous)],id(actor?.userId));
+  if(!expiry)deny();
+  return {code,expiresAt:new Date(expiry).getTime()};
+ }
+ async function redeemPairing(code,enabled){
+  if(typeof code!=='string'||!/^[A-Za-z0-9_-]{22}$/.test(code)||typeof enabled!=='function')deny();
+  const hash=pairingDigest(code);
+  // The property comes from the challenge. Recheck it against current private scope.
+  const p=await call('SELECT property_id AS result FROM atl_private.stay_pairings WHERE code_hash=$1::text',[hash]);
+  if(enabled(id(p))!==true)deny();
+  const token=randomBytes(32).toString('base64url');
+  const expiry=await call('SELECT atl_private.vault_pairing_redeem($1::uuid,$2::text,$3::text) AS result',[p,hash,digest(token)]);
+  if(!expiry)deny();
+  return {token,expiresAt:new Date(expiry).getTime()};
+ }
+ function accessStates(actor,p){
+  return call(`SELECT coalesce(jsonb_object_agg(s.id,jsonb_build_object(
+   'previous',last.id,'pending',coalesce(last.cancelled_at is null and last.redeemed_at is null and last.expires_at>now(),false),
+   'active',exists(select 1 from atl_private.stay_access a where a.stay_id=s.id and a.revoked_at is null and a.expires_at>now())
+  )),'{}'::jsonb) as result from atl_private.stays s
+  left join lateral (select id,cancelled_at,redeemed_at,expires_at from atl_private.stay_pairings
+   where stay_id=s.id order by issued_at desc limit 1) last on true
+  where s.property_id=$1::uuid and s.state='active' and s.ends_at>now()
+   and atl_private.has_role(s.org_id,s.property_id,array['owner','manager','reception'])`,[id(p)],id(actor?.userId));
+ }
  function revokeGuest(actor,p,s){return call('SELECT atl_private.vault_revoke_guest($1::uuid,$2::uuid) AS result',[id(p),id(s)],id(actor?.userId))}
  function guestAction(raw,action,input={}){
   const h=digest(raw);let payload={};
@@ -62,5 +91,5 @@ export function createIdentityVault(pool){
   }else if(!['catalog','orders','memory_read','memory_revoke'].includes(action))deny();
   return call('SELECT atl_private.aurora_guest($1::text,$2::text,$3::jsonb) AS result',[h,action,JSON.stringify(payload)])
  }
- return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,issueGuest,resolveGuest,revokeGuest,guestAction,guestFact,guestCommerce})
+ return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,pairingIssue,redeemPairing,accessStates,issueGuest,resolveGuest,revokeGuest,guestAction,guestFact,guestCommerce})
 }

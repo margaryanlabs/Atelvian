@@ -38,7 +38,7 @@ async function exercise({id,db}){
  const {fixtureProfile}=await import('./fixtures/genesis/profile.mjs');
  const root=await mkdtemp(join(tmpdir(),'genesis-db-'));
  const pools={};
- let browser,server,studio,unity;
+ let browser,server,studio,unity,account;
  try{
   const inboxEnabled=['--command-pilot','--information-pilot','--inbox-pilot','--handoff-pilot','--inquiry-pilot','--flagship-pilot'].includes(process.argv[2]);
   for(const role of ['identity','foundation','operations','commercial',...(inboxEnabled?['intake']:[]),...(process.argv[2]==='--flagship-pilot'?['budget']:[])]){
@@ -59,7 +59,7 @@ async function exercise({id,db}){
   if(['--onboarding','--flagship-pilot'].includes(process.argv[2])){
    return await require('./verify-onboarding.cjs')({pools,root,key,cert,fixtureProfile,sql});
   }
-  const app=createServer({unity:(req,res)=>unity(req,res),privateStudio:(req,res)=>studio(req,res)});
+  const app=createServer({account:(req,res)=>account(req,res),unity:(req,res)=>unity(req,res),privateStudio:(req,res)=>studio(req,res)});
   server=tls({key:await readFile(key),cert:await readFile(cert)},app.listeners('request')[0]);
   server.listen(0,'127.0.0.1');await once(server,'listening');
   const origin='https://127.0.0.1:'+server.address().port;
@@ -133,16 +133,21 @@ async function exercise({id,db}){
   await mkdir(join(releaseRoot,propertyId),{recursive:true,mode:0o700});
   const information=process.argv[2]==='--information-pilot';
   const factoryPublishing=createFactoryPublishing({root:releaseRoot,propertyIds:[propertyId],informationOnly:information?[propertyId]:[]});
+  const {createAccountHandler}=await import('../src/account-access.mjs');
+  const disabled=()=>{throw Error('No external accounts')};
+  account=createAccountHandler({application,cookies,origin,factoryPublishing,allowAttempt:(_,action)=>action==='guest',
+   provider:{password:disabled,google:disabled,exchange:disabled}});
   unity=createUnity({application,origin,factoryPublishing,resolveStaffSession:cookies.resolveStaffSession,resolveGuestSession:cookies.resolveGuestSession});
   const firstReview=structuredClone(fixture.review);
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
   async function verifyHospitality(){
-   const worker=await owner(),technician=await owner();
+   const worker=await owner(),technician=await owner(),reception=await owner();
+   await invite(reception,'reception');
    for(const [actor,role] of [[worker,'housekeeping'],[technician,'maintenance']]){
     await invite(actor,role);
    }
-   await require('./verify-factory-staff.cjs')({ownerContext:page.context(),application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url,reopen:()=>createPersistentApplication(pools)});
+   await require('./verify-factory-staff.cjs')({ownerContext:page.context(),application,session,manager,worker,technician,reception,other,propertyId,origin,browser,cookies,url,sql,reopen:()=>createPersistentApplication(pools)});
    return worker;
   }
   if(process.argv[2]==='--hospitality-pilot')return await verifyHospitality();
@@ -530,6 +535,9 @@ async function exercise({id,db}){
   assert.ok(totals(revenueBefore)>0);
   assert.equal(totals(revenueAfter),totals(revenueBefore));
   console.log('PASS · G17 · 501 additional requests leave confirmed totals intact beyond the 500-row owner preview');
+  // Start G21 with its own five-minute synthetic profile grant. The earlier
+  // viewport sweeps can outlast the initial invitation on a slow QA worker.
+  await issue(fixture.dir,300000);
   const oldRelease=await require('./verify-factory-publishing.cjs')({page:await page.context().newPage(),other,url,origin,get,save,
    property,fixture,firstReview,factoryProfiles});
   if(process.env.FACTORY_ACTIVATION_QA){

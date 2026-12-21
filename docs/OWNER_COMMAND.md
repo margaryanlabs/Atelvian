@@ -23,3 +23,22 @@ Views cover the latest 500 records, 12 per page. Completed stays are outside thi
 For disposable browser verification use `npm run verify:p0:browser -- activation-pilot hospitality-pilot`. The hospitality fixture now confirms through the browser before check-in. A second request competes for the same room and remains pending until the manager explicitly declines it. Run the information-only pilot for the independent access boundary.
 
 Synthetic [desk](sovereign-05/hospitality/reservation-desk-1440.jpg) · [mobile decision](sovereign-05/hospitality/reservation-desk-390.jpg) · [confirmed request](sovereign-05/hospitality/reservation-confirmed-390.jpg).
+
+## Rooms and arrivals
+
+SOV-11 / 12 / 13 · private candidate. From Hotel Command, the service queue or the reservation desk, open **Rooms and arrivals**. The route is `/team/{propertyId}/rooms`. The same private property list and information-only exclusions as the reservation desk apply. Use a staff session. The owner report and the public website stay read-only.
+
+| Step | Authorized user | Expected result |
+| --- | --- | --- |
+| Manage inventory | Owner or manager | Check the approved category, capacity and nightly base rate in hotel currency. Register each physical label against its category. The property room limit applies. Each new room requires inspection. |
+| New reservation request | Owner, manager or reception | Record a phone call or walk-in with dates and party size. Review the server quote on the reservation desk and record the full request reference in the hotel's authorized records. Confirmation allocates the nights. Only a repeated submission of the same form with the same details reuses that request. |
+| Arrivals today | Same three roles | Match the booking reference to the allocated room. Resolve active service and complete turnover. Mark the room ready only after physical inspection. Verify the guest against hotel records and enter departure time in the hotel's timezone. |
+| In house | Same three roles | Verify the guest in person for that stay before issuing a code. Ask the guest to open the sign-in form using the QR or displayed address on their own device. Show the code privately. Close the screen and refresh the room to check access. |
+| Revoke access | Same three roles | End current access and cancel any pending code. Reverify before replacement. The stay remains open. |
+| Departure and turnover | Same three roles, then housekeeping | On or after the local departure date, confirm departure. Early departure requires reconciliation outside this flow. Checkout closes the stay, ends access and creates a cleaning request. Assign the task, have housekeeping complete it, then inspect again. |
+
+The board groups 12 rooms per page. Today's arrivals use physical room nights, including a same-day arrival while the previous guest is still in house. Ready describes inspection status alone. Use the reservation decision to check available nights. The server checks the reviewed booking and room revisions, active services and every allocated night. Departure is derived from the hotel's local date and submitted time. A skipped local time is rejected. For a repeated clock hour PostgreSQL's timezone resolution applies. Verify any ambiguous departure with the hotel.
+
+Inventory approval and identity checks are human attestations. Never enter guest names, contact details, identity documents or credentials as room labels. No automatic import of public copy or GENESIS proposals. The [commercial rules](MERIDIAN.md) continue to gate new inventory and requests in commercial mode. Existing stay servicing remains available. There is no external delivery, PMS synchronization or payment action. Review the ledger and current room before retrying an uncertain result.
+
+[Mobile check-in](sovereign-05/hospitality/arrival-ready-390.jpg) · [Occupied room](sovereign-05/hospitality/arrival-occupied-1440.jpg) · [Guest entry](sovereign-05/hospitality/reception-entry-390.jpg) · [Access contract](VAULT.md#reception-pairing)

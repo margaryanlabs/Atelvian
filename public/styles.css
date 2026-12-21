@@ -3396,3 +3396,12 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .unity-workspace .unity-header .ga-link{display:inline-flex;align-items:center;min-height:48px;color:inherit}
 .unity-workspace .desk form{grid-template-columns:minmax(0,1fr)}
 .unity-workspace .desk select{width:100%;min-width:0;text-overflow:ellipsis}
+.unity-workspace .reception .room-tools{display:flex;flex-wrap:wrap;gap:0 1.6rem}
+.unity-workspace .reception input:not([type=checkbox]){min-width:0}
+.reception #inventory h2{margin-top:1.25em}
+.stay-entry .guest-code{display:block;background:#142e29;color:#fffaf2;padding:1rem;font:clamp(1rem,4.4vw,1.7rem)/1.6 monospace;user-select:all;overflow-wrap:anywhere}
+@media print{.stay-entry .guest-code{display:none}}
+.reception .unity-panel .stay-confirm{column-gap:.85rem;font-size:.94rem;line-height:1.45}
+.reception .stay-confirm input{margin:0}
+.reception .unity-panel summary{font-size:1rem}
+.reception .unity-panel>summary{font-size:1.15rem}

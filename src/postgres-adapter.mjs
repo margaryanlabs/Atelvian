@@ -19,8 +19,20 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
    throw e;
   }finally{client.release(discard)}
  }
- async function scalar(actor,sql,params,feature=null){
-  return transaction(actor,async c=>{if(commercialMode&&feature){const gate=await c.query('SELECT atl_private.meridian_require($1::uuid,$2::text) AS result',[params[0],feature]);if(gate.rows[0]?.result!==true)throw Error('Entitlement required')}const r=await c.query(sql,params);return r.rows[0]?.result??null})
+ async function scalar(actor,sql,params,feature=null,audit=null){
+  return transaction(actor,async c=>{
+   if(commercialMode&&feature){
+    const gate=await c.query('SELECT atl_private.meridian_require($1::uuid,$2::text) AS result',[params[0],feature]);
+    if(gate.rows[0]?.result!==true)throw Error('Entitlement required');
+   }
+   const r=await c.query(sql,params);
+   if(audit&&selectRole){
+    const log=await c.query(`INSERT INTO atl_private.audit_events(org_id,property_id,actor_id,action)
+     SELECT org_id,id,atl_private.actor_id(),$2 FROM atl_private.properties WHERE id=$1`,[params[0],audit]);
+    if(log.rowCount!==1)throw Error('Missing audit');
+   }
+   return r.rows[0]?.result??null;
+  });
  }
  function confirm(actor,p,b,v){return scalar(actor,'SELECT atl_private.confirm_reservation($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(b),version(v)])}
  function cancel(actor,p,b,v){return scalar(actor,'SELECT atl_private.cancel_unpaid_reservation($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(b),version(v)])}
@@ -28,17 +40,55 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
   if(typeof receiptId!=='string'||!receiptId.trim()||receiptId.trim().length>120||!Number.isSafeInteger(amount)||amount<=0)throw Error('Invalid receipt');
   return scalar(actor,'SELECT atl_private.record_cash($1::uuid,$2::uuid,$3::integer,$4::text,$5::bigint) AS result',[requireId(p),requireId(b),version(v),receiptId.trim(),amount])
  }
+ // Use the allocation for the hotel's current night, independently of the
+ // latest-500 reservation ledger. No guest identity or capability enters this read.
+ async function roomBoard(actor,p){
+  const board=await scalar(actor,`SELECT jsonb_build_object(
+   'propertyId',p.id,'name',p.name,'limit',p.room_count,'currency',p.currency,'timezone',p.timezone,
+   'today',local.day,'manage',atl_private.has_role(p.org_id,p.id,array['owner','manager']),
+   'types',coalesce((select jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'capacity',t.capacity,
+     'rate',t.base_rate) order by t.name,t.id) from atl_private.room_types t where t.property_id=p.id),'[]'),
+   'rooms',coalesce((select jsonb_agg(jsonb_build_object(
+     'id',r.id,'label',r.label,'typeId',r.room_type_id,'version',r.version,'status',r.readiness,
+     'busy',exists(select 1 from atl_private.service_tasks t where t.room_id=r.id and t.status in ('requested','assigned','accepted','in_progress')),
+     'arrival',case when b.id is not null and b.arrival=local.day and b.id is distinct from s.reservation_id
+      then jsonb_build_object('id',b.id,'version',b.version,'departure',b.departure,'guests',b.guests) end,
+     'stay',case when s.id is not null then jsonb_build_object('id',s.id,'bookingId',s.reservation_id,
+      'departure',existing.departure,'valid',s.ends_at>now(),'until',to_char(s.ends_at at time zone p.timezone,'YYYY-MM-DD HH24:MI')) end
+    ) order by r.label,r.id) from atl_private.rooms r
+    left join atl_private.room_nights n on n.room_id=r.id and n.night=local.day
+    left join atl_private.reservations b on b.id=n.reservation_id and b.status='confirmed'
+    left join atl_private.stays s on s.room_id=r.id and s.state='active'
+    left join atl_private.reservations existing on existing.id=s.reservation_id
+    where r.property_id=p.id),'[]')
+   ) AS result from atl_private.properties p
+   cross join lateral (select (now() at time zone p.timezone)::date as day) local
+   where p.id=$1::uuid and atl_private.has_role(p.org_id,p.id,array['owner','manager','reception'])`,[requireId(p)]);
+  if(!board||board.propertyId!==p)throw Error('Access denied');
+  return board;
+ }
+ function arrive(actor,p,{bookingId,roomId,version:roomVersion,bookingVersion,time}){
+  if(typeof time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error('Invalid departure time');
+  // Lock the reviewed reservation before deriving checkout. Reject skipped local times.
+  return scalar(actor,`WITH reviewed AS MATERIALIZED (
+    SELECT b.departure+$6::time AS wall,p.timezone AS zone
+    FROM atl_private.reservations b join atl_private.properties p on p.id=b.property_id
+    WHERE p.id=$1::uuid AND b.id=$2::uuid AND b.version=$5::integer FOR UPDATE OF b
+   ) SELECT atl_private.check_in_reserved_room($1::uuid,$2::uuid,$3::uuid,$4::integer,
+     (select wall at time zone zone from reviewed where (wall at time zone zone) at time zone zone=wall)) AS result`,
+   [requireId(p),requireId(bookingId),requireId(roomId),version(roomVersion),version(bookingVersion),time],null,'stay.checked_in');
+ }
  function checkIn(actor,p,b,room,v,endsAt){
   if(!Number.isSafeInteger(endsAt)||!Number.isFinite(new Date(endsAt).getTime()))throw Error('Invalid checkout');
   return scalar(actor,'SELECT atl_private.check_in_reserved_room($1::uuid,$2::uuid,$3::uuid,$4::integer,$5::timestamptz) AS result',[requireId(p),requireId(b),requireId(room),version(v),new Date(endsAt).toISOString()])
  }
- function checkOut(actor,p,b,v){return scalar(actor,'SELECT atl_private.check_out_reserved_room($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(b),version(v)])}
+ function checkOut(actor,p,b,v){return scalar(actor,'SELECT atl_private.check_out_reserved_room($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(b),version(v)],null,'stay.checked_out')}
  const label=(x,max)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw Error('Invalid text');return x.trim()};
  const bounded=(x,min,max)=>{if(!Number.isSafeInteger(x)||x<min||x>max)throw Error('Invalid number');return x};
  const date=x=>{if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x)||!Number.isFinite(Date.parse(x))||new Date(x).toISOString().slice(0,10)!==x)throw Error('Invalid date');return x};
- function addType(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_type($1::uuid,$2::text,$3::integer,$4::bigint) AS result',[requireId(p),label(i.name,100),bounded(i.capacity,1,20),bounded(i.baseRate,0,100000000)],'reservations')}
- function addRoom(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_room($1::uuid,$2::uuid,$3::text) AS result',[requireId(p),requireId(i.typeId),label(i.label,80)],'operations')}
- function inspect(a,p,i){return scalar(a,'SELECT atl_private.continuum_inspect($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(i.roomId),version(i.version)])}
+ function addType(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_type($1::uuid,$2::text,$3::integer,$4::bigint) AS result',[requireId(p),label(i.name,100),bounded(i.capacity,1,20),bounded(i.baseRate,0,100000000)],'reservations','room.category_added')}
+ function addRoom(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_room($1::uuid,$2::uuid,$3::text) AS result',[requireId(p),requireId(i.typeId),label(i.label,80)],'operations','room.registered')}
+ function inspect(a,p,i){return scalar(a,'SELECT atl_private.continuum_inspect($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(i.roomId),version(i.version)],null,'room.inspected')}
  function setRate(a,p,i){return scalar(a,'SELECT atl_private.continuum_set_rate($1::uuid,$2::uuid,$3::date,$4::bigint) AS result',[requireId(p),requireId(i.typeId),date(i.date),bounded(i.amount,0,100000000)],'reservations')}
  function request(a,p,i){
   const arrival=date(i.arrival),departure=date(i.departure),n=(Date.parse(departure)-Date.parse(arrival))/86400000,channel=i.channel??'unknown';
@@ -102,5 +152,5 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  function serviceActive(a,p,i){if(typeof i.active!=='boolean')throw Error('Invalid active flag');return scalar(a,'SELECT atl_private.aurora_active($1::uuid,$2::uuid,$3::integer,$4::boolean) AS result',[requireId(p),requireId(i.serviceId),version(i.version),i.active])}
  function orderTransition(a,p,i){if(!['accepted','declined','fulfilled','cancelled'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.aurora_transition($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.orderId),version(i.version),i.status])}
  function commerceReport(a,p){return scalar(a,'SELECT atl_private.aurora_report($1::uuid) AS result',[requireId(p)])}
- return Object.freeze({ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,serviceActive,orderTransition,commerceReport})
+ return Object.freeze({roomBoard,arrive,ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,serviceActive,orderTransition,commerceReport})
 }

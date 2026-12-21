@@ -53,6 +53,16 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'growth.history':(a,p)=>foundation.growthHistory(a,p),
   'site.save':(a,p,i)=>foundation.save(a,p,i.version,i.spec),
   'booking.type':(a,p,i)=>ops.addType(a,p,i),
+  'room.board':async(a,p)=>{
+   const board=await ops.roomBoard(a,p);
+   const states=board.rooms.some(r=>r.stay?.valid)?await vault.accessStates(a,p):{};
+   for(const room of board.rooms)if(room.stay?.valid){
+    const state=states?.[room.stay.id];
+    if(!state)throw Error('Refresh stay');
+    room.stay.access=state;
+   }
+   return board;
+  },
   'room.register':(a,p,i)=>ops.addRoom(a,p,i),
   'room.inspect':(a,p,i)=>ops.inspect(a,p,i),
   'booking.rate':(a,p,i)=>ops.setRate(a,p,i),
@@ -61,6 +71,8 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'booking.confirm':(a,p,i)=>ops.confirm(a,p,i.bookingId,i.version),
   'booking.cancel':(a,p,i)=>ops.cancel(a,p,i.bookingId,i.version),
   'booking.cash':(a,p,i)=>ops.cash(a,p,i.bookingId,i.version,i),
+  'stay.arrive':(a,p,i)=>ops.arrive(a,p,i),
+  'stay.pairing_issue':(a,p,i)=>vault.pairingIssue(a,p,i),
   'stay.checkin':(a,p,i)=>ops.checkIn(a,p,i.bookingId,i.roomId,i.version,i.endsAt),
   'stay.checkout':(a,p,i)=>ops.checkOut(a,p,i.bookingId,i.version),
   'task.assign':(a,p,i)=>ops.assignTask(a,p,i),
@@ -89,5 +101,5 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   return await actions[action](actor,propertyId,input)
  }
  const ownerHandoff=async(raw,p,decision,state,recheck)=>foundation.handoff(await vault.resolveStaff(raw),p,decision,state,recheck);
- return Object.freeze({settingsEnabled,...(inboxEnabled?{ownerHandoff}:{}),inboxEnabled,timingEnabled,accessEnabled,execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
+ return Object.freeze({settingsEnabled,...(inboxEnabled?{ownerHandoff}:{}),inboxEnabled,timingEnabled,accessEnabled,execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,redeemPairing:vault.redeemPairing,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
 }

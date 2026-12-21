@@ -44,3 +44,45 @@ test('account form pages support native same-origin POST without allowing opaque
  assert.equal(calls,0);
  assert.equal((await request('GET','/account/callback?code=invalid'))['Referrer-Policy'],undefined);
 });
+
+test('guest form enforces the private scope, budget, CSRF and single-field exchange without echoing credentials',async()=>{
+ const origin='https://studio.example',code='x'.repeat(22),now=Date.now();
+ const cookies=createSessionCookies({key:randomBytes(32).toString('base64url'),now:()=>now});
+ let allowed=true,enabled=false,attempts=0;
+ const handler=createAccountHandler({origin,now:()=>now,cookies,
+  application:{mode:'persistent_candidate',issueVerifiedActor(){},revokeSession(){},resolveGuest(){},
+   async redeemPairing(value,permitted){
+    attempts++;
+    if(value!==code||!permitted('hotel'))throw Error('Access denied');
+    return {token:raw,expiresAt:now+7200000};
+   }},
+  factoryPublishing:{reservationDesk:p=>p==='hotel'&&enabled},allowAttempt:(_,action)=>allowed&&action==='guest',
+  provider:{password(){},google(){},exchange(){}}});
+ async function request(method,body='',query=''){
+  const response={headers:{}};
+  await handler({method,url:'/account/guest'+query,headers:{host:'studio.example',origin,
+   cookie:cookies.set('form',{csrf},now+600000).split(';')[0],'content-type':'application/x-www-form-urlencoded'},
+   async *[Symbol.asyncIterator](){yield Buffer.from(body)}},{
+   setHeader(k,v){response.headers[k]=v},writeHead(status,h){response.status=status;Object.assign(response.headers,h)},
+   end(value){response.body=value}});
+  return response;
+ }
+ const body=new URLSearchParams({code,csrf}).toString();
+ assert.equal((await request('GET','','?code='+code)).status,400);
+ assert.equal((await request('POST',body+'&stayId=other')).status,403);
+ assert.equal((await request('POST',body+'&code='+code)).status,400);
+ assert.equal((await request('POST','code='+code)).status,403);
+ allowed=false;
+ assert.equal((await request('POST',body)).status,429);
+ assert.equal(attempts,0);
+ allowed=true;
+ assert.equal((await request('POST',body)).status,403);
+ enabled=true;
+ const result=await request('POST',body);
+ assert.equal(result.status,303);
+ assert.equal(result.headers.Location,'/stay');
+ const cookie=result.headers['Set-Cookie'][0];
+ assert.match(cookie,/Max-Age=3600/);
+ assert.equal(cookies.resolveGuestSession({headers:{cookie:cookie.split(';')[0]}}).raw,raw);
+ for(const value of [code,raw])assert.ok(!JSON.stringify(result).includes(value));
+});

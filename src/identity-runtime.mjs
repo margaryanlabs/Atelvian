@@ -28,7 +28,7 @@ export function composeIdentityRuntime({pools,createClient,supabaseUrl,publishab
  const leadIntake=presentationIntake(pools,origin,presentation);
  const application=createPersistentApplication(pools),cookies=createSessionCookies({key:sessionKey});
  const provider=createSupabaseIdentity({createClient,url:supabaseUrl,publishableKey,origin});
- const account=createAccountHandler({application,provider,cookies,origin,allowAttempt});
+ const account=createAccountHandler({application,provider,cookies,origin,allowAttempt,factoryPublishing});
  const privateStudio=createPrivateStudio({application,origin,teamEnabled:true,resolveSession:cookies.resolveStaffSession,newRequestId:randomUUID,growthEvidence,factoryProfiles,factoryIntake,factoryAdoption,factoryPublishing,inquiryRehearsals});
  const unity=createUnity({application,origin,factoryPublishing,resolveStaffSession:cookies.resolveStaffSession,resolveGuestSession:cookies.resolveGuestSession});
  // Do not mount internal bearer API on the public browser host.
