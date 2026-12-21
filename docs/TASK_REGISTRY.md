@@ -1,3 +1,13 @@
+## ACCELERATED COMMERCIAL EXECUTION · [Draft #90](https://github.com/margaryanlabs/Atelvian/pull/90)
+
+ALPHA · feature/sovereign-pulse-offline · code deba7dc9ae0778eb1e542554ad4311e250af66a4. The next documentation commit is the state checkpoint. All earlier plans, variants, IDs and unverified gates remain in effect.
+
+| Original scope | Private evidence | Remaining gates |
+| --- | --- | --- |
+| SOV-05 / 11 / 22 | #87 and activation pilot with withdrawn offer | Hotel approval and real data |
+| SOV-12 / 13 | #88–90, 032 and 033, hospitality pilot | Appointment scheduling, physical devices, opt-in transport |
+| SOV-24A / 26 | Room locks, worker reassignment, guest scope, no-store fallback, release suite | Shared review, retention, hosted checks |
+
 ## ALPHA · Accelerated commercial execution · [Draft #89](https://github.com/margaryanlabs/Atelvian/pull/89)
 
 SOV-11 / 12 / 13 · Guest recovery · feature/sovereign-guest-recovery · implementation 44e6437f1a02f22ccd854faa945fccd03ce238b3. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.
