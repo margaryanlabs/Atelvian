@@ -8,3 +8,7 @@ Distribution report counts confirmed bookings by arrival date [start,end), staff
 Publishing → Launch review displays a proposed Hotel record as escaped text for the authenticated owner. The existing HORIZON generator and field checks use the release destination, property name, city, country and a single approved international phone number where available. Check missing fields before requesting external review. The location narrative cannot supply a verified street address. No schema is injected into a public page. AI mentions, citations and indexing require independent observations.
 
 Run the disposable Factory verifier with --handoff-pilot for a multi-page hotel and --information-pilot for the restricted edition. The synthetic fixtures exercise independent owners, permission loss and 12 viewport sizes per review. No external submission, DNS change or paid call.
+
+## Check traveler questions
+
+In the regular Launch review, follow each question to the pages that show its approved profile section in the reviewed language. Rooms, directions, breakfast, checkout, services, phone and email use the actual section placement. A missing link means the review found no corresponding visible section. Verify the wording manually for completeness and accuracy. Free text is not mined for facts. A hidden phone is excluded from the proposed Hotel record. The restricted contacts-only edition keeps its separate single-page review and never shows the seven-question panel.
