@@ -368,3 +368,7 @@ feature/sovereign-p0-command-evidence · 378a087 from #75 b4d1d8f · implemented
 ### Accelerated 1 · SOV-05 G01/G06/G08/G09/G12/G19/G23 + SOV-16 · [#77](https://github.com/margaryanlabs/Atelvian/pull/77)
 
 ALPHA · feature/sovereign-accelerated-genesis de5514b from #76 7fc10d9. Implemented-private. Existing onboarding → optional six-page first draft → private G12. Approved G19 + MERIDIAN + G20 → independent G23 price and module fit checks. [Workflow and evidence](GENESIS_PROFILES.md#accelerated-creation-and-commercial-review--77). External operator, provider, domain, agreement and publication gates remain open. Continue Founder Command and CRM under the acceleration amendment, retaining the original registry.
+
+### Accelerated 2–3 · Founder Command and CRM · [Draft #78](https://github.com/margaryanlabs/Atelvian/pull/78)
+
+ALPHA · feature/sovereign-accelerated-command · 4f66f1a from #77 a0cb61f. [Work by stage](FOUNDER_SOVEREIGN.md#working-by-stage) connects aggregate decisions to receipt-specific queues, repeats, reviewed responses and owner handoffs. [Trial management](MERIDIAN.md#trial-management) adds bounded term history and guarded extensions. Implemented-private for this scope. Continue Hotel Command and Guest Intelligence. Independent acceptance, credentials, verified permissions, domain and paid launch remain gated.

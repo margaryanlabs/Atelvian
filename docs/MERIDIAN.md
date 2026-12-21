@@ -24,3 +24,7 @@ An enabled commercial founder opens Platform settings and supplies the enrolled 
 Module checkboxes restrict only the selected layer. The page shows inherited restrictions, dependencies, plan version and a maximum of 50 recent configuration events. Restore from the same layer or its empty baseline. Restoring settings adds an event and cannot change the term. The page reports included modules separately from term and role enforcement. Verify capacity and all commercial gates before activation.
 
 Use the isolated PostgreSQL harness with --settings-pilot and optional SETTINGS_QA for Chromium screenshots. Recheck --module-pilot as well. To roll back, suspend any trial requiring withdrawal and restore restrictions that should change through the proper layer. Then omit settingsEnabled to hide the controls. This preserves MERIDIAN enforcement, terms, audit and policy history.
+
+## Trial management
+
+Platform settings shows up to 20 recent term events for the specified property. Approval references stay private. To extend a current trial, obtain fresh documented approval, enter its UUID and a later end date within the allowed window, then confirm. The operator must verify the external approval independently. The transaction checks the current tier, expiry and configuration and rejects reuse of approval references for that property. An expired, suspended or paid term is ineligible. Reload a stale form and review the changes. Module restrictions stay in place. No billing, public access or delivery follows from an extension.
