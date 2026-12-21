@@ -312,3 +312,7 @@ feature/sovereign-p0-plan-settings · 6a9ab44 from #61 6a05fdd · implemented-pr
 ### P0 · G12 / G21 / SOV-08 / 23 · [Draft #63](https://github.com/margaryanlabs/Atelvian/pull/63)
 
 feature/sovereign-p0-inquiry · dfe4203 from #62 e9253fb · implemented-private in this scope. Private [inquiry rehearsal](GENESIS_PROFILES.md#g12-and-g21-private-inquiry-rehearsal) for explicitly selected fictional properties. Owner, current release, room, approved email and plan gates. No message or guest record. SOMI unchanged, real pilot still blocked on owner-approved scope. Extend the SOV-24 recovery exercise to cover post-snapshot withdrawal of CRM receipts, owner associations and trial suspension. Require approved recipient, delivery, retention and external pilot verification separately.
+
+### P0 · SOV-24 / 10 / 22 / 16 · [Draft #64](https://github.com/margaryanlabs/Atelvian/pull/64)
+
+feature/sovereign-p0-commercial-recovery · b496803 from #63 631ae40 · implemented-private in this scope. Two-cluster [commercial quarantine](RECOVERY.md#commercial-quarantine-after-023) includes receipt correction, post-snapshot withdrawal, owner unlink and suspension. Recovery script only. No live database change. Fix the observed Chromium 403 during native presentation form submission and trace the authorized Flagship request to CRM. Preserve exact Origin and the default intake-off behavior.
