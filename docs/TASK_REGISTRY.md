@@ -308,3 +308,7 @@ feature/sovereign-p0-handoff · 157e2f3 from #60 e943a5e · implemented-private 
 ### P0 · SOV-16 / 10 / 24A · [Draft #62](https://github.com/margaryanlabs/Atelvian/pull/62)
 
 feature/sovereign-p0-plan-settings · 6a9ab44 from #61 6a05fdd · implemented-private in this scope. 012 and 021 → [private settings](MERIDIAN.md#studio-plan-settings). Owners and platform can restrict modules and restore their layer. Managers read only. Confirmed trial assignment and suspension are manual. Legacy codes and catalogue offers remain separate. Continue private inquiry readiness for G12 / SOV-08 and SOV-23. Keep the hotel informational pending approved scope, do not modify SOMI or contact recipients. Review operator evidence, price and quota mapping, shared access and commercial enforcement separately.
+
+### P0 · G12 / G21 / SOV-08 / 23 · [Draft #63](https://github.com/margaryanlabs/Atelvian/pull/63)
+
+feature/sovereign-p0-inquiry · dfe4203 from #62 e9253fb · implemented-private in this scope. Private [inquiry rehearsal](GENESIS_PROFILES.md#g12-and-g21-private-inquiry-rehearsal) for explicitly selected fictional properties. Owner, current release, room, approved email and plan gates. No message or guest record. SOMI unchanged, real pilot still blocked on owner-approved scope. Extend the SOV-24 recovery exercise to cover post-snapshot withdrawal of CRM receipts, owner associations and trial suspension. Require approved recipient, delivery, retention and external pilot verification separately.
