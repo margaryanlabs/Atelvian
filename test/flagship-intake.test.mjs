@@ -6,17 +6,19 @@ import {createLeadIntake} from '../src/lead-intake.mjs';
 import {createServer} from '../src/server.mjs';
 
 const origin='https://private.example.invalid';
-const options={allowRequest:()=>true,privacyPage:()=>'<p>Local test only</p>',privacyApproved:true};
+const options={attemptsPerMinute:10,allowRequest:()=>true,privacyPage:()=>'<p>Local test only</p>',privacyApproved:true};
 
 test('identity runtime keeps presentation intake independent and requires dedicated credentials and review',()=>{
  const pool=()=>({connect(){assert.fail('No connection during composition')}});
- const pools={inboxEnabled:true,intakePool:pool(),identityPool:pool(),operationsPool:pool(),foundationPool:pool(),commercialPool:pool()};
+ const pools={budgetPool:pool(),inboxEnabled:true,intakePool:pool(),identityPool:pool(),operationsPool:pool(),foundationPool:pool(),commercialPool:pool()};
  assert.equal(presentationIntake(pools,origin,null),null);
  const intake=presentationIntake(pools,origin,options);
  assert.equal(intake.origin,origin);
  for(const key of ['commercialPool','identityPool','operationsPool','foundationPool'])
   assert.throws(()=>presentationIntake({...pools,intakePool:pools[key]},origin,options));
- for(const patch of [{inboxEnabled:false},{intakePool:null},{commercialPool:null}])
+ for(const key of ['intakePool','commercialPool','identityPool','operationsPool','foundationPool'])
+  assert.throws(()=>presentationIntake({...pools,budgetPool:pools[key]},origin,options));
+ for(const patch of [{budgetPool:null},{inboxEnabled:false},{intakePool:null},{commercialPool:null}])
   assert.throws(()=>presentationIntake({...pools,...patch},origin,options));
  for(const patch of [{privacyApproved:false},{privacyPage:null},{allowRequest:null}])
   assert.throws(()=>presentationIntake(pools,origin,{...options,...patch}));

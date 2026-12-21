@@ -82,7 +82,7 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile,sql
   }
   await login('pending@example.invalid',false);
   if(process.argv[2]==='--flagship-pilot'){
-   return await require('./verify-flagship-intake.cjs')({mount,login,browser,origin,sql});
+   return await require('./verify-flagship-intake.cjs')({mount,login,browser,origin,sql,pools});
   }
   for(const [name,city,country,currency,timezone,collection,roomCount] of examples){
    const {page,user}=await login(collection+'@example.invalid');

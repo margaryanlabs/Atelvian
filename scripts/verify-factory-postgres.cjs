@@ -41,7 +41,7 @@ async function exercise({id,db}){
  let browser,server,studio,unity;
  try{
   const inboxEnabled=['--command-pilot','--information-pilot','--inbox-pilot','--handoff-pilot','--inquiry-pilot','--flagship-pilot'].includes(process.argv[2]);
-  for(const role of ['identity','foundation','operations','commercial',...(inboxEnabled?['intake']:[])]){
+  for(const role of ['identity','foundation','operations','commercial',...(inboxEnabled?['intake']:[]),...(process.argv[2]==='--flagship-pilot'?['budget']:[])]){
    const user='qa_factory_'+role;
    execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
     input:`CREATE ROLE ${user} LOGIN NOINHERIT NOBYPASSRLS; GRANT atl_${role}_executor TO ${user};`});
