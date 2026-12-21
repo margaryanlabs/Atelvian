@@ -89,7 +89,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await write('studio-offer',offer);
  await page.reload();
  assert.match(await panel.innerText(),/Presentation linked/);
- await crm('founder.presentation_transition',request,{version:2,state:'withdrawn'});
+ await crm('founder.withdraw.v1',request,{version:2,evidence:randomUUID()});
  await page.reload();
  assert.match(await panel.innerText(),/Link suspended/);
  await fields.locator('[name=confirm]').check();

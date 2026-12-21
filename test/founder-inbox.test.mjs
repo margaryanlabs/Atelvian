@@ -90,3 +90,36 @@ test('review forms reject forged keys and replay and redirect only to the receip
  assert.equal(await handle({}),'/studio/inbox?request='+request);
  assert.equal(await handle({}),409);
 });
+
+test('consent withdrawal uses a separate evidence-bound action, never the generic state form',async()=>{
+ const evidence=randomUUID();
+ const form={csrf:'test',request,version:'2',confirm:'yes',state:'withdrawn',evidence};
+ let calls=0;
+ const post=patch=>inboxRequest({params:new URLSearchParams(),csrf:'test',res:{setHeader(){}},
+  isId:id=>[request,evidence].includes(id),failure:s=>s,redirect:url=>url,form:{...form,...patch},
+  call:async(action,id,value)=>{
+   assert.equal(action,'founder.withdraw.v1');
+   assert.equal(id,request);
+   assert.deepEqual(value,{version:2,evidence});
+   if(calls++)throw Object.assign(Error('duplicate'),{code:'23505'});
+   return {requestId:id,state:'withdrawn',version:3};
+  }});
+ for(const patch of [{confirm:'no'},{evidence:''},{evidence:request},{actor:'admin'},{csrf:'wrong'},{state:'closed'}])
+  assert.equal(await post(patch),400);
+ assert.equal(calls,0);
+ assert.equal(await post({}),'/studio/inbox');
+ assert.equal(await post({}),400);
+ const rows=[{...data.rows[0],state:'closed'}];
+ assert.match(renderInbox({...data,rows},{request},'test'),/Withdrawal evidence ID/);
+ assert.doesNotMatch(renderInbox({...data,rows},{},'test'),/Withdrawal evidence ID/);
+});
+
+test('withdrawal contract rejects contact data and invalid or reused receipt identifiers before SQL',async()=>{
+ const {createCommercialBridge}=await import('../src/commercial-bridge.mjs');
+ const bridge=createCommercialBridge({connect(){assert.fail('Malformed request reached the pool')}});
+ const valid={version:1,evidence:randomUUID()};
+ for(const patch of [{version:0},{version:'1'},{version:2147483647},{contact:'email'},{evidence:request.toUpperCase()},
+  {evidence:'00000000-0000-0000-0000-000000000000'},{evidence:'qa@example.invalid'}]){
+  assert.throws(()=>bridge.withdraw({userId:randomUUID()},request,{...valid,...patch}),/Invalid withdrawal|Access denied/);
+ }
+});

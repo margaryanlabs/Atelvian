@@ -38,7 +38,7 @@ textarea{margin-top:.5rem;display:block;background:var(--paper);padding:1rem;wid
 .review{margin-top:1.5rem;padding:clamp(1rem,3vw,2rem);background:var(--paper)}
 .review h3{margin:.5rem 0;font:normal 1.75rem Georgia,serif}
 .review details{margin-top:.75rem}
-.review label:not(.agree){display:block;flex:1 1 18rem;min-width:0}
-.review input:not([type=checkbox]),.review select{display:block;width:100%;padding:.75rem;margin-top:.3rem;height:auto;border:1px solid var(--rule);color:var(--ink);background:#fffefa;font:1rem Arial,sans-serif}
-.review input[type=checkbox]{flex:none}
-.review .agree{flex:1 1 25rem}
+:is(.review,.withdrawal) label:not(.agree){display:block;flex:1 1 18rem;min-width:0}
+:is(.review,.withdrawal) input:not([type=checkbox]),.review select{display:block;width:100%;padding:.75rem;margin-top:.3rem;height:auto;border:1px solid var(--rule);color:var(--ink);background:#fffefa;font:1rem Arial,sans-serif}
+:is(.review,.withdrawal) input[type=checkbox]{flex:none}
+:is(.review,.withdrawal) .agree{flex:1 1 25rem}

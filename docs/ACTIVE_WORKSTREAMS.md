@@ -109,3 +109,5 @@
 - ALPHA · SOV-02 / 10 / 22 / 24 · feature/sovereign-p0-flagship-intake from #64. Single writer for request form referrer policy, explicit intake composition and local end-to-end receipt evidence. No public intake activation.
 
 - ALPHA · #65 saved · feature/sovereign-p0-flagship-intake · 3d2709c61e8a93ec718f01b389a1e92142a94caf from #64 df4d6ff. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · feature/sovereign-p0-consent from #65 2ba1805 · private receipt withdrawal, restricted field clearing and disposable SQL/browser evidence. One writer, no real data or activation.
