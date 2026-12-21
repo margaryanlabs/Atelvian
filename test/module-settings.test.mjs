@@ -51,3 +51,14 @@ test('forged manager POST fails before a settings read or change',async()=>{
   id,platform:false,form,params:new URLSearchParams(),csrf:'test',failure:code=>code,res:{setHeader(){}},isId:()=>true});
  assert.equal(result,403);
 });
+
+test('trial extensions lock the existing plan, require a later deadline and preserve restrictions',()=>{
+ const extend={...form,operation:'extend',until:'2027-01-01',evidence:randomUUID()};
+ const decide=(patch={},term=data.term)=>settingsDecision({...extend,...patch},{...data,term},'platform',now);
+ assert.deepEqual(decide(),{state:'trial',plan:'professional',expiresAt:Date.parse('2027-01-01'),
+  expectedVersion:1,extendPolicy:2,evidenceRef:extend.evidence});
+ for(const patch of [{plan:'starter'},{plan:'professional'},{until:'2026-12-28'},{until:'2026-12-24'},
+  {until:'2028-01-01'},{evidence:'invalid'},{confirm:'no'},{version:'1'}])assert.equal(decide(patch),null);
+ for(const state of ['expired','active','suspended','preview'])assert.equal(decide({},{...data.term,state}),null);
+ assert.equal(settingsDecision(extend,data,'hotel',now),null);
+});

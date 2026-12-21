@@ -29,6 +29,12 @@ function reason(data,key){
 
 function trial(data,action,fields){
  if(data.term.state==='trial')return `<section><h2>Trial controls</h2>
+ <details class="extension"><summary>Extend this trial</summary>
+ <p>Keep the existing plan and restrictions. Verify the new end date with the owner. The revised term requires a new activation review.</p>
+ <form action="${action}" method="post">${fields}${hidden('operation','extend')}
+ <label>New end date · 00:00 UTC<input required type="date" name="until"></label>
+ <label>Approval reference (UUID)<input name="evidence" type="text" required maxlength="36" autocomplete="off"></label>
+ ${confirm('The owner approved this extension.')}<button>Extend trial</button></form></details>
  <p>Suspending the trial blocks new operations gated by this term. Existing stays remain accessible. Resuming requires a separate platform decision.</p>
  <form class="trial" action="${action}" method="post">${fields}${hidden('operation','suspend')}
  <label>Approval reference (UUID)<input type="text" name="evidence" required maxlength="36" autocomplete="off"></label>
@@ -60,6 +66,10 @@ export function renderSettings({id,layer,data,csrf,name,writable}){
  <div><dt>Term · ${e(term.state)}</dt><dd>${expiry}</dd></div>
  <div><dt>Room limit</dt><dd>${term.rooms||'Preview'}</dd></div></dl>
  ${platform?trial(data,action,fields):''}
+ ${platform&&data.termHistory?.length?`<section><h2>Plan history</h2>
+ <p>Up to 20 decisions, newest first. Dates are in UTC. No payment is implied.</p>
+ <ol>${data.termHistory.map(entry=>`<li>V${e(entry.version)} · ${e(plans[entry.plan])} · ${e(entry.state)} ·
+ ${e(new Date(entry.created_at).toISOString().slice(0,10))} to ${e(new Date(entry.expires_at).toISOString().slice(0,10))}</li>`).join('')}</ol></section>`:''}
  <section><h2>Module settings</h2><p>Configuration V${version}. Access also requires a valid term, capacity and the right role.
  Commerce depends on Operations. Growth Intelligence depends on Website.</p>
  <p>Hotel restrictions · ${list(data.hotel)}<br>Platform restrictions · ${list(data.platform)}</p>
@@ -77,7 +87,7 @@ export function settingsDecision(form,data,layer,now=Date.now()){
  const {version,planVersion,confirm,operation}=form;
  const exact=keys=>Object.keys(form).every(k=>['csrf','version','planVersion','confirm','operation',...keys].includes(k));
  if(confirm!=='yes'||version!==String(data.version)||planVersion!==String(data.planVersion))return null;
- if(['trial','suspend'].includes(operation)){
+ if(['trial','suspend','extend'].includes(operation)){
   const {plan,until,evidence}=form;
   if(layer!=='platform'||!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(evidence)||!/[a-f1-9]/i.test(evidence))return null;
   if(operation==='suspend'){
@@ -85,11 +95,20 @@ export function settingsDecision(form,data,layer,now=Date.now()){
    if(!exact(['evidence'])||data.term.state!=='trial'||!(expiresAt>now))return null;
    return {expectedVersion:data.planVersion,state:'suspended',plan:data.term.plan,expiresAt,evidenceRef:evidence};
   }
-  if(data.planVersion!==0||!exact(['plan','until','evidence'])||!Object.hasOwn(data.trials,plan)||!/^\d{4}-\d\d-\d\d$/.test(until))return null;
+  const extending=operation==='extend';
+  if(extending){
+   if(data.term.state!=='trial'||!data.planVersion||!exact(['until','evidence'])||!Object.hasOwn(data.trials,data.term.plan))return null;
+  }else if(data.planVersion!==0||!exact(['plan','until','evidence'])||!Object.hasOwn(data.trials,plan))return null;
+  if(!/^\d{4}-\d\d-\d\d$/.test(until))return null;
   const expiresAt=Date.parse(until+'T00:00:00Z');
   if(!Number.isFinite(expiresAt)||new Date(expiresAt).toISOString().slice(0,10)!==until||
     expiresAt<=now||expiresAt>now+366*86400000)return null;
-  return {expectedVersion:0,state:'trial',plan,expiresAt,evidenceRef:evidence};
+  if(extending){
+   const prior=Date.parse(data.term.expiresAt);
+   if(!(prior>now&&prior<expiresAt))return null;
+  }
+  return {expectedVersion:data.planVersion,state:'trial',plan:extending?data.term.plan:plan,expiresAt,evidenceRef:evidence,
+   ...(extending?{extendPolicy:data.version}:{})};
  }
  if(!data.planVersion)return null;
  const decision={expectedVersion:data.version,planVersion:data.planVersion,confirm:true};

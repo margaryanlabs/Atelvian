@@ -158,3 +158,7 @@
 - Accelerated 1 · SOV-05 / 16 · feature/sovereign-accelerated-genesis from #76 7fc10d9. GENESIS website creation and G19–G23 commercial review. Reuse private profiles and MERIDIAN.
 
 - #77 saved · ALPHA · feature/sovereign-accelerated-genesis · de5514b from #76 7fc10d9. Resume from the handoff commit on this branch.
+
+- Accelerated 2–3 · SOV-10 / 22 · feature/sovereign-accelerated-command from #77 a0cb61f. Command to CRM and term operations on existing authorized reads only.
+
+- #78 saved · ALPHA · feature/sovereign-accelerated-command · 4f66f1a from #77 a0cb61f. Resume from the handoff commit on this branch.

@@ -79,6 +79,15 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.equal((await post()).status(),409);
  const row=await record();
  assert.ok(row.review.decision.linked);
+ const handoffs=()=>crm('founder.inbox.v1',null,{view:'handoffs'});
+ assert.deepEqual((await handoffs()).rows.map(r=>r.request_id),[request]);
+ await founder.page.goto(origin+'/studio/command');
+ await founder.page.getByRole('link',{name:/Owner decisions/}).click();
+ await founder.page.waitForURL('**/inbox?view=handoffs');
+ await founder.page.locator('article a').click();
+ await founder.page.waitForURL('**/inbox?request='+request);
+ assert.match(await founder.page.innerText('main'),/Owner linked/);
+ assert.ok(!(await founder.page.content()).includes(property.id));
  assert.doesNotMatch(JSON.stringify(row),/example.org|scope|release|studio|USD/);
  assert.ok(!JSON.stringify(row).includes(property.id));
  for(const href of await panel.locator('a').evaluateAll(links=>links.map(a=>a.href))){
@@ -98,6 +107,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.match(await panel.innerText(),/Link suspended/);
  assert.equal(await panel.locator('a').count(),0);
  assert.equal((await record()).held,true);
+ assert.equal((await handoffs()).total,0);
  await crm('founder.withdraw.v1',request,{version:2,evidence:randomUUID()});
  await page.reload();
  assert.match(await panel.innerText(),/Link suspended/);

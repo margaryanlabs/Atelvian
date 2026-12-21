@@ -149,3 +149,14 @@ test('a held request shows history and closure without stale approvals or a new 
   assert.doesNotMatch(html,/textarea|Qualify request|Tbilisi|name="hold"/);
  }
 });
+test('work queues keep contact data out of links and accept only named stages',()=>{
+ const read=inboxBridge((a,sql,args)=>args,x=>x);
+ for(const view of ['qualify','verify','reviewed','replies','holds','handoffs']){
+  assert.deepEqual(read({},{view,page:2}),[null,view,12]);
+  assert.throws(()=>read({},{view,request}));
+  const page=renderInbox({...data,total:13},{view},'unused');
+  assert.ok(page.includes('view='+view+'&amp;page=2'));
+  assert.doesNotMatch(page,/example.org|Do not disclose|<form|unused/);
+ }
+ for(const view of ['constructor','__proto__','email',['holds'],{},null])assert.throws(()=>read({},{view}));
+});

@@ -112,3 +112,11 @@ The opt-in Studio overview reads founder.command.v2 using the same commercial au
 Reviewed counts only qualified requests with a current property check outside Armenia and no mailbox restriction. The hold count includes every qualified request on hold and may overlap pending or excluded requests. Sent, delivered and response count distinct reviewed receipts with independent attestations for the latest review. Multiple channels and multiple approved drafts on one receipt cannot increase a given count above one. A response requires a reported send and does not establish delivery. Approval alone cannot move these counts.
 
 This is a snapshot of current cases. A check change, closure, withdrawal or hold can reduce counts even when historical evidence is retained. Do not use these figures as lifetime totals, revenue or permission to contact. Rehearse command-pilot on disposable data. Disable the inbox if the evidence projection cannot be reviewed.
+
+## Working by stage
+
+From Commercial overview choose Awaiting qualification, Verify properties, Reviewed requests, Responses received, Owner decisions or Contact holds. Stage totals count receipts. A hold can overlap another stage. The inbox filters before grouping and opens the selected request first so repeat enquiries keep their own evidence. Multiple response channels for one active review contribute one receipt. Owner decisions retain historical context. Always review the individual consent, country, hold and withdrawal before contact. No automatic sending or enrolment.
+
+The founder can also open Platform settings with a property ID obtained separately. See [trial management](MERIDIAN.md#trial-management). No property directory is exposed.
+
+Synthetic [overview](sovereign-10/work/command-1440.jpg) · [mobile](sovereign-10/work/command-390.jpg) · [queue](sovereign-10/work/queue-1440.jpg) · [mobile queue](sovereign-10/work/queue-390.jpg).

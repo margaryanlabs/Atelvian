@@ -1,3 +1,4 @@
+import {queues} from './founder-inbox.mjs';
 // One snapshot on the existing founder-only executor. No guest data,
 // recipient fields, property IDs, evidence IDs or billing assumptions.
 const contactCounts=`
@@ -88,6 +89,11 @@ export function renderCommand({at,requests:r,terms:t,contact:c},settings=false){
  <h1>Commercial overview</h1>
  <nav aria-label="Founder workspace"><a href="/studio/inbox">Presentation inbox</a>
  <a href="/studio/inbox?view=repeats">Repeat enquiries</a>${settings?'<a href="/studio/platform">Platform settings</a>':''}</nav>
+ <section class="next-actions"><h2>Work by stage</h2>
+ <div>${Object.entries(queues).map(([key,name])=>{
+  const size={qualify:r.received,verify:r.unchecked,reviewed:c?.checked,replies:c?.response,holds:c?.held}[key];
+  return `<a href="/studio/inbox?view=${key}"><span>${name}</span><strong>${size===undefined?'Review':count(size)} →</strong></a>`;
+ }).join('')}</div><p>Each stage lists individual requests. Holds can overlap other stages. Owner decisions include removed and expired links.</p></section>
  <div class="brief"><section><p class="kicker">Presentation requests</p>
  <h2>${count(open)} open</h2>
  <p>${count(r.recent)} received in the last seven days. Each request counts once, including repeats. Withdrawn requests are excluded.</p>
