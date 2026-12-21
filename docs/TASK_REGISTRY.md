@@ -332,3 +332,7 @@ feature/sovereign-p0-webkit · ae04de46b71293f9d9a55548e6a669c58f44c4d4 from #66
 ### P0 · SOV-23 / 05 · G21 · [Draft #68](https://github.com/margaryanlabs/Atelvian/pull/68)
 
 feature/sovereign-p0-information · 5e620d151b5594f4cd8c3a5ea139bd6d942c7fae from #67 24a23af · implemented-private in this scope. User confirmed SOMI [information and contacts only](sovereign-23/information/). New private projection requires fresh approval, server selection, both reviewed contacts and scoped images. Revoke before changing mode. Prior inquiry, reservation, payment and delivery work stays deferred for SOMI. No real tenant bound, no Somiinn changes. Complete the scoped Founder Command overview from real receipt and plan states without inferring payment or delivery. Verify actual pilot contact and media rights, operator time and owner acceptance separately.
+
+### P0 · SOV-10 / 16 / 22 · [Draft #69](https://github.com/margaryanlabs/Atelvian/pull/69)
+
+feature/sovereign-p0-command · 33ecddd1f060dd1eb4f05204c1ee0476d6520891 from #68 cbb6c4f · implemented-private in this scope. [Founder Command](sovereign-10/command/) at /studio/command. Founder-only aggregate of non-withdrawn receipt states, reviews, AM exclusions and effective plan deadlines. No customer identifiers, payment or delivery estimates. Disable inboxEnabled to remove access. Add durable cross-worker budget enforcement for opt-in presentation intake while retaining independent source protection. Review grants and operating thresholds before real use.
