@@ -174,3 +174,5 @@
 - ALPHA · feature/sovereign-accelerated-front-desk from #80 714a9ea · Hotel Command reservation UI via existing CONTINUUM operations. No schema or provider changes.
 
 - #81 saved · ALPHA · feature/sovereign-accelerated-front-desk · 16e66cc from #80 714a9ea. Resume from the handoff commit on this branch.
+
+- ALPHA · SOV-11/12/13/24A · feature/sovereign-accelerated-arrivals from #81 dee10b30aeff4e7eb145bb7f0c63e58e5be74888. UNITY rooms and arrivals, CONTINUUM reads, VAULT pairing, account exchange and disposable acceptance. Shared SQL and access contracts require OMEGA review. #81 allocated nights but scripts/verify-factory-staff.cjs still injected the stay and cookie. Reuse the inspection, stay, account, QR and service contracts. No SOMI changes.

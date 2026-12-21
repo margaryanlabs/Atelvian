@@ -1,3 +1,4 @@
+import {page,link} from './unity-html.mjs';
 import {randomBytes} from 'node:crypto';
 import {selectedCollection,collectionFromQuery,collectionPath} from './private-world.mjs';
 import {royalePhoto,royaleDirection} from './collections-royale.mjs';
@@ -11,13 +12,17 @@ function login(csrf,register=false,collection=null){
  const action=register?'register':'login';
  return shell(register?'Create your account.':'Welcome back.', '<p>Access your private hotel projects and team workspaces.</p>'+(collection?'<p class="identity-selection">Selected design: '+e(collection)+'</p>':'')+form('google',csrf,'Continue with Google')+'<div class="identity-separator">or continue with email</div>'+form(action,csrf,register?'Create account':'Sign in','<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="'+(register?'new-password':'current-password')+'"></label>')+'<p><a class="ga-link" href="'+e(collectionPath(register?'/account/login':'/account/register',collection))+'">'+(register?'Already registered? Sign in':'New to ATELVIAN? Create an account')+'</a></p>',collection);
 }
-export function createAccountHandler({application,provider,cookies,origin,allowAttempt,now=Date.now}={}){
+export function createAccountHandler({application,provider,cookies,origin,allowAttempt,factoryPublishing=null,now=Date.now}={}){
  if(application?.mode!=='persistent_candidate'||typeof application.issueVerifiedActor!=='function'||typeof application.revokeSession!=='function'||typeof application.resolveGuest!=='function'||!['password','google','exchange'].every(k=>typeof provider?.[k]==='function')||typeof cookies?.set!=='function'||typeof allowAttempt!=='function')throw Error('Identity dependencies required');
  const u=new URL(origin);if(u.protocol!=='https:'||u.origin!==origin)throw Error('HTTPS origin required');
  return async function handle(req,res){
   const send=(status,body,extra=[])=>{if(extra.length)res.setHeader('Set-Cookie',extra);res.writeHead(status,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(body)};
   const redirect=(path,extra=[])=>{if(extra.length)res.setHeader('Set-Cookie',extra);res.writeHead(303,{Location:path,'Cache-Control':'no-store'});res.end()};
-  const fail=(status=403,clear=[])=>send(status,shell('Access unavailable.','<p>Return to sign in and try again. If you are a hotel guest, contact reception.</p><a class="ga-link" href="/account/login">Sign in ↗</a>'),clear);
+  const fail=(status=403,clear=[])=>req.url?.split('?')[0]==='/account/guest'
+   ?send(status,page('Guest access',`<div class="stay-layout"><h1>Check your code.</h1>
+    <p>${status===429?'Please wait before trying again.':'Ask reception for a fresh code if yours has expired or has already been used.'}</p>
+    ${link('/account/guest','Return to guest access')}</div>`,true),clear)
+   :send(status,shell('Access unavailable.','<p>Return to sign in and try again. If you are a hotel guest, contact reception.</p><a class="ga-link" href="/account/login">Sign in ↗</a>'),clear);
   if(req.headers.host!==u.host||req.headers['sec-fetch-site']==='cross-site'&&req.method!=='GET')return fail();
   const parsed=new URL(req.url,origin),path=parsed.pathname;
   async function establish(actor,collection=null){
@@ -39,7 +44,14 @@ export function createAccountHandler({application,provider,cookies,origin,allowA
      // Keep callback URLs private and never relax the exact POST origin check.
      res.setHeader('Referrer-Policy','same-origin');
      const collection=collectionFromQuery(parsed.searchParams),csrf=token(),cookie=cookies.set('form',{csrf,collection},now()+600000);
-     if(path==='/account/guest')return send(200,shell('Welcome to your stay.','<p>Enter the private access code provided by reception. A permanent room QR does not contain your stay credential.</p>'+form('guest',csrf,'Open my stay','<label>Private access code<input name="code" required maxlength="43" autocomplete="off" spellcheck="false"></label>')),[cookie]);
+     if(path==='/account/guest'){
+      if(parsed.search)return fail(400);
+      const entry=form('guest',csrf,'Open my stay','<label>Private access code<input name="code" required autocapitalize="none" maxlength="43" autocomplete="off" spellcheck="false"></label>');
+      return send(200,page('Welcome to your stay',`<div class="stay-layout"><section class="stay-card">
+       <p class="ga-kicker">Guest access</p><h1>Welcome to your stay.</h1>
+       <p>Enter the private code from reception on this device. Each pairing code works once for up to five minutes.</p></section>
+       <section class="unity-panel">${entry}<p>Already paired on this device?</p>${link('/stay','Return to my stay')}</section></div>`,true),[cookie]);
+     }
      if(path==='/account/logout')return send(200,shell('Sign out.','<p>Close access to this account on this device.</p>'+form('logout',csrf,'Sign out')),[cookie]);
      return send(200,login(csrf,path.endsWith('register'),collection),[cookie]);
     }
@@ -63,10 +75,17 @@ export function createAccountHandler({application,provider,cookies,origin,allowA
     return redirect('/',[cookies.clear('staff'),cookies.clear('guest'),cookies.clear('flow'),cookies.clear('form')]);
    }
    if(path==='/account/guest'){
-    if(!cap.test(f.code??''))return fail();
-    const g=await application.resolveGuest(f.code);
+    if(parsed.search||keys.length!==2||!f.code)return fail();
+    let g;
+    if(/^[A-Za-z0-9_-]{22}$/.test(f.code)){
+     g=await application.redeemPairing(f.code,p=>factoryPublishing?.reservationDesk?.(p)===true);
+    }else if(cap.test(f.code)){
+     // Keep the existing trusted VAULT entry path. Reception never prints this token.
+     g={...await application.resolveGuest(f.code),token:f.code};
+    }
+    if(!cap.test(g?.token??''))return fail();
     if(!Number.isSafeInteger(g?.expiresAt)||g.expiresAt<=now())return fail();
-    return redirect('/stay',[cookies.set('guest',{raw:f.code,csrf:token()},Math.min(g.expiresAt,now()+3600000)),cookies.clear('form')]);
+    return redirect('/stay',[cookies.set('guest',{raw:g.token,csrf:token()},Math.min(g.expiresAt,now()+3600000)),cookies.clear('form')]);
    }
    if(path==='/account/google'){
     const g=await provider.google();

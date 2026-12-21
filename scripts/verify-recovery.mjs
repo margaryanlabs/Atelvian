@@ -11,7 +11,7 @@ const digest=()=>createHash('sha256').update(randomBytes(32)).digest('hex');
 const [a,b,staff,org,otherOrg,hotel,peer,category,room,booking,stay]=Array.from({length:11},()=>randomUUID());
 const crm=commercialFixture({blocked:randomUUID(),repeat:randomUUID(),hotel,a,b,request:randomUUID(),proof:randomUUID(),scope:digest(),
  deadline:new Date(Date.now()+3600000).toISOString()});
-const session=digest(),guest=digest(),pending=digest();
+const pairing=digest(),session=digest(),guest=digest(),pending=digest();
 function execute(id,args,input){
  assert.match(id,/^[0-9a-f]{64}$/);
  return execFileSync('docker',['--context','default','exec','-i',id,...args],
@@ -44,6 +44,10 @@ insert into stays(id,org_id,property_id,room_id,reservation_id,ends_at)
  values('${stay}','${org}','${hotel}','${room}','${booking}',now()+interval '2 days');
 insert into stay_access(token_hash,org_id,property_id,stay_id,expires_at)
  values('${guest}','${org}','${hotel}','${stay}',now()+interval '1 hour');
+set local role atl_identity_executor;
+set local atelvian.actor_id='${a}';
+do $$ begin perform atl_private.vault_pairing_issue('${hotel}','${stay}','${pairing}',null); end $$;
+reset role;
 insert into staff_sessions(token_hash,user_id,expires_at) values('${session}','${staff}',now()+interval '15 minutes');
 insert into commercial_founders(user_id) values('${b}');
 set local role atl_foundation_executor;
@@ -88,6 +92,7 @@ end $$;
 ${commercialHold}
 update atl_private.staff_sessions set revoked_at=clock_timestamp() where revoked_at is null;
 update atl_private.stay_access set revoked_at=clock_timestamp() where revoked_at is null;
+update atl_private.stay_pairings set cancelled_at=clock_timestamp() where redeemed_at is null and cancelled_at is null;
 update atl_private.hotel_invitations set cancelled_at=clock_timestamp() where accepted_at is null and cancelled_at is null;
 update atl_private.memberships set revoked_at=clock_timestamp() where role<>'owner' and revoked_at is null;
 update atl_private.commercial_founders set enabled=false where enabled;
@@ -97,7 +102,8 @@ const smoke=`
 begin read only;
 set local role atl_identity_executor;
 select atl_private.vault_resolve_staff('${session}') is null and not exists(
- select 1 from atl_private.stay_access where revoked_at is null);
+ select 1 from atl_private.stay_access where revoked_at is null) and not exists(
+ select 1 from atl_private.stay_pairings where redeemed_at is null and cancelled_at is null);
 set local role atl_foundation_executor;
 set local atelvian.actor_id='${staff}';
 select atl_private.bridge_projects()='[]'::jsonb and atl_private.bridge_draft('${hotel}') is null;
@@ -167,7 +173,7 @@ async function snapshot({id,db}){
   assert.equal(query(other,target,smoke),'t\nt\nt\nt\nt');
   assert.equal(query(other,target,`select count(*) from atl_private.audit_events where action like 'access.v1.issue:%'`),'1');
   assert.ok(query(id,db,inventory)===sourceAfter,'source changed during restore');
-  console.log('PASS · two clusters · custom archive, identical rows and policies, nights, audit, two owners, revoked staff, guest, invitation and founder quarantine · restore and checks (ms)',Math.round(performance.now()-started));
+  console.log('PASS · two clusters · custom archive, identical rows and policies, nights, audit, two owners, revoked staff, guest, pairing, invitation and founder quarantine · restore and checks (ms)',Math.round(performance.now()-started));
  }});
  console.log('Target bootstrap',second);
 }

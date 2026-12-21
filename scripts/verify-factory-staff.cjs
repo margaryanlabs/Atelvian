@@ -1,21 +1,74 @@
 // Disposable Chromium/PostgreSQL fixture. Only synthetic actors issued locally.
 const assert=require('node:assert/strict');
-const {randomBytes}=require('node:crypto');
 const {mkdir}=require('node:fs/promises');
 const viewport=require('./factory-viewport.cjs');
 
-module.exports=async function verifyStaff({ownerContext,application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url,reopen}){
+module.exports=async function verifyStaff({ownerContext,application,session,manager,worker,technician,reception,other,propertyId,origin,browser,cookies,url,sql,reopen}){
  const output=process.env.FACTORY_STAFF_QA;
  if(output)await mkdir(output,{recursive:true});
  const call=(action,input={})=>application.execute(session.token,{action,propertyId,input});
  const before=await call('site.get');
- const type=await call('booking.type',{name:'Terrace suite',capacity:2,baseRate:12000});
- const room=await call('room.register',{typeId:type.id,label:'302'});
- const ready=await call('room.inspect',{roomId:room.id,version:room.version});
+ const submit=async (p,button,status=303)=>{
+  const [response]=await Promise.all([p.waitForResponse(r=>r.request().method()==='POST'),button.press('Enter')]);
+  assert.equal(response.status(),status);
+  assert.equal((await response.request().allHeaders()).origin,origin);
+  await p.waitForLoadState('domcontentloaded');
+ };
+ const click=(p,name)=>p.getByRole('link',{name,exact:true}).press('Enter');
+ const press=(p,name,status)=>submit(p,p.getByRole('button',{name,exact:false}),status);
+ const team=origin+'/team/'+propertyId;
+ const rooms=team+'/rooms',front=reception.page;
+ const setup=await manager.page.context().newPage();
+ setup.setDefaultTimeout(8000);
+ await setup.goto(team);
+ await click(setup,'Rooms and arrivals');
+ await setup.waitForURL(rooms);
+ for(const person of [worker,technician,other])assert.equal((await person.page.request.get(rooms)).status(),403);
+ const action=(page,key)=>page.locator('form').filter({has:page.locator('input[name=action][value='+key+']')});
+ const apply=async(page,key,status)=>{
+  const form=action(page,key);
+  await form.locator('[name=confirm]').check();
+  await submit(page,form.locator('button'),status);
+ };
+ const roomSnap=viewport(front,output,'.reception nav[aria-label]');
+ const openInventory=async()=>{
+  if(!await setup.locator('#inventory').evaluate(el=>el.open))await setup.locator('#inventory summary').click();
+ };
+ await openInventory();
+ await setup.fill('[name=name]','Terrace suite');
+ await setup.fill('[name=capacity]','2');
+ await setup.fill('[name=rate]','120.00');
+ await apply(setup,'category');
+ await setup.waitForURL('**/rooms#inventory');
+ const type=(await call('room.board')).types.find(t=>t.name==='Terrace suite');
+ assert.equal(type.rate,12000);
+ await openInventory();
+ await setup.fill('[name=label]','302');
+ await setup.selectOption('#inventory [name=typeId]',type.id);
+ await apply(setup,'register');
+ await setup.waitForURL('**/rooms?view=all#room-*');
+ const room=(await call('room.board')).rooms.find(r=>r.label==='302');
+ assert.equal(room.status,'inspection_required');
+ await front.goto(rooms);
+ assert.equal(await front.locator('#inventory').count(),0);
+ await setup.close();
  const now=Date.now();
  const localDay=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tbilisi'}).format(t);
  const endsAt=now+2*86400000;
- const booking=await call('booking.request',{typeId:type.id,arrival:localDay(now),departure:localDay(endsAt),guests:1,channel:'walk_in',requestKey:'qa-service'});
+ await front.locator('#new-request summary').click();
+ await front.selectOption('[name=typeId]',type.id);
+ await front.fill('[name=arrival]',localDay(now));
+ await front.fill('[name=departure]',localDay(endsAt));
+ await front.fill('[name=guests]','1');
+ await front.selectOption('[name=channel]','walk_in');
+ const request=await action(front,'request').evaluate(el=>Object.fromEntries(new FormData(el)));
+ await apply(front,'request');
+ await front.waitForURL('**/reservations?status=requested#request-*');
+ const booking={id:new URL(front.url()).hash.slice('#request-'.length)};
+ const repeat=await front.request.post(rooms,{form:{...request,confirm:'yes'},headers:{Origin:origin},maxRedirects:0});
+ assert.equal(repeat.status(),303);
+ assert.ok(repeat.headers().location.endsWith('#request-'+booking.id));
+ assert.equal((await call('booking.list')).filter(b=>b.id===booking.id&&b.total===24000).length,1);
  const deskURL=origin+'/team/'+propertyId+'/reservations';
  const desk=await manager.page.context().newPage();
  desk.setDefaultTimeout(9000);
@@ -61,28 +114,81 @@ module.exports=async function verifyStaff({ownerContext,application,session,mana
  assert.equal(ledger.find(r=>r.id===overlap.id).status,'cancelled');
  await desk.close();
  console.log('PASS · reservation desk, manager confirmation, replay, scope, overlapping inventory, decline, 24 viewport checks');
- const stayId=await call('stay.checkin',{bookingId:booking.id,roomId:room.id,version:ready.version,endsAt});
- const pass=await call('stay.access',{stayId});
- const guestCall=(action,input={})=>application.execute(pass.token,{action,input});
- const team=origin+'/team/'+propertyId;
+ await front.goto(rooms+'?view=arrivals');
+ assert.equal(await action(front,'checkin').count(),0);
+ const captureForm=key=>action(front,key).evaluate(el=>Object.fromEntries(new FormData(el)));
+ const replayRoom=(form,patch={})=>front.request.post(rooms,{headers:{Origin:origin},maxRedirects:0,form:{...form,confirm:'yes',...patch}});
+ const inspect=await captureForm('inspect');
+ assert.equal((await replayRoom(inspect,{action:'register',typeId:type.id,label:'303'})).status(),409);
+ await apply(front,'inspect');
+ await front.waitForURL('**/rooms?view=all#room-*');
+ assert.equal((await replayRoom(inspect)).status(),409);
+ await front.fill('[name=time]','11:30');
+ const arrival=await captureForm('checkin');
+ for(const patch of [{version:'1'},{bookingId:overlap.id},{bookingVersion:'1'},{time:'25:00'},{confirm:'no'},{role:'owner'}])
+  assert.equal((await replayRoom(arrival,patch)).status(),409);
+ await front.locator('h1').click();
+ await roomSnap.capture('arrival-ready');
+ await apply(front,'checkin');
+ await action(front,'pair').waitFor();
+ assert.equal((await replayRoom(arrival)).status(),409);
+ const checked=(await reopen().execute(session.token,{action:'room.board',propertyId})).rooms.find(r=>r.id===room.id);
+ const stayId=checked.stay.id;
+ assert.equal(checked.stay.until,localDay(endsAt)+' 11:30');
+ assert.equal(checked.stay.access.active,false);
+ const issue=await captureForm('pair');
+ assert.equal((await replayRoom(issue,{stayId:room.id})).status(),409);
+ await apply(front,'pair',200);
+ const entry=origin+'/account/guest';
+ const readCode=async()=>{
+  const code=await front.locator('.guest-code').innerText();
+  assert.ok(/^[A-Za-z0-9_-]{22}$/.test(code));
+  assert.ok(!front.url().includes(code));
+  assert.ok((await front.innerText('main')).includes(entry));
+  assert.ok(!(await front.locator('svg').evaluate(el=>el.outerHTML)).includes(code));
+  return code;
+ };
+ const old=await readCode();
+ assert.equal((await replayRoom(issue)).status(),409);
+ await front.goto(rooms);
+ await apply(front,'pair',200);
+ const concurrent=await readCode();
+ const race=await Promise.allSettled([application,reopen()].map(app=>app.redeemPairing(concurrent,p=>p===propertyId)));
+ assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
+ const prior=race.find(r=>r.status==='fulfilled').value.token;
+ await front.goto(rooms);
+ await apply(front,'pair',200);
+ const code=await readCode();
+ await application.resolveGuest(prior);
+ await front.goto(rooms);
+ assert.ok(!(await front.content()).includes(code));
  const page=await manager.page.context().newPage();
  page.setDefaultTimeout(8000);
  const snap=viewport(page,output,'.queue-nav');
  const guestContext=await browser.newContext({ignoreHTTPSErrors:true,reducedMotion:'reduce'});
- const sealed=cookies.set('guest',{raw:pass.token,csrf:randomBytes(32).toString('base64url')},pass.expiresAt);
- const [name,value]=sealed.split(';')[0].split('=');
- await guestContext.addCookies([{url:origin,name,value,secure:true,httpOnly:true,sameSite:'Lax'}]);
  await guestContext.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  const guest=await guestContext.newPage();
  guest.setDefaultTimeout(8000);
- const submit=async (p,button,status=303)=>{
-  const [response]=await Promise.all([p.waitForResponse(r=>r.request().method()==='POST'),button.press('Enter')]);
-  assert.equal(response.status(),status);
-  assert.equal((await response.request().allHeaders()).origin,origin);
-  await p.waitForLoadState('domcontentloaded');
+ const enter=async(value,status)=>{
+  await guest.goto(entry);
+  if(status===303)await viewport(guest,output,null).capture('reception-entry');
+  await guest.fill('[name=code]',value);
+  await press(guest,'Open my stay',status);
  };
- const click=(p,name)=>p.getByRole('link',{name,exact:true}).press('Enter');
- const press=(p,name,status)=>submit(p,p.getByRole('button',{name,exact:false}),status);
+ await enter(old,403);
+ await enter(code,303);
+ await guest.waitForURL(origin+'/stay');
+ await assert.rejects(application.resolveGuest(prior));
+ const jar=await guestContext.cookies();
+ const cookie=jar.find(c=>c.name==='__Host-atl-guest');
+ assert.ok(cookie.httpOnly&&cookie.secure);
+ const pass={token:cookies.resolveGuestSession({headers:{cookie:cookie.name+'='+cookie.value}}).raw};
+ const guestCall=(action,input={})=>application.execute(pass.token,{action,input});
+ await enter(code,403);
+ await front.goto(rooms);
+ assert.match(await front.innerText('main'),/Guest access active/);
+ await roomSnap.capture('arrival-occupied');
+ console.log('PASS · room category, registration, walk-in, replay, inspection, allocated check-in, local time, reception, replacement, concurrent redemption, one-time account exchange, 24 room viewport checks');
  assert.equal((await guest.request.get(team)).status(),401);
  const ownerPage=await ownerContext.newPage();
  const answers=team+'/concierge';
@@ -219,10 +325,46 @@ module.exports=async function verifyStaff({ownerContext,application,session,mana
  await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  assert.deepEqual(await call('site.get'),before);
+ if(process.argv[2]==='--hospitality-pilot'){
+  // A separate historical fixture makes departure due without changing the
+  // tested arrival or weakening the no-early-checkout rule.
+  const departure=await call('room.register',{typeId:type.id,label:'303'});
+  assert.match(departure.id,/^[0-9a-f-]{36}$/);
+  sql(`do $$ declare r atl_private.rooms%rowtype; b uuid; today date:=(now() at time zone 'Asia/Tbilisi')::date;
+  begin
+   update atl_private.rooms set readiness='occupied',version=3 where id='${departure.id}' returning * into strict r;
+   insert into atl_private.reservations(org_id,property_id,room_type_id,arrival,departure,guests,currency,total,quote,status)
+   values(r.org_id,r.property_id,r.room_type_id,today-1,today,1,'GEL',12000,'{}','confirmed') returning id into b;
+   insert into atl_private.room_nights(org_id,property_id,room_type_id,room_id,reservation_id,night)
+   values(r.org_id,r.property_id,r.room_type_id,r.id,b,today-1);
+   insert into atl_private.stays(org_id,property_id,room_id,reservation_id,ends_at,checked_in_at)
+   values(r.org_id,r.property_id,r.id,b,now()-interval '1 minute',now()-interval '1 day');
+  end $$`);
+  await front.goto(rooms);
+  const checkout=await captureForm('checkout');
+  assert.equal((await replayRoom(checkout,{version:'2'})).status(),409);
+  await apply(front,'checkout');
+  const read=async()=> (await call('room.board')).rooms.find(r=>r.id===departure.id);
+  assert.equal((await read()).status,'dirty');
+  assert.equal((await replayRoom(checkout)).status(),409);
+  await page.goto(team);
+  await click(page,'Housekeeping');
+  await page.selectOption('select',worker.userId);
+  await press(page,'Assign service');
+  await own.goto(team);
+  for(const name of ['Accept task','Start service','Complete service'])await press(own,name);
+  assert.equal((await read()).status,'inspection_required');
+  await front.goto(rooms+'?view=turnover');
+  await apply(front,'inspect');
+  assert.equal((await read()).status,'ready');
+  console.log('PASS · due checkout, stale denial, cleaning assignment, housekeeping completion and reinspection');
+ }
  await application.revokeSession(worker.session.token);
  assert.equal((await own.request.get(team)).status(),403);
  await application.revokeSession(technician.session.token);
- await call('stay.access_revoke',{stayId});
+ await front.goto(rooms);
+ await apply(front,'revoke');
+ await front.getByText('No active guest access',{exact:true}).waitFor();
  assert.equal((await guest.request.get(origin+'/stay')).status(),403);
  assert.equal((await guest.request.get(info)).status(),403);
  await guestContext.close();

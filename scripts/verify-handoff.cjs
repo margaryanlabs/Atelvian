@@ -49,6 +49,11 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.equal((await other.page.request.get(page.url())).status(),403);
  assert.doesNotMatch(await page.content(),/PRIVATE TEST|evidenceRef|sourceRef|application\/ld\+json/);
  if(process.argv[2]==='--information-pilot'){
+  for(const id of [property.id,property.id.toUpperCase()]){
+   const rooms=origin+'/team/'+id+'/rooms';
+   assert.equal((await page.request.get(rooms)).status(),403);
+   assert.equal((await page.request.post(rooms,{headers:{Origin:origin},form:{action:'pair'}})).status(),403);
+  }
   const desk=origin+'/team/'+property.id+'/reservations';
   assert.equal((await page.request.get(desk)).status(),403);
   assert.equal((await page.request.get(origin+'/team/'+property.id.toUpperCase()+'/reservations')).status(),403);

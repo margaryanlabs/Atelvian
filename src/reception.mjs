@@ -1,0 +1,183 @@
+import {randomUUID} from 'node:crypto';
+import {stayNights} from './reservations.mjs';
+import {e,isId,form,link,page,version,ref} from './unity-html.mjs';
+import {ownerMoney} from './owner-command.mjs';
+import {qrSvg} from './qr.mjs';
+
+const labels={inspection_required:'Inspection due',ready:'Ready',occupied:'Occupied',dirty:'Cleaning due'};
+const groups={all:'All rooms',arrivals:'Arrivals today',occupied:'In house',turnover:'Turnover',ready:'Ready'};
+export const deskPageSize=12;
+const check=ok=>{if(!ok)throw Error('Review the room')};
+const confirm=copy=>`<label class="stay-confirm"><input required type="checkbox" name="confirm" value="yes">${copy}</label>`;
+const url=(path,group,n)=>path+'?view='+group+(n>1?'&page='+n:'');
+function matches(r,group){
+ if(group==='all')return true;
+ if(group==='arrivals')return !!r.arrival;
+ if(group==='turnover')return ['inspection_required','dirty'].includes(r.status);
+ return r.status===group;
+}
+function requestForm(board,submit){
+ const registered=new Set(board.rooms.map(r=>r.typeId));
+ const available=board.types.filter(t=>registered.has(t.id));
+ if(!available.length)return '';
+ return `<details class="unity-panel" id="new-request"><summary>New reservation request</summary>
+ <p>Record a phone call or walk-in. Review the quote and confirm availability separately at the reservation desk.</p>
+ ${submit('request',{requestKey:randomUUID()},'Review request',
+  `<label>Room category<select name="typeId" required><option value="">Choose category</option>
+   ${available.map(t=>`<option value="${t.id}">${e(t.name)} · Sleeps ${e(t.capacity)}</option>`).join('')}</select></label>
+   <div class="stay-choice"><label>Arrival<input name="arrival" type="date" min="${e(board.today)}" value="${e(board.today)}" required></label>
+   <label>Departure<input name="departure" type="date" min="${e(board.today)}" required></label></div>
+   <div class="stay-choice"><label>Guests<input name="guests" type="number" min="1" max="20" required></label>
+   <label>Channel<select name="channel" required><option value="">Choose channel</option><option value="walk_in">Walk-in</option><option value="direct_phone">Phone</option></select></label></div>
+   ${confirm('I checked the dates and party size with the guest.')}`)}
+ </details>`;
+}
+function inventory(board,submit){
+ const types=board.types.map(t=>`<p>${e(t.name)} · Sleeps ${e(t.capacity)} · ${ownerMoney(t.rate,board.currency)}</p>`).join('');
+ const create=submit('category',{},'Save category',`<label>Category name<input required name="name" maxlength="100"></label>
+ <div class="stay-choice"><label>Maximum guests<input type="number" min="1" max="20" required name="capacity"></label>
+ <label>Base rate per night · ${e(board.currency)}<input name="rate" inputmode="decimal" placeholder="120.00" maxlength="10" required></label></div>
+ ${confirm('I checked the approved category, capacity and rate.')}`);
+ const add=board.rooms.length>=board.limit?'<p>Hotel room limit reached.</p>':!types?'<p>Save a category to register rooms.</p>':
+ submit('register',{},'Register room',`<div class="stay-choice"><label>Room label<input name="label" maxlength="80" required></label>
+ <label>Category<select name="typeId" required><option value="">Choose category</option>${board.types.map(t=>`<option value="${t.id}">${e(t.name)}</option>`).join('')}</select></label></div>
+ ${confirm('I verified this physical room and category against hotel records.')}`);
+ return `<details class="unity-panel" id="inventory"${board.rooms.length?'':' open'}><summary>Manage inventory</summary>
+ <h2>Categories</h2>${types||'<p>No categories registered.</p>'}${create}
+ <h2>Physical rooms</h2>${add}</details>`;
+}
+function roomCard(r,type,board,submit){
+ const {stay,arrival}=r;
+ const room={roomId:r.id,version:r.version};
+ let actions='';
+ if(stay){
+  actions+=`<p>Reservation ${ref(stay.bookingId)} · Stay until ${e(stay.until)}</p>`;
+  if(stay.valid){
+   const {active,pending,previous}=stay.access;
+   actions+=`<p>${active?'Guest access active':'No active guest access'}${pending?' · Code awaiting entry':''}</p>`;
+   actions+=submit('pair',{...room,stayId:stay.id,previous},pending?'Replace pending code':'Issue guest code',
+    confirm('I verified the guest in person for this stay. Pairing a device replaces previous access.'));
+   if(active||pending)actions+=submit('revoke',{...room,stayId:stay.id},'Revoke access',confirm('End guest access and cancel any unused code.'));
+  }else actions+='<p>Guest access expired. Review departure.</p>';
+  if(stay.departure<=board.today)actions+=submit('checkout',{...room,bookingId:stay.bookingId},'Check out',
+   confirm('I verified departure. Close the stay, end access and request cleaning. No payment is taken.'));
+ }
+ if(r.busy)actions+='<p>Open service · Check the service queue before inspection or arrival.</p>';
+ if(r.status==='inspection_required'&&!r.busy&&!stay)actions+=submit('inspect',room,'Mark ready',confirm('I inspected this room and confirmed it is ready.'));
+ if(arrival){
+  actions+=`<div class="unity-line"><h3>Arrival today · ${ref(arrival.id)}</h3>
+  <p>Guests · ${e(arrival.guests)} · Departure ${e(arrival.departure)}</p><details><summary>Full reservation reference</summary>${arrival.id}</details></div>`;
+  actions+=r.status==='ready'&&!r.busy&&!stay?submit('checkin',{...room,bookingId:arrival.id,bookingVersion:arrival.version},'Check in',
+   `<label>Departure time · ${e(board.timezone)}<input type="time" name="time" required></label>`+
+   confirm('I matched the guest to this reservation, room and departure time.')):'<p>Finish turnover and inspection before check-in.</p>';
+ }
+ return `<article class="unity-panel" id="room-${r.id}"><p class="ga-kicker">${labels[r.status]} · ${e(type.name)}</p>
+ <h2>Room ${e(r.label)}</h2>${actions}</article>`;
+}
+export function roomView(path,p,board,params,csrf){
+ const group=params.get('view')??'all',num=params.get('page')??'1';
+ if(!Object.hasOwn(groups,group)||!(/^[1-9]\d{0,3}$/).test(num)||params.size!==Number(params.has('view'))+Number(params.has('page')))return null;
+ check(board.propertyId===p&&typeof board.manage==='boolean'&&Array.isArray(board.rooms)&&Array.isArray(board.types));
+ const types=new Map(board.types.map(t=>{check(isId(t.id));return [t.id,t]}));
+ for(const r of board.rooms){
+  check(isId(r.id)&&types.has(r.typeId)&&Object.hasOwn(labels,r.status)&&Number.isSafeInteger(r.version));
+  if(r.arrival)check(isId(r.arrival.id));
+  if(r.stay)check(isId(r.stay.id)&&isId(r.stay.bookingId)&&r.status==='occupied');
+ }
+ const n=Number(num),rooms=board.rooms.filter(r=>matches(r,group)),pages=Math.max(1,Math.ceil(rooms.length/deskPageSize));
+ if(n>pages)return null;
+ const submit=(...args)=>form(path,csrf,...args);
+ const tabs=Object.entries(groups).map(([k,v])=>`<a href="${url(path,k,1)}"${group===k?' aria-current="page"':''}>${v} · ${board.rooms.filter(r=>matches(r,k)).length}</a>`).join('');
+ const cards=rooms.slice((n-1)*deskPageSize,n*deskPageSize).map(r=>roomCard(r,types.get(r.typeId),board,submit)).join('');
+ const pager=pages===1?'':`<nav>${n>1?link(url(path,group,n-1),'Previous'):''} Page ${n} of ${pages} ${n<pages?link(url(path,group,n+1),'Next'):''}</nav>`;
+ return page('Rooms and arrivals',`<div class="stay-layout desk reception"><p class="ga-kicker">${e(board.name)} · Hotel Command</p>
+ <h1>Rooms and arrivals</h1><p>${e(board.today)} · ${e(board.timezone)} · ${board.rooms.length} of ${e(board.limit)} rooms registered</p>
+ <div class="room-tools">${link('/team/'+p+'/reservations','Reservation desk')}${link('/team/'+p,'Service queue')}${board.manage?link('#inventory','Manage inventory'):''}</div>
+ ${requestForm(board,submit)}<nav aria-label="Room status">${tabs}</nav>${cards||'<p>No rooms in this view.</p>'}${pager}
+ ${board.manage?inventory(board,submit):''}</div>`);
+}
+function pairingPage(path,origin,r,result,timezone){
+ const entry=origin+'/account/guest';
+ check(/^[a-zA-Z0-9_-]{22}$/.test(result?.code)&&Number.isSafeInteger(result.expiresAt));
+ const until=new Intl.DateTimeFormat('en-GB',{timeZone:timezone,timeStyle:'medium'}).format(result.expiresAt);
+ return page('Pair a guest device',`<div class="stay-layout"><section class="unity-panel stay-entry">
+ <p class="ga-kicker">Room ${e(r.label)} · Reception</p><h1>Pair a guest device</h1>
+ <p>Ask the verified guest to open this address on their device. The QR opens the sign-in form.</p>
+ ${entry.length<=53?qrSvg(entry):''}<p>${e(entry)}</p>
+ <p>Share this private code in person only. It works once, until ${e(until)} · ${e(timezone)}.</p>
+ <code class="guest-code">${result.code}</code>
+ <p>Close this screen after entry. Check the room to confirm access or revoke it.</p>
+ ${link(path+'?view=occupied','Return to occupied rooms')}</section></div>`);
+}
+const fields={
+ request:['typeId','arrival','departure','guests','requestKey','channel'],
+ category:['name','capacity','rate'],register:['typeId','label'],inspect:[],
+ checkin:['bookingId','bookingVersion','time'],checkout:['bookingId'],pair:['stayId','previous'],revoke:['stayId']
+};
+export async function roomAction(path,p,call,f,origin){
+ check(Object.hasOwn(fields,f.action)&&f.confirm==='yes');
+ const setup=['category','register','request'].includes(f.action);
+ const keys=['action','confirm','csrf',...fields[f.action],...(setup?[]:['roomId','version'])];
+ check(keys.length===Object.keys(f).length&&keys.every(k=>Object.hasOwn(f,k)));
+ const board=await call('room.board');
+ check(board.propertyId===p);
+ let id=f.roomId,result;
+ if(f.action==='request'){
+  const type=board.types.find(t=>t.id===f.typeId);
+  check(type&&isId(f.requestKey)&&['walk_in','direct_phone'].includes(f.channel)&&/^[1-9]\d?$/.test(f.guests)
+   &&Number(f.guests)<=type.capacity&&board.rooms.some(r=>r.typeId===type.id));
+  stayNights(f.arrival,f.departure);
+  const booking=await call('booking.request',{typeId:type.id,arrival:f.arrival,departure:f.departure,
+   guests:Number(f.guests),channel:f.channel,requestKey:'desk:'+f.requestKey});
+  check(isId(booking?.id));
+  const ledger=await call('booking.list');
+  const index=ledger.filter(b=>b.status==='requested').findIndex(b=>b.id===booking.id);
+  check(index>=0);
+  const n=1+Math.floor(index/deskPageSize);
+  return {location:'/team/'+p+'/reservations?status=requested'+(n>1?'&page='+n:'')+'#request-'+booking.id};
+ }
+ if(setup){
+  check(board.manage===true);
+  if(f.action==='category'){
+   check(/^(?:[1-9]|1\d|20)$/.test(f.capacity)&&/^(?:0|[1-9]\d{0,6})(?:[.,]\d{1,2})?$/.test(f.rate));
+   const [amount,cents='']=f.rate.split(/[.,]/);
+   result=await call('booking.type',{name:f.name,capacity:Number(f.capacity),baseRate:Number(amount)*100+Number(cents.padEnd(2,'0'))});
+   check(isId(result?.id));
+   return {location:path+'#inventory'};
+  }
+  check(isId(f.typeId)&&board.types.some(t=>t.id===f.typeId));
+  result=await call('room.register',{label:f.label,typeId:f.typeId});
+  id=result?.id;
+  check(isId(id));
+ }else{
+  const r=board.rooms.find(x=>x.id===id);
+  check(isId(id)&&r?.version===version(f.version));
+  const input={roomId:id,version:r.version};
+  if(f.action==='inspect'){
+   check(r.status==='inspection_required'&&!r.stay&&!r.busy);
+   result=await call('room.inspect',input);
+   check(result?.id===id&&result.readiness==='ready');
+  }else if(f.action==='checkin'){
+   check(r.status==='ready'&&!r.stay&&!r.busy&&isId(f.bookingId)&&r.arrival?.id===f.bookingId&&r.arrival.version===version(f.bookingVersion));
+   result=await call('stay.arrive',{...input,bookingId:f.bookingId,bookingVersion:r.arrival.version,time:f.time});
+   check(isId(result));
+  }else if(f.action==='checkout'){
+   check(isId(f.bookingId)&&r.stay?.bookingId===f.bookingId&&r.stay.departure<=board.today);
+   result=await call('stay.checkout',{bookingId:f.bookingId,version:r.version});
+   check(result?.stayId===r.stay.id);
+  }else{
+   check(isId(f.stayId)&&r.stay?.id===f.stayId&&r.stay.valid);
+   if(f.action==='pair'){
+    const previous=r.stay.access.previous;
+    check((previous??'')===f.previous);
+    result=await call('stay.pairing_issue',{stayId:f.stayId,previous});
+    return {html:pairingPage(path,origin,r,result,board.timezone)};
+   }
+   check(await call('stay.access_revoke',{stayId:f.stayId})===true);
+  }
+ }
+ const after=await call('room.board');
+ const index=after.rooms.findIndex(r=>r.id===id);
+ check(after.propertyId===p&&index>=0);
+ return {location:url(path,'all',1+Math.floor(index/deskPageSize))+'#room-'+id};
+}
