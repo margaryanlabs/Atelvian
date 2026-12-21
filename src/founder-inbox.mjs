@@ -1,3 +1,8 @@
+export const queues=Object.freeze({
+ qualify:'Awaiting qualification',verify:'Verify properties',reviewed:'Reviewed requests',
+ replies:'Responses received',handoffs:'Owner decisions',holds:'Contact holds'
+});
+
 // The normalized key never leaves the commercial executor. Group before paging,
 // keeping each receipt, consent record, goal and transition independent.
 const query=`WITH source AS MATERIALIZED (
@@ -15,8 +20,22 @@ const query=`WITH source AS MATERIALIZED (
 ), selection AS MATERIALIZED (
  SELECT request_id,hotel_name,size,goal,state,version,received_at,copies,active
  FROM ranked r
+ LEFT JOIN LATERAL (
+  SELECT method,country,revision FROM atl_private.presentation_reviews
+   WHERE request_id=r.request_id ORDER BY revision DESC LIMIT 1
+ ) c ON r.state='qualified' AND $2::text IN ('verify','reviewed','replies','handoffs')
  WHERE CASE WHEN $1::uuid IS NOT NULL THEN EXISTS(
   SELECT 1 FROM source s WHERE s.request_id=$1 AND (r.hotel_key,r.mailbox)=(s.hotel_key,s.mailbox))
+ WHEN $2='qualify' THEN r.state='received'
+ WHEN $2='verify' THEN r.state='qualified' AND (c.method IS NULL OR c.method='retracted')
+ WHEN $2='holds' THEN r.state='qualified' AND atl_private.contact_held(r.request_id)
+ WHEN $2 IN ('reviewed','replies','handoffs') THEN
+  r.state='qualified' AND c.method<>'retracted' AND c.country<>'AM' AND NOT atl_private.contact_held(r.request_id)
+  AND CASE $2 WHEN 'replies' THEN EXISTS (
+   SELECT 1 FROM atl_private.reply_outcomes o WHERE o.request_id=r.request_id AND o.revision=c.revision AND kind='response'
+  ) WHEN 'handoffs' THEN EXISTS (
+   SELECT 1 FROM atl_private.presentation_handoffs h WHERE h.request_id=r.request_id AND h.revision=c.revision
+  ) ELSE true END
  ELSE position=1 AND CASE $2::text WHEN 'open' THEN active>0 WHEN 'closed' THEN active=0 ELSE copies>1 END END
 ), slice AS (
  SELECT *,atl_private.contact_held(s.request_id) AS held,CASE WHEN $1 IS NOT NULL THEN (
@@ -37,14 +56,14 @@ const query=`WITH source AS MATERIALIZED (
    'decision',(SELECT jsonb_build_object('linked',h.linked_at,'revoked',h.revoked_at,'expires',h.expires_at)
     FROM atl_private.presentation_handoffs h WHERE h.request_id=c.request_id AND h.revision=c.revision))
   FROM atl_private.presentation_reviews c WHERE c.request_id=s.request_id ORDER BY revision DESC LIMIT 1
- ) END AS review FROM selection s ORDER BY received_at DESC,request_id LIMIT 12 OFFSET $3::integer
+ ) END AS review FROM selection s ORDER BY (request_id=$1) DESC,received_at DESC,request_id LIMIT 12 OFFSET $3::integer
 )
 SELECT CASE WHEN atl_private.meridian_is_founder() THEN jsonb_build_object(
  'open',(SELECT count(*) FROM cases WHERE active>0),
  'closed',(SELECT count(*) FROM cases WHERE active=0),
  'repeats',(SELECT count(*) FROM cases WHERE copies>1),
  'total',(SELECT count(*) FROM selection),
- 'rows',coalesce((SELECT jsonb_agg(to_jsonb(slice) ORDER BY received_at DESC,request_id) FROM slice),'[]'::jsonb)
+ 'rows',coalesce((SELECT jsonb_agg(to_jsonb(slice) ORDER BY (request_id=$1) DESC,received_at DESC,request_id) FROM slice),'[]'::jsonb)
 ) END AS result`;
 
 export function inboxBridge(call,id){
@@ -52,7 +71,8 @@ export function inboxBridge(call,id){
   if(Object.keys(input).length===1&&input.probe===true)
    return call(actor,'SELECT atl_private.meridian_is_founder() AS result',[]);
   const {page=1,view='open',request}=input;
-  if(!Number.isInteger(page)||page<1||page>100000||!['open','closed','repeats'].includes(view)||
+  if(!Number.isInteger(page)||page<1||page>100000||typeof view!=='string'||
+   !['open','closed','repeats'].includes(view)&&!Object.hasOwn(queues,view)||
    Object.keys(input).some(k=>!['page','view','request'].includes(k))||
    Object.hasOwn(input,'request')&&(Object.hasOwn(input,'view')||typeof request!=='string'))throw Error('Invalid inbox view');
   return call(actor,query,[request===undefined?null:id(request),view,(page-1)*12]);

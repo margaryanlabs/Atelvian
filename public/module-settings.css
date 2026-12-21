@@ -33,3 +33,6 @@ button{background:var(--green);color:white;padding:.9rem 1.4rem;border:none;marg
 li{padding:.7rem 0}
 @media(max-width:55rem){dl{grid-template-columns:1fr;gap:1.25rem}.module{align-items:start;flex-direction:column}.module label{width:auto}}
 @media(forced-colors:active){input[type=checkbox]{appearance:auto}input[type=checkbox]::before,input[type=checkbox]::after{display:none}}
+.extension{border-block:1px solid var(--rule);margin:1.4rem 0;padding:.6rem 0}
+.extension summary{cursor:pointer;min-height:44px;line-height:1.45;font:1.5rem Georgia,serif;padding:.6rem 0}
+.extension form{margin-bottom:1.5rem}
