@@ -19,3 +19,28 @@ test('provider verifies user via server getUser and never trusts supplied sessio
  confirmed=false;await assert.rejects(p.password('test@example.invalid','test-password'));confirmed=true;anon=true;await assert.rejects(p.password('test@example.invalid','test-password'));assert.equal(count,3);
 });
 test('account denies missing rate guard or nonpersistent app',()=>{assert.throws(()=>createAccountHandler({}));});
+
+test('account form pages support native same-origin POST without allowing opaque or foreign origins',async()=>{
+ const origin='https://studio.example';
+ let calls=0;
+ const handler=createAccountHandler({origin,
+  application:{mode:'persistent_candidate',issueVerifiedActor(){},revokeSession(){},resolveGuest(){}},
+  provider:{password(){},google(){},exchange(){}},cookies:{set:()=>'fixture',clear:()=>'expired',read:()=>({csrf})},
+  allowAttempt:()=>{calls++;return true}});
+ async function request(method,url,source){
+  const headers={};
+  const req={method,url,headers:{host:'studio.example',origin:source,'content-type':'application/x-www-form-urlencoded'},
+   async *[Symbol.asyncIterator](){yield Buffer.from('csrf='+csrf)}};
+  await handler(req,{setHeader(k,v){headers[k]=v},writeHead(status,h){Object.assign(headers,h,{status})},end(){}});
+  return headers;
+ }
+ for(const action of ['login','register','guest','logout']){
+  const page=await request('GET','/account/'+action);
+  assert.equal(page.status,200);
+  assert.equal(page['Referrer-Policy'],'same-origin');
+  for(const source of [undefined,'null','https://other.example'])
+   assert.equal((await request('POST','/account/'+action,source)).status,403);
+ }
+ assert.equal(calls,0);
+ assert.equal((await request('GET','/account/callback?code=invalid'))['Referrer-Policy'],undefined);
+});

@@ -35,6 +35,9 @@ export function createAccountHandler({application,provider,cookies,origin,allowA
      return await establish((await provider.exchange(codes[0],state)).actor,selectedCollection(state.collection));
     }
     if(['/account/login','/account/register','/account/guest','/account/logout'].includes(path)){
+     // Chromium serializes Origin as null on a native POST from a no-referrer page.
+     // Keep callback URLs private and never relax the exact POST origin check.
+     res.setHeader('Referrer-Policy','same-origin');
      const collection=collectionFromQuery(parsed.searchParams),csrf=token(),cookie=cookies.set('form',{csrf,collection},now()+600000);
      if(path==='/account/guest')return send(200,shell('Welcome to your stay.','<p>Enter the private access code provided by reception. A permanent room QR does not contain your stay credential.</p>'+form('guest',csrf,'Open my stay','<label>Private access code<input name="code" required maxlength="43" autocomplete="off" spellcheck="false"></label>')),[cookie]);
      if(path==='/account/logout')return send(200,shell('Sign out.','<p>Close access to this account on this device.</p>'+form('logout',csrf,'Sign out')),[cookie]);
