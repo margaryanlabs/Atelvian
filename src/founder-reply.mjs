@@ -67,17 +67,31 @@ export function replyBridge(pool,id){
  };
 }
 
+function outcomeHistory(rows,date){
+ if(!rows?.length)return '';
+ const labels={sent:'Sent',delivered:'Delivered',response:'Response received'};
+ const items=rows.map(({channel,sequence,kind,at})=>{
+  if(!Object.hasOwn(channels,channel)||!Object.hasOwn(labels,kind)||!Number.isSafeInteger(sequence)||sequence<1)
+   throw Error('Invalid evidence record');
+  return `<li><strong>${labels[kind]}</strong> · ${channels[channel]} · Approval ${sequence}<br><time>${date(at)}</time></li>`;
+ }).join('');
+ return `<section class="outcomes"><p class="kicker">Contact history</p>
+ <h3>Reported by the evidence custodian</h3><ol>${items}</ol>
+ <p>Up to 24 recent events for this property check. Each event requires separate evidence. Approval numbers refer to earlier decisions on each channel.</p></section>`;
+}
+
 export function responseDraft(r,csrf,date){
  if(r.held||r.state!=='qualified'||r.review?.country==='AM'||r.review?.method==='retracted')return '';
  const checked=eligible(r);
- return (checked?Object.keys(channels):['email']).map(channel=>{
+ const history=checked?outcomeHistory(r.review.outcomes,date):'';
+ return history+(checked?Object.keys(channels):['email']).map(channel=>{
   const {body,scope}=replyDraft(r,channel);
   const last=r.review?.replies?.[channel];
   const approved=last?.decision==='approve'&&last.scope===scope;
   const name=channels[channel];
   return `<details class="draft"><summary>${channel==='email'?'Review a reply draft':'Review a WhatsApp draft'}</summary>
   <p>Source · Presentation form · Contact request v1</p>
-  <p>${channel==='whatsapp'?'The form gives no WhatsApp permission. Verify a separate opt-in for this recipient.':'Verify the recipient and contact permission before approval.'} Nothing has been sent.</p>
+  <p>${channel==='whatsapp'?'The form gives no WhatsApp permission. Verify a separate opt-in for this recipient.':'Verify the recipient and contact permission before approval.'} Studio does not send messages.</p>
   <label>Draft ${name}<textarea rows="${channel==='email'?10:5}" readonly>${e(body)}</textarea></label>
   ${checked?`${last?`<p class="reply-status">${approved?'Approved for manual review':last.decision==='revoke'?'Approval revoked':'Draft changed'} · ${date(last.at)}</p>`:''}
   <form class="reply" method="post" action="/studio/inbox">

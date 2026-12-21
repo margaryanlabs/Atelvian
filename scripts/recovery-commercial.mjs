@@ -28,7 +28,14 @@ do $$ declare t text; begin
   where (w.scope='mailbox')<>(h.tag is not null)
    or (h.tag is not null and r.email is not null and h.tag is distinct from atl_private.contact_tag(w.request_id)))
  then raise exception 'contact hold mismatch'; end if;
- foreach t in array array['commercial_founders','presentation_requests','presentation_events',
+ if exists(select from atl_private.reply_outcomes o
+  join atl_private.presentation_replies r using(request_id,revision,channel,sequence)
+  where r.decision<>'approve' or r.decided_at>o.occurred_at or o.evidence_id=r.evidence_id
+   or (o.kind<>'sent' and not exists(select from atl_private.reply_outcomes s
+    where (s.request_id,s.revision,s.channel,s.sequence)=(o.request_id,o.revision,o.channel,o.sequence)
+     and s.kind='sent' and s.occurred_at<=o.occurred_at)))
+ then raise exception 'outcome audit mismatch'; end if;
+ foreach t in array array['reply_outcomes','commercial_founders','presentation_requests','presentation_events',
    'contact_key','contact_holds','presentation_reviews','presentation_replies','presentation_withdrawals','presentation_handoffs','entitlements','entitlement_events','module_events'] loop
   execute format('drop policy if exists recovery_hold on atl_private.%I',t);
   execute format('create policy recovery_hold on atl_private.%I as restrictive for all to public using(false) with check(false)',t);
@@ -52,6 +59,11 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline,blocke
    perform atl_private.sovereign_review('${request}',2,0,'business_register',gen_random_uuid(),'GE','Test');
    perform atl_private.sovereign_review('${request}',2,1,'owner_confirmation','${proof}','GE','Tbilisi');
    insert into atl_private.presentation_replies values('${request}',2,'email',1,2,repeat('b',64),'approve',gen_random_uuid(),default,'${b}');
+  end $$;
+  set local role atl_outcome_executor;
+  do $$ begin
+   perform atl_private.attest_reply('${request}',2,'email',1,repeat('b',64),'sent',clock_timestamp(),gen_random_uuid());
+   perform atl_private.attest_reply('${request}',2,'email',1,repeat('b',64),'response',clock_timestamp(),gen_random_uuid());
   end $$;
   set local role atl_foundation_executor;
   set local atelvian.actor_id='${a}';
@@ -92,6 +104,7 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline,blocke
   retained:`select
    exists(select from atl_private.presentation_requests where request_id='${request}' and state='qualified')
    and exists(select from atl_private.presentation_replies where request_id='${request}' and decision='approve')
+   and (select count(*) from atl_private.reply_outcomes where request_id='${request}')=2
    and exists(select from atl_private.presentation_reviews where request_id='${request}' and evidence_id='${proof}')
    and exists(select from atl_private.presentation_handoffs where request_id='${request}' and revoked_at is null)
    and exists(select from atl_private.entitlements where property_id='${hotel}' and state='trial')
@@ -103,6 +116,7 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline,blocke
   set local role atl_commercial_executor;
   set local atelvian.actor_id='${b}';
   select not atl_private.meridian_is_founder() and not exists(select from atl_private.presentation_requests)
+    and not exists(select request_id from atl_private.reply_outcomes)
     and not exists(select request_id from atl_private.presentation_replies)
     and not exists(select from atl_private.presentation_reviews) and not exists(select request_id from atl_private.presentation_handoffs)
     and atl_private.meridian_settings('${hotel}') is null;

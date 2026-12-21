@@ -59,3 +59,17 @@ test('HTTP decisions validate consent reference and counters before passing a ty
  assert.equal(count,0);
  assert.equal(await post({}),'/studio/inbox?request='+request);
 });
+
+test('attested events are read-only and never infer delivery from a response',()=>{
+ const rows=[{kind:'response',sequence:3,channel:'whatsapp',at:100,evidence_id:evidence,recorded_by:'private-user'}];
+ const render=outcomes=>responseDraft({...r,review:{...review,outcomes}},'csrf',String);
+ assert.doesNotMatch(render([]),/Contact history/);
+ const html=render(rows);
+ assert.match(html,/Response received<\/strong> · WhatsApp · Approval 3/);
+ assert.doesNotMatch(html,/Delivered|private-user|name="kind"|Nothing has been sent/);
+ assert.ok(!html.includes(evidence));
+ assert.throws(()=>render([{...rows[0],kind:'<script>'}]),/Invalid evidence/);
+ assert.throws(()=>render([{...rows[0],sequence:0}]),/Invalid evidence/);
+ assert.throws(()=>render([{...rows[0],channel:'__proto__'}]),/Invalid evidence/);
+ assert.equal(responseDraft({...r,held:true,review:{...review,outcomes:rows}},'csrf',String),'');
+});

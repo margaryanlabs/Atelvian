@@ -356,3 +356,7 @@ feature/sovereign-p0-contact-hold · ae40ebb from #72 5ded96e · implemented-pri
 ### P0 · SOV-22 / 24A · [Draft #74](https://github.com/margaryanlabs/Atelvian/pull/74)
 
 feature/sovereign-p0-receipt-writer · 3a787ce from #73 166b7df · implemented-private in this scope. [Audited transitions](FOUNDER_SOVEREIGN.md#receipt-writer-boundary) reserve qualification and closure for the generic action. Withdrawals require evidence. Direct event and state writes by the commercial executor are denied. Existing history remains readable. Disable the inbox during incompatible client upgrades. Keep delivery and response evidence separate from draft decisions. Rehearse the independent custodian path on synthetic data. Review provider permissions, evidence custody, privacy and retention before any real integration.
+
+### P0 · SOV-22 / 24A · [Draft #75](https://github.com/margaryanlabs/Atelvian/pull/75)
+
+feature/sovereign-p0-outcomes · 2b891a4 from #74 1df5028 · implemented-private in this scope. [Independent reply evidence](FOUNDER_SOVEREIGN.md#independent-reply-evidence) requires a separate custodian role and the exact approval, channel, event time and proof reference. Keep the role unassigned pending external policy approval. Founder history is read-only and limited to 24 recent events for the current check. Expose receipt-level evidence counts separately from unverified states in Founder Command. Check duplicate channels, mailbox holds, authorization, privacy and revision changes. Continue independent custody and correction process review before any live records.
