@@ -324,3 +324,7 @@ feature/sovereign-p0-flagship-intake · 3d2709c61e8a93ec718f01b389a1e92142a94caf
 ### P0 · SOV-10 / 22 / 24 · [Draft #66](https://github.com/margaryanlabs/Atelvian/pull/66)
 
 feature/sovereign-p0-consent · 19a39e45a17fe14c67a7158b4da4d6d3064e37be from #65 2ba1805 · implemented-private in this scope. Migration 024, [founder receipt withdrawal](sovereign-22/consent/), atomic proof reference and isolated custodian clearance of name, hotel and email. Disable inbox and remove custodian grants to suspend. No erasure of historical backups or related records. Policy and identity verification remain external. Verify P0 journeys in WebKit. Keep cross-channel suppression, privacy policy, restoration reconciliation and independent review of 024 before real intake.
+
+### P0 · SOV-05 / 07 / 08 / 23 / 26 · [Draft #67](https://github.com/margaryanlabs/Atelvian/pull/67)
+
+feature/sovereign-p0-webkit · ae04de46b71293f9d9a55548e6a669c58f44c4d4 from #66 3c1624c · implemented-private in this scope. [Cross-engine QA](sovereign-26/p0-browser/) now runs serially. Explicit browser selection and isolated volume cleanup. Omit FACTORY_BROWSER to retain Chromium. User confirmed SOMI may show information and contacts only. No inquiry, booking, payment or outbound messaging for SOMI. Bind the confirmed informational mode to private release review and test withdrawal on synthetic records. No changes to the separate hotel repo, live contact, real data or deployment.

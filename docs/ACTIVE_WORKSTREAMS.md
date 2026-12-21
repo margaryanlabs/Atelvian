@@ -113,3 +113,8 @@
 - ALPHA · feature/sovereign-p0-consent from #65 2ba1805 · private receipt withdrawal, restricted field clearing and disposable SQL/browser evidence. One writer, no real data or activation.
 
 - ALPHA · #66 saved · feature/sovereign-p0-consent · 19a39e45a17fe14c67a7158b4da4d6d3064e37be from #65 2ba1805. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · feature/sovereign-p0-webkit from #66 3c1624c · cross-engine P0 checks and fixes only, synthetic data.
+- User-confirmed SOV-23 owner scope during #67 QA · information and contacts only. Keep inquiry, booking, payment and all outbound delivery off for SOMI. This does not authorize operating on the separate repository, approving content or deploying.
+
+- ALPHA · #67 saved · feature/sovereign-p0-webkit · ae04de46b71293f9d9a55548e6a669c58f44c4d4 from #66 3c1624c. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.

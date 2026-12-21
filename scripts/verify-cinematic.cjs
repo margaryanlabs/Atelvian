@@ -170,11 +170,13 @@ module.exports=async function cinema({page,url,fixture,origin,other,manager,brow
   await low.emulateMedia({reducedMotion:'no-preference'});
   await low.addInitScript(v=>{
    if(v==='cpu')Object.defineProperty(navigator,'hardwareConcurrency',{value:2});
-   else Object.defineProperty(navigator.connection,'saveData',{value:true});
+   else if(navigator.connection)Object.defineProperty(navigator.connection,'saveData',{value:true});
+   else Object.defineProperty(navigator,'connection',{value:{saveData:true}});
   },setting);
   await low.goto(tour+'#film-rooms');
   await low.waitForSelector('#film-rooms.current');
-  assert.equal(await low.locator('#play').isVisible(),false);
+  assert.equal(await low.evaluate(v=>v==='cpu'?navigator.hardwareConcurrency===2:navigator.connection?.saveData===true,setting),true,'emulate '+setting);
+  assert.equal(await low.locator('#play').isVisible(),false,'motion disabled for '+setting);
   await low.close();
  }
  fixture.review.media.villa.focus='right';
@@ -208,6 +210,6 @@ module.exports=async function cinema({page,url,fixture,origin,other,manager,brow
  await unlink(join(fixture.dir,'access.json'));
  assert.equal(await status(page,tour),403);
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({viewports:sizes,roomTitles:collectionIds.length*2,compact,chromium:browser.version(),gzipBytes:{player:gzipSync(cinemaPlayer).length,
+ console.log(JSON.stringify({viewports:sizes,roomTitles:collectionIds.length*2,compact,[browser.browserType().name()]:browser.version(),gzipBytes:{player:gzipSync(cinemaPlayer).length,
   styles:gzipSync(cinemaCSS).length},imageBytes:bytes,errors}));
 };

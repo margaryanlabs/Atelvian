@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {join,relative} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
 if(Number(process.versions.node.split('.')[0])<22)throw Error('Node 22+ required');
-function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(join(dir,e.name)):e.isFile()&&e.name.endsWith('.mjs')?[join(dir,e.name)]:[])}
+function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(join(dir,e.name)):e.isFile()&&(e.name.endsWith('.mjs')||e.name.endsWith('.cjs'))?[join(dir,e.name)]:[])}
 const paths=['src','test','scripts'].flatMap(dir=>files(join(root,dir))).sort();
 function run(args,label,timeout){
  const r=spawnSync(process.execPath,args,{cwd:root,stdio:'inherit',timeout,killSignal:'SIGKILL'});

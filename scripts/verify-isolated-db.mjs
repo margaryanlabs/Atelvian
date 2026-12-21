@@ -43,7 +43,8 @@ export async function verifyIsolatedDB({env=process.env,run=docker,list=entries,
   if(afterFixtures)await afterFixtures({id,db});
   return {migrations:migrations.length,fixtures:fixtures.length,imageId};
  }finally{
-  if(/^[0-9a-f]{64}$/.test(id??''))run(['rm','-f',id],{timeout:30000});
+  // Forced removal must also dispose of the image-provided anonymous PGDATA volume.
+  if(/^[0-9a-f]{64}$/.test(id??''))run(['rm','-f','--volumes',id],{timeout:30000});
  }
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
