@@ -436,7 +436,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
       const v=ownerBrief(hotel,draft,profile,await call('owner.snapshot',p),params);
       if(v.status!==200)return failure(v.status,v.message);
       res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
-      return send(200,renderOwnerBrief(v,profile,factoryPublishing?.enabled(p)?publishingURL(p,draft.version):null));
+      return send(200,renderOwnerBrief(v,profile,factoryPublishing?.enabled(p)?publishingURL(p,draft.version):null,teamEnabled===true?staffURL(p):null));
      }
      if(project[2]?.toLowerCase()==='/website'){
       if(!(await call('hotel.projects')).some(row=>row.id===p))throw Error('Access denied');

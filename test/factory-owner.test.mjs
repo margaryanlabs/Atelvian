@@ -17,7 +17,7 @@ const read=(q='',s=data,p=profile,d=draft)=>ownerBrief(hotel,d,p,s,new URLSearch
 test('owner summary reuses confirmed ledger semantics and exposes no raw identifiers or source notes',()=>{
  const v=read();
  assert.deepEqual(v.amounts,{confirmedCount:1,confirmedBookingValue:12345,cashRecorded:3000,outstanding:9345});
- assert.deepEqual(v.counts,{confirmed:1,completed:1,cancelled:1,requested:1});
+ assert.deepEqual(v.counts,{confirmed:1,completed:1,cancelled:1,requested:1,arrivals:0,departures:0,balance:1});
  assert.equal(v.reviewed,1);
  assert.match(v.asOf,/2 Jan 2027.*02:15/);
  assert.equal(v.rooms.total,3);
@@ -73,4 +73,16 @@ test('ledger keeps exact minor units, labels the bounded window and separates em
  assert.match(html,/GEL 0.00/);
  assert.match(html,/Page 42 of 42/);
  assert.doesNotMatch(html,/>Next</);
+});
+
+test('daily links use the hotel day and exclude other statuses and settled balances',()=>{
+ const arrival={...booking,arrival:'2027-01-02',paid:booking.total};
+ const departure={...booking,arrival:'2026-12-30',departure:'2027-01-02'};
+ const s={...data,reservations:[arrival,departure,{...arrival,status:'requested'},{...departure,status:'cancelled'}]};
+ for(const [k,expected] of [['arrivals',arrival],['departures',departure],['balance',departure]]){
+  const v=read('&view=reservations&status='+k,s);
+  assert.equal(v.today,'2027-01-02');
+  assert.equal(v.counts[k],1);
+  assert.deepEqual(v.ledger.map(r=>r.arrival),[expected.arrival]);
+ }
 });

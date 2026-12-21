@@ -3363,3 +3363,26 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .sovereign #l16 .magnum-roi-fields>label{grid-template-rows:1fr auto;align-items:end}
 .sovereign #l16 .roi-form>.ga-index,.sovereign #l16 .roi-form>.ga-note{margin:0}
 .sovereign #l16 .roi-form>.mj-roi-costs{margin:0}
+
+/* Verified stay and Hotel Command answers */
+.unity-shell .stay-layout{max-width:56rem;margin:auto;overflow-wrap:anywhere;color:#142e29}
+.unity-workspace .stay-layout .stay-card{display:block;padding:clamp(1.3rem,5vw,3.2rem);color:#fffaf2;background:radial-gradient(ellipse at top right,#295749,#122e29 72%);border-radius:1rem;box-shadow:0 16px 40px #132d251a;margin-bottom:1.8rem}
+.stay-layout .stay-card :is(.ga-kicker,h1,p,a){color:inherit}
+.stay-layout .stay-card h1{font:400 clamp(2.6rem,6vw,5.2rem)/1.08 Georgia,serif;letter-spacing:-.04em}
+.stay-layout .stay-card nav{display:flex;gap:.25rem clamp(.4rem,3vw,2rem);flex-wrap:wrap;border-top:1px solid #ffffff4d;margin-top:2rem;padding-top:.65rem}
+.stay-layout :is(a,.ga-link){display:inline-flex;align-items:center;min-width:44px;min-height:48px;text-underline-offset:.3rem}
+.stay-layout .unity-panel{border:1px solid #d8d4c6;background:#fffef9;margin:1rem 0;border-radius:.8rem;scroll-margin-top:1rem}
+.stay-layout .ga-kicker{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase}
+.stay-layout .stay-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:1rem;width:100%}
+.stay-layout :is(textarea,input,select,button){min-height:48px;max-width:100%;width:100%;box-sizing:border-box;font:inherit;padding:.8rem;border:1px solid #acaa9e;border-radius:.3rem;color:inherit}
+.stay-layout :is(textarea,input,select){background:white;font-size:1rem}
+.stay-layout .ga-button{width:auto;color:#fffaf2;background:#142e29;white-space:normal;padding:.8rem 1.15rem}
+.stay-layout form,.stay-layout label,.stay-layout article{min-width:0}
+.stay-layout .stay-confirm{grid-template-columns:44px auto;align-items:center}
+.stay-layout .stay-confirm input{width:44px;accent-color:#142e29}
+.stay-layout .stay-answer{margin-top:1.4rem;padding:1.25rem;background:#e9efe7;border-left:3px solid #285346}
+.stay-layout .stay-copy{white-space:pre-line;line-height:1.65}
+.stay-layout .stay-entry svg{width:min(100%,14rem)}
+.stay-layout .unity-line{margin-top:1rem}
+.stay-layout :focus-visible{outline:3px solid #aa6c25;outline-offset:3px}
+@media(min-width:760px){.stay-layout .unity-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

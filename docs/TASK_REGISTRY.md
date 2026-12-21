@@ -372,3 +372,7 @@ ALPHA · feature/sovereign-accelerated-genesis de5514b from #76 7fc10d9. Impleme
 ### Accelerated 2–3 · Founder Command and CRM · [Draft #78](https://github.com/margaryanlabs/Atelvian/pull/78)
 
 ALPHA · feature/sovereign-accelerated-command · 4f66f1a from #77 a0cb61f. [Work by stage](FOUNDER_SOVEREIGN.md#working-by-stage) connects aggregate decisions to receipt-specific queues, repeats, reviewed responses and owner handoffs. [Trial management](MERIDIAN.md#trial-management) adds bounded term history and guarded extensions. Implemented-private for this scope. Continue Hotel Command and Guest Intelligence. Independent acceptance, credentials, verified permissions, domain and paid launch remain gated.
+
+### Accelerated 4–5 · Hotel Command and Guest Intelligence · [Draft #79](https://github.com/margaryanlabs/Atelvian/pull/79)
+
+ALPHA · feature/sovereign-accelerated-hospitality · 8447c30 from #78 45449e0. [Daily owner work](OWNER_COMMAND.md#daily-hotel-work) filters arrivals, departures and outstanding balances and connects to UNITY service queues. [Verified stay](GUEST_EXPERIENCE.md#verified-stay) adds a guest card, return QR, online web app manifest and exact-language answers with manager preparation, owner approval and withdrawal. Implemented-private for this scope. Continue commercial readiness, AURORA and HORIZON on approved owner candidates. Physical QR, install, reception pairing, provider, operator and production checks remain pending.

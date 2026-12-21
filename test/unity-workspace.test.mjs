@@ -16,3 +16,47 @@ test('HTTP shared workspace candidate with independent session resolvers',async 
  assert.equal((await post('/stay',{csrf,action:'assign',taskId:tid,version:'2'})).status,409);
  assert.equal((await post('/stay',{csrf,action:'dnd',version:'1',enabled:'yes'},'https://wrong.example')).status,403);
 });
+
+test('stay projects only the selected answer, without evidence, scripts or other languages',()=>{
+ const v={room:{label:'<204>',dnd:false,version:1},requests:[]};
+ const q={topic:'parking',locale:'ka'};
+ const result={...q,status:'answered',text:'<script>alert(1)</script>',evidence:{factId:tid},sourceRef:'Internal notes'};
+ const html=renderStay(v,csrf,q,result);
+ assert.match(html,/&lt;script&gt;/);
+ assert.match(html,/lang="ka"/);
+ assert.doesNotMatch(html,/<script>|Internal notes|10000000-|<204>/);
+ for(const answer of [{...result,topic:'checkout'},{...result,locale:'ru'},{...result,status:'handoff_required'},null]){
+  const body=renderStay(v,csrf,q,answer);
+  assert.match(body,/Please ask reception/);
+  assert.doesNotMatch(body,/alert/);
+ }
+});
+
+test('stay shortcut carries no identity and the query cannot choose a stay',async t=>{
+ const calls=[];
+ const application={mode:'persistent_candidate',async execute(raw,x){
+  calls.push([raw,x]);
+  if(x.action==='guest.view')return {room:{label:'106',dnd:false,version:1},requests:[]};
+  if(x.action==='guest.fact')return {...x.input,status:'answered',text:'Open all day'};
+  throw Error('Access denied');
+ }};
+ let handler;
+ const server=createServer({unity:(req,res)=>handler(req,res)});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>new Promise(r=>server.close(r)));
+ const host='127.0.0.1:'+server.address().port;
+ handler=createUnity({application,origin:'https://'+host,resolveStaffSession:async()=>null,resolveGuestSession:async()=>({raw:guest,csrf})});
+ const get=path=>fetch('http://'+host+path);
+ const manifest=await (await get('/stay.webmanifest')).json();
+ assert.equal(manifest.start_url,'/stay');
+ assert.equal(manifest.scope,'/stay');
+ assert.equal((await get(manifest.icons[0].src)).status,200);
+ const path='/stay?topic=reception&locale=ru';
+ for(const q of ['&stayId='+tid,'&locale=en','&role=owner'])assert.equal((await get(path+q)).status,400);
+ assert.equal((await get('/stay?topic=constructor&locale=en')).status,400);
+ assert.deepEqual(calls,[]);
+ const response=await get(path);
+ assert.equal(response.headers.get('cache-control'),'no-store');
+ assert.match(await response.text(),/Open all day/);
+ assert.deepEqual(calls.at(-1),[guest,{action:'guest.fact',propertyId:null,input:{topic:'reception',locale:'ru'}}]);
+});

@@ -5,6 +5,7 @@ import {collections} from './collections.mjs';
 export const statuses=['requested','confirmed','completed','cancelled'];
 export const ownerViews=['overview','reservations','property'];
 const size=12;
+export const ledgerFilters=['all',...statuses,'arrivals','departures','balance'];
 const count=x=>Number.isSafeInteger(x)&&x>=0;
 const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().startsWith(x);
 function check(ok){if(!ok)throw Error('Invalid owner snapshot')}
@@ -26,7 +27,7 @@ export function ownerBrief(hotel,draft,profile,snapshot,params){
  const view=params.get('view')??'overview',filter=params.get('status')??'all',page=params.get('page')??'1';
  if([...params.keys()].some(k=>!['version','view','status','page'].includes(k)||params.getAll(k).length!==1)||
   !ownerViews.includes(view)||view!=='reservations'&&(params.has('status')||params.has('page'))||
-  !['all',...statuses].includes(filter)||!/^[1-9]\d?$/.test(page))return bad;
+  !ledgerFilters.includes(filter)||!/^[1-9]\d?$/.test(page))return bad;
  if(params.get('version')!==String(draft.version))return {status:409,message:'Reopen the current owner overview.'};
  const spec=normalizeSiteSpec(draft);
  const {rooms,pulse,reservations}=snapshot;
@@ -43,19 +44,27 @@ export function ownerBrief(hotel,draft,profile,snapshot,params){
   counts[b.status]++;
   return {status:b.status,arrival:b.arrival,departure:b.departure,total:b.total,paid:b.paid};
  });
- const subset=rows.filter(r=>filter==='all'||r.status===filter);
+ const zone=dna.timezone;
+ check(typeof zone==='string'&&zone.length>0);
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(new Date(pulse.asOf));
+ const confirmed=rows.filter(r=>r.status==='confirmed');
+ const focus={
+  arrivals:confirmed.filter(r=>r.arrival===today),
+  departures:confirmed.filter(r=>r.departure===today),
+  balance:confirmed.filter(r=>r.total>r.paid)
+ };
+ for(const [k,list] of Object.entries(focus))counts[k]=list.length;
+ const subset=Object.hasOwn(focus,filter)?focus[filter]:rows.filter(r=>filter==='all'||r.status===filter);
  const pages=Math.max(1,Math.ceil(subset.length/size));
  if(Number(page)>pages)return bad;
  const reviewed=new Set(active?.reviewedPages??[]);
  const content=spec.pages.map(p=>({slug:p.slug,reviewed:reviewed.has(p.slug)}));
- const zone=dna.timezone;
- check(typeof zone==='string'&&zone.length>0);
  const asOf=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(new Date(pulse.asOf));
  return {status:200,base:'/studio/project/'+id,version:draft.version,view,filter,page:Number(page),pages,
   name:dna.name,city:dna.city,currency,locale:dna.locale,zone,asOf,collection:spec.collection,
   design:collections.find(c=>c.id===spec.collection).name,declared:dna.roomCount,
   rooms:{total,ready,inspection,dirty,occupied},service:{open,overdue,completed,cancelled},
-  counts,amounts:confirmedAmounts(reservations,currency),rowCount:rows.length,
+  counts,today,amounts:confirmedAmounts(reservations,currency),rowCount:rows.length,
   ledger:view==='reservations'?subset.slice((Number(page)-1)*size,Number(page)*size):[],
   content,reviewed:content.filter(p=>p.reviewed).length,profileActive:!!active,
   categories:active?.rooms?.length??0,contacts:active?.contacts?.length??0};
