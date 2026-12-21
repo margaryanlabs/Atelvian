@@ -147,6 +147,7 @@ async function snapshot({id,db}){
   for(const [fault,message] of [
    ["delete from atl_private.presentation_events where state='qualified'",'receipt audit mismatch'],
    ['delete from atl_private.presentation_reviews where revision=1','property review gap'],
+   ["delete from atl_private.reply_outcomes where kind='sent'",'outcome audit mismatch'],
    ['delete from atl_private.contact_holds','contact hold mismatch'],
    ['delete from atl_private.contact_key','contact hold mismatch'],
    ['delete from atl_private.entitlement_events','term audit mismatch'],

@@ -110,9 +110,27 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await email.locator('summary').click();
  await chat.locator('summary').click();
  await audit('reply');
+ assert.equal(await page.locator('.outcomes').count(),0);
+ assert.match(pending.scope,/^[0-9a-f]{64}$/);
+ const refs=[randomUUID(),randomUUID(),randomUUID()];
+ sql(`begin; set local role atl_outcome_executor;
+  ${['sent','delivered','response'].map((kind,i)=>`select atl_private.attest_reply('${b.requestId}',1,'email',1,'${pending.scope}','${kind}',clock_timestamp(),'${refs[i]}');`).join('\n')}
+  commit;`);
+ await page.reload();
+ const history=page.locator('.outcomes');
+ assert.equal(await history.locator('li').count(),3);
+ assert.match(await history.innerText(),/Response received · Email · Approval 1/);
+ assert.doesNotMatch(await history.innerText(),/WhatsApp/);
+ const report=JSON.stringify(await inbox({request:b.requestId}))+await page.content();
+ for(const proof of refs)assert.ok(!report.includes(proof));
+ await audit('outcomes');
+ await page.reload();
+ await email.locator('summary').click();
  await email.locator('[name=confirm]').check();
  await email.getByRole('button',{name:'Revoke approval'}).click();
  await page.waitForSelector('.reply-status:text("Approval revoked")',{state:'attached'});
+ assert.equal(await history.locator('li').count(),3);
+ console.log('PASS · separate custodian attestations, retained channel history after revocation and 12 additional viewport checks');
  assert.equal((await inbox({request:b.requestId})).rows[0].review.replies.whatsapp.decision,'approve');
  assert.equal(sql('select count(*) from atl_private.presentation_replies'),'3');
  console.log('PASS · private email and WhatsApp drafts · exact text, separate proof, concurrent decisions, revocation and 12 viewport checks');
@@ -123,7 +141,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await page.reload();
  assert.match(await panel.innerText(),/excluded from initial outreach/);
  assert.equal((await sendDecision({...chatForm,evidence:randomUUID(),sequence:'1'})).status(),409);
- assert.equal(await page.locator('.reply-status').count(),0);
+ assert.equal(await page.locator('.reply-status,.outcomes').count(),0);
  assert.equal(await page.locator('textarea').count(),0);
  await panel.locator('summary').click();
  const retract=panel.locator('form').last();

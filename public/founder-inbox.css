@@ -56,3 +56,6 @@ textarea{margin-top:.5rem;display:block;background:var(--paper);padding:1rem;wid
 .draft .reply label{margin-top:0}
 .draft .reply .agree{display:flex}
 .reply-status{font-weight:bold;color:var(--green)}
+.outcomes{border-left:2px solid var(--green);padding:.25rem 0 .25rem clamp(.85rem,3vw,2rem);margin:2rem 0}
+.outcomes ol{padding-left:1.25rem}
+.outcomes li+li{margin-top:1rem}

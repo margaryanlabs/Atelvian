@@ -25,6 +25,10 @@ const query=`WITH source AS MATERIALIZED (
  ) END AS history,
  CASE WHEN $1 IS NOT NULL AND s.state='qualified' AND NOT atl_private.contact_held(s.request_id) THEN (
   SELECT jsonb_build_object('method',c.method,'revision',c.revision,'country',c.country,'city',c.city,'at',c.reviewed_at,
+   'outcomes',(SELECT jsonb_agg(to_jsonb(facts) ORDER BY facts.at DESC,facts.sequence DESC,facts.channel,facts.kind)
+    FROM (SELECT channel,sequence,kind,occurred_at AS at FROM atl_private.reply_outcomes
+     WHERE request_id=c.request_id AND revision=c.revision
+     ORDER BY occurred_at DESC,sequence DESC,channel,kind LIMIT 24) facts),
    'replies',(SELECT jsonb_object_agg(latest.channel,jsonb_build_object('sequence',latest.sequence,
      'decision',latest.decision,'scope',latest.draft_scope,'at',latest.decided_at))
     FROM (SELECT DISTINCT ON (channel) channel,sequence,decision,draft_scope,decided_at
