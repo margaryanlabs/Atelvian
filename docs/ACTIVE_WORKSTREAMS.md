@@ -101,3 +101,5 @@
 - ALPHA · SOV-05 / 08 / 23 · feature/sovereign-p0-inquiry from #62 e9253fb. Private owner rehearsal with synthetic input only in Atelvian. Preserve informational default, existing release bytes, no access to SOMI systems or delivery.
 
 - ALPHA · #63 saved · feature/sovereign-p0-inquiry · dfe4203 from #62 e9253fb. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · SOV-24 / 10 / 22 / 16 · feature/sovereign-p0-commercial-recovery from #63. Single writer for the isolated recovery harness and test evidence. No provider, production or file-store operations.

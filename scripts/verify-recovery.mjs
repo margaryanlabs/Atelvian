@@ -3,11 +3,14 @@
 import {execFileSync} from 'node:child_process';
 import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {commercialFixture,commercialHold} from './recovery-commercial.mjs';
 import {verifyIsolatedDB} from './verify-isolated-db.mjs';
 
 const target='atelvian_qa_recovery';
 const digest=()=>createHash('sha256').update(randomBytes(32)).digest('hex');
 const [a,b,staff,org,otherOrg,hotel,peer,category,room,booking,stay]=Array.from({length:11},()=>randomUUID());
+const crm=commercialFixture({hotel,a,b,request:randomUUID(),proof:randomUUID(),scope:digest(),
+ deadline:new Date(Date.now()+3600000).toISOString()});
 const session=digest(),guest=digest(),pending=digest();
 function execute(id,args,input){
  assert.match(id,/^[0-9a-f]{64}$/);
@@ -54,6 +57,7 @@ do $$ begin
 end $$;
 set local role atl_foundation_executor;
 set local atelvian.actor_id='${a}';
+${crm.seed}
 select atl_private.hotel_access_v1('issue','${hotel}','${b}','reception','${pending}') is not null;
 commit;`;
 
@@ -81,6 +85,7 @@ do $$ begin
      and n.night>=r.arrival and n.night<r.departure)<>r.departure-r.arrival)
  then raise exception 'allocation mismatch'; end if;
 end $$;
+${commercialHold}
 update atl_private.staff_sessions set revoked_at=clock_timestamp() where revoked_at is null;
 update atl_private.stay_access set revoked_at=clock_timestamp() where revoked_at is null;
 update atl_private.hotel_invitations set cancelled_at=clock_timestamp() where accepted_at is null and cancelled_at is null;
@@ -98,7 +103,7 @@ set local atelvian.actor_id='${staff}';
 select atl_private.bridge_projects()='[]'::jsonb and atl_private.bridge_draft('${hotel}') is null;
 set local atelvian.actor_id='${a}';
 select atl_private.bridge_draft('${hotel}')->>'collection'='signature' and atl_private.bridge_draft('${peer}') is null
- and atl_private.meridian_settings('${hotel}')->'features'='["website","reservations"]'::jsonb
+ and atl_private.meridian_settings('${hotel}') is null
  and atl_private.hotel_access_v1('list','${hotel}',null,null,null)->'invitations'='[]'::jsonb;
 set local atelvian.actor_id='${b}';
 select atl_private.bridge_draft('${peer}')->>'collection'='alpine' and atl_private.bridge_draft('${hotel}') is null;
@@ -118,7 +123,9 @@ async function snapshot({id,db}){
  update atl_private.hotel_invitations set cancelled_at=now() where token_hash='${pending}';
  update atl_private.staff_sessions set revoked_at=now() where token_hash='${session}';
  update atl_private.stay_access set revoked_at=now() where token_hash='${guest}';
+ ${crm.later}
  commit;`);
+ assert.equal(query(id,db,crm.original),'t');
  const sourceAfter=query(id,db,inventory);
  assert.notEqual(expected,sourceAfter);
  const second=await verifyIsolatedDB({log:()=>{},afterFixtures:async({id:other,db:bootstrap})=>{
@@ -129,6 +136,7 @@ async function snapshot({id,db}){
   const started=performance.now();
   execute(other,['pg_restore','-U','postgres','--exit-on-error','--single-transaction','-d',target],archive);
   assert.ok(query(other,target,inventory)===expected,'archive content, scope or policy mismatch');
+  assert.equal(query(other,target,crm.beforeHold),'t');
   // A missing night must stop recovery, and the failed transaction must leave
   // the restored database untouched so the valid drill can continue.
   assert.throws(()=>query(other,target,quarantine.replace('begin;',`begin;
@@ -136,7 +144,23 @@ async function snapshot({id,db}){
      select min(night) from atl_private.room_nights where reservation_id='${booking}');`)),
     err=>err.stderr?.toString().includes('allocation mismatch'));
   assert.ok(query(other,target,inventory)===expected,'failed check changed recovered rows');
+  for(const [fault,message] of [
+   ['delete from atl_private.presentation_events','receipt audit mismatch'],
+   ['delete from atl_private.presentation_reviews where revision=1','property review gap'],
+   ['delete from atl_private.entitlement_events','term audit mismatch'],
+   ['grant connect on database '+target+' to atl_intake_executor','restore must remain isolated']
+  ]){
+   assert.throws(()=>query(other,target,quarantine.replace('begin;','begin; '+fault+';')),
+    err=>err.stderr?.toString().includes(message));
+   assert.ok(query(other,target,inventory)===expected,'failed commercial check changed recovered rows');
+  }
   query(other,target,quarantine);
+  assert.equal(query(other,target,crm.retained),'t');
+  assert.equal(query(other,target,crm.probes),'t\nt');
+  const held=query(other,target,inventory);
+  query(other,target,quarantine);
+  assert.ok(query(other,target,inventory)===held,'repeat hold changed restored evidence');
+  console.log('PASS · commercial hold · historical receipt, review, link, trial and restrictions retained offline, later withdrawal and suspension on source, failed audits rolled back');
   assert.equal(query(other,target,smoke),'t\nt\nt\nt\nt');
   assert.equal(query(other,target,`select count(*) from atl_private.audit_events where action like 'access.v1.issue:%'`),'1');
   assert.ok(query(id,db,inventory)===sourceAfter,'source changed during restore');
