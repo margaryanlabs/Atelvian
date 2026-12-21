@@ -10,3 +10,11 @@ Earlier limitations above describe the original cycle. In the current team works
 In Live, guests can request one follow-up per completed service. Cleaning respects privacy mode. Open work of the same kind blocks a duplicate. The prior visit and its rating remain in history. Open follow-ups is a filter across the usual assignment stages. The 500-task window now gives precedence to oldest open work. A coordinator can assign and hand over the new visit normally. PULSE receipts track each task and status for the stay. A new rating alone does not generate a new message.
 
 Apply migrations in order. Review the shared database changes before integration. Roll back client and application actions first, preserving existing tasks, audit entries, ratings and acknowledgements. Confirm retention with the operator.
+
+## Housekeeping visits · private candidate 034
+
+In Care, request immediate cleaning or choose a half-hour arrival window within the next 48 hours. The database offers future UTC half-hour boundaries that fit within the active stay. The browser shows hotel time and the UTC offset at each boundary, including repeated hours. These are proposed windows, subject to staff availability. The configured housekeeping roster and actual operating hours need hotel review.
+
+The desk selects Housekeeping visits and confirms by assigning an eligible worker. It can also decline or cancel. One worker cannot hold two active appointments for the same window. Existing work may overrun, so check the queue before accepting new work. The schedule is sorted by visit time within UNITY's 500 authorized tasks. The owner can enter the same queue from the overview. The arrival window controls entry, not service duration. The service clock uses the visit time for scheduled work.
+
+Guests can cancel in Live before work starts. Check PULSE for assignment, cancellation and completion. A handoff requires fresh acceptance. Privacy mode blocks scheduling, confirmation and entry. If the window passes, cancel and request a new time. Checkout cancels unopened visits through GUARDIAN. Apply 034 before enabling the forms. For rollback disable new scheduling first and resolve open appointments with the hotel. Retain database protections for existing visits.
