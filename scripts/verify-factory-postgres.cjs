@@ -137,6 +137,15 @@ async function exercise({id,db}){
   const firstReview=structuredClone(fixture.review);
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
+  async function verifyHospitality(){
+   const worker=await owner(),technician=await owner();
+   for(const [actor,role] of [[worker,'housekeeping'],[technician,'maintenance']]){
+    await invite(actor,role);
+   }
+   await require('./verify-factory-staff.cjs')({ownerContext:page.context(),application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url,reopen:()=>createPersistentApplication(pools)});
+   return worker;
+  }
+  if(process.argv[2]==='--hospitality-pilot')return await verifyHospitality();
   if(information||process.argv[2]==='--inquiry-pilot'||process.argv[2]==='--handoff-pilot'){
    if(information||process.argv[2]==='--inquiry-pilot')studio=createPrivateStudio({...deps,factoryProfiles,factoryPublishing,inquiryRehearsals:[propertyId]});
    return await require('./verify-handoff.cjs')({pools,owner,other,manager,sql,application,origin,page,access,url,
@@ -440,11 +449,7 @@ async function exercise({id,db}){
   }
   assert.doesNotMatch(await (await manager.page.request.get(url+'/quality?version='+before.version)).text(),/href="[^"]*publishing/);
   await require('./verify-factory-growth.cjs')({manager,other,propertyId,application,url,get});
-  const worker=await owner(),technician=await owner();
-  for(const [actor,role] of [[worker,'housekeeping'],[technician,'maintenance']]){
-   await invite(actor,role);
-  }
-  await require('./verify-factory-staff.cjs')({application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url,reopen:()=>createPersistentApplication(pools)});
+  const worker=await verifyHospitality();
   await assert.rejects(application.execute(worker.session.token,{action:'growth.history',propertyId}),/Access denied/);
   await application.revokeSession(manager.session.token);
   assert.equal((await reviewer.request.get(url+'/growth?version='+before.version)).status(),403);

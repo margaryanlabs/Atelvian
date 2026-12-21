@@ -72,3 +72,8 @@
  .attention a,.closing a,.digital .destination{width:100%}
  .ledger .filters{gap:.3rem 1.1rem}
 }
+
+.owner .shift{padding:clamp(1.15rem,3vw,2.5rem) 0;border-top:1px solid currentColor}
+.owner .shift nav{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 2rem}
+.owner .shift .destination{display:inline-flex;align-items:center;min-height:48px;max-width:100%}
+.owner .shift p{max-width:80ch}

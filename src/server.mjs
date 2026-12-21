@@ -43,6 +43,11 @@ export function createServer({application=null,imperial=null,leadIntake=null,pri
   if(req.url==='/request-demo'&&req.method==='POST')return await handleLeadRequest(req,res,leadIntake).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',renderRequestPage());else res.end()});
   if(req.method!=='GET') return send(405,'text/plain; charset=utf-8','Method not allowed');
   const path=(req.url??'/').split('?')[0];
+  if(unity&&path==='/stay.webmanifest')return send(200,'application/manifest+json',JSON.stringify({
+   name:'ATELVIAN Guest',short_name:'My stay',id:'/stay',start_url:'/stay',scope:'/stay',display:'standalone',
+   background_color:'#f5f1e8',theme_color:'#142e29',icons:[{src:'/stay-icon.svg',sizes:'any',type:'image/svg+xml'}]
+  }));
+  if(unity&&path==='/stay-icon.svg')return send(200,'image/svg+xml','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" fill="#142e29"/><path fill="#f5f1e8" fill-rule="evenodd" d="M25 103L61 24H66L103 103H88L78 80H43L33 103ZM47 71H74L60 40Z"/></svg>');
   if(path==='/health')return send(200,'application/json',JSON.stringify({status:'ok',mode:runtimeMode,...(runtimeMode==='isolated-staging'?{productionReady:false}: {})}));
   if(path==='/styles.css')return send(200,'text/css; charset=utf-8',css);
   if(path==='/guest-entry')return send(200,'text/html; charset=utf-8',renderGuestEntry());
