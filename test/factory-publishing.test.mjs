@@ -156,3 +156,47 @@ test('earlier release deadline closes a candidate while the invitation remains v
  assert.equal(expired.status,'expired');
  assert.equal(expired.release,null);
 });
+
+test('information-only release needs fresh evidence and cannot inherit or expand the normal website review',async t=>{
+ const f=await setup(t);
+ const full=await f.inspect();
+ assert.equal(full.assessment.ready,true);
+ const options={...f.config,informationOnly:[f.id]};
+ const limited=createFactoryPublishing(options);
+ options.informationOnly.length=0;
+ assert.throws(()=>createFactoryPublishing({...f.config,informationOnly:[randomUUID()]}));
+ const inspect=()=>limited.inspect(f.id,f.read);
+ const initial=await inspect();
+ assert.equal(initial.assessment.ready,false);
+ assert.notEqual(initial.assessment.template.scope,full.assessment.template.scope);
+ assert.equal(initial.ctx.informationOnly,true);
+ await assert.rejects(limited.decide(f.id,f.read,{action:'stage',stamp:full.stamp,confirm:'yes'}));
+ await writeFile(f.proof,JSON.stringify(releaseFixture(initial.assessment.template,at)));
+ const v=await inspect();
+ assert.equal(v.assessment.ready,true);
+ await limited.decide(f.id,f.read,{action:'stage',stamp:v.stamp,confirm:'yes'});
+ const active=await inspect();
+ assert.equal(active.status,'active');
+ assert.equal((await f.inspect()).status,'suspended');
+ const html=releasePage(active.ctx,active.release,'home');
+ assert.match(html,/Hotel contacts/);
+ assert.match(html,/qa-signature@example.org/);
+ assert.match(html,/\+1 202 555 0101/);
+ assert.doesNotMatch(html,/mailto:|tel:|<script|<form|<button|example.org\/qa|breakfast|book now/i);
+ assert.throws(()=>releasePage(active.ctx,active.release,'contact'));
+ assert.throws(()=>releasePage(active.ctx,active.release,'rooms'));
+ const current=active.ctx.profile;
+ for(const key of ['phone','email']){
+  const profile={...current,contacts:current.contacts.filter(c=>c.key!==key)};
+  assert.equal(releaseAssessment({...active.ctx,profile},at).ready,false);
+ }
+});
+
+test('contact card only accepts one approved phone and email for an active profile',async()=>{
+ const {approvedContacts}=await import('../src/factory-information.mjs');
+ const phone={key:'phone',value:'+1 202 555 0101'},email={key:'email',value:'qa@example.invalid'};
+ assert.deepEqual(approvedContacts({state:'active',contacts:[phone,email]}),{phone:phone.value,email:email.value});
+ for(const contacts of [[email],[phone],[phone,email,phone],[email,{...phone,value:'<script>'}],[phone,{...email,value:'q@x.y\n'}]])
+  assert.equal(approvedContacts({state:'active',contacts}),null);
+ assert.equal(approvedContacts({state:'expired',contacts:[phone,email]}),null);
+});

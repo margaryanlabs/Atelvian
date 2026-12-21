@@ -1,4 +1,6 @@
 // A private, reproducible candidate. No public origin, transport or deployment.
+import {approvedContacts,informationPage,informationCSS} from './factory-information.mjs';
+import {slotPhoto} from './factory-profile-view.mjs';
 import {digest} from './factory-projection.mjs';
 import {manualChecks,prepareQualityReview,qualityObservations} from './factory-quality-review.mjs';
 import {qualityReport} from './factory-quality.mjs';
@@ -20,7 +22,8 @@ const validHost=s=>typeof s==='string'&&s.length<=253&&s.includes('.')&&
 const reference=s=>typeof s==='string'&&s.trim().length>0&&s.length<=240&&!/[\x00-\x1f\x7f]/.test(s);
 
 // Navigation and photographs stay behind the same owner, release and expiry checks.
-export function releasePage({hotel,draft,profile},release,page){
+export function releasePage({hotel,draft,profile,informationOnly},release,page){
+ if(informationOnly&&page!=='home')throw Error('Information only');
  const {version}=draft,id=hotel.id;
  const v=composeWebsite(hotel,draft,profile,new URLSearchParams({version,page,view:'reviewed'}));
  if(v.status!==200||v.omitted||v.pages.length!==draft.pages.length||!v.copyChecked)throw Error('Incomplete website');
@@ -32,7 +35,7 @@ export function releasePage({hotel,draft,profile},release,page){
    item.url=v.releaseBack+'&release='+release+'&asset='+item.url.split('/').at(-1);
   }
  }
- return renderWebsite(v,bound);
+ return informationOnly?informationPage(hotel,draft,bound,v.releaseBack):renderWebsite(v,bound);
 }
 function evidenceFor(template,record,now){
  const matched=!!template&&!!record&&['kind','schemaVersion','propertyId','version','scope'].every(k=>record[k]===template[k])&&
@@ -60,11 +63,14 @@ export function releaseAssessment(ctx,now){
   ['Hotel information',q.rooms===q.declared&&q.contacts>0,'Check approved capacity and contact details.'],
   ['Operator review',passed.length===checks.length,passed.length+' of '+checks.length+' checks passed. Include a timed session with prepared assets.']
  ];
+ if(ctx.informationOnly)gates.push(['Information and contacts only',!!(active&&approvedContacts(active)&&slotPhoto(active,'hero')&&
+   draft.pages.some(p=>p.slug==='home')),'Verify the phone, email and cover image. Check that booking and inquiry actions are absent.']);
  let template=null;
  if(gates.every(([,ok])=>ok)){
   // Bind the rendered pages too. A renderer or theme change requires a fresh review.
-  const pages=q.pages.map(p=>[p.slug,digest(releasePage(ctx,'candidate',p.slug))]);
-  const scope=hash(['private-release-v1',expected.scope,quality,digest(websiteCSS),pages]);
+  const pages=(ctx.informationOnly?[{slug:'home'}]:q.pages).map(p=>[p.slug,digest(releasePage(ctx,'candidate',p.slug))]);
+  const scope=hash([...(ctx.informationOnly?['information-only-v1',digest(informationCSS)]:['private-release-v1']),
+   expected.scope,quality,digest(websiteCSS),pages]);
   template={kind:'private-release',schemaVersion:1,propertyId:hotel.id,version:draft.version,
    scope,host:'',expiresAt:Math.min(quality.expiresAt,active.expires),
    grants:Object.fromEntries(keys.map(k=>[k,{approved:false,host:'',approvedAt:null,evidence:''}]))};

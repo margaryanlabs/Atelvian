@@ -1,3 +1,7 @@
+# Resume P0 · #68
+
+Fetch feature/sovereign-p0-information and verify the latest remote tip, PRs and workstream claims. Complete the scoped Founder Command overview from real receipt and plan states without inferring payment or delivery. Verify actual pilot contact and media rights, operator time and owner acceptance separately. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.
+
 # Resume P0 · #67
 
 Fetch feature/sovereign-p0-webkit and verify the latest remote tip, PRs and workstream claims. Bind the confirmed informational mode to private release review and test withdrawal on synthetic records. No changes to the separate hotel repo, live contact, real data or deployment. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.

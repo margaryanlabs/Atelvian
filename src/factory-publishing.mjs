@@ -42,12 +42,14 @@ async function journal(dir,id){
  return {head,events,selected};
 }
 
-export function createFactoryPublishing({root,propertyIds,now=Date.now}){
+export function createFactoryPublishing({root,propertyIds,informationOnly=[],now=Date.now}){
  check(isAbsolute(root)&&Array.isArray(propertyIds)&&propertyIds.every(uuid)&&typeof now==='function');
  const ids=new Set(propertyIds);
+ check(Array.isArray(informationOnly)&&informationOnly.every(id=>ids.has(id)));
+ const limited=new Set(informationOnly);
  const enabled=id=>ids.has(id);
  async function state(dir,id,authorize){
-  const ctx=await authorize(id);
+  const ctx={...await authorize(id),informationOnly:limited.has(id)};
   check(ctx.owner===true&&ctx.hotel.id===id&&ctx.draft.propertyId===id&&uuid(ctx.actor));
   const {head,events,selected}=await journal(dir,id);
   const at=now(),version=ctx.draft.version;

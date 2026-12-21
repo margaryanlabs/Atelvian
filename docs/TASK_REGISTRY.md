@@ -328,3 +328,7 @@ feature/sovereign-p0-consent · 19a39e45a17fe14c67a7158b4da4d6d3064e37be from #6
 ### P0 · SOV-05 / 07 / 08 / 23 / 26 · [Draft #67](https://github.com/margaryanlabs/Atelvian/pull/67)
 
 feature/sovereign-p0-webkit · ae04de46b71293f9d9a55548e6a669c58f44c4d4 from #66 3c1624c · implemented-private in this scope. [Cross-engine QA](sovereign-26/p0-browser/) now runs serially. Explicit browser selection and isolated volume cleanup. Omit FACTORY_BROWSER to retain Chromium. User confirmed SOMI may show information and contacts only. No inquiry, booking, payment or outbound messaging for SOMI. Bind the confirmed informational mode to private release review and test withdrawal on synthetic records. No changes to the separate hotel repo, live contact, real data or deployment.
+
+### P0 · SOV-23 / 05 · G21 · [Draft #68](https://github.com/margaryanlabs/Atelvian/pull/68)
+
+feature/sovereign-p0-information · 5e620d151b5594f4cd8c3a5ea139bd6d942c7fae from #67 24a23af · implemented-private in this scope. User confirmed SOMI [information and contacts only](sovereign-23/information/). New private projection requires fresh approval, server selection, both reviewed contacts and scoped images. Revoke before changing mode. Prior inquiry, reservation, payment and delivery work stays deferred for SOMI. No real tenant bound, no Somiinn changes. Complete the scoped Founder Command overview from real receipt and plan states without inferring payment or delivery. Verify actual pilot contact and media rights, operator time and owner acceptance separately.

@@ -35,7 +35,7 @@ function overview(v,path,csrf,format){
  const expires=v.selected?.expiresAt??a.expiresAt;
  return `<section class="spread${photo?' illustrated':''}"><div>
   <p class="eyebrow">Publishing · ${e(hotel.dna.city)}</p><h1>${e(hotel.dna.name)}</h1>
-  <h2>${status}</h2><p>${message}</p>
+  <h2>${status}</h2>${v.ctx.informationOnly?'<p>Information and contacts only · No inquiry, reservations or payments</p>':''}<p>${message}</p>
   ${v.release?link(releaseURL(hotel.id,v.version,v.release,'home'),'Open candidate'):link(path+'&view=checks','Review checks')}
   </div>${photo}</section>
   <dl class="strip"><div><dt>Reviewed pages</dt><dd>${a.reviewed} of ${a.count}</dd></div>
@@ -53,7 +53,7 @@ function checks(v,quality){
  <p>${grants.invalid?'The release record is invalid, expired or out of date. Replace it after checking this version.':
  'A trusted operator records each approval for the same hotel, version and destination. No external service is contacted.'}</p>
  ${grants.host?`<p>Proposed domain<br><strong>${e(grants.host)}</strong></p>`:''}</div>
- <ul>${Object.entries(requiredGrants).map(([key,label])=>row([label,grants.passed.includes(key)])).join('')}</ul></section>
+ <ul>${Object.entries(requiredGrants).map(([key,label])=>row([v.ctx.informationOnly&&key==='booking'?'Booking and inquiry disabled':label,grants.passed.includes(key)])).join('')}</ul></section>
  ${template?`<details class="record"><summary>Prepare a release record</summary>
  <p>Copy this pending template for the trusted operator. Store supporting evidence separately. This form cannot grant approval.</p>
  <label>Version ${v.version} template<textarea readonly rows="9" spellcheck="false">${e(JSON.stringify(template,null,2))}</textarea></label></details>`:
