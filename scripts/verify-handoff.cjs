@@ -49,6 +49,9 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.equal((await other.page.request.get(page.url())).status(),403);
  assert.doesNotMatch(await page.content(),/PRIVATE TEST|evidenceRef|sourceRef|application\/ld\+json/);
  if(process.argv[2]==='--information-pilot'){
+  const desk=origin+'/team/'+property.id+'/reservations';
+  assert.equal((await page.request.get(desk)).status(),403);
+  assert.equal((await page.request.get(origin+'/team/'+property.id.toUpperCase()+'/reservations')).status(),403);
   assert.doesNotMatch(await page.innerText('main'),/courtyard opens|terrace suite|Commercial terms|price and coverage/i);
  }else{
   assert.match(await page.innerText('main'),/Term · trial/);

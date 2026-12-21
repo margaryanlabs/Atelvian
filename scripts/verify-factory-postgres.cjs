@@ -65,7 +65,6 @@ async function exercise({id,db}){
   const origin='https://127.0.0.1:'+server.address().port;
   const deps={origin,application,teamEnabled:true,resolveSession:cookies.resolveStaffSession,newRequestId:randomUUID};
   const {createUnity}=await import('../src/unity-workspace.mjs');
-  unity=createUnity({application,origin,resolveStaffSession:cookies.resolveStaffSession,resolveGuestSession:cookies.resolveGuestSession});
   studio=createPrivateStudio(deps);
   browser=await launchFactoryBrowser();
   async function owner(){
@@ -134,6 +133,7 @@ async function exercise({id,db}){
   await mkdir(join(releaseRoot,propertyId),{recursive:true,mode:0o700});
   const information=process.argv[2]==='--information-pilot';
   const factoryPublishing=createFactoryPublishing({root:releaseRoot,propertyIds:[propertyId],informationOnly:information?[propertyId]:[]});
+  unity=createUnity({application,origin,factoryPublishing,resolveStaffSession:cookies.resolveStaffSession,resolveGuestSession:cookies.resolveGuestSession});
   const firstReview=structuredClone(fixture.review);
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
