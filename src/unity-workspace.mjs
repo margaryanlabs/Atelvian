@@ -77,6 +77,7 @@ export function renderStay(data,csrf,question=null,result=null){
 export function teamAction(f){
  if(!isId(f.taskId))throw Error('Invalid task');
  const v=version(f.version);
+ if(f.action==='handoff'&&f.confirm==='yes'&&isId(f.workerId))return {action:'task.handoff',input:{taskId:f.taskId,version:v,workerId:f.workerId}};
  if(f.action==='assign'&&isId(f.workerId))return {action:'task.assign',input:{taskId:f.taskId,version:v,workerId:f.workerId}};
  if(f.action==='advance'&&Object.values(next).includes(f.status))return {action:'task.advance',input:{taskId:f.taskId,version:v,status:f.status}};
  throw Error('Invalid action');
@@ -231,7 +232,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
     const fields={read:['taskId','version'],request:['kind'],dnd:['version','enabled'],rate:['taskId','version','rating']};
     if(Object.hasOwn(fields,f.action)&&keys.some(k=>!['csrf','action',...fields[f.action]].includes(k)))return fail(400,'Invalid form.');
    }else{
-    const allowed=['csrf','action','taskId','version',f.action==='assign'?'workerId':'status'];
+    const allowed=['csrf','action','taskId','version',...(f.action==='handoff'?['workerId','confirm']:[f.action==='assign'?'workerId':'status'])];
     if(keys.some(k=>!allowed.includes(k)))return fail(400,'Invalid form.');
    }
    const a=guest?stayAction(f):teamAction(f);

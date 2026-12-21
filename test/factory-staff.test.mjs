@@ -65,3 +65,19 @@ test('staff forms require deliberate selection, hide unrelated workers and surfa
  assert.match(missing,/No eligible maintenance staff/);
  assert.doesNotMatch(missing,/<form/);
 });
+
+import {teamAction} from '../src/unity-workspace.mjs';
+test('handoff preserves department numbering and requires confirmation before fresh acceptance',()=>{
+ const other=randomUUID(),assigned={...task('cleaning','accepted'),assignedTo:workerId};
+ const input={...source,tasks:[assigned],workers:[...source.workers,{id:other,role:'housekeeping'}]};
+ const html=renderTeam(input,'fixture');
+ assert.match(html,/Assigned to Housekeeping · Member 1/);
+ assert.match(html,/Housekeeping · Member 2/);
+ assert.ok(!html.includes(workerId)&&!html.includes(techId));
+ const fields={action:'handoff',workerId:other,version:'3',taskId:assigned.id};
+ assert.throws(()=>teamAction(fields));
+ assert.equal(teamAction({...fields,confirm:'yes'}).action,'task.handoff');
+ assert.ok(!JSON.stringify(read('version=2',input,draft)).includes(other));
+ assigned.status='in_progress';
+ assert.doesNotMatch(renderTeam(input,'fixture'),/Hand over task/);
+});
