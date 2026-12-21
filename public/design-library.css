@@ -133,3 +133,16 @@ main:has(>.library-opening){container-type:inline-size}
 @media(forced-colors:active){
  .scene-copy{background:Canvas;color:CanvasText}
 }
+
+/* At enlarged type, place each choice and its full label on a separate line. */
+.library,.priority{container-type:inline-size}
+@container (max-width:17em){
+ .library form{grid-template-columns:minmax(0,1fr)}
+ .leaf{gap:.65rem;justify-content:center}
+ .shortcuts .arrow,.scene-copy .destination .arrow{display:none}
+ .library-opening .scene-copy{padding-inline:12px}
+ .library-opening[data-scene=terrace] .scene-copy{width:100%}
+ .library-opening h1{font-size:1.6rem}
+ .library-opening .scene-copy .destination{padding-inline:.35rem}
+ .library-opening[data-scene=arch]{padding:12px}
+}

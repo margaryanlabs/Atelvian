@@ -1,5 +1,5 @@
 import {libraryPath,libraryCSS} from './design-library-view.mjs';
-import {layoutNames,originalLayouts} from './design-library.mjs';
+import {layoutNames,originalLayouts,pairedOpening} from './design-library.mjs';
 import {cinemaCSS,cinemaPlayer} from './cinematic-view.mjs';
 import {architectRequest} from './architect-http.mjs';
 import {architectCSS} from './architect-view.mjs';
@@ -79,7 +79,7 @@ function review(spec,base,canAdd,version){
 }
 function pagePreview(spec,page,trial=false,profile=null,currency=null){
  const key=editorialPagePhoto(spec.collection,page.slug);
- const extra=page.layout==='gallery'?editorialCollectionBoard(spec.collection).find(item=>item.key!==key):null;
+ const extra=pairedOpening(page.layout)?editorialCollectionBoard(spec.collection).find(item=>item.key!==key):null;
  const photo=profile?profilePhotos(profile,page):royalePhoto(key,{eager:true,describe:true})+(extra?royalePhoto(extra.key,{describe:true}):'');
  // A placed profile section owns this source, even when explicitly hidden.
  const placed=page.sections?.some(r=>r.kind===page.slug);

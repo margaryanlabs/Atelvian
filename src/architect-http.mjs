@@ -1,4 +1,4 @@
-import {libraryBar} from './design-library-view.mjs';
+import {libraryBar,libraryPath} from './design-library-view.mjs';
 import {cinemaPolicy,renderCinema} from './cinematic-view.mjs';
 import {createHash} from 'node:crypto';
 import {architectPreview,architectURL} from './architect-preview.mjs';
@@ -8,7 +8,7 @@ import {renderGuestGuide} from './factory-guest-view.mjs';
 import {targetFor,websiteGrant} from './architect-permission.mjs';
 
 function scope(v,profile,grant,target){
- return createHash('sha256').update(JSON.stringify(['architect-v2',v.base,v.selection,v.manifest,
+ return createHash('sha256').update(JSON.stringify(['architect-v3',v.base,v.selection,v.manifest,libraryPath,
   v.original,v.proposed,profile??null,grant,target])).digest('hex');
 }
 export async function architectRequest({id,call,profiles,params,form,csrf,res,send,redirect,failure}){

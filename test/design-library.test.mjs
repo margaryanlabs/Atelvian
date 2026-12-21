@@ -78,3 +78,38 @@ test('an unavailable subject never substitutes unapproved media and large menus 
   assert.equal(resolveNavigation(nav,Array(30).fill('Home'),x=>x),'menu');
  }
 });
+
+test('G21 retains existing candidate HTML bytes and binds new CSS and media inside the candidate',async()=>{
+ const {releasePage}=await import('../src/factory-release.mjs');
+ const {libraryPath,libraryCSS}=await import('../src/design-library-view.mjs');
+ const propertyId='00000000-0000-4000-8000-000000000052';
+ const ctx={hotel:{...hotel,id:propertyId},draft:{...draft,propertyId},
+  profile:{...active,propertyId,reviewedPages:draft.pages.map(p=>p.slug)}};
+ const pages=()=>ctx.draft.pages.map(p=>releasePage(ctx,'candidate',p.slug));
+ const sha=x=>createHash('sha256').update(x).digest('hex');
+ // Same fixed Juniper Court fixture on parent 38302c3.
+ assert.equal(sha(pages().join('')),'32657a7e746800a533ac6196236e34fe78bc083f3a258c7fa6c56e2e673841a8');
+ assert.ok(libraryPath.includes(sha(libraryCSS)));
+ ctx.draft={...ctx.draft,...preview('&layout=diptych&navigation=index').proposed};
+ const rendered=pages();
+ assert.match(rendered[0],/data-scene="diptych"/);
+ assert.equal(rendered[0].match(/release=candidate&amp;asset=/g).length,2);
+ for(const html of rendered){
+  assert.ok(html.includes(libraryPath));
+  assert.match(html,/mast directory/);
+  assert.doesNotMatch(html,/\/private\/|\/architect|<script|<form|https?:\/\//);
+ }
+});
+test('library controls escape authored text, reuse current menu labels and limit selection to local IDs',async()=>{
+ const {architectRequest}=await import('../src/architect-http.mjs');
+ const custom=structuredClone(draft);
+ custom.pages[0].title='</h1><img src="https://example.org">';
+ const view=await architectRequest({id,call:async action=>({'hotel.projects':[{id}],'hotel.get':hotel,'site.get':custom})[action],
+  profiles:{inspect:async()=>active},params:new URLSearchParams('version=1&layout=dusk&navigation=inline&surface=library'),
+  res:{setHeader(){}},send:(status,html)=>({status,html})});
+ assert.equal(view.status,200);
+ assert.match(view.html,/&lt;\/h1&gt;&lt;img/);
+ assert.doesNotMatch(view.html,/<img src="https|<script|method="post"|name="csrf"/);
+ assert.equal(preview('&surface=library&read=rooms').status,400);
+ assert.equal(preview('&surface=library&style=https://example.org').status,400);
+});

@@ -109,6 +109,20 @@ async function exercise({id,db}){
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
   const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
+  if(process.argv[2]==='--library-pilot'){
+   console.log('Focused SOV-08 Design Library · private V1');
+   await issue(fixture.dir,300000);
+   const founder=await owner();
+   sql(`insert into atl_private.commercial_founders(user_id) values('${founder.userId}')`);
+   await access('billing.enroll');
+   await access('founder.entitlement',{expectedVersion:0,plan:'professional',state:'active',
+    expiresAt:Date.now()+3600000,evidenceRef:'PRIVATE QA'},founder.session);
+   await require('./verify-design-library.cjs')({page,url,fixture,property,origin,browser,other,manager,access,sql});
+   await application.revokeSession(session.token);
+   assert.equal((await page.request.get(url+'/architect?version=4&surface=library')).status(),403);
+   console.log('Revoked Studio session denied');
+   return;
+  }
   if(process.argv[2]==='--cinema-pilot'){
    console.log('Focused SOV-07 Cinema pilot · private V1');
    await issue(fixture.dir,300000);
