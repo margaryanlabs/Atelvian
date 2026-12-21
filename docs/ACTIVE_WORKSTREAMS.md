@@ -73,3 +73,5 @@
 - P0 · SOV-05 / SOV-24A · feature/sovereign-p0-identity from d311056 (parent #52 at 631a422). Single writer for the account → persistent Studio boundary, disposable GENESIS test, then tenant invitations. No overlap found in 62 remote branches. Shared contract subject to review. Commercial sequence from d311056 takes precedence over the Design Library continuation above.
 
 - P0 · SOV-05 / SOV-24A / SOV-10 · feature/sovereign-p0-access from #53 a16c11a. Single writer for migration 019, foundation access contract, private Studio and disposable coverage. Keep disabled by default. Independent shared security review remains open.
+
+- P0 · SOV-24 · feature/sovereign-p0-recovery from #54 at 026e681. Single writer for the disposable recovery exercise. No live database endpoint, migration changes or provider resources.

@@ -1,3 +1,7 @@
+# P0 · [Draft #55](https://github.com/margaryanlabs/Atelvian/pull/55)
+
+feature/sovereign-p0-recovery · cfe3841 from #54 026e681. [Two-cluster PostgreSQL recovery](RECOVERY.md#sov-24--disposable-recovery-rehearsal) passed with synthetic data, as did 718 native tests. Hosted startup failed. No live backup, deployment or commercial launch. Preserve #53–54 private identity and role gates.
+
 # P0 · [Draft #54](https://github.com/margaryanlabs/Atelvian/pull/54)
 
 feature/sovereign-p0-access from #53 a16c11a · code c0b8893. Owner-issued [hotel invitations](IDENTITY_ACCESS_I.md#private-studio-hotel-access-v1--54), explicit recipient review, membership revocation and audit. Private opt-in only. 718/718 native, isolated PostgreSQL 19 migrations + 16 fixtures, TLS pilot and full GENESIS passed. Hosted startup still blocked. See [registry](TASK_REGISTRY.md) and latest ledger for remaining gates.

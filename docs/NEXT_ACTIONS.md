@@ -1,3 +1,7 @@
+# Resume P0 · #55
+
+Fetch feature/sovereign-p0-recovery, check remote heads and follow COMMERCIAL_EXECUTION_PRIORITY.md. Next G20 · instrument prepared operator timing without turning automated samples into approvals. Carry forward verified identity, approved content, production recovery and shared contract review gates. Then continue the commercial room and gallery minimum from #52, SOV-16, 10, 22 and the authorized pilot. Use High reasoning for access and evidence boundaries.
+
 # Resume P0 · #54
 
 Fetch feature/sovereign-p0-access and check for newer verified work. Next SOV-24 · rehearse snapshot and recovery in the disposable PostgreSQL harness. Verify data, RLS, audit, revocations and stale access after restore. Then address G20 preparation timing, approved content, commercial design minimum, SOV-16/10/22 and owner-authorized SOMI gates following COMMERCIAL_EXECUTION_PRIORITY.md. Review shared contracts at High reasoning. Do not enable the pilot in production.

@@ -276,3 +276,7 @@ The evidence column refers to the detailed draft sections above on the #52 line.
 | SOV-10 roles | SOV-24A | partial | [Studio grants](IDENTITY_ACCESS_I.md#private-studio-hotel-access-v1--54) for four hotel roles. Founder and platform administration remain separate |
 | SOV-24 / 24A invitations | 001–018 | implemented-private | 019_hotel_access, 016_hotel_access, hotel.access.v1. Next restore drill, dedicated abuse controls, membership review, commercial entitlement enforcement and shared approval |
 | SOV-26 | #54 | in progress | [Visual evidence](VISUAL_ACCEPTANCE.md), five sizes. Hosted startup and independent acceptance open |
+
+### P0 · SOV-24 / SOV-26 · #55
+
+feature/sovereign-p0-recovery cfe3841 from #54 026e681. SOV-24 backup and restore **verified** for a synthetic custom-format PostgreSQL snapshot on two isolated clusters. See [recovery procedure](RECOVERY.md#sov-24--disposable-recovery-rehearsal). Operational recovery remains **partial** pending encrypted provider evidence, filesystem parity, revocation reconciliation, recovery objectives and owner approval.
