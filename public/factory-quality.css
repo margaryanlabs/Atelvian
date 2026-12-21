@@ -54,3 +54,10 @@
  .quality .destination{gap:1rem}
  .quality h1{font-size:clamp(2.25rem,11vw,3rem)}
 }
+
+.quality .session-time{margin-block:1.25rem 2rem;display:grid;gap:1rem;justify-items:start}
+.quality .session-time label{display:flex;align-items:center;gap:.75rem;min-height:44px}
+.quality .session-time input{flex:none;width:1.25rem;height:1.25rem}
+.quality .session-time button{min-height:48px;padding:.75em 1.5em;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;cursor:pointer}
+.quality .session-time button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.quality .evidence>:is(details,form,p)+h2{margin-top:var(--gap)}

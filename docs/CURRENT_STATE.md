@@ -1,3 +1,7 @@
+# P0 · [Draft #56](https://github.com/margaryanlabs/Atelvian/pull/56)
+
+feature/sovereign-p0-timing · acc7e1a from #55 f03c5a1. Private prepared session measurement at G20, separate from independent approval. Three fictional properties generated, edited and reviewed via the disposable Studio pilot. 722 native tests and two-cluster recovery passed. Hosted startup and human timing remain open.
+
 # P0 · [Draft #55](https://github.com/margaryanlabs/Atelvian/pull/55)
 
 feature/sovereign-p0-recovery · cfe3841 from #54 026e681. [Two-cluster PostgreSQL recovery](RECOVERY.md#sov-24--disposable-recovery-rehearsal) passed with synthetic data, as did 718 native tests. Hosted startup failed. No live backup, deployment or commercial launch. Preserve #53–54 private identity and role gates.

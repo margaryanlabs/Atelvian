@@ -1,3 +1,7 @@
+# Resume P0 · #56
+
+Fetch feature/sovereign-p0-timing. Check for newer work. Commercial design minimum under SOV-08 / 06 / 07 is next while live provider, approved operator, human timing and hardware evidence remain external. Extend existing G11/G12 projections without changing existing release bytes, G13 behavior or owner controls. Keep SOV-16, 10, 22 and the approved SOMI pilot in P0. High reasoning for security and versioning.
+
 # Resume P0 · #55
 
 Fetch feature/sovereign-p0-recovery, check remote heads and follow COMMERCIAL_EXECUTION_PRIORITY.md. Next G20 · instrument prepared operator timing without turning automated samples into approvals. Carry forward verified identity, approved content, production recovery and shared contract review gates. Then continue the commercial room and gallery minimum from #52, SOV-16, 10, 22 and the authorized pilot. Use High reasoning for access and evidence boundaries.
