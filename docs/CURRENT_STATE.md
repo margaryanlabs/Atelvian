@@ -1,3 +1,7 @@
+# P0 · SOV-22 / 24 · [Draft #70](https://github.com/margaryanlabs/Atelvian/pull/70)
+
+feature/sovereign-p0-intake-budget · aa99d77903a75717fa3d29d27334fea40da92fa0 from #69 38bc893. Migration 025. [Shared presentation budget](FOUNDER_SOVEREIGN.md#shared-presentation-budget) with explicit operator capacity and trusted source check. Disable presentation to suspend. Keep per-source controls and policy approval separate. Node 22.24.0 verify:release 763/763. PostgreSQL 16 with 25 migrations and 22 fixtures. Chromium and WebKit each passed flagship-pilot with 24 viewport checks, 5 accepted of 12 concurrent synthetic attempts, configuration mismatch, new worker, form 429 and end-to-end request qualification. P0 remains partial. No merge, production change, external sending or charges.
+
 # P0 · SOV-10 / 16 / 22 · [Draft #69](https://github.com/margaryanlabs/Atelvian/pull/69)
 
 feature/sovereign-p0-command · 33ecddd1f060dd1eb4f05204c1ee0476d6520891 from #68 cbb6c4f. [Founder Command](sovereign-10/command/) at /studio/command. Founder-only aggregate of non-withdrawn receipt states, reviews, AM exclusions and effective plan deadlines. No customer identifiers, payment or delivery estimates. Disable inboxEnabled to remove access. Node 22.24.0 verify:release 760/760. Chromium 156 and WebKit WPE 27.2 command-pilot passed 24 sizes each plus enlarged text, repeated leads, scope, expiry, suspension, withdrawal and founder revocation. PostgreSQL 16 with 24 migrations and 21 fixtures each. P0 remains partial. No merge, production change, external sending or charges.

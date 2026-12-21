@@ -1,3 +1,7 @@
+# Resume P0 · #70
+
+Fetch feature/sovereign-p0-intake-budget and verify the latest remote tip, PRs and workstream claims. Verify actual commercial, intake and budget database roles and reject overlapping credentials before processing opted-in requests. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.
+
 # Resume P0 · #69
 
 Fetch feature/sovereign-p0-command and verify the latest remote tip, PRs and workstream claims. Add durable cross-worker budget enforcement for opt-in presentation intake while retaining independent source protection. Review grants and operating thresholds before real use. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.
