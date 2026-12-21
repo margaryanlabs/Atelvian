@@ -170,3 +170,7 @@
 - ALPHA · feature/sovereign-accelerated-launch from #79 5fb9b30 · Owner launch review for private releases, commercial evidence, AURORA and HORIZON.
 
 - #80 saved · ALPHA · feature/sovereign-accelerated-launch · 648bea6 from #79 5fb9b30. Resume from the handoff commit on this branch.
+
+- ALPHA · feature/sovereign-accelerated-front-desk from #80 714a9ea · Hotel Command reservation UI via existing CONTINUUM operations. No schema or provider changes.
+
+- #81 saved · ALPHA · feature/sovereign-accelerated-front-desk · 16e66cc from #80 714a9ea. Resume from the handoff commit on this branch.

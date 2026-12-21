@@ -9,3 +9,17 @@ In the private Studio open Owner overview. Today's front desk shortcuts use the 
 When UNITY is connected, follow waiting and active work into the same hotel's authorized service queues. Open Guest answers for the [manager and owner workflow](UNITY.md#guest-answers). Every destination checks its own access. A direct URL grants no roles.
 
 Synthetic [overview](sovereign-05/hospitality/overview-1440.jpg) · [mobile ledger](sovereign-05/hospitality/ledger-390.jpg).
+
+## Reservation desk
+
+Open Reservation desk from the daily owner overview or service coordination. This separate UNITY page uses CONTINUUM and the current authenticated property. It is available for properties in the configured Factory publishing set, except information-only properties. An active staff role with property-wide coordination and reservation access is required. The G14 report remains read-only. The desk does not change the public booking mode or enable new public intake.
+
+1. Find the pending request by stay dates, channel, party size and quoted total. Verify the full request and room type references against the hotel record before acting. No guest name or personal contact is shown.
+2. Select a decision and acknowledge the verification. Confirmation attempts to allocate the requested nights atomically. Declining cancels an unpaid pending request. Neither action emails a guest or takes payment.
+3. Check the resulting status on the highlighted reservation. A concurrent change, competing allocation or lost access can prevent confirmation. After an ambiguous outcome, check the ledger before retrying. Contact the guest through the hotel's authorized process.
+
+Views cover the latest 500 records, 12 per page. Completed stays are outside this decision queue. The desk cannot cancel confirmed bookings, edit the quote, issue a payment or check in a guest. Restricted access, a missing scope or an invalid version fails closed. Operations on existing requests follow the existing [MERIDIAN](MERIDIAN.md) servicing policy.
+
+For disposable browser verification use `npm run verify:p0:browser -- activation-pilot hospitality-pilot`. The hospitality fixture now confirms through the browser before check-in. A second request competes for the same room and remains pending until the manager explicitly declines it. Run the information-only pilot for the independent access boundary.
+
+Synthetic [desk](sovereign-05/hospitality/reservation-desk-1440.jpg) · [mobile decision](sovereign-05/hospitality/reservation-desk-390.jpg) · [confirmed request](sovereign-05/hospitality/reservation-confirmed-390.jpg).
