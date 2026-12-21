@@ -21,6 +21,10 @@ do $$ declare j jsonb; blocked boolean:=false; begin
  if not blocked then raise exception 'DND bypass'; end if;
  perform atl_private.flow_guest(repeat('a',64),'dnd','{"enabled":false,"version":2}');
  j:=atl_private.flow_guest(repeat('a',64),'request','{"kind":"cleaning"}');
+ if atl_private.guest_pulse(repeat('a',64),'view','{}')#>>'{requests,0,read}' is distinct from 'false' then raise exception 'missing notice'; end if;
+ perform atl_private.guest_pulse(repeat('a',64),'read',jsonb_build_object('taskId',j->>'id','version',1));
+ perform atl_private.guest_pulse(repeat('a',64),'read',jsonb_build_object('taskId',j->>'id','version',1));
+ if atl_private.guest_pulse(repeat('a',64),'view','{}')#>>'{requests,0,read}' is distinct from 'true' then raise exception 'missing receipt'; end if;
  perform set_config('atelvian.fixture_task',j->>'id',true);
 end $$;
 reset role;
@@ -42,16 +46,23 @@ reset role;
 set local role atl_identity_executor;
 select set_config('atelvian.actor_id','',true);
 do $$ declare t uuid:=current_setting('atelvian.fixture_task')::uuid; j jsonb; blocked boolean:=false; begin
+ if atl_private.guest_pulse(repeat('a',64),'view','{}')#>>'{requests,0,read}' is distinct from 'false' then raise exception 'lost completion notice'; end if;
+ begin
+  perform atl_private.guest_pulse(repeat('a',64),'read',jsonb_build_object('taskId',t,'version',1));
+  raise exception 'stale acknowledgement';
+ exception when raise_exception then if sqlerrm<>'refresh inbox' then raise; end if; end;
+ perform atl_private.guest_pulse(repeat('a',64),'read',jsonb_build_object('taskId',t,'version',5));
  j:=atl_private.flow_guest(repeat('a',64),'rate',jsonb_build_object('taskId',t,'rating',5,'version',5));
  if (j->>'rating')::integer is distinct from 5 then raise exception 'rating failed'; end if;
- begin perform atl_private.flow_guest(repeat('b',64),'view','{}'); exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; blocked:=true; end;
+ if atl_private.guest_pulse(repeat('a',64),'view','{}')#>>'{requests,0,read}' is distinct from 'true' then raise exception 'duplicate after rating'; end if;
+ begin perform atl_private.guest_pulse(repeat('b',64),'view','{}'); exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; blocked:=true; end;
  if not blocked then raise exception 'unknown token accepted'; end if;
 end $$;
 reset role;
 update atl_private.stays set state='checked_out',checked_out_at=now() where id='70000000-0000-0000-0000-000000000001';
 set local role atl_identity_executor;
 do $$ declare blocked boolean:=false; begin
- begin perform atl_private.flow_guest(repeat('a',64),'view','{}'); exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; blocked:=true; end;
+ begin perform atl_private.guest_pulse(repeat('a',64),'view','{}'); exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; blocked:=true; end;
  if not blocked then raise exception 'closed stay accepted'; end if;
 end $$;
 reset role;

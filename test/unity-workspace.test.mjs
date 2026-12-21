@@ -108,3 +108,12 @@ test('reservation desk is closed by default and only acts on current unpaid requ
  assert.equal((await post({version:'2',decision:'decline'})).status,409);
  assert.equal(edits,1);
 });
+
+test('PULSE shows only unread updates and binds acknowledgement to the visible version',()=>{
+ const render=read=>renderStay({room:{label:'204',dnd:false,version:1},requests:[{id:tid,kind:'towels',status:'assigned',version:2,read}]},csrf);
+ assert.match(render(false),/Inbox \(1\)/);
+ assert.match(render(false),/Mark as read/);
+ assert.doesNotMatch(render(true),/Mark as read/);
+ assert.deepEqual(stayAction({action:'read',taskId:tid,version:'2'}),{action:'guest.read',input:{taskId:tid,version:2}});
+ assert.throws(()=>stayAction({action:'read',taskId:tid,version:'-1'}));
+});
