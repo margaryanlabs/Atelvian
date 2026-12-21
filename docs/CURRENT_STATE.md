@@ -1,3 +1,13 @@
+## ACCELERATED COMMERCIAL EXECUTION · [Draft #90](https://github.com/margaryanlabs/Atelvian/pull/90)
+
+ALPHA · feature/sovereign-pulse-offline · code deba7dc9ae0778eb1e542554ad4311e250af66a4. The next documentation commit is the state checkpoint. All earlier plans, variants, IDs and unverified gates remain in effect.
+
+The private owner overview combines current GENESIS terms, verified activation evidence and room register discrepancies. FLOW supports confirmed transfers before work starts and preserves the original visit and rating when a guest requests further help. PULSE uses a network-only guest view and a generic offline fallback. The install shortcut never embeds a credential. No background replay or push delivery.
+
+Node 24.22.3 passed npm run verify:release with 803/803 tests, 452 syntax checks, 61 SQL sources and the QR reference. Chromium 156 passed the offline test and both TLS pilots with synthetic sessions. Each pilot used a disposable PostgreSQL 16 cluster, 33 migrations and 28 fixtures.
+
+External gates remain open. GitHub reported no checks on #87–90 at inspection. Review migrations 032–033 and receipt retention with OMEGA before integration. Physical QR, installation and offline checks on actual iOS and Android, hotel acceptance, approved identities, production HTTPS and provider permissions are outstanding. No live property or SOMI INN changes, external messages, payment, merge or deployment.
+
 ## ALPHA · Accelerated commercial execution · [Draft #89](https://github.com/margaryanlabs/Atelvian/pull/89)
 
 SOV-11 / 12 / 13 · Guest recovery · feature/sovereign-guest-recovery · implementation 44e6437f1a02f22ccd854faa945fccd03ce238b3. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.

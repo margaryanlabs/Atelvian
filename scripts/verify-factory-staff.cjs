@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {mkdir}=require('node:fs/promises');
 const viewport=require('./factory-viewport.cjs');
 
-module.exports=async function verifyStaff({ownerContext,application,session,manager,worker,technician,reception,other,propertyId,origin,browser,cookies,url,sql,reopen}){
+module.exports=async function verifyStaff({incoming,ownerContext,application,session,manager,worker,technician,reception,other,propertyId,origin,browser,cookies,url,sql,reopen}){
  const output=process.env.FACTORY_STAFF_QA;
  if(output)await mkdir(output,{recursive:true});
  const call=(action,input={})=>application.execute(session.token,{action,propertyId,input});
@@ -358,6 +358,39 @@ module.exports=async function verifyStaff({ownerContext,application,session,mana
   await apply(front,'inspect');
   assert.equal((await read()).status,'ready');
   console.log('PASS · due checkout, stale denial, cleaning assignment, housekeeping completion and reinspection');
+  // Walk through a second visit using real session cookies and the persisted queue.
+  await guest.goto(stay);
+  await guest.locator('#live summary').click();
+  await apply(guest,'recover');
+  await guest.waitForURL(stay+'#live');
+  const getFollow=async()=> (await guestCall('guest.view')).requests.find(r=>r.recovery);
+  const follow=await getFollow();
+  assert.equal(follow.status,'requested');
+  const alternate=await incoming();
+  const queue=team+'?queue=recovery';
+  await page.goto(queue);
+  await page.selectOption('select',worker.userId);
+  await press(page,'Assign service');
+  await own.goto(queue);
+  await press(own,'Accept task');
+  await page.goto(queue);
+  await page.locator('.control summary').click();
+  await page.selectOption('select',alternate.userId);
+  await apply(page,'handoff');
+  await own.goto(queue);
+  assert.equal(await own.locator('.job').count(),0);
+  await alternate.page.goto(queue);
+  for(const name of ['Accept task','Start service','Complete service'])await press(alternate.page,name);
+  assert.equal((await getFollow()).status,'completed');
+  await guest.goto(stay);
+  const update=guest.locator('#inbox article').filter({hasText:'Follow-up'});
+  await submit(guest,update.locator('button'));
+  await guest.waitForURL(stay+'#inbox');
+  const fresh=await reopen().execute(pass.token,{action:'guest.view'});
+  assert.equal(fresh.requests.find(r=>r.id===follow.id).read,true);
+  assert.equal(fresh.requests.find(r=>r.id===cleaning.id).rating,5);
+  await application.revokeSession(alternate.session.token);
+  console.log('PASS · recovery, shift handoff, worker isolation, fresh acceptance and PULSE receipt');
  }
  await application.revokeSession(worker.session.token);
  assert.equal((await own.request.get(team)).status(),403);

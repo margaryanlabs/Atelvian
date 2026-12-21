@@ -147,7 +147,12 @@ async function exercise({id,db}){
    for(const [actor,role] of [[worker,'housekeeping'],[technician,'maintenance']]){
     await invite(actor,role);
    }
-   await require('./verify-factory-staff.cjs')({ownerContext:page.context(),application,session,manager,worker,technician,reception,other,propertyId,origin,browser,cookies,url,sql,reopen:()=>createPersistentApplication(pools)});
+   const incoming=async()=>{
+    const person=await owner();
+    await invite(person,'housekeeping');
+    return person;
+   };
+   await require('./verify-factory-staff.cjs')({incoming,ownerContext:page.context(),application,session,manager,worker,technician,reception,other,propertyId,origin,browser,cookies,url,sql,reopen:()=>createPersistentApplication(pools)});
    return worker;
   }
   if(process.argv[2]==='--hospitality-pilot')return await verifyHospitality();

@@ -1,3 +1,11 @@
+## ACCELERATED COMMERCIAL EXECUTION · [Draft #90](https://github.com/margaryanlabs/Atelvian/pull/90)
+
+ALPHA · feature/sovereign-pulse-offline · code deba7dc9ae0778eb1e542554ad4311e250af66a4. The next documentation commit is the state checkpoint. All earlier plans, variants, IDs and unverified gates remain in effect.
+
+Fetch all remote heads and inspect PRs, code, state and active claims before branching from the newest confirmed checkpoint. Continue SOV-12 / 13 housekeeping appointment requests in hotel local time. Reuse the guest session, FLOW task, staff queue and PULSE. Distinguish requested time from staff confirmation. Test privacy changes, conflicting work, timezone transitions, checkout, revocation and duplicate submissions. Continue independent hotel readiness and AURORA / HORIZON work while external gates remain open.
+
+External gates remain open. GitHub reported no checks on #87–90 at inspection. Review migrations 032–033 and receipt retention with OMEGA before integration. Physical QR, installation and offline checks on actual iOS and Android, hotel acceptance, approved identities, production HTTPS and provider permissions are outstanding. No live property or SOMI INN changes, external messages, payment, merge or deployment.
+
 ## ALPHA · Accelerated commercial execution · [Draft #89](https://github.com/margaryanlabs/Atelvian/pull/89)
 
 SOV-11 / 12 / 13 · Guest recovery · feature/sovereign-guest-recovery · implementation 44e6437f1a02f22ccd854faa945fccd03ce238b3. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.

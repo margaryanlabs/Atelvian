@@ -1,3 +1,4 @@
+import {bootstrap,stayPolicy} from './stay-pwa.mjs';
 import {e,isId,hidden,form,link,page,version,ref} from './unity-html.mjs';
 import {roomView,roomAction,deskPageSize as pageSize} from './reception.mjs';
 import {stayNights} from './reservations.mjs';
@@ -73,6 +74,7 @@ export function renderStay(data,csrf,question=null,result=null){
  const answered=question&&validQuestion(question)&&result?.status==='answered'&&result.topic===question.topic&&result.locale===question.locale&&typeof result.text==='string'&&result.text.trim();
  const answer=question?`<div role="status" class="stay-answer"><h3>${e(topics[question.topic])} · ${e(languages[question.locale])}</h3>${answered?`<p class="stay-copy" lang="${question.locale}">${e(result.text)}</p>`:'<p>No verified answer is available in this language. Please ask reception.</p>'}</div>`:'';
  return page('Your stay',`<div class="stay-layout"><header class="stay-card" id="card"><p class="ga-kicker">Digital guest card</p><h1>Room ${e(room.label)}</h1>
+ <p role="status" tabindex="-1" hidden id="stay-connection"></p><script type="module">${bootstrap}</script>
  <p>${room.dnd?'Do not disturb':'Privacy mode is off'} · ${live.length} active request${live.length===1?'':'s'}</p>
  <nav aria-label="Your stay"><a aria-current="page" href="#card">Card</a><a href="#inbox">Inbox (${unread.length})</a><a href="#live">Live</a><a href="#care">Care</a><a href="#personal">Personal</a><a href="#concierge">Concierge</a></nav></header>
  <section id="inbox" class="unity-panel"><p class="ga-kicker">PULSE</p><h2>Service updates</h2>
@@ -171,7 +173,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
   if(!s||typeof s.raw!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(s.raw)||typeof s.csrf!=='string'||!/^[A-Za-z0-9_-]{32,128}$/.test(s.csrf))return send(401,unityClosed());
   const call=(action,input={})=>application.execute(s.raw,{action,propertyId:guest?null:p,input});
   const params=new URL(req.url,origin).searchParams;
-  if(guest)res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; manifest-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  if(guest)res.setHeader('Content-Security-Policy',stayPolicy);
   const question=guest&&params.size?Object.fromEntries(params):null;
   if(question&&(req.method!=='GET'||params.size!==2||!validQuestion(question)))return fail(400,'Choose a topic and language.');
   if(answers&&params.size)return fail(400,'Invalid request.');

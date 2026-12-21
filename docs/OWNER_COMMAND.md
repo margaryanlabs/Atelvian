@@ -42,3 +42,9 @@ The board groups 12 rooms per page. Today's arrivals use physical room nights, i
 Inventory approval and identity checks are human attestations. Never enter guest names, contact details, identity documents or credentials as room labels. No automatic import of public copy or GENESIS proposals. The [commercial rules](MERIDIAN.md) continue to gate new inventory and requests in commercial mode. Existing stay servicing remains available. There is no external delivery, PMS synchronization or payment action. Review the ledger and current room before retrying an uncertain result.
 
 [Mobile check-in](sovereign-05/hospitality/arrival-ready-390.jpg) · [Occupied room](sovereign-05/hospitality/arrival-occupied-1440.jpg) · [Guest entry](sovereign-05/hospitality/reception-entry-390.jpg) · [Access contract](VAULT.md#reception-pairing)
+
+## Private onboarding and recovery
+
+Owner overview shows current GENESIS proposal amounts in offer currency, independently from reservation accounting and CRM estimates. Open the hotel proposal for scope and terms. Use the property view to reconcile approved room counts, capacity and reference rates with registered inventory. Confirm corrections with the hotel. This read cannot change availability, prices or assignments.
+
+Use quality evidence and Activation to inspect remaining approvals. The overview also checks the room register before reporting its own checklist as complete. A completed review has no effect on billing, publication or module permissions. If evidence cannot be loaded, recheck Activation. Guest follow-ups opens the authorized team queue for this property.

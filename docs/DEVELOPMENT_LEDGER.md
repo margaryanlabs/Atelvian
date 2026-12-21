@@ -1,3 +1,27 @@
+## ACCELERATED COMMERCIAL EXECUTION · [Draft #90](https://github.com/margaryanlabs/Atelvian/pull/90)
+
+ALPHA · feature/sovereign-pulse-offline · code deba7dc9ae0778eb1e542554ad4311e250af66a4. The next documentation commit is the state checkpoint. All earlier plans, variants, IDs and unverified gates remain in effect.
+
+| Draft | Code | State | Increment |
+| --- | --- | --- | --- |
+| #87 | 538c76e | cabfbda | Approved terms and owner onboarding |
+| #88 | 28372c0 | 40073dc | Pre-start shift handoff and reacceptance |
+| #89 | 44e6437 | 487dedb | Guest follow-ups with original rating preserved |
+| #90 | deba7dc | PR head | Offline PULSE and integrated acceptance |
+
+Node 24.22.3 passed npm run verify:release with 803/803 tests, 452 syntax checks, 61 SQL sources and the QR reference. Chromium 156 passed the offline test and both TLS pilots with synthetic sessions. Each pilot used a disposable PostgreSQL 16 cluster, 33 migrations and 28 fixtures.
+
+The first hospitality run flagged a 25.6 px follow-up summary. Its touch area now has a 48 px minimum. The repeated run passed the guest-to-team recovery journey, outgoing worker isolation, incoming acceptance, completion and persistent PULSE acknowledgement. The owner pilot checked price withdrawal, physical mismatch, plan expiry, role loss, invitation rotation and concurrent enrollment. Offline loopback used a stopped server and a denied session on return. The service worker never caches a stay response. See UNITY.md for retirement instructions.
+
+```sh
+npm run verify:release
+CHROMIUM_PATH=/usr/bin/chromium node scripts/verify-stay-offline.cjs
+ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node scripts/verify-factory-postgres.cjs --hospitality-pilot
+ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node scripts/verify-factory-postgres.cjs --activation-pilot
+```
+
+External gates remain open. GitHub reported no checks on #87–90 at inspection. Review migrations 032–033 and receipt retention with OMEGA before integration. Physical QR, installation and offline checks on actual iOS and Android, hotel acceptance, approved identities, production HTTPS and provider permissions are outstanding. No live property or SOMI INN changes, external messages, payment, merge or deployment.
+
 ## ALPHA · Accelerated commercial execution · [Draft #89](https://github.com/margaryanlabs/Atelvian/pull/89)
 
 SOV-11 / 12 / 13 · Guest recovery · feature/sovereign-guest-recovery · implementation 44e6437f1a02f22ccd854faa945fccd03ce238b3. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.

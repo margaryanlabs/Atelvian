@@ -141,3 +141,26 @@ test('follow-up needs guest confirmation, keeps ratings and respects DND and ope
  assert.throws(()=>stayAction(fields));
  assert.deepEqual(stayAction({...fields,confirm:'yes'}),{action:'guest.recover',input:{taskId:tid,version:6}});
 });
+
+test('stay assets require UNITY and the worker is restricted to stay navigation',async t=>{
+ for(const enabled of [false,true]){
+  const server=createServer(enabled?{unity:async()=>{throw Error('private route')}}:{});
+  await new Promise(done=>server.listen(0,'127.0.0.1',done));
+  t.after(()=>new Promise(done=>server.close(done)));
+  const get=path=>fetch('http://127.0.0.1:'+server.address().port+path);
+  const workerResponse=await get('/stay-worker.js');
+  assert.equal(workerResponse.status,enabled?200:404);
+  assert.equal((await get('/stay-worker.js?token=invalid')).status,404);
+  if(!enabled)continue;
+  assert.equal(workerResponse.headers.get('service-worker-allowed'),'/stay');
+  assert.equal(workerResponse.headers.get('cache-control'),'no-store');
+  assert.doesNotMatch(await workerResponse.text(),/caches\.|localStorage|indexedDB|postMessage/);
+  for(const n of [192,512]){
+   const response=await get('/stay-'+n+'.png');
+   assert.equal(response.headers.get('content-type'),'image/png');
+   const data=Buffer.from(await response.arrayBuffer());
+   assert.equal(data.readUInt32BE(16),n);
+   assert.equal(data.readUInt32BE(20),n);
+  }
+ }
+});
