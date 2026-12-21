@@ -3405,3 +3405,7 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .reception .stay-confirm input{margin:0}
 .reception .unity-panel summary{font-size:1rem}
 .reception .unity-panel>summary{font-size:1.15rem}
+.stay-layout #live summary{cursor:pointer;display:flex;align-items:center;min-height:48px;text-decoration:underline;text-underline-offset:.25em}
+.stay-layout #live summary::after{content:"+";margin-left:.75rem}
+.stay-layout #live details[open] summary::after{content:"−"}
+.stay-layout #stay-connection:not([hidden]){background:#f7ecd5;color:#352716;padding:1rem;line-height:1.55}
