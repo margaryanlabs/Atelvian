@@ -103,3 +103,5 @@
 - ALPHA · #63 saved · feature/sovereign-p0-inquiry · dfe4203 from #62 e9253fb. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
 
 - ALPHA · SOV-24 / 10 / 22 / 16 · feature/sovereign-p0-commercial-recovery from #63. Single writer for the isolated recovery harness and test evidence. No provider, production or file-store operations.
+
+- ALPHA · #64 saved · feature/sovereign-p0-commercial-recovery · b496803 from #63 631ae40. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.

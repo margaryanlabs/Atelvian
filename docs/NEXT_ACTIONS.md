@@ -1,3 +1,7 @@
+# Resume P0 · #64
+
+Fetch feature/sovereign-p0-commercial-recovery and verify the latest remote tip, PRs and workstream claims. Fix the observed Chromium 403 during native presentation form submission and trace the authorized Flagship request to CRM. Preserve exact Origin and the default intake-off behavior. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, WebKit, hardware, owner-approved SOMI scope and P1 → P2 → P3 after P0 acceptance.
+
 # Resume P0 · #63
 
 Fetch feature/sovereign-p0-inquiry and verify the latest remote tip, PRs and workstream claims. Extend the SOV-24 recovery exercise to cover post-snapshot withdrawal of CRM receipts, owner associations and trial suspension. Require approved recipient, delivery, retention and external pilot verification separately. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, WebKit, hardware, owner-approved SOMI scope and P1 → P2 → P3 after P0 acceptance.
