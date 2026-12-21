@@ -1,3 +1,7 @@
+# Resume P0 · #74
+
+Fetch feature/sovereign-p0-receipt-writer and verify the latest remote tip, PRs and workstream claims. Keep delivery and response evidence separate from draft decisions. Rehearse the independent custodian path on synthetic data. Review provider permissions, evidence custody, privacy and retention before any real integration. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.
+
 # Resume P0 · #73
 
 Fetch feature/sovereign-p0-contact-hold and verify the latest remote tip, PRs and workstream claims. Restrict the legacy receipt writer and retest both browser flows. Obtain independent review of extension permissions, key custody, retention, objection scope beyond an address and evidence before live use. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, remaining browser and hardware checks, SOMI information and contacts only and P1 → P2 → P3 after P0 acceptance.

@@ -142,3 +142,7 @@
 - ALPHA · feature/sovereign-p0-contact-hold from #72 5ded96e · SOV-22 / 24A separate verified mailbox objection, SQL 027, CRM and handoff guards. No real contacts.
 
 - ALPHA · #73 saved · feature/sovereign-p0-contact-hold · ae40ebb from #72 5ded96e. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · feature/sovereign-p0-receipt-writer on #73 166b7df · SOV-22 / 24A controlled transitions and event writer, SQL 028.
+
+- ALPHA · #74 saved · feature/sovereign-p0-receipt-writer · 3a787ce from #73 166b7df. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.

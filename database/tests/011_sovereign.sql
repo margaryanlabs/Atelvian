@@ -26,7 +26,7 @@ do $$ declare rid uuid:='10000000-0000-4000-8000-000000000009'; j jsonb; blocked
  perform atl_private.sovereign_transition(rid,1,'qualified');
  begin perform atl_private.sovereign_transition(rid,1,'presentation_ready'); exception when raise_exception then if sqlerrm<>'version conflict' then raise; end if; blocked:=true; end;
  if not blocked then raise exception 'stale version accepted'; end if;
- perform atl_private.sovereign_transition(rid,2,'withdrawn');
+ perform atl_private.sovereign_withdraw(rid,2,gen_random_uuid());
  if jsonb_array_length(atl_private.sovereign_list())<>0 then raise exception 'withdrawn still visible'; end if;
  if (select count(*) from atl_private.presentation_events where request_id=rid)<>2 then raise exception 'event mismatch'; end if;
 end $$;

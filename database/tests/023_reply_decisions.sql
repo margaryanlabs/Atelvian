@@ -28,7 +28,7 @@ do $$ declare rid uuid:='10000000-0000-4000-8000-000000000009'; actor uuid:=atl_
   insert into atl_private.presentation_replies values(rid,2,'whatsapp',1,2,repeat('c',64),'approve',gen_random_uuid(),default,actor);
   raise exception 'stale decision'; exception when insufficient_privilege then null;
  end;
- perform atl_private.sovereign_transition(rid,2,'withdrawn');
+ perform atl_private.sovereign_withdraw(rid,2,gen_random_uuid());
  if exists(select from atl_private.presentation_replies) then raise exception 'withdrawn decision visible'; end if;
 end $$;
 rollback;

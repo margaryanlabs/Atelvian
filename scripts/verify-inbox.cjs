@@ -191,6 +191,6 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  console.log('PASS · verified address hold · stale drafts, distinct hotels and future requests · 12 additional viewport checks');
  sql(`update atl_private.commercial_founders set enabled=false where user_id='${userId}'`);
  await go(base,403);
- await assert.rejects(transition(a.requestId,'withdrawn',2));
+ await assert.rejects(transition(future.requestId,'closed',1));
  console.log('PASS · inbox · scoped intake, deduplication, founder isolation, history, double text, 36 viewport checks, independent status decisions, withdrawal, pagination and revocation');
 };

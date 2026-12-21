@@ -28,7 +28,7 @@ do $$ declare rid uuid:='10000000-0000-4000-8000-000000000009'; proof uuid:=gen_
  perform set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000009',true);
  perform atl_private.sovereign_review(rid,2,1,'retracted',null,null,null);
  if (select count(*) from atl_private.presentation_reviews)<>2 then raise exception 'history'; end if;
- perform atl_private.sovereign_transition(rid,2,'withdrawn');
+ perform atl_private.sovereign_withdraw(rid,2,gen_random_uuid());
  if exists(select from atl_private.presentation_reviews) then raise exception 'withdrawn review'; end if;
 end $$;
 rollback;
