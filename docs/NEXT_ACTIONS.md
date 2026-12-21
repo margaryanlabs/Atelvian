@@ -1,3 +1,7 @@
+# Resume P0 · #54
+
+Fetch feature/sovereign-p0-access and check for newer verified work. Next SOV-24 · rehearse snapshot and recovery in the disposable PostgreSQL harness. Verify data, RLS, audit, revocations and stale access after restore. Then address G20 preparation timing, approved content, commercial design minimum, SOV-16/10/22 and owner-authorized SOMI gates following COMMERCIAL_EXECUTION_PRIORITY.md. Review shared contracts at High reasoning. Do not enable the pilot in production.
+
 # Resume P0 · #53
 
 Fetch feature/sovereign-p0-identity. Compare newer PRs with 72f660a and the [priority decision](COMMERCIAL_EXECUTION_PRIORITY.md). Next SOV-05 / 24A / 10 · replace manual manager provisioning in disposable GENESIS with owner-issued, expiring, revocable, identity-bound hotel access and audit. Check concurrent redemption, wrong account, tenant and role denial, immediate loss of authorization, and preserve G20–23. High reasoning for implementation, independent security review before deployment. Keep approved content onboarding, measured operator time, recovery and tariff gates open. Earlier “next” entries are history.

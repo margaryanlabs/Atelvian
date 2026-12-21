@@ -267,3 +267,12 @@ The evidence column refers to the detailed draft sections above on the #52 line.
 | G22 rollback | G21 | implemented-private | #47 | Rehearse public recovery under permission |
 | G23 activation | G19–22,16,24 | implemented-private | #48 | Agreement, price, contact, rights, module and owner approvals |
 | G24 optional AI | G01–23 | deferred P2 | original plan | Preserve deterministic operation |
+
+### P0 · #54 · feature/sovereign-p0-access · c0b8893
+
+| Source | Depends on | Status | Evidence and next gate |
+|---|---|---|---|
+| SOV-05 G01/G15/G23 | #53 identity | implemented-private | Three authenticated properties, owner assigns staff without SQL. Provider and owner authority acceptance remain open |
+| SOV-10 roles | SOV-24A | partial | [Studio grants](IDENTITY_ACCESS_I.md#private-studio-hotel-access-v1--54) for four hotel roles. Founder and platform administration remain separate |
+| SOV-24 / 24A invitations | 001–018 | implemented-private | 019_hotel_access, 016_hotel_access, hotel.access.v1. Next restore drill, dedicated abuse controls, membership review, commercial entitlement enforcement and shared approval |
+| SOV-26 | #54 | in progress | [Visual evidence](VISUAL_ACCEPTANCE.md), five sizes. Hosted startup and independent acceptance open |

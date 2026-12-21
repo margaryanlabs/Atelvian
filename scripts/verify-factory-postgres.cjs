@@ -50,7 +50,7 @@ async function exercise({id,db}){
    const {rows}=await pool.query('SELECT current_user AS actor, current_database() AS db');
    assert.deepEqual(rows,[{actor:user,db}]);
   }
-  const application=createPersistentApplication(pools);
+  const application=createPersistentApplication({...pools,accessEnabled:true});
   const cookies=createSessionCookies({key:randomBytes(32).toString('base64url')});
   const key=join(root,'key.pem'),cert=join(root,'cert.pem');
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',key,'-out',cert],{stdio:'ignore'});
@@ -100,9 +100,12 @@ async function exercise({id,db}){
   await mkdir(join(intakeRoot,propertyId),{recursive:true,mode:0o700});
   const manager=await owner(),outputRoot=join(root,'offline');
   assert.match(propertyId,/^[0-9a-f-]{36}$/);
-  execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
-   input:`INSERT INTO atl_private.memberships(org_id,user_id,property_id,role)
-    SELECT org_id,'${manager.userId}',id,'manager' FROM atl_private.properties WHERE id='${propertyId}';`});
+  async function invite(person,role){
+   const grant=(token,input)=>application.execute(token,{action:'hotel.access.v1',propertyId,input});
+   const {code}=await grant(session.token,{operation:'issue',recipient:person.userId,role,confirm:true});
+   await grant(person.session.token,{operation:'accept',code,role,confirm:true});
+  }
+  await invite(manager,'manager');
   const factoryAdoption=createFactoryAdoption({intakeRoot,outputRoot,bindings:[{propertyId,reviewerIds:[manager.userId]}]});
   const {createFactoryPublishing}=await import('../src/factory-publishing.mjs');
   const releaseRoot=join(root,'releases');
@@ -379,9 +382,7 @@ async function exercise({id,db}){
   await require('./verify-factory-growth.cjs')({manager,other,propertyId,application,url,get});
   const worker=await owner(),technician=await owner();
   for(const [actor,role] of [[worker,'housekeeping'],[technician,'maintenance']]){
-   execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
-    input:`INSERT INTO atl_private.memberships(org_id,user_id,property_id,role)
-     SELECT org_id,'${actor.userId}',id,'${role}' FROM atl_private.properties WHERE id='${propertyId}';`});
+   await invite(actor,role);
   }
   await require('./verify-factory-staff.cjs')({application,session,manager,worker,technician,other,propertyId,origin,browser,cookies,url,reopen:()=>createPersistentApplication(pools)});
   await assert.rejects(application.execute(worker.session.token,{action:'growth.history',propertyId}),/Access denied/);

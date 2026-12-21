@@ -1,3 +1,4 @@
+import {hotelAccessBridge} from './hotel-access.mjs';
 import {originalLayouts} from './design-library.mjs';
 import {saveDesign} from './architect-bridge.mjs';
 import {siteHistoryBridge} from './site-history-bridge.mjs';
@@ -75,5 +76,5 @@ export function createFoundationBridge(pool){
     WHERE $2::integer IS NULL AND NOT EXISTS (SELECT 1 FROM enrolled)`,[id(p),input.version??null,guarded?new Date(input.expiresAt).toISOString():null,input.scope??'internal'],{recheck:guarded?input.recheck:null})
  }
  function billing(actor,p){return call(actor,'SELECT atl_private.meridian_get($1::uuid) AS result',[id(p)])}
- return Object.freeze({onboard,projects,teamProperties,hotel,draft,growthHistory,save,design,enroll,billing,...siteHistoryBridge(call,id)})
+ return Object.freeze({access:hotelAccessBridge(call,id),onboard,projects,teamProperties,hotel,draft,growthHistory,save,design,enroll,billing,...siteHistoryBridge(call,id)})
 }

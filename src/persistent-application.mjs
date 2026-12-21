@@ -4,13 +4,15 @@ import {createIdentityVault} from './identity-vault.mjs';
 import {createFoundationBridge} from './foundation-bridge.mjs';
 import {createCommercialBridge} from './commercial-bridge.mjs';
 import {createPostgresAdapter} from './postgres-adapter.mjs';
-export function createPersistentApplication({identityPool,foundationPool,operationsPool,commercialPool=null,commercialMode=false}={}){
+export function createPersistentApplication({identityPool,foundationPool,operationsPool,commercialPool=null,commercialMode=false,accessEnabled=false}={}){
  if(!identityPool||!foundationPool||!operationsPool||new Set([identityPool,foundationPool,operationsPool]).size!==3)throw Error('Separate trusted pools required');
  if(commercialPool&&[identityPool,foundationPool,operationsPool].includes(commercialPool))throw Error('Separate commercial pool required');
  if(commercialMode&&!commercialPool)throw Error('Commercial pool required');
  const commercial=commercialPool?createCommercialBridge(commercialPool):null;
  const vault=createIdentityVault(identityPool),foundation=createFoundationBridge(foundationPool),ops=createPostgresAdapter(operationsPool,{selectRole:true,commercialMode});
+ if(typeof accessEnabled!=='boolean'||accessEnabled&&commercialMode)throw Error('Private access pilot only');
  const actions={
+  ...(accessEnabled?{'hotel.access.v1':(a,p,i)=>foundation.access(a,p,i)}:{}),
   'hotel.onboard':(a,p,i)=>foundation.onboard(a,i),
   'billing.enroll':(a,p,i)=>foundation.enroll(a,p,i),
   'billing.get':(a,p)=>foundation.billing(a,p),
@@ -67,5 +69,5 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   const actor=await vault.resolveStaff(raw);
   return await actions[action](actor,propertyId,input)
  }
- return Object.freeze({execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
+ return Object.freeze({accessEnabled,execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
 }

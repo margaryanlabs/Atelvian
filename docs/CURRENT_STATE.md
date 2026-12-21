@@ -1,3 +1,7 @@
+# P0 · [Draft #54](https://github.com/margaryanlabs/Atelvian/pull/54)
+
+feature/sovereign-p0-access from #53 a16c11a · code c0b8893. Owner-issued [hotel invitations](IDENTITY_ACCESS_I.md#private-studio-hotel-access-v1--54), explicit recipient review, membership revocation and audit. Private opt-in only. 718/718 native, isolated PostgreSQL 19 migrations + 16 fixtures, TLS pilot and full GENESIS passed. Hosted startup still blocked. See [registry](TASK_REGISTRY.md) and latest ledger for remaining gates.
+
 # Commercial P0 · [Draft #53](https://github.com/margaryanlabs/Atelvian/pull/53)
 
 Resume feature/sovereign-p0-identity at its fetched head. Parent #52 → d311056 → implementation 72f660a. [Commercial order](COMMERCIAL_EXECUTION_PRIORITY.md) supersedes earlier sequencing. [Registry](TASK_REGISTRY.md#p0p3-reconciliation--53) preserves the original scope.
