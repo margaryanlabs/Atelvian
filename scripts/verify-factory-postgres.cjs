@@ -124,6 +124,11 @@ async function exercise({id,db}){
   if(inboxEnabled){
    return await require('./verify-inbox.cjs')({pools,owner,other,manager,sql,application,origin,page});
   }
+  if(process.argv[2]==='--settings-pilot'){
+   const commercial=createPersistentApplication({...pools,commercialMode:true,settingsEnabled:true});
+   studio=createPrivateStudio({...deps,application:commercial,factoryProfiles,factoryPublishing});
+   return await require('./verify-settings.cjs')({owner,other,manager,sql,propertyId,page,url,origin,access});
+  }
   if(process.argv[2]==='--module-pilot'){
    return await require('./verify-module-controls.cjs')({pools,access,owner,other,manager,sql,propertyId,session,page,url});
   }

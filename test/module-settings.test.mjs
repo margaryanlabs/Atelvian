@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {createPersistentApplication} from '../src/persistent-application.mjs';
+import {settingsDecision,renderSettings,settingsRequest} from '../src/module-settings.mjs';
+
+const id=randomUUID(),now=Date.parse('2026-12-20T12:00:00Z');
+const data={version:2,planVersion:1,hotel:['website'],platform:['operations'],features:['reservations'],
+ history:[{version:2,layer:'hotel',disabled:['website']},{version:1,layer:'platform',disabled:['operations']}],
+ term:{state:'trial',plan:'professional',rooms:40,included:['website','reservations','operations','commerce'],
+ expiresAt:'2026-12-28T00:00:00Z'},trials:{starter:10,professional:40,intelligence:100}};
+const form={csrf:'test',confirm:'yes',version:'2',planVersion:'1',operation:'set'};
+const preview={...data,planVersion:0,version:0,term:{plan:'preview',state:'preview',included:[]}};
+const trial={...form,version:'0',planVersion:'0',operation:'trial',until:'2026-12-27',plan:'professional',evidence:randomUUID()};
+
+test('plan UI requires explicit commercial settings and a separate pool',async()=>{
+ const pool=()=>({connect(){assert.fail()}});
+ const options={identityPool:pool(),foundationPool:pool(),operationsPool:pool(),commercialPool:pool()};
+ assert.throws(()=>createPersistentApplication({...options,settingsEnabled:true}),/commercial mode/);
+ const app=createPersistentApplication({...options,commercialMode:true});
+ assert.equal(app.settingsEnabled,false);
+ await assert.rejects(app.execute('',{action:'founder.settings_access'}),/Access denied/);
+});
+test('only the platform can configure a trial with valid UTC deadline and evidence on preview',()=>{
+ const decide=patch=>settingsDecision({...trial,...patch},preview,'platform',now);
+ assert.deepEqual(decide({}),{state:'trial',expectedVersion:0,plan:'professional',expiresAt:Date.parse('2026-12-27'),evidenceRef:trial.evidence});
+ for(const patch of [{state:'active'},{operation:'suspend'},{plan:'signature'},{plan:'constructor'},{evidence:'example.org'},
+  {until:'2027-02-29'},{until:'2026-12-20'},{until:'2028-12-21'},{until:'12/28/26'},{confirm:'no'}])assert.equal(decide(patch),null);
+ assert.equal(settingsDecision(trial,preview,'hotel',now),null);
+ assert.equal(settingsDecision(trial,data,'platform',now),null);
+ const suspend={...form,operation:'suspend',evidence:randomUUID()};
+ assert.equal(settingsDecision(suspend,data,'platform',now).state,'suspended');
+ assert.equal(settingsDecision(suspend,data,'hotel',now),null);
+ assert.equal(settingsDecision({...suspend,plan:'starter'},data,'platform',now),null);
+});
+test('same-layer history, baseline restore, checked values and stale decisions',()=>{
+ const decide=patch=>settingsDecision({...form,...patch},data,'hotel',now);
+ assert.deepEqual(decide({growth:'off',website:'off'}).disabled,['website','growth']);
+ assert.equal(decide({operation:'restore',restore:'0'}).restore,0);
+ for(const patch of [{version:'1'},{planVersion:'2'},{layer:'platform'},{actor:'admin'},{website:'on'},
+  {operation:'restore',restore:'1'},{operation:'restore',restore:'2'},{operation:'restore',restore:'00'}])assert.equal(decide(patch),null);
+});
+test('read-only hotel page escapes names, describes dependencies and omits platform controls',()=>{
+ const html=renderSettings({id,layer:'hotel',writable:false,name:'Test <script>',data,csrf:'private'});
+ assert.doesNotMatch(html,/<form|private|<script>|Suspend trial|monthlyUsd/);
+ assert.match(html,/Requires Operations/);
+ assert.match(html,/Test &lt;script&gt;/);
+});
+test('forged manager POST fails before a settings read or change',async()=>{
+ const result=await settingsRequest({call:async action=>{assert.equal(action,'owner.access');return false},
+  id,platform:false,form,params:new URLSearchParams(),csrf:'test',failure:code=>code,res:{setHeader(){}},isId:()=>true});
+ assert.equal(result,403);
+});

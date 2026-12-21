@@ -93,3 +93,5 @@
 - ALPHA · SOV-05 / 10 / 22 / 24A · feature/sovereign-p0-handoff from #60 e943a5e. Single writer for candidate 023, G19 and G21 private presentation association and verification tests. No new public access, automatic CRM promotion or delivery.
 
 - ALPHA · #61 saved · feature/sovereign-p0-handoff · 157e2f3 from #60 e943a5e. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · SOV-16 / 10 / 24A · feature/sovereign-p0-plan-settings from #61. Single writer for Studio module settings using 012 and 021. Separate commercial and hotel actors, no price approval, no provider or production change.
