@@ -1,5 +1,5 @@
 // Explicit disposable QA only. Synthetic upstream actors, real PostgreSQL sessions,
-// persistent dispatcher, TLS studio and Chromium. No external identity or DB URL.
+// persistent dispatcher, TLS studio and selected browser. No external identity or DB URL.
 const assert=require('node:assert/strict');
 const {execFileSync,spawn}=require('node:child_process');
 const {Duplex}=require('node:stream');
@@ -10,7 +10,7 @@ const {tmpdir}=require('node:os');
 const {join}=require('node:path');
 const {createServer:tls}=require('node:https');
 const {Pool}=require('pg');
-const {chromium}=require('playwright');
+const launchFactoryBrowser=require('./factory-browser.cjs');
 
 const docker=['--context','default','exec','-i'];
 // pg supports a custom duplex. Use only container loopback over Docker stdio,
@@ -67,7 +67,7 @@ async function exercise({id,db}){
   const {createUnity}=await import('../src/unity-workspace.mjs');
   unity=createUnity({application,origin,resolveStaffSession:cookies.resolveStaffSession,resolveGuestSession:cookies.resolveGuestSession});
   studio=createPrivateStudio(deps);
-  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium'});
+  browser=await launchFactoryBrowser();
   async function owner(){
    const userId=randomUUID();
    const session=await application.issueVerifiedActor({userId},600);

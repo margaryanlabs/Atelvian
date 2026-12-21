@@ -12,13 +12,13 @@ test('isolated runner requires explicit approval and local endpoint',async()=>{
  const f=fixture();await assert.rejects(verifyIsolatedDB({...f.opts,env:{}}),/confirmation/);assert.equal(f.calls.length,0);
  const r=fixture({endpoint:'tcp://remote.example:2376'});await assert.rejects(verifyIsolatedDB(r.opts),/Local Docker/);assert.equal(r.calls.length,1);
 });
-test('runner uses only reviewed local image and destroys isolated container after success',async()=>{
+test('runner uses only reviewed local image and removes the isolated container and its anonymous volumes after success',async()=>{
  const f=fixture(),result=await verifyIsolatedDB(f.opts);assert.deepEqual(result,{migrations:1,fixtures:1,imageId});
  const args=f.calls.find(x=>x.a[0]==='run').a;assert.ok(args.includes('--pull=never'));assert.equal(args[args.indexOf('--network')+1],'none');assert.equal(args.at(-1),imageId);for(const x of ['-p','--publish','-v','--mount'])assert.ok(!args.includes(x));
- assert.equal(f.calls.filter(x=>x.a[0]==='exec'&&x.a.includes('-f')).length,2);assert.deepEqual(f.calls.at(-1).a,['rm','-f',id]);
+ assert.equal(f.calls.filter(x=>x.a[0]==='exec'&&x.a.includes('-f')).length,2);assert.deepEqual(f.calls.at(-1).a,['rm','-f','--volumes',id]);
 });
 test('runner cleans up when a SQL fixture fails or fresh database check fails',async()=>{
- for(const patch of [{fail:true},{fresh:false}]){const f=fixture(patch);await assert.rejects(verifyIsolatedDB(f.opts));assert.deepEqual(f.calls.at(-1).a,['rm','-f',id]);}
+ for(const patch of [{fail:true},{fresh:false}]){const f=fixture(patch);await assert.rejects(verifyIsolatedDB(f.opts));assert.deepEqual(f.calls.at(-1).a,['rm','-f','--volumes',id]);}
 });
 test('optional integration exercise runs after serial fixtures, still cleans up on failure',async()=>{
  const {opts,calls}=fixture();
@@ -27,5 +27,5 @@ test('optional integration exercise runs after serial fixtures, still cleans up 
   assert.equal(calls.filter(x=>x.a[0]==='exec'&&x.a.includes('-f')).length,2);
   throw Error('Integration interrupted');
  }}),/Integration interrupted/);
- assert.deepEqual(calls.at(-1).a,['rm','-f',id]);
+ assert.deepEqual(calls.at(-1).a,['rm','-f','--volumes',id]);
 });

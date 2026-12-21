@@ -6,7 +6,7 @@ const {readFile,mkdir,unlink}=require('node:fs/promises');
 const {join}=require('node:path');
 const {once}=require('node:events');
 const {createServer}=require('node:https');
-const {chromium}=require('playwright');
+const launchFactoryBrowser=require('./factory-browser.cjs');
 const {createClient}=require('@supabase/supabase-js');
 
 const examples=[
@@ -58,7 +58,7 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile,sql
    server.on('request',app.listeners('request')[0]);
   }
   mount();
-  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium'});
+  browser=await launchFactoryBrowser();
   async function login(email,confirmed=true){
    const user={id:randomUUID(),email,email_confirmed_at:confirmed?new Date().toISOString():null,is_anonymous:false};
    users.set(email,user);
