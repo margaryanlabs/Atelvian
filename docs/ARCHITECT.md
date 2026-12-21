@@ -109,3 +109,9 @@ The preview and write paths use one proposal function. The signed-in review cove
 ### Reproduce the library pilot
 
 Use Node 22, the existing Playwright environment and the local disposable PostgreSQL setup. Supply a private path to `ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE LIBRARY_QA=/path/to/private/output node scripts/verify-factory-postgres.cjs --library-pilot`. The pilot creates only synthetic records. Run the default harness and `--cinema-pilot` separately. Keep all three output directories separate.
+
+## Hotel Journal
+
+In the private Library choose Site details → Hotel Journal → Preview design. Reset to saved discards the proposal. Review changes shows both editions. Only the current owner with website coverage can confirm. The site-wide optional field is `edition: "journal"`. Classic omits it. G22 can append a prior Classic version, and reapplying Journal requires coverage even within the same collection.
+
+Place a Rooms section in G11 to show the register with approved room names, descriptions, occupancy, floor area and reference rates. A visible Contact page with an approved phone or email provides a local next step. Use consecutive Feature sections to compose a spread with approved images, titles and captions. Another section ends the spread. Repeated images keep their captions. Story, text, service and contact content follow existing approvals. Media withdrawal also applies to older versions. No reservation, availability request, payment, delivery or change to the guest guide follows from selecting the edition.

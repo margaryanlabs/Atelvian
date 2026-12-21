@@ -57,7 +57,7 @@ export function compareSites(id,version,source,rows){
   return {...pair,changes,sections};
  });
  const count=pages.filter(p=>p.changes.length).length;
- const changed=count>0||current.collection!==selected.collection||current.navigation!==selected.navigation;
+ const changed=count>0||current.collection!==selected.collection||current.navigation!==selected.navigation||current.edition!==selected.edition;
  const stamp=createHash('sha256').update(JSON.stringify(['site-restore-v1',id,version,current,source,selected])).digest('hex');
  return {propertyId:id,version,source,current,selected,pages,count,changed,stamp};
 }

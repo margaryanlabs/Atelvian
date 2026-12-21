@@ -92,7 +92,8 @@ async function exercise({id,db}){
   const before=await get('site.get');
   const collectionRoot=join(root,'collection');
   await mkdir(collectionRoot,{mode:0o700});
-  const now=Date.now(),fixture=await fixtureProfile(collectionRoot,property,'signature',now);
+  const now=Date.now(),fixture=await fixtureProfile(collectionRoot,property,'signature',now,
+   process.argv[2]==='--journal-pilot'?{exterior:'coastal'}:undefined);
   const {issue}=await import('../src/private-collection/hotels.mjs');
   await issue(fixture.dir,300000,now);
   const factoryProfiles=createFactoryProfiles({root:collectionRoot,bindings:[fixture.binding]});
@@ -115,7 +116,7 @@ async function exercise({id,db}){
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
   const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
-  if(process.argv[2]==='--library-pilot'){
+  if(['--library-pilot','--journal-pilot'].includes(process.argv[2])){
    console.log('Focused SOV-08 Design Library · private V1');
    await issue(fixture.dir,300000);
    const founder=await owner();
@@ -123,7 +124,8 @@ async function exercise({id,db}){
    await access('billing.enroll');
    await access('founder.entitlement',{expectedVersion:0,plan:'professional',state:'active',
     expiresAt:Date.now()+3600000,evidenceRef:'PRIVATE QA'},founder.session);
-   await require('./verify-design-library.cjs')({page,url,fixture,property,origin,browser,other,manager,access,sql});
+   const pilot=process.argv[2]==='--journal-pilot'?require('./verify-journal.cjs'):require('./verify-design-library.cjs');
+   await pilot({page,url,fixture,property,origin,browser,other,manager,access,sql});
    await application.revokeSession(session.token);
    assert.equal((await page.request.get(url+'/architect?version=5&surface=library')).status(),403);
    console.log('Revoked Studio session denied');

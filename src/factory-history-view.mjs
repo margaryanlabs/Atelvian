@@ -1,4 +1,4 @@
-import {navigationNames} from './design-library.mjs';
+import {navigationNames,editions} from './design-library.mjs';
 import {readFile} from 'node:fs/promises';
 import {historySize} from './site-history.mjs';
 import {sectionTypes,photoSubjects} from './site-sections.mjs';
@@ -76,10 +76,10 @@ export function renderComparison(hotel,v,csrf){
  const intro=`<section class="heading"><p class="eyebrow">${e(hotel.dna.name)} · Website history</p>
  <h1>Compare versions</h1><p>Changes are shown from the current draft to the selected version.</p></section>
  <section class="contrast" aria-label="Version comparison">
- ${side('Current draft',`<h2>V${v.version}</h2><p>${design(v.current.collection)} · ${navigationNames[v.current.navigation??'auto']} navigation · ${quantity(v.current.pages.length,'page')}</p>`)}
- ${side('Selected version',`<h2>V${v.source}</h2><p>${design(v.selected.collection)} · ${navigationNames[v.selected.navigation??'auto']} navigation · ${quantity(v.selected.pages.length,'page')}</p>`)}
+ ${side('Current draft',`<h2>V${v.version}</h2><p>${design(v.current.collection)} · ${navigationNames[v.current.navigation??'auto']} navigation · ${editions[v.current.edition??'classic']} · ${quantity(v.current.pages.length,'page')}</p>`)}
+ ${side('Selected version',`<h2>V${v.source}</h2><p>${design(v.selected.collection)} · ${navigationNames[v.selected.navigation??'auto']} navigation · ${editions[v.selected.edition??'classic']} · ${quantity(v.selected.pages.length,'page')}</p>`)}
  </section>`;
- const title=v.changed?(v.count?quantity(v.count,'page')+' changed':v.current.collection!==v.selected.collection?'Design collection changed':'Navigation changed'):'Versions match';
+ const title=v.changed?(v.count?quantity(v.count,'page')+' changed':v.current.collection!==v.selected.collection?'Design collection changed':v.current.edition!==v.selected.edition?'Site details changed':'Navigation changed'):'Versions match';
  const differences=`<section class="changes"><div class="bar"><h2>${title}</h2>
  ${link(href+'&preview='+(v.selected.pages.find(p=>p.slug==='home')??v.selected.pages[0]).slug,'Preview selected site')}</div>
  <p>Previews use currently permitted hotel data when the collection matches. Past photos, rates and approvals are never restored.</p>

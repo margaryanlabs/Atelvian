@@ -1,3 +1,7 @@
+# Resume P0 · #57
+
+Fetch feature/sovereign-p0-room-gallery and check newer branches and PRs. Continue SOV-16 / SOV-24A using MERIDIAN and current executor boundaries. Implement versioned, auditable platform and hotel restrictions, dependencies, stale rejection and rollback before activation. Retain the preliminary four-tier catalogue separately from current candidate plan codes. Follow with founder Command and CRM, authorized inquiry and SOMI acceptance. Preserve all earlier external, device and design gates. High reasoning for shared contracts.
+
 # Resume P0 · #56
 
 Fetch feature/sovereign-p0-timing. Check for newer work. Commercial design minimum under SOV-08 / 06 / 07 is next while live provider, approved operator, human timing and hardware evidence remain external. Extend existing G11/G12 projections without changing existing release bytes, G13 behavior or owner controls. Keep SOV-16, 10, 22 and the approved SOMI pilot in P0. High reasoning for security and versioning.

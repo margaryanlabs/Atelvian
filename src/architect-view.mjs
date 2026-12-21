@@ -1,4 +1,4 @@
-import {navigationNames,openingName} from './design-library.mjs';
+import {navigationNames,editions,openingName} from './design-library.mjs';
 import {libraryStyle,options,navigationOptions} from './design-library-view.mjs';
 import {readFile} from 'node:fs/promises';
 import {themeManifest} from './theme-manifest.mjs';
@@ -23,7 +23,7 @@ function picker(v){
  return `<div class="spread"><div><p class="eyebrow">${e(v.site.name)} · ${e(v.site.city)}</p>
  <h1>${e(v.theme.name)}</h1><p>${e(v.theme.description)}</p></div>
  <div class="turn">${arrow(-1)}<span>${String(index+1).padStart(2,'0')} / ${palettes.length}</span>${arrow(1)}</div></div>
- <form class="picker" method="get" action="${e(v.base)}/architect">${hidden('version',s.version)}
+ <form class="picker" method="get" action="${e(v.base)}/architect">${hidden('version',s.version)}${s.edition?hidden('edition',s.edition):''}
  <label>Collection<select name="collection">${options(palettes.map(c=>[c.id,c.name+(c===v.saved?' · saved':'')]),s.collection)}</select></label>
  <label>Website page<select name="page">${options(v.site.pages.map(p=>[p.slug,'/'+p.slug]),s.page)}</select></label>
  <label>Page layout<select name="layout">${options(Object.entries(layoutLabels),s.layout)}</select></label>
@@ -66,7 +66,7 @@ function summary(v){
  <details><summary>Design details</summary><dl>
  ${[['Collection',v.theme.name],['Website opening',openingName(web.hero)],['Navigation',navigationNames[web.navigation]],
   ['Type',web.type==='serif'?'Serif and sans serif':'Sans serif'],['Cover proportion',v.theme.composition.cover.replace('/', ' × ')],
-  ['Room inventory',web.rooms?'Included':'Outside this page'],['Reservations',web.booking?'Page only':'No reservation page'],
+  ['Site details',editions[v.proposed.edition??'classic']],['Room inventory',web.rooms?'Included':'Outside this page'],['Reservations',web.booking?'Page only':'No reservation page'],
   ['Theme manifest','V'+themeManifest.schemaVersion+' · '+v.manifest.slice(0,8)]].map(([k,value])=>`<div><dt>${k}</dt><dd>${e(value)}</dd></div>`).join('')}
  </dl></details></div>`;
 }
@@ -80,6 +80,7 @@ function review(v,profile,{stamp,csrf,message,target}){
  ${approved?`<div class="materials">${swatches}${e(v.theme.materials)}</div>`:''}</div>${photo}</section>
  <div class="decision"><section><h2>Proposed changes</h2><dl>
  ${line('Collection',v.saved.name,v.theme.name)}${line('/'+v.current.slug+' layout',layoutLabels[v.current.layout],layoutLabels[v.chosen])}
+ ${line('Site details',editions[v.original.edition??'classic'],editions[v.proposed.edition??'classic'])}
  ${line('Site navigation',navigationNames[v.original.navigation??'auto'],navigationNames[v.proposed.navigation??'auto'])}
  </dl><p>Page copy, sections, rates and guest records stay unchanged.</p>
  ${approved?`<p>${target.kind==='base'?'Original profile collection':'Approved for this hotel'} · Website and guest guide</p>

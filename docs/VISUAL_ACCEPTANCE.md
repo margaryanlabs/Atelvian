@@ -626,3 +626,9 @@ Chromium 156, reduced motion, keyboard confirmation, document width checks inclu
 ### P0 · Prepared sessions · #56
 
 At 344 px the [original action](sovereign-05/timing/signature-before.png) becomes an [elapsed-time reference](sovereign-05/timing/signature.png). The independent result remains pending. [Alpine](sovereign-05/timing/alpine.png) and [Coastal](sovereign-05/timing/coastal.png) used keyboard completion. Synthetic private trials only, no operator acceptance.
+
+## P0 · Hotel Journal · #57
+
+Synthetic Juniper Court using existing fictional media. Compare [Classic desktop](sovereign-08/journal/classic-1440.jpg) with [Journal desktop](sovereign-08/journal/rooms-1440.jpg), and [Classic phone](sovereign-08/journal/classic-390.jpg) with [Journal phone](sovereign-08/journal/rooms-390.jpg). Additional [tablet](sovereign-08/journal/rooms-768.jpg), [344](sovereign-08/journal/rooms-344.jpg) and [320](sovereign-08/journal/rooms-320.jpg) captures.
+
+Run the disposable PostgreSQL harness with `--journal-pilot` and optionally set JOURNAL_QA to an existing output directory. Chromium 156, 12 viewports from 320 to 1920 including landscape. Reviewed original desktop word break and replaced a sample crop with a distinct subject. Final run checks the sample heading at normal size, no overflow including 200% root text at 320, decoded images, duplicate sources, keyboard contact navigation, reduced interaction surface, reset and recovery. Separate `--library-pilot` retains opening and navigation coverage. Physical Fold, independent WebKit, assistive technology and hotel acceptance remain open.

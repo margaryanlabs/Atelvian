@@ -22,8 +22,8 @@ const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex
 const choices={
  hero:Object.keys(openings).map(k=>k==='split'?'editorial':k).concat('type-only'),
  navigation:[...Object.keys(navigation),'guide'],
- rooms:['inventory'],gallery:['single','pair'],story:['essay','passage'],
- services:['facts','disclosure'],booking:['page-link'],motion:['arrow','arrival','still'],
+ rooms:['inventory','register'],gallery:['single','pair','journal'],story:['essay','passage','column'],
+ services:['facts','disclosure','directory'],booking:['page-link'],motion:['arrow','arrival','still'],
  type:['serif','sans']
 };
 export const themeComponents=freeze(choices);
@@ -73,9 +73,11 @@ export function componentsFor(site,guide,{guestPhoto=false,reducedMotion=false,n
  const web={hero:site.photos.length?site.layout:'type-only',navigation:nav,type:theme.type,
   motion:reducedMotion?'still':'arrow'};
  if(site.photos.length)web.gallery=site.photos.length===2?'pair':'single';
- if(blocks.includes('rooms'))web.rooms='inventory';
- if(blocks.includes('text')||blocks.includes('story'))web.story='essay';
- if(blocks.includes('services'))web.services='facts';
+ const journal=site.edition==='journal';
+ if(journal&&blocks.includes('feature'))web.gallery='journal';
+ if(blocks.includes('rooms'))web.rooms=journal?'register':'inventory';
+ if(blocks.includes('text')||blocks.includes('story'))web.story=journal?'column':'essay';
+ if(blocks.includes('services'))web.services=journal?'directory':'facts';
  if(site.pages.some(p=>p.slug==='reservations'))web.booking='page-link';
  const guest={navigation:'guide',type:theme.type,motion:guestPhoto&&guide.view==='home'&&!reducedMotion?'arrival':'still'};
  if(guestPhoto)guest.gallery='single';

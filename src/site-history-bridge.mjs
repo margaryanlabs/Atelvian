@@ -34,7 +34,9 @@ export function siteHistoryBridge(call,id){
   const review=await compare(actor,p,{version,source});
   if(!review.changed||stamp!==review.stamp)throw Error('Reopen the comparison');
   const transition=input.transition;
-  const changing=review.current.collection!==review.selected.collection;
+  const addingJournal=review.selected.edition==='journal'&&review.current.edition!=='journal';
+  if(addingJournal&&!siteVersion(transition?.grant))throw Error('Website coverage required');
+  const changing=addingJournal||review.current.collection!==review.selected.collection;
   if(changing?(typeof transition?.recheck!=='function'||transition.grant!==null&&!siteVersion(transition.grant)):
    transition!==undefined)throw Error('Review the collection transition');
   // Read the original row again inside the write statement. The normal save

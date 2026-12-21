@@ -113,3 +113,41 @@ test('library controls escape authored text, reuse current menu labels and limit
  assert.equal(preview('&surface=library&read=rooms').status,400);
  assert.equal(preview('&surface=library&style=https://example.org').status,400);
 });
+
+test('Journal is an optional SiteSpec detail with strict preview, reset and version comparison',async()=>{
+ const plain=normalizeSiteSpec(draft);
+ for(const edition of ['saved','constructor','__proto__','https://example.org',null,[]])
+  assert.throws(()=>normalizeSiteSpec({...draft,edition}));
+ for(const query of ['&edition=constructor','&edition=journal&edition=classic','&edition='])
+  assert.equal(preview(query).status,400);
+ const proposal=preview('&edition=journal');
+ assert.deepEqual(proposal.proposed,{...plain,edition:'journal'});
+ assert.equal(proposal.changed,true);
+ assert.doesNotMatch(architectURL(proposal,{edition:'saved'}),/edition=/);
+ assert.equal(preview('&edition=classic',{...draft,edition:'journal'}).changed,true);
+ assert.deepEqual(normalizeSiteSpec({...draft,edition:'classic'}),plain);
+ const view=compareSites(id,2,1,[plain,proposal.proposed].map((spec,i)=>({propertyId:id,version:2-i,spec})));
+ assert.equal(view.count,0);
+ assert.ok(view.changed);
+ const {restoreDecision}=await import('../src/architect-permission.mjs');
+ const pending=async()=>({billingMode:'manual_candidate',enrolled:false,version:0,limits:{roomLimit:0,features:[]},
+  plan:'preview',state:'preview',effectiveState:'preview',expiresAt:null});
+ await assert.rejects(restoreDecision(null,pending,{id,dna:{roomCount:3}},view),/coverage/);
+ assert.deepEqual(await restoreDecision(null,pending,hotel,{...view,current:view.selected,selected:plain}),{stamp:view.stamp});
+});
+
+test('Journal keeps captions in order, omits repeated subjects and uses only scoped candidate media',async()=>{
+ const {releasePage}=await import('../src/factory-release.mjs');
+ const {journalPath,journalCSS}=await import('../src/design-library-view.mjs');
+ assert.ok(journalPath.includes(createHash('sha256').update(journalCSS).digest('hex')));
+ const spec=structuredClone({...draft,edition:'journal'});
+ const feature=(title,subject)=>({id:randomUUID(),kind:'feature',hidden:false,title,subject,body:'Light & shade'});
+ spec.pages[1].sections=[feature('Already shown','interior'),feature('New view','hero'),feature('Repeat','hero')];
+ const profile={...active,rooms:[{name:'Courtyard',night:0,guests:2}],reviewedPages:spec.pages.map(p=>p.slug)};
+ const html=releasePage({hotel,draft:spec,profile},'candidate','rooms');
+ assert.ok(html.includes(journalPath));
+ assert.equal(html.match(/release=candidate&amp;asset=/g).length,2);
+ assert.match(html,/GEL 0[\s\S]*Already shown[\s\S]*New view[\s\S]*Repeat/);
+ assert.doesNotMatch(html,/\/private\/|<script|<form|https?:\/\//);
+ assert.doesNotMatch(html.split('journal-register')[1].split('</section>')[0],/<a /);
+});

@@ -1,0 +1,51 @@
+/* Hotel Journal uses the current collection's materials and approved photographs. */
+.journal-register .register-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem 3rem;flex-wrap:wrap}
+.register-head p{max-width:36ch;font-size:.95rem}
+.journal-register ol{padding:0;margin:clamp(1.5rem,4vw,4rem) 0 0;list-style:none}
+.journal-register li{display:grid;grid-template-columns:3rem minmax(0,1.6fr) minmax(0,1fr) minmax(0,.82fr);align-items:baseline;gap:1.2rem 3vw;border-top:1px solid var(--line);padding:clamp(1.75rem,3.4vw,4rem) 0}
+.journal-register .ordinal{font:italic 1.4rem var(--display)}
+.journal-register h3{font-size:clamp(1.75rem,3vw,3.45rem)}
+.journal-register .passage{margin-top:1rem}
+.journal-register .capacity{display:flex;flex-wrap:wrap;gap:.75em 1.5em;font-variant-numeric:tabular-nums}
+.journal-register .price{font:400 clamp(1.6rem,2.35vw,2.7rem)/1.15 var(--display);text-align:right}
+.journal-register .price small{font:1rem/1.5 Arial,sans-serif;margin-top:.45rem}
+.journal-register .destination{margin-top:0}
+.journal-plates{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(2.5rem,6vw,7rem);align-items:start}
+.journal-plates article{min-width:0}
+.journal-plates article:nth-child(even){margin-top:clamp(2rem,7vw,9rem)}
+.journal-plates figure{aspect-ratio:5/4;margin-bottom:1.6rem}
+.journal-plates article:nth-child(even) figure{aspect-ratio:4/5}
+.journal-plates article:only-child{grid-column:1/-1}
+.journal-plates article:only-child figure{aspect-ratio:2/1}
+.journal-plates .caption{display:grid;grid-template-columns:2.5rem minmax(0,1fr);align-items:baseline;gap:1rem}
+.journal-plates .caption>span{font:italic 1.25rem var(--display)}
+.journal-plates .passage,.journal-column .passage{margin-top:1rem}
+.journal-column{max-width:52rem;margin-inline:auto;padding-inline:var(--edge);box-sizing:content-box}
+.journal-column h2{font-style:italic}
+.journal-column .passage{font:400 clamp(1.4rem,2.2vw,2.3rem)/1.5 var(--display)}
+.journal-directory dl{margin-top:2rem}
+.journal-directory dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:1rem 5vw;padding-block:1.5rem;border-top:1px solid var(--line)}
+.journal-directory dt{font:400 clamp(1.4rem,2vw,2rem)/1.2 var(--display)}
+.journal-directory dt small{display:block;font:1rem/1.5 Arial,sans-serif;margin-top:.5rem}
+.journal-directory dd{white-space:pre-wrap}
+@media(max-width:56rem){
+ .journal-register li{grid-template-columns:2.2rem 1fr;gap:.85rem 1rem}
+ .journal-register :is(.capacity,.price){grid-column:2}
+ .journal-register .price{text-align:left}
+}
+@media(max-width:42rem){
+ .journal-plates,.journal-directory dl>div{grid-template-columns:minmax(0,1fr)}
+ .journal-plates article:nth-child(even){margin-top:0}
+ .journal-plates article:only-child figure{aspect-ratio:5/4}
+ .journal-plates .caption{grid-template-columns:1.6rem minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ .journal-plates img{transition:transform .75s ease-out}
+ .journal-plates figure:hover img{transform:scale(1.025)}
+}
+@media(min-width:55.01rem){
+ .opening:is(.editorial,.reverse) h1{font-size:clamp(2.6rem,5.15vw,6.1rem)}
+}
+@media(max-width:34rem){
+ .opening:is(.editorial,.reverse) h1{font-size:clamp(2rem,11.4vw,3.85rem)}
+}

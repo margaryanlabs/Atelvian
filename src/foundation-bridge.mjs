@@ -48,6 +48,7 @@ export function createFoundationBridge(pool){
  function save(actor,p,v,spec){return call(actor,`SELECT atl_private.bridge_save_draft($1::uuid,$2::integer,$3::jsonb) AS result
   FROM atl_private.site_versions s WHERE s.property_id=$1::uuid AND s.version=$2::integer
    AND s.spec->>'collection'=$3::jsonb->>'collection'
+   AND (s.spec->>'edition') IS NOT DISTINCT FROM ($3::jsonb->>'edition')
    AND (s.spec->>'navigation') IS NOT DISTINCT FROM ($3::jsonb->>'navigation')
    AND (SELECT jsonb_object_agg(x->>'slug',x->>'layout') FROM jsonb_array_elements(s.spec->'pages') x
         WHERE NOT (x->>'layout'=ANY($4::text[]))) IS NOT DISTINCT FROM
