@@ -280,3 +280,7 @@ The evidence column refers to the detailed draft sections above on the #52 line.
 ### P0 · SOV-24 / SOV-26 · #55
 
 feature/sovereign-p0-recovery cfe3841 from #54 026e681. SOV-24 backup and restore **verified** for a synthetic custom-format PostgreSQL snapshot on two isolated clusters. See [recovery procedure](RECOVERY.md#sov-24--disposable-recovery-rehearsal). Operational recovery remains **partial** pending encrypted provider evidence, filesystem parity, revocation reconciliation, recovery objectives and owner approval.
+
+### P0 · SOV-05 G20 / 24A · #56
+
+feature/sovereign-p0-timing acc7e1a from #55 f03c5a1 · implemented-private. G01 request identity → reviewed G12 → G20 reference under the original owner. See migration 020, fixture 017 and [timing workflow](GENESIS_PROFILES.md#measure-a-prepared-session). The sub-15-minute human target remains unverified. Rehearse with an independent operator, approved prepared content and real device evidence.

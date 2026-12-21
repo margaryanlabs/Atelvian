@@ -622,3 +622,7 @@ New owner and recipient screens in the existing private Studio shell. Before thi
 [1440](sovereign-05/access/access-1440.png) · [768](sovereign-05/access/access-768.png) · [390](sovereign-05/access/access-390.png) · [344](sovereign-05/access/access-344.png) · [320](sovereign-05/access/access-320.png)
 
 Chromium 156, reduced motion, keyboard confirmation, document width checks including doubled root text at 320. These are lab checks. Independent assistive technology, physical Fold, WebKit and owner sign-off remain open.
+
+### P0 · Prepared sessions · #56
+
+At 344 px the [original action](sovereign-05/timing/signature-before.png) becomes an [elapsed-time reference](sovereign-05/timing/signature.png). The independent result remains pending. [Alpine](sovereign-05/timing/alpine.png) and [Coastal](sovereign-05/timing/coastal.png) used keyboard completion. Synthetic private trials only, no operator acceptance.

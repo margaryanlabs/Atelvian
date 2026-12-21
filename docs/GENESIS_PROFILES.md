@@ -436,3 +436,14 @@ A filesystem and PostgreSQL cannot commit atomically. A withdrawal after the fin
 ## ARCHITECT and G22
 
 The original collection match remains the default. For an additional authored design, use the [private operator record](ARCHITECT.md#approve-an-additional-collection) and the owner review. The same hotel profile and approved data remain authoritative. An expired or withdrawn alternate cannot supply private media. Use [G22 recovery](ARCHITECT.md#withdrawal-and-interrupted-writes) with the original design and a current invitation. This does not change G03 package selection or restore any approval.
+
+## Measure a prepared session
+
+Private pilot after migration 020. Pass `timingEnabled: true` in the persistent application pool configuration with the existing approved profile reader. This optional control is off by default. The usual untimed workflow still works. No browser clock or client-supplied dates enter the measurement.
+
+1. Prepare authorized facts and assets. Sign in to Studio and expand **Time a prepared session** before entering any hotel data. Confirm preparation and start. Use the creation form on that response. Leaving before creation abandons that start.
+2. Create the hotel. PostgreSQL binds the start to the original actor and the existing onboarding request. After creation, signing in again as that account preserves elapsed time. Use normal editing, review, media, inventory and contact workflows. Time spent waiting counts.
+3. Open **Quality review → Operator review**. Completion requires the original account with current ownership, reviewed pages, an active profile, matching inventory, a contact, a photograph and zero structural blockers. Confirm readiness for independent review. One completion is recorded against the saved version and effective review scope. Repeated submissions do not revise the clock.
+4. Keep the timing reference with the independent evidence in the protected project folder. A reviewer checks the run, source approvals and complete workflow before using the existing G20 record format. A time of 900 seconds or longer misses the target. Automated tests must never become human observations.
+
+A changed version or effective profile invalidates use of the reference. The original observation is retained. A profile withdrawal after the in-lock recheck can still race a database commit. The timing event has no publishing, entitlement or activation authority. Retain the 020 table when disabling the option. Define abandoned-session retention and operational rate limits before enabling a live workflow.

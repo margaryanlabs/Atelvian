@@ -75,3 +75,5 @@
 - P0 · SOV-05 / SOV-24A / SOV-10 · feature/sovereign-p0-access from #53 a16c11a. Single writer for migration 019, foundation access contract, private Studio and disposable coverage. Keep disabled by default. Independent shared security review remains open.
 
 - P0 · SOV-24 · feature/sovereign-p0-recovery from #54 at 026e681. Single writer for the disposable recovery exercise. No live database endpoint, migration changes or provider resources.
+
+- P0 · G20 / SOV-24A · feature/sovereign-p0-timing from #55 f03c5a1. Single writer for Studio operator timing, migration 020, G20 presentation and disposable evidence. Independent approvals remain read-only.
