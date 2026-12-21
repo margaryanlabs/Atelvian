@@ -154,3 +154,7 @@
 - ALPHA · feature/sovereign-p0-command-evidence from #75 b4d1d8f · SOV-10 / 22 versioned Founder Command evidence overview.
 
 - ALPHA · #76 saved · feature/sovereign-p0-command-evidence · 378a087 from #75 b4d1d8f. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- Accelerated 1 · SOV-05 / 16 · feature/sovereign-accelerated-genesis from #76 7fc10d9. GENESIS website creation and G19–G23 commercial review. Reuse private profiles and MERIDIAN.
+
+- #77 saved · ALPHA · feature/sovereign-accelerated-genesis · de5514b from #76 7fc10d9. Resume from the handoff commit on this branch.

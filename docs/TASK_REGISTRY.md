@@ -364,3 +364,7 @@ feature/sovereign-p0-outcomes · 2b891a4 from #74 1df5028 · implemented-private
 ### P0 · SOV-10 / 22 · [Draft #76](https://github.com/margaryanlabs/Atelvian/pull/76)
 
 feature/sovereign-p0-command-evidence · 378a087 from #75 b4d1d8f · implemented-private in this scope. [Founder Command v2](FOUNDER_SOVEREIGN.md#founder-command-evidence) counts current checked requests and separate custodian reports across channels. The earlier v1 response is unchanged. Disable the inbox to suspend the view. Add separate G23 checks for approved price and proposal-to-entitlement fit before reporting complete evidence. Retain current enrollment and paid activation boundaries. Do not infer mapping from tier names.
+
+### Accelerated 1 · SOV-05 G01/G06/G08/G09/G12/G19/G23 + SOV-16 · [#77](https://github.com/margaryanlabs/Atelvian/pull/77)
+
+ALPHA · feature/sovereign-accelerated-genesis de5514b from #76 7fc10d9. Implemented-private. Existing onboarding → optional six-page first draft → private G12. Approved G19 + MERIDIAN + G20 → independent G23 price and module fit checks. [Workflow and evidence](GENESIS_PROFILES.md#accelerated-creation-and-commercial-review--77). External operator, provider, domain, agreement and publication gates remain open. Continue Founder Command and CRM under the acceleration amendment, retaining the original registry.
