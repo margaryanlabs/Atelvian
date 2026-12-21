@@ -118,3 +118,5 @@
 - User-confirmed SOV-23 owner scope during #67 QA · information and contacts only. Keep inquiry, booking, payment and all outbound delivery off for SOMI. This does not authorize operating on the separate repository, approving content or deploying.
 
 - ALPHA · #67 saved · feature/sovereign-p0-webkit · ae04de46b71293f9d9a55548e6a669c58f44c4d4 from #66 3c1624c. Resume from the branch tip containing this checkpoint. Shared contract pending independent review.
+
+- ALPHA · feature/sovereign-p0-information from #67 24a23af · SOV-23 / G21 informational private candidate, owner scope confirmed, no SOMI mutation.

@@ -42,6 +42,9 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await page.getByText('Stage candidate').click();
  await page.waitForSelector('a[href*="release="]');
  assert.equal(await page.locator('.handoff form').count(),0);
+ if(process.argv[2]==='--information-pilot'){
+  return await require('./verify-information.cjs')({page,path,origin,other,manager,founder,fixture,application,session});
+ }
  if(process.argv[2]==='--inquiry-pilot'){
   return await require('./verify-inquiry.cjs')({page,path,origin,other,manager,founder,access,fixture,application,session,crm,property});
  }

@@ -1,0 +1,45 @@
+const assert=require('node:assert/strict');
+const frames=require('./factory-viewport.cjs');
+module.exports=async function verify({page,path,origin,other,manager,founder,fixture,application,session}){
+ const get=async (uri,actor=page)=>(await actor.request.get(uri)).status();
+ assert.match(await page.innerText('main'),/Information and contacts only/);
+ assert.equal(await page.getByText('Rehearse a stay inquiry').count(),0);
+ assert.equal(await get(path+'&view=inquiry'),400);
+ const csrf=await page.locator('form [name=csrf]').first().inputValue();
+ assert.equal((await page.request.post(path+'&view=inquiry',{headers:{origin},form:{csrf,confirm:'yes'}})).status(),400);
+ await page.getByText('Open candidate').press('Enter');
+ await page.waitForSelector('body.information');
+ const url=page.url();
+ assert.equal(await get(url.replace('page=home','page=rooms')),404);
+ for(const who of [other,founder,manager])assert.equal(await get(url,who.page),403);
+ const html=await page.content();
+ assert.match(html,/qa-signature@example.org/);
+ assert.match(html,/\+1 202 555 0101/);
+ assert.doesNotMatch(html,/example.org\/qa|<form|<button|<script|mailto:|tel:|book now|breakfast|concierge|menu/i);
+ assert.equal(await page.locator('a').count(),1);
+ const image=await page.locator('img').evaluate(img=>img.src);
+ assert.equal(await get(image),200);
+ assert.equal(await get(image,manager.page),403);
+ assert.equal(await get(image.replace('villa.webp','suite.webp')),410);
+ await frames(page,process.env.INFORMATION_QA).capture('information');
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:780});
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('img').offsetHeight>100));
+  await page.evaluate(()=>document.documentElement.style.fontSize='');
+ }
+ fixture.review.contacts.phone.approved=false;
+ await fixture.save();
+ assert.equal(await get(url),410);
+ assert.equal(await get(image),410);
+ await page.goto(path);
+ await page.check('form:has([value=revoke]) [name=confirm]');
+ await page.getByText('Revoke candidate').click();
+ await page.waitForSelector('h2:text("Review required")');
+ fixture.review.contacts.phone.approved=true;
+ await fixture.save();
+ assert.equal(await get(url),410);
+ await application.revokeSession(session.token);
+ assert.equal(await get(url),403);
+ console.log('PASS · information only · 12 sizes, double text, owner scope, GET and POST inquiry denial, media and contact withdrawal, revocation');
+};

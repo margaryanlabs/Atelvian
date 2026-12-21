@@ -1,4 +1,5 @@
 import {settingsRequest,settingsCSS} from './module-settings.mjs';
+import {informationCSS} from './factory-information.mjs';
 import {inboxRequest,inboxCSS} from './founder-inbox-view.mjs';
 import {finishTiming,timingPanel} from './factory-timing.mjs';
 import {accessRequest} from './hotel-access-http.mjs';
@@ -271,6 +272,10 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }catch{return failure(403,'Guest guide unavailable.')}
   };
   if(req.method==='GET'){
+   if(path==='/studio/information.css'&&factoryPublishing){
+    res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
+    return res.end(informationCSS);
+   }
    if(settingsPath)return settings(null);
    if(settingsEnabled&&path==='/studio/modules.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});

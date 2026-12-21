@@ -1,3 +1,4 @@
+import {informationPhotos} from './factory-information.mjs';
 import {checkInquiry,inquiryContext,renderInquiry} from './factory-inquiry.mjs';
 import {handoffDecision,handoffState} from './presentation-handoff.mjs';
 import {publishingURL,releasePage} from './factory-release.mjs';
@@ -26,6 +27,10 @@ export async function publishingRequest({id,call,actor,handoff,inquiry,profiles,
  let v;
  try{v=await store.inspect(id,authorize)}catch{return failure(403,'Publishing unavailable.')}
  if(params.get('version')!==String(v.version))return failure(409,'Reopen the latest version in Studio.');
+ if(v.ctx.informationOnly){
+  if(rehearsal)return invalid();
+  inquiry=false;
+ }
  if(inquiry&&!candidate&&(rehearsal||!form&&view==='overview')&&v.release){
   let context;
   try{context=inquiryContext(v,await call('billing.get',id),Date.now())}catch{}
@@ -76,13 +81,14 @@ export async function publishingRequest({id,call,actor,handoff,inquiry,profiles,
  if(!v.release||params.get('release')!==v.release)return closed();
  if(params.has('page')){
   const slug=params.get('page');
-  if(!v.ctx.draft.pages.some(p=>p.slug===slug))return failure(404,'Page unavailable.');
+  if((v.ctx.informationOnly&&slug!=='home')||!v.ctx.draft.pages.some(p=>p.slug===slug))return failure(404,'Page unavailable.');
   return send(200,releasePage(v.ctx,v.release,slug));
  }
  const {hotel,draft,profile}=v.ctx;
  const asset=params.get('asset');
  const match=/^([a-z][a-z0-9-]{0,50})(?:\.(640|1280))?\.webp$/.exec(asset);
- if(!match||!profile.photos.some(p=>[p,...p.variants].some(item=>item.url.endsWith('/'+asset))))return closed();
+ const photos=v.ctx.informationOnly?informationPhotos(profile):profile.photos;
+ if(!match||!photos.some(p=>[p,...p.variants].some(item=>item.url.endsWith('/'+asset))))return closed();
  const bytes=await profiles.media(hotel,draft,profile.revision,match[1],match[2]?Number(match[2]):null);
  if(!bytes)return closed();
  res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'private, no-store','Cross-Origin-Resource-Policy':'same-origin'});
