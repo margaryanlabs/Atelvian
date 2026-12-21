@@ -30,7 +30,10 @@ export function createServer({application=null,imperial=null,leadIntake=null,pri
   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self' https://images.unsplash.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('X-Robots-Tag','noindex, nofollow');
   res.setHeader('Cache-Control','no-store');
-  res.setHeader('Referrer-Policy','no-referrer');
+  // Chromium omits the usable Origin on native form posts under no-referrer.
+  // Keep the exact HTTPS Origin gate for both initial and retry submissions.
+  const intakeForm=leadIntake&&(req.url??'').split('?')[0]==='/request-demo';
+  res.setHeader('Referrer-Policy',intakeForm?'same-origin':'no-referrer');
   const send=(status,type,body)=>{res.writeHead(status,{'Content-Type':type});res.end(body)};
   if(/^\/account(?:\/|\?|$)/.test(req.url??''))return account?await account(req,res).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',identityClosed());else res.destroy()}):send(503,'text/html; charset=utf-8',identityClosed(collectionFromQuery(new URLSearchParams((req.url??'').split('?').slice(1).join('?')))));
   if(/^\/imperial(?:\/action)?(?:\?|$)/.test(req.url??''))return imperial?await imperial(req,res).catch(()=>{if(!res.headersSent)send(500,'text/plain; charset=utf-8','Demo unavailable');else res.end()}):send(404,'text/plain; charset=utf-8','Not found');

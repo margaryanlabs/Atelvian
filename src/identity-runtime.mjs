@@ -1,3 +1,5 @@
+import {createLeadIntake} from './lead-intake.mjs';
+import {createPresentationStore} from './presentation-store.mjs';
 import {randomUUID} from 'node:crypto';
 import {createPersistentApplication} from './persistent-application.mjs';
 import {createPrivateStudio} from './private-studio.mjs';
@@ -7,13 +9,23 @@ import {createSupabaseIdentity} from './supabase-identity.mjs';
 import {createAccountHandler} from './account-access.mjs';
 import {createServer} from './server.mjs';
 // Explicit integration candidate. Caller provisions trusted pools, HTTPS and durable abuse controls.
-// Does not listen, install SDKs, provision infrastructure, or enable lead intake.
-export function composeIdentityRuntime({pools,createClient,supabaseUrl,publishableKey,origin,sessionKey,allowAttempt,growthEvidence=null,factoryProfiles=null,factoryIntake=null,factoryAdoption=null,factoryPublishing=null,runtimeMode='development-preview'}={}){
+// No listener or infrastructure. Presentation intake is independently opt-in.
+export function presentationIntake(pools,origin,options){
+ if(options===null)return null;
+ const {intakePool,commercialPool,identityPool,foundationPool,operationsPool,inboxEnabled}=pools;
+ if(inboxEnabled!==true||!intakePool||!commercialPool||
+  [identityPool,foundationPool,operationsPool,commercialPool].includes(intakePool))
+  throw Error('Separate intake pool and private inbox required');
+ const {allowRequest,privacyApproved,privacyPage}=options;
+ return createLeadIntake({origin,store:createPresentationStore(intakePool),allowRequest,privacyPage,privacyApproved});
+}
+export function composeIdentityRuntime({pools,createClient,supabaseUrl,publishableKey,origin,sessionKey,allowAttempt,growthEvidence=null,factoryProfiles=null,factoryIntake=null,factoryAdoption=null,factoryPublishing=null,inquiryRehearsals=[],presentation=null,runtimeMode='development-preview'}={}){
+ const leadIntake=presentationIntake(pools,origin,presentation);
  const application=createPersistentApplication(pools),cookies=createSessionCookies({key:sessionKey});
  const provider=createSupabaseIdentity({createClient,url:supabaseUrl,publishableKey,origin});
  const account=createAccountHandler({application,provider,cookies,origin,allowAttempt});
- const privateStudio=createPrivateStudio({application,origin,teamEnabled:true,resolveSession:cookies.resolveStaffSession,newRequestId:randomUUID,growthEvidence,factoryProfiles,factoryIntake,factoryAdoption,factoryPublishing});
+ const privateStudio=createPrivateStudio({application,origin,teamEnabled:true,resolveSession:cookies.resolveStaffSession,newRequestId:randomUUID,growthEvidence,factoryProfiles,factoryIntake,factoryAdoption,factoryPublishing,inquiryRehearsals});
  const unity=createUnity({application,origin,resolveStaffSession:cookies.resolveStaffSession,resolveGuestSession:cookies.resolveGuestSession});
  // Do not mount internal bearer API on the public browser host.
- return createServer({account,privateStudio,unity,runtimeMode});
+ return createServer({account,privateStudio,unity,runtimeMode,leadIntake});
 }

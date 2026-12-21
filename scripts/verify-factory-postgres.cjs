@@ -40,7 +40,7 @@ async function exercise({id,db}){
  const pools={};
  let browser,server,studio,unity;
  try{
-  const inboxEnabled=['--inbox-pilot','--handoff-pilot','--inquiry-pilot'].includes(process.argv[2]);
+  const inboxEnabled=['--inbox-pilot','--handoff-pilot','--inquiry-pilot','--flagship-pilot'].includes(process.argv[2]);
   for(const role of ['identity','foundation','operations','commercial',...(inboxEnabled?['intake']:[])]){
    const user='qa_factory_'+role;
    execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],{
@@ -55,8 +55,9 @@ async function exercise({id,db}){
   const cookies=createSessionCookies({key:randomBytes(32).toString('base64url')});
   const key=join(root,'key.pem'),cert=join(root,'cert.pem');
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',key,'-out',cert],{stdio:'ignore'});
-  if(process.argv[2]==='--onboarding'){
-   return await require('./verify-onboarding.cjs')({pools,root,key,cert,fixtureProfile});
+  const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
+  if(['--onboarding','--flagship-pilot'].includes(process.argv[2])){
+   return await require('./verify-onboarding.cjs')({pools,root,key,cert,fixtureProfile,sql});
   }
   const app=createServer({unity:(req,res)=>unity(req,res),privateStudio:(req,res)=>studio(req,res)});
   server=tls({key:await readFile(key),cert:await readFile(cert)},app.listeners('request')[0]);
@@ -115,7 +116,6 @@ async function exercise({id,db}){
   const factoryPublishing=createFactoryPublishing({root:releaseRoot,propertyIds:[propertyId]});
   const firstReview=structuredClone(fixture.review);
   studio=createPrivateStudio({...deps,factoryProfiles,factoryAdoption,factoryPublishing});
-  const sql=query=>execFileSync('docker',[...docker,id,'psql','-X','-U','postgres','-d',db,'-At','-v','ON_ERROR_STOP=1','-c',query],{encoding:'utf8'}).trim();
   const access=(action,input,who=session)=>application.execute(who.token,{action,propertyId,input});
   if(process.argv[2]==='--inquiry-pilot'||process.argv[2]==='--handoff-pilot'){
    if(process.argv[2]==='--inquiry-pilot')studio=createPrivateStudio({...deps,factoryProfiles,factoryPublishing,inquiryRehearsals:[propertyId]});
