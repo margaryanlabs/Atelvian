@@ -1,3 +1,7 @@
+# Accelerated continuation · #81
+
+Fetch feature/sovereign-accelerated-front-desk and recheck all remote heads, PRs and claims. Next connect approved room inventory and verified reception check-in to Hotel Command, preserving role boundaries, room inspection and the existing stay and QR contracts. Continue independent GENESIS and CRM work while real identity, domain, opt-ins, commercial evidence, device checks and hosted CI remain open. Use High reasoning for authorization. Retain external gates, the full master plan and the acceleration amendment. SOMI INN remains information and contacts only. No separate repository changes.
+
 # Accelerated continuation · #80
 
 Fetch feature/sovereign-accelerated-launch and recheck all remote heads, PRs and claims. Keep independent operator timing, identity, domain, rights, real device pairing, structured street address and authorized external acceptance pending. Continue operational Hotel Command and GENESIS work under the acceleration amendment. Use High reasoning for authorization. Retain external gates, the full master plan and the acceleration amendment. SOMI INN remains information and contacts only. No separate repository changes.

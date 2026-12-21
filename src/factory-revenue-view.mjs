@@ -10,7 +10,7 @@ import {paidPanel} from './private-growth-report.mjs';
 export const revenueCSS=await readFile(new URL('../public/factory-revenue.css',import.meta.url),'utf8');
 const labels={overview:'Overview',channels:'Channels',acquisition:'Acquisition',return:'Costs',scenarios:'Scenarios'};
 const titles={channels:'Booking channels',acquisition:'Paid acquisition',return:'Direct booking costs',scenarios:'Scenario simulator'};
-const sources={direct_website:'Hotel website',direct_phone:'Phone',walk_in:'Walk-in',ota:'Online travel agencies',other:'Other',unknown:'Unknown'};
+export const sources={direct_website:'Hotel website',direct_phone:'Phone',walk_in:'Walk-in',ota:'Online travel agencies',other:'Other',unknown:'Unknown'};
 const states={requested:'Requested',confirmed:'Confirmed',completed:'Completed',cancelled:'Cancelled'};
 const rate=r=>r==null?'Unavailable':r.toFixed(2)+'×';
 const bookings=n=>n+(n===1?' booking':' bookings');

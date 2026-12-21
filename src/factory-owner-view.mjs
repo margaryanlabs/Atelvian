@@ -27,13 +27,13 @@ function moneyBand(v){
  <dl>${fact('Booking value',amount(a.confirmedBookingValue))}${fact('Cash recorded',amount(a.cashRecorded))}${fact('Balance due',amount(a.outstanding))}</dl>
  <p class="note">Balance due is booking value less recorded cash. ${e(scope)} Revenue and profit are not measured here.</p></section>`;
 }
-function overview(v,url,publishing,team){
+function overview(v,url,publishing,team,deskEnabled){
  const r=v.rooms,s=v.service,n=v.counts.requested;
  return `<section class="shift"><p class="eyebrow">Today · ${e(v.today)} · ${e(v.zone)}</p>
  <h2>At the front desk</h2>
  <nav aria-label="Daily reservation shortcuts">${['arrivals','departures','balance'].map(k=>link(url('reservations',k),label[k]+' · '+v.counts[k])).join('')}</nav>
  <p>Confirmed reservations${v.rowCount===500?' among the latest 500 entries':''}. Unpaid balances cover all dates. Scheduled dates do not confirm physical check-in or departure.</p>
- ${team?'<nav aria-label="Hotel operations">'+link(team+'?queue=waiting','Assign waiting requests')+link(team+'?queue=active','Follow active service')+link(team+'/concierge','Guest answers')+'</nav>':''}</section>
+ ${team?'<nav aria-label="Hotel operations">'+(deskEnabled?link(team+'/reservations','Reservation desk'):'')+link(team+'?queue=waiting','Assign waiting requests')+link(team+'?queue=active','Follow active service')+link(team+'/concierge','Guest answers')+'</nav>':''}</section>
  ${moneyBand(v)}
  ${v.rowCount?`<section class="attention"><div><h2>${n?n+' booking request'+(n===1?'':'s'):'Reservation review'}</h2>
  <p>${n?'Awaiting a decision in the reservation system.':'No pending requests in the current ledger window.'}</p></div>
@@ -66,7 +66,7 @@ function property(v,publishing){
  <div class="closing">${link(qualityURL(v.base,v.version),'Quality review')}${publishing?link(publishing,'Publishing'):''}${v.profileActive?link(activationURL(v.base,v.version),'Activation'):''}${link(v.base+'/report','Open owner report')}${link(v.base,'Return to editor')}</div>`;
 }
 
-export function renderOwnerBrief(v,profile,publishing=null,team=null){
+export function renderOwnerBrief(v,profile,publishing=null,team=null,deskEnabled=false){
  const url=(view,status,page)=>ownerURL(v.base,v.version,view,status,page);
  const nav=ownerViews.map(k=>tab(url(k),label[k],k===v.view)).join('');
  const image=v.view==='overview'&&v.profileActive&&slotPhoto(profile,'hero')?profilePicture(profile,'hero'):'';
@@ -81,6 +81,6 @@ export function renderOwnerBrief(v,profile,publishing=null,team=null){
  <main id="brief"><div class="headline${image?' illustrated':''}"><div>
  <p class="eyebrow">${v.view==='overview'?'Owner overview':e(v.name)} · ${e(v.city)}</p>
  <h1>${e(heading)}</h1><p class="clock">As of ${e(v.asOf)} · ${e(v.zone)}</p></div>${image}</div>
- ${v.view==='reservations'?reservations(v,url):v.view==='property'?property(v,publishing):overview(v,url,publishing,team)}</main>
+ ${v.view==='reservations'?reservations(v,url):v.view==='property'?property(v,publishing):overview(v,url,publishing,team,deskEnabled)}</main>
  <footer><span>${e(v.name)}</span><small>Private workspace · Read only</small></footer></body></html>`;
 }

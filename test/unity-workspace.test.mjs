@@ -60,3 +60,51 @@ test('stay shortcut carries no identity and the query cannot choose a stay',asyn
  assert.match(await response.text(),/Open all day/);
  assert.deepEqual(calls.at(-1),[guest,{action:'guest.fact',propertyId:null,input:{topic:'reception',locale:'ru'}}]);
 });
+
+test('reservation desk is closed by default and only acts on current unpaid requests',async t=>{
+ let handler,authorized=false,scope='assigned_tasks',edits=0;
+ const row={id:tid,typeId:worker,arrival:'2027-01-01',departure:'2027-01-03',guests:2,channel:'direct_phone',status:'requested',version:1,total:14000,paid:0,currency:'GEL'};
+ const server=createServer({unity:(req,res)=>handler(req,res)});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>new Promise(r=>server.close(r)));
+ const host='127.0.0.1:'+server.address().port,origin='https://'+host;
+ const application={mode:'persistent_candidate',async execute(raw,x){
+  assert.equal(raw,staff);
+  assert.equal(x.propertyId,p);
+  if(x.action==='task.workspace')return {propertyId:p,name:'Hotel',scope};
+  if(x.action==='booking.list')return [structuredClone(row)];
+  if(x.action==='booking.confirm'){
+   assert.deepEqual(x.input,{bookingId:tid,version:1});
+   row.version++;row.status='confirmed';edits++;
+   return worker;
+  }
+  throw Error('Access denied');
+ }};
+ const deps={origin,application,resolveStaffSession:async()=>({raw:staff,csrf}),resolveGuestSession:async()=>null};
+ const url='http://'+host+'/team/'+p+'/reservations';
+ const post=patch=>fetch(url,{method:'POST',redirect:'manual',headers:{Origin:origin},
+  body:new URLSearchParams({csrf,bookingId:tid,decision:'confirm',version:'1',confirm:'yes',...patch})});
+ handler=createUnity(deps);
+ assert.equal((await fetch(url)).status,403);
+ handler=createUnity({...deps,factoryPublishing:{reservationDesk:id=>id===p&&authorized}});
+ assert.equal((await post()).status,403);
+ authorized=true;
+ assert.equal((await fetch(url)).status,403);
+ assert.equal((await post()).status,409);
+ scope='property';
+ assert.match(await (await fetch(url)).text(),/GEL 140.00/);
+ assert.equal((await fetch(url+'?page=2')).status,400);
+ row.paid=100;
+ assert.doesNotMatch(await (await fetch(url)).text(),/Apply decision/);
+ assert.equal((await post()).status,409);
+ row.paid=0;
+ for(const change of [{version:'2'},{bookingId:p},{role:'owner'},{decision:'cancel'},{confirm:''}]){
+  assert.equal((await post(change)).status,409);
+ }
+ assert.equal(edits,0);
+ const result=await post();
+ assert.equal(result.status,303);
+ assert.equal(result.headers.get('location'),'/team/'+p+'/reservations?status=confirmed#request-'+tid);
+ assert.equal((await post({version:'2',decision:'decline'})).status,409);
+ assert.equal(edits,1);
+});

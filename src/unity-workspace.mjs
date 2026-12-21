@@ -1,3 +1,6 @@
+import {stayNights} from './reservations.mjs';
+import {ownerMoney} from './owner-command.mjs';
+import {sources} from './factory-revenue-view.mjs';
 import {qrSvg} from './qr.mjs';
 import {kinds,stages,next,staffQueue,staffSelection,staffURL} from './factory-staff.mjs';
 import {renderStaff,staffCSS} from './factory-staff-view.mjs';
@@ -8,8 +11,8 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isId=x=>typeof x==='string'&&uuid.test(x);
 const known=(o,k)=>Object.hasOwn(o,k)?o[k]:'Service';
 const hidden=(k,v)=>'<input type="hidden" name="'+e(k)+'" value="'+e(v)+'">';
-const form=(path,csrf,action,fields,label,extra='')=>'<form method="post" action="'+e(path)+'">'+hidden('csrf',csrf)+hidden('action',action)+Object.entries(fields).map(([k,v])=>hidden(k,v)).join('')+extra+'<button type="submit" class="ga-button">'+e(label)+(path==='/stay'?' ↗':'')+'</button></form>';
-const link=(u,t)=>'<a class="ga-link" href="'+e(u)+'">'+e(t)+' ↗</a>';
+const form=(path,csrf,action,fields,label,extra='')=>'<form method="post" action="'+e(path)+'">'+hidden('csrf',csrf)+hidden('action',action)+Object.entries(fields).map(([k,v])=>hidden(k,v)).join('')+extra+'<button type="submit" class="ga-button">'+e(label)+(path==='/stay'?' →':'')+'</button></form>';
+const link=(u,t)=>'<a class="ga-link" href="'+e(u)+'">'+e(t)+' →</a>';
 const page=(title,body,guest=false)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+e(title)+'</title>'+(guest?'<link rel="manifest" href="/stay.webmanifest"><meta name="theme-color" content="#142e29">':'')+'<link rel="stylesheet" href="/styles.css"></head><body class="grand-arrival unity-workspace"><header class="unity-header"><strong>'+ (guest?'YOUR GUEST EXPERIENCE':'ATELVIAN · HOTEL COMMAND')+'</strong>'+(guest?'':link('/team','Your team'))+'</header><main><section class="unity-shell">'+body+'</section></main><footer>Powered by ATELVIAN · Private workspace</footer></body></html>';
 export function unityClosed(){return page('Private workspace','<h1>Your private experience.</h1><p>Verified access is required. Please contact your hotel or return to your account.</p>')}
 function teamList(rows){return page('Your team','<p class="ga-kicker">YOUR PROPERTIES</p><h1>Choose your hotel.</h1><div class="unity-grid">'+(rows.map(x=>'<article class="unity-panel"><h2>'+e(x.name)+'</h2><p>'+e(x.city)+'</p>'+link('/team/'+x.id,'Open workspace')+'</article>').join('')||'<p>No authorized hotel workspaces.</p>')+'</div>')}
@@ -66,7 +69,7 @@ export function renderStay(data,csrf,question=null,result=null){
  <p>${room.dnd?'Do not disturb':'Privacy mode is off'} · ${live.length} active request${live.length===1?'':'s'}</p>
  <nav aria-label="Your stay"><a aria-current="page" href="#card">Card</a><a href="#live">Live</a><a href="#care">Care</a><a href="#personal">Personal</a><a href="#concierge">Concierge</a></nav></header>
  <section id="concierge" class="unity-panel"><p class="ga-kicker">Concierge</p><h2>Ask your hotel</h2>
- <form method="get" action="/stay">${questions(question?.topic??'breakfast',question?.locale??'en')}<button class="ga-button">Find answer ↗</button></form>${answer}</section>
+ <form method="get" action="/stay">${questions(question?.topic??'breakfast',question?.locale??'en')}<button class="ga-button">Find answer →</button></form>${answer}</section>
  <section id="care" class="unity-panel"><p class="ga-kicker">Care</p><h2>Your comfort.</h2><div class="unity-grid">${care}</div></section>
  <section id="personal" class="unity-panel"><p class="ga-kicker">Personal</p><h2>Do not disturb</h2><p>${room.dnd?'Privacy mode is on.':'Privacy mode is off.'}</p>${form('/stay',csrf,'dnd',{version:room.version,enabled:room.dnd?'no':'yes'},room.dnd?'Turn off':'Turn on')}</section>
  <section id="live" class="unity-panel"><p class="ga-kicker">Live</p><h2>Your requests</h2>${link('/stay','Refresh status')}${history||'<p>No service requests yet.</p>'}</section></div>`,true);
@@ -85,7 +88,65 @@ export function stayAction(f){
  if(f.action==='rate'&&isId(f.taskId)&&/^[1-5]$/.test(f.rating))return {action:'guest.rate',input:{taskId:f.taskId,version:version(f.version),rating:Number(f.rating)}};
  throw Error('Invalid action');
 }
-export function createUnity({application,resolveStaffSession,resolveGuestSession,origin}={}){
+const deskStates={requested:'Awaiting decision',confirmed:'Confirmed',cancelled:'Cancelled'};
+const pageSize=12;
+const deskURL=(path,status,n=1)=>path+'?status='+status+(n>1?'&page='+n:'');
+function deskRead(params){
+ const status=params.get('status')??'requested',n=params.get('page')??'1';
+ if(!Object.hasOwn(deskStates,status)||!/^([1-9]|[1-3][0-9]|4[0-2])$/.test(n)||
+  [...params.keys()].some(k=>!['status','page'].includes(k)||params.getAll(k).length!==1))return null;
+ return {status,n:Number(n)};
+}
+async function deskRows(p,call){
+ const workspace=await call('task.workspace');
+ if(workspace?.scope!=='property'||workspace.propertyId!==p)throw Error('Access denied');
+ const rows=await call('booking.list');
+ if(!Array.isArray(rows)||rows.length>500||rows.some(r=>!isId(r.id)||!isId(r.typeId)||!Number.isSafeInteger(r.version)||r.version<1||
+  !Number.isSafeInteger(r.total)||r.total<0||!Number.isSafeInteger(r.paid)||r.paid<0||r.paid>r.total||
+  !/^[A-Z]{3}$/.test(r.currency)||!Number.isSafeInteger(r.guests)||r.guests<1||!Object.hasOwn(sources,r.channel)))throw Error('Invalid ledger');
+ return {name:workspace.name,rows};
+}
+const ref=id=>id.slice(0,8).toUpperCase();
+function deskView(path,p,{name,rows},{status,n},csrf){
+ const filtered=rows.filter(r=>r.status===status);
+ const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
+ if(n>pages)return null;
+ const tabs=Object.entries(deskStates).map(([k,v])=>`<a href="${e(deskURL(path,k))}"${k===status?' aria-current="page"':''}>${v} · ${rows.filter(x=>x.status===k).length}</a>`).join('');
+ const cards=filtered.slice((n-1)*pageSize,n*pageSize).map(r=>{
+  const nights=stayNights(r.arrival,r.departure).length;
+  const fields=hidden('csrf',csrf)+hidden('bookingId',r.id)+hidden('version',r.version);
+  const decision=status==='requested'&&r.paid===0?`<form method="post" action="${e(path)}">${fields}
+  <label>Decision<select name="decision" required><option value="">Choose a decision</option><option value="confirm">Confirm and allocate a room</option><option value="decline">Decline and cancel this request</option></select></label>
+  <label class="stay-confirm"><input type="checkbox" name="confirm" value="yes" required>I checked the dates, price and request reference with the hotel.</label>
+  <button class="ga-button">Apply decision</button></form>`:'';
+  return `<article class="unity-panel" id="request-${r.id}"><p class="ga-kicker">${sources[r.channel]} · ${deskStates[status]}</p>
+  <h2>${e(r.arrival)} → ${e(r.departure)}</h2><p>${nights} night${nights===1?'':'s'} · ${r.guests} guest${r.guests===1?'':'s'} · ${ownerMoney(r.total,r.currency)}</p>
+  <p>Request ${ref(r.id)} · Room type ${ref(r.typeId)}</p>
+  <details><summary>Full references</summary><p>Request · ${r.id}</p><p>Room type · ${r.typeId}</p></details>${decision}</article>`;
+ }).join('');
+ const pager=pages===1?'':`<nav>${n>1?link(deskURL(path,status,n-1),'Previous'):''} Page ${n} of ${pages} ${n<pages?link(deskURL(path,status,n+1),'Next'):''}</nav>`;
+ return page('Reservation desk',`<div class="stay-layout desk"><p class="ga-kicker">${e(name)} · Hotel Command</p><h1>Reservation desk</h1>
+ ${link('/team/'+p,'Service queue')}<p>Review requests in the latest 500 reservations. Confirming allocates available inventory. Contact the guest separately. No payment is collected.</p>
+ <nav aria-label="Reservation status">${tabs}</nav>${cards||'<p>No reservations in this view.</p>'}${pager}</div>`);
+}
+async function deskDecision(p,path,call,f){
+ if(Object.keys(f).some(k=>!['csrf','bookingId','version','decision','confirm'].includes(k))||
+  !isId(f.bookingId)||f.confirm!=='yes'||!['confirm','decline'].includes(f.decision))throw Error('Invalid decision');
+ const input={bookingId:f.bookingId,version:version(f.version)};
+ const before=(await deskRows(p,call)).rows.find(r=>r.id===input.bookingId);
+ if(!before||before.version!==input.version||before.status!=='requested'||before.paid!==0)throw Error('Stale request');
+ const accept=f.decision==='confirm';
+ // Existing SQL locks the reservation, checks exact version and role and
+ // arbitrates room nights. The void cancellation needs a fresh read too.
+ await call(accept?'booking.confirm':'booking.cancel',input);
+ const status=accept?'confirmed':'cancelled';
+ const rows=(await deskRows(p,call)).rows.filter(r=>r.status===status);
+ const index=rows.findIndex(r=>r.id===input.bookingId&&r.version===input.version+1);
+ if(index<0)throw Error('Check the ledger');
+ return deskURL(path,status,1+Math.floor(index/pageSize))+'#request-'+input.bookingId;
+}
+
+export function createUnity({application,factoryPublishing=null,resolveStaffSession,resolveGuestSession,origin}={}){
  if(application?.mode!=='persistent_candidate'||typeof application.execute!=='function'||typeof resolveStaffSession!=='function'||typeof resolveGuestSession!=='function')throw Error('Persistent session dependencies required');
  const u=new URL(origin);if(u.protocol!=='https:'||u.origin!==origin)throw Error('HTTPS origin required');
  return async function handle(req,res){
@@ -93,7 +154,8 @@ export function createUnity({application,resolveStaffSession,resolveGuestSession
   res.setHeader('Referrer-Policy','same-origin');
   const send=(status,body)=>{res.writeHead(status,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(body)};
   const fail=(status,copy)=>send(status,page('Private experience','<h1>'+e(copy)+'</h1><p>Return to your previous page and refresh to see the current state.</p>'));
-  const path=(req.url??'').split('?')[0],guest=path==='/stay',m=/^\/team\/([0-9a-f-]{36})(\/concierge)?$/i.exec(path),p=m?.[1]??null,answers=!!m?.[2];
+  const path=(req.url??'').split('?')[0],guest=path==='/stay',m=/^\/team\/([0-9a-f-]{36})(?:\/(concierge|reservations))?$/i.exec(path),p=m?.[1]?.toLowerCase()??null;
+  const answers=m?.[2]?.toLowerCase()==='concierge',desk=m?.[2]?.toLowerCase()==='reservations';
   if(!guest&&path!=='/team'&&path!=='/team/staff.css'&&!isId(p))return fail(404,'Page not found.');
   if(req.headers.host!==u.host||req.headers['sec-fetch-site']==='cross-site')return fail(403,'Access unavailable.');
   let s;try{s=await (guest?resolveGuestSession:resolveStaffSession)(req)}catch{return fail(503,'Account connection unavailable.')}
@@ -104,7 +166,11 @@ export function createUnity({application,resolveStaffSession,resolveGuestSession
   const question=guest&&params.size?Object.fromEntries(params):null;
   if(question&&(req.method!=='GET'||params.size!==2||!validQuestion(question)))return fail(400,'Choose a topic and language.');
   if(answers&&params.size)return fail(400,'Invalid request.');
-  const selection=p?staffSelection(params):null;
+  const deskEnabled=!!p&&factoryPublishing?.reservationDesk?.(p)===true;
+  const filter=desk?deskRead(params):null;
+  if(desk&&!deskEnabled)return fail(403,'Reservation desk unavailable.');
+  if(desk&&(!filter||req.method==='POST'&&params.size))return fail(400,'Invalid reservation view.');
+  const selection=p&&!desk?staffSelection(params):null;
   if(selection&&selection.status!==200)return fail(selection.status,selection.message);
   if(req.method==='GET'){
    if(path==='/team/staff.css'){
@@ -117,6 +183,10 @@ export function createUnity({application,resolveStaffSession,resolveGuestSession
      const result=question?await call('guest.fact',question):null;
      return send(200,renderStay(data,s.csrf,question,result));
     }
+    if(desk){
+     const html=deskView(path,p,await deskRows(p,call),filter,s.csrf);
+     return html?send(200,html):fail(400,'Invalid reservation page.');
+    }
     if(answers){
      const hotel=await call('hotel.get'),rows=await call('knowledge.list');
      return send(200,guestAnswers(path,p,hotel,rows,await call('owner.access')===true,s.csrf,origin));
@@ -128,7 +198,7 @@ export function createUnity({application,resolveStaffSession,resolveGuestSession
      try{studioAccess=(await call('hotel.projects')).some(x=>x.id===p)}catch{/* optional project link */}
     }
     res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
-    return send(200,renderStaff(v,{csrf:s.csrf,form,studioAccess}));
+    return send(200,renderStaff(v,{csrf:s.csrf,form,studioAccess,deskEnabled}));
    }catch{return fail(403,'Workspace unavailable.')}
   }
   if(req.method!=='POST'||(!guest&&!p))return fail(405,'Action unavailable.');
@@ -139,6 +209,10 @@ export function createUnity({application,resolveStaffSession,resolveGuestSession
    const q=new URLSearchParams(Buffer.concat(chunks).toString('utf8')),keys=[...q.keys()];
    if(keys.length!==new Set(keys).size)return fail(400,'Invalid form.');
    const f=Object.fromEntries(q);if(f.csrf!==s.csrf)return fail(403,'Request not authorized.');
+   if(desk){
+    const location=await deskDecision(p,path,call,f);
+    res.writeHead(303,{Location:location});return res.end();
+   }
    if(answers){
     const a=answerAction(f);
     if(a.action==='knowledge.decide'&&await call('owner.access')!==true)return fail(403,'Owner access required.');
@@ -158,6 +232,7 @@ export function createUnity({application,resolveStaffSession,resolveGuestSession
    if(!result||typeof result!=='object')throw Error('Action not confirmed');
    res.writeHead(303,{Location:guest?path:staffURL(p,selection)});res.end();
   }catch{
+   if(desk)return send(409,page('Check reservation','<h1>Check the reservation</h1><p>The request may have changed or the room may be unavailable. Review its current status before another decision.</p>'+link(path,'Return to reservation desk')));
    if(answers)return fail(409,'Refresh guest answers before trying again.');
    if(guest)return fail(409,'Your request could not be completed.');
    return send(409,page('Check service status','<h1>Update not confirmed.</h1><p>Refresh the queue to check the current assignment, status and room access before trying again.</p>'+'<a class="ga-link" href="'+e(staffURL(p,selection))+'">Return to queue</a>'));

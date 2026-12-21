@@ -2,7 +2,7 @@
 
 ## Resume without overwriting another session
 
-Use the newest verified head in GitHub. At this checkpoint the ALPHA branch is feature/sovereign-accelerated-launch. The last state commit on the branch contains this handoff and updates the five checkpoint files. Its parent is the code checkpoint. Compare both against the open PR and branch tip before continuing. Check all open and recently closed PRs, remote refs, local changes and [writer claims](ACTIVE_WORKSTREAMS.md). Create a new feature branch from the selected tip. Do not merge the stack automatically, rewrite another session's refs, deploy or use real guest data. The original checkpoint was [#59](https://github.com/margaryanlabs/Atelvian/pull/59) at f7020aadc02a7d0f9cb28e541778ae18e98dd83a.
+Use the newest verified head in GitHub. At this checkpoint the ALPHA branch is feature/sovereign-accelerated-front-desk. The last state commit on the branch contains this handoff and updates the five checkpoint files. Its parent is the code checkpoint. Compare both against the open PR and branch tip before continuing. Check all open and recently closed PRs, remote refs, local changes and [writer claims](ACTIVE_WORKSTREAMS.md). Create a new feature branch from the selected tip. Do not merge the stack automatically, rewrite another session's refs, deploy or use real guest data. The original checkpoint was [#59](https://github.com/margaryanlabs/Atelvian/pull/59) at f7020aadc02a7d0f9cb28e541778ae18e98dd83a.
 
 Read AGENTS.md, [baseline](MASTER_PLAN.md), [original master plan](https://github.com/margaryanlabs/Atelvian/blob/docs/project-sovereign/docs/ATELVIAN_MASTER_PLAN.md), [current addenda](ATELVIAN_MASTER_PLAN.md), [priority decision](COMMERCIAL_EXECUTION_PRIORITY.md), [execution protocol](SOVEREIGN_EXECUTION.md), [state](CURRENT_STATE.md), [next actions](NEXT_ACTIONS.md), [registry](TASK_REGISTRY.md) and [ledger](DEVELOPMENT_LEDGER.md). Newer dated decisions take precedence for the affected scope. Earlier task IDs and deferred acceptance requirements remain in force.
 
@@ -32,11 +32,26 @@ All increments below are private candidates on successive draft branches. The fi
 | [77](https://github.com/margaryanlabs/Atelvian/pull/77) | de5514b | a0cb61f | GENESIS creation and independent price and plan checks |
 | [78](https://github.com/margaryanlabs/Atelvian/pull/78) | 4f66f1a | 45449e0 | Founder work queues and trial extensions |
 | [79](https://github.com/margaryanlabs/Atelvian/pull/79) | 8447c30 | 5fb9b30 | Front desk, verified guest experience and approved answers |
-| [80](https://github.com/margaryanlabs/Atelvian/pull/80) | 648bea6 | branch tip at save | Commercial readiness, AURORA and HORIZON review |
+| [80](https://github.com/margaryanlabs/Atelvian/pull/80) | 648bea6 | 714a9ea | Commercial readiness, AURORA and HORIZON review |
+| [81](https://github.com/margaryanlabs/Atelvian/pull/81) | 16e66cc | branch tip at save | [Reservation desk](OWNER_COMMAND.md#reservation-desk) with allocation and conflict handling |
 
 ## Accelerated continuation
 
 Follow the [approved sequence](COMMERCIAL_EXECUTION_PRIORITY.md#accelerated-commercial-execution--owner-direction-after-76) across priority tiers. Independent product work continues while external acceptance is pending. Check [current state](CURRENT_STATE.md), [next actions](NEXT_ACTIONS.md), [registry](TASK_REGISTRY.md) and [ledger](DEVELOPMENT_LEDGER.md) on the same SHA. Every previous deferred item remains in scope.
+
+### Acceptance through #81
+
+All data in the browser tests was synthetic. The private sequence builds on #76 at 7fc10d911841200b3a4469ed3407b7fc58944c88. The five implementation and handoff pairs are cumulative and unmerged. No database migration or package change was required.
+
+| Area | Exercised locally | Still independent |
+| --- | --- | --- |
+| GENESIS | Six-page first revision, protected previews, approved price and exact modules after restrictions, stale and expired evidence | Authorized assets, terms, prepared operator timing and production decision |
+| Founder and CRM | Receipt queues, withdrawal, owner decisions, approved trial extension, replay and access loss | Real provider custody, lawful contact, approved delivery and response evidence |
+| Hotel Command | Local-day arrivals, departures and debt, pending request confirmation, inventory conflict, decline, role boundaries | External PMS integration and live hotel acceptance |
+| Guest | Manager draft and owner decision, exact-language answer, withdrawal, requests, DND, service completion, rating, revocation | Real reception verification, physical QR scan, install and device acceptance |
+| Launch | Release and activation checks, private search proposals, structured fields and information-only restrictions | Street address evidence, DNS and TLS, live discovery, measurements and authorization |
+
+Hosted runs returned startup_failure before jobs. The cause is unverified. Retain the local results and rerun the same checks in a working runner before relying on CI.
 
 ## Remaining P0 work
 
@@ -57,10 +72,15 @@ export ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE
 npm run verify:db:isolated
 FACTORY_BROWSER=chromium npm run verify:p0:browser -- flagship-pilot command-pilot inbox-pilot handoff-pilot settings-pilot
 FACTORY_BROWSER=webkit npm run verify:p0:browser -- information-pilot
-node scripts/verify-factory-postgres.cjs --activation-pilot
-node scripts/verify-factory-postgres.cjs --hospitality-pilot
+npm run verify:p0:browser -- activation-pilot hospitality-pilot
 node scripts/verify-factory-postgres.cjs
 node scripts/verify-recovery.mjs
 ```
 
 Use only a disposable local Docker daemon with the reviewed postgres:16 image already available. Reserve sufficient space for two clusters before the recovery drill. Never substitute a hosted application database. The identity rehearsal uses the real SDK with local synthetic responses. Physical devices, field performance, provider verification and owner checks remain independent. Roll back exposure by disabling optional surfaces, revoking links and retaining private audit evidence. Avoid destructive migration rollback.
+
+### #81 validation detail
+
+- Node 22.24.0 release preflight passed 784 tests, including SQL source and QR reference checks.
+- Chromium ran both activation-pilot and hospitality-pilot in the P0 matrix. WebKit ran hospitality-pilot and information-pilot. The restricted property denied the reservation desk for both canonical and uppercase IDs. The unrestricted manager confirmed a request, received a conflict for overlapping inventory, declined that second request and completed the service path through guest rating. All actions used synthetic actors.
+- The disposable recovery rehearsal passed with two separately initialized PostgreSQL 16 clusters, 29 migrations and 26 fixtures. Compared restored rows, policies, inventory nights, audit and quarantined identities. Verified commercial restrictions and rollback on audit failure. Local restore and checks took 4,390 ms. This is a fixture measurement only. Actual provider recovery and performance remain unverified.
