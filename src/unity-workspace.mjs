@@ -5,7 +5,7 @@ import {stayNights} from './reservations.mjs';
 import {ownerMoney} from './owner-command.mjs';
 import {sources} from './factory-revenue-view.mjs';
 import {qrSvg} from './qr.mjs';
-import {kinds,stages,next,staffQueue,staffSelection,staffURL} from './factory-staff.mjs';
+import {visitWindow,kinds,stages,next,staffQueue,staffSelection,staffURL} from './factory-staff.mjs';
 import {renderStaff,staffCSS} from './factory-staff-view.mjs';
 import {serviceProgress} from './command-reborn.mjs';
 // Real-data browser candidate. No public issuance, role switch, or memory fallback.
@@ -55,11 +55,28 @@ export function renderStay(data,csrf,question=null,result=null){
   const action=pending?link('#live',known(stages,pending.status)):room.dnd&&kind==='cleaning'?link('#personal','Review privacy mode'):form('/stay',csrf,'request',{kind},'Request service');
   return `<article><h3>${e(name)}</h3>${action}</article>`;
  }).join('');
+ const windowLabel=data.timezone?visitWindow(data.timezone):null;
+ const schedule=!room.dnd&&!live.some(t=>t.kind==='cleaning')&&data.slots?.length?
+  `<details class="visit"><summary>Choose a housekeeping time</summary>
+   <p>Hotel time · ${e(data.timezone)}. Request a 30-minute arrival window. Check Live for confirmation before making plans.</p>
+   ${form('/stay',csrf,'schedule',{},'Request this time',
+    '<label>Preferred visit<select name="slot" required><option value="">Select a time</option>'+
+    data.slots.map(n=>`<option value="${n}">${e(windowLabel(n))}</option>`).join('')+'</select></label>')}</details>`:'';
+ const stage=t=>{
+  if(t.visit==null)return e(known(stages,t.status));
+  const status=t.status==='requested'?'Awaiting hotel confirmation':
+   ['assigned','accepted'].includes(t.status)?'Visit confirmed':
+   t.status==='cancelled'?(t.guestCancelled?'You cancelled this visit':'Visit cancelled by hotel'):known(stages,t.status);
+  return e(status)+' · '+e(windowLabel(t.visit))+(room.dnd&&live.includes(t)?' · Privacy mode blocks entry.':'');
+ };
  const subject=t=>(t.recovery===true?'Follow-up · ':'')+e(known(kinds,t.kind));
  const unread=requests.filter(t=>t.read===false);
  const inbox=unread.map(t=>`<article class="unity-line"><h3>${subject(t)}</h3>
- <p>${e(known(stages,t.status))}</p>${form('/stay',csrf,'read',{taskId:t.id,version:t.version},'Mark as read')}</article>`).join('');
+ <p>${stage(t)}</p>${form('/stay',csrf,'read',{taskId:t.id,version:t.version},'Mark as read')}</article>`).join('');
  const history=requests.map(t=>{
+  const cancel=t.visit!=null&&live.includes(t)&&t.status!=='in_progress'?
+   form('/stay',csrf,'unschedule',{taskId:t.id,version:t.version},'Cancel visit',
+    '<label class="stay-confirm"><input type="checkbox" name="confirm" value="yes" required> Cancel this housekeeping request.</label>'):'';
   let followup='';
   if(t.status==='completed'&&t.followedUp===true)followup='<p>Follow-up requested. Check its status in Live.</p>';
   if(t.status==='completed'&&t.followedUp===false&&!live.some(other=>other.kind===t.kind)){
@@ -69,7 +86,7 @@ export function renderStay(data,csrf,question=null,result=null){
      '<label class="stay-confirm"><input type="checkbox" name="confirm" value="yes" required> I still need this service.</label>')}</details>`;
   }
   const rating=t.status==='completed'&&t.rating===null?form('/stay',csrf,'rate',{taskId:t.id,version:t.version},'Send rating','<label>Service rating<select name="rating">'+[1,2,3,4,5].map(x=>'<option value="'+x+'">'+x+' / 5</option>').join('')+'</select></label>'):t.rating?'<p>Rating: '+e(t.rating)+' / 5</p>':'';
-  return `<article class="unity-line"><h3>${subject(t)}</h3><p>${e(known(stages,t.status))}</p>${serviceProgress(t.status)}${rating}${followup}</article>`;
+  return `<article class="unity-line"><h3>${subject(t)}</h3><p>${stage(t)}</p>${serviceProgress(t.status)}${cancel}${rating}${followup}</article>`;
  }).join('');
  const answered=question&&validQuestion(question)&&result?.status==='answered'&&result.topic===question.topic&&result.locale===question.locale&&typeof result.text==='string'&&result.text.trim();
  const answer=question?`<div role="status" class="stay-answer"><h3>${e(topics[question.topic])} · ${e(languages[question.locale])}</h3>${answered?`<p class="stay-copy" lang="${question.locale}">${e(result.text)}</p>`:'<p>No verified answer is available in this language. Please ask reception.</p>'}</div>`:'';
@@ -81,19 +98,22 @@ export function renderStay(data,csrf,question=null,result=null){
  ${inbox||'<p>No unread updates.</p>'}<p>Latest status per request for this stay. <a href="#live">View all requests</a></p></section>
  <section id="concierge" class="unity-panel"><p class="ga-kicker">Concierge</p><h2>Ask your hotel</h2>
  <form method="get" action="/stay">${questions(question?.topic??'breakfast',question?.locale??'en')}<button class="ga-button">Find answer →</button></form>${answer}</section>
- <section id="care" class="unity-panel"><p class="ga-kicker">Care</p><h2>Your comfort.</h2><div class="unity-grid">${care}</div></section>
+ <section id="care" class="unity-panel"><p class="ga-kicker">Care</p><h2>Your comfort.</h2><div class="unity-grid">${care}</div>${schedule}</section>
  <section id="personal" class="unity-panel"><p class="ga-kicker">Personal</p><h2>Do not disturb</h2><p>${room.dnd?'Privacy mode is on.':'Privacy mode is off.'}</p>${form('/stay',csrf,'dnd',{version:room.version,enabled:room.dnd?'no':'yes'},room.dnd?'Turn off':'Turn on')}</section>
  <section id="live" class="unity-panel"><p class="ga-kicker">Live</p><h2>Your requests</h2>${link('/stay','Refresh status')}${history||'<p>No service requests yet.</p>'}</section></div>`,true);
 }
 export function teamAction(f){
  if(!isId(f.taskId))throw Error('Invalid task');
  const v=version(f.version);
+ if(f.action==='cancelVisit'&&f.confirm==='yes')return {action:'task.cancel_visit',input:{taskId:f.taskId,version:v}};
  if(f.action==='handoff'&&f.confirm==='yes'&&isId(f.workerId))return {action:'task.handoff',input:{taskId:f.taskId,version:v,workerId:f.workerId}};
  if(f.action==='assign'&&isId(f.workerId))return {action:'task.assign',input:{taskId:f.taskId,version:v,workerId:f.workerId}};
  if(f.action==='advance'&&Object.values(next).includes(f.status))return {action:'task.advance',input:{taskId:f.taskId,version:v,status:f.status}};
  throw Error('Invalid action');
 }
 export function stayAction(f){
+ if(f.action==='schedule'&&/^[1-9][0-9]{9}$/.test(f.slot)&&Number(f.slot)%1800===0)return {action:'guest.schedule',input:{slot:Number(f.slot)}};
+ if(f.action==='unschedule'&&f.confirm==='yes'&&isId(f.taskId))return {action:'guest.unschedule',input:{taskId:f.taskId,version:version(f.version)}};
  if(f.action==='request'&&Object.hasOwn(kinds,f.kind))return {action:'guest.request',input:{kind:f.kind}};
  if(f.action==='dnd'&&['yes','no'].includes(f.enabled))return {action:'guest.dnd',input:{version:version(f.version),enabled:f.enabled==='yes'}};
  if(f.action==='recover'&&f.confirm==='yes'&&isId(f.taskId))return {action:'guest.recover',input:{taskId:f.taskId,version:version(f.version)}};
@@ -241,17 +261,17 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
     res.writeHead(303,{Location:path});return res.end();
    }
    if(guest){
-    const fields={recover:['taskId','version','confirm'],read:['taskId','version'],request:['kind'],dnd:['version','enabled'],rate:['taskId','version','rating']};
+    const fields={schedule:['slot'],unschedule:['taskId','version','confirm'],recover:['taskId','version','confirm'],read:['taskId','version'],request:['kind'],dnd:['version','enabled'],rate:['taskId','version','rating']};
     if(Object.hasOwn(fields,f.action)&&keys.some(k=>!['csrf','action',...fields[f.action]].includes(k)))return fail(400,'Invalid form.');
    }else{
-    const allowed=['csrf','action','taskId','version',...(f.action==='handoff'?['workerId','confirm']:[f.action==='assign'?'workerId':'status'])];
+    const allowed=['csrf','action','taskId','version',...(f.action==='cancelVisit'?['confirm']:f.action==='handoff'?['workerId','confirm']:[f.action==='assign'?'workerId':'status'])];
     if(keys.some(k=>!allowed.includes(k)))return fail(400,'Invalid form.');
    }
    const a=guest?stayAction(f):teamAction(f);
    // Database remains the authority, including actor, department, version, DND and active stay.
    const result=await call(a.action,a.input);
    if(!result||typeof result!=='object')throw Error('Action not confirmed');
-   res.writeHead(303,{Location:guest?(f.action==='read'?'/stay#inbox':f.action==='recover'?'/stay#live':path):staffURL(p,selection)});res.end();
+   res.writeHead(303,{Location:guest?(f.action==='read'?'/stay#inbox':['schedule','unschedule','recover'].includes(f.action)?'/stay#live':path):staffURL(p,selection)});res.end();
   }catch{
    if(rooms)return send(409,page('Check room','<h1>Check the room</h1><p>Review the latest room, reservation and access status. Check the hotel limit, permissions and any open service before retrying.</p>'+link(path,'Return to rooms')));
    if(desk)return send(409,page('Check reservation','<h1>Check the reservation</h1><p>The request may have changed or the room may be unavailable. Review its current status before another decision.</p>'+link(path,'Return to reservation desk')));
