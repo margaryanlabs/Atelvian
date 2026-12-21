@@ -54,3 +54,39 @@ test('only qualified requests have local plain-text reply drafts without contact
   assert.doesNotMatch(html,/<script|mailto:|example.org|https?:|name="state" value="contacted"/);
  }
 });
+
+import {reviewBridge,reviewInput} from '../src/founder-review.mjs';
+const check={version:2,revision:0,method:'owner_confirmation',city:'  თბილისი ',country:'ge',evidence:randomUUID()};
+test('checks require scoped, typed data and keep freeform messages out of the audit',()=>{
+ const run=reviewBridge((a,sql,args)=>args,id=>id);
+ assert.deepEqual(run({},request,check),[request,2,0,check.method,check.evidence,'GE','თბილისი']);
+ for(const patch of [{version:0},{revision:-1},{city:'x@y'},{city:'https://test'},{city:'  '},{city:'A\nB'},
+  {city:'z'.repeat(101)},{country:'USA'},{method:'other'},{actor:'admin'},{evidence:'https://test'},{method:'retracted'}])
+  assert.equal(reviewInput({...check,...patch}),null);
+ assert.deepEqual(run({},request,{revision:1,version:2,method:'retracted'}),[request,2,1,'retracted',null,null,null]);
+});
+test('manual review excludes evidence references, identity and unsupported outreach',()=>{
+ const review={revision:1,method:check.method,at:new Date(),city:'<script>',country:'AM',evidence:check.evidence};
+ const rows=[{...data.rows[0],state:'qualified',review}];
+ const html=renderInbox({...data,rows},{request},'token');
+ assert.match(html,/&lt;script&gt; · AM/);
+ assert.match(html,/excluded from initial outreach/);
+ assert.doesNotMatch(html,/<textarea|<script|example.org/);
+ assert.ok(!html.includes(check.evidence));
+ assert.doesNotMatch(renderInbox({...data,rows},{},'token'),/Property check|initial outreach/);
+});
+test('review forms reject forged keys and replay and redirect only to the receipt',async()=>{
+ const form={...check,version:'2',revision:'0',request,csrf:'test',confirm:'yes'};
+ let calls=0;
+ const handle=patch=>inboxRequest({params:new URLSearchParams(),csrf:'test',res:{setHeader(){}},isId:id=>id===request,
+  failure:status=>status,redirect:url=>url,form:{...form,...patch},call:async(action,id,input)=>{
+   assert.equal(action,'founder.review.v1');
+   assert.equal(id,request);
+   assert.deepEqual(input,reviewInput(check));
+   if(calls++)throw Error('version conflict');
+   return {requestId:id,revision:1};
+  }});
+ for(const patch of [{revision:'00'},{csrf:'bad'},{state:'closed'},{confirm:'no'},{method:'retracted'}])assert.equal(await handle(patch),400);
+ assert.equal(await handle({}),'/studio/inbox?request='+request);
+ assert.equal(await handle({}),409);
+});

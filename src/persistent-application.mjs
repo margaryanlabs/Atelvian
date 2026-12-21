@@ -14,7 +14,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
  if(typeof accessEnabled!=='boolean'||accessEnabled&&commercialMode)throw Error('Private access pilot only');
  if(typeof timingEnabled!=='boolean')throw Error('Invalid measurement option');
  const actions={
-  ...(inboxEnabled?{'founder.inbox.v1':(a,p,i)=>commercial.inbox(a,i)}:{}),
+  ...(inboxEnabled?{'founder.review.v1':(a,p,i)=>commercial.review(a,p,i),'founder.inbox.v1':(a,p,i)=>commercial.inbox(a,i)}:{}),
   ...(commercialMode===true?{
    'hotel.modules.v1':(a,p,i)=>foundation.modules(a,p,i),
    'founder.modules.v1':(a,p,i)=>commercial.modules(a,p,i)

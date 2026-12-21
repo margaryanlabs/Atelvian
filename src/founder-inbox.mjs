@@ -22,7 +22,11 @@ const query=`WITH source AS MATERIALIZED (
  SELECT *,CASE WHEN $1 IS NOT NULL THEN (
    SELECT jsonb_agg(jsonb_build_object('state',e.state,'at',e.created_at) ORDER BY e.version)
    FROM atl_private.presentation_events e WHERE e.request_id=s.request_id
- ) END AS history FROM selection s ORDER BY received_at DESC,request_id LIMIT 12 OFFSET $3::integer
+ ) END AS history,
+ CASE WHEN $1 IS NOT NULL AND s.state='qualified' THEN (
+  SELECT jsonb_build_object('method',c.method,'revision',c.revision,'country',c.country,'city',c.city,'at',c.reviewed_at)
+  FROM atl_private.presentation_reviews c WHERE c.request_id=s.request_id ORDER BY revision DESC LIMIT 1
+ ) END AS review FROM selection s ORDER BY received_at DESC,request_id LIMIT 12 OFFSET $3::integer
 )
 SELECT CASE WHEN atl_private.meridian_is_founder() THEN jsonb_build_object(
  'open',(SELECT count(*) FROM cases WHERE active>0),
