@@ -1,3 +1,7 @@
+# Resume P0 · #60
+
+Fetch feature/sovereign-p0-provenance and verify the latest remote tip, PRs and workstream claims. Connect a reviewed request to the designated owner, current G21 candidate and approved G19 terms. Require contact evidence and revocation. Keep CRM separate from tenant permissions. Use High reasoning for authorization review. Preserve all earlier requirements, including independent operator timing, privacy, backup operations, WebKit, hardware, owner-approved SOMI scope and P1 → P2 → P3 after P0 acceptance.
+
 # Resume P0 · #59
 
 Fetch `feature/sovereign-p0-inbox` and compare remote branches, PRs and workstream claims before editing. Keep the existing stack intact. Read COMMERCIAL_EXECUTION_PRIORITY.md and the full master plan. Continue SOV-10 / SOV-22 from the private inbox. Add verified provenance and location, then bind an independently authorized hotel preview and approved G19 proposal to one qualified request. Require verified ownership, reversible access and current permissions. No broad founder tenant access. Keep Armenia out of initial outreach. Keep outbound messages, charges, merges and deployments disabled until separately authorized.

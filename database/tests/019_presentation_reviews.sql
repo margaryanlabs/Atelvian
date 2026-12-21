@@ -1,0 +1,34 @@
+begin;
+insert into atl_private.commercial_founders(user_id) values('30000000-0000-0000-0000-000000000009');
+set local role atl_intake_executor;
+select atl_private.sovereign_receive('10000000-0000-4000-8000-000000000009','Sample','Sample Hotel','sample@example.invalid','medium','growth','presentation_contact','request-v1');
+do $$ begin
+ perform count(*) from atl_private.presentation_reviews;
+ raise exception 'intake read reviews';
+exception when insufficient_privilege then null;
+end $$;
+reset role;
+set local role atl_commercial_executor;
+select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000009',true);
+do $$ declare rid uuid:='10000000-0000-4000-8000-000000000009'; proof uuid:=gen_random_uuid(); begin
+ begin perform atl_private.sovereign_review(rid,1,0,'business_register',proof,'GE','Tbilisi');
+  raise exception 'unqualified'; exception when raise_exception then if sqlerrm<>'invalid review' then raise; end if; end;
+ perform atl_private.sovereign_transition(rid,1,'qualified');
+ begin perform atl_private.sovereign_review(rid,2,0,'business_register',proof,'XX','Test');
+  raise exception 'invented country'; exception when check_violation then null; end;
+ perform atl_private.sovereign_review(rid,2,0,'business_register',proof,'GE','Tbilisi');
+ begin perform atl_private.sovereign_review(rid,2,0,'owner_confirmation',gen_random_uuid(),'GE','Batumi');
+  raise exception 'replay'; exception when raise_exception then if sqlerrm<>'version conflict' then raise; end if; end;
+ begin update atl_private.presentation_reviews set city='Example';
+  raise exception 'mutable'; exception when insufficient_privilege then null; end;
+ perform set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000008',true);
+ if exists(select from atl_private.presentation_reviews) then raise exception 'unauthorized read'; end if;
+ begin perform atl_private.sovereign_review(rid,2,1,'retracted',null,null,null);
+  raise exception 'non-founder wrote'; exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; end;
+ perform set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000009',true);
+ perform atl_private.sovereign_review(rid,2,1,'retracted',null,null,null);
+ if (select count(*) from atl_private.presentation_reviews)<>2 then raise exception 'history'; end if;
+ perform atl_private.sovereign_transition(rid,2,'withdrawn');
+ if exists(select from atl_private.presentation_reviews) then raise exception 'withdrawn review'; end if;
+end $$;
+rollback;

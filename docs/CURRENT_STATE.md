@@ -1,3 +1,7 @@
+# P0 · SOV-10 / 22 / 24A · [Draft #60](https://github.com/margaryanlabs/Atelvian/pull/60)
+
+feature/sovereign-p0-provenance · 04f3a15 from #59 f7020aa. 013 receipts → 022 founder review log and [private form](FOUNDER_SOVEREIGN.md#property-checks). Location and method are manual attestations. No verified external document or ownership inferred. Node 22.24.0 npm run verify:release 735/735 with loopback enabled after sandbox EPERM. PostgreSQL 16 --inbox-pilot passed 22 migrations, 19 fixtures, RLS, conflicting corrections, withdrawal, double text and 48 Chromium viewport checks. [Synthetic captures](sovereign-22/review). Disable inboxEnabled to roll back and retain the journal. P0 remains partial. No merge, production change, external sending or charges.
+
 # P0 · [Draft #59](https://github.com/margaryanlabs/Atelvian/pull/59) · cumulative private checkpoint
 
 Resume from `feature/sovereign-p0-inbox` after checking for newer work. Code 6481c28, based on #58 at 4695a31. Seven sequential drafts from d311056 preserve the approved overlay above 631a422. The remote branch tip also contains this handoff. No merges or deployments.

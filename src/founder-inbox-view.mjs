@@ -1,3 +1,4 @@
+import {reviewPanel,reviewInput} from './founder-review.mjs';
 import {readFile} from 'node:fs/promises';
 import {e,hidden} from './factory-revenue-format.mjs';
 
@@ -11,7 +12,7 @@ const date=t=>dates.format(new Date(t))+' UTC';
 const detail=id=>path+'?request='+encodeURIComponent(id);
 
 function responseDraft(r){
- if(r.state!=='qualified')return '';
+ if(r.state!=='qualified'||r.review?.country==='AM')return '';
  const prompt={
   bookings:'How do guests currently reach you to request a room, and where would you like that enquiry to arrive?',
   design:'Which rooms and details of the property would you most like a guest to see first?',
@@ -44,7 +45,7 @@ function row(r,detailView,csrf){
  return `<article><div class="line"><time>${date(r.received_at)}</time><span class="status">${stages[r.state]}</span></div>
  <h2>${e(r.hotel_name)}</h2><p>${goals[r.goal]} · ${e(r.size)} property</p>
  ${detailView?`<details><summary>Request history · V${r.version}</summary><ol>${history.map(h=>
-  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${responseDraft(r)}${decisions(r,csrf)}`:
+  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${responseDraft(r)}${decisions(r,csrf)}${reviewPanel(r,csrf,date)}`:
  `<div class="line base"><span>${r.copies===1?'One request':r.copies+' requests · '+r.active+' open'}</span>
  <a href="${detail(r.request_id)}" aria-label="Review ${e(r.hotel_name)}">Review →</a></div>`}
  </article>`;
@@ -73,8 +74,24 @@ export async function inboxRequest({call,params,csrf,form,send,failure,redirect,
  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
  const invalid=()=>failure(400,'Check the inbox selection.');
  if(form){
-  if(params.size||Object.keys(form).length!==5||form.csrf!==csrf||form.confirm!=='yes'||!isId(form.request)||
-   !/^[1-9]\d{0,9}$/.test(form.version)||Number(form.version)>=2147483647||!['qualified','closed'].includes(form.state))return invalid();
+  if(params.size||form.csrf!==csrf||form.confirm!=='yes'||!isId(form.request)||
+   !/^[1-9]\d{0,9}$/.test(form.version)||Number(form.version)>=2147483647)return invalid();
+  if(Object.hasOwn(form,'method')){
+   const {request,csrf:token,confirm,version,revision,...fields}=form;
+   if(!/^(0|[1-9]\d{0,9})$/.test(revision))return invalid();
+   const input=reviewInput({...fields,version:Number(version),revision:Number(revision)});
+   if(!input)return invalid();
+   try{
+    const result=await call('founder.review.v1',request,input);
+    if(result.requestId!==request||result.revision!==input.revision+1)throw Error();
+    return redirect(detail(request));
+   }catch(err){
+    if(err.message==='version conflict')return failure(409,'Reopen the latest request.');
+    if(['23505','23514'].includes(err.code))return failure(400,'Check the country and evidence reference.');
+    return failure(403,'Review unavailable.');
+   }
+  }
+  if(Object.keys(form).length!==5||!['qualified','closed'].includes(form.state))return invalid();
   try{
    const result=await call('founder.presentation_transition',form.request,{state:form.state,version:Number(form.version)});
    if(result.requestId!==form.request||result.state!==form.state||result.version!==Number(form.version)+1)throw Error();

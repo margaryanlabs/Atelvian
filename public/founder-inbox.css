@@ -35,3 +35,10 @@ button{background:var(--green);color:white;padding:.8rem 1.25rem;font:inherit;bo
 .draft p{margin-top:.5rem}
 .draft label{display:block;margin-top:1.5rem}
 textarea{margin-top:.5rem;display:block;background:var(--paper);padding:1rem;width:100%;color:var(--ink);font:1rem/1.45 Arial,sans-serif;border:1px solid var(--rule);resize:vertical}
+.review{margin-top:1.5rem;padding:clamp(1rem,3vw,2rem);background:var(--paper)}
+.review h3{margin:.5rem 0;font:normal 1.75rem Georgia,serif}
+.review details{margin-top:.75rem}
+.review label:not(.agree){display:block;flex:1 1 18rem;min-width:0}
+.review input:not([type=checkbox]),.review select{display:block;width:100%;padding:.75rem;margin-top:.3rem;height:auto;border:1px solid var(--rule);color:var(--ink);background:#fffefa;font:1rem Arial,sans-serif}
+.review input[type=checkbox]{flex:none}
+.review .agree{flex:1 1 25rem}
