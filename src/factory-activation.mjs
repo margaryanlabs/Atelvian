@@ -1,11 +1,10 @@
+import {modules} from './module-controls.mjs';
+export {modules};
 import {digest} from './factory-projection.mjs';
 import {prepareQualityReview} from './factory-quality-review.mjs';
 import {proposalBrief} from './factory-proposal.mjs';
 
 export const activationURL=(base,version,checks=false)=>base+'/activation?version='+version+(checks?'&view=checks':'');
-export const modules=Object.freeze({
- website:'Website',reservations:'Reservations',operations:'Operations',commerce:'Commerce',growth:'Growth Intelligence'
-});
 const check=ok=>{if(!ok)throw Error('Activation unavailable')};
 const stamp=value=>digest(JSON.stringify(value));
 const time=t=>Number.isSafeInteger(t)&&t>0&&t<=8640000000000000;
@@ -28,8 +27,18 @@ export function planStatus(b,rooms,now){
   ['starter','professional','intelligence'].includes(b.plan)&&['active','trial','suspended'].includes(b.state)&&
   (b.effectiveState===b.state||b.state!=='suspended'&&b.effectiveState==='expired'));
  const state=b.state!=='suspended'&&expires<=now?'expired':b.effectiveState;
- return {state,plan:b.plan,version:b.version,expires,roomLimit,features:[...features],
-  eligible:rooms<=roomLimit&&['active','trial'].includes(state)};
+ const controls=b.controls;
+ if(controls!==undefined){
+  check(Number.isSafeInteger(controls?.version)&&controls.version>=0&&
+   [controls.features,controls.hotel,controls.platform].every(list=>Array.isArray(list)&&
+    list.every(k=>Object.hasOwn(modules,k))&&list.length===new Set(list).size));
+  check(controls.features.every(k=>features.includes(k)&&!controls.platform.includes(k)&&!controls.hotel.includes(k)));
+  if(!controls.version)check(!controls.hotel.length&&!controls.platform.length&&controls.features.length===features.length);
+ }
+ const effective=controls?.features??features;
+ return {state,plan:b.plan,version:b.version,expires,roomLimit,features:[...effective],
+  ...(controls?.version?{policyVersion:controls.version,restricted:features.filter(k=>!effective.includes(k))}:{}),
+  eligible:effective.length>0&&rooms<=roomLimit&&['active','trial'].includes(state)};
 }
 
 export function activationBrief({hotel,draft,profile,billing,offer,observations},now){

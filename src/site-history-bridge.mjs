@@ -56,7 +56,7 @@ export function siteHistoryBridge(call,id){
      'site.restored:'||$3::integer::text||':'||($2::integer+1)::text FROM saved
    ) SELECT result FROM saved`,
    [id(p),version,source,JSON.stringify(review.selected),JSON.stringify(review.current),
-    transition?.grant??null,deadline(transition?.expires)],transition);
+    transition?.grant??null,deadline(transition?.expires),transition?.policyVersion??0],transition);
  }
  return {history,compare,restore};
 }

@@ -116,3 +116,22 @@ test('request rejects form data that could substitute a plan or an actor',async(
   assert.equal(status,400);
  }
 });
+
+test('MERIDIAN revisions invalidate G23 evidence even after an exact configuration rollback',()=>{
+ const controls={version:1,platform:[],hotel:['operations'],features:['website']};
+ const view=policy=>brief({billing:{...active,controls:policy}});
+ const v=view(controls);
+ assert.deepEqual(v.plan.restricted,['operations']);
+ assert.equal(v.template.checks.operations,undefined);
+ assert.ok(v.template.checks.website);
+ const reverted=view({...controls,version:3});
+ assert.notEqual(v.scope,reverted.scope);
+ assert.equal(activationEvidence(reverted,v.template,now).invalid,true);
+ const none=view({...controls,platform:['website'],features:[]});
+ assert.equal(none.plan.eligible,false);
+ assert.equal(none.template,null);
+ for(const bad of [null,{version:0},{version:-1},{version:1.5},{features:['operations']},
+  {features:['growth']},{features:['website','website']},{platform:['constructor']}]){
+  assert.throws(()=>view(bad===null?null:{...controls,...bad}));
+ }
+});

@@ -38,6 +38,8 @@ function overview(v,profile,csrf){
  ${list([['Plan',plans[p.plan]],['Hotel size',v.rooms+' rooms'],['Plan limit',allowance],['Plan expiry',p.expires?date(p.expires):'No assigned term'],['Invitation expiry',date(v.expires)]])}
  <p class="zone">Local time · ${e(v.zone)}</p></div>
  <div><h2>Included modules</h2>
+ ${p.policyVersion?`<p>Configuration V${p.policyVersion}</p>`:''}
+ ${p.restricted?.length?`<p class="notice">Unavailable under current settings · ${p.restricted.map(k=>modules[k]).join(', ')}</p>`:''}
  ${p.features.length?`<ul>${p.features.map(k=>`<li>${modules[k]}</li>`).join('')}</ul>
  <p>${p.eligible?'The plan covers this hotel. Each module still needs verification.':'This assignment does not currently cover the hotel.'}</p>`:
  '<p>No operating modules are assigned. You can continue editing the private website.</p>'}

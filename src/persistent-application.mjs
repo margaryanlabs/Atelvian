@@ -13,6 +13,10 @@ export function createPersistentApplication({identityPool,foundationPool,operati
  if(typeof accessEnabled!=='boolean'||accessEnabled&&commercialMode)throw Error('Private access pilot only');
  if(typeof timingEnabled!=='boolean')throw Error('Invalid measurement option');
  const actions={
+  ...(commercialMode===true?{
+   'hotel.modules.v1':(a,p,i)=>foundation.modules(a,p,i),
+   'founder.modules.v1':(a,p,i)=>commercial.modules(a,p,i)
+  }:{}),
   ...(timingEnabled?{
    'factory.begin':(a,p,i)=>foundation.begin(a,i),
    'factory.timing':(a,p)=>foundation.timing(a,p),

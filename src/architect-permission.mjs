@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 
 export async function websiteGrant(call,hotel){
  const plan=planStatus(await call('billing.get',hotel.id),hotel.dna.roomCount,Date.now());
- if(plan.eligible&&plan.features.includes('website'))return plan.version;
+ if(plan.eligible&&plan.features.includes('website'))return {grant:plan.version,policyVersion:plan.policyVersion??0};
  return null;
 }
 
@@ -26,9 +26,9 @@ export async function restoreDecision(profiles,call,hotel,view){
  const read=()=>targetFor(profiles,hotel,view.version,view.selected);
  const target=await read();
  const requiresCoverage=addingJournal||target?.kind==='approved';
- const grant=requiresCoverage?await websiteGrant(call,hotel):null;
- if(requiresCoverage&&!grant)throw Error('Website coverage required');
- const stamp=createHash('sha256').update(JSON.stringify(['restore-design-v1',view.stamp,target,grant])).digest('hex');
+ const approval=requiresCoverage?await websiteGrant(call,hotel):null;
+ if(requiresCoverage&&!approval)throw Error('Website coverage required');
+ const stamp=createHash('sha256').update(JSON.stringify(['restore-design-v1',view.stamp,target,approval])).digest('hex');
  const recheck=async()=>JSON.stringify(await read())===JSON.stringify(target);
- return {stamp,transition:{grant,expires:target?.expires??null,recheck}};
+ return {stamp,transition:{grant:approval?.grant??null,policyVersion:approval?.policyVersion??0,expires:target?.expires??null,recheck}};
 }

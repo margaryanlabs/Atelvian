@@ -8,9 +8,10 @@ import {proposeDesign} from './architect.mjs';
 export function websiteCoverage(parameter){
  return `EXISTS (SELECT 1 FROM atl_private.properties p
    JOIN atl_private.entitlements e ON e.property_id=p.id AND e.org_id=p.org_id
+   CROSS JOIN LATERAL atl_private.meridian_modules(e.property_id,e.plan) m
    WHERE p.id=s.property_id AND p.org_id=s.org_id AND e.version=${parameter}::integer
    AND e.state IN ('active','trial') AND e.expires_at>clock_timestamp()
-   AND (atl_private.meridian_limits(e.plan)->'features') ? 'website'
+   AND (m->'features') ? 'website' AND (m->>'version')::integer=$8::integer
    AND p.room_count<=(atl_private.meridian_limits(e.plan)->>'roomLimit')::integer)`;
 }
 export function deadline(expires){
@@ -25,7 +26,7 @@ export function saveDesign(call,actor,id,input){
  const {version,source,page,layout,collection,grant,recheck,confirm,stamp}=input;
  if(!siteVersion(version)||!siteVersion(grant)||confirm!==true||typeof recheck!=='function'||
   typeof stamp!=='string'||!/^[0-9a-f]{64}$/.test(stamp)||typeof layout!=='string'||
-  Object.keys(input).some(k=>!['version','source','page','layout','collection','navigation','edition','grant','expires','recheck','confirm','stamp'].includes(k)))
+  Object.keys(input).some(k=>!['version','source','page','layout','collection','navigation','edition','grant','policyVersion','expires','recheck','confirm','stamp'].includes(k)))
   throw Error('Invalid design decision');
  const before=normalizeSiteSpec(source);
  if(!isDeepStrictEqual(before,source))throw Error('Invalid saved design');
@@ -43,5 +44,5 @@ export function saveDesign(call,actor,id,input){
  ), recorded AS (
   INSERT INTO atl_private.audit_events(org_id,property_id,actor_id,action)
   SELECT org_id,property_id,atl_private.actor_id(),'site.design:'||($2::integer+1)::text||':'||$6::text FROM saved
- ) SELECT result FROM saved`,[id,version,JSON.stringify(before),JSON.stringify(after),grant,stamp,deadline(input.expires)],{recheck});
+ ) SELECT result FROM saved`,[id,version,JSON.stringify(before),JSON.stringify(after),grant,stamp,deadline(input.expires),input.policyVersion??0],{recheck});
 }

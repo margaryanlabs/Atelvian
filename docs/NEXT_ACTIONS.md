@@ -1,3 +1,7 @@
+# Resume P0 · #58
+
+Fetch feature/sovereign-p0-module-controls and check for newer work. Continue SOV-10 / SOV-22 using existing 013 presentation requests, consent and transitions. Add conservative duplicate detection and a founder-scoped pipeline without public contact disclosure or sending. Keep the demo independent. High reasoning for authorization and privacy. Retain domain, review, G20, hardware, tariff, operator and owner-approved SOMI gates from previous checkpoints.
+
 # Resume P0 · #57
 
 Fetch feature/sovereign-p0-room-gallery and check newer branches and PRs. Continue SOV-16 / SOV-24A using MERIDIAN and current executor boundaries. Implement versioned, auditable platform and hotel restrictions, dependencies, stale rejection and rollback before activation. Retain the preliminary four-tier catalogue separately from current candidate plan codes. Follow with founder Command and CRM, authorized inquiry and SOMI acceptance. Preserve all earlier external, device and design gates. High reasoning for shared contracts.
