@@ -75,6 +75,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'stay.pairing_issue':(a,p,i)=>vault.pairingIssue(a,p,i),
   'stay.checkin':(a,p,i)=>ops.checkIn(a,p,i.bookingId,i.roomId,i.version,i.endsAt),
   'stay.checkout':(a,p,i)=>ops.checkOut(a,p,i.bookingId,i.version),
+  'task.handoff':(a,p,i)=>ops.handoffTask(a,p,i),
   'task.assign':(a,p,i)=>ops.assignTask(a,p,i),
   'task.advance':(a,p,i)=>ops.advanceTask(a,p,i),
   'task.workspace':(a,p)=>ops.teamWorkspace(a,p),

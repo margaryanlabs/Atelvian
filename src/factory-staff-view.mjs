@@ -13,9 +13,14 @@ function controls(t,path,csrf,form){
  const department=t.department==='maintenance'?'Maintenance':'Housekeeping';
  if(t.eligible!==undefined)return `<p class="eligibility">${department} · ${t.eligible} eligible ${t.eligible===1?'member':'members'}</p>`;
  if(t.choices){
-  if(!t.choices.length)return `<p>No eligible ${department.toLowerCase()} staff available.</p>`;
-  const options=t.choices.map((id,i)=>`<option value="${e(id)}">${department} · Member ${i+1}</option>`).join('');
+  const assigned=t.handoff?`<p>Assigned to ${t.current?department+' · Member '+t.current:'a previous team member'}</p>`:'';
+  if(!t.choices.length)return assigned+`<p>No eligible ${department.toLowerCase()} staff available.</p>`;
+  const options=t.choices.map((id,i)=>`<option value="${e(id)}">${department} · Member ${t.current&&i+1>=t.current?i+2:i+1}</option>`).join('');
   const select=`<label><span class="sr">Team member for ${e(kinds[t.kind])}, room ${e(t.room)}</span><select name="workerId" required><option value="">Choose team member</option>${options}</select></label>`;
+  if(t.handoff)return assigned+`<details><summary>Shift handoff</summary>
+   <p>The incoming member must accept before starting.</p>
+   ${form(path,csrf,'handoff',{taskId:t.id,version:t.version},'Hand over task',select+
+    '<label class="handoff"><input type="checkbox" name="confirm" value="yes" required> I verified the incoming team member.</label>')}</details>`;
   return form(path,csrf,'assign',{taskId:t.id,version:t.version},'Assign service',select);
  }
  if(t.advance)return form(path,csrf,'advance',{taskId:t.id,version:t.version,status:t.advance},verbs[t.advance]);
@@ -37,7 +42,7 @@ export function renderStaff(v,{csrf,form,studioAccess=false,teamEnabled=false,de
   const control=controls(t,current,csrf,form);
   return `<article class="job ${t.group}" aria-labelledby="${title}">
    <div class="subject"><h2 id="${title}"><span>Room ${e(t.room)}</span>${kinds[t.kind]}</h2></div>
-   <div class="state">${serviceProgress(t.status)||'<p>'+stages[t.status]+'</p>'}</div>
+   <div class="state">${t.handedOver?'<p>Shift handoff</p>':''}${serviceProgress(t.status)||'<p>'+stages[t.status]+'</p>'}</div>
    ${control?`<div class="control">${control}</div>`:''}</article>`;
  }).join('');
  const empty=queue!=='all'||kind!=='all'?`No tasks match these filters. ${link(url({queue:'all',kind:'all'}),'Clear filters')}`:
@@ -51,7 +56,7 @@ export function renderStaff(v,{csrf,form,studioAccess=false,teamEnabled=false,de
  <header>${link(preview?base:'/team',preview?'← Studio':'← Your team')}<span>${preview?'Private preview · V'+v.version:'ATELVIAN · Staff'}</span></header>
  <main><div class="heading"><div><p class="eyebrow">${scope}</p><h1>${e(v.name)}</h1></div>
  <div class="tools">${switcher}${!preview&&management&&deskEnabled?link('/team/'+id+'/reservations','Reservation desk')+link('/team/'+id+'/rooms','Rooms and arrivals'):''}${!preview&&management&&studioAccess?link('/team/'+id+'/concierge','Guest answers'):''}${link(current,'Refresh')}</div></div>
- <p class="context">${preview?'Read only. Assignments are managed in the team workspace.':management?'Service requests across this property.':'Only your assigned tasks appear here.'} ${v.limited?'Showing the latest 500 authorized tasks. ':''}Refresh for updates.</p>
+ <p class="context">${preview?'Read only. Assignments are managed in the team workspace.':management?'Service requests across this property.':'Only your assigned tasks appear here.'} ${v.limited?'Showing up to 500 authorized tasks, oldest open work first. ':''}Refresh for updates.</p>
  <nav class="queue-nav" aria-label="Task status">${group}</nav>
  <nav class="services" aria-label="Service type">${services}</nav>
  ${hasAssignment?'<p class="note">Confirm the member number before assigning. Numbers follow the current department list. Verified names are unavailable.</p>':''}

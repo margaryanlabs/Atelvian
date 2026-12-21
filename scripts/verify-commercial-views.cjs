@@ -5,13 +5,17 @@ const {readFileSync}=require('node:fs');
 const {randomUUID}=require('node:crypto');
 (async()=>{
  const {renderInbox}=await import('../src/founder-inbox-view.mjs');
- const {renderStay}=await import('../src/unity-workspace.mjs');
+ const {renderStay,renderTeam}=await import('../src/unity-workspace.mjs');
  const {renderOwnerBrief}=await import('../src/factory-owner-view.mjs');
  const {compareInventory}=await import('../src/factory-inventory.mjs');
  const request=randomUUID(),at='2027-01-01T10:00:00Z';
  const row={request_id:request,received_at:at,hotel_name:'Example House',size:'medium',goal:'guest',
   state:'qualified',version:2,review:{revision:1,at,country:'GE',city:'Test',method:'owner_confirmation'}};
  const html=renderInbox({total:1,open:1,closed:0,repeats:0,rows:[row]},{request},'fixture');
+ const {staffCSS}=await import('../src/factory-staff-view.mjs');
+ const workers=[randomUUID(),randomUUID()].map(id=>({id,role:'housekeeping'}));
+ const team=renderTeam({propertyId:randomUUID(),name:'Example House',scope:'property',workers,
+  tasks:[{id:request,kind:'cleaning',room:'204',status:'accepted',version:3,assignedTo:workers[0].id}]},'fixture');
  const stay=renderStay({room:{label:'204',version:1,dnd:false},requests:[
   {id:request,kind:'towels',version:2,status:'assigned',read:false}]},'fixture');
  const reconciliation=compareInventory({inventory:true,rooms:[{name:'Suite',count:3,night:150,guests:2}]},
@@ -43,6 +47,14 @@ const {randomUUID}=require('node:crypto');
    }
    await page.locator('.offers summary').first().click();
    await fits();
+   await show(team);
+   await page.addStyleTag({content:staffCSS});
+   await page.locator('.control summary').click();
+   await page.locator('select').selectOption(workers[1].id);
+   assert.equal(await page.locator('form').evaluate(f=>f.checkValidity()),false);
+   await page.locator('.handoff input').check();
+   assert.ok(await page.locator('form').evaluate(f=>f.checkValidity()));
+   await fits();
    await show(stay,'styles');
    await page.locator('a[href="#inbox"]').click();
    assert.equal(await page.locator('#inbox button:visible').count(),1);
@@ -55,7 +67,7 @@ const {randomUUID}=require('node:crypto');
    assert.equal(await page.getByText('Compare registered rooms').count(),1);
    await fits();
    await page.close();
-   console.log('PASS · founder, guest and owner at '+width);
+   console.log('PASS · founder, shift handoff, guest and owner at '+width);
   }
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

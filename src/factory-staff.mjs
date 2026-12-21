@@ -57,10 +57,16 @@ export function staffQueue(propertyId,data,params=new URLSearchParams(),draft=nu
   totals[group]++;
   if(queue!=='all'&&queue!==group)continue;
   const row={room:t.room,kind:t.kind,status:t.status,group};
-  if(management&&t.status==='requested'){
+  if(t.handedOver===true)row.handedOver=true;
+  const transfer=management&&!preview&&['assigned','accepted'].includes(t.status)&&validId(t.assignedTo);
+  if(transfer||management&&t.status==='requested'){
    row.department=t.kind==='maintenance'?'maintenance':'housekeeping';
    const team=departments[row.department];
-   if(preview)row.eligible=team.length;
+   if(transfer){
+    const current=team.indexOf(t.assignedTo);
+    Object.assign(row,{id:t.id,version:t.version,handoff:true,current:current+1,
+     choices:team.filter(id=>id!==t.assignedTo)});
+   }else if(preview)row.eligible=team.length;
    else Object.assign(row,{id:t.id,version:t.version,choices:team});
   }else if(!management&&Object.hasOwn(next,t.status)){
    Object.assign(row,{id:t.id,version:t.version,advance:next[t.status]});
