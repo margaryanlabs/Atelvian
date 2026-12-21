@@ -54,6 +54,9 @@ export function renderStay(data,csrf,question=null,result=null){
   const action=pending?link('#live',known(stages,pending.status)):room.dnd&&kind==='cleaning'?link('#personal','Review privacy mode'):form('/stay',csrf,'request',{kind},'Request service');
   return `<article><h3>${e(name)}</h3>${action}</article>`;
  }).join('');
+ const unread=requests.filter(t=>t.read===false);
+ const inbox=unread.map(t=>`<article class="unity-line"><h3>${e(known(kinds,t.kind))}</h3>
+ <p>${e(known(stages,t.status))}</p>${form('/stay',csrf,'read',{taskId:t.id,version:t.version},'Mark as read')}</article>`).join('');
  const history=requests.map(t=>{
   const rating=t.status==='completed'&&t.rating===null?form('/stay',csrf,'rate',{taskId:t.id,version:t.version},'Send rating','<label>Service rating<select name="rating">'+[1,2,3,4,5].map(x=>'<option value="'+x+'">'+x+' / 5</option>').join('')+'</select></label>'):t.rating?'<p>Rating: '+e(t.rating)+' / 5</p>':'';
   return `<article class="unity-line"><h3>${e(known(kinds,t.kind))}</h3><p>${e(known(stages,t.status))}</p>${serviceProgress(t.status)}${rating}</article>`;
@@ -62,7 +65,9 @@ export function renderStay(data,csrf,question=null,result=null){
  const answer=question?`<div role="status" class="stay-answer"><h3>${e(topics[question.topic])} · ${e(languages[question.locale])}</h3>${answered?`<p class="stay-copy" lang="${question.locale}">${e(result.text)}</p>`:'<p>No verified answer is available in this language. Please ask reception.</p>'}</div>`:'';
  return page('Your stay',`<div class="stay-layout"><header class="stay-card" id="card"><p class="ga-kicker">Digital guest card</p><h1>Room ${e(room.label)}</h1>
  <p>${room.dnd?'Do not disturb':'Privacy mode is off'} · ${live.length} active request${live.length===1?'':'s'}</p>
- <nav aria-label="Your stay"><a aria-current="page" href="#card">Card</a><a href="#live">Live</a><a href="#care">Care</a><a href="#personal">Personal</a><a href="#concierge">Concierge</a></nav></header>
+ <nav aria-label="Your stay"><a aria-current="page" href="#card">Card</a><a href="#inbox">Inbox (${unread.length})</a><a href="#live">Live</a><a href="#care">Care</a><a href="#personal">Personal</a><a href="#concierge">Concierge</a></nav></header>
+ <section id="inbox" class="unity-panel"><p class="ga-kicker">PULSE</p><h2>Service updates</h2>
+ ${inbox||'<p>No unread updates.</p>'}<p>Latest status per request for this stay. <a href="#live">View all requests</a></p></section>
  <section id="concierge" class="unity-panel"><p class="ga-kicker">Concierge</p><h2>Ask your hotel</h2>
  <form method="get" action="/stay">${questions(question?.topic??'breakfast',question?.locale??'en')}<button class="ga-button">Find answer →</button></form>${answer}</section>
  <section id="care" class="unity-panel"><p class="ga-kicker">Care</p><h2>Your comfort.</h2><div class="unity-grid">${care}</div></section>
@@ -79,6 +84,7 @@ export function teamAction(f){
 export function stayAction(f){
  if(f.action==='request'&&Object.hasOwn(kinds,f.kind))return {action:'guest.request',input:{kind:f.kind}};
  if(f.action==='dnd'&&['yes','no'].includes(f.enabled))return {action:'guest.dnd',input:{version:version(f.version),enabled:f.enabled==='yes'}};
+ if(f.action==='read'&&isId(f.taskId))return {action:'guest.read',input:{taskId:f.taskId,version:version(f.version)}};
  if(f.action==='rate'&&isId(f.taskId)&&/^[1-5]$/.test(f.rating))return {action:'guest.rate',input:{taskId:f.taskId,version:version(f.version),rating:Number(f.rating)}};
  throw Error('Invalid action');
 }
@@ -222,7 +228,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
     res.writeHead(303,{Location:path});return res.end();
    }
    if(guest){
-    const fields={request:['kind'],dnd:['version','enabled'],rate:['taskId','version','rating']};
+    const fields={read:['taskId','version'],request:['kind'],dnd:['version','enabled'],rate:['taskId','version','rating']};
     if(Object.hasOwn(fields,f.action)&&keys.some(k=>!['csrf','action',...fields[f.action]].includes(k)))return fail(400,'Invalid form.');
    }else{
     const allowed=['csrf','action','taskId','version',f.action==='assign'?'workerId':'status'];
@@ -232,7 +238,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    // Database remains the authority, including actor, department, version, DND and active stay.
    const result=await call(a.action,a.input);
    if(!result||typeof result!=='object')throw Error('Action not confirmed');
-   res.writeHead(303,{Location:guest?path:staffURL(p,selection)});res.end();
+   res.writeHead(303,{Location:guest?(f.action==='read'?'/stay#inbox':path):staffURL(p,selection)});res.end();
   }catch{
    if(rooms)return send(409,page('Check room','<h1>Check the room</h1><p>Review the latest room, reservation and access status. Check the hotel limit, permissions and any open service before retrying.</p>'+link(path,'Return to rooms')));
    if(desk)return send(409,page('Check reservation','<h1>Check the reservation</h1><p>The request may have changed or the room may be unavailable. Review its current status before another decision.</p>'+link(path,'Return to reservation desk')));
