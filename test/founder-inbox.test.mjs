@@ -169,3 +169,17 @@ test('onboarding review shows the UTC deadline or removal with no access claim',
  assert.match(show('removed'),/Link removed · .*08:00 UTC/);
  assert.doesNotMatch(show('removed'),/09:30 UTC|example.org/);
 });
+
+test('demonstration and proposed costs stay with the selected eligible receipt',()=>{
+ const review={method:'business_register',country:'GE',city:'Batumi',revision:1,at:data.rows[0].received_at};
+ const row={...data.rows[0],state:'qualified',review};
+ const render=(change={})=>renderInbox({...data,rows:[{...row,...change}]},{request},'csrf');
+ assert.match(render(),/towel request/);
+ assert.match(render(),/\$1087 over 12 months/);
+ assert.match(render(),/\$1675 over 24 months/);
+ for(const change of [{held:true},{state:'received'},{request_id:randomUUID()},{review:null},
+  {review:{...review,country:'AM'}},{review:{...review,method:'retracted'}},
+  {review:{...review,decision:{linked:review.at,revoked:review.at}}}]){
+  assert.doesNotMatch(render(change),/Prepare demonstration|data-months/);
+ }
+});

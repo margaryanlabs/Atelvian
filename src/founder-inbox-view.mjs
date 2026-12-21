@@ -1,5 +1,8 @@
 import {queues} from './founder-inbox.mjs';
-import {responseDraft,replyInput} from './founder-reply.mjs';
+import {terms,schedule} from './factory-proposal.mjs';
+import {publicPlans,offerDisclaimer} from './public-offers.mjs';
+import {commercialComparison} from './commercial-guidance.mjs';
+import {responseDraft,replyInput,eligible} from './founder-reply.mjs';
 import {reviewPanel,reviewInput} from './founder-review.mjs';
 import {readFile} from 'node:fs/promises';
 import {e,hidden} from './factory-revenue-format.mjs';
@@ -36,14 +39,35 @@ const guidance=Object.freeze({
  expired:'The original deadline has passed. Require a fresh verified decision before resuming onboarding.',
  removed:'The owner link was removed. Keep onboarding paused and respect withdrawal.'
 });
-function row(r,detailView,csrf){
+const demonstrations={
+ bookings:'Walk through a room enquiry, the availability check and the reception decision. Confirm the booking channel and who can accept a request.',
+ design:'Compare a room page on phone and desktop. Confirm image rights, brand direction and the languages the hotel can approve.',
+ guest:'Show a sample arrival, a towel request and its inbox update through checkout. Confirm staff coverage and the guest identity procedure.',
+ growth:'Review a destination page and local search information. Confirm target markets, seasonal priorities and access to measurement accounts.'
+};
+function proposalReview(r){
+ if(!eligible(r)||!Object.hasOwn(demonstrations,r.goal)||r.review.decision?.revoked)return '';
+ const group='period-'+r.request_id;
+ return `<details class="sales"><summary>Prepare demonstration and proposal</summary>
+ <h3>${e(goals[r.goal])}</h3><p>${demonstrations[r.goal]}</p>
+ <p>Use sample data. Confirm property size, decision maker and constraints before discussing a plan.</p>
+ <fieldset><legend>Estimate period · USD</legend>
+ ${terms.map(n=>`<label><input type="radio" name="${e(group)}" value="${n}"${n===12?' checked':''}> ${n} mo</label>`).join('')}
+ <div class="offers">${publicPlans.map((plan,i)=>`<section>
+ <h3>${e(plan.name)}</h3><p>$${plan.setup} setup + $${plan.monthly} per month</p>
+ ${terms.map(n=>`<strong data-months="${n}">$${schedule(plan,n).total} over ${n} month${n===1?'':'s'}</strong>`).join('')}
+ <details><summary>Compare scope</summary><dl>${commercialComparison.map(row=>`<dt>${e(row.name)}</dt><dd>${e(row.values[i])}</dd>`).join('')}</dl></details>
+ </section>`).join('')}</div></fieldset>
+ <p>${e(offerDisclaimer)}</p><p>Internal estimate only. Review the approved offer with the verified owner in Hotel proposal before onboarding. Selections stay on this page.</p></details>`;
+}
+function row(r,detailView,csrf,selected){
  const history=[{state:'received',at:r.received_at},...r.history??[]];
  return `<article><div class="line"><time>${date(r.received_at)}</time><span class="status">${stages[r.state]}</span></div>
  <h2>${e(r.hotel_name)}</h2><p>${goals[r.goal]} · ${e(r.size)} property</p>
  ${r.removed_at?`<p>Link removed · ${date(r.removed_at)}</p>`:r.deadline?`<p>Original deadline · ${date(r.deadline)}</p>`:''}
  ${r.held?'<p class="note">Do not contact · This address is on hold. Draft approvals and presentation links are suspended.</p>':''}
  ${detailView?`<details><summary>Request history · V${r.version}</summary><ol>${history.map(h=>
-  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${responseDraft(r,csrf,date)}${decisions(r,csrf)}${r.held?'':reviewPanel(r,csrf,date)}${withdrawal(r,csrf)}`:
+  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${selected?proposalReview(r):''}${responseDraft(r,csrf,date)}${decisions(r,csrf)}${r.held?'':reviewPanel(r,csrf,date)}${withdrawal(r,csrf)}`:
  `<div class="line base"><span>${r.copies===1?'One request':r.copies+' requests · '+r.active+' open'}</span>
  <a href="${detail(r.request_id)}" aria-label="Review ${e(r.hotel_name)}">Review →</a></div>`}
  </article>`;
@@ -68,7 +92,7 @@ export function renderInbox(data,{request,view='open',page=1},csrf){
  ${!request?`<details class="queues"${queue?' open':''}><summary>Work by stage</summary>
  <nav aria-label="Request stages">${Object.entries(queues).map(([key,name])=>
   `<a href="${path}?view=${key}"${key===view?' aria-current="page"':''}>${name}</a>`).join('')}</nav></details>`:''}
- <div class="${request?'records':'overview'}">${data.rows.map(r=>row(r,!!request,csrf)).join('')||'<p>No requests in this view.</p>'}</div>
+ <div class="${request?'records':'overview'}">${data.rows.map(r=>row(r,!!request,csrf,r.request_id===request)).join('')||'<p>No requests in this view.</p>'}</div>
  ${last>1?`<nav aria-label="Pages">${page>1?`<a href="${href(page-1)}">← Previous</a>`:''}<span>Page ${page} of ${last}</span>
  ${page<last?`<a href="${href(page+1)}">Next →</a>`:''}</nav>`:''}</main></body></html>`;
 }

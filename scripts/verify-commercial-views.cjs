@@ -1,0 +1,52 @@
+// Offline layout and native controls. No application credentials or transport.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {randomUUID}=require('node:crypto');
+(async()=>{
+ const {renderInbox}=await import('../src/founder-inbox-view.mjs');
+ const {renderStay}=await import('../src/unity-workspace.mjs');
+ const {renderOwnerBrief}=await import('../src/factory-owner-view.mjs');
+ const {compareInventory}=await import('../src/factory-inventory.mjs');
+ const request=randomUUID(),at='2027-01-01T10:00:00Z';
+ const row={request_id:request,received_at:at,hotel_name:'Example House',size:'medium',goal:'guest',
+  state:'qualified',version:2,review:{revision:1,at,country:'GE',city:'Test',method:'owner_confirmation'}};
+ const html=renderInbox({total:1,open:1,closed:0,repeats:0,rows:[row]},{request},'fixture');
+ const stay=renderStay({room:{label:'204',version:1,dnd:false},requests:[
+  {id:request,kind:'towels',version:2,status:'assigned',read:false}]},'fixture');
+ const reconciliation=compareInventory({inventory:true,rooms:[{name:'Suite',count:3,night:150,guests:2}]},
+  [{name:'Suite',count:2,rate:14999,capacity:2}],'GEL');
+ const owner=renderOwnerBrief({base:'/studio/project/'+request,version:1,name:'Example House',city:'Test',
+  view:'property',zone:'UTC',asOf:at,collection:'signature',content:[{slug:'home',reviewed:true}],
+  reviewed:1,profileActive:true,categories:1,currency:'GEL',reconciliation},{});
+ const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
+ try{
+  for(const width of [390,1440]){
+   const page=await browser.newPage({viewport:{width,height:900}});
+   await page.route('**/*',route=>route.abort());
+   const show=async(text,...styles)=>{
+    await page.setContent(text.replace(/<link[^>]*>/g,''));
+    for(const file of styles)await page.addStyleTag({content:readFileSync('public/'+file+'.css','utf8')});
+   };
+   const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+'px overflow');
+   await show(html,'founder-inbox');
+   await page.locator('.sales > summary').click();
+   for(const n of [1,3,6,12,24]){
+    await page.locator('.sales input[value="'+n+'"]').check();
+    assert.equal(await page.locator('.offers strong:visible').count(),4);
+    assert.equal(await page.locator('[data-months="'+n+'"]:visible').count(),4);
+   }
+   await page.locator('.offers summary').first().click();
+   await fits();
+   await show(stay,'styles');
+   await page.locator('a[href="#inbox"]').click();
+   assert.equal(await page.locator('#inbox button:visible').count(),1);
+   await fits();
+   await show(owner,'factory-website','factory-owner');
+   assert.match(await page.locator('main').innerText(),/GEL 149.99/);
+   await fits();
+   await page.close();
+   console.log('PASS · founder, guest and owner at '+width);
+  }
+ }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

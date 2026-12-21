@@ -1,3 +1,13 @@
+## ALPHA · Accelerated commercial execution · [Draft #86](https://github.com/margaryanlabs/Atelvian/pull/86)
+
+SOV-10 / 22 / 26 · Presentation preparation · feature/sovereign-proposal-review · implementation e51dff617eeac583e5430b60578c8f361469933e. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.
+
+Selected qualified receipts with eligible verification have goal-specific demonstrations and four public plan estimates for 1, 3, 6, 12 or 24 months. No saved decision, owner offer disclosure, activation or delivery. Hide the panel to roll back. The ledger lists reproduction commands.
+
+Evidence on Node 24.22.3 · 15 focused, npm test 797/797, offline Chromium 390 and 1440 for proposals, inventory and inbox. PostgreSQL 16 owner inventory matched and housekeeping returned zero rows. Authenticated end-to-end and physical devices pending. Private candidate. External gates remain open for shared review, hosted CI, operator approval, devices, providers and real data. No merge, deployment, delivery or SOMI changes.
+
+Next · Continue ACCELERATED COMMERCIAL EXECUTION. Verify the #86 tip and branch from it. Connect hotel-approved GENESIS offer review to onboarding readiness in Owner Command while keeping CRM estimates separate. Then extend FLOW shift handoff and guest service recovery. Preserve original SOV IDs and external gates.
+
 ## ALPHA · Accelerated commercial execution · [Draft #85](https://github.com/margaryanlabs/Atelvian/pull/85)
 
 SOV-10 / 22 · Founder CRM · feature/sovereign-founder-pipeline · implementation 00ae0fb7e1ef572f8c1e39c772ea2854f66d7d9b. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.
@@ -743,3 +753,17 @@ ALPHA · SOV-11 / 12 / 13 / 24A · feature/sovereign-accelerated-arrivals from #
 - Node 22.24.0 · 37 focused tests and 793 release tests passed. PostgreSQL 16 · 30 migrations and 27 SQL fixtures. Chromium 156 and WebKit 26.5 completed the hospitality pilot, including concurrent redemption and due checkout. WebKit also passed the information-only pilot. Two-cluster recovery passed including cancellation of pending codes. Commands and constraints are in [handoff](SOVEREIGN_P0_RESUME.md#82-validation-detail). The full Chromium Factory regression passed all 29 groups. The initial full run timed out waiting for the G21 decision form after the five-minute profile window. The disposable harness now issues a fresh synthetic profile grant at the start of G21. Application expiry checks and guest code lifetime are unchanged. The complete Node 22 rerun passed including G21–23 and ARCHITECT. Two initial CONTINUUM mock failures lacked the new audit row count. Updated typed SQL assertions and added a zero-row rollback test. Kept the audit requirement intact. GitHub Actions returned startup_failure for [push](https://github.com/margaryanlabs/Atelvian/actions/runs/50834819280) and [PR](https://github.com/margaryanlabs/Atelvian/actions/runs/50834866963) on the code commit. Both job lists were empty. Cause unverified.
 - Private candidate only. Shared-core review of migration 030, provider access and rate controls, approved inventory and identity procedures, retention, physical QR and device testing, real hotel and owner acceptance remain open. No production, SOMI, delivery, payment or merge. Rollback by withdrawing the affected desk scope, revoking active and pending access through VAULT and disabling the new surfaces. Preserve operational history, reservations, room nights, migration 030 and the recovery hold. Reconcile uncertain responses before retrying.
 - Next under [accelerated execution](COMMERCIAL_EXECUTION_PRIORITY.md#accelerated-commercial-execution--owner-direction-after-76), reconcile owner-approved GENESIS categories with operational inventory in a private review. Compare currency, minor units, capacity and physical counts. Preserve mismatches and require explicit hotel confirmation before any change. Reuse factory-inventory, profile approval and room.board. Continue Guest Intelligence with a stay-scoped in-app inbox for service updates, using FLOW and the existing PULSE reference. Test read state across restart, revocation and checkout before any opt-in transport. Keep independent Founder and CRM work moving while providers are pending. Use High reasoning for security and authorization.
+
+### SOV-26 · Verification across #83–86
+
+Run from the repository root with Node 24.22.3. SQL checks use a local postgres:16 image and separate disposable clusters. The owner harness runs the adapter SQL with fixture parameters under the operations role. A denied actor yields zero rows. The guest harness restarts the database before checking the receipt. Browser checks use Playwright and local markup without authenticated sessions.
+
+```sh
+npm test
+ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node scripts/verify-owner-inventory.mjs
+ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node scripts/verify-guest-pulse.mjs
+ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node scripts/verify-founder-pipeline.mjs
+CHROMIUM_PATH=/usr/bin/chromium node scripts/verify-commercial-views.cjs
+```
+
+No GitHub checks reported on the four draft branches at inspection. Recheck before integration. Keep migration 031 ahead of the new guest view. Review RLS and retention with OMEGA. All earlier gates remain open unless explicitly verified above.

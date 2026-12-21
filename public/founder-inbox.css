@@ -66,3 +66,23 @@ textarea{margin-top:.5rem;display:block;background:var(--paper);padding:1rem;wid
 .next-actions strong{white-space:nowrap}
 .queues{margin-block:1rem}
 .queues nav{margin:.5rem 0}
+
+.sales{border-block:1px solid var(--rule);padding:1rem 0}
+.sales h3{font:400 1.55rem Georgia,serif;color:var(--ink);margin:1rem 0 .4rem}
+.sales fieldset{border:0;padding:0;margin:1.25rem 0;min-inline-size:0}
+.sales legend{padding:0;margin-bottom:.5rem}
+.sales label{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;margin-right:.8rem;cursor:pointer}
+.sales input{margin:0}
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem;margin-top:.75rem}
+.offers section{background:#fffdf7;border:1px solid var(--rule);padding:1rem}
+.offers h3{margin-top:0}
+.offers strong{display:block;color:var(--green);margin-top:.5rem}
+.offers dd{margin:0 0 .7rem;color:var(--ink);font-weight:bold}
+@supports selector(:has(*)){
+ .offers strong{display:none}
+ .sales fieldset:has(input[value="1"]:checked) [data-months="1"],
+ .sales fieldset:has(input[value="3"]:checked) [data-months="3"],
+ .sales fieldset:has(input[value="6"]:checked) [data-months="6"],
+ .sales fieldset:has(input[value="12"]:checked) [data-months="12"],
+ .sales fieldset:has(input[value="24"]:checked) [data-months="24"]{display:block}
+}
