@@ -1,0 +1,100 @@
+// Synthetic fixture only. No outbound communication or public release.
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+const {join,dirname}=require('node:path');
+const {writeFile,unlink}=require('node:fs/promises');
+module.exports=async function verify({pools,owner,other,manager,sql,application,origin,page,access,url,
+ property,fixture,factoryProfiles,before,session}){
+ const {createPresentationStore}=await import('../src/presentation-store.mjs');
+ const {prepareOfferReview}=await import('../src/factory-profiles.mjs');
+ const {reviewedSite,reviewPages,reviewSession,releaseFixture}=await import('./fixtures/genesis/release.mjs');
+ const store=createPresentationStore(pools.intakePool);
+ const founder=await owner();
+ sql(`insert into atl_private.commercial_founders(user_id) values('${founder.userId}')`);
+ const crm=(action,propertyId,input)=>application.execute(founder.session.token,{action,propertyId,input});
+ const lead=async email=>{
+  const requestId=randomUUID();
+  await store.save({requestId,hotel:'Juniper Court',name:'QA',size:'medium',goal:'design',email,
+   consentScope:'presentation_contact',privacyVersion:'request-v1'});
+  await crm('founder.presentation_transition',requestId,{version:1,state:'qualified'});
+  await crm('founder.review.v1',requestId,{version:2,revision:0,method:'business_register',country:'GE',city:'Tbilisi',evidence:randomUUID()});
+  return requestId;
+ };
+ const request=await lead('qa-signature@example.org'),wrong=await lead('other@example.org');
+ const record=async()=> (await crm('founder.inbox.v1',null,{request})).rows[0];
+ await access('billing.enroll');
+ await crm('founder.entitlement',property.id,{expectedVersion:0,plan:'professional',state:'trial',
+  expiresAt:Date.now()+3600000,evidenceRef:'Private fixture'});
+ await access('site.save',{version:before.version,spec:reviewedSite(before)});
+ const draft=await access('site.get');
+ fixture.review.website=reviewPages(property,draft,Date.now()-100);
+ await fixture.save();
+ const profile=await factoryProfiles.inspect(property,draft);
+ const write=(name,data)=>writeFile(join(fixture.dir,name+'.json'),JSON.stringify(data),{mode:0o600});
+ const quality=reviewSession(property,draft,profile,Date.now()-10);
+ await write('studio-quality',quality);
+ const path=url+'/publishing?version='+draft.version;
+ await page.goto(path+'&view=checks');
+ assert.equal(await page.locator('textarea').count(),1,await page.innerText('main'));
+ await write('studio-release',releaseFixture(JSON.parse(await page.locator('textarea').inputValue()),Date.now()-1));
+ await page.goto(path);
+ await page.check('[name=confirm]');
+ await page.getByText('Stage candidate').click();
+ await page.waitForSelector('a[href*="release="]');
+ assert.equal(await page.locator('.handoff form').count(),0);
+ const offer=await prepareOfferReview(dirname(fixture.dir),fixture.slug,property.id);
+ Object.assign(offer.languages.en,{approved:true,source:'Synthetic approval',approvedAt:Date.now()-100});
+ await write('studio-offer',offer);
+ await page.reload();
+ const panel=page.locator('.handoff'),fields=panel.locator('form');
+ assert.equal(await fields.count(),1,await page.innerText('main'));
+ const capture=require('./factory-viewport.cjs')(page,process.env.HANDOFF_QA,'.mast nav').capture;
+ await capture('link');
+ const form=await fields.evaluate(el=>Object.fromEntries(new FormData(el)));
+ Object.assign(form,{confirm:'yes',request,revision:'1'});
+ const post=(patch={})=>page.request.post(path,{headers:{origin},form:{...form,...patch},maxRedirects:0});
+ for(const person of [founder,manager,other]){
+  assert.equal((await person.page.request.get(path)).status(),403);
+  await assert.rejects(application.ownerHandoff(person.session.token,property.id,{},null));
+ }
+ await assert.rejects(access('owner.handoff',{...form}),/Access denied/);
+ assert.equal((await post({csrf:'wrong'})).status(),403);
+ assert.equal((await post({mailbox:'other@example.org'})).status(),400);
+ assert.equal((await post({request:wrong})).status(),409);
+ assert.equal((await post({revision:'2'})).status(),409);
+ await fields.locator('[name=request]').fill(request);
+ await fields.locator('[name=revision]').fill('1');
+ await fields.locator('[name=confirm]').check();
+ await fields.locator('button').press('Enter');
+ assert.equal(await panel.count(),1,await page.innerText('body'));
+ assert.match(await panel.innerText(),/Presentation linked/);
+ await capture('linked');
+ assert.equal((await post()).status(),409);
+ const row=await record();
+ assert.ok(row.review.decision.linked);
+ assert.doesNotMatch(JSON.stringify(row),/example.org|scope|release|studio|USD/);
+ assert.ok(!JSON.stringify(row).includes(property.id));
+ for(const href of await panel.locator('a').evaluateAll(links=>links.map(a=>a.href))){
+  assert.equal((await page.request.get(href)).status(),200);
+  assert.equal((await founder.page.request.get(href)).status(),403);
+ }
+ await unlink(join(fixture.dir,'studio-offer.json'));
+ await page.reload();
+ assert.match(await panel.innerText(),/Link suspended/);
+ assert.equal(await panel.locator('a').count(),0);
+ await write('studio-offer',offer);
+ await page.reload();
+ assert.match(await panel.innerText(),/Presentation linked/);
+ await crm('founder.presentation_transition',request,{version:2,state:'withdrawn'});
+ await page.reload();
+ assert.match(await panel.innerText(),/Link suspended/);
+ await fields.locator('[name=confirm]').check();
+ await fields.locator('button').click();
+ await page.waitForSelector('.handoff h2:text("Connect a request")');
+ assert.equal(sql('select count(*) from atl_private.presentation_handoffs where revoked_at is not null'),'1');
+ assert.equal((await post({sequence:'1'})).status(),409);
+ assert.equal(await page.getByText('Open candidate').count(),1);
+ await application.revokeSession(session.token);
+ assert.equal((await page.request.get(path)).status(),403);
+ console.log('PASS · G19/G21 · private association, identity isolation, replay, approved email, offer withdrawal, consent withdrawal, removal, revoked session and 24 viewport checks');
+};

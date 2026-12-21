@@ -1,0 +1,82 @@
+import {planStatus} from './factory-activation.mjs';
+import {prepareQualityReview,qualityObservations} from './factory-quality-review.mjs';
+import {proposalBrief,proposalURL} from './factory-proposal.mjs';
+import {releaseURL} from './factory-release.mjs';
+import {digest} from './factory-projection.mjs';
+import {hidden,e,link} from './factory-revenue-format.mjs';
+
+export function presentationScope(v,billing,offer,now){
+ const {hotel,draft,profile,quality,actor}=v.ctx;
+ if(!v.release||v.status!=='active'||!offer||v.selected.expiresAt<=now)return null;
+ const plan=planStatus(billing,hotel.dna.roomCount,now);
+ if(!plan.eligible||!plan.features.includes('website'))return null;
+ const observations=qualityObservations(prepareQualityReview(hotel,draft,profile),quality,now);
+ if(observations.results.recipient?.result!=='pass')return null;
+ const mailbox=profile.contacts.find(c=>c.key==='email')?.value;
+ const lang=hotel.dna.locale==='ru'?'ru':'en';
+ const brief=proposalBrief(hotel,draft,profile,{view:'proposal',status:200,lang,months:12},offer);
+ if(!mailbox||brief.offer.approvedAt>now||brief.offer.expiresAt<=now)return null;
+ const deadline=Math.min(plan.expires,v.selected.expiresAt,offer.expiresAt,profile.expires);
+ const scope=digest(JSON.stringify(['handoff-v1',actor,v.release,brief,profile.revision,plan,deadline]));
+ return {scope,deadline,mailbox,lang,version:draft.version,plan:plan.version,policy:plan.policyVersion??0};
+}
+
+export async function handoffState(v,profiles,call){
+ if(!v.release)return null;
+ const {hotel,draft,profile}=v.ctx;
+ const lang=hotel.dna.locale==='ru'?'ru':'en';
+ const offer=await profiles.ownerOffer(hotel,draft,profile.revision,lang);
+ return presentationScope(v,await call('billing.get',hotel.id),offer,Date.now());
+}
+
+export function handoffDecision(form,state){
+ const {action,confirm,sequence,request,revision,stamp}=form;
+ if(!['link','unlink'].includes(action)||confirm!=='yes'||!/^(0|[1-9]\d{0,9})$/.test(sequence)||
+  Number(sequence)>=2147483647||Object.keys(form).length!==(action==='link'?7:4))return null;
+ const decision={action,sequence:Number(sequence)};
+ if(action==='unlink')return decision.sequence?decision:null;
+ if(!state||state.scope!==stamp||!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(request)||
+  !/^[1-9]\d{0,9}$/.test(revision)||Number(revision)>=2147483647)return null;
+ return {...decision,request,revision:Number(revision)};
+}
+
+// Server-only composition method. No generic dispatcher action accepts the contact or scope.
+export function handoffBridge(call,id){
+ return async(actor,p,{action='inspect',sequence=null,request=null,revision=null},state,recheck)=>{
+  const linking=action==='link';
+  // The independent file store needs a fresh read. Do this before borrowing a
+  // connection so concurrent requests cannot exhaust a small foundation pool.
+  if(linking&&(!state||typeof recheck!=='function'||await recheck()!==true))throw Error('Review expired');
+  const args=[id(p),action,sequence,request,revision,state?.mailbox??null,state?.scope??null,
+   state?new Date(state.deadline).toISOString():null];
+  const query='SELECT atl_private.presentation_handoff($1::uuid,$2::text,$3::integer,$4::uuid,$5::integer,$6::text,$7::text,$8::timestamptz) AS result';
+  if(!linking)return call(actor,query,args);
+  // Use the existing site and entitlement locks before checking database versions.
+  return call(actor,query+` WHERE
+   (SELECT max(version) FROM atl_private.site_versions WHERE property_id=$1)=$9::integer
+   AND EXISTS (SELECT 1 FROM atl_private.entitlements e
+    CROSS JOIN LATERAL atl_private.meridian_modules(e.property_id,e.plan) m
+    WHERE e.property_id=$1 AND e.version=$10::integer AND e.state IN ('trial','active')
+     AND e.expires_at>clock_timestamp() AND (m->>'version')::integer=$11::integer
+     AND (m->'features') ? 'website')`,[...args,state.version,state.plan,state.policy],{});
+ };
+}
+
+export function handoffPanel(v,path,csrf){
+ if(!v.handoff)return '';
+ const {linked,current,sequence,state}=v.handoff;
+ if(!linked&&!state)return '';
+ const id=v.ctx.hotel.id;
+ const title=linked?(current?'Presentation linked':'Link suspended'):'Connect a request';
+ const note=linked?'Removing this link leaves the hotel draft and its original owner permissions intact.':
+  'Use the receipt and property check supplied by your verified contact. Only a matching hotel, city, country and approved email can be linked.';
+ const terms=state&&(!linked||current)?link(proposalURL('/studio/project/'+id,v.version,{lang:state.lang}),'Review proposal · '+state.lang.toUpperCase()):'';
+ return `<section class="decision handoff"><div><p class="eyebrow">Private presentation</p>
+ <h2>${title}</h2><p>${note}</p><p>No message, payment or new access.</p>
+ ${current?link(releaseURL(id,v.version,v.release,'home'),'Review website'):''}${terms}</div>
+ <form action="${e(path)}" method="post">${hidden('csrf',csrf)}${hidden('action',linked?'unlink':'link')}${hidden('sequence',sequence)}
+ ${linked?'':hidden('stamp',state.scope)+`<label class="field">Receipt ID<input type="text" name="request" required maxlength="36" autocomplete="off"></label>
+ <label class="field">Property check version<input type="number" min="1" max="2147483646" name="revision" required></label>`}
+ <label><input type="checkbox" name="confirm" value="yes" required><span>${linked?'Remove this association.':'I confirm the recipient and this version of the website and proposal.'}</span></label>
+ <button>${linked?'Remove link':'Link presentation'}</button></form></section>`;
+}

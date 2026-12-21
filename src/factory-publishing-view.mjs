@@ -1,3 +1,4 @@
+import {handoffPanel} from './presentation-handoff.mjs';
 import {readFile} from 'node:fs/promises';
 import {e,link,hidden} from './factory-revenue-format.mjs';
 import {profilePicture,slotPhoto} from './factory-profile-view.mjs';
@@ -40,7 +41,7 @@ function overview(v,path,csrf,format){
   <dl class="strip"><div><dt>Reviewed pages</dt><dd>${a.reviewed} of ${a.count}</dd></div>
   <div><dt>Release approvals</dt><dd>${a.grants.passed.length} of ${Object.keys(requiredGrants).length}</dd></div>
   <div><dt>${v.selected?'Candidate deadline':'Approval deadline'}</dt><dd>${expires?format(expires):'Pending'}</dd></div></dl>
-  ${decision(v,path,csrf)}`;
+  ${decision(v,path,csrf)}${handoffPanel(v,path,csrf)}`;
 }
 function checks(v,quality){
  const {gates,grants,template}=v.assessment;

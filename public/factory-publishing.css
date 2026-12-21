@@ -43,3 +43,7 @@ footer{border-top:1px solid var(--line)}
  .strip dd,.strip>div:last-child dd{margin:0;font-size:1.45rem}
  .ledger li{flex-wrap:wrap;gap:.45rem}
 }
+.handoff{border-top:1px solid var(--line)}
+.handoff .field{display:block}
+.handoff .field input{display:block;width:100%;min-width:0;margin:.5rem 0 1rem;height:auto;padding:.8rem;font:1rem/1.45 Arial,sans-serif;color:inherit;background:transparent;border:1px solid currentColor;cursor:text}
+.handoff .destination{margin:1rem 1rem 0 0}

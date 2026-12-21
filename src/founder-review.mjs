@@ -26,10 +26,14 @@ export function reviewBridge(call,id){
 export function reviewPanel(r,csrf,date){
  if(r.state!=='qualified')return '';
  const last=r.review,active=last&&last.method!=='retracted';
+ const decision=last?.decision;
  const fields=hidden('request',r.request_id)+hidden('version',r.version)+hidden('csrf',csrf)+hidden('revision',last?.revision??0);
  return `<section class="review"><p class="kicker">Property check · ${last?'V'+last.revision:'Pending'}</p>
  ${active?`<h3>${e(last.city)} · ${e(last.country)}</h3><p>${methods[last.method]} · ${date(last.at)}</p>
- ${last.country==='AM'?'<p>Armenia is excluded from initial outreach.</p>':''}`:
+ ${last.country==='AM'?'<p>Armenia is excluded from initial outreach.</p>':
+ `<p>Receipt ID · ${e(r.request_id)}</p>
+ ${decision?`<p>Owner linked · ${date(decision.linked)} · ${decision.revoked?'Removed '+date(decision.revoked):'Original deadline '+date(decision.expires)}</p>
+ <p>Historical decision only. The owner must reopen Publishing to check access.</p>`:'<p>Awaiting a separate owner decision.</p>'}`}`:
  last?`<p>Check withdrawn · ${date(last.at)}</p>`:''}
  <details><summary>${active?'Correct or withdraw check':'Record a property check'}</summary>
  <p>Source · Presentation form. Keep the supporting record in the private evidence store. Enter its reference only. This check grants no contact or hotel access.</p>
