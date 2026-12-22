@@ -183,3 +183,31 @@ test('demonstration and proposed costs stay with the selected eligible receipt',
   assert.doesNotMatch(render(change),/Prepare demonstration|data-months/);
  }
 });
+
+test('property matches accept a single anchor, never client-supplied match criteria',async()=>{
+ const read=inboxBridge((actor,sql,args)=>args,x=>x);
+ assert.deepEqual(read({},{view:'matches'}),[null,0]);
+ assert.deepEqual(read({},{view:'matches',request,page:2}),[request,12]);
+ for(const patch of [{country:'IT'},{city:'X'},{email:'a'},{request:null},{page:100001}]){
+  assert.throws(()=>read({},{view:'matches',...patch}));
+ }
+ const handle=query=>inboxRequest({params:new URLSearchParams(query),res:{setHeader(){}},isId:id=>id===request,
+  failure:status=>status,call:async()=>({rows:[],total:0})});
+ assert.equal(await handle('view=matches&request='+request),404);
+ assert.equal(await handle('view=matches&request='+request+'&request='+request),400);
+ assert.equal(await handle('view=matches&city=Paris'),400);
+});
+
+test('hotel comparison keeps consent decisions and identifiers out of the read-only summary',()=>{
+ const row={...data.rows[0],country:'GE',city:'<script>',receipts:13,mailbox:'secret',evidence_id:'hidden-proof'};
+ const show=(selection,r)=>renderInbox({rows:[r],total:13},{view:'matches',...selection},'unused');
+ const queue=show({},row);
+ assert.ok(queue.includes('request='+request+'&amp;view=matches'));
+ const comparison=show({request},{...row,check_info:{goal:'design',size:'small',method:'business_register',at:row.received_at}});
+ assert.match(comparison,/Business register/);
+ assert.ok(comparison.includes('request='+request+'&amp;view=matches&amp;page=2'));
+ for(const html of [queue,comparison]){
+  assert.match(html,/&lt;script&gt;/);
+  assert.doesNotMatch(html,/<form|<script|<img|unused|example.org|secret|hidden-proof|Do not disclose/);
+ }
+});

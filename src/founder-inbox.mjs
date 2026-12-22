@@ -1,5 +1,5 @@
 export const queues=Object.freeze({
- qualify:'Awaiting qualification',verify:'Verify properties',reviewed:'Reviewed requests',
+ matches:'Possible hotel matches',qualify:'Awaiting qualification',verify:'Verify properties',reviewed:'Reviewed requests',
  replies:'Responses received',handoffs:'Owner decisions',holds:'Contact holds',
  followup:'Responses awaiting owner decision',due:'Owner deadlines within 48 hours',
  expired:'Past owner deadlines',removed:'Removed owner links'
@@ -88,7 +88,44 @@ export function inboxBridge(call,id){
   if(!Number.isInteger(page)||page<1||page>100000||typeof view!=='string'||
    !['open','closed','repeats'].includes(view)&&!Object.hasOwn(queues,view)||
    Object.keys(input).some(k=>!['page','view','request'].includes(k))||
-   Object.hasOwn(input,'request')&&(Object.hasOwn(input,'view')||typeof request!=='string'))throw Error('Invalid inbox view');
+   Object.hasOwn(input,'request')&&(Object.hasOwn(input,'view')&&view!=='matches'||typeof request!=='string'))throw Error('Invalid inbox view');
+  if(view==='matches')return call(actor,matches,[request===undefined?null:id(request),(page-1)*12]);
   return call(actor,query,[request===undefined?null:id(request),view,(page-1)*12]);
  };
 }
+
+// Only the current check can qualify a receipt. Keep mailbox comparison,
+// grouping keys and proof references inside the founder's RLS snapshot.
+const matches=`WITH checked AS MATERIALIZED (
+ SELECT r.request_id,r.hotel_name,r.size,r.goal,r.received_at,c.country,c.city,c.method,c.reviewed_at,
+  lower(btrim(regexp_replace(normalize(r.hotel_name),'[[:space:]]+',' ','g'))) AS hotel_key,
+  lower(btrim(regexp_replace(normalize(c.city),'[[:space:]]+',' ','g'))) AS city_key,
+  lower(btrim(r.email)) AS mailbox
+ FROM atl_private.presentation_requests r
+ CROSS JOIN LATERAL (
+  SELECT country,city,method,reviewed_at FROM atl_private.presentation_reviews
+  WHERE request_id=r.request_id ORDER BY revision DESC LIMIT 1
+ ) c
+ WHERE r.state='qualified' AND c.method<>'retracted' AND c.country<>'AM'
+  AND NOT atl_private.contact_held(r.request_id)
+), ranked AS (
+ SELECT *,count(*) OVER place AS receipts,
+  min(mailbox) OVER place <> max(mailbox) OVER place AS multiple,
+  row_number() OVER (place ORDER BY received_at DESC,request_id) AS position
+ FROM checked WINDOW place AS (PARTITION BY hotel_key,country,city_key)
+), selection AS MATERIALIZED (
+ SELECT request_id,hotel_name,received_at,country,city,receipts,
+  CASE WHEN $1::uuid IS NOT NULL THEN jsonb_build_object(
+   'goal',goal,'size',size,'method',method,'at',reviewed_at) END AS check_info
+ FROM ranked r WHERE multiple AND hotel_key<>'' AND city_key<>'' AND
+ CASE WHEN $1 IS NULL THEN position=1 ELSE EXISTS(
+  SELECT 1 FROM checked a WHERE a.request_id=$1 AND
+  (r.hotel_key,r.country,r.city_key)=(a.hotel_key,a.country,a.city_key)
+ ) END
+), slice AS (
+ SELECT * FROM selection ORDER BY received_at DESC,request_id LIMIT 12 OFFSET $2::integer
+)
+SELECT CASE WHEN atl_private.meridian_is_founder() THEN jsonb_build_object(
+ 'total',(SELECT count(*) FROM selection),
+ 'rows',coalesce((SELECT jsonb_agg(to_jsonb(slice) ORDER BY received_at DESC,request_id) FROM slice),'[]'::jsonb)
+) END AS result`;

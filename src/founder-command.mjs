@@ -93,7 +93,7 @@ export function renderCommand({at,requests:r,terms:t,contact:c},settings=false){
  <div>${Object.entries(queues).map(([key,name])=>{
   const size={qualify:r.received,verify:r.unchecked,reviewed:c?.checked,replies:c?.response,holds:c?.held}[key];
   return `<a href="/studio/inbox?view=${key}"><span>${name}</span><strong>${size===undefined?'Review':count(size)} →</strong></a>`;
- }).join('')}</div><p>Each stage lists individual requests. Holds can overlap other stages. Owner decisions include removed and expired links.</p></section>
+ }).join('')}</div><p>Possible matches group requests by hotel. Other stages list individual requests. Holds can overlap other stages. Owner decisions include removed and expired links.</p></section>
  <div class="brief"><section><p class="kicker">Presentation requests</p>
  <h2>${count(open)} open</h2>
  <p>${count(r.recent)} received in the last seven days. Each request counts once, including repeats. Withdrawn requests are excluded.</p>
