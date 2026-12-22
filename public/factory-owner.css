@@ -81,3 +81,9 @@
 .owner #services details{border-top:1px solid currentColor;margin-top:.75rem}
 .owner #services summary{min-height:48px;line-height:1.55;cursor:pointer;padding-block:.9rem}
 .owner #services .register{margin-block:0 1.25rem}
+
+.owner .schedule{scroll-margin-block:1.5rem;border-top:0;border-bottom:1px solid var(--line)}
+.owner .schedule h2{margin-block:.35em}
+.owner .schedule p+p{margin-top:.65rem}
+.owner .schedule nav{margin-top:.8rem}
+.owner .schedule:focus-visible{outline:2px solid currentColor;outline-offset:.3rem}

@@ -3,7 +3,7 @@ import {qualityURL} from './factory-quality.mjs';
 import {proposalURL} from './factory-proposal.mjs';
 import {revenueURL} from './factory-revenue.mjs';
 import {readFile} from 'node:fs/promises';
-import {ownerURL,ownerViews,ledgerFilters} from './factory-owner.mjs';
+import {ownerURL,ownerViews,ledgerFilters,dailyFilters} from './factory-owner.mjs';
 import {ownerMoney,ownerTable} from './owner-command.mjs';
 import {slotPhoto,profilePicture} from './factory-profile-view.mjs';
 import {websiteURL} from './factory-website.mjs';
@@ -11,7 +11,7 @@ import {guestURL} from './factory-guest.mjs';
 
 export const ownerCSS=await readFile(new URL('../public/factory-owner.css',import.meta.url),'utf8');
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const label={arrivals:'Arrivals today',departures:'Departures today',balance:'Unpaid balance',overview:'Overview',reservations:'Reservations',property:'Digital property',all:'All',requested:'Requested',confirmed:'Confirmed',completed:'Completed',cancelled:'Cancelled'};
+const label={arrivals:'Arrivals today',departures:'Departures today',checkout:'Departures with a balance today',balance:'Unpaid balance',overview:'Overview',reservations:'Reservations',property:'Digital property',all:'All',requested:'Requested',confirmed:'Confirmed',completed:'Completed',cancelled:'Cancelled'};
 const link=(url,text)=>`<a class="destination" href="${e(url)}">${e(text)}<span class="arrow" aria-hidden="true"></span></a>`;
 const tab=(url,text,selected)=>`<a href="${e(url)}"${selected?' aria-current="page"':''}>${e(text)}</a>`;
 const list=rows=>`<dl class="register">${rows.map(([k,v])=>`<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
@@ -31,7 +31,7 @@ function overview(v,url,publishing,team,deskEnabled){
  const r=v.rooms,s=v.service,n=v.counts.requested;
  return `<section class="shift"><p class="eyebrow">Today · ${e(v.today)} · ${e(v.zone)}</p>
  <h2>At the front desk</h2>
- <nav aria-label="Daily reservation shortcuts">${['arrivals','departures','balance'].map(k=>link(url('reservations',k),label[k]+' · '+v.counts[k])).join('')}</nav>
+ <nav aria-label="Daily reservation shortcuts">${[...dailyFilters,'balance'].map(k=>link(url('reservations',k),label[k]+' · '+v.counts[k])).join('')}</nav>
  <p>Confirmed reservations${v.rowCount===500?' among the latest 500 entries':''}. Unpaid balances cover all dates. Scheduled dates do not confirm physical check-in or departure.</p>
  ${team?'<nav aria-label="Hotel operations">'+(deskEnabled?link(team+'/reservations','Reservation desk')+link(team+'/rooms','Rooms and arrivals'):'')+link(team+'?queue=waiting','Assign waiting requests')+link(team+'?queue=active','Follow active service')+link(team+'?queue=visits','Housekeeping visits')+link(team+'?queue=recovery','Guest follow-ups')+link(team+'/concierge','Guest answers')+'</nav>':''}</section>
  ${team&&deskEnabled&&v.orders?`<section class="shift"><p class="eyebrow">Guest orders · All dates</p><h2>Service desk</h2>
@@ -52,12 +52,29 @@ function overview(v,url,publishing,team,deskEnabled){
  ${onboarding(v,url)}
  <div class="closing">${link(revenueURL(v.base,v.version),'Revenue Intelligence')}${link(url('property'),'Review website and guest guide')}${publishing?link(publishing,'Publishing'):''}${v.profileActive?link(activationURL(v.base,v.version),'Activation'):''}${link(v.base+'/report','Open owner report')}${link(proposalURL(v.base,v.version,{lang:v.locale==='ru'?'ru':'en'}),'Hotel proposal')}</div>`;
 }
-function reservations(v,url){
- const ledger=status=>url('reservations',status);
- const filters=ledgerFilters.map(k=>tab(ledger(k),label[k]+' · '+(k==='all'?v.rowCount:v.counts[k]),v.filter===k)).join('');
+function dailyReview(v){
+ const s=v.schedule;
+ if(!s)return '';
+ const go=(day,text)=>day?link(ownerURL(v.base,v.version,'reservations',v.filter,1,day)+'#schedule',text):'';
+ const title={arrivals:'Scheduled arrivals',departures:'Scheduled departures',checkout:'Departures with a balance'}[v.filter];
+ return `<section class="shift schedule" id="schedule" tabindex="-1">
+ <p class="eyebrow">${e(s.day)} · ${e(v.zone)}</p><h2>${title}</h2>
+ ${s.confirmedCount?`<p>${s.confirmedCount} confirmed · Outstanding for these stays <strong>${e(ownerMoney(s.outstanding,v.currency))}</strong></p>`:
+ '<p>No matching confirmed reservations on this date.</p>'}
+ <p>Dates follow the hotel calendar. Links skip days without matching reservations${v.rowCount===500?' within the latest 500 entries':''}.</p>
+ <nav aria-label="Schedule dates">${go(s.previous,'Earlier · '+s.previous)}${s.day!==v.today?go(v.today,'Today'):''}${go(s.next,'Later · '+s.next)}</nav>
+ </section>`;
+}
+function reservations(v){
+ const day=v.schedule?.day;
+ const ledger=(status,page)=>ownerURL(v.base,v.version,'reservations',status,page,dailyFilters.includes(status)?day:null);
+ const filters=ledgerFilters.map(k=>{
+  const name=day&&day!==v.today&&dailyFilters.includes(k)?label[k].replace(' today',''):label[k];
+  return tab(ledger(k),name+' · '+(k==='all'?v.rowCount:v.counts[k]),v.filter===k);
+ }).join('');
  const table=v.ledger.length?ownerTable(['Arrival','Departure','Status','Total','Paid','Due'],v.ledger.map(b=>[b.arrival,b.departure,label[b.status],ownerMoney(b.total,v.currency),ownerMoney(b.paid,v.currency),b.status==='confirmed'?ownerMoney(b.total-b.paid,v.currency):'—'])):'<p class="no-rows">No reservations match this view.</p>';
- const page=n=>url('reservations',v.filter,n);
- return `${moneyBand(v)}<section class="ledger"><h2>Reservation ledger</h2><p>Latest entries first. Filters apply to the ledger only. Amounts are in ${e(v.currency)}.</p>
+ const page=n=>ledger(v.filter,n);
+ return `${moneyBand(v)}${dailyReview(v)}<section class="ledger"><h2>Reservation ledger</h2><p>Latest entries first. The summary at the top covers all dates in this window. Amounts are in ${e(v.currency)}.</p>
  <nav class="filters" aria-label="Filter by status">${filters}</nav>${table}
  ${v.pages>1?`<nav class="pager" aria-label="Ledger pages">${v.page>1?link(page(v.page-1),'Previous'):''}<span>Page ${v.page} of ${v.pages}</span>${v.page<v.pages?link(page(v.page+1),'Next'):''}</nav>`:''}</section>`;
 }
@@ -90,7 +107,7 @@ export function renderOwnerBrief(v,profile,publishing=null,team=null,deskEnabled
  <main id="brief"><div class="headline${image?' illustrated':''}"><div>
  <p class="eyebrow">${v.view==='overview'?'Owner overview':e(v.name)} · ${e(v.city)}</p>
  <h1>${e(heading)}</h1><p class="clock">As of ${e(v.asOf)} · ${e(v.zone)}</p></div>${image}</div>
- ${v.view==='reservations'?reservations(v,url):v.view==='property'?property(v,publishing,team):overview(v,url,publishing,team,deskEnabled)}</main>
+ ${v.view==='reservations'?reservations(v):v.view==='property'?property(v,publishing,team):overview(v,url,publishing,team,deskEnabled)}</main>
  <footer><span>${e(v.name)}</span><small>Private workspace · Read only</small></footer></body></html>`;
 }
 
