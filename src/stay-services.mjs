@@ -64,8 +64,18 @@ export function historySelection(params){
 function historyURL(bucket,n=1){
  return ordersPath+(bucket==='all'?'':'&orders='+bucket)+(n===1?'':'&page='+n)+'#orders';
 }
-function markRead(q,csrf){
- return form('/stay',csrf,'readOrder',{orderId:q.id,version:q.version},'Mark order as read');
+function markRead(q,csrf,position={}){
+ return form('/stay',csrf,'readOrder',{orderId:q.id,version:q.version,...position},'Mark order as read');
+}
+
+// Navigation is independent from the versioned acknowledgement. Never take
+// a destination, tenant or stay identifier from the browser.
+export function orderReceiptReturn(f){
+ if(!isId(f.orderId))return null;
+ if(exact(f,['orderId','version']))return '/stay#inbox';
+ if(!exact(f,['orderId','version','orders','page']))return null;
+ const view=historySelection(new URLSearchParams({orders:f.orders,page:f.page}));
+ return view?historyURL(view.bucket,view.page):null;
 }
 function orderHistory({rows,counts,timezone},csrf,{bucket,page:n}){
  const pages=Math.max(1,Math.ceil(counts[bucket]/12));
@@ -76,14 +86,17 @@ function orderHistory({rows,counts,timezone},csrf,{bucket,page:n}){
   ${n>1?link(historyURL(bucket,Math.min(n-1,pages)),'Previous'):''}
   ${n>pages?'This page is no longer available.':'Page '+n+' of '+pages}
   ${n<pages?link(historyURL(bucket,n+1),'Next'):''}</nav>`;
+ const returnPage=bucket==='updates'&&rows.length===1&&n>1?n-1:n;
  const cards=rows.map(q=>`<article class="unity-line">${receipt(q)}
   <p>Placed ${e(time.format(new Date(q.created_at)))}</p>
   ${q.status==='requested'?'':`<p>Updated ${e(time.format(new Date(q.updated_at)))}</p>`}
-  ${q.unread?markRead(q,csrf):''}</article>`).join('');
+  ${q.unread?markRead(q,csrf,{orders:bucket,page:returnPage}):''}</article>`).join('');
  return `<nav aria-label="Order filters">${nav}</nav>
   <p>Hotel time · ${e(timezone)}. ${bucket==='updates'?'Latest decisions first.':'Newest orders first.'}</p>
   ${link(historyURL(bucket,n),'Refresh orders')}
-  ${cards||'<p>No orders in this view.</p>'}${pager}`;
+  ${cards||(bucket==='updates'&&counts.updates===0?
+   '<p>All order updates have been read.</p>'+link(historyURL('all'),'Review all orders'):
+   '<p>No orders in this view.</p>')}${pager}`;
 }
 
 export function guestServices(catalog,orders,csrf,selection){

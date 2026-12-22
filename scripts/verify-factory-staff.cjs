@@ -587,8 +587,14 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
    assert.equal(await guest.locator('#orders article').count(),12);
    await guestSnap.capture('guest-history');
    await submit(guest,receipt.first().locator('button'));
-   await guest.waitForURL(stay+'#inbox');
+   await guest.waitForURL(menu+'&orders=updates#orders');
    assert.equal((await history('updates')).counts.updates,503);
+   await guest.locator('#orders a[href*="page=2"]').click();
+   await guest.waitForURL(menu+'&orders=updates&page=2#orders');
+   await submit(guest,receipt.first().locator('button'));
+   await guest.waitForURL(menu+'&orders=updates&page=2#orders');
+   await guest.getByText('Unread · 502',{exact:true}).waitFor();
+   await guestSnap.capture('continued-history');
    const older=(await history('resolved',43)).rows;
    assert.equal(older.length,0);
    const readBack=(await history('resolved',42)).rows.find(q=>q.service_name==='Test delivery 14');

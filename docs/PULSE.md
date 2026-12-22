@@ -16,3 +16,11 @@ Install migration 038 before enabling the new UI. In the private pilot, the gues
 The new guest.order_history and guest.order_summary actions share the identity executor, active stay checks and per-version receipts. No guest-supplied property or stay is accepted. The original guest.orders list stays bounded at 500 for existing callers. The legacy order inbox now filters unread decisions before its limit. History includes original amounts but no room, stay, catalogue or replay keys. Receipts remain shared within one stay. No external push or offline submissions.
 
 Verify with the disposable hospitality, PULSE restart and Chromium offline checks. Synthetic [mobile](sovereign-05/catalogue/guest-history-390.jpg) and [desktop](sovereign-05/catalogue/guest-history-1440.jpg). Revert the two new actions and UI together before restoring the previous function body from 036. Retain the receipt table. Review grants, query cost, retention, recovery and shared-stay policy independently.
+
+## Continue through guest orders
+
+After marking a decision as read in **My orders**, stay on the same list and page. Reading the last item on a later Unread page returns to the preceding page. After the final unread decision, use **Review all orders** to check previous requests. Guest card acknowledgements continue to return to the inbox. Concurrent updates may change the visible rows. Refresh the list to check the latest state.
+
+The server reconstructs a local path from the existing filter and page rules. It rejects unknown fields and external destinations. No location, stay or property is accepted as authority. Acknowledgement still requires an active stay and the current decision version. This action cannot change an order, schedule delivery or take payment. Revert the guest forms and return handling together. Keep the existing database receipts.
+
+[Phone](sovereign-05/catalogue/orders-read-390.jpg) · [Desktop](sovereign-05/catalogue/orders-read-1440.jpg) · Chromium rendering with a synthetic empty unread list, checked at 12 viewport sizes.
