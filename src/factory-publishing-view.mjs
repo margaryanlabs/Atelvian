@@ -117,15 +117,26 @@ function travelerPanel(v,base){
  const {answers,pages}=v.launch.preview;
  if(v.ctx.informationOnly||!answers)return '';
  const pageTitles=new Map(pages.map(page=>[page.slug,page.title]));
- const home=pageTitles.has('home')?'home':pages[0].slug;
+ const gaps=answers.filter(a=>!a.sources.length);
+ const guide=({section,repair:r})=>{
+  if(!r||r.action==='approval')return `<p>Verify an approved entry in the website language before adding this section.</p>
+   ${link(base+'/profile','Check '+section)}`;
+  if(r.action==='page')return link(base,'Review available pages');
+  const params=new URLSearchParams({page:r.slug,version:String(v.version)});
+  if(r.action==='add')params.set('add',r.kind);
+  const action=r.action==='show'?'Find the hidden section and choose Show after checking its contents.':
+   r.action==='space'?'Check the page order and make room for this section.':'Preview the approved information before saving.';
+  const target=base+'/sections?'+params+(r.action==='add'?'#section-editor':'#order');
+  return `<p>${action}</p>${link(target,(r.action==='add'?'Add ':'Review ')+section+' · '+pageTitles.get(r.slug))}`;
+ };
  return `<section class="ledger"><div><p class="eyebrow">HORIZON · ${e(v.ctx.hotel.dna.locale)}</p>
  <h2>Traveler questions</h2>
  <p>Follow each link to verify the approved section on this edition. This check covers visible profile sections only. It does not measure recommendations by AI services.</p>
- <p>For gaps, verify the fact in the hotel profile and add its section to a draft page. Review changes before staging another edition.</p>
- ${link(base+'/profile','Review hotel profile')}${link(base+'/sections?page='+encodeURIComponent(home),'Review page sections')}</div>
+ <p>${answers.length-gaps.length} of ${answers.length} questions have a visible section. Saving a draft suspends this candidate. Review the new version before staging again.</p>
+ ${link(base+'/profile','Review hotel profile')}</div>
  <ol class="answers">${answers.map(a=>`<li><article><h3>${e(a.question)}</h3>
  ${a.sources.length?a.sources.map(slug=>link(releaseURL(v.ctx.hotel.id,v.version,v.release,slug),pageTitles.get(slug))).join(''):
- `<p>Check the ${e(a.section)} section.</p>`}</article></li>`).join('')}</ol></section>`;
+ guide(a)}</article></li>`).join('')}</ol></section>`;
 }
 
 function launch(v,base,path,format){

@@ -4,6 +4,8 @@ import {auditSEO,searchPage} from './growth.mjs';
 import {hotelSchema} from './horizon.mjs';
 import {inspectHotelArtifacts} from './growth-observatory.mjs';
 import {approvedContacts} from './factory-information.mjs';
+import {compatible,sectionLimit} from './site-sections.mjs';
+import {stayEntries} from './factory-profile-view.mjs';
 import {composeWebsite} from './factory-website.mjs';
 import {activationEvidence} from './factory-activation.mjs';
 import {readActivation} from './factory-activation-http.mjs';
@@ -34,7 +36,7 @@ export function discoveryPreview(v){
    return searchPage({slug,title,body:w.body},origin);
   });
   findings=previewFindings(pages,findings);
-  answers=travelerEvidence(views);
+  answers=travelerEvidence(views,draft,profile,hotel.dna.locale);
  }
  const phones=profile.contacts.filter(c=>c.key==='phone');
  const number=(informationOnly?contacts.phone:phones.length===1&&answers.some(a=>a.key==='phone'&&a.sources.length)?phones[0].value:'').replace(/[ ()-]/g,'');
@@ -127,7 +129,22 @@ const questions=[
  ['phone','Can I call the hotel?','Contact details'],
  ['email','Can I email the hotel?','Contact details']
 ];
-export function travelerEvidence(views){
+// Resolve only a repair destination. Never copy a hidden value, source or
+// reviewer into the discovery report. A hidden section wins over a new one.
+function placement(key,draft,profile,locale){
+ const kind=({phone:'contact',email:'contact',breakfast:'restaurant',checkout:'policies'})[key]??key;
+ const entries=kind==='contact'?profile.contacts:kind==='rooms'?profile.rooms:stayEntries(profile,kind,locale);
+ const available=['rooms','services'].includes(kind)?entries.length>0:entries.some(r=>r.key===key&&r.value?.trim());
+ if(!available)return {action:'approval'};
+ const pages=draft.pages.filter(p=>compatible(kind,p.slug));
+ const hidden=pages.find(p=>p.sections?.some(s=>s.kind===kind&&s.hidden));
+ if(hidden)return {action:'show',slug:hidden.slug,kind};
+ const page=pages.find(p=>(p.sections?.length??0)<sectionLimit&&!p.sections?.some(s=>s.kind===kind));
+ if(page)return {action:'add',slug:page.slug,kind};
+ return pages.length?{action:'space',slug:pages[0].slug}:{action:'page'};
+}
+
+export function travelerEvidence(views,draft,profile,locale){
  return questions.map(([key,question,section])=>{
   const sources=[];
   for(const {current,blocks} of views){
@@ -138,6 +155,6 @@ export function travelerEvidence(views){
    });
    if(shown)sources.push(current.slug);
   }
-  return {key,question,section,sources};
+  return {key,question,section,sources,...(!sources.length&&draft?{repair:placement(key,draft,profile,locale)}:{})};
  });
 }
