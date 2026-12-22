@@ -241,6 +241,37 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
  assert.match(await guest.innerText('main'),/Please ask reception/);
  await ownerPage.close();
  console.log('PASS · local arrivals, manager draft, owner approval, replay denial, verified guest, language fallback, withdrawal, isolation and 12 guest card sizes');
+ await guest.goto(stay);
+ const saveChoice=async(key,value)=>{
+  const editor=guest.locator('form').filter({has:guest.locator('input[name=key][value='+key+']')});
+  await editor.locator('select').selectOption(value);
+  await submit(guest,editor.locator('button'));
+  await guest.waitForURL(stay+'#personal');
+ };
+ const personalPost=form=>guest.request.post(stay,{form,headers:{Origin:origin},maxRedirects:0});
+ const consent=await action(guest,'remember').evaluate(f=>Object.fromEntries(new FormData(f)));
+ const write={csrf:consent.csrf,action:'preference',key:'language',value:'ru'};
+ assert.equal((await personalPost(consent)).status(),409);
+ assert.equal((await personalPost(write)).status(),409);
+ await apply(guest,'remember');
+ await guest.waitForURL(stay+'#personal');
+ await saveChoice('language','ru');
+ assert.equal(await guest.locator('#concierge [name=locale]').inputValue(),'ru');
+ await saveChoice('housekeepingWindow','morning');
+ await guestSnap.capture('personal-choices');
+ const memory=await reopen().execute(pass.token,{action:'guest.memory_read'});
+ assert.deepEqual(memory.values,{language:'ru',housekeepingWindow:'morning'});
+ assert.equal((await guestCall('guest.view')).requests.length,0);
+ await guest.goto(stay+'?topic=breakfast&locale=ka');
+ assert.equal(await guest.locator('#concierge [name=locale]').inputValue(),'ka');
+ assert.equal((await personalPost({...write,stayId})).status(),409);
+ await apply(guest,'forget');
+ await guest.waitForURL(stay+'#personal');
+ assert.equal(await guest.locator('#concierge [name=locale]').inputValue(),'en');
+ assert.equal(await action(guest,'remember').count(),1);
+ assert.equal((await personalPost(write)).status(),409);
+ assert.deepEqual(await guestCall('guest.memory_read'),{consented:false,values:{}});
+ console.log('PASS · stay consent, language override, local visit preference, persistence, deletion and stale form denial at 12 sizes');
  await guest.goto(origin+'/stay');
  for(const key of ['maintenance','towels','cleaning']){
   const button=guest.locator('form').filter({has:guest.locator('input[name=kind][value='+key+']')}).locator('button');

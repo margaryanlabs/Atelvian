@@ -48,7 +48,45 @@ function answerAction(f){
  }
  throw Error('Invalid answer form');
 }
-export function renderStay(data,csrf,question=null,result=null,services=false,updates=[]){
+const times={no_preference:'Any time',morning:'Morning · 06:00–12:00',afternoon:'Afternoon · 12:00–18:00'};
+function personalControls(memory,csrf){
+ const intro='<h2>Stay preferences</h2><p>Optional. Anyone with access to this stay can see and change these choices. Delete them here at any time. The hotel removes them at checkout.</p>';
+ const confirm=label=>'<label class="stay-confirm"><input type="checkbox" required name="confirm" value="yes">'+label+'</label>';
+ const forget=form('/stay',csrf,'forget',{},'Delete preferences',confirm('Withdraw consent and erase all preferences for this stay.'));
+ if(memory?.consented===false)return intro+form('/stay',csrf,'remember',{},'Enable preferences',
+  confirm('I agree to save my answer language and housekeeping time preference for this stay.'));
+ if(memory?.consented!==true)return intro+'<p>Preferences unavailable. Refresh to check your settings.</p>'+forget;
+ const {language,housekeepingWindow}=memory.values;
+ return intro+'<p>Choose the default language for Concierge answers and highlight times in Care. No service is booked.</p>'+
+  '<div class="stay-choice">'+
+  form('/stay',csrf,'preference',{key:'language'},'Save language',
+   '<label>Concierge language<select name="value">'+options(languages,language??'en')+'</select></label>')+
+  form('/stay',csrf,'preference',{key:'housekeepingWindow'},'Save time preference',
+   '<label>Housekeeping · hotel time<select name="value">'+options(times,housekeepingWindow??'no_preference')+'</select></label>')+
+  '</div>'+forget;
+}
+
+function visitChoices(data,label,window){
+ const start=window==='morning'?6:window==='afternoon'?12:null;
+ const clock=start===null?null:new Intl.DateTimeFormat('en-GB',{timeZone:data.timezone,hour:'2-digit',hourCycle:'h23'});
+ return data.slots.map(n=>{
+  const hour=clock?Number(clock.format(n*1000)):null;
+  const preferred=clock&&hour>=start&&hour<start+6;
+  return `<option value="${n}">${preferred?'Preferred · ':''}${e(label(n))}</option>`;
+ }).join('');
+}
+
+export function preferenceAction(f){
+ if(['remember','forget'].includes(f.action)&&Object.keys(f).length===3&&f.confirm==='yes')
+  return f.action==='remember'?{action:'guest.memory_grant',input:{confirm:true}}:{action:'guest.memory_revoke',input:{}};
+ if(f.action==='preference'&&Object.keys(f).length===4&&(
+  f.key==='language'&&Object.hasOwn(languages,f.value)||f.key==='housekeepingWindow'&&Object.hasOwn(times,f.value)
+ ))return {action:'guest.memory_write',input:{key:f.key,value:f.value}};
+ throw Error('Invalid preferences');
+}
+
+export function renderStay(data,csrf,question=null,result=null,{services=false,updates=[],memory=null}={}){
+ const prefs=services&&memory?.consented===true?memory.values:{};
  const {room,requests}=data;
  const live=requests.filter(t=>['requested','assigned','accepted','in_progress'].includes(t.status));
  const care=Object.entries(kinds).map(([kind,name])=>{
@@ -62,7 +100,7 @@ export function renderStay(data,csrf,question=null,result=null,services=false,up
    <p>Hotel time · ${e(data.timezone)}. Request a 30-minute arrival window. Check Live for confirmation before making plans.</p>
    ${form('/stay',csrf,'schedule',{},'Request this time',
     '<label>Preferred visit<select name="slot" required><option value="">Select a time</option>'+
-    data.slots.map(n=>`<option value="${n}">${e(windowLabel(n))}</option>`).join('')+'</select></label>')}</details>`:'';
+    visitChoices(data,windowLabel,prefs.housekeepingWindow)+'</select></label>')}</details>`:'';
  const stage=t=>{
   if(t.visit==null)return e(known(stages,t.status));
   const status=t.status==='requested'?'Awaiting hotel confirmation':
@@ -100,9 +138,9 @@ export function renderStay(data,csrf,question=null,result=null,services=false,up
  <section id="inbox" class="unity-panel"><p class="ga-kicker">PULSE</p><h2>Service updates</h2>
  ${(inbox+notices)||'<p>No unread updates.</p>'}<p>Latest status per request for this stay. <a href="#live">View all requests</a></p></section>
  <section id="concierge" class="unity-panel"><p class="ga-kicker">Concierge</p><h2>Ask your hotel</h2>
- <form method="get" action="/stay">${questions(question?.topic??'breakfast',question?.locale??'en')}<button class="ga-button">Find answer →</button></form>${answer}</section>
+ <form method="get" action="/stay">${questions(question?.topic??'breakfast',question?.locale??prefs.language??'en')}<button class="ga-button">Find answer →</button></form>${answer}</section>
  <section id="care" class="unity-panel"><p class="ga-kicker">Care</p><h2>Your comfort.</h2><div class="unity-grid">${care}</div>${schedule}</section>
- <section id="personal" class="unity-panel"><p class="ga-kicker">Personal</p><h2>Do not disturb</h2><p>${room.dnd?'Privacy mode is on.':'Privacy mode is off.'}</p>${form('/stay',csrf,'dnd',{version:room.version,enabled:room.dnd?'no':'yes'},room.dnd?'Turn off':'Turn on')}</section>
+ <section id="personal" class="unity-panel"><p class="ga-kicker">Personal</p><h2>Do not disturb</h2><p>${room.dnd?'Privacy mode is on.':'Privacy mode is off.'}</p>${form('/stay',csrf,'dnd',{version:room.version,enabled:room.dnd?'no':'yes'},room.dnd?'Turn off':'Turn on')}${services?personalControls(memory,csrf):''}</section>
  <section id="live" class="unity-panel"><p class="ga-kicker">Live</p><h2>Your requests</h2>${link('/stay','Refresh status')}${history||'<p>No service requests yet.</p>'}</section></div>`,true);
 }
 export function teamAction(f){
@@ -232,14 +270,15 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
     if(guest){
      const data=await call('guest.view');
      const result=question?await call('guest.fact',question):null;
-     let updates=[];
+     let updates=[],memory=null;
      if(servicesEnabled){
       try{
        updates=await call('guest.order_inbox');
        if(!Array.isArray(updates))updates=null;
       }catch{updates=null}
+      try{memory=await call('guest.memory_read')}catch{/* allow deletion even when read fails */}
      }
-     return send(200,renderStay(data,s.csrf,question,result,servicesEnabled,updates));
+     return send(200,renderStay(data,s.csrf,question,result,{services:servicesEnabled,updates,memory}));
     }
     if(rooms){
      const html=roomView(path,p,await call('room.board'),params,s.csrf);
@@ -293,6 +332,13 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
     res.writeHead(303,{Location:path});return res.end();
    }
    if(guest){
+    if(['remember','forget','preference'].includes(f.action)){
+     if(!servicesEnabled)return fail(403,'Stay preferences unavailable.');
+     const a=preferenceAction(f);
+     const saved=await call(a.action,a.input);
+     if(saved?.consented!==(f.action!=='forget'))throw Error('Preference change not confirmed');
+     res.writeHead(303,{Location:'/stay#personal'});return res.end();
+    }
     if(f.action==='readOrder'){
      if(!servicesEnabled)return fail(403,'Hotel services unavailable.');
      if(keys.length!==4||!isId(f.orderId))return fail(400,'Invalid order notice.');

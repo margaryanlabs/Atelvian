@@ -19,6 +19,7 @@ const assert=require('node:assert/strict');
    application:{mode:'persistent_candidate',accessEnabled:true,resolveGuest:async()=>({propertyId:'10000000-0000-0000-0000-000000000001'}),
     async execute(raw,{action}){
     calls.push(action);
+    if(action==='guest.memory_read')return {consented:true,values:{language:'ru'}};
     if(action==='guest.order_inbox')return [{id:'20000000-0000-0000-0000-000000000001',name:'Private tea',version:2,status:'accepted'}];
     return {room:{label:'PRIVATE-204',version:1,dnd:false},requests:[]};
    }}});
@@ -31,9 +32,11 @@ const assert=require('node:assert/strict');
   await page.context().setOffline(true);
   await page.locator('#stay-connection').waitFor({state:'visible'});
   await page.getByRole('button',{name:/Request service/}).first().click();
-  assert.deepEqual(calls,['guest.view','guest.order_inbox']);
+  assert.deepEqual(calls,['guest.view','guest.order_inbox','guest.memory_read']);
   await page.getByRole('button',{name:/Mark order as read/}).click();
-  assert.deepEqual(calls,['guest.view','guest.order_inbox']);
+  assert.deepEqual(calls,['guest.view','guest.order_inbox','guest.memory_read']);
+  await page.getByRole('button',{name:'Save language',exact:false}).click();
+  assert.deepEqual(calls,['guest.view','guest.order_inbox','guest.memory_read']);
   await page.context().setOffline(false);
   await stop();
   const offline=await page.goto(url+'/stay?topic=reception&locale=en');
@@ -48,7 +51,7 @@ const assert=require('node:assert/strict');
   assert.equal(denied.status(),401);
   await page.waitForLoadState();
   assert.doesNotMatch(await page.content(),/PRIVATE-204|Connection lost/);
-  assert.deepEqual(calls,['guest.view','guest.order_inbox']);
+  assert.deepEqual(calls,['guest.view','guest.order_inbox','guest.memory_read']);
   assert.deepEqual(await page.evaluate(()=>caches.keys()),[]);
   console.log('PASS · offline guard, public fallback, empty cache and 401 on reconnect');
  }finally{
