@@ -54,3 +54,11 @@ Use quality evidence and Activation to inspect remaining approvals. The overview
 For a staged hotel whose effective plan includes operations, open Publishing → Launch review. Compare the register, cleaning backlog, pending inspections and team coverage with the GENESIS profile before enabling guest services. Use Reconcile rooms and rates for per-category differences. Where configured, open staff access, turnover or housekeeping visits directly.
 
 The review uses the owner snapshot at the displayed hotel time. Roster counts are eligible department memberships only. Confirm the duty roster separately. Commercial evidence, operational status and permission to publish remain independent. Unavailable data is shown as unavailable. Information-only releases do not load this panel or its data.
+
+## Service catalogue reconciliation
+
+In the private reception pilot, Owner overview → Compare services and prices opens Digital property. The owner can follow links to the approved profile and desk catalogue. The review groups approved services in the hotel's primary language and operational offers by normalized name. Only Unicode compatibility, case and whitespace differences are ignored. Verify translations and what each price includes manually. The comparison has no write or publishing action.
+
+A group with multiple active offers or multiple approved items needs manual review. Hidden offers are labelled separately. Prices compare whole GENESIS units with exact desk hundredths, including zero. A missing approval, missing offer or changed price remains visible. For more than 500 desk entries the review reports that the comparison is unavailable. The owner query returns no service IDs, order history, access credentials or guest information for this comparison. The restricted edition does not offer this review.
+
+Synthetic comparison views at [390 px](sovereign-05/catalogue/service-comparison-390.jpg) and [1440 px](sovereign-05/catalogue/service-comparison-1440.jpg).
