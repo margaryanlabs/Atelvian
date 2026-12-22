@@ -130,7 +130,10 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  for(const channel of ['email','whatsapp']){
   const {scope}=replyDraft(record,channel);
   await call('founder.reply.v1',b,{version:2,revision:1,sequence:0,decision:'approve',channel,evidence:randomUUID(),scope});
-  if(channel==='email')assert.deepEqual(await evidence(),{...empty,checked:1});
+  if(channel==='email'){
+   assert.deepEqual(await evidence(),{...empty,checked:1});
+   assert.deepEqual(await queue('evidence'),[]);
+  }
   for(const kind of ['sent','response']){
    sql(`begin; set local role atl_outcome_executor;
     select atl_private.attest_reply('${b}',1,'${channel}',1,'${scope}','${kind}',clock_timestamp(),'${randomUUID()}'); commit;`);
@@ -142,12 +145,49 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await capture('evidence');
  assert.deepEqual(await queue('replies'),[b]);
  assert.deepEqual(await queue('reviewed'),[b]);
+ await page.getByRole('link',{name:/Incomplete contact records/}).click();
+ await page.waitForURL('**/inbox?view=evidence');
+ const cards=page.locator('.channel-records section');
+ assert.equal(await cards.count(),2);
+ assert.equal(await cards.locator('dd:text("No record")').count(),2);
+ assert.equal(await page.locator('article').count(),1);
+ assert.doesNotMatch(await page.content(),/example.invalid|Private owner|<form|mailto:|Private fixture/);
+ await frames(page,process.env.COMMAND_QA,'.queues nav').capture('channel-review');
+ const via=channel=>replyDraft(record,channel).scope;
+ const attest=(channel,kind,seq)=>sql(`begin; set local role atl_outcome_executor;
+  select atl_private.attest_reply('${b}',1,'${channel}',${seq},'${via(channel)}','${kind}',clock_timestamp(),'${randomUUID()}'); commit;`);
+ attest('whatsapp','delivered',1);
+ await page.reload();
+ assert.equal(await cards.count(),1);
+ assert.match(await cards.innerText(),/Email · Approval 1/);
+ await page.locator('article a').press('Enter');
+ await page.waitForURL('**/inbox?request='+b);
+ assert.equal(await cards.count(),2);
+ const decide=(sequence,decision)=>call('founder.reply.v1',b,{version:2,revision:1,sequence,decision,channel:'email',
+  scope:via('email'),...(decision==='approve'?{evidence:randomUUID()}:{})});
+ await decide(1,'revoke');
+ assert.deepEqual(await queue('evidence'),[]);
+ await decide(2,'approve');
+ assert.deepEqual(await queue('evidence'),[]);
+ attest('email','sent',3);
+ attest('email','delivered',3);
+ const partial=await call('founder.inbox.v1',null,{view:'evidence'});
+ assert.equal(partial.total,1);
+ const [entry]=partial.rows[0].incomplete;
+ assert.equal(entry.sequence,3);
+ assert.ok(entry.sent&&entry.delivered);
+ assert.equal(entry.response,null);
+ assert.deepEqual(Object.keys(entry).sort(),['channel','delivered','response','sent','sequence']);
+ assert.ok(!JSON.stringify(partial).includes(via('email')));
+ await page.goto(url);
  await page.getByRole('link',{name:/Responses received/}).click();
  await page.waitForURL('**/inbox?view=replies');
  assert.equal(await page.locator('article').count(),1);
  await call('founder.review.v1',b,{version:2,revision:1,method:'owner_confirmation',country:'GE',city:'Batumi',evidence:randomUUID()});
  assert.deepEqual(await evidence(),{...empty,checked:1});
  assert.deepEqual(await queue('replies'),[]);
+ assert.deepEqual(await queue('evidence'),[]);
+ console.log('PASS · per-channel evidence, missing delivery, revocation, new approval, new check and 12 sizes');
  await call('founder.hold.v1',c,{version:2,evidence:randomUUID()});
  assert.deepEqual(await evidence(),{...empty,held:1});
  assert.deepEqual(await queue('holds'),[b]);

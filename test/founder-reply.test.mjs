@@ -73,3 +73,16 @@ test('attested events are read-only and never infer delivery from a response',()
  assert.throws(()=>render([{...rows[0],channel:'__proto__'}]),/Invalid evidence/);
  assert.equal(responseDraft({...r,held:true,review:{...review,outcomes:rows}},'csrf',String),'');
 });
+
+test('channel summaries keep the latest approval separate from the limited evidence history',()=>{
+ const outcomes=Array.from({length:24},(_,n)=>({channel:'email',sequence:1+2*n,kind:'sent',at:n+1}));
+ const render=channels=>responseDraft({...r,review:{...review,channels,outcomes}},'csrf',String);
+ const latest={channel:'whatsapp',sequence:5,sent:25,delivered:null,response:27,evidence_id:evidence};
+ const html=render([latest]);
+ assert.match(html,/WhatsApp · Approval 5/);
+ assert.match(html,/Delivered<\/dt><dd>No record/);
+ assert.match(html,/Response<\/dt><dd>27/);
+ assert.ok(!html.includes(evidence));
+ for(const patch of [{channel:'constructor'},{sequence:'5'},{sequence:-1},{sent:null}])
+  assert.throws(()=>render([{...latest,...patch}]),/Invalid channel record/);
+});

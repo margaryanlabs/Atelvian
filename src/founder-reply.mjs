@@ -67,6 +67,19 @@ export function replyBridge(pool,id){
  };
 }
 
+export function channelEvidence(rows,date){
+ if(!rows?.length)return '';
+ const cards=rows.map(({channel,sequence,sent,delivered,response})=>{
+  if(!Object.hasOwn(channels,channel)||!Number.isSafeInteger(sequence)||sequence<1||
+   (!sent&&(delivered||response)))throw Error('Invalid channel record');
+  const fact=(label,time)=>`<div><dt>${label}</dt><dd>${time?date(time):'No record'}</dd></div>`;
+  return `<section><h3>${channels[channel]} · Approval ${sequence}</h3>
+   <dl>${fact('Sent',sent)}${fact('Delivered',delivered)}${fact('Response',response)}</dl></section>`;
+ }).join('');
+ return `<div class="channel-records">${cards}
+ <p class="note">Missing records do not prove a message failed. Check the independent register before any further contact.</p></div>`;
+}
+
 function outcomeHistory(rows,date){
  if(!rows?.length)return '';
  const labels={sent:'Sent',delivered:'Delivered',response:'Response received'};
@@ -83,7 +96,7 @@ function outcomeHistory(rows,date){
 export function responseDraft(r,csrf,date){
  if(r.held||r.state!=='qualified'||r.review?.country==='AM'||r.review?.method==='retracted')return '';
  const checked=eligible(r);
- const history=checked?outcomeHistory(r.review.outcomes,date):'';
+ const history=checked?channelEvidence(r.review.channels,date)+outcomeHistory(r.review.outcomes,date):'';
  return history+(checked?Object.keys(channels):['email']).map(channel=>{
   const {body,scope}=replyDraft(r,channel);
   const last=r.review?.replies?.[channel];

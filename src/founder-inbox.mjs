@@ -1,9 +1,25 @@
 export const queues=Object.freeze({
  matches:'Possible hotel matches',qualify:'Awaiting qualification',verify:'Verify properties',reviewed:'Reviewed requests',
- replies:'Responses received',handoffs:'Owner decisions',holds:'Contact holds',
+ evidence:'Incomplete contact records',replies:'Responses received',handoffs:'Owner decisions',holds:'Contact holds',
  followup:'Responses awaiting owner decision',due:'Owner deadlines within 48 hours',
  expired:'Past owner deadlines',removed:'Removed owner links'
 });
+
+// Resolve the last decision before filtering revocations. The limited history
+// shown on a receipt cannot stand in for a check of the exact approval.
+const channelFacts=`SELECT a.channel,a.sequence,o.sent,o.delivered,o.response
+ FROM (
+  SELECT DISTINCT ON (channel) channel,sequence,decision
+  FROM atl_private.presentation_replies
+  WHERE request_id=c.request_id AND revision=c.revision
+  ORDER BY channel,sequence DESC
+ ) a CROSS JOIN LATERAL (
+  SELECT max(occurred_at) FILTER (WHERE kind='sent') AS sent,
+   max(occurred_at) FILTER (WHERE kind='delivered') AS delivered,
+   max(occurred_at) FILTER (WHERE kind='response') AS response
+  FROM atl_private.reply_outcomes
+  WHERE request_id=c.request_id AND revision=c.revision AND channel=a.channel AND sequence=a.sequence
+ ) o WHERE a.decision='approve'`;
 
 // The normalized key never leaves the commercial executor. Group before paging,
 // keeping each receipt, consent record, goal and transition independent.
@@ -20,24 +36,30 @@ const query=`WITH source AS MATERIALIZED (
 ), cases AS MATERIALIZED (
  SELECT * FROM ranked WHERE position=1
 ), selection AS MATERIALIZED (
- SELECT request_id,hotel_name,size,goal,state,version,received_at,copies,active,d.deadline,d.removed_at
+ SELECT r.request_id,hotel_name,size,goal,state,version,received_at,copies,active,d.deadline,d.removed_at,g.incomplete
  FROM ranked r
  LEFT JOIN LATERAL (
-  SELECT method,country,revision FROM atl_private.presentation_reviews
+  SELECT request_id,method,country,revision FROM atl_private.presentation_reviews
    WHERE request_id=r.request_id ORDER BY revision DESC LIMIT 1
- ) c ON r.state='qualified' AND $2::text IN ('verify','reviewed','replies','handoffs','followup','due','expired','removed')
+ ) c ON r.state='qualified' AND $2::text IN ('verify','reviewed','evidence','replies','handoffs','followup','due','expired','removed')
  LEFT JOIN LATERAL (
   SELECT expires_at AS deadline,revoked_at AS removed_at FROM atl_private.presentation_handoffs
   WHERE request_id=r.request_id AND revision=c.revision
  ) d ON $2 IN ('followup','due','expired','removed')
+ LEFT JOIN LATERAL (
+  SELECT jsonb_agg(f ORDER BY f.channel) AS incomplete
+  FROM (${channelFacts}) f
+  WHERE $2='evidence' AND f.sent IS NOT NULL AND (f.delivered IS NULL OR f.response IS NULL)
+ ) g ON $2='evidence'
  WHERE CASE WHEN $1::uuid IS NOT NULL THEN EXISTS(
   SELECT 1 FROM source s WHERE s.request_id=$1 AND (r.hotel_key,r.mailbox)=(s.hotel_key,s.mailbox))
  WHEN $2='qualify' THEN r.state='received'
  WHEN $2='verify' THEN r.state='qualified' AND (c.method IS NULL OR c.method='retracted')
  WHEN $2='holds' THEN r.state='qualified' AND atl_private.contact_held(r.request_id)
- WHEN $2 IN ('reviewed','replies','handoffs','followup','due','expired','removed') THEN
+ WHEN $2 IN ('reviewed','evidence','replies','handoffs','followup','due','expired','removed') THEN
   r.state='qualified' AND c.method<>'retracted' AND c.country<>'AM' AND NOT atl_private.contact_held(r.request_id)
   AND CASE $2
+  WHEN 'evidence' THEN g.incomplete IS NOT NULL
   WHEN 'due' THEN d.removed_at IS NULL AND d.deadline>statement_timestamp()
     AND d.deadline<=statement_timestamp()+interval '48 hours'
   WHEN 'expired' THEN d.removed_at IS NULL AND d.deadline<=statement_timestamp()
@@ -58,6 +80,7 @@ const query=`WITH source AS MATERIALIZED (
  ) END AS history,
  CASE WHEN $1 IS NOT NULL AND s.state='qualified' AND NOT atl_private.contact_held(s.request_id) THEN (
   SELECT jsonb_build_object('method',c.method,'revision',c.revision,'country',c.country,'city',c.city,'at',c.reviewed_at,
+   'channels',(SELECT jsonb_agg(f ORDER BY f.channel) FROM (${channelFacts}) f),
    'outcomes',(SELECT jsonb_agg(to_jsonb(facts) ORDER BY facts.at DESC,facts.sequence DESC,facts.channel,facts.kind)
     FROM (SELECT channel,sequence,kind,occurred_at AS at FROM atl_private.reply_outcomes
      WHERE request_id=c.request_id AND revision=c.revision

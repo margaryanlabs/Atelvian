@@ -2,7 +2,7 @@ import {queues} from './founder-inbox.mjs';
 import {terms,schedule} from './factory-proposal.mjs';
 import {publicPlans,offerDisclaimer} from './public-offers.mjs';
 import {commercialComparison} from './commercial-guidance.mjs';
-import {responseDraft,replyInput,eligible} from './founder-reply.mjs';
+import {responseDraft,replyInput,eligible,channelEvidence} from './founder-reply.mjs';
 import {reviewPanel,reviewInput} from './founder-review.mjs';
 import {readFile} from 'node:fs/promises';
 import {e,hidden} from './factory-revenue-format.mjs';
@@ -34,6 +34,7 @@ function withdrawal(r,csrf){
  </form></details>`;
 }
 const guidance=Object.freeze({
+ evidence:'These approvals have a send record but lack delivery or response evidence. Check each channel separately. Do not resend based on this list.',
  followup:'Review the recorded response and verify the owner before onboarding. A response does not grant permission to send a proposal.',
  due:'Check onboarding with the verified owner. Original deadlines appear soonest first. Confirm current access separately.',
  expired:'The original deadline has passed. Require a fresh verified decision before resuming onboarding.',
@@ -60,10 +61,11 @@ function proposalReview(r){
  </section>`).join('')}</div></fieldset>
  <p>${e(offerDisclaimer)}</p><p>Internal estimate only. Review the approved offer with the verified owner in Hotel proposal before onboarding. Selections stay on this page.</p></details>`;
 }
-function row(r,detailView,csrf,selected){
+function row(r,detailView,csrf,selected,view){
  const history=[{state:'received',at:r.received_at},...r.history??[]];
  return `<article><div class="line"><time>${date(r.received_at)}</time><span class="status">${stages[r.state]}</span></div>
  <h2>${e(r.hotel_name)}</h2><p>${goals[r.goal]} · ${e(r.size)} property</p>
+ ${view==='evidence'&&!r.held&&r.state==='qualified'?channelEvidence(r.incomplete,date):''}
  ${r.removed_at?`<p>Link removed · ${date(r.removed_at)}</p>`:r.deadline?`<p>Original deadline · ${date(r.deadline)}</p>`:''}
  ${r.held?'<p class="note">Do not contact · This address is on hold. Draft approvals and presentation links are suspended.</p>':''}
  ${detailView?`<details><summary>Request history · V${r.version}</summary><ol>${history.map(h=>
@@ -96,7 +98,7 @@ export function renderInbox(data,{request,view='open',page=1},csrf){
  <header><span>ATELVIAN</span><a href="/studio/command">Founder Command</a><a href="/studio">← Hotel studio</a></header><main>
  <p class="kicker">Founder workspace</p><h1>${title}</h1>
  <p class="note">${matching?`${data.total} ${request?'qualified requests':data.total===1?'possible match':'possible matches'}. The hotel name, country and city agree across different email addresses. Check each request separately before taking action. Records and permissions stay separate.`:request?(data.total===1?'One presentation request. Status changes send no messages.':(page===1?'The selected request appears first. ':'')+'These requests share a hotel name and email address. Review each separately. Status changes send no messages.'):
- queue?`${data.total} individual requests. Review opens the selected request first, followed by related submissions. A recorded decision does not establish current access or permission to contact.`:
+ queue?`${data.total} individual ${data.total===1?'request':'requests'}. ${view==='evidence'?'Review the selected request alongside related submissions.':'Review opens the selected request first, followed by related submissions. A recorded decision does not establish current access or permission to contact.'}`:
  'Requests from the presentation form are grouped by hotel name and email address. Each group shows the most recent open request, or the last closed one.'}</p>
  ${queue&&Object.hasOwn(guidance,view)?`<p class="note">${guidance[view]}</p>`:''}
  ${matching?`<nav aria-label="Match review"><a href="${path}">Presentation inbox</a>${request?`<a href="${path}?view=matches">All possible matches</a>`:''}</nav>`:`<nav aria-label="Inbox filters">${Object.entries(filters).map(([key,label])=>
@@ -104,7 +106,7 @@ export function renderInbox(data,{request,view='open',page=1},csrf){
  ${!request?`<details class="queues"${queue?' open':''}><summary>Work by stage</summary>
  <nav aria-label="Request stages">${Object.entries(queues).map(([key,name])=>
   `<a href="${path}?view=${key}"${key===view?' aria-current="page"':''}>${name}</a>`).join('')}</nav></details>`:''}
- <div class="${request?'records':'overview'}">${data.rows.map(matching?matchCard:r=>row(r,!!request,csrf,r.request_id===request)).join('')||'<p>No requests in this view.</p>'}</div>
+ <div class="${request?'records':'overview'}">${data.rows.map(matching?matchCard:r=>row(r,!!request,csrf,r.request_id===request,view)).join('')||'<p>No requests in this view.</p>'}</div>
  ${last>1?`<nav aria-label="Pages">${page>1?`<a href="${href(page-1)}">← Previous</a>`:''}<span>Page ${page} of ${last}</span>
  ${page<last?`<a href="${href(page+1)}">Next →</a>`:''}</nav>`:''}</main></body></html>`;
 }

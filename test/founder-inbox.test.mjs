@@ -151,7 +151,7 @@ test('a held request shows history and closure without stale approvals or a new 
 });
 test('work queues keep contact data out of links and accept only named stages',()=>{
  const read=inboxBridge((a,sql,args)=>args,x=>x);
- for(const view of ['qualify','verify','reviewed','replies','holds','handoffs','followup','due','expired','removed']){
+ for(const view of ['qualify','verify','reviewed','evidence','replies','holds','handoffs','followup','due','expired','removed']){
   assert.deepEqual(read({},{view,page:2}),[null,view,12]);
   assert.throws(()=>read({},{view,request}));
   const page=renderInbox({...data,total:13},{view},'unused');
@@ -210,4 +210,20 @@ test('hotel comparison keeps consent decisions and identifiers out of the read-o
   assert.match(html,/&lt;script&gt;/);
   assert.doesNotMatch(html,/<form|<script|<img|unused|example.org|secret|hidden-proof|Do not disclose/);
  }
+});
+
+test('incomplete contact records distinguish missing proof from failed delivery and offer review only',()=>{
+ const at=data.rows[0].received_at;
+ const row={...data.rows[0],state:'qualified',incomplete:[
+  {channel:'email',sequence:1,sent:at,delivered:null,response:at,scope:'secret'},
+  {channel:'whatsapp',sequence:3,sent:at,delivered:at,response:null}]};
+ const render=patch=>renderInbox({...data,rows:[{...row,...patch}]},{view:'evidence'},'csrf');
+ const html=render({});
+ assert.match(html,/Email · Approval 1/);
+ assert.match(html,/WhatsApp · Approval 3/);
+ assert.match(html,/Delivered<\/dt><dd>No record/);
+ assert.match(html,/Response<\/dt><dd>No record/);
+ assert.match(html,/Do not resend/);
+ assert.doesNotMatch(html,/example.org|secret|Do not disclose|<form|mailto:|csrf|<button/);
+ for(const patch of [{held:true},{state:'closed'}])assert.doesNotMatch(render(patch),/Approval 1|Approval 3/);
 });
