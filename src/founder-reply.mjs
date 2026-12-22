@@ -93,7 +93,7 @@ function outcomeHistory(rows,date){
  <p>Up to 24 recent events for this property check. Each event requires separate evidence. Approval numbers refer to earlier decisions on each channel.</p></section>`;
 }
 
-export function responseDraft(r,csrf,date){
+export function responseDraft(r,csrf,date,action='/studio/inbox'){
  if(r.held||r.state!=='qualified'||r.review?.country==='AM'||r.review?.method==='retracted')return '';
  const checked=eligible(r);
  const history=checked?channelEvidence(r.review.channels,date)+outcomeHistory(r.review.outcomes,date):'';
@@ -107,7 +107,7 @@ export function responseDraft(r,csrf,date){
   <p>${channel==='whatsapp'?'The form gives no WhatsApp permission. Verify a separate opt-in for this recipient.':'Verify the recipient and contact permission before approval.'} Studio does not send messages.</p>
   <label>Draft ${name}<textarea rows="${channel==='email'?10:5}" readonly>${e(body)}</textarea></label>
   ${checked?`${last?`<p class="reply-status">${approved?'Approved for manual review':last.decision==='revoke'?'Approval revoked':'Draft changed'} · ${date(last.at)}</p>`:''}
-  <form class="reply" method="post" action="/studio/inbox">
+  <form class="reply" method="post" action="${e(action)}">
   ${hidden('csrf',csrf)}${hidden('request',r.request_id)}${hidden('version',r.version)}${hidden('revision',r.review.revision)}
   ${hidden('scope',scope)}${hidden('sequence',last?.sequence??0)}${hidden('channel',channel)}
   ${approved?'':`<label>Channel permission evidence ID<input required autocomplete="off" name="evidence" minlength="36" maxlength="36"></label>`}

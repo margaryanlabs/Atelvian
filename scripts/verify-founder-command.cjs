@@ -106,7 +106,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.equal(await page.locator('article').count(),1);
  await frames(page,process.env.COMMAND_QA,'.queues nav').capture('queue');
  await page.locator('article a').press('Enter');
- await page.waitForURL('**/inbox?request='+b);
+ await page.waitForURL('**/inbox?request='+b+'&from=verify.1');
  assert.equal(await page.locator('article').first().locator('[name=request]').first().inputValue(),b);
  assert.equal((await hotel.request.get(origin+'/studio/inbox?view=verify')).status(),403);
  await page.goto(url);
@@ -168,7 +168,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.equal(await cards.count(),1);
  assert.match(await cards.innerText(),/Email · Approval 1/);
  await page.locator('article a').press('Enter');
- await page.waitForURL('**/inbox?request='+b);
+ await page.waitForURL('**/inbox?request='+b+'&from=evidence.1');
  assert.equal(await cards.count(),2);
  const decide=(sequence,decision)=>call('founder.reply.v1',b,{version:2,revision:1,sequence,decision,channel:'email',
   scope:via('email'),...(decision==='approve'?{evidence:randomUUID()}:{})});

@@ -71,6 +71,8 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  const record={revision:0,version:2,method:'business_register',country:'GE',city:'Tbilisi',evidence:randomUUID()};
  await assert.rejects(review(record,manager.session));
  const panel=page.locator('.review');
+ await page.locator('.sales-step a').press('Enter');
+ await page.waitForSelector('.review:focus');
  await panel.locator('summary').click();
  await panel.locator('[name=country]').fill('ge');
  await panel.locator('[name=city]').fill(record.city);
@@ -79,6 +81,11 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await audit('check');
  await panel.getByRole('button',{name:'Save check'}).press('Enter');
  await page.waitForSelector('.review h3:text("Tbilisi")');
+ await page.locator('.sales-step a').press('Enter');
+ await page.locator('.sales summary:focus').press('Enter');
+ await page.waitForSelector('.sales[open]');
+ await audit('proposal');
+ assert.equal(await page.locator('.back-list').getAttribute('href'),'/studio/inbox?resume=repeats.1');
  const reviewed=await inbox({request:b.requestId});
  assert.equal(reviewed.rows[0].review.country,'GE');
  assert.equal(reviewed.rows[1].review,null);
@@ -169,7 +176,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await audit('withdrawal');
  assert.equal((await post({version:'2',state:'withdrawn',evidence:proof})).status(),409);
  await consent.locator('button').press('Enter');
- await page.waitForURL(base);
+ await page.waitForURL(base+'?view=repeats');
  assert.equal(sql("select count(*) from atl_private.presentation_withdrawals where request_id='"+b.requestId+"' and version=4 and evidence_id='"+proof+"'"),'1');
  await assert.rejects(store.save(b));
  assert.equal((await inbox({request:a.requestId})).rows[0].state,'closed');
@@ -182,6 +189,22 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await go();
  await page.getByRole('link',{name:/Next/}).click();
  assert.equal(await page.locator('article').count(),3);
+ await go(base+'?view=qualify&page=2');
+ for(let left=3;left>0;left--){
+  assert.equal(await page.locator('article').count(),left);
+  await page.locator('article a').first().press('Enter');
+  await page.locator('.sales-step a').press('Enter');
+  const decision=page.locator('form:focus');
+  await decision.waitFor();
+  const chosen=page.locator('form:target');
+  await chosen.locator('[name=confirm]').check();
+  await chosen.getByRole('button',{name:'Qualify request'}).press('Enter');
+  await page.waitForSelector('.sales-step a:text("Verify property")');
+  await page.locator('.back-list').press('Enter');
+  await page.waitForURL(base+'?view=qualify'+(left>1?'&page=2':''));
+ }
+ assert.equal(await page.locator('article').count(),12);
+ console.log('PASS · qualification through last receipt, page retained and empty page recovered');
  const sibling=lead('Winter Court','qa-inbox@example.org');
  await store.save(sibling);
  await transition(sibling.requestId,'qualified',1);

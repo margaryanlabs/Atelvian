@@ -227,3 +227,41 @@ test('incomplete contact records distinguish missing proof from failed delivery 
  assert.doesNotMatch(html,/example.org|secret|Do not disclose|<form|mailto:|csrf|<button/);
  for(const patch of [{held:true},{state:'closed'}])assert.doesNotMatch(render(patch),/Approval 1|Approval 3/);
 });
+
+test('sales steps follow the selected receipt only and every form returns to the same stage',()=>{
+ const review={method:'business_register',country:'GE',city:'Batumi',revision:1,at:data.rows[0].received_at};
+ const show=patch=>renderInbox({...data,total:14,rows:[{...data.rows[0],...patch},
+  {...data.rows[0],request_id:randomUUID()}]},{request,from:'qualify.2'},'token');
+ assert.match(show({}),/Review qualification/);
+ assert.match(show({state:'qualified'}),/Verify property/);
+ const checked=show({state:'qualified',review});
+ assert.match(checked,/Compare proposal terms/);
+ assert.match(checked,/resume=qualify.2/);
+ assert.match(checked,/from=qualify.2&amp;page=2/);
+ assert.equal(checked.match(/action="\/studio\/inbox\?from=qualify.2"/g).length,checked.match(/<form /g).length);
+ for(const patch of [{held:true},{state:'closed'},{state:'qualified',review:{...review,country:'AM'}}])
+  assert.doesNotMatch(show(patch),/sales-step|Prepare demonstration/);
+});
+
+test('queue return is local and bounded, with no routing fields on reads or decisions',async()=>{
+ const calls=[];
+ const form={request,csrf:'test',confirm:'yes',version:'1',state:'qualified'};
+ const handle=(query,post)=>inboxRequest({params:new URLSearchParams(query),form:post,
+  res:{setHeader(){}},csrf:'test',isId:x=>x===request,failure:s=>s,redirect:url=>url,send:s=>s,
+  call:async(action,id,input)=>{
+   calls.push([action,id,input]);
+   return id?{requestId:id,version:2,state:'qualified'}:{...data,total:13};
+  }});
+ for(const query of ['from=verify.1','resume=matches.1','resume=//example.org','resume=open.01','resume=closed.100001',
+  'resume=closed.1&page=1','resume=replies.1&resume=holds.1','request='+request+'&from=constructor.1'])
+  assert.equal(await handle(query),400);
+ for(const query of ['from=//outside','from=verify.2&from=open.1','resume=verify.2','from=verify.0'])
+  assert.equal(await handle(query,form),400);
+ assert.equal(calls.length,0);
+ assert.equal(await handle('request='+request+'&from=verify.2'),200);
+ assert.deepEqual(calls.pop(),['founder.inbox.v1',null,{request}]);
+ assert.equal(await handle('from=qualify.2',form),'/studio/inbox?request='+request+'&from=qualify.2');
+ assert.deepEqual(calls.pop(),['founder.presentation_transition',request,{state:'qualified',version:1}]);
+ assert.equal(await handle('resume=qualify.4'),'/studio/inbox?view=qualify&page=2');
+ assert.deepEqual(calls.pop(),['founder.inbox.v1',null,{view:'qualify',page:4}]);
+});

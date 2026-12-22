@@ -93,3 +93,9 @@ textarea{margin-top:.5rem;display:block;background:var(--paper);padding:1rem;wid
 .channel-records dl div{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;padding:.22rem 0}
 .channel-records dd{margin:0;font-variant-numeric:tabular-nums}
 .channel-records .note{grid-column:1/-1;font-size:.9rem}
+
+.back-list{margin:.35rem 0 1rem;color:var(--green)}
+.sales-step{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1.6rem;padding:1rem 0;border-block:1px solid var(--rule);margin-top:1.4rem}
+.sales-step p{max-width:44ch;color:var(--muted)}
+.sales-step a{font-weight:bold;color:var(--green)}
+.records :target{scroll-margin-top:1rem;outline:2px solid var(--green);outline-offset:.3rem}
