@@ -39,12 +39,14 @@ export function serviceAction(f,guest){
  reject();
 }
 
-export function orderNotices(rows,csrf){
+export function orderNotices(updates,csrf){
+ const rows=updates?.rows??null;
  if(rows===null)return '<p>Order updates unavailable. '+link(ordersPath+'#orders','Check my orders')+'</p>';
  return rows.map(q=>`<article class="unity-line"><p class="ga-kicker">Order ${ref(q.id)}</p>
   <h3>${e(q.name)}</h3><p>${e(labels[q.status])}</p>
-  ${link(ordersPath+'#orders','Review orders')}
-  ${form('/stay',csrf,'readOrder',{orderId:q.id,version:q.version},'Mark order as read')}</article>`).join('');
+  ${link(historyURL('updates'),'Review unread orders')}
+  ${markRead(q,csrf)}</article>`).join('')+
+  (updates.total>rows.length?link(historyURL('updates'),'All unread orders · '+updates.total):'');
 }
 
 function receipt(q){
@@ -52,7 +54,39 @@ function receipt(q){
  <h3>${e(q.service_name)}</h3><p>${q.quantity} × ${ownerMoney(q.unit_price,q.currency)} · <strong>${ownerMoney(q.quantity*q.unit_price,q.currency)}</strong></p>`;
 }
 
-export function guestServices(catalog,orders,csrf){
+const guestBuckets={all:'All',open:'Open',updates:'Unread',resolved:'Resolved'};
+export function historySelection(params){
+ const bucket=params.get('orders')??'all',n=params.get('page')??'1';
+ if([...params.keys()].some(k=>!['view','orders','page'].includes(k)||params.getAll(k).length!==1)||
+    !Object.hasOwn(guestBuckets,bucket)||!/^[1-9]\d{0,7}$/.test(n))return null;
+ return {bucket,page:Number(n)};
+}
+function historyURL(bucket,n=1){
+ return ordersPath+(bucket==='all'?'':'&orders='+bucket)+(n===1?'':'&page='+n)+'#orders';
+}
+function markRead(q,csrf){
+ return form('/stay',csrf,'readOrder',{orderId:q.id,version:q.version},'Mark order as read');
+}
+function orderHistory({rows,counts,timezone},csrf,{bucket,page:n}){
+ const pages=Math.max(1,Math.ceil(counts[bucket]/12));
+ const time=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
+ const nav=Object.entries(guestBuckets).map(([key,label])=>
+  `<a href="${e(historyURL(key))}"${key===bucket?' aria-current="page"':''}>${label} · ${counts[key]}</a>`).join('');
+ const pager=pages===1&&n===1?'':`<nav aria-label="Order pages">
+  ${n>1?link(historyURL(bucket,Math.min(n-1,pages)),'Previous'):''}
+  ${n>pages?'This page is no longer available.':'Page '+n+' of '+pages}
+  ${n<pages?link(historyURL(bucket,n+1),'Next'):''}</nav>`;
+ const cards=rows.map(q=>`<article class="unity-line">${receipt(q)}
+  <p>Placed ${e(time.format(new Date(q.created_at)))}</p>
+  ${q.status==='requested'?'':`<p>Updated ${e(time.format(new Date(q.updated_at)))}</p>`}
+  ${q.unread?markRead(q,csrf):''}</article>`).join('');
+ return `<nav aria-label="Order filters">${nav}</nav>
+  <p>Hotel time · ${e(timezone)}. ${bucket==='updates'?'Latest decisions first.':'Newest orders first.'}</p>
+  ${link(historyURL(bucket,n),'Refresh orders')}
+  ${cards||'<p>No orders in this view.</p>'}${pager}`;
+}
+
+export function guestServices(catalog,orders,csrf,selection){
  const menu=catalog.map(x=>{
   const options=Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+ownerMoney((i+1)*x.unitPrice,x.currency)+'</option>').join('');
   return `<article class="unity-panel"><p class="ga-kicker">${e(categories[x.category])}</p><h2>${e(x.name)}</h2>
@@ -65,8 +99,7 @@ export function guestServices(catalog,orders,csrf){
  <nav aria-label="Your stay"><a href="/stay">Guest card</a><a aria-current="page" href="#menu">Services</a><a href="#orders">My orders</a></nav></header>
  <p>Reception confirms each request. No payment is taken here. Contact the desk for changes. Checkout and room privacy stay unchanged.</p>
  <section id="menu" class="unity-grid">${menu||'<p>There are no services on offer right now.</p>'}</section>
- <section id="orders" class="unity-panel"><h2>My orders</h2>${link(ordersPath+'#orders','Refresh orders')}
- ${orders.map(q=>'<article class="unity-line">'+receipt(q)+'</article>').join('')||'<p>No orders during this stay.</p>'}</section></div>`,true);
+ <section id="orders" class="unity-panel"><h2>My orders</h2>${orderHistory(orders,csrf,selection)}</section></div>`,true);
 }
 
 const queues={open:'Open',requested:'New',accepted:'Accepted',resolved:'Resolved'};

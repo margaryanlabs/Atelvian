@@ -509,8 +509,8 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
   assert.equal(await receipt.count(),1);
   assert.match(await guest.innerText('#inbox'),/Fulfilled/i);
   await guestSnap.capture('order-notice');
-  await guest.locator('#inbox a[href="/stay?view=services#orders"]').click();
-  await guest.waitForURL(menu+'#orders');
+  await guest.locator('#inbox a[href="/stay?view=services&orders=updates#orders"]').click();
+  await guest.waitForURL(menu+'&orders=updates#orders');
   assert.match(await guest.innerText('#orders'),/Fulfilled/i);
   for(const final of ['declined','cancelled']){
    await apply(guest,'order');
@@ -538,10 +538,10 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
    // Older open work must remain reachable after hundreds of later completions.
    assert.match(stayId,/^[a-f0-9-]{36}$/);
    sql(`insert into atl_private.service_orders
-     (org_id,property_id,stay_id,service_id,request_key,quantity,unit_price,currency,status,service_name,created_at)
+     (org_id,property_id,stay_id,service_id,request_key,quantity,unit_price,currency,status,service_name,created_at,version)
     select o.org_id,o.property_id,o.stay_id,o.service_id,'private-test-'||n,1,100,o.currency,
       case when n<=13 then 'requested' when n=14 then 'accepted' else 'fulfilled' end,
-      'Test delivery '||n,now()-(515-n)*interval '1 minute'
+      'Test delivery '||n,now()-(515-n)*interval '1 minute',case when n<=13 then 1 when n=14 then 2 else 3 end
     from (select * from atl_private.service_orders where stay_id='${stayId}' limit 1) o
     cross join generate_series(1,514) n`);
    const queue=await call('commerce.desk',{queue:'requested',page:1});
@@ -571,6 +571,36 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
    assert.equal(await front.locator('#orders article').count(),0);
    await daily.goto(overview);
    assert.match(await daily.innerText('[aria-label="Open guest orders"]'),/Awaiting fulfillment · 0/);
+   const history=(bucket,page=1)=>guestCall('guest.order_history',{bucket,page});
+   const recent=await guestCall('guest.order_summary');
+   assert.equal(recent.total,504);
+   assert.equal(recent.rows.length,5);
+   assert.equal(recent.rows[0].name,'Test delivery 14');
+   const receipts=await history('updates');
+   assert.deepEqual(receipts.counts,{all:517,open:13,resolved:504,updates:504});
+   assert.equal(receipts.rows[0].service_name,'Test delivery 14');
+   assert.doesNotMatch(JSON.stringify(receipts),/stay_id|request_key|service_id|property_id|org_id|private-test-/);
+   await guest.goto(stay);
+   assert.equal(await receipt.count(),5);
+   await guest.getByText('All unread orders · 504',{exact:false}).click();
+   await guest.waitForURL(menu+'&orders=updates#orders');
+   assert.equal(await guest.locator('#orders article').count(),12);
+   await guestSnap.capture('guest-history');
+   await submit(guest,receipt.first().locator('button'));
+   await guest.waitForURL(stay+'#inbox');
+   assert.equal((await history('updates')).counts.updates,503);
+   const older=(await history('resolved',43)).rows;
+   assert.equal(older.length,0);
+   const readBack=(await history('resolved',42)).rows.find(q=>q.service_name==='Test delivery 14');
+   assert.equal(readBack.unread,false);
+   await guest.goto(menu+'&orders=open#orders');
+   await guest.locator('#orders a[href*="page=2"]').click();
+   await guest.waitForURL(menu+'&orders=open&page=2#orders');
+   assert.match(await guest.innerText('#orders'),/Test delivery 1\b/);
+   assert.equal(await guest.locator('#orders article').count(),1);
+   for(const suffix of ['&orders=updates&orders=all','&orders=unknown','&page=0','&stayId='+stayId])
+    assert.equal((await guest.request.get(menu+suffix)).status(),400);
+   console.log('PASS · PULSE beyond 500, exact totals, bounded notices, acknowledgement and paged guest history');
    await daily.locator('a[href$="services?day=today"]').click();
    await daily.waitForSelector('#daily');
    for(const person of [reception,other,worker])assert.equal((await person.page.request.get(services+'?day=today')).status(),403);
