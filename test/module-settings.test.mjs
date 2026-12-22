@@ -62,3 +62,27 @@ test('trial extensions lock the existing plan, require a later deadline and pres
  for(const state of ['expired','active','suspended','preview'])assert.equal(decide({},{...data.term,state}),null);
  assert.equal(settingsDecision(extend,data,'hotel',now),null);
 });
+
+test('deadline report links only supplied matches, without looking up the rest or changing a term',async()=>{
+ const other=randomUUID(),unknown=randomUUID(),calls=[];
+ const call=async(action,property,input)=>{
+  calls.push(action);
+  if(action==='founder.settings_access')return true;
+  assert.equal(action,'founder.deadlines.v1');
+  assert.equal(property,null);
+  assert.deepEqual(input.properties,[other,id]);
+  return {at:now,until:now+168*3600000,days:[{day:'2026-12-21',trial:1,active:2}],
+   matches:[{position:2,state:'trial',expires:now+86400000,property:unknown,email:'hidden@example.invalid'}]};
+ };
+ const request=(command,properties)=>settingsRequest({call,command,platform:true,params:new URLSearchParams('deadlines=week'),
+  csrf:'test',form:{csrf:'test',properties},res:{setHeader(){}},isId:x=>[other,id].includes(x),
+  send:(status,html)=>html,failure:code=>code});
+ assert.equal(await request(false,id),400);
+ assert.equal(await request(true,id+'\n'+id.toUpperCase()),400);
+ assert.equal(await request(true,other+'\nmail@example.invalid'),400);
+ const html=await request(true,' '+other+'\r\n'+id.toUpperCase()+' ');
+ assert.ok(html.includes('href="/studio/platform?hotel='+id+'"'));
+ assert.ok(!html.includes('hotel='+other)&&!html.includes(unknown));
+ assert.doesNotMatch(html,/example.invalid|Extend trial|Suspend trial|name="operation"/);
+ assert.equal(calls.filter(x=>x==='founder.deadlines.v1').length,1);
+});

@@ -36,3 +36,5 @@ li{padding:.7rem 0}
 .extension{border-block:1px solid var(--rule);margin:1.4rem 0;padding:.6rem 0}
 .extension summary{cursor:pointer;min-height:44px;line-height:1.45;font:1.5rem Georgia,serif;padding:.6rem 0}
 .extension form{margin-bottom:1.5rem}
+.portfolio{display:block;margin-top:1.5rem}
+.portfolio textarea{display:block;width:100%;max-width:46rem;padding:1rem;margin-top:.4rem;font:1rem/1.6 monospace;resize:vertical;background:#fffefa;color:var(--ink);border:1px solid var(--muted)}

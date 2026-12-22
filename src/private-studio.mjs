@@ -256,7 +256,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   const platform=path==='/studio/platform';
   const settingsPath=settingsEnabled&&(platform||project?.[2]==='/modules'&&isId(project[1]));
   if(!settingsPath&&(platform||project?.[2]?.toLowerCase()==='/modules'))return failure(404,'Page not found.');
-  const settings=form=>settingsRequest({call,id:project?.[1],platform,params:parsed.searchParams,csrf:session.csrf,form,send,failure,redirect,res,isId});
+  const settings=form=>settingsRequest({call,command:application.inboxEnabled===true,id:project?.[1],platform,params:parsed.searchParams,csrf:session.csrf,form,send,failure,redirect,res,isId});
   const inboxPath=application.inboxEnabled===true&&path==='/studio/inbox';
   const inbox=form=>inboxRequest({call,params:parsed.searchParams,csrf:session.csrf,form,send,failure,redirect,res,isId});
   const timingEnabled=application.timingEnabled===true&&!!factoryProfiles?.qualityReview;

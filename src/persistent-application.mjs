@@ -17,6 +17,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
  const actions={
   ...(inboxEnabled?{
    'founder.reply.v1':(a,p,i)=>commercial.reply(a,p,i),
+   ...(settingsEnabled?{'founder.deadlines.v1':(a,p,i)=>commercial.deadlines(a,p,i)}:{}),
    'founder.command.v2':(a,p,i)=>commercial.commandEvidence(a,p,i),
    'founder.command.v1':(a,p,i)=>commercial.command(a,p,i),
    'founder.hold.v1':(a,p,i)=>commercial.hold(a,p,i),

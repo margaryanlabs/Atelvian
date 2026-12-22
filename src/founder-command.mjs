@@ -58,6 +58,34 @@ export function commandBridge(call,extended=false){
  };
 }
 
+// Keep portfolio totals anonymous. Only return positions in the operator's
+// supplied list for matching terms, with both views read at the same instant.
+const deadlineQuery=`WITH due AS MATERIALIZED (
+ SELECT state,expires_at,(expires_at AT TIME ZONE 'UTC')::date AS day,
+  array_position($1::uuid[],property_id) AS position
+ FROM atl_private.entitlements
+ WHERE state IN ('trial','active') AND expires_at>now() AND expires_at<=now()+interval '168 hours'
+), calendar AS (
+ SELECT day,count(*) FILTER(WHERE state='trial') AS trial,count(*) FILTER(WHERE state='active') AS active
+ FROM due GROUP BY day
+)
+SELECT CASE WHEN atl_private.meridian_is_founder() THEN jsonb_build_object(
+ 'at',now(),'until',now()+interval '168 hours',
+ 'days',coalesce((SELECT jsonb_agg(calendar ORDER BY day) FROM calendar),'[]'),
+ 'matches',coalesce((SELECT jsonb_agg(jsonb_build_object('position',position,'state',state,'expires',expires_at)
+   ORDER BY expires_at,position) FROM due WHERE position IS NOT NULL),'[]')
+) END AS result`;
+
+export function deadlinesBridge(call,id){
+ return (actor,property,input)=>{
+  if(property!=null||Object.keys(input).length!==1||!Array.isArray(input.properties)||input.properties.length>20)
+   throw Error('Invalid deadline check');
+  const properties=Array.from(input.properties,p=>id(p).toLowerCase());
+  if(new Set(properties).size!==properties.length)throw Error('Duplicate property');
+  return call(actor,deadlineQuery,[properties]);
+ };
+}
+
 const dates=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
 export function renderCommand({at,requests:r,terms:t,contact:c},settings=false){
  const count=n=>{
@@ -102,6 +130,7 @@ export function renderCommand({at,requests:r,terms:t,contact:c},settings=false){
  </section><section><p class="kicker">Hotel plans</p><h2>${count(enrolled)} enrolled</h2>
  <p>${count(t.due)} trial or active ${t.due===1?'term expires':'terms expire'} in the next seven days. Each hotel counts once, under its current term.</p>
  <dl>${line('Preview',t.preview)}${line('Trial',t.trial)}${line('Active',t.active)}${line('Expired',t.expired)}${line('Suspended',t.suspended)}</dl>
+ ${settings?'<a href="/studio/platform?deadlines=week">Review upcoming deadlines →</a>':''}
  <p>Plan status does not confirm payment or publication.</p></section></div>
  <aside><h2>Qualified requests</h2><dl>${line('Property check needed',r.unchecked)}${line('Armenia · excluded from initial outreach',r.excluded)}</dl>
  <p>Review current consent and ownership before any contact. A recorded status alone does not establish delivery or a reply.</p></aside>${evidence}
