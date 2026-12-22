@@ -478,3 +478,11 @@ With timing enabled, choose **Resume preparation** from Your hotels or the edito
 Follow the remaining structural, profile, page, inventory, contact and photo checks. After resolving them, confirm readiness in Operator review. Finishing records elapsed time once. An independent reviewer still checks all observations. No public access or trial starts. Disable timing or revert this change to remove the shortcuts. Keep migration 020 and all earlier records.
 
 [Desktop](sovereign-05/timing/preparation-1440.jpg) · [Phone](sovereign-05/timing/preparation-390.jpg) · Synthetic Chromium examples.
+
+## Continue independent checks
+
+Open **Publishing → Checks** and follow the named observation. Reported issues and missed timing take priority over pending observations. The operator review shows the ten checks for the website separately from the intended recipient. A changed or expired record loses its reported results. Update evidence only through the trusted review process.
+
+When the website observations pass, an authorized owner with publishing enabled can return to release checks. All other gates and owner decisions still apply. Changing a record can invalidate the release scope. Revert this change to restore the original ordering and navigation. No migration.
+
+[Desktop](sovereign-05/quality/remaining-1440.jpg) · [Phone](sovereign-05/quality/remaining-390.jpg) · Synthetic Chromium examples.
