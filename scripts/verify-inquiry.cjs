@@ -8,7 +8,7 @@ module.exports=async function verify({page,path,origin,other,manager,founder,acc
    await page.setViewportSize({width,height:800});
    assert.ok(await page.locator('figure').evaluate(el=>el.offsetHeight>110&&el.querySelector('img').naturalWidth>0));
   }
-  if(name!=='result-ru'){
+  if(!name.startsWith('result-')){
    assert.equal(await page.locator('input[type=date]').first().evaluate(el=>getComputedStyle(el,'::before').content),'none');
    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -44,10 +44,36 @@ module.exports=async function verify({page,path,origin,other,manager,founder,acc
  assert.match(await page.innerText('dl'),/Courtyard room/);
  assert.match(await page.innerText('dl'),/Late arrival <script>/);
  assert.doesNotMatch(await page.content(),/<script|mailto:|qa-signature@|bookingUrl|tel:|<form/);
+ assert.match(await page.innerText('.inquiry-options'),/Courtyard room/);
+ assert.doesNotMatch(await page.innerText('.inquiry-options'),/Terrace suite|Loft/);
+ assert.doesNotMatch(await page.innerText('.inquiry-reply'),/script|example.invalid|340/);
  await capture('result-ru');
  await page.setViewportSize({width:320,height:680});
  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await page.goto(enter+'&lang=en');
+ await page.fill('[name=arrival]',day(5));
+ await page.fill('[name=departure]',day(8));
+ await page.fill('[name=guests]','3');
+ await page.selectOption('[name=room]','1');
+ await page.fill('[name=notes]','Late arrival');
+ await page.check('[name=confirm]');
+ await page.getByRole('button',{name:'Review request'}).press('Enter');
+ await page.waitForSelector('[role=alert]');
+ assert.equal(await page.inputValue('[name=arrival]'),day(5));
+ assert.equal(await page.inputValue('[name=notes]'),'Late arrival');
+ assert.equal(await page.isChecked('[name=confirm]'),false);
+ assert.equal(await page.inputValue('[name=room]'),'');
+ assert.doesNotMatch(await page.innerText('[name=room]'),/Courtyard|Loft/);
+ await capture('inquiry-retry');
+ await page.selectOption('[name=room]','any');
+ await page.check('[name=confirm]');
+ await page.getByRole('button',{name:'Review request'}).press('Enter');
+ await page.waitForSelector('.inquiry-reply');
+ assert.match(await page.innerText('.inquiry-options'),/Terrace suite/);
+ assert.doesNotMatch(await page.innerText('.inquiry-options'),/Courtyard|Loft/);
+ assert.doesNotMatch(await page.innerText('.inquiry-reply'),/Late arrival|example.invalid/);
+ await capture('result-en');
  assert.deepEqual(await access('site.get'),before);
  fixture.review.contacts.email.approved=false;
  await fixture.save();
@@ -60,5 +86,5 @@ module.exports=async function verify({page,path,origin,other,manager,founder,acc
  assert.equal((await post({})).status(),410);
  await application.revokeSession(session.token);
  assert.equal((await page.request.get(enter)).status(),403);
- console.log('PASS · private inquiry · 36 EN/RU viewport checks, fictional email, local dates, capacity, CSRF, withdrawal, role and term isolation, no site edits');
+ console.log('PASS · private inquiry · 60 EN/RU viewport checks, room recovery, private reply preview, fictional email, local dates, capacity, CSRF, withdrawal, role and term isolation, no site edits');
 };

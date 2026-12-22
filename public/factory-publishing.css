@@ -74,3 +74,10 @@ footer{border-top:1px solid var(--line)}
 
 .publishing .results article:target{scroll-margin-block-start:2rem;outline:2px solid currentColor;outline-offset:.5rem}
 .publishing .repairs a{display:flex;width:fit-content;max-width:100%;min-height:44px;align-items:center}
+.rehearsal .inquiry-options{padding-block:2rem}
+.rehearsal :is(.inquiry-reply,.inquiry-options) h2{font-size:clamp(1.65rem,2.5vw,2.45rem);margin:0}
+.rehearsal .inquiry-options ul{list-style:none;padding:0;margin:1.4rem 0 0}
+.rehearsal .inquiry-options li{display:grid;gap:.35rem;border-top:1px solid var(--line);padding-block:1rem}
+.rehearsal .inquiry-options strong{font:1.4rem/1.2 var(--display)}
+.rehearsal .inquiry-reply{background:var(--primary);color:var(--on);padding:clamp(1.2rem,3vw,2.5rem)}
+.rehearsal .inquiry-reply p{color:inherit}

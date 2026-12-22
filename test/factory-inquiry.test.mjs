@@ -43,3 +43,38 @@ test('both language projections escape notes and room names and keep the destina
   assert.doesNotMatch(html,/private@example.org|<form|<script|mailto:|tel:|https?:/);
  }
 });
+
+test('capacity correction keeps valid fictional details, resets consent and narrows room choices',()=>{
+ const patch={...form,room:'1',notes:'</textarea><script>',contact:'guest42@example.invalid'};
+ const result=checkInquiry(context,patch);
+ const html=renderInquiry(v,context,'csrf',result,'en');
+ assert.match(html,/value="2026-12-22"/);
+ assert.match(html,/value="2026-12-24"/);
+ assert.match(html,/guest42@example.invalid/);
+ assert.match(html,/&lt;\/textarea&gt;&lt;script&gt;/);
+ assert.match(html,/Cedar &lt;Suite&gt;/);
+ assert.doesNotMatch(html,/Loft|<script|checked|inquiry-reply/);
+ for(const invalid of [{contact:'guest@other.example'},{send:'yes'},{room:'02'},{guests:'4'},{confirm:'no'}])
+  assert.equal(checkInquiry(context,{...patch,...invalid}).retry,undefined);
+});
+
+test('owner preview uses the exact approved category picture and keeps notes and prices out of the sample reply',()=>{
+ const data=structuredClone(v),p=data.ctx.profile;
+ data.ctx.hotel.dna.currency='GEL';
+ p.slots={rooms:'cedar','category-0':'cedar','category-1':'loft'};
+ p.photos=['cedar','loft'].map(name=>({name,variants:[],url:'/media/'+name,focus:'center',width:800,height:600,alt:name}));
+ p.rooms[1].night=340;
+ const render=()=>{
+  const current=inquiryContext(data,billing,now);
+  return renderInquiry(data,current,'csrf',checkInquiry(current,{...form,room:'1',guests:'2',notes:'Private note'}),'ru');
+ };
+ const html=render();
+ assert.match(html,/src="\/media\/loft"/);
+ assert.match(html,/GEL 340/);
+ assert.doesNotMatch(html,/media\/cedar|Cedar &lt;/);
+ const reply=html.split('class="inquiry-reply"')[1].split('</section>')[0];
+ assert.match(reply,/Бронирование не оформлено/);
+ assert.doesNotMatch(reply,/Private note|@|340/);
+ p.photos.pop();
+ assert.doesNotMatch(render(),/<img/);
+});
