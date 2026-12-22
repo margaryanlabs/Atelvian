@@ -17,7 +17,7 @@ const read=(q='',s=data,p=profile,d=draft)=>ownerBrief(hotel,d,p,s,new URLSearch
 test('owner summary reuses confirmed ledger semantics and exposes no raw identifiers or source notes',()=>{
  const v=read();
  assert.deepEqual(v.amounts,{confirmedCount:1,confirmedBookingValue:12345,cashRecorded:3000,outstanding:9345});
- assert.deepEqual(v.counts,{confirmed:1,completed:1,cancelled:1,requested:1,arrivals:0,departures:0,balance:1});
+ assert.deepEqual(v.counts,{confirmed:1,completed:1,cancelled:1,requested:1,arrivals:0,departures:0,checkout:0,balance:1});
  assert.equal(v.reviewed,1);
  assert.match(v.asOf,/2 Jan 2027.*02:15/);
  assert.equal(v.rooms.total,3);
@@ -97,4 +97,30 @@ test('private inventory comparison preserves discrepancies and ambiguous names',
  assert.deepEqual(review([r,r]),[['Ambiguous name']]);
  assert.deepEqual(review([{...r,name:'Twin'}]),[['Category missing'],['Outside approved inventory']]);
  assert.deepEqual(review([r],[]),[]);
+});
+
+test('scheduled departure balances follow confirmed hotel dates across pages without changing overall amounts',()=>{
+ const stay={...booking,arrival:'2028-02-28',departure:'2028-02-29'};
+ const snapshot={...data,reservations:[...Array(13).fill(stay),{...stay,paid:stay.total},
+  {...stay,status:'cancelled'},booking,{...stay,departure:'2028-03-03'}]};
+ const v=read('&view=reservations&status=checkout&day=2028-02-29&page=2',snapshot);
+ assert.equal(v.ledger.length,1);
+ assert.equal(v.schedule.confirmedCount,13);
+ assert.equal(v.counts.departures,14);
+ assert.equal(v.schedule.outstanding,13*9345);
+ assert.equal(v.amounts.outstanding,15*9345);
+ assert.equal(v.schedule.previous,'2027-02-03');
+ assert.equal(v.schedule.next,'2028-03-03');
+ const html=renderOwnerBrief(v,profile);
+ assert.match(html,/status=checkout&amp;day=2028-02-29">Previous/);
+ assert.match(html,/status=departures&amp;day=2028-02-29/);
+ assert.doesNotMatch(html,/status=balance&amp;day=|SECRET/);
+});
+test('date navigation rejects ambiguous or impossible selections and safely handles an empty hotel day',()=>{
+ for(const q of ['status=arrivals&day=2027-02-29','status=departures&day=0000-01-01','status=checkout&day=2027-02-01&day=2027-02-02','status=balance&day=2027-02-01','day=2027-02-01'])
+  assert.equal(read('&view=reservations&'+q).status,400);
+ const v=read('&view=reservations&status=arrivals');
+ assert.equal(v.schedule.day,v.today);
+ assert.equal(v.schedule.next,booking.arrival);
+ assert.match(renderOwnerBrief(v,profile),/No matching confirmed reservations/);
 });

@@ -82,3 +82,11 @@ From Owner overview or Service orders, choose Review today’s orders. Owners an
 Choose a queue to inspect its orders across currencies. Resolved includes fulfilled, cancelled and declined outcomes. A specific date stays selected through paging and decisions. Use All dates to check older pending work. Refresh when another operator changes the queue. Reception retains its all-date permissions. The catalogue always shows current offers. No sales, tax or cashier journal is created.
 
 Disable the daily view by reverting its shortcuts, selection and scoped query together. No stored state changes. Synthetic [mobile](sovereign-05/catalogue/daily-review-390.jpg) and [desktop](sovereign-05/catalogue/daily-review-1440.jpg) from the hospitality pilot.
+
+## Scheduled departures and balances
+
+Open **Departures with a balance today** in Owner overview. The list includes confirmed reservations due to depart on the selected hotel date where the booked amount exceeds recorded cash. Switch to arrivals or all departures on that date. Earlier and Later skip days without matching stays. Today uses the property time zone. Paging keeps the chosen date. Other filters return to all dates.
+
+The daily amount sums matching stays before paging. The top summary covers all confirmed reservations in the existing window of up to 500 recent entries. A scheduled departure cannot establish occupancy or collection. Staff with manager access cannot open this owner report. Revert the owner filter, view and shortcuts together. No stored changes.
+
+[Mobile](sovereign-05/owner/departure-390.jpg) · [Desktop](sovereign-05/owner/departure-1440.jpg) · Synthetic Chromium examples.
