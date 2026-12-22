@@ -298,3 +298,19 @@ test('HORIZON cites visible approved sections and drops telephone if contact pla
  assert.deepEqual(sources('phone'),['home']);
  assert.doesNotMatch(JSON.stringify(read().answers),/qa-signature|PRIVATE TEST|sourceRef|@/);
 });
+
+test('service launch totals require the pilot and property, redact names and distinguish unavailable and missing translations',()=>{
+ const hotel={id:randomUUID(),dna:{currency:'GEL',roomCount:1,locale:'en'}};
+ const stay=['One','Two','Three','Four'].map((title,i)=>({title,lang:'en',key:'service-'+i,price:88}));
+ stay.push({title:'Секрет',lang:'ru',key:'service-4',price:90});
+ const profile={propertyId:hotel.id,state:'active',stay};
+ const catalogue=['One','Two','Two','Three','Five'].map(name=>({name,price:9900,active:name!=='Three'}));
+ const snapshot={propertyId:hotel.id,currency:'GEL',catalogue,pulse:{scope:'property',asOf:new Date(at).toISOString()},
+  inventory:[],rooms:{total:0,ready:0,occupied:0,dirty:0,inspection:0},staffing:{housekeeping:0,maintenance:0}};
+ assert.equal(operationalReview(hotel,profile,snapshot).services,undefined);
+ const review=operationalReview(hotel,profile,snapshot,true);
+ assert.deepEqual(review.services,{groups:5,differences:5,prices:1,ambiguous:1,hidden:1,missing:1,outside:1,untranslated:1});
+ assert.doesNotMatch(JSON.stringify(review),/Three|9900|Секрет/);
+ assert.equal(operationalReview(hotel,profile,{...snapshot,catalogue:Array(501).fill(catalogue[0])},true).services,null);
+ assert.equal(operationalReview(hotel,profile,{...snapshot,propertyId:randomUUID()},true),null);
+});

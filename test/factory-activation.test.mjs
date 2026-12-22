@@ -189,3 +189,16 @@ test('onboarding requires physical alignment, current approvals, offer and indep
  }
  assert.equal((await read(undefined,{...offer,expiresAt:now})).quote,null);
 });
+
+test('owner service checks follow effective eligible modules and do not require a hotel to offer services',async()=>{
+ const full={...active,limits:{...active.limits,features:[...active.limits.features,'commerce']}};
+ const read=(catalogue,term=full)=>ownerOnboarding(hotel,draft,profile,{
+  ownerOffer:async()=>offer,qualityReview:async()=>observations,activationReview:async()=>({now,record:null,validUntil:expires})
+ },async()=>term,[{issues:[]}],catalogue).then(v=>v.pending.filter(x=>/service/i.test(x)));
+ assert.deepEqual(await read(null),['Check service catalogue coverage']);
+ assert.deepEqual(await read({limited:true}),['Check service catalogue coverage']);
+ assert.deepEqual(await read({untranslated:1,differences:1}),['Approve primary language service names','Compare service names and prices']);
+ assert.deepEqual(await read({rows:[],differences:0}),[]);
+ assert.deepEqual(await read({differences:1},active),[]);
+ assert.deepEqual(await read({differences:1},{...full,state:'suspended',effectiveState:'suspended'}),[]);
+});

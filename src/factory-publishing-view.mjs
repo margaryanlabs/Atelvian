@@ -82,6 +82,21 @@ function operationsPanel(v,base,format){
  <li>Maintenance<strong>${o.maintenance||'Assign staff'}</strong></li></ul></section>`;
 }
 
+function cataloguePanel(v,base){
+ const s=v.launch.operations?.services;
+ if(v.ctx.informationOnly||s===undefined)return '';
+ const status=!s?'Comparison unavailable':s.differences||s.untranslated?'Review service offers':
+  s.groups?'Names and prices match':'No offers to compare';
+ return `<section class="ledger" id="service-coverage"><div><p class="eyebrow">Hotel Command · Guest services</p>
+ <h2>${status}</h2><p>Compare primary language approvals with desk prices. Verify offer terms separately before opening the catalogue.</p>
+ ${link(ownerURL(base,v.version,'property')+'#services','Compare services and prices')}</div>
+ ${s?`<ul><li>Groups to check<strong>${s.differences} of ${s.groups}</strong></li>
+ <li>Missing at the desk<strong>${s.missing}</strong></li><li>Hidden at the desk<strong>${s.hidden}</strong></li>
+ <li>Price or currency differs<strong>${s.prices}</strong></li><li>Ambiguous names<strong>${s.ambiguous}</strong></li>
+ <li>Unmatched desk offers<strong>${s.outside}</strong></li><li>Missing primary translations<strong>${s.untranslated}</strong></li></ul>`:
+ '<p>Reopen the owner comparison to check profile coverage and catalogue limits.</p>'}</section>`;
+}
+
 const repairs={
  long_title:'Consider shortening the title including the hotel name.',
  duplicate_title:'Give this page a distinct title.',
@@ -132,6 +147,7 @@ function launch(v,base,path,format){
  <div><dt>Scope</dt><dd>${details}</dd></div><div><dt>Candidate expires</dt><dd>${format(v.selected.expiresAt)}</dd></div></dl>
  ${commercial}
  ${operationsPanel(v,base,format)}
+ ${cataloguePanel(v,base)}
  <section class="ledger"><div><p class="eyebrow">AURORA · SEO</p><h2>Search previews</h2>
  <p>Proposed titles, addresses and descriptions for approved pages. Search engines may display different text.</p>
  ${findings.filter(f=>f.code==='missing_page').map(f=>`<p>Missing page · ${e(f.page)}</p>`).join('')}

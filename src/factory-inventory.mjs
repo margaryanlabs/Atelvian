@@ -121,9 +121,12 @@ export function compareServices(profile,items,locale,currency){
   if(!groups.has(key))groups.set(key,{name,approved:[],offers:[],hidden:[]});
   return groups.get(key);
  }
+ const translated=new Set(),all=new Set();
  for(const s of profile.stay){
+  if(/^service-\d+$/.test(s.key))all.add(s.key);
   if(!/^service-\d+$/.test(s.key)||s.lang!==locale)continue;
   if(!s.title?.trim()||!Number.isSafeInteger(s.price)||s.price<0||!Number.isSafeInteger(s.price*100))return null;
+  translated.add(s.key);
   group(s.title).approved.push({name:s.title,price:s.price*100,currency:s.currency??currency});
  }
  for(const item of items){
@@ -142,5 +145,5 @@ export function compareServices(profile,items,locale,currency){
   rows.push({name,approved,offers,hidden,issue});
  }
  rows.sort((a,b)=>Number(!!b.issue)-Number(!!a.issue));
- return {rows,locale,differences:rows.filter(r=>r.issue).length};
+ return {rows,locale,untranslated:all.size-translated.size,differences:rows.filter(r=>r.issue).length};
 }

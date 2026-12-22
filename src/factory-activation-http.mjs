@@ -53,13 +53,20 @@ export async function activationRequest({id,params,profiles,call,form,csrf,res,s
 
 // Called only after the owner snapshot. Keep evidence, identifiers, offer text
 // and enrollment credentials out of the daily operations model.
-export async function ownerOnboarding(hotel,draft,profile,profiles,call,inventory){
+export async function ownerOnboarding(hotel,draft,profile,profiles,call,inventory,catalogue){
  const {brief,record,now,validUntil}=await readActivation(hotel,draft,profile,profiles,call);
  const evidence=activationEvidence(brief,record,now);
  const quote=brief.quote;
  const inventoryOK=inventory.length>0&&inventory.every(row=>!row.issues.length);
  const checks=[...brief.checks,['Registered rooms and rates',inventoryOK],
   ['Inventory and contact approvals current',validUntil>now]];
+ if(catalogue!==undefined&&brief.plan.eligible&&brief.plan.features.includes('commerce')){
+  if(!catalogue||catalogue.limited)checks.push(['Check service catalogue coverage',false]);
+  else{
+   if(catalogue.untranslated)checks.push(['Approve primary language service names',false]);
+   if(catalogue.differences)checks.push(['Compare service names and prices',false]);
+  }
+ }
  const pending=checks.filter(([,ok])=>!ok).map(([label])=>label);
  if(brief.template)pending.push(...evidence.rows.filter(([,ok])=>!ok).map(([label])=>label));
  return {pending,complete:pending.length===0&&evidence.complete,

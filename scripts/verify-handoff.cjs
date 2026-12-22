@@ -58,6 +58,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
   assert.equal((await page.request.get(desk)).status(),403);
   assert.equal((await page.request.get(origin+'/team/'+property.id.toUpperCase()+'/reservations')).status(),403);
   assert.equal(await page.locator('.answers').count(),0);
+  assert.equal(await page.locator('#service-coverage').count(),0);
   assert.doesNotMatch(await page.innerText('main'),/courtyard opens|terrace suite|Commercial terms|price and coverage|Registered rooms|Housekeeping visits/i);
  }else{
   assert.match(await page.innerText('main'),/Term · trial/);
@@ -78,7 +79,15 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  const checkPage=await page.context().newPage();
  if(process.argv[2]==='--handoff-pilot'){
   const item=await access('commerce.service',{name:'Breakfast for two',category:'dining',unitPrice:6199});
-  await checkPage.goto(review);
+  await page.reload();
+  const coverage=page.locator('#service-coverage');
+  assert.match(await coverage.innerText(),/Review service offers/);
+  assert.doesNotMatch(await coverage.innerText(),/61.99|Breakfast for two/);
+  await checkPage.goto(url+'/owner?version='+draft.version);
+  assert.match(await checkPage.innerText('main'),/Compare service names and prices/);
+  await checkPage.goto(page.url());
+  await checkPage.getByRole('link',{name:'Compare services and prices'}).click();
+  await checkPage.waitForURL(review+'#services');
   const body=await checkPage.innerText('#services');
   assert.match(body,/Price differs/);
   assert.match(body,/GEL 62.00/);
@@ -97,7 +106,14 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
   await checkPage.getByText('GEL 62.00',{exact:true}).waitFor();
   await checkPage.goto(review);
   assert.match(await checkPage.innerText('#services'),/Name and price match/);
+  await page.reload();
+  assert.match(await coverage.innerText(),/Names and prices match/);
+  await checkPage.goto(url+'/owner?version='+draft.version);
+  assert.doesNotMatch(await checkPage.innerText('main'),/Compare service names and prices/);
   await access('commerce.active',{serviceId:item.id,version:item.version+1,active:false});
+  await page.reload();
+  assert.match(await coverage.innerText(),/Review service offers/);
+  assert.equal(await coverage.locator('li').filter({hasText:'Hidden at the desk'}).locator('strong').innerText(),'1');
   await checkPage.goto(review);
   assert.match(await checkPage.innerText('#services'),/Hidden at the desk/);
   console.log('PASS · owner service price mismatch, desk navigation, hidden offer, foreign denial and 12 sizes');
