@@ -512,17 +512,35 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
   await guest.locator('#inbox a[href="/stay?view=services&orders=updates#orders"]').click();
   await guest.waitForURL(menu+'&orders=updates#orders');
   assert.match(await guest.innerText('#orders'),/Fulfilled/i);
+  const repeat=guest.locator('#orders .repeat-service');
+  await repeat.locator('summary').press('Enter');
+  assert.match(await repeat.innerText(),/Price changed.*13\.75/);
+  assert.equal(await repeat.locator('select').inputValue(),'2');
+  assert.match(await repeat.locator('option:checked').innerText(),/27\.50/);
+  await guestSnap.capture('repeat-service');
   for(const final of ['declined','cancelled']){
-   await apply(guest,'order');
+   await repeat.locator('input[name=confirm]').check();
+   const fresh=await repeat.locator('form').evaluate(el=>Object.fromEntries(new FormData(el)));
+   assert.notEqual(fresh.requestKey,payload.requestKey);
+   assert.equal((await replay({...fresh,version:payload.version})).status(),409);
+   await submit(guest,repeat.locator('button'));
    await guest.waitForURL(menu+'#orders');
+   assert.equal(await repeat.count(),0);
+   assert.equal((await replay(fresh)).status(),303);
+   assert.match(await guest.innerText('#orders'),/27\.50/);
+   assert.match(await guest.innerText('#orders'),/25\.00/);
    await front.goto(services);
    if(final==='cancelled')await decide('accepted');
    await decide(final);
    await guest.reload();
    assert.match(await guest.innerText('#orders'),new RegExp(final,'i'));
+   assert.equal(await repeat.count(),1);
+   await repeat.locator('summary').press('Enter');
   }
+  console.log('PASS · repeat service, current total, fresh confirmation, pending suppression, stale price and replay');
   await apply(page,'visibility');
   await guest.reload();
+  assert.equal(await repeat.count(),0);
   assert.match(await guest.innerText('#orders'),/Fulfilled/i);
   assert.equal(await action(guest,'order').count(),0);
   assert.equal((await replay({...payload,requestKey:require('node:crypto').randomUUID()})).status(),409);

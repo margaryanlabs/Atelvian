@@ -47,7 +47,7 @@ test('private service routes require an allowed pilot property from the stay ses
  const session=async()=>({raw:'a'.repeat(43),csrf:'b'.repeat(43)});
  const calls=[];
  const application={mode:'persistent_candidate',accessEnabled:false,resolveGuest:async()=>({propertyId:serviceId}),
-  execute:async(raw,{action})=>{calls.push(action);return action==='guest.order_history'?{rows:[],counts:{all:0,open:0,resolved:0,updates:0},timezone:'UTC'}:[]}};
+  execute:async(raw,{action})=>{calls.push(action);return action==='guest.service_menu'?{catalog:[],repeatable:{},history:{rows:[],counts:{all:0,open:0,resolved:0,updates:0},timezone:'UTC'}}:null}};
  const unity=createUnity({application,resolveGuestSession:session,resolveStaffSession:session,
   origin:'https://example.org',factoryPublishing:{reservationDesk:p=>p===serviceId}});
  async function get(url){
@@ -64,7 +64,7 @@ test('private service routes require an allowed pilot property from the stay ses
  assert.equal(await get('/team/'+requestKey+'/services'),403);
  assert.deepEqual(calls,[]);
  assert.equal(await get(menu),200);
- assert.deepEqual(calls,['guest.catalog','guest.order_history']);
+ assert.deepEqual(calls,['guest.service_menu']);
  application.resolveGuest=async()=>({propertyId:requestKey});
  assert.equal(await get(menu),403);
 });
@@ -225,4 +225,43 @@ test('only the final unread row steps back one page and the empty inbox offers f
  assert.match(show('updates',[row,row]),/name="page" value="3"/);
  assert.match(show('resolved',[row]),/name="page" value="3"/);
  assert.match(show('updates',[]),/Review all orders/);
+});
+
+test('repeat a fulfilled item only through the active menu, at the current total and with separate confirmation',()=>{
+ const q={id:requestKey,status:'fulfilled',version:3,service_name:'<Breakfast>',unit_price:1250,quantity:2,currency:'GEL',
+  created_at:'2026-12-21T12:00Z',updated_at:'2026-12-21T12:15Z',request_key:'old-secret',stay_id:'private-stay'};
+ const history={counts:{all:1,updates:0,open:0,resolved:1},rows:[q],timezone:'Asia/Tbilisi'};
+ const current={id:serviceId,version:4,name:'<Breakfast>',category:'dining',unitPrice:1375,currency:'GEL'};
+ const display=(catalog=[current],repeatable={[q.id]:serviceId})=>guestServices(catalog,history,'csrf',{bucket:'resolved',page:1},repeatable);
+ const page=display();
+ const block=page.split('<details class="repeat-service">')[1].split('</details>')[0];
+ assert.match(page,/GEL 25.00/);
+ assert.match(block,/Price changed.*GEL 13.75/);
+ assert.match(block,/value="2" selected>2 · GEL 27.50/);
+ assert.match(block,/name="version" value="4"/);
+ assert.match(block,/type="checkbox" required name="confirm"/);
+ assert.doesNotMatch(block,/old-secret|private-stay|<Breakfast>|name="(?:price|currency|orderId)"/);
+ const keys=[...page.matchAll(/name="requestKey" value="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(new Set(keys).size,2);
+ assert.doesNotMatch(display([],{}),/Request again/);
+ assert.doesNotMatch(display([current],{}),/Request again/);
+ assert.doesNotMatch(display([{...current,id:requestKey}]),/Request again/);
+ assert.doesNotMatch(display([{...current,category:'late_checkout'}]),/Request again/);
+ for(q.status of ['requested','accepted','cancelled','declined'])assert.doesNotMatch(display(),/Request again/);
+});
+
+test('menu projection uses only the guest session and bounded receipt selection',async()=>{
+ const calls=[],raw='x'.repeat(43);
+ const vault=createIdentityVault({connect:async()=>({release(){},query:async(sql,args)=>{
+  if(sql.includes('order_pulse'))calls.push([sql,args]);
+  return {rows:[]};
+ }})});
+ const selection={page:1,bucket:'resolved'};
+ for(const patch of [{stayId:serviceId},{propertyId:serviceId},{orderId:requestKey},{page:0},{bucket:'requested'},{page:1.5}])
+  assert.throws(()=>vault.guestCommerce(raw,'service_menu',{...selection,...patch}),/Access denied/);
+ await vault.guestCommerce(raw,'service_menu',selection);
+ assert.equal(calls.length,1);
+ assert.match(calls[0][0],/aurora_guest/);
+ assert.match(calls[0][1][0],/^[0-9a-f]{64}$/);
+ assert.deepEqual(JSON.parse(calls[0][1][1]),selection);
 });
