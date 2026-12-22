@@ -6,6 +6,25 @@ const id=x=>{if(typeof x!=='string'||!uuid.test(x))deny();return x};
 const digest=x=>{if(typeof x!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(x))deny();return createHash('sha256').update(x).digest('hex')};
 // Separate pool authenticated as the trusted identity executor. Upstream identity
 // verification is REQUIRED before issueVerifiedActor. Never expose this object.
+// Project only associations between the current receipt page and the active
+// menu. Both functions scope reads to the authenticated stay under its lock.
+// No historical service IDs or request keys enter the receipt contract.
+const serviceMenu=`WITH receipts AS MATERIALIZED (
+ SELECT atl_private.order_pulse($1::text,'order_history',$2::jsonb) AS history
+), menu AS MATERIALIZED (
+ SELECT history,atl_private.aurora_guest($1::text,'catalog','{}'::jsonb) AS catalog FROM receipts
+)
+SELECT jsonb_build_object('history',history,'catalog',catalog,'repeatable',coalesce((
+ SELECT jsonb_object_agg(o.id,o.service_id)
+ FROM jsonb_array_elements(history->'rows') row_data
+ JOIN atl_private.service_orders o ON o.id=(row_data->>'id')::uuid
+ JOIN jsonb_array_elements(catalog) item ON o.service_id=(item->>'id')::uuid
+ WHERE o.status='fulfilled' AND item->>'category'<>'late_checkout'
+ AND NOT EXISTS (SELECT 1 FROM atl_private.service_orders pending
+   WHERE pending.stay_id=o.stay_id AND pending.service_id=o.service_id
+    AND pending.status IN ('requested','accepted'))
+),'{}'::jsonb)) AS result FROM menu`;
+
 export function createIdentityVault(pool){
  if(!pool||typeof pool.connect!=='function')throw Error('Identity pool required');
  async function call(sql,args,actor=null){
@@ -88,14 +107,15 @@ export function createIdentityVault(pool){
  }
  function guestCommerce(raw,action,input={}){
   const h=digest(raw);let payload={};
-  if(['order_inbox','order_read','order_summary','order_history'].includes(action)){
+  if(['order_inbox','order_read','order_summary','order_history','service_menu'].includes(action)){
    if(action==='order_read'){
     if(Object.keys(input).length!==2||!Number.isInteger(input.version)||input.version<2||input.version>2147483647)deny();
     payload={orderId:id(input.orderId),version:input.version};
-   }else if(action==='order_history'){
+   }else if(action==='order_history'||action==='service_menu'){
     if(Object.keys(input).length!==2||!['all','open','updates','resolved'].includes(input.bucket)||
      !Number.isInteger(input.page)||input.page<1||input.page>99999999)deny();
     payload={bucket:input.bucket,page:input.page};
+    if(action==='service_menu')return call(serviceMenu,[h,JSON.stringify(payload)]);
    }else if(Object.keys(input).length)deny();
    return call('SELECT atl_private.order_pulse($1::text,$2::text,$3::jsonb) AS result',[h,action,JSON.stringify(payload)]);
   }

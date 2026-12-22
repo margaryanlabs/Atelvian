@@ -265,7 +265,10 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    }
    try{
     if(services){
-     if(guest)return send(200,guestServices(await call('guest.catalog'),await call('guest.order_history',orders),s.csrf,orders));
+     if(guest){
+      const {catalog,history,repeatable}=await call('guest.service_menu',orders);
+      return send(200,guestServices(catalog,history,s.csrf,orders,repeatable));
+     }
      return send(200,serviceDesk(p,await call('commerce.desk',orders),s.csrf));
     }
     if(guest){

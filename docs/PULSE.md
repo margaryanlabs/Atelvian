@@ -24,3 +24,13 @@ After marking a decision as read in **My orders**, stay on the same list and pag
 The server reconstructs a local path from the existing filter and page rules. It rejects unknown fields and external destinations. No location, stay or property is accepted as authority. Acknowledgement still requires an active stay and the current decision version. This action cannot change an order, schedule delivery or take payment. Revert the guest forms and return handling together. Keep the existing database receipts.
 
 [Phone](sovereign-05/catalogue/orders-read-390.jpg) · [Desktop](sovereign-05/catalogue/orders-read-1440.jpg) · Chromium rendering with a synthetic empty unread list, checked at 12 viewport sizes.
+
+## Repeat a fulfilled service
+
+A verified guest can open a fulfilled receipt on the services screen and review a new request for the same active item. The original receipt keeps its captured price. The new form shows the current price, total and editable quantity. A price change is called out, and a fresh check is required. Reception decides separately. No payment or extension of the stay is implied.
+
+The guest.service_menu projection intersects the current order page with the scoped catalogue and excludes late checkout and items with open requests. This is a display rule. Separate intentional orders remain possible. Each new form gets its own request key. The existing order function checks the live stay and item version at submission and handles retries. Order history and notification receipts keep their existing response shape.
+
+Isolated hospitality pilot · [mobile](sovereign-05/catalogue/repeat-service-390.jpg) · [desktop](sovereign-05/catalogue/repeat-service-1440.jpg). Two at GEL 12.50 remain GEL 25.00. Reordering at GEL 13.75 requires review of GEL 27.50. Exercise stale price, retries, open suppression and withdrawal with synthetic stays.
+
+Rollback · revert the service menu read, route and form together, keeping stored requests, decisions and receipts. No schema change.
