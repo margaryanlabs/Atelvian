@@ -1,0 +1,559 @@
+{
+  "date": "2026-12-22",
+  "source": "ba043acaf29bb37f0c216542ea6a175afa2fec4a",
+  "deploy": "dep-dclbqo0n74is73a00bq0",
+  "origin": "https://atelvian-review.onrender.com",
+  "local": {
+    "node": "24.24.0",
+    "releaseTestsPassed": 886,
+    "failed": 0,
+    "postgres": "17.12",
+    "migrations": 42,
+    "sqlScenarios": 33
+  },
+  "ci": "startup_failure",
+  "anonymous": [
+    "anonymous / 401 no-store",
+    "anonymous /review 401 no-store",
+    "anonymous /review/style.css 401 no-store",
+    "anonymous /studio 401 no-store",
+    "anonymous /studio/command 401 no-store",
+    "anonymous /request-demo 401 no-store",
+    "anonymous /team 401 no-store",
+    "anonymous /account/login 401 no-store",
+    "anonymous /guest-demo 401 no-store",
+    "anonymous /stay 401 no-store",
+    "anonymous /review/guest 401 no-store",
+    "anonymous /review/qr.svg 401 no-store",
+    "anonymous /private-collection/preview 401 no-store",
+    "anonymous /stay.webmanifest 401 no-store",
+    "anonymous /health 200 no-store"
+  ],
+  "authenticatedHttp": [
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/review/style.css"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/account/logout"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/request-demo"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/6892ef62-3433-4085-9b4f-aa1cd0ae06cd/growth?version=2&view=overview"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/6892ef62-3433-4085-9b4f-aa1cd0ae06cd/architect?version=2"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/6892ef62-3433-4085-9b4f-aa1cd0ae06cd/website?page=home&version=2"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/6892ef62-3433-4085-9b4f-aa1cd0ae06cd"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/6892ef62-3433-4085-9b4f-aa1cd0ae06cd/staff?version=2"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/6892ef62-3433-4085-9b4f-aa1cd0ae06cd/growth?version=2&view=horizon"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/6892ef62-3433-4085-9b4f-aa1cd0ae06cd/growth?version=2&view=aurora"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/6892ef62-3433-4085-9b4f-aa1cd0ae06cd/owner?version=2&view=overview"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/87067fad-425b-4ddf-82a6-a9f5c05122a0"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/6892ef62-3433-4085-9b4f-aa1cd0ae06cd/revenue?version=2&view=overview"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/87067fad-425b-4ddf-82a6-a9f5c05122a0/growth?version=1&view=aurora"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/87067fad-425b-4ddf-82a6-a9f5c05122a0/architect?version=1"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/87067fad-425b-4ddf-82a6-a9f5c05122a0/website?page=home&version=1"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/87067fad-425b-4ddf-82a6-a9f5c05122a0/growth?version=1&view=overview"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/87067fad-425b-4ddf-82a6-a9f5c05122a0/staff?version=1"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/57ff9da7-35a3-4ca2-850e-a25edc8d2480/architect?version=1"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/87067fad-425b-4ddf-82a6-a9f5c05122a0/growth?version=1&view=horizon"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/87067fad-425b-4ddf-82a6-a9f5c05122a0/revenue?version=1&view=overview"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/57ff9da7-35a3-4ca2-850e-a25edc8d2480"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/87067fad-425b-4ddf-82a6-a9f5c05122a0/owner?version=1&view=overview"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/57ff9da7-35a3-4ca2-850e-a25edc8d2480/growth?version=1&view=overview"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/57ff9da7-35a3-4ca2-850e-a25edc8d2480/growth?version=1&view=horizon"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/57ff9da7-35a3-4ca2-850e-a25edc8d2480/website?page=home&version=1"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/57ff9da7-35a3-4ca2-850e-a25edc8d2480/growth?version=1&view=aurora"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/57ff9da7-35a3-4ca2-850e-a25edc8d2480/staff?version=1"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/6892ef62-3433-4085-9b4f-aa1cd0ae06cd"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/6892ef62-3433-4085-9b4f-aa1cd0ae06cd/concierge"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/57ff9da7-35a3-4ca2-850e-a25edc8d2480/revenue?version=1&view=overview"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/studio/project/57ff9da7-35a3-4ca2-850e-a25edc8d2480/owner?version=1&view=overview"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/57ff9da7-35a3-4ca2-850e-a25edc8d2480"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/services"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/reservations"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/concierge"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/rooms"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/private-collection/preview"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/57ff9da7-35a3-4ca2-850e-a25edc8d2480/services"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/57ff9da7-35a3-4ca2-850e-a25edc8d2480/rooms"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/57ff9da7-35a3-4ca2-850e-a25edc8d2480/reservations"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/team/57ff9da7-35a3-4ca2-850e-a25edc8d2480/concierge"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/demo/metro-residence"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/workspace-demo"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/demo/heritage-court"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/composer-demo"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/demo/ivory-house"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/growth-demo"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/guest-demo"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/guest-demo?view=requests&service=cleaning&step=1"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/staff-demo"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/guest-demo?view=concierge"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/account/guest"
+    },
+    {
+      "role": "owner",
+      "status": 200,
+      "url": "/guest-demo?view=dining"
+    },
+    {
+      "role": "owner",
+      "status": 303,
+      "url": "/review/guest"
+    },
+    {
+      "role": "founder",
+      "status": 200,
+      "url": "/studio/command"
+    },
+    {
+      "role": "founder",
+      "status": 200,
+      "url": "/studio/inbox"
+    },
+    {
+      "role": "manager",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/services"
+    },
+    {
+      "role": "manager",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/rooms"
+    },
+    {
+      "role": "manager",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/reservations"
+    },
+    {
+      "role": "manager",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/concierge"
+    },
+    {
+      "role": "manager",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0"
+    },
+    {
+      "role": "reception",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/rooms"
+    },
+    {
+      "role": "reception",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/services"
+    },
+    {
+      "role": "reception",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0"
+    },
+    {
+      "role": "reception",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0/reservations"
+    },
+    {
+      "role": "housekeeping",
+      "status": 200,
+      "url": "/team/87067fad-425b-4ddf-82a6-a9f5c05122a0"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/studio/project/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/website?page=home&version=1"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/studio/project/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/staff?version=1"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/studio/project/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/growth?version=1&view=overview"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/studio/project/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/architect?version=1"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/studio/project/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/team/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/studio/project/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/growth?version=1&view=aurora"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/studio/project/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/growth?version=1&view=horizon"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/studio/project/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/revenue?version=1&view=overview"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/studio/project/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/owner?version=1&view=overview"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/team/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/services"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/team/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/rooms"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/team/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/reservations"
+    },
+    {
+      "role": "second",
+      "status": 200,
+      "url": "/team/c9aba973-1d3e-4f1f-98c2-4ed7ef2ff235/concierge"
+    }
+  ],
+  "accessChecks": [
+    "isolation owner 200 403",
+    "isolation founder 403 200",
+    "isolation manager 200 403",
+    "isolation reception 403 403",
+    "isolation housekeeping 403 403",
+    "isolation second 403 403"
+  ],
+  "accessColumns": [
+    "test",
+    "role",
+    "Juniper Court editor",
+    "Founder Command"
+  ],
+  "secondCedarEditorAndWebsite": [
+    403,
+    403
+  ],
+  "ownerVersion2AfterRestart": true,
+  "snapshot": [
+    303,
+    200
+  ],
+  "syntheticLead": [
+    201,
+    200
+  ],
+  "guest": {
+    "qrDestination": "/review/guest",
+    "repeatCode": 403,
+    "sections": 6,
+    "workerActivated": true,
+    "offlineShell": 503,
+    "networkRestored": 200,
+    "housekeeping": "completed",
+    "recovery": "delivered, pending",
+    "order": "fulfilled",
+    "payment": false
+  },
+  "layout": "Chromium emulation only, viewport and document widths equal in CSS pixels",
+  "widths": {
+    "/review": [
+      1440,
+      768,
+      390,
+      344,
+      720
+    ],
+    "/": [
+      1440,
+      768,
+      390,
+      344,
+      720
+    ],
+    "/private-collection/preview": [
+      1440,
+      768,
+      390,
+      344,
+      720
+    ],
+    "/studio": [
+      1440,
+      768,
+      390,
+      344,
+      720
+    ],
+    "/guest-demo": [
+      1440,
+      768,
+      390,
+      344,
+      720
+    ],
+    "/demo/ivory-house": [
+      1440,
+      768,
+      390,
+      344,
+      720
+    ],
+    "/team": [
+      1440,
+      768,
+      390,
+      344,
+      720
+    ],
+    "/studio/project/87067fad-425b-4ddf-82a6-a9f5c05122a0/architect": [
+      1440,
+      768,
+      390,
+      344,
+      720
+    ],
+    "/stay": [
+      344,
+      390,
+      720,
+      768,
+      1440
+    ]
+  }
+}

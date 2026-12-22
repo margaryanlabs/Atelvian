@@ -1,3 +1,9 @@
+## ALPHA · 2026-12-22 · Protected Live Review · founder acceptance pending
+
+[Open Review Center](https://atelvian-review.onrender.com/review) · [Deployment handoff and access](DEPLOYMENT_HANDOFF.md) · [Verification](live-review/verification.json)
+
+Branch integration/sovereign-live-review-128 from #128. Deployed code ba043acaf29bb37f0c216542ea6a175afa2fec4a. This documentation commit records the checkpoint. Synthetic data only. Local 886/886, PostgreSQL 17.12 migrations 42 and scenarios 33. Six online roles, guest QR, housekeeping, order and restart checked. CI startup_failure. Provider SSL enforcement, real identity, durable publishing, independent device and founder approval still open. Preserve all original roadmap items and the #106 / #107 incident below. No production release.
+
 ## ALPHA · Live review · [Draft #128](https://github.com/margaryanlabs/Atelvian/pull/128)
 
 SOV-11 / 13 / 24A · V1 G26.01 · implemented-private · feature/sovereign-departure-order-review. Base b6430d6a4ade2441d3d31916396af07368d753de. Implementation b94079d2d746b3a7b3919fe267d7ec9ee9be1d79. The following documentation commit is the checkpoint. Verify the remote tip and read the #106 / #107 incident before integration.
