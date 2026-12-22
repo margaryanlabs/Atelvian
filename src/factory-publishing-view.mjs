@@ -111,7 +111,8 @@ export const repairs={
 function fixes(page,findings,base){
  const issues=findings.filter(f=>f.page===page.slug);
  if(!issues.length)return '';
- return `<div class="repairs">${issues.map(f=>`<p>${e(f.severity)} · ${e(repairs[f.code]??f.code)}</p>`).join('')}
+ return `<div class="repairs">${issues.map(f=>`<p>${e(f.severity)} · ${e(repairs[f.code]??f.code)}</p>
+ ${f.matches?.map(slug=>link('#search-'+slug,'Compare · /'+slug)).join('')??''}`).join('')}
  ${link(base+'?page='+encodeURIComponent(page.slug)+'#page-editor','Edit draft · '+page.title)}</div>`;
 }
 
@@ -137,7 +138,7 @@ function travelerPanel(v,base){
  <p>${answers.length-gaps.length} of ${answers.length} questions have a visible section. Saving a draft suspends this candidate. Review the new version before staging again.</p>
  ${link(base+'/profile','Review hotel profile')}</div>
  <ol class="answers">${answers.map(a=>`<li><article><h3>${e(a.question)}</h3>
- ${a.sources.length?a.sources.map(slug=>link(releaseURL(v.ctx.hotel.id,v.version,v.release,slug),pageTitles.get(slug))).join(''):
+ ${a.sources.length?a.sources.map(({slug,kind})=>link(releaseURL(v.ctx.hotel.id,v.version,v.release,slug)+'#source-'+kind,pageTitles.get(slug)+' · /'+slug)).join(''):
  guide(a)}</article></li>`).join('')}</ol></section>`;
 }
 
@@ -165,7 +166,7 @@ function launch(v,base,path,format){
  <p>Proposed titles, addresses and descriptions for approved pages. Search engines may display different text.</p>
  ${findings.filter(f=>f.code==='missing_page').map(f=>`<p>Missing page · ${e(f.page)}</p>`).join('')}
  ${limited?'':link(growthURL(base,v.version,'aurora'),'Check website quality')}</div>
- <ol class="results">${pages.map(p=>`<li><article><small>${e(p.canonical)}</small><h3>${e(p.title)}</h3><p>${e(p.description||'Description needed')}</p>
+ <ol class="results">${pages.map(p=>`<li><article id="search-${e(p.slug)}" tabindex="-1"><small>${e(p.canonical)}</small><h3>${e(p.title)}</h3><p>${e(p.description||'Description needed')}</p>
  ${limited?'':fixes(p,findings,base)}
  ${link(releaseURL(v.ctx.hotel.id,v.version,v.release,p.slug),'Review '+p.title)}</article></li>`).join('')}</ol></section>
  <section class="ledger"><div><p class="eyebrow">HORIZON · GEO</p><h2>Hotel identity</h2><p>Compare these proposed Hotel fields with the reviewed website. They cannot establish visibility in AI answers.</p>

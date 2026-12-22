@@ -71,3 +71,6 @@ footer{border-top:1px solid var(--line)}
 .publishing .repairs{margin-top:1rem;border-left:2px solid currentColor;padding-left:1rem}
 .publishing .repairs p{margin:.45rem 0}
 .publishing .review-actions{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+
+.publishing .results article:target{scroll-margin-block-start:2rem;outline:2px solid currentColor;outline-offset:.5rem}
+.publishing .repairs a{display:flex;width:fit-content;max-width:100%;min-height:44px;align-items:center}
