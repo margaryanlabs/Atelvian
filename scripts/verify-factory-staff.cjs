@@ -677,6 +677,37 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
    assert.equal(await guest.locator('#orders article').count(),1);
    for(const suffix of ['&orders=updates&orders=all','&orders=unknown','&page=0','&stayId='+stayId])
     assert.equal((await guest.request.get(menu+suffix)).status(),400);
+   const withdraw=guest.locator('.withdraw-service');
+   await withdraw.locator('summary').press('Enter');
+   await withdraw.locator('[name=confirm]').check();
+   const cancel=await withdraw.locator('form').evaluate(el=>Object.fromEntries(new FormData(el)));
+   assert.equal(cancel.orderId,queue.orders[0].id);
+   await viewport(guest,process.env.WITHDRAWAL_QA,'.stay-card nav').capture('withdraw-order');
+   assert.equal((await replay({...cancel,csrf:'bad'})).status(),403);
+   for(const patch of [{confirm:'no'},{version:'2'},{stayId},{orderId:require('node:crypto').randomUUID()}])
+    assert.equal((await replay({...cancel,...patch})).status(),409);
+   await submit(guest,withdraw.locator('button'));
+   await guest.waitForURL(menu+'&orders=resolved&page=43#orders');
+   assert.match(await guest.innerText('#orders'),/Test delivery 1[\s\S]+You withdrew this request/);
+   assert.equal((await replay(cancel)).status(),409);
+   assert.deepEqual((await history('resolved',43)).counts,{open:12,all:517,resolved:505,updates:502});
+   await assert.rejects(call('commerce.transition',{orderId:cancel.orderId,version:1,status:'accepted'}));
+   await front.goto(services+'?queue=resolved&page=43');
+   assert.match(await front.innerText('#orders'),/Withdrawn by guest/);
+   assert.equal(await action(front,'decide').count(),0);
+   await viewport(guest,process.env.WITHDRAWAL_QA,'.stay-card nav').capture('withdrawn-order');
+   const race=queue.orders[1].id;
+   const outcomes=await Promise.allSettled([
+    guestCall('guest.withdraw_order',{orderId:race,version:1,confirm:true}),
+    call('commerce.transition',{orderId:race,version:1,status:'accepted'})
+   ]);
+   assert.equal(outcomes.filter(r=>r.status==='fulfilled').length,1);
+   const final=sql(`select status from atl_private.service_orders where id='${race}'`);
+   assert.equal(final,outcomes[0].status==='fulfilled'?'cancelled':'accepted');
+   await assert.rejects(guestCall('guest.withdraw_order',{orderId:race,version:2,confirm:true}));
+   await daily.goto(overview);
+   assert.match(await daily.innerText('[aria-label="Open guest orders"]'),/11/);
+   console.log('PASS · guest withdrawal, history page 43, preserved unread count, desk reconciliation, owner totals and acceptance race');
    console.log('PASS · PULSE beyond 500, exact totals, bounded notices, acknowledgement and paged guest history');
    await daily.locator('a[href$="services?day=today"]').click();
    await daily.waitForSelector('#daily');

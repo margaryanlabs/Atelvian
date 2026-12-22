@@ -265,3 +265,31 @@ test('menu projection uses only the guest session and bounded receipt selection'
  assert.match(calls[0][1][0],/^[0-9a-f]{64}$/);
  assert.deepEqual(JSON.parse(calls[0][1][1]),selection);
 });
+
+test('withdrawal requires the guest, an explicit choice and an exact order version',()=>{
+ const f={...confirmed,action:'withdrawOrder',orderId:requestKey,version:'1'};
+ const command=serviceAction(f,true);
+ assert.deepEqual(command,{action:'guest.withdraw_order',input:{orderId:requestKey,version:1,confirm:true}});
+ for(const patch of [{stayId:serviceId},{status:'fulfilled'},{version:'01'},{confirm:'no'},{orderId:'x'}])
+  assert.throws(()=>serviceAction({...f,...patch},true));
+ assert.throws(()=>serviceAction(f,false));
+ const vault=createIdentityVault({connect(){assert.fail('Unexpected DB access')}});
+ for(const patch of [{stayId:requestKey},{propertyId:serviceId},{version:0},{confirm:'yes'},{orderId:'invalid'}])
+  assert.throws(()=>vault.guestCommerce('x'.repeat(43),'withdraw_order',{...command.input,...patch}),/Access denied/);
+});
+
+test('only pending receipts offer withdrawal and the cancelled receipt preserves the quoted price',()=>{
+ const q={id:requestKey,service_name:'<Late lunch>',quantity:2,unit_price:1250,currency:'GEL',version:1,
+  status:'requested',created_at:'2026-12-21T12:00:00Z',updated_at:'2026-12-21T12:00:00Z'};
+ const render=(withdrawn=[])=>guestServices([],{rows:[q],timezone:'UTC',counts:{all:1,updates:0,resolved:0,open:1}},
+  'csrf',{bucket:'all',page:1},{},withdrawn);
+ assert.match(render(),/Confirm withdrawal/);
+ assert.match(render(),/Withdraw 2 × &lt;Late lunch&gt;/);
+ for(q.status of ['accepted','fulfilled','declined','cancelled'])assert.doesNotMatch(render(),/Confirm withdrawal|You withdrew/);
+ assert.match(render([q.id]),/You withdrew this request/);
+ assert.match(render([q.id]),/GEL 25.00/);
+ const desk=serviceDesk(serviceId,{catalog:[],orders:[{...q,guest_cancelled:true,room:'10'}],counts:{requested:0,accepted:0,resolved:1},
+  queue:'resolved',size:12,page:1,timezone:'UTC'},'csrf');
+ assert.match(desk,/Withdrawn by guest/);
+ assert.doesNotMatch(desk,/Accept order|Mark fulfilled/);
+});

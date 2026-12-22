@@ -251,7 +251,7 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
     FROM (SELECT id,name,category,active,unit_price,version FROM atl_private.service_catalog
      WHERE property_id=p.id AND org_id=p.org_id ORDER BY name,id LIMIT 500) c),'[]'::jsonb),
    'orders',coalesce((SELECT jsonb_agg(to_jsonb(item) ORDER BY item.created_at ${direction},item.id)
-    FROM (SELECT o.id,o.status,o.version,o.service_name,o.quantity,o.unit_price,o.currency,o.created_at,
+    FROM (SELECT o.id,o.status,o.version,o.guest_cancelled,o.service_name,o.quantity,o.unit_price,o.currency,o.created_at,
       CASE WHEN s.state='active' AND s.ends_at>statement_timestamp() THEN r.label END AS room
      FROM atl_private.service_orders o
      LEFT JOIN atl_private.stays s ON s.id=o.stay_id AND s.property_id=o.property_id AND s.org_id=o.org_id

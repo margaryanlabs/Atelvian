@@ -1,4 +1,4 @@
-import {historySelection,orderReceiptReturn,orderSelection,orderURL,orderNotices,guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
+import {historyURL,historySelection,orderReceiptReturn,orderSelection,orderURL,orderNotices,guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
 import {bootstrap,stayPolicy} from './stay-pwa.mjs';
 import {e,isId,hidden,form,link,page,version,ref} from './unity-html.mjs';
 import {roomView,roomAction,deskPageSize as pageSize} from './reception.mjs';
@@ -266,8 +266,8 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    try{
     if(services){
      if(guest){
-      const {catalog,history,repeatable}=await call('guest.service_menu',orders);
-      return send(200,guestServices(catalog,history,s.csrf,orders,repeatable));
+      const {catalog,history,repeatable,withdrawn}=await call('guest.service_menu',orders);
+      return send(200,guestServices(catalog,history,s.csrf,orders,repeatable,withdrawn));
      }
      return send(200,serviceDesk(p,await call('commerce.desk',orders),s.csrf));
     }
@@ -316,8 +316,14 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    const f=Object.fromEntries(q);if(f.csrf!==s.csrf)return fail(403,'Request not authorized.');
    if(services){
     const a=serviceAction(f,guest);
-    if(!await call(a.action,a.input))throw Error('Order not confirmed');
-    res.writeHead(303,{Location:guest?'/stay?view=services#orders':f.action==='decide'?orderURL(path,orders.queue,1,orders.day):path+'#catalog'});
+    const result=await call(a.action,a.input);
+    if(!result)throw Error('Order not confirmed');
+    let location=guest?historyURL('all'):f.action==='decide'?orderURL(path,orders.queue,1,orders.day):path+'#catalog';
+    if(a.action==='guest.withdraw_order'){
+     if(!Number.isSafeInteger(result.page)||result.page<1||result.page>99999999)throw Error('Refresh orders');
+     location=historyURL('resolved',result.page);
+    }
+    res.writeHead(303,{Location:location});
     return res.end();
    }
    if(rooms){
