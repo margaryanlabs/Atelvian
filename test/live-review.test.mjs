@@ -23,6 +23,9 @@ test('Review: capabilities follow property scope, including new unbound drafts',
  assert.doesNotMatch(html,/\/rooms"|\/services"|studio\/command/);
  assert.doesNotMatch(render('manager',{projects:[project]}),/review\/link|\/owner\?version/);
  assert.match(render('founder'),/href="\/studio\/inbox"/);
+ assert.match(render('founder'),/href="\/studio"/);
+ assert.match(render(null),/value="founder@review.invalid" selected/);
+ assert.match(render(null),/Final Signature/);
 });
 test('Review: reception, management and housekeeping have distinct destinations',()=>{
  const team=[{...project,desk:true}];
@@ -32,6 +35,6 @@ test('Review: reception, management and housekeeping have distinct destinations'
  assert.match(render('manager',{team}),/\/concierge"/);
  assert.doesNotMatch(render('housekeeping',{team}),/\/rooms"|\/services"|\/concierge"/);
 });
-test('Review: W15 public fixture works against #128 domain modules',async()=>{
+test('Review: Final Signature public fixture works against #128 domain modules',async()=>{
  assert.ok(await verifySignaturePreview(createCollection({root:''}),preview)>=451);
 });

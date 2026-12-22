@@ -24,31 +24,36 @@ function operations(p,role){
  return group(p.name+' · операции',links);
 }
 export function reviewCenter({role,roles,csrf,projects,team}){
- const login='<form action="/account/login" method="post"><input type="hidden" name="csrf" value="'+csrf+'"><label>Роль<select name="email">'+roles.map(r=>'<option value="'+r+'@review.invalid">'+r+'</option>').join('')+'</select></label><label>Пароль роли<input type="password" required autocomplete="current-password" name="password"></label><button>Войти →</button></form>';
+ const login='<form action="/account/login" method="post"><input type="hidden" name="csrf" value="'+csrf+'"><label>Роль<select name="email">'+roles.map(r=>'<option value="'+r+'@review.invalid"'+(r==='founder'?' selected':'')+'>'+({founder:'Основатель (Founder)',owner:'Владелец гостиницы (Owner)',manager:'Менеджер',reception:'Ресепшен',housekeeping:'Горничная',second:'Второй владелец'}[r]??r)+'</option>').join('')+'</select></label><label>Пароль роли<input type="password" required autocomplete="current-password" name="password"></label><button>Войти →</button></form>';
  return `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>ATELVIAN · Review Center</title><link rel="stylesheet" href="/review/style.css">
  <header>ATELVIAN <small>PRIVATE REVIEW</small></header><main>
- <p class="k">PROJECT SOVEREIGN &nbsp; / &nbsp; 01</p><h1>Review Center</h1>
+ <h1>ATELVIAN · Приёмка</h1>
  <p>Закрытая приёмка. Используйте вымышленные данные и адреса @example.org. Реальная отправка и оплата отключены.</p>
  <article>${role?'<strong>'+e(role)+'</strong> · '+link(['Выйти','/account/logout']):login}
- <p>${role?'Сессия до 15 минут. Открывайте кабинеты разных ролей в отдельных профилях браузера.':'Начните с owner. Пароль хранится в Render → Environment → REVIEW_OWNER. Для другой роли выберите одноимённую переменную. Второй владелец — second.'}</p></article>
- ${role?group('Рабочие разделы · PostgreSQL',[
- ...(['owner','second','manager'].includes(role)?[['GENESIS · создать сайт','/studio']]:[]),
+ <p>${role?'Сессия до 15 минут. Открывайте кабинеты разных ролей в отдельных профилях браузера.':'Для создания сайтов и работы с CRM выберите «Основатель». Для операций гостиницы выберите «Владелец гостиницы». Используйте пароль выбранной роли.'}</p></article>
+ ${role?group('Рабочая платформа',[
+ ...(['founder','owner','second','manager'].includes(role)?[['GENESIS — создать гостиницу и сайт','/studio']]:[]),
  ...(role==='founder'?[['Founder Command','/studio/command'],['CRM & Sales','/studio/inbox']]:[]),
  ...team.length?[['Hotel Command · UNITY','/team']]:[],['Заявка на демонстрацию','/request-demo']]):''}
  ${projects.filter(p=>p.version).map(p=>project(p,csrf)).join('')}
  ${projects.some(p=>p.owner)?'<p>Сохраните правки в GENESIS и обновите эту страницу. Кнопка создаёт снимок текста и дизайна без частных медиа. Скопируйте адрес открывшейся страницы. Он доступен только за входным паролем до перезапуска или истечения срока. Не передавайте пароль гостиницам.</p>':''}
  ${team.map(p=>operations(p,role)).join('')}
- ${group('Презентации · демо',[['ATELVIAN Flagship','/'],['Hotel Master Template · W15','/private-collection/preview'],['ARCHITECT · концепт','/composer-demo'],['Ivory House','/demo/ivory-house'],['Metro Residence','/demo/metro-residence'],['Heritage Court','/demo/heritage-court'],['Owner Command','/workspace-demo'],['Staff Workspace','/staff-demo'],['Growth Intelligence','/growth-demo']])}
+ <details class="review-demo"><summary>Визуальные демонстрации (не рабочие кабинеты)</summary>
+ ${group('Презентации · демо',[['ATELVIAN Flagship','/'],['Hotel Master Template · Final Signature','/private-collection/preview'],['ARCHITECT · концепт','/composer-demo'],['Ivory House','/demo/ivory-house'],['Metro Residence','/demo/metro-residence'],['Heritage Court','/demo/heritage-court'],['Owner Command','/workspace-demo'],['Staff Workspace','/staff-demo'],['Growth Intelligence','/growth-demo']])}
  ${group('Guest Intelligence · демо',[['Карта гостя · LIVE','/guest-demo'],['CARE · Housekeeping','/guest-demo?view=requests&service=cleaning&step=1'],['Concierge','/guest-demo?view=concierge'],['Commerce','/guest-demo?view=dining']])}
+ </details>
+ <details class="review-demo"><summary>Гостевой QR и инструкция по тестированию</summary>
  <article><img width="135" height="135" src="/review/qr.svg" alt="QR для доступа к проживанию">
  <h2>Guest PWA</h2><p>В Reception оформите заезд и получите одноразовый код. QR открывает карту на привязанном устройстве или форму для ввода кода. Нужен вход в staging.</p>
  ${link(['Ввести код','/account/guest'])} · ${link(['LIVE · CARE · PERSONAL · PULSE','/review/guest'])}</article>
- <h2>Как провести показ</h2>
- <p>Войдите как owner, выберите GENESIS и создайте вымышленный отель. Сохраните текст в редакторе, вернитесь в Review Center и нажмите «Создать ссылку». Для работы со стойкой используйте Juniper Court. В новых проектах доступны редактор и предпросмотр, а стойка и каталог подключены только у трёх подготовленных отелей.</p>
+ <h2>Как проверить создание сайта</h2>
+ <p>Войдите как founder или owner, выберите GENESIS и создайте вымышленный отель. Сохраните текст в редакторе, вернитесь в Review Center и нажмите «Создать ссылку». Для работы со стойкой используйте Juniper Court. В новых проектах доступны редактор и предпросмотр, а стойка и каталог подключены только у трёх подготовленных отелей.</p>
  <p>Заполните заявку с адресом @example.org. В другом профиле браузера войдите как founder, откройте CRM и проверьте заявку. Для демонстрации владельцу по видеосвязи показывайте только вкладку с сайтом.</p>
- <h2>Границы приёмки</h2>
+ </details>
+ <details class="review-demo"><summary>Ограничения тестового стенда</summary>
  <p>Частично доступны Guest Recovery, MERIDIAN и публикация. Версии сайтов хранятся в базе. Подготовленные медиа, локальные проверки и решения о публикации сбрасываются при перезапуске. Входы демонстрационные.</p>
  <p>PRIVILEGE, FLEX, DIRECTOR и внешний PROMPTENCE не подключены как отдельные сервисы. У AURORA и HORIZON доступны проверки контента без внешних данных о позициях и трафике.</p>
+ </details>
  </main></html>`;
 }

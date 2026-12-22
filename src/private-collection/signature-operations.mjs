@@ -34,7 +34,7 @@ export function livingOperations(c){
  const routeGuest=url('guest',{view:'services'},'requests'),routeDesk=url('owner',{view:'reception'},'requests'),routeStaff=url('owner',{view:'housekeeping'},'requests');
  const open=(href,label)=>action(href,label,'up','text-link');
  return `<div class="imperial-operations sg-operations-studio" data-tabs data-sg-operations><header class="sg-ops-toolbar"><span>ATELVIAN / LIVING OPERATIONS</span><small>${t('Illustrative rehearsal','Иллюстративная репетиция')}</small></header>
- <div class="tab-bar sg-ops-stages" role="group" aria-label="${t('Service stages','Этапы услуги')}">${serviceStages.map((stage,i)=>`<button type="button" aria-pressed="${i===0}"><small>${pad(i+1)}</small>${c.status(stage)}</button>`).join('')}</div>
+ <div class="tab-bar sg-ops-stages" role="group" aria-label="${t('Service stages','Этапы услуги')}">${serviceStages.map((stage,i)=>`<button type="button" aria-pressed="${i===0}"><span class="pc-ops-stage-icon" aria-hidden="true">${icon(['clock','grid','check','clean','check'][i])}</span><small class="pc-ops-stage-index">${pad(i+1)}</small><span class="pc-ops-stage-label">${c.status(stage)}</span></button>`).join('')}</div>
  <div class="pc-roles" role="group" aria-label="${t('View as','Роль')}">
  ${[['guest',t('Guest','Гость')],['desk',t('Reception','Ресепшен')],['worker',t('Staff','Сотрудник')]].map(([id,label])=>`<button type="button" data-role-view="${id}" aria-pressed="${id==='desk'}">${label}</button>`).join('')}
  </div>
