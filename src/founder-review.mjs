@@ -23,12 +23,12 @@ export function reviewBridge(call,id){
  };
 }
 
-export function reviewPanel(r,csrf,date){
+export function reviewPanel(r,csrf,date,action='/studio/inbox'){
  if(r.state!=='qualified')return '';
  const last=r.review,active=last&&last.method!=='retracted';
  const decision=last?.decision;
  const fields=hidden('request',r.request_id)+hidden('version',r.version)+hidden('csrf',csrf)+hidden('revision',last?.revision??0);
- return `<section class="review"><p class="kicker">Property check · ${last?'V'+last.revision:'Pending'}</p>
+ return `<section class="review" id="property-${e(r.request_id)}" tabindex="-1"><p class="kicker">Property check · ${last?'V'+last.revision:'Pending'}</p>
  ${active?`<h3>${e(last.city)} · ${e(last.country)}</h3><p>${methods[last.method]} · ${date(last.at)}</p>
  ${last.country==='AM'?'<p>Armenia is excluded from initial outreach.</p>':
  `<p>Receipt ID · ${e(r.request_id)}</p>
@@ -37,14 +37,14 @@ export function reviewPanel(r,csrf,date){
  last?`<p>Check withdrawn · ${date(last.at)}</p>`:''}
  <details><summary>${active?'Correct or withdraw check':'Record a property check'}</summary>
  <p>Source · Presentation form. Keep the supporting record in the private evidence store. Enter its reference only. This check grants no contact or hotel access.</p>
- <form method="post" action="/studio/inbox">${fields}
+ <form method="post" action="${e(action)}">${fields}
  <label>Country code<input name="country" required maxlength="2" pattern="[A-Za-z]{2}" placeholder="GE"></label>
  <label>City<input name="city" required maxlength="100"></label>
  <label>Checked against<select name="method">${Object.entries(methods).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
  <label>Evidence reference (UUID)<input name="evidence" required maxlength="36" autocomplete="off"></label>
  <label class="agree"><input type="checkbox" name="confirm" value="yes" required>I checked this hotel and location against the cited record.</label>
  <button>Save check</button></form>
- ${active?`<form method="post" action="/studio/inbox">${fields}${hidden('method','retracted')}
+ ${active?`<form method="post" action="${e(action)}">${fields}${hidden('method','retracted')}
  <label class="agree"><input type="checkbox" name="confirm" value="yes" required>Invalidate this check.</label>
  <button class="close">Withdraw check</button></form>`:''}</details></section>`;
 }

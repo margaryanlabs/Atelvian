@@ -1,3 +1,17 @@
+## ALPHA · Accelerated commercial execution · [Draft #116](https://github.com/margaryanlabs/Atelvian/pull/116)
+
+SOV-10 / 22 · G19 / G23 · feature/sovereign-sales-continuity · implemented-private. Base d98242b3ba410d8a1e4f329cf628deb2e0fed890. Implementation 18deb26716a72d805f1d0e8bda36609015ae22fb. Use the following documentation commit as the checkpoint. Verify remote heads before continuing.
+
+Direct the selected receipt to qualification, verification, proposal preparation or owner decisions. Preserve its list and page after actions, including consent withdrawal and a shrinking queue. Keep navigation out of decision payloads. Independent receipts, address holds and geographic restrictions remain in force.
+
+Changed paths · public/founder-inbox.css, scripts/verify-founder-command.cjs, scripts/verify-inbox.cjs, src/founder-inbox-view.mjs, src/founder-reply.mjs, src/founder-review.mjs, test/founder-inbox.test.mjs. See [Founder Command](FOUNDER_SOVEREIGN.md#continue-a-sales-review) for review evidence and rollback.
+
+Local evidence · Node 24.22.3 npm run verify:release 859/859. 39/39 focused founder tests. TLS Chromium --command-pilot and --inbox-pilot passed on disposable PostgreSQL 16, 38 migrations and 29 fixtures. Verified page two through the last qualification, proposal navigation, stale decisions, consent withdrawal, holds, tenant denial and 12 viewport sizes.
+
+External gates · GitHub Actions startup_failure with zero jobs for PR / push 51000095534 / 51000049603 on the implementation. Independent device and security review, operator timing, owner approval, verified identity, rights, domain and provider access remain open. Preserve outreach exclusions. No merge, force push, production action, delivery, payment or SOMI change.
+
+Next · SOV-11 / 12 / 13 · Let guests request a previously fulfilled service again at the current approved price. Preserve the original receipt, explicit confirmation and independent desk decision. Use high reasoning for rights and tenant access.
+
 ## ALPHA · Accelerated commercial execution · [Draft #115](https://github.com/margaryanlabs/Atelvian/pull/115)
 
 SOV-05 / 06 / 08 · G05 / G12 / G21 / G22 · feature/sovereign-room-collections · implemented-private. Base 059f0c55f649967f65aca95a6c8dbcd777816740. Implementation c18cc414360dd408aa9f35b725f5807ee621fa43. Use the following documentation commit as the checkpoint. Verify remote heads before continuing.
@@ -68,7 +82,8 @@ Use each draft's base branch. The later drafts depend on earlier work. Compare t
 | #112 | 7b17dbb62c1aa9aadb3dd4141a866c6a6f18fa82 | [Guest orders](PULSE.md#continue-through-guest-orders) | 849 | 50969093185 / 50969085780 |
 | #113 | 9d3d01456f918b5d4882d7155d913007a3683137 | [Owner setup](OWNER_COMMAND.md#review-outstanding-setup) | 852 | 50969762064 / 50969746046 on 5b25081 |
 | #114 | 059f0c55f649967f65aca95a6c8dbcd777816740 | [Discovery sources](HORIZON.md#open-the-supporting-section) | 854 | 50971118182 / 50971085506 on c31e3a6 |
-| #115 | See this draft's documentation commit | [Room collections](ARCHITECT.md#room-and-gallery-editions) | 857 | 50971749265 / 50971729123 on c18cc41 |
+| #115 | d98242b3ba410d8a1e4f329cf628deb2e0fed890 | [Room collections](ARCHITECT.md#room-and-gallery-editions) | 857 | 50971749265 / 50971729123 on c18cc41 |
+| #116 | See this draft's documentation commit | [Sales review](FOUNDER_SOVEREIGN.md#continue-a-sales-review) | 859 | 51000095534 / 51000049603 on 18deb26 |
 
 ### External blockers and evidence limits
 
