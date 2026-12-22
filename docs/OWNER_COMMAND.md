@@ -100,3 +100,5 @@ Use **Owner onboarding** on the activation screen to return. Refresh after corre
 Revert the owner checklist, check identifiers, activation anchors and launch projection together. There is no migration. The operator retains the private references. [Phone](sovereign-05/owner/onboarding-390.jpg) · [Desktop](sovereign-05/owner/onboarding-1440.jpg) · Synthetic 18-room property on a 10-room trial.
 
 Rooms and arrivals now provides [a nightly quote before intake](RESERVATIONS.md#reception-quote-review) with separate inventory confirmation.
+
+Use [Nightly rates](RESERVATIONS.md#nightly-rate-windows) to compare current and proposed prices before changing a period. Reception can review quotes but cannot change rates.
