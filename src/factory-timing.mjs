@@ -8,8 +8,22 @@ export function timingBridge(call,id){
   return call(actor,`INSERT INTO atl_private.prepared_sessions(actor_id) VALUES(atl_private.actor_id())
     RETURNING jsonb_build_object('requestKey',request_key,'startedAt',started_at) AS result`,[]);
  }
- const binding=`r.actor_id=t.actor_id AND r.request_key=t.request_key AND t.started_at<=r.created_at
-   AND r.property_id=$1::uuid AND atl_private.has_role(r.org_id,r.property_id,array['owner'])`;
+ const owned=`r.actor_id=t.actor_id AND r.request_key=t.request_key AND t.started_at<=r.created_at
+   AND atl_private.has_role(r.org_id,r.property_id,array['owner'])`;
+ const binding=`${owned} AND r.property_id=$1::uuid`;
+ // Keep the project list bounded and ordered by bridge_projects. Never send
+ // request keys, clock values or review scopes to the hotel directory.
+ function timedProjects(actor){
+  return call(actor,`SELECT coalesce(jsonb_agg(project || coalesce(open.session,'{}'::jsonb)
+    ORDER BY position),'[]'::jsonb) AS result
+   FROM jsonb_array_elements(atl_private.bridge_projects()) WITH ORDINALITY AS hotels(project,position)
+   LEFT JOIN LATERAL (
+    SELECT jsonb_build_object('preparingVersion',(SELECT max(version)
+     FROM atl_private.site_versions WHERE property_id=r.property_id)) AS session
+    FROM atl_private.prepared_sessions t,atl_private.onboarding_requests r
+    WHERE ${owned} AND r.property_id=(project->>'id')::uuid AND t.finished_at IS NULL
+   ) AS open ON true`,[]);
+ }
  function timing(actor,p){
   return call(actor,`SELECT coalesce((SELECT jsonb_build_object('startedAt',t.started_at,
    'finishedAt',t.finished_at,'scope',t.review_scope,'version',t.draft_version)
@@ -32,18 +46,30 @@ export function timingBridge(call,id){
     SELECT org_id,property_id,actor_id,'factory.measured:'||$2::integer::text||':'||$3 FROM measured
   ) SELECT true AS result FROM measured`,[id(p),version,scope,new Date(expiresAt).toISOString()],{recheck});
  }
- return {begin,timing,finish};
+ return {begin,timing,timedProjects,finish};
+}
+
+function preparationChecks(v){
+ const profile=qualityURL(v.base,v.version,'profile');
+ const proof=v.pages.find(p=>!p.checked)?.proof;
+ return [
+  [v.totals.blocker===0,v.totals.blocker+' blocking '+(v.totals.blocker===1?'finding':'findings'),qualityURL(v.base,v.version,'overview','blocker')+'#findings'],
+  [v.active,'Connect the approved hotel profile',profile],
+  [v.pages.length>0&&v.reviewed===v.pages.length,'Review page copy · '+v.reviewed+' of '+v.pages.length,proof??qualityURL(v.base,v.version,'pages')],
+  [v.rooms===v.declared,v.rooms===null?'Verify room inventory':'Match inventory · '+v.rooms+' of '+v.declared+' rooms',profile],
+  [v.contacts>0,'Verify a hotel contact',profile],
+  [v.photoCount>0,'Check photo permissions',profile]
+ ];
 }
 
 export function readyForReview(v){
- return v.active&&v.totals.blocker===0&&v.pages.length>0&&v.reviewed===v.pages.length&&
-  v.rooms===v.declared&&v.contacts>0&&v.photoCount>0;
+ return preparationChecks(v).every(([done])=>done);
 }
 
 export function timingPanel(v,template,measurement,csrf){
  if(!measurement?.startedAt)return '';
  const {startedAt,finishedAt,scope,version}=measurement;
- const title='<h2>Prepared session</h2>';
+ const title='<h2 id="preparation">Prepared session</h2>';
  if(finishedAt){
   if(!template||version!==v.version||scope!==template.scope)
    return title+'<p>The measurement belongs to an earlier review. It cannot be reused here.</p>';
@@ -56,7 +82,12 @@ export function timingPanel(v,template,measurement,csrf){
    },null,2))}</textarea></label></details>`;
  }
  const intro=title+'<p>Started '+e(new Date(startedAt).toISOString().slice(0,19).replace('T',' '))+' UTC. Time continues while you are signed out.</p>';
- if(!template||!readyForReview(v))return intro+'<p>Resolve blockers and verify all pages, inventory, contacts and photography before finishing.</p>'+link(qualityURL(v.base,v.version),'Check findings');
+ const checks=preparationChecks(v),remaining=checks.filter(([done])=>!done);
+ if(remaining.length)return intro+`<div class="preparation">
+  <p class="eyebrow">${checks.length-remaining.length} of ${checks.length} checks complete</p>
+  <ol>${remaining.map(([,label,url])=>'<li>'+link(url,label)+'</li>').join('')}</ol>
+  </div>`;
+ if(!template)return intro+'<p>Reopen the hotel profile to check review access.</p>';
  return intro+`<form class="session-time" action="${e(v.base)}/timing" method="post">
    ${hidden('csrf',csrf)}${hidden('version',v.version)}${hidden('scope',template.scope)}
    <label><input type="checkbox" name="confirm" value="yes" required> This private preview is ready for independent review.</label>

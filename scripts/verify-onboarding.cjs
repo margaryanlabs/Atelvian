@@ -60,7 +60,7 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile,sql
   mount();
   browser=await launchFactoryBrowser();
   async function login(email,confirmed=true){
-   const user={id:randomUUID(),email,email_confirmed_at:confirmed?new Date().toISOString():null,is_anonymous:false};
+   const user=users.get(email)??{id:randomUUID(),email,email_confirmed_at:confirmed?new Date().toISOString():null,is_anonymous:false};
    users.set(email,user);
    const context=await browser.newContext({ignoreHTTPSErrors:true,reducedMotion:'reduce'});
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
@@ -85,7 +85,7 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile,sql
    return await require('./verify-flagship-intake.cjs')({mount,login,browser,origin,sql,pools});
   }
   for(const [name,city,country,currency,timezone,collection,roomCount] of examples){
-   const {page,user}=await login(collection+'@example.invalid');
+   let {page,user}=await login(collection+'@example.invalid');
    const start=performance.now();
    await page.getByText('Time a prepared session',{exact:true}).click();
    await page.check('[name=prepared]');
@@ -104,7 +104,34 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile,sql
    bindings.push(fixture.binding);mount();
    const property={id,dna:{name,city,country,currency,timezone,roomCount:Number(roomCount),locale:'en'}};
    const draft={...reviewedSite(normalizeSiteSpec(conceptFor(property.dna,collection))),version:4,propertyId:id};
+   const resume=()=>page.getByRole('link',{name:'Resume preparation'});
+   const started=()=>sql(`SELECT started_at FROM atl_private.prepared_sessions WHERE actor_id='${user.id}'`);
+   const original=started();
+   assert.ok(original);
+   await page.goto(url);
+   await resume().click();
+   await page.waitForURL(url+'/quality?version=1&view=evidence#preparation');
+   const updateRole=manager=>sql(`UPDATE atl_private.memberships SET role='${manager?'manager':'owner'}',
+    property_id=${manager?"'"+id+"'":'NULL'} WHERE user_id='${user.id}'`);
+   updateRole(true);
+   await page.goto(origin+'/studio');
+   assert.equal(await resume().count(),0);
    await page.goto(url+'/quality?version=1&view=evidence');
+   assert.equal(await page.locator('#preparation').count(),0);
+   updateRole(false);
+   await page.goto(origin+'/account/logout');
+   await page.getByRole('button',{name:'Sign out'}).click();
+   await page.waitForURL(origin+'/');
+   await page.context().close();
+   ({page}=await login(user.email));
+   await resume().click();
+   await page.waitForURL(url+'/quality?version=1&view=evidence#preparation');
+   assert.equal(started(),original);
+   if(collection==='signature'){
+    const {capture}=require('./factory-viewport.cjs')(page,process.env.PREPARATION_QA,'.mast nav');
+    await capture('preparation');
+   }
+   assert.ok(await page.locator('.preparation a').count());
    assert.equal(await page.locator('form.session-time').count(),0);
    for(const row of draft.pages){
     await page.goto(url+'?page='+row.slug);
@@ -131,8 +158,11 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile,sql
    await page.goto(url+'/website?page=contact&version=4&view=reviewed');
    assert.ok((await page.locator('main').innerText()).includes('qa-'+collection+'@example.org'));
    const evidence=url+'/quality?version=4&view=evidence';
-   const qa=await page.goto(evidence);
-   assert.equal(qa.status(),200);
+   await page.goto(origin+'/studio');
+   await resume().click();
+   await page.waitForURL(evidence+'#preparation');
+   assert.equal(started(),original);
+   assert.equal(await page.locator('.preparation').count(),0);
    const timing=page.locator('form.session-time');
    if(process.env.TIMING_QA)await page.screenshot({path:join(process.env.TIMING_QA,collection+'-before.png'),fullPage:true});
    await timing.locator('input[type=checkbox]').check();
@@ -155,11 +185,13 @@ module.exports=async function onboarding({pools,root,key,cert,fixtureProfile,sql
    mount();
    await page.reload();
    assert.equal(Number(await page.locator('[data-elapsed]').getAttribute('data-elapsed')),elapsed);
+   await page.goto(origin+'/studio');
+   assert.equal(await resume().count(),0);
    console.log('PASS · automated prepared session, reviewed G12 and unchanged independent G20 check (ms)',elapsed);
    console.log('PASS ·',collection,'· automated form through QA (ms)',Math.round(performance.now()-start));
    hotels.push({page,user,url,home,photo,fixture});
   }
-  assert.deepEqual(attempts,Array(4).fill('login'));
+  assert.deepEqual(attempts,['login',...examples.flatMap(()=>['login','logout','login'])]);
   for(const a of hotels)for(const b of hotels.filter(x=>x!==a)){
    for(const path of [b.url,b.home,b.photo,b.url+'/quality?version=4']){
     const r=await a.page.request.get(path);

@@ -73,7 +73,13 @@ export function renderProjects(rows,csrf,requestKey,collection=null,access=false
  const direction=selectedCollection(collection)??'signature';
  const timer=timing===true?'<details class="activation-card"><summary>Time a prepared session</summary><p>Begin before entering hotel details. Time continues until the preview is ready for independent review.</p><form method="post" action="/studio/begin" class="activation-form">'+hidden('csrf',csrf)+hidden('collection',direction)+'<label class="activation-confirm"><input type="checkbox" name="prepared" value="yes" required> The facts and assets are ready.</label>'+submit('Start timed project')+'</form></details>':
   timing?.startedAt?'<p class="identity-selection">Timing started '+e(new Date(timing.startedAt).toISOString())+'. Create this project here, then finish in Quality review → Operator review.</p>':'';
- const cards=rows.map(p=>'<article class="activation-card"><p class="ga-index">PRIVATE HOTEL</p><h2>'+e(p.name)+'</h2><p>'+e(p.city)+' · '+e(p.roomCount)+' rooms</p>'+link('/studio/project/'+p.id,'Open studio')+(settings?link('/studio/project/'+p.id+'/modules','Plan and modules'):'')+'</article>').join('');
+ const cards=rows.map(p=>{
+  const base='/studio/project/'+p.id;
+  const preparing=timing===true&&Number.isSafeInteger(p.preparingVersion)&&p.preparingVersion>0;
+  return '<article class="activation-card"><p class="ga-index">'+(preparing?'PREPARATION IN PROGRESS':'PRIVATE HOTEL')+'</p><h2>'+e(p.name)+'</h2><p>'+e(p.city)+' · '+e(p.roomCount)+' rooms</p>'+
+   (preparing?link(qualityURL(base,p.preparingVersion,'evidence')+'#preparation','Resume preparation'):'')+
+   link(base,'Open studio')+(settings?link(base+'/modules','Plan and modules'):'')+'</article>';
+ }).join('');
  return shell('Your hotels','<p class="ga-kicker">WELCOME TO YOUR WORKSPACE</p><h1>Your hotels.</h1>'+(platform?link('/studio/platform','Platform settings'):'')+(inbox?link('/studio/command','Founder Command')+link('/studio/inbox','Presentation inbox'):'')+(access?link('/studio/join','Join a hotel')+link('/team','Team workspace'):'')+'<div class="activation-projects">'+(cards||(timing?.startedAt?'':'<p>Your first private hotel concept starts here.</p>'))+'</div>'+timer+'<section class="activation-card"><h2>Create your digital hotel.</h2><p>Create a private draft. This does not publish a website or start a paid subscription.</p><div class="identity-selection">'+(collection?'Your selected direction: '+e(collections.find(c=>c.id===direction).name):'Choose your creative direction below.')+'</div><form method="post" action="/studio/create" class="activation-form">'+hidden('csrf',csrf)+hidden('requestKey',requestKey)+input('name','Hotel name',160)+input('city','City',160)+input('country','Country code (e.g. GE)',2)+input('currency','Currency code (e.g. GEL)',3)+input('timezone','Time zone (e.g. Asia/Tbilisi)',160)+'<label>Rooms<input type="number" name="roomCount" min="1" max="10000" required></label><label>Language<select name="locale">'+options([['en','English'],['ru','Русский'],['ka','ქართული'],['hy','Հայերեն']],'en')+'</select></label><label>Creative direction<select name="collection">'+options(collections.map(c=>[c.id,c.name]),direction)+'</select></label>'+firstWebsite()+'<label class="activation-confirm"><input type="checkbox" name="confirm" value="yes" required> Create a private project for this property.</label>'+submit('Create private hotel')+'</form></section>');
 }
 const layouts=[['editorial','Editorial'],['immersive','Immersive'],['gallery','Gallery']];
@@ -168,7 +174,7 @@ function searchTrial(hotel,current,edit,slug,csrf){
   ${searchButton}${submit('Save private draft')}</form></section>`);
 }
 
-export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=null,canPrepare=false,canReview=false,canOpenOwner=false,access=false,searchEnabled=true){
+export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=null,canPrepare=false,canReview=false,canOpenOwner=false,access=false,searchEnabled=true,preparing=false){
  const spec=normalizeSiteSpec(draft),page=spec.pages.find(p=>p.slug===slug)??spec.pages[0];
  const index=spec.pages.indexOf(page),dna=hotel.dna,base='/studio/project/'+hotel.id;
  const available=spec.pages.length>=30?[]:pageCatalog.filter(x=>!spec.pages.some(y=>y.slug===x.slug));
@@ -178,7 +184,7 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
  const facts=[['Language',dna.locale],['Currency',dna.currency],['Time zone',dna.timezone]];
  const heading='<div class="factory-heading"><div><p class="ga-kicker">PRIVATE DRAFT · VERSION '+e(draft.version)+'</p><h1>'+e(dna.name)+'</h1><p>'+e([dna.city,dna.country].filter(Boolean).join(', '))+' · '+e(dna.roomCount)+' rooms</p></div>'+
   '<div><dl>'+facts.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+e(value??'Not supplied')+'</dd></div>').join('')+'</dl>'+
-  '<div class="factory-links">'+link('#page-editor',adding?'New page':'Edit page')+link('#review','Review draft')+link(base+'/architect?version='+draft.version+'&page='+page.slug,'Design studio')+(canOpenOwner?link(base+'/history?version='+draft.version,'Website history'):'')+(canOpenOwner&&access?link(base+'/access','Team access'):'')+(canPrepare?link(base+'/intake','Prepare profile'):'')+(canReview?link(base+'/versions','Profile versions'):'')+link('/team/'+hotel.id,'Open hotel operations')+'</div></div></div>';
+  '<div class="factory-links">'+(preparing?link(qualityURL(base,draft.version,'evidence')+'#preparation','Resume preparation'):'')+link('#page-editor',adding?'New page':'Edit page')+link('#review','Review draft')+link(base+'/architect?version='+draft.version+'&page='+page.slug,'Design studio')+(canOpenOwner?link(base+'/history?version='+draft.version,'Website history'):'')+(canOpenOwner&&access?link(base+'/access','Team access'):'')+(canPrepare?link(base+'/intake','Prepare profile'):'')+(canReview?link(base+'/versions','Profile versions'):'')+link('/team/'+hotel.id,'Open hotel operations')+'</div></div></div>';
  const move=(op,title,disabled)=>'<button type="submit" name="operation" value="'+op+'"'+(disabled?' disabled':'')+'>'+title+'</button>';
  const form='<section class="activation-card" id="page-editor"><h2>'+(adding?'Add a page.':'Refine your page.')+'</h2>'+
   '<form method="post" action="'+e(base+'/save')+'" class="activation-form">'+hidden('csrf',csrf)+hidden('version',draft.version)+
@@ -396,7 +402,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }
    if(project?.[2]?.toLowerCase()==='/sections'&&isId(project[1]))return sections(null);
    try{
-    if(path==='/studio'){const rows=await call('hotel.projects');if(!Array.isArray(rows)||rows.some(x=>!isId(x.id)))throw Error('Invalid projects');let founder=false;
+    if(path==='/studio'){const rows=await call('hotel.projects',null,{preparation:timingEnabled});if(!Array.isArray(rows)||rows.some(x=>!isId(x.id)))throw Error('Invalid projects');let founder=false;
      if(application.inboxEnabled===true){
       try{founder=await call('founder.inbox.v1',null,{probe:true})===true}catch{}
      }
@@ -493,7 +499,14 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
      // A missing optional owner projection must not block the existing editor.
      let canOpenOwner=false;
      try{canOpenOwner=await call('owner.access',p)===true}catch{/* fail closed */}
-     return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile,canPrepare,canPrepare&&factoryAdoption?.enabled(p),canOpenOwner,accessEnabled,searchEnabled(p)));
+     let preparing=false;
+     if(timingEnabled&&canOpenOwner){
+      try{
+       const measurement=await call('factory.timing',p);
+       preparing=!!measurement?.startedAt&&!measurement.finishedAt;
+      }catch{/* Keep the editor available without a timing shortcut. */}
+     }
+     return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile,canPrepare,canPrepare&&factoryAdoption?.enabled(p),canOpenOwner,accessEnabled,searchEnabled(p),preparing));
     }
     return failure(404,'Page not found.');
    }catch{return failure(403,'Project unavailable.')}

@@ -470,3 +470,11 @@ The protected operator record described above now requires schema version 2. Gen
 Both rows also need independent approval, a private reference and a timestamp at or after offer approval. Legacy records, missing evidence, changed scope and expired terms cannot complete the review. Resolve differences by correcting the approved offer or authorized assignment and repeating review. This record does not create a subscription, grant access or publish anything.
 
 Run the disposable harness with --activation-pilot. See [creation](sovereign-05/accelerated/creation-1440.jpg), [mobile](sovereign-05/accelerated/creation-390.jpg), [checks](sovereign-05/accelerated/checks-1440.jpg) and [narrow checks](sovereign-05/accelerated/checks-320.jpg) on a fictional hotel.
+
+## Resume preparation
+
+With timing enabled, choose **Resume preparation** from Your hotels or the editor. The directory reads the current saved version for unfinished sessions in the existing 200-project selection. Only the original account with current ownership gets the shortcut. Closing the page after creation or signing out keeps time running. Unsaved edits are excluded. A stale link requires reopening Studio.
+
+Follow the remaining structural, profile, page, inventory, contact and photo checks. After resolving them, confirm readiness in Operator review. Finishing records elapsed time once. An independent reviewer still checks all observations. No public access or trial starts. Disable timing or revert this change to remove the shortcuts. Keep migration 020 and all earlier records.
+
+[Desktop](sovereign-05/timing/preparation-1440.jpg) · [Phone](sovereign-05/timing/preparation-390.jpg) · Synthetic Chromium examples.
