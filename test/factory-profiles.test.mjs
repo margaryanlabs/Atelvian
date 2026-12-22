@@ -302,3 +302,24 @@ test('additional design requires an exact, current operator decision and preserv
  assert.equal((await check()).state,'unavailable');
  assert.deepEqual(await readFile(join(dir,'profile.json')),raw);
 });
+
+test('room-specific photos require both current inventory and independently approved bytes',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'category-qa-'));
+ t.after(()=>rm(root,{recursive:true,force:true}));
+ const f=await fixtureProfile(root,property,'signature',start,{roomPhotos:['suite','alpine','suite']});
+ const profiles=createFactoryProfiles({root,bindings:[f.binding],now:()=>start});
+ const read=()=>profiles.inspect(property,draft);
+ const p=await read();
+ assert.equal(p.slots['category-1'],'alpine');
+ const file=r=>profiles.media(property,draft,r.revision,'alpine');
+ assert.ok(await file(p));
+ for(const grant of [f.review.inventory,f.review.media.alpine]){
+  grant.approved=false;
+  await f.save();
+  const after=await read();
+  assert.ok(!after.photos.some(x=>x.name==='alpine'));
+  assert.equal(await file(after),null);
+  assert.equal(await file(p),null);
+  grant.approved=true;
+ }
+});

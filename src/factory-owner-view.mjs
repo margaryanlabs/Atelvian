@@ -3,7 +3,7 @@ import {qualityURL} from './factory-quality.mjs';
 import {proposalURL} from './factory-proposal.mjs';
 import {revenueURL} from './factory-revenue.mjs';
 import {readFile} from 'node:fs/promises';
-import {ownerURL,ownerViews,ledgerFilters} from './factory-owner.mjs';
+import {ownerURL,ownerViews,ledgerFilters,dailyFilters} from './factory-owner.mjs';
 import {ownerMoney,ownerTable} from './owner-command.mjs';
 import {slotPhoto,profilePicture} from './factory-profile-view.mjs';
 import {websiteURL} from './factory-website.mjs';
@@ -11,7 +11,7 @@ import {guestURL} from './factory-guest.mjs';
 
 export const ownerCSS=await readFile(new URL('../public/factory-owner.css',import.meta.url),'utf8');
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const label={arrivals:'Arrivals today',departures:'Departures today',balance:'Unpaid balance',overview:'Overview',reservations:'Reservations',property:'Digital property',all:'All',requested:'Requested',confirmed:'Confirmed',completed:'Completed',cancelled:'Cancelled'};
+const label={arrivals:'Arrivals today',departures:'Departures today',checkout:'Departures with a balance today',balance:'Unpaid balance',overview:'Overview',reservations:'Reservations',property:'Digital property',all:'All',requested:'Requested',confirmed:'Confirmed',completed:'Completed',cancelled:'Cancelled'};
 const link=(url,text)=>`<a class="destination" href="${e(url)}">${e(text)}<span class="arrow" aria-hidden="true"></span></a>`;
 const tab=(url,text,selected)=>`<a href="${e(url)}"${selected?' aria-current="page"':''}>${e(text)}</a>`;
 const list=rows=>`<dl class="register">${rows.map(([k,v])=>`<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
@@ -31,7 +31,7 @@ function overview(v,url,publishing,team,deskEnabled){
  const r=v.rooms,s=v.service,n=v.counts.requested;
  return `<section class="shift"><p class="eyebrow">Today · ${e(v.today)} · ${e(v.zone)}</p>
  <h2>At the front desk</h2>
- <nav aria-label="Daily reservation shortcuts">${['arrivals','departures','balance'].map(k=>link(url('reservations',k),label[k]+' · '+v.counts[k])).join('')}</nav>
+ <nav aria-label="Daily reservation shortcuts">${[...dailyFilters,'balance'].map(k=>link(url('reservations',k),label[k]+' · '+v.counts[k])).join('')}</nav>
  <p>Confirmed reservations${v.rowCount===500?' among the latest 500 entries':''}. Unpaid balances cover all dates. Scheduled dates do not confirm physical check-in or departure.</p>
  ${team?'<nav aria-label="Hotel operations">'+(deskEnabled?link(team+'/reservations','Reservation desk')+link(team+'/rooms','Rooms and arrivals'):'')+link(team+'?queue=waiting','Assign waiting requests')+link(team+'?queue=active','Follow active service')+link(team+'?queue=visits','Housekeeping visits')+link(team+'?queue=recovery','Guest follow-ups')+link(team+'/concierge','Guest answers')+'</nav>':''}</section>
  ${team&&deskEnabled&&v.orders?`<section class="shift"><p class="eyebrow">Guest orders · All dates</p><h2>Service desk</h2>
@@ -52,12 +52,29 @@ function overview(v,url,publishing,team,deskEnabled){
  ${onboarding(v,url)}
  <div class="closing">${link(revenueURL(v.base,v.version),'Revenue Intelligence')}${link(url('property'),'Review website and guest guide')}${publishing?link(publishing,'Publishing'):''}${v.profileActive?link(activationURL(v.base,v.version),'Activation'):''}${link(v.base+'/report','Open owner report')}${link(proposalURL(v.base,v.version,{lang:v.locale==='ru'?'ru':'en'}),'Hotel proposal')}</div>`;
 }
-function reservations(v,url){
- const ledger=status=>url('reservations',status);
- const filters=ledgerFilters.map(k=>tab(ledger(k),label[k]+' · '+(k==='all'?v.rowCount:v.counts[k]),v.filter===k)).join('');
+function dailyReview(v){
+ const s=v.schedule;
+ if(!s)return '';
+ const go=(day,text)=>day?link(ownerURL(v.base,v.version,'reservations',v.filter,1,day)+'#schedule',text):'';
+ const title={arrivals:'Scheduled arrivals',departures:'Scheduled departures',checkout:'Departures with a balance'}[v.filter];
+ return `<section class="shift schedule" id="schedule" tabindex="-1">
+ <p class="eyebrow">${e(s.day)} · ${e(v.zone)}</p><h2>${title}</h2>
+ ${s.confirmedCount?`<p>${s.confirmedCount} confirmed · Outstanding for these stays <strong>${e(ownerMoney(s.outstanding,v.currency))}</strong></p>`:
+ '<p>No matching confirmed reservations on this date.</p>'}
+ <p>Dates follow the hotel calendar. Links skip days without matching reservations${v.rowCount===500?' within the latest 500 entries':''}.</p>
+ <nav aria-label="Schedule dates">${go(s.previous,'Earlier · '+s.previous)}${s.day!==v.today?go(v.today,'Today'):''}${go(s.next,'Later · '+s.next)}</nav>
+ </section>`;
+}
+function reservations(v){
+ const day=v.schedule?.day;
+ const ledger=(status,page)=>ownerURL(v.base,v.version,'reservations',status,page,dailyFilters.includes(status)?day:null);
+ const filters=ledgerFilters.map(k=>{
+  const name=day&&day!==v.today&&dailyFilters.includes(k)?label[k].replace(' today',''):label[k];
+  return tab(ledger(k),name+' · '+(k==='all'?v.rowCount:v.counts[k]),v.filter===k);
+ }).join('');
  const table=v.ledger.length?ownerTable(['Arrival','Departure','Status','Total','Paid','Due'],v.ledger.map(b=>[b.arrival,b.departure,label[b.status],ownerMoney(b.total,v.currency),ownerMoney(b.paid,v.currency),b.status==='confirmed'?ownerMoney(b.total-b.paid,v.currency):'—'])):'<p class="no-rows">No reservations match this view.</p>';
- const page=n=>url('reservations',v.filter,n);
- return `${moneyBand(v)}<section class="ledger"><h2>Reservation ledger</h2><p>Latest entries first. Filters apply to the ledger only. Amounts are in ${e(v.currency)}.</p>
+ const page=n=>ledger(v.filter,n);
+ return `${moneyBand(v)}${dailyReview(v)}<section class="ledger"><h2>Reservation ledger</h2><p>Latest entries first. The summary at the top covers all dates in this window. Amounts are in ${e(v.currency)}.</p>
  <nav class="filters" aria-label="Filter by status">${filters}</nav>${table}
  ${v.pages>1?`<nav class="pager" aria-label="Ledger pages">${v.page>1?link(page(v.page-1),'Previous'):''}<span>Page ${v.page} of ${v.pages}</span>${v.page<v.pages?link(page(v.page+1),'Next'):''}</nav>`:''}</section>`;
 }
@@ -90,16 +107,16 @@ export function renderOwnerBrief(v,profile,publishing=null,team=null,deskEnabled
  <main id="brief"><div class="headline${image?' illustrated':''}"><div>
  <p class="eyebrow">${v.view==='overview'?'Owner overview':e(v.name)} · ${e(v.city)}</p>
  <h1>${e(heading)}</h1><p class="clock">As of ${e(v.asOf)} · ${e(v.zone)}</p></div>${image}</div>
- ${v.view==='reservations'?reservations(v,url):v.view==='property'?property(v,publishing,team):overview(v,url,publishing,team,deskEnabled)}</main>
+ ${v.view==='reservations'?reservations(v):v.view==='property'?property(v,publishing,team):overview(v,url,publishing,team,deskEnabled)}</main>
  <footer><span>${e(v.name)}</span><small>Private workspace · Read only</small></footer></body></html>`;
 }
 
 function inventoryReview(v){
  const rows=v.reconciliation;
- if(!rows?.length)return '<p>Inventory comparison requires approved categories and a current room register.</p>';
+ if(!rows?.length)return '<section id="inventory" tabindex="-1"><h2>Inventory review</h2><p>Inventory comparison requires approved categories and a current room register.</p></section>';
  const differences=rows.filter(row=>row.issues.length);
  const describe=(r,approved)=>r.name+' · '+r.count+' rooms · sleeps '+(approved?r.guests:r.capacity)+' · '+ownerMoney(approved?r.night*100:r.rate,r.currency??v.currency);
- return `<section><p class="eyebrow">GENESIS · Hotel Command</p><h2>Inventory review</h2>
+ return `<section id="inventory" tabindex="-1"><p class="eyebrow">GENESIS · Hotel Command</p><h2>Inventory review</h2>
  <p>${differences.length} of ${rows.length} groups need review. Compare reference and base rates per night. Confirm changes with the hotel in Rooms and arrivals. This review changes no bookings or rates.</p>
  ${[...differences,...rows.filter(row=>!row.issues.length)].map(row=>`<details${row.issues.length?' open':''}><summary>${e((row.approved[0]??row.registered[0]).name)} · ${e(row.issues.join(', ')||'Matched')}</summary>
  ${list([['Approved',row.approved.map(r=>describe(r,true)).join(' / ')||'None'],['Registered',row.registered.map(r=>describe(r,false)).join(' / ')||'None']])}</details>`).join('')}</section>`;
@@ -108,22 +125,35 @@ function inventoryReview(v){
 function onboarding(v,url){
  if(!v.profileActive)return '';
  const o=v.onboarding;
- if(!o)return '<section class="attention"><h2>Onboarding review unavailable</h2>'+
+ if(!o)return '<section id="onboarding" tabindex="-1" class="attention"><h2>Onboarding review unavailable</h2>'+
   link(activationURL(v.base,v.version),'Check current activation record')+'</section>';
  const q=o.quote;
+ const proposal=proposalURL(v.base,v.version,{lang:o.lang});
+ const quality=qualityURL(v.base,v.version,'evidence');
+ const targets={
+  profile:v.base+'/profile',proposal,plan:activationURL(v.base,v.version),
+  inventory:url('property')+'#inventory',services:url('property')+'#services',
+  facts:quality+'#check-facts',rights:quality+'#check-rights'
+ };
+ const task=({label,target,key})=>{
+  const href=target==='operator'?activationURL(v.base,v.version,true)+'#operator-'+key:targets[target];
+  const message=target==='plan'?o.coverage.map(reason=>`<small>${e(reason)}</small>`).join(''):'';
+  const action=target==='inventory'?'<small>Compare registered rooms</small>':'';
+  return `<li><a href="${e(href)}"><span>${e(label)}${message}${action}</span><span class="arrow" aria-hidden="true"></span></a></li>`;
+ };
  const money=n=>q.currency+' '+n.toLocaleString('en-US');
- return `<div class="columns"><section><p class="eyebrow">GENESIS · Owner proposal</p>
+ return `<div class="columns onboarding" id="onboarding" tabindex="-1"><section><p class="eyebrow">GENESIS · Owner proposal</p>
  <h2>Commercial terms</h2>
  ${q?list([['Setup',money(q.setup)],['Monthly',money(q.monthly)],['First 12 months',money(q.total)]])+
  '<p>Expires '+e(new Date(q.expiresAt).toISOString().slice(0,16).replace('T',' '))+' UTC</p>':
  '<p>No current approved proposal. Review terms with your operator.</p>'}
- ${link(proposalURL(v.base,v.version,{lang:o.lang}),'Review hotel proposal')}</section>
+ ${link(proposal,'Review hotel proposal')}</section>
  <section><p class="eyebrow">Onboarding · Plan ${e(o.plan)}</p>
  <h2>${o.complete?'Private checks complete':'Before activation'}</h2>
- ${o.pending.length?`<ul>${o.pending.map(label=>'<li>'+e(label)+'</li>').join('')}</ul>`:''}
+ ${o.pending.length?`<p>${o.pending.length} pending · Open each item to review the current record.</p>
+ <ul aria-label="Pending onboarding checks">${o.pending.map(task).join('')}</ul>`:''}
  <p>Private review only. No publication, billing or access changes.</p>
- ${v.reconciliation.some(row=>row.issues.length)||!v.reconciliation.length?link(url('property'),'Compare registered rooms'):''}
- ${link(qualityURL(v.base,v.version,'evidence'),'Check quality evidence')}
+ ${link(quality,'Check quality evidence')}
  ${link(activationURL(v.base,v.version),'Review activation')}</section></div>`;
 }
 
@@ -140,7 +170,7 @@ function serviceReview(v,team){
  const review=v.catalogue;
  if(review===undefined)return '';
  const prices=rows=>rows.map(r=>r.name+' · '+ownerMoney(r.price,r.currency)).join(' / ')||'None';
- return `<section id="services" class="shift"><p class="eyebrow">GENESIS · Hotel Command</p>
+ return `<section id="services" tabindex="-1" class="shift"><p class="eyebrow">GENESIS · Hotel Command</p>
  <h2>Service catalogue</h2><p>${serviceSummary(review)}</p>
  <p>Compare approved ${e(v.locale.toUpperCase())} names and reference prices with desk offers. Check translations, portions and terms with the hotel. This review changes no prices or orders.</p>
  <nav aria-label="Service catalogue">${v.profileActive?link(v.base+'/profile','Review approved services'):''}

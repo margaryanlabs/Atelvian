@@ -22,7 +22,7 @@ module.exports=async function verifyOwner({application,session,manager,other,pro
  const overview=page.url();
  assert.match(overview,/owner[?]version=/);
  assert.match(await page.locator('.balances').innerText(),/No confirmed bookings/);
- assert.match(await page.locator('.columns').innerText(),/No registered rooms/);
+ assert.match(await page.locator('.columns section').filter({hasText:'Room readiness'}).innerText(),/No registered rooms/);
  const response=await page.request.get(overview);
  assert.equal(response.headers()['cache-control'],'no-store');
  assert.match(response.headers()['x-robots-tag'],/noindex/);
@@ -67,6 +67,20 @@ module.exports=async function verifyOwner({application,session,manager,other,pro
  assert.doesNotMatch(await page.content(),/QA private receipt|QA room A|qa-signature@example.org|workspace-demo/);
  for(const internal of [first.id,type.id,room.id])assert.ok(!(await page.content()).includes(internal));
  await capture('ledger');
+ await activate('Departures with a balance today · 0');
+ await activate('Later · '+booking.departure);
+ await page.waitForSelector('#schedule');
+ assert.match(await page.innerText('#schedule'),/GEL 260.00/);
+ assert.equal(await page.locator('tbody tr').count(),1);
+ assert.equal((await manager.page.request.get(page.url())).status(),403);
+ assert.equal((await other.page.request.get(page.url())).status(),403);
+ await capture('departure');
+ await activate('Arrivals · 0');
+ assert.match(await page.innerText('#schedule'),/No matching/);
+ await activate('Earlier · '+booking.arrival);
+ assert.equal(await page.locator('tbody tr').count(),1);
+ await activate('Today');
+ assert.equal(await page.locator('tbody tr').count(),0);
  await activate('Digital property');
  await capture('property');
  await activate('Open guest guide');
@@ -76,5 +90,5 @@ module.exports=async function verifyOwner({application,session,manager,other,pro
  assert.match(page.url(),/\/report$/);
  assert.deepEqual(await read('site.get'),before);
  await page.close();
- console.log('PASS · G14 · Private owner dashboard, five states × '+sizes.length+' Chromium sizes, filtered ledger, guest guide and owner report');
+ console.log('PASS · G14 · Private owner dashboard, six states × '+sizes.length+' Chromium sizes, filtered ledger, guest guide and owner report');
 };

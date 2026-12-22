@@ -11,6 +11,18 @@ export const manualChecks=Object.freeze({...deviceChecks,
  rights:'Image and brand rights',recipient:'Recipient eligibility',timing:'Prepared-assets session'
 });
 const ids=Object.keys(manualChecks);
+// Recipient eligibility governs a particular handoff, independently of G21.
+export function reviewProgress({results}){
+ const pending=[],issues=[],passed=[];
+ for(const key of ids){
+  if(key==='recipient')continue;
+  const result=results[key]?.result;
+  if(result===(key==='timing'?'under':'pass'))passed.push(key);
+  else if(result)issues.push(key);
+  else pending.push(key);
+ }
+ return {pending,issues,passed,total:ids.length-1,next:issues[0]??pending[0]??null};
+}
 const reference=x=>typeof x==='string'&&x.trim().length>0&&x.length<=240&&!/[\x00-\x1f\x7f]/.test(x);
 const timestamp=x=>Number.isSafeInteger(x)&&x>0;
 export function prepareQualityReview(hotel,draft,profile){

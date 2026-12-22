@@ -67,3 +67,42 @@ test('an attested response does not require a delivery claim or introduce contac
  for(const change of [{sent:2},{delivered:2},{response:2},{held:-1},{held:3},{checked:2},{response:undefined}])
   assert.throws(()=>render(change));
 });
+
+test('deadline checks require both opt-ins and accept only bounded, distinct owner references',async()=>{
+ const {createCommercialBridge}=await import('../src/commercial-bridge.mjs');
+ const pool=()=>({connect(){assert.fail('unexpected connection')}});
+ const options={identityPool:pool(),foundationPool:pool(),operationsPool:pool(),commercialPool:pool(),commercialMode:true};
+ for(const flags of [{settingsEnabled:true},{inboxEnabled:true},{}]){
+  const app=createPersistentApplication({...options,...flags});
+  for(const action of ['founder.deadlines.v1','founder.inactive.v1'])
+   await assert.rejects(app.execute('session',{action,input:{properties:[]}}),/Access denied/);
+ }
+ const {deadlines:read,inactive}=createCommercialBridge(pool());
+ assert.throws(()=>inactive({},null,{properties:[],status:'active'}),/Invalid/);
+ assert.match(renderCommand({at,terms,requests},true),/platform\?deadlines=inactive/);
+ const property='aaaaaaaa-1111-2222-3333-444444444444';
+ for(const input of [{},{properties:null},{properties:[null]},{properties:['*']},{properties:[property,property.toUpperCase()]},
+  {properties:Array(21).fill(property)},{properties:[],until:at}])assert.throws(()=>read({},null,input),/Invalid|Duplicate|Access denied/);
+ assert.throws(()=>read({},property,{properties:[]}),/Invalid/);
+ assert.doesNotMatch(renderCommand({at,terms,requests}),/platform\?deadlines=week/);
+ assert.match(renderCommand({at,terms,requests},true),/platform\?deadlines=week/);
+});
+
+test('action counts keep owner deadlines distinct from term deadlines and historical responses',()=>{
+ const work={handoffs:3,followup:1,evidence:2,due:1,removed:1,expired:1};
+ const contact={checked:4,held:0,sent:3,delivered:0,response:2};
+ const show=patch=>renderCommand({at,terms,requests:{...requests,qualified:7},contact,work:{...work,...patch}});
+ for(const [key,size] of Object.entries(work))
+  assert.match(show(),new RegExp('view='+key+'"></?span>[^<]+</span><strong>'+size+' →'));
+ for(const patch of [{due:2},{removed:null},{expired:-1},{evidence:4},{followup:2},{handoffs:5}])
+  assert.throws(()=>show(patch));
+ assert.doesNotMatch(show({matches:23}),/23 →/);
+});
+
+test('only the extended snapshot reads owner links and the current approval for each channel',()=>{
+ const read=extended=>commandBridge((actor,sql)=>sql,extended)({},null,{});
+ assert.doesNotMatch(read(false),/presentation_handoffs|presentation_replies/);
+ assert.match(read(true),/DISTINCT ON \(channel\)/);
+ assert.match(read(true),/using\(request_id,revision\)/);
+ assert.doesNotMatch(read(true),/email|hotel_name|property_id|evidence_id/);
+});

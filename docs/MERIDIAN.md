@@ -28,3 +28,13 @@ Use the isolated PostgreSQL harness with --settings-pilot and optional SETTINGS_
 ## Trial management
 
 Platform settings shows up to 20 recent term events for the specified property. Approval references stay private. To extend a current trial, obtain fresh documented approval, enter its UUID and a later end date within the allowed window, then confirm. The operator must verify the external approval independently. The transaction checks the current tier, expiry and configuration and rejects reuse of approval references for that property. An expired, suspended or paid term is ineligible. Reload a stale form and review the changes. Module restrictions stay in place. No billing, public access or delivery follows from an extension.
+
+## Review upcoming deadlines
+
+Enable both the inbox and commercial settings for an authorized founder. In Founder Command, choose Review upcoming deadlines under Hotel plans. The calendar groups current trial and active terms by UTC end date. Only the portion of the first and last day inside the rolling 168 hours counts. The database computes a new window on every request. An empty calendar needs no action.
+
+Paste up to 20 distinct property IDs from verified owner records, one per line. The report uses the submitted line numbers and shows only matching deadlines, soonest first. An unmatched ID does not establish enrollment or any particular plan state. Open Review plan for the latest term, verify the property ID with the owner and follow the independent approval procedure above. A term can change between the report and the settings page. No payment, communication, renewal or decision is triggered by this check.
+
+The private founder.deadlines.v1 read takes only a properties array. It uses MERIDIAN founder authorization and entitlement RLS to calculate the calendar and return matching positions, states and deadlines in one statement. It returns no property identifiers, names, contacts, evidence or event history. The private form echoes submitted IDs and links to the existing property settings route. Keep HTTP request bodies and query strings out of logs. Disable the inbox or settings to withdraw this view. No data migration or restoration is needed.
+
+Rehearse the command pilot and review synthetic [mobile](sovereign-10/deadlines/deadlines-390.jpg) and [desktop](sovereign-10/deadlines/deadlines-1440.jpg) evidence. The calendar remains independent of CRM owner link deadlines.

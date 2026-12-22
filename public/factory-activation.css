@@ -35,3 +35,5 @@ footer .destination{margin:0}
 }
 .comparison p{margin-top:1.1rem;white-space:pre-wrap}
 .comparison dd{min-width:0;overflow-wrap:anywhere}
+
+.activation .checks li:target{scroll-margin-block:2rem;outline:2px solid currentColor;outline-offset:.15rem}

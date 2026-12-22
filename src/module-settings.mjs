@@ -19,6 +19,60 @@ const lookup=()=>layout('Platform settings',`<p class="kicker">Founder workspace
  <form class="lookup" action="/studio/platform" method="get"><label>Property ID<input required type="text" name="hotel" maxlength="36"></label>
  <button>Review plan</button></form>`);
 
+const time=value=>new Date(value).toISOString().slice(0,16).replace('T',' ');
+const portfolioForm=(properties,csrf,view)=>` <section><h2>Check owner records</h2><p>Enter up to 20 property IDs supplied by authorized owners, one per line.
+ Only matching terms appear. This check leaves plans unchanged.</p>
+ <form method="post" action="/studio/platform?deadlines=${view}">${hidden('csrf',csrf)}
+ <label class="portfolio">Property IDs<textarea name="properties" rows="3" required maxlength="800" spellcheck="false" autocomplete="off">${e(properties.join('\n'))}</textarea></label>
+ <button>${view==='week'?'Check deadlines':'Check inactive terms'}</button></form></section>
+`;
+
+function inactiveReview({at,trial,active,suspended,matches},properties,csrf){
+ const labels={trial:'Expired trial',active:'Expired active term',suspended:'Suspended'};
+ const remaining={trial,active,suspended};
+ if(!Object.values(remaining).every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Invalid counts');
+ const seen=new Set();
+ const results=matches.map(({position,state,expires})=>{
+  const id=properties[position-1];
+  if(!Number.isInteger(position)||!id||seen.has(position)||!Object.hasOwn(labels,state)||--remaining[state]<0||
+   !Number.isFinite(Date.parse(expires))||(state!=='suspended'&&Date.parse(expires)>Date.parse(at)))throw Error('Invalid term');
+  seen.add(position);
+  return `<div class="module"><div><h3>${labels[state]}</h3>
+   <p>Property ${position} · ${e(id)}</p><p>${state==='suspended'?'Scheduled end':'Ended'} · ${time(expires)} UTC</p>
+   <p>${state==='suspended'?'Verify the suspension decision before discussing access.':'Check the latest agreement and owner approval before a new term.'}</p></div>
+   <a href="/studio/platform?hotel=${e(id)}">Review plan ${position} →</a></div>`;
+ }).join('');
+ return layout('Inactive terms',`<a href="/studio/command">← Founder Command</a>
+ <p class="kicker">Platform settings · ${time(at)} UTC</p><h1>Inactive terms</h1>
+ <p>Suspensions stay separate after the scheduled end. Reviewing a term leaves access and billing unchanged.</p>
+ <dl><div><dt>Expired trials</dt><dd>${trial}</dd></div><div><dt>Expired active terms</dt><dd>${active}</dd></div>
+ <div><dt>Suspended</dt><dd>${suspended}</dd></div></dl>
+ ${properties.length?`<section><h2>Property check</h2><p>${matches.length} of ${properties.length} supplied IDs have inactive terms.
+ Check the current plan and its history before any decision.</p>${results}</section>`:''}
+ ${portfolioForm(properties,csrf,'inactive')}
+ <a href="/studio/platform?deadlines=week">Review upcoming deadlines →</a>`);
+}
+
+function deadlineReview({at,until,days,matches},properties,csrf){
+ const total=key=>days.reduce((sum,d)=>sum+d[key],0);
+ const results=matches.map(({position,state,expires})=>{
+  const id=properties[position-1];
+  if(!Number.isInteger(position)||!id||!['trial','active'].includes(state))throw Error('Invalid match');
+  return `<div class="module"><div><h3>${state==='trial'?'Trial':'Active'} · ${time(expires)} UTC</h3>
+   <p>Property ${position} · ${e(id)}</p></div><a href="/studio/platform?hotel=${e(id)}">Review plan ${position} →</a></div>`;
+ }).join('');
+ return layout('Upcoming deadlines',`<a href="/studio/command">← Founder Command</a>
+ <p class="kicker">Platform settings · Seven days</p><h1>Upcoming deadlines</h1>
+ <p>From ${time(at)} to ${time(until)} UTC. Each enrolled property counts once. Suspended and expired terms are excluded.</p>
+ <dl><div><dt>Trial</dt><dd>${e(total('trial'))}</dd></div><div><dt>Active</dt><dd>${e(total('active'))}</dd></div>
+ <div><dt>Next deadline date</dt><dd>${e(days[0]?.day??'None')}</dd></div></dl>
+ ${properties.length?`<section><h2>Property check</h2><p>${matches.length} of ${properties.length} supplied IDs have a deadline in this window.
+ Open the current plan before any decision. Trial extensions require separate owner approval.</p>${results}</section>`:''}
+ ${portfolioForm(properties,csrf,'week')}
+ <section><h2>All deadlines by UTC date</h2>${days.map(d=>`<div class="module"><h3>${e(d.day)}</h3>
+ <p>Trial · ${e(d.trial)} &nbsp; Active · ${e(d.active)}</p></div>`).join('')||'<p>No terms expire in this window.</p>'}</section>`);
+}
+
 function reason(data,key){
  if(!data.term.included.includes(key))return 'Outside plan';
  const disabled=Object.keys(layers).filter(layer=>data[layer].includes(key));
@@ -121,7 +175,7 @@ export function settingsDecision(form,data,layer,now=Date.now()){
  return null;
 }
 
-export async function settingsRequest({call,id,platform,params,csrf,form,send,failure,redirect,res,isId}){
+export async function settingsRequest({call,command=false,id,platform,params,csrf,form,send,failure,redirect,res,isId}){
  res.setHeader('Cache-Control','private, no-store');
  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
  const invalid=()=>failure(400,'Check the settings and confirmation.');
@@ -131,6 +185,16 @@ export async function settingsRequest({call,id,platform,params,csrf,form,send,fa
  try{
   if(platform){
    if(await call('founder.settings_access')!==true)return denied();
+   const review=params.get('deadlines');
+   if(command&&params.size===1&&['week','inactive'].includes(review)){
+    if(form&&(form.csrf!==csrf||typeof form.properties!=='string'||Object.keys(form).length!==2))return invalid();
+    const properties=form?form.properties.trim().split(/\r?\n/).map(s=>s.trim().toLowerCase()):[];
+    if(properties.length>20||properties.some(id=>!isId(id))||new Set(properties).size!==properties.length)
+     return failure(400,'Use up to 20 distinct property IDs, one per line.');
+    if(review==='inactive')return send(200,inactiveReview(await call('founder.inactive.v1',null,{properties}),properties,csrf));
+    const report=await call('founder.deadlines.v1',null,{properties});
+    return send(200,deadlineReview(report,properties,csrf));
+   }
    if(!params.size&&!form)return send(200,lookup());
    id=params.get('hotel');
    if(params.size!==1||!isId(id))return invalid();

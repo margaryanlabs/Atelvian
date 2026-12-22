@@ -93,7 +93,7 @@ export async function launchReview(v,profiles,call,servicePilot=false){
    try{operations=operationalReview(hotel,profile,await call('owner.snapshot',hotel.id,{services}),services)}
    catch{operations=null}
   }
-  return {preview,operations,plan:brief.plan.state,checks:[...brief.checks,...evidence.rows],
+  return {preview,operations,plan:brief.plan.state,checks:[...brief.checks,...evidence.rows].map(([label,ok])=>[label,ok]),
    current:validUntil>now&&evidence.complete&&brief.plan.state==='active'};
  }catch{
   // G23 may be unavailable. Keep the release review readable and unconfirmed.
@@ -104,7 +104,8 @@ export async function launchReview(v,profiles,call,servicePilot=false){
 // Check the final preview after hotel branding and snippet truncation.
 // Duplicate findings belong to every affected page, including the first.
 export function previewFindings(pages,structural){
- const findings=[...structural];
+ // Group the final text, not the raw headings from the structural audit.
+ const findings=structural.filter(f=>!['duplicate_title','duplicate_description'].includes(f.code));
  const add=(page,code,severity='advisory')=>{
   if(!findings.some(f=>f.page===page&&f.code===code))findings.push({page,code,severity});
  };
@@ -118,7 +119,8 @@ export function previewFindings(pages,structural){
    groups.get(key).push(page.slug);
   }
   for(const group of groups.values())if(group.length>1)
-   for(const slug of group)add(slug,'duplicate_'+field,'warning');
+   for(const slug of group)findings.push({page:slug,code:'duplicate_'+field,severity:'warning',
+    matches:group.filter(other=>other!==slug)});
  }
  return findings;
 }
@@ -153,12 +155,12 @@ export function travelerEvidence(views,draft,profile,locale){
  return questions.map(([key,question,section])=>{
   const sources=[];
   for(const {current,blocks} of views){
-   const shown=blocks.some(block=>{
+   const shown=blocks.find(block=>{
     if(!Array.isArray(block.values))return false;
     if(key==='rooms'||key==='services')return block.kind===key&&block.values.length>0;
     return block.values.some(row=>row.key===key&&typeof row.value==='string'&&row.value.trim());
    });
-   if(shown)sources.push(current.slug);
+   if(shown)sources.push({slug:current.slug,kind:shown.kind});
   }
   return {key,question,section,sources,...(!sources.length&&draft?{repair:placement(key,draft,profile,locale)}:{})};
  });

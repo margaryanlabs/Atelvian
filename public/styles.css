@@ -3413,3 +3413,15 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .stay-layout .visit summary{display:list-item;min-height:48px;cursor:pointer;line-height:1.5;padding:.8rem 0}
 .stay-layout .visit select{min-width:0}
 .stay-layout .visit label{width:100%}
+
+.stay-layout .repeat-service{background:#f1f3eb;padding:.5rem 1rem;margin-top:1rem;border-inline-start:3px solid #285346;min-width:0}
+.stay-layout .repeat-service summary{font-weight:600;text-decoration:underline;text-underline-offset:.25em}
+.stay-layout .repeat-service[open]{padding-bottom:1.25rem}
+.stay-layout .repeat-service form{display:grid;gap:.85rem}
+.stay-layout .repeat-service .ga-button{justify-self:start}
+.unity-workspace .desk-quote{max-width:44rem;margin-inline:auto}
+.desk-quote dl{margin-block:1.5rem;font-variant-numeric:tabular-nums}
+.desk-quote dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem;border-top:1px solid #d8d4c6;padding-block:.85rem}
+.desk-quote dd{margin:0}
+.desk-quote dl div:last-child{font-weight:600;color:#194536;font-size:1.14rem;border-color:currentColor}
+.desk-quote [role=alert]{background:#fff3d7;color:#493113;padding:1rem;border-inline-start:3px solid #93682d}

@@ -61,3 +61,9 @@ test('a cross-collection restore cannot be executed with a serialized callback o
   await assert.rejects(bridge.restore(actor,id,{version:4,source:2,stamp:view.stamp,confirm:true,transition}),/collection transition/);
  }
 });
+
+test('same-collection history checks coverage again when changing illustrated editions',async()=>{
+ const restore={...view,current:{...view.current,edition:'journal'},selected:{...view.current,edition:'atlas'}};
+ await assert.rejects(restoreDecision(null,async()=>({...plan,limits:{...plan.limits,features:['operations']}}),hotel,restore),/coverage/);
+ assert.equal((await restoreDecision(null,async()=>plan,hotel,restore)).transition.grant,plan.version);
+});

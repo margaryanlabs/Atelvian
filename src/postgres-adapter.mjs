@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {stayNights} from './reservations.mjs';
 // Accepts a trusted pg-compatible Pool. No driver installation or live connection here.
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const requireId=x=>{if(typeof x!=='string'||!uuid.test(x))throw Error('Invalid UUID');return x};
@@ -19,13 +21,14 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
    throw e;
   }finally{client.release(discard)}
  }
- async function scalar(actor,sql,params,feature=null,audit=null){
+ async function scalar(actor,sql,params,feature=null,audit=null,checkResult=null){
   return transaction(actor,async c=>{
    if(commercialMode&&feature){
     const gate=await c.query('SELECT atl_private.meridian_require($1::uuid,$2::text) AS result',[params[0],feature]);
     if(gate.rows[0]?.result!==true)throw Error('Entitlement required');
    }
    const r=await c.query(sql,params);
+   if(checkResult)checkResult(r.rows[0]?.result);
    if(audit&&selectRole){
     const log=await c.query(`INSERT INTO atl_private.audit_events(org_id,property_id,actor_id,action)
      SELECT org_id,id,atl_private.actor_id(),$2 FROM atl_private.properties WHERE id=$1`,[params[0],audit]);
@@ -90,10 +93,55 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  function addRoom(a,p,i){return scalar(a,'SELECT atl_private.continuum_add_room($1::uuid,$2::uuid,$3::text) AS result',[requireId(p),requireId(i.typeId),label(i.label,80)],'operations','room.registered')}
  function inspect(a,p,i){return scalar(a,'SELECT atl_private.continuum_inspect($1::uuid,$2::uuid,$3::integer) AS result',[requireId(p),requireId(i.roomId),version(i.version)],null,'room.inspected')}
  function setRate(a,p,i){return scalar(a,'SELECT atl_private.continuum_set_rate($1::uuid,$2::uuid,$3::date,$4::bigint) AS result',[requireId(p),requireId(i.typeId),date(i.date),bounded(i.amount,0,100000000)],'reservations')}
- function request(a,p,i){
+ // A comparison token only. The database always prices the request and controls allocation.
+ function reviewKey(p,i,q){
+  const lines=q.nightly.map(l=>[l.date,l.amount]);
+  return createHash('sha256').update(JSON.stringify([p,i.typeId,i.arrival,i.departure,i.guests,
+   i.channel,i.requestKey,i.amount,q.currency,q.total,lines])).digest('hex');
+ }
+ async function pricing(a,p,i,management){
+  stayNights(i.arrival,i.departure);
+  const quote=await scalar(a,`SELECT jsonb_build_object('currency',p.currency,'total',prices.total,'nightly',prices.lines,
+   'available',(select count(*) from atl_private.rooms r where r.property_id=p.id and r.room_type_id=t.id
+    and not exists(select 1 from atl_private.room_nights b where b.room_id=r.id and b.night>=$3::date and b.night<$4::date))
+   ) AS result from atl_private.properties p join atl_private.room_types t on t.property_id=p.id
+   cross join lateral (select jsonb_agg(jsonb_build_object('date',$3::date+d,'amount',coalesce(n.amount,t.base_rate))
+    order by d) as lines,sum(coalesce(n.amount,t.base_rate)) as total
+    from generate_series(0,$4::date-$3::date-1) as days(d)
+    left join atl_private.nightly_rates n on n.room_type_id=t.id and n.night=$3::date+d) prices
+   where p.id=$1::uuid and t.id=$2::uuid and t.capacity>=$5::integer and $3::date>=(now() at time zone p.timezone)::date
+   and atl_private.has_role(p.org_id,p.id,${management?"array['owner','manager']":"array['owner','manager','reception']"})`,
+   [requireId(p),requireId(i.typeId),i.arrival,i.departure,management?1:bounded(i.guests,1,20)],'reservations');
+  if(!quote)throw Error('Cannot quote this stay');
+  return {...quote,review:reviewKey(p,i,quote)};
+ }
+ async function estimate(a,p,i){
+  if(!['direct_phone','walk_in'].includes(i.channel)||label(i.requestKey,120)!==i.requestKey)throw Error('Invalid intake');
+  return pricing(a,p,i,false);
+ }
+ async function rateWindow(a,p,i,apply=false){
+  bounded(i.amount,0,100000000);
+  if(Object.keys(i).some(k=>!['typeId','arrival','departure','amount',...(apply?['review']:[])].includes(k))
+   ||(apply&&(typeof i.review!=='string'||!/^[a-f0-9]{64}$/.test(i.review))))throw Error('Invalid rate window');
+  const current=await pricing(a,p,i,true);
+  if(!apply)return current;
+  if(current.review!==i.review)return {changed:false,current};
+  // The SQL compare under the category lock covers a concurrent edit after this read.
+  const changed=await scalar(a,'SELECT atl_private.continuum_rate_window($1::uuid,$2::uuid,$3::date,$4::date,$5::text,$6::bigint[],$7::bigint) AS result',
+   [p,i.typeId,i.arrival,i.departure,current.currency,current.nightly.map(n=>n.amount),i.amount],'reservations');
+  return changed===true?{changed:true}:{changed:false,current:await pricing(a,p,i,true)};
+ }
+ function reviewedRequest(a,p,{review,...i}){
+  if(typeof review!=='string'||!/^[a-f0-9]{64}$/.test(review)||!['direct_phone','walk_in'].includes(i.channel))throw Error('Invalid review');
+  return request(a,p,i,result=>{
+   // Check the actual locked quote before COMMIT, including retries of a captured request.
+   if(reviewKey(p,i,result.quote)!==review)throw Object.assign(Error('Review rates again'),{code:'STALE_QUOTE'});
+  });
+ }
+ function request(a,p,i,checkQuote=null){
   const arrival=date(i.arrival),departure=date(i.departure),n=(Date.parse(departure)-Date.parse(arrival))/86400000,channel=i.channel??'unknown';
   if(n<1||n>90||!['direct_website','direct_phone','walk_in','ota','other','unknown'].includes(channel)||Object.keys(i).some(k=>!['typeId','arrival','departure','guests','requestKey','channel'].includes(k)))throw Error('Invalid request');
-  return scalar(a,'SELECT atl_private.continuum_request($1::uuid,$2::uuid,$3::date,$4::date,$5::integer,$6::text,$7::text) AS result',[requireId(p),requireId(i.typeId),arrival,departure,bounded(i.guests,1,20),label(i.requestKey,120),channel],'reservations')
+  return scalar(a,'SELECT atl_private.continuum_request($1::uuid,$2::uuid,$3::date,$4::date,$5::integer,$6::text,$7::text) AS result',[requireId(p),requireId(i.typeId),arrival,departure,bounded(i.guests,1,20),label(i.requestKey,120),channel],'reservations',null,checkQuote)
  }
  // Navigation is a hint only. The actual read enforces the same owner
  // membership in the statement that takes the operational snapshot.
@@ -218,5 +266,5 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
   return {...result,queue,page,size};
  }
  function commerceReport(a,p){return scalar(a,'SELECT atl_private.aurora_report($1::uuid) AS result',[requireId(p)])}
- return Object.freeze({roomBoard,arrive,ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,cancelVisit,handoffTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,servicePrice,serviceActive,orderTransition,serviceDesk,commerceReport})
+ return Object.freeze({roomBoard,arrive,ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,rateWindow,estimate,reviewedRequest,request,list,assignTask,cancelVisit,handoffTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,servicePrice,serviceActive,orderTransition,serviceDesk,commerceReport})
 }

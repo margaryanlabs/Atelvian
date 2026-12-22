@@ -104,6 +104,22 @@ module.exports=async function verifyActivation({page,url,origin,access,save,fixt
  await page.reload();
  assert.match(await page.locator('main').innerText(),/exceeds the plan by 8 rooms/);
  await capture('trial');
+ const daily=await page.context().newPage();
+ const overview=url+'/owner?version='+draft.version;
+ const checklist=daily.locator('#onboarding ul');
+ const openTask=label=>checklist.getByRole('link',{name:label}).press('Enter');
+ await daily.goto(overview);
+ assert.match(await checklist.innerText(),/The hotel has .* rooms. The plan covers up to/);
+ await require('./factory-viewport.cjs')(daily,output,'.mast nav').capture('onboarding');
+ for(const [label,anchor] of [['Facts reviewed','check-facts'],['Media reviewed','check-rights']]){
+  await openTask(label);
+  await daily.waitForURL('**#'+anchor);
+  assert.equal(await daily.locator(':target').getAttribute('id'),anchor);
+  await daily.goto(overview);
+ }
+ await openTask('Plan covers this hotel');
+ await daily.waitForURL(path);
+ assert.equal(await daily.locator('form').count(),0);
  await assign(1,'professional','active');
  await assert.rejects(assign(1,'professional','suspended'));
  const grant=await prepareOfferReview(dirname(fixture.dir),fixture.slug,id);
@@ -132,18 +148,28 @@ module.exports=async function verifyActivation({page,url,origin,access,save,fixt
  await write('studio-activation.json',review);
  await page.reload();
  assert.equal(await page.locator('.checks section').last().getByText('Pending',{exact:true}).count(),2);
+ await daily.goto(overview);
+ for(const [label,key] of [['Agreed setup and monthly price','price'],['Proposal covers','planFit']]){
+  await openTask(label);
+  await daily.waitForURL('**#operator-'+key);
+  assert.match(await daily.innerText(':target'),/Pending/);
+  await daily.getByRole('link',{name:'Owner onboarding'}).press('Enter');
+  await daily.waitForURL('**#onboarding');
+  assert.equal(await daily.locator(':target').getAttribute('id'),'onboarding');
+ }
  review.checks.price.monthly=49;
  review.checks.planFit.modules.push('commerce','reservations');
  await write('studio-activation.json',review);
  await page.reload();
  assert.match(await page.locator('.intro').innerText(),/All listed checks/);
  assert.doesNotMatch(await page.content(),/PRIVATE|studio-activation|qa-signature@|monthlyUsd|bookingUrl|csrf/);
- const daily=await page.context().newPage();
- await daily.goto(url+'/owner?version='+draft.version);
+ await daily.goto(overview);
+ assert.equal(await checklist.locator('[href*="#operator-"]').count(),0);
  assert.match(await daily.innerText('main'),/USD 1,087/);
  assert.match(await daily.innerText('main'),/Registered rooms and rates/);
  assert.doesNotMatch(await daily.content(),/PRIVATE QA REF|PRIVATE COMMERCIAL REF|Private checks complete/);
  await daily.getByText('Compare registered rooms',{exact:true}).click();
+ await daily.waitForURL('**#inventory');
  await daily.getByText('Inventory review',{exact:true}).waitFor();
  await capture('checks');
  await page.locator('summary').press('Enter');
@@ -152,7 +178,11 @@ module.exports=async function verifyActivation({page,url,origin,access,save,fixt
  await daily.goto(url+'/owner?version='+draft.version);
  assert.match(await daily.innerText('main'),/No current approved proposal/);
  assert.doesNotMatch(await daily.innerText('main'),/USD 1,087/);
+ await openTask('Current proposal');
+ await daily.waitForURL('**/proposal?**');
+ assert.equal(await daily.locator('#investment').count(),0);
  await daily.close();
+ console.log('PASS · owner checklist at 12 sizes, plan capacity, keyboard navigation to quality and agreement, return and current inventory');
  console.log('PASS · verified owner terms, operational mismatch and offer withdrawal');
  await page.reload();
  assert.equal(await page.locator('textarea').count(),0);

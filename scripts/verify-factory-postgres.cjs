@@ -113,7 +113,7 @@ async function exercise({id,db}){
   const collectionRoot=join(root,'collection');
   await mkdir(collectionRoot,{mode:0o700});
   const now=Date.now(),fixture=await fixtureProfile(collectionRoot,property,'signature',now,
-   process.argv[2]==='--journal-pilot'?{exterior:'coastal'}:undefined);
+   process.argv[2]==='--journal-pilot'?{exterior:'coastal',roomPhotos:['suite','alpine','lake']}:undefined);
   const {issue}=await import('../src/private-collection/hotels.mjs');
   await issue(fixture.dir,300000,now);
   const factoryProfiles=createFactoryProfiles({root:collectionRoot,bindings:[fixture.binding]});
@@ -155,6 +155,7 @@ async function exercise({id,db}){
    await require('./verify-factory-staff.cjs')({incoming,ownerContext:page.context(),application,session,manager,worker,technician,reception,other,propertyId,origin,browser,cookies,url,sql,reopen:()=>createPersistentApplication(pools)});
    return worker;
   }
+  if(process.argv[2]==='--owner-pilot')return await require('./verify-factory-owner.cjs')({application,session,manager,other,propertyId,page,url});
   if(process.argv[2]==='--hospitality-pilot')return await verifyHospitality();
   if(information||process.argv[2]==='--inquiry-pilot'||process.argv[2]==='--handoff-pilot'){
    if(information||process.argv[2]==='--inquiry-pilot')studio=createPrivateStudio({...deps,factoryProfiles,factoryPublishing,inquiryRehearsals:[propertyId]});

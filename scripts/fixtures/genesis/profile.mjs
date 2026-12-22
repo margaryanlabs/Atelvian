@@ -8,7 +8,7 @@ import {prepareReview} from '../../../src/factory-profiles.mjs';
 
 const alts={villa:'Lake villa and sunlit pool',lake:'Lake terrace at sunset',suite:'Suite with arched balcony doors',
  alpine:'Timber terrace overlooking snow-covered peaks',coastal:'Shaded balcony overlooking a coastal bay'};
-export async function fixtureProfile(root,property,design,at,{exterior}={}){
+export async function fixtureProfile(root,property,design,at,{exterior,roomPhotos}={}){
  const slug='qa-'+design,dir=join(root,slug);
  const media=join(dir,'media');
  await mkdir(dir,{mode:0o700});
@@ -22,7 +22,7 @@ export async function fixtureProfile(root,property,design,at,{exterior}={}){
  h.brand.design=design;
  h.rooms[0].count=roomCount-2;
  h.rooms[1].count=h.rooms[2].count=1;
- h.rooms.forEach((r,i)=>{r.name=['Terrace suite','Courtyard room','Loft'][i];r.photo='suite'});
+ h.rooms.forEach((r,i)=>{r.name=['Terrace suite','Courtyard room','Loft'][i];r.photo=roomPhotos?.[i]??'suite'});
  h.location={en:city+', '+country,ru:{signature:'Тбилиси, Грузия',alpine:'Дилижан, Армения',coastal:'Лиссабон, Португалия'}[design]};
  h.services=h.services.slice(0,1);
  h.services[0].photo=hero;
@@ -31,7 +31,7 @@ export async function fixtureProfile(root,property,design,at,{exterior}={}){
  h.photos.compact=compact;
  h.photos.interior='suite';
  if(exterior)h.photos.exterior=exterior;
- for(const k of new Set([hero,compact,'suite',h.photos.exterior??hero]))await copyFile(new URL(k+'.webp',import.meta.url),join(media,k+'.webp'));
+ for(const k of new Set([hero,compact,'suite',h.photos.exterior??hero,...h.rooms.map(r=>r.photo)]))await copyFile(new URL(k+'.webp',import.meta.url),join(media,k+'.webp'));
  if(design==='signature')await copyFile(new URL('lake.640.webp',import.meta.url),join(media,'lake.640.webp'));
  await writeFile(join(dir,'profile.json'),JSON.stringify(h),{mode:0o600});
  const review=await prepareReview(root,slug,property.id);

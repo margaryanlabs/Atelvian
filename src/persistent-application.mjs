@@ -17,6 +17,10 @@ export function createPersistentApplication({identityPool,foundationPool,operati
  const actions={
   ...(inboxEnabled?{
    'founder.reply.v1':(a,p,i)=>commercial.reply(a,p,i),
+   ...(settingsEnabled?{
+    'founder.deadlines.v1':(a,p,i)=>commercial.deadlines(a,p,i),
+    'founder.inactive.v1':(a,p,i)=>commercial.inactive(a,p,i)
+   }:{}),
    'founder.command.v2':(a,p,i)=>commercial.commandEvidence(a,p,i),
    'founder.command.v1':(a,p,i)=>commercial.command(a,p,i),
    'founder.hold.v1':(a,p,i)=>commercial.hold(a,p,i),
@@ -43,7 +47,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'owner.access':(a,p)=>ops.ownerAccess(a,p),
   'owner.revenue':(a,p,i)=>ops.ownerRevenue(a,p,i),
   'owner.snapshot':(a,p,i)=>ops.ownerSnapshot(a,p,accessEnabled&&i.services===true),
-  'hotel.projects':a=>foundation.projects(a),
+  'hotel.projects':(a,p,i)=>timingEnabled&&i.preparation===true?foundation.timedProjects(a):foundation.projects(a),
   'hotel.get':(a,p)=>foundation.hotel(a,p),
   'site.get':(a,p)=>foundation.draft(a,p),
   'site.history':(a,p,i)=>foundation.history(a,p,i),
@@ -66,6 +70,12 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'room.register':(a,p,i)=>ops.addRoom(a,p,i),
   'room.inspect':(a,p,i)=>ops.inspect(a,p,i),
   'booking.rate':(a,p,i)=>ops.setRate(a,p,i),
+  ...(accessEnabled?{
+   'booking.rate_preview':(a,p,i)=>ops.rateWindow(a,p,i),
+   'booking.rate_apply':(a,p,i)=>ops.rateWindow(a,p,i,true),
+   'booking.estimate':(a,p,i)=>ops.estimate(a,p,i),
+   'booking.reviewed_request':(a,p,i)=>ops.reviewedRequest(a,p,i)
+  }:{}),
   'booking.request':(a,p,i)=>ops.request(a,p,i),
   'booking.list':(a,p)=>ops.list(a,p),
   'booking.confirm':(a,p,i)=>ops.confirm(a,p,i.bookingId,i.version),
@@ -94,7 +104,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'stay.access_revoke':(a,p,i)=>vault.revokeGuest(a,p,i.stayId)
  };
  const guestActions={'guest.schedule':'schedule','guest.unschedule':'unschedule','guest.recover':'recover','guest.read':'read','guest.view':'view','guest.request':'request','guest.dnd':'dnd','guest.rate':'rate'};
- const commerceActions={...(accessEnabled?{'guest.order_history':'order_history','guest.order_summary':'order_summary','guest.order_inbox':'order_inbox','guest.order_read':'order_read'}:{}),'guest.catalog':'catalog','guest.order':'order','guest.orders':'orders','guest.memory_grant':'memory_grant','guest.memory_write':'memory_write','guest.memory_read':'memory_read','guest.memory_revoke':'memory_revoke'};
+ const commerceActions={...(accessEnabled?{'guest.service_menu':'service_menu','guest.order_history':'order_history','guest.order_summary':'order_summary','guest.order_inbox':'order_inbox','guest.order_read':'order_read'}:{}),'guest.catalog':'catalog','guest.order':'order','guest.orders':'orders','guest.memory_grant':'memory_grant','guest.memory_write':'memory_write','guest.memory_read':'memory_read','guest.memory_revoke':'memory_revoke'};
  async function execute(raw,{action,propertyId,input={}}={}){
   if(typeof action!=='string'||(!Object.hasOwn(actions,action)&&!Object.hasOwn(guestActions,action)&&action!=='guest.fact'&&!Object.hasOwn(commerceActions,action))||!input||typeof input!=='object'||Array.isArray(input))throw Error('Access denied');
   if(Object.hasOwn(commerceActions,action))return await vault.guestCommerce(raw,commerceActions[action],input);

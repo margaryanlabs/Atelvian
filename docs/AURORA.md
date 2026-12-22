@@ -30,3 +30,11 @@ For an existing page in the full site editor, change the heading or opening copy
 The comparison requires editor access, a valid session and the current draft version. It reads the private draft and writes nothing. Save private draft explicitly to apply the proposed page and layout. Review the result, renew approvals and stage again. To undo a saved edit, restore the prior content through a fresh draft and review. No live indexing, domain, search ranking or publication is implied.
 
 Synthetic [desktop comparison](sovereign-05/discovery-repairs/search-preview-1440.jpg) · [mobile comparison](sovereign-05/discovery-repairs/search-preview-390.jpg).
+
+## Compare matching pages
+
+In Launch review follow **Compare** to the other result on this version. The slug distinguishes pages with the same heading. Titles and excerpts have separate groups. In Preview search text, each comparison opens a saved page in a new tab so the proposed edit stays available. A changed version requires reopening the draft.
+
+Saving a correction suspends the candidate. Revoke it and repeat independent website, quality and release review. After staging, revisit the affected pages and traveler questions. Restore earlier content through History with new approvals. Roll back the matching logic and both views together. The shared website stylesheet stays byte-identical.
+
+Synthetic comparison on [phone](sovereign-05/discovery-repairs/matching-pages-390.jpg) and [desktop](sovereign-05/discovery-repairs/matching-pages-1440.jpg).

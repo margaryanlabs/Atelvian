@@ -1489,3 +1489,5 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
 .search-pair .snippet h2{font:400 clamp(1.6rem,2.8vw,2.7rem)/1.12 Georgia,serif;margin:.65em 0}
 .search-pair .snippet ul{padding-inline-start:1.2em}
 .search-pair .snippet li+li{margin-top:.5em}
+
+.search-pair .snippet li a{display:flex;align-items:center;width:fit-content;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:.22em}

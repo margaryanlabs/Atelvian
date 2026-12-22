@@ -20,6 +20,7 @@ test('P0 browser matrix uses the chosen engine for every isolated run and stops 
  assert.deepEqual(verifyBrowser(options).passed,scenarios);
  assert.deepEqual(attempted,scenarios);
  assert.ok(attempted.includes('activation-pilot')&&attempted.includes('hospitality-pilot'));
+ assert.ok(attempted.includes('owner-pilot'));
  let n=0;
  assert.throws(()=>verifyBrowser({...options,run:()=>({status:++n===2?1:0})}),/failed at flagship-pilot/);
  assert.equal(n,2);

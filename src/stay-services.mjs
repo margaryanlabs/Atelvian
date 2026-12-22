@@ -64,10 +64,38 @@ export function historySelection(params){
 function historyURL(bucket,n=1){
  return ordersPath+(bucket==='all'?'':'&orders='+bucket)+(n===1?'':'&page='+n)+'#orders';
 }
-function markRead(q,csrf){
- return form('/stay',csrf,'readOrder',{orderId:q.id,version:q.version},'Mark order as read');
+function markRead(q,csrf,position={}){
+ return form('/stay',csrf,'readOrder',{orderId:q.id,version:q.version,...position},'Mark order as read');
 }
-function orderHistory({rows,counts,timezone},csrf,{bucket,page:n}){
+
+// Navigation is independent from the versioned acknowledgement. Never take
+// a destination, tenant or stay identifier from the browser.
+export function orderReceiptReturn(f){
+ if(!isId(f.orderId))return null;
+ if(exact(f,['orderId','version']))return '/stay#inbox';
+ if(!exact(f,['orderId','version','orders','page']))return null;
+ const view=historySelection(new URLSearchParams({orders:f.orders,page:f.page}));
+ return view?historyURL(view.bucket,view.page):null;
+}
+function requestForm(item,csrf,quantity=1){
+ const options=Array.from({length:10},(_,i)=>{
+  const n=i+1;
+  return `<option value="${n}"${n===quantity?' selected':''}>${n} · ${ownerMoney(n*item.unitPrice,item.currency)}</option>`;
+ }).join('');
+ return form(ordersPath,csrf,'order',{serviceId:item.id,version:item.version,requestKey:randomUUID()},'Request from hotel',
+  '<label>Quantity and total<select name="quantity">'+options+'</select></label>'+confirm('I have checked the quantity and total.'));
+}
+
+function requestAgain(q,item,csrf){
+ if(q.status!=='fulfilled'||!item||item.category==='late_checkout')return '';
+ const changed=q.unit_price!==item.unitPrice||q.currency!==item.currency;
+ return `<details class="repeat-service"><summary>Request again · ${e(item.name)}</summary>
+  <p>${changed?'Price changed. ':''}Current price · ${ownerMoney(item.unitPrice,item.currency)} each</p>
+  <p>This creates a new request. Reception will confirm it separately.</p>
+  ${requestForm(item,csrf,q.quantity)}</details>`;
+}
+
+function orderHistory({rows,counts,timezone},csrf,{bucket,page:n},offer){
  const pages=Math.max(1,Math.ceil(counts[bucket]/12));
  const time=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
  const nav=Object.entries(guestBuckets).map(([key,label])=>
@@ -76,30 +104,32 @@ function orderHistory({rows,counts,timezone},csrf,{bucket,page:n}){
   ${n>1?link(historyURL(bucket,Math.min(n-1,pages)),'Previous'):''}
   ${n>pages?'This page is no longer available.':'Page '+n+' of '+pages}
   ${n<pages?link(historyURL(bucket,n+1),'Next'):''}</nav>`;
+ const returnPage=bucket==='updates'&&rows.length===1&&n>1?n-1:n;
  const cards=rows.map(q=>`<article class="unity-line">${receipt(q)}
   <p>Placed ${e(time.format(new Date(q.created_at)))}</p>
   ${q.status==='requested'?'':`<p>Updated ${e(time.format(new Date(q.updated_at)))}</p>`}
-  ${q.unread?markRead(q,csrf):''}</article>`).join('');
+  ${q.unread?markRead(q,csrf,{orders:bucket,page:returnPage}):''}
+  ${requestAgain(q,offer(q.id),csrf)}</article>`).join('');
  return `<nav aria-label="Order filters">${nav}</nav>
   <p>Hotel time · ${e(timezone)}. ${bucket==='updates'?'Latest decisions first.':'Newest orders first.'}</p>
   ${link(historyURL(bucket,n),'Refresh orders')}
-  ${cards||'<p>No orders in this view.</p>'}${pager}`;
+  ${cards||(bucket==='updates'&&counts.updates===0?
+   '<p>All order updates have been read.</p>'+link(historyURL('all'),'Review all orders'):
+   '<p>No orders in this view.</p>')}${pager}`;
 }
 
-export function guestServices(catalog,orders,csrf,selection){
- const menu=catalog.map(x=>{
-  const options=Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+ownerMoney((i+1)*x.unitPrice,x.currency)+'</option>').join('');
-  return `<article class="unity-panel"><p class="ga-kicker">${e(categories[x.category])}</p><h2>${e(x.name)}</h2>
+export function guestServices(catalog,orders,csrf,selection,repeatable={}){
+ const offers=new Map(catalog.map(item=>[item.id,item]));
+ const offer=id=>offers.get(repeatable[id]);
+ const menu=catalog.map(x=>`<article class="unity-panel"><p class="ga-kicker">${e(categories[x.category])}</p><h2>${e(x.name)}</h2>
    <p>${ownerMoney(x.unitPrice,x.currency)} each</p>
-   ${form(ordersPath,csrf,'order',{serviceId:x.id,version:x.version,requestKey:randomUUID()},'Request from hotel',
-    '<label>Quantity and total<select name="quantity">'+options+'</select></label>'+confirm('I have checked the quantity and total.'))}</article>`;
- }).join('');
+   ${requestForm(x,csrf)}</article>`).join('');
  return page('Hotel services',`<div class="stay-layout desk"><header class="stay-card"><p class="ga-kicker">Your stay</p><h1>Hotel services</h1>
  <p role="status" tabindex="-1" hidden id="stay-connection"></p><script type="module">${bootstrap}</script>
  <nav aria-label="Your stay"><a href="/stay">Guest card</a><a aria-current="page" href="#menu">Services</a><a href="#orders">My orders</a></nav></header>
  <p>Reception confirms each request. No payment is taken here. Contact the desk for changes. Checkout and room privacy stay unchanged.</p>
  <section id="menu" class="unity-grid">${menu||'<p>There are no services on offer right now.</p>'}</section>
- <section id="orders" class="unity-panel"><h2>My orders</h2>${orderHistory(orders,csrf,selection)}</section></div>`,true);
+ <section id="orders" class="unity-panel"><h2>My orders</h2>${orderHistory(orders,csrf,selection,offer)}</section></div>`,true);
 }
 
 const queues={open:'Open',requested:'New',accepted:'Accepted',resolved:'Resolved'};

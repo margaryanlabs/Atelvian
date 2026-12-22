@@ -2,7 +2,7 @@ import {queues} from './founder-inbox.mjs';
 import {terms,schedule} from './factory-proposal.mjs';
 import {publicPlans,offerDisclaimer} from './public-offers.mjs';
 import {commercialComparison} from './commercial-guidance.mjs';
-import {responseDraft,replyInput,eligible} from './founder-reply.mjs';
+import {responseDraft,replyInput,eligible,channelEvidence} from './founder-reply.mjs';
 import {reviewPanel,reviewInput} from './founder-review.mjs';
 import {readFile} from 'node:fs/promises';
 import {e,hidden} from './factory-revenue-format.mjs';
@@ -14,19 +14,41 @@ const goals={bookings:'Direct bookings',design:'Website design',guest:'Guest exp
 const filters={open:'Open',repeats:'Repeat enquiries',closed:'Closed'};
 const dates=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
 const date=t=>dates.format(new Date(t))+' UTC';
-const detail=id=>path+'?request='+encodeURIComponent(id);
+const detail=(id,from)=>path+'?request='+encodeURIComponent(id)+(from?'&from='+from:'');
+const lists={...filters,...queues};
+const resume=from=>path+'?resume='+from;
+// This is navigation only. Never pass a return address or a queue selector to
+// a decision, a receipt lookup or the commercial executor.
+function position(value){
+ const match=/^([a-z]+)\.([1-9]\d{0,5})$/.exec(value);
+ if(!match||!Object.hasOwn(lists,match[1])||match[1]==='matches'||Number(match[2])>100000)return null;
+ return {view:match[1],page:Number(match[2])};
+}
 
-function decisions(r,csrf){
+function nextStep(r){
+ if(r.held||r.state==='closed')return '';
+ const step=(label,target,text)=>`<div class="sales-step"><p>${text}</p><a href="#${target}-${e(r.request_id)}">${label} ↓</a></div>`;
+ if(r.state==='received')return step('Review qualification','decision','Check the request and any related submissions before qualifying this hotel.');
+ if(r.state!=='qualified')return '';
+ if(!r.review||r.review.method==='retracted')return step('Verify property','property','Confirm the location and record the source of the check.');
+ if(!eligible(r))return '';
+ if(r.review.decision)return step('Review owner decision','property',r.review.decision.revoked?
+  'The owner removed the link. Keep onboarding paused.':'Verify the deadline and current access with the owner before onboarding.');
+ if(!Object.hasOwn(demonstrations,r.goal))return '';
+ return step('Compare proposal terms','proposal','Prepare a demonstration for this request. Check contact permission separately.');
+}
+
+function decisions(r,csrf,action){
  if(r.state==='closed')return '';
- return `<form action="${path}" method="post">${hidden('request',r.request_id)}${hidden('version',r.version)}${hidden('csrf',csrf)}
+ return `<form id="decision-${e(r.request_id)}" tabindex="-1" action="${e(action)}" method="post">${hidden('request',r.request_id)}${hidden('version',r.version)}${hidden('csrf',csrf)}
  <label><input type="checkbox" required name="confirm" value="yes"> Apply to this request only</label>
  ${!r.held&&r.state==='received'?'<button name="state" value="qualified">Qualify request</button>':''}
  <button class="close" name="state" value="closed">Close request</button></form>`;
 }
-function withdrawal(r,csrf){
+function withdrawal(r,csrf,action){
  return `<details class="withdrawal"><summary>Record a consent withdrawal</summary>
  <p>Only this request will leave the inbox. Its presentation association will be suspended. Check related requests and revoke separate preview access where required. This action cannot be undone here.</p>
- <form action="${path}" method="post">${hidden('request',r.request_id)}${hidden('version',r.version)}${hidden('csrf',csrf)}
+ <form action="${e(action)}" method="post">${hidden('request',r.request_id)}${hidden('version',r.version)}${hidden('csrf',csrf)}
  <label>Withdrawal evidence ID<input name="evidence" maxlength="36" minlength="36" required autocomplete="off"></label>
  <label class="agree"><input type="checkbox" required name="confirm" value="yes"> I verified the requester and the scope of this withdrawal.</label>
  ${r.held?'':'<label class="agree"><input type="checkbox" name="hold" value="mailbox"> The verified objection covers this email address across all properties. Block email and WhatsApp drafts and presentation links for current and future requests using this address.</label>'}
@@ -34,6 +56,7 @@ function withdrawal(r,csrf){
  </form></details>`;
 }
 const guidance=Object.freeze({
+ evidence:'These approvals have a send record but lack delivery or response evidence. Check each channel separately. Do not resend based on this list.',
  followup:'Review the recorded response and verify the owner before onboarding. A response does not grant permission to send a proposal.',
  due:'Check onboarding with the verified owner. Original deadlines appear soonest first. Confirm current access separately.',
  expired:'The original deadline has passed. Require a fresh verified decision before resuming onboarding.',
@@ -48,7 +71,7 @@ const demonstrations={
 function proposalReview(r){
  if(!eligible(r)||!Object.hasOwn(demonstrations,r.goal)||r.review.decision?.revoked)return '';
  const group='period-'+r.request_id;
- return `<details class="sales"><summary>Prepare demonstration and proposal</summary>
+ return `<details class="sales"><summary id="proposal-${e(r.request_id)}">Prepare demonstration and proposal</summary>
  <h3>${e(goals[r.goal])}</h3><p>${demonstrations[r.goal]}</p>
  <p>Use sample data. Confirm property size, decision maker and constraints before discussing a plan.</p>
  <fieldset><legend>Estimate period · USD</legend>
@@ -60,16 +83,19 @@ function proposalReview(r){
  </section>`).join('')}</div></fieldset>
  <p>${e(offerDisclaimer)}</p><p>Internal estimate only. Review the approved offer with the verified owner in Hotel proposal before onboarding. Selections stay on this page.</p></details>`;
 }
-function row(r,detailView,csrf,selected){
+function row(r,detailView,csrf,selected,view,from){
+ const action=from?path+'?from='+from:path;
  const history=[{state:'received',at:r.received_at},...r.history??[]];
  return `<article><div class="line"><time>${date(r.received_at)}</time><span class="status">${stages[r.state]}</span></div>
  <h2>${e(r.hotel_name)}</h2><p>${goals[r.goal]} · ${e(r.size)} property</p>
+ ${view==='evidence'&&!r.held&&r.state==='qualified'?channelEvidence(r.incomplete,date):''}
  ${r.removed_at?`<p>Link removed · ${date(r.removed_at)}</p>`:r.deadline?`<p>Original deadline · ${date(r.deadline)}</p>`:''}
  ${r.held?'<p class="note">Do not contact · This address is on hold. Draft approvals and presentation links are suspended.</p>':''}
+ ${selected?nextStep(r):''}
  ${detailView?`<details><summary>Request history · V${r.version}</summary><ol>${history.map(h=>
-  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${selected?proposalReview(r):''}${responseDraft(r,csrf,date)}${decisions(r,csrf)}${r.held?'':reviewPanel(r,csrf,date)}${withdrawal(r,csrf)}`:
+  `<li>${stages[h.state]} · ${date(h.at)}</li>`).join('')}</ol></details>${selected?proposalReview(r):''}${responseDraft(r,csrf,date,action)}${decisions(r,csrf,action)}${r.held?'':reviewPanel(r,csrf,date,action)}${withdrawal(r,csrf,action)}`:
  `<div class="line base"><span>${r.copies===1?'One request':r.copies+' requests · '+r.active+' open'}</span>
- <a href="${detail(r.request_id)}" aria-label="Review ${e(r.hotel_name)}">Review →</a></div>`}
+ <a href="${e(detail(r.request_id,from))}" aria-label="Review ${e(r.hotel_name)}">Review →</a></div>`}
  </article>`;
 }
 
@@ -84,9 +110,10 @@ function matchCard(r){
  </article>`;
 }
 
-export function renderInbox(data,{request,view='open',page=1},csrf){
+export function renderInbox(data,{request,view='open',page=1,from},csrf){
+ const back=position(from);
  const matching=view==='matches';
- const href=n=>(request?detail(request)+(matching?'&amp;view=matches':''):path+'?view='+view)+'&amp;page='+n;
+ const href=n=>(request?e(detail(request,from))+(matching?'&amp;view=matches':''):path+'?view='+view)+'&amp;page='+n;
  const last=Math.max(Math.ceil(data.total/12),1);
  const queue=Object.hasOwn(queues,view);
  const title=matching&&request?'Compare requests':request?'Request history':queue?queues[view]:'Presentation inbox';
@@ -94,9 +121,10 @@ export function renderInbox(data,{request,view='open',page=1},csrf){
  <meta name="robots" content="noindex,nofollow"><title>${title} · ATELVIAN</title>
  <link rel="stylesheet" href="/studio/inbox.css"></head><body>
  <header><span>ATELVIAN</span><a href="/studio/command">Founder Command</a><a href="/studio">← Hotel studio</a></header><main>
- <p class="kicker">Founder workspace</p><h1>${title}</h1>
+ <p class="kicker">Founder workspace</p>
+ ${back?`<a class="back-list" href="${e(resume(from))}">← ${lists[back.view]} · Page ${back.page}</a>`:''}<h1>${title}</h1>
  <p class="note">${matching?`${data.total} ${request?'qualified requests':data.total===1?'possible match':'possible matches'}. The hotel name, country and city agree across different email addresses. Check each request separately before taking action. Records and permissions stay separate.`:request?(data.total===1?'One presentation request. Status changes send no messages.':(page===1?'The selected request appears first. ':'')+'These requests share a hotel name and email address. Review each separately. Status changes send no messages.'):
- queue?`${data.total} individual requests. Review opens the selected request first, followed by related submissions. A recorded decision does not establish current access or permission to contact.`:
+ queue?`${data.total} individual ${data.total===1?'request':'requests'}. ${view==='evidence'?'Review the selected request alongside related submissions.':'Review opens the selected request first, followed by related submissions. A recorded decision does not establish current access or permission to contact.'}`:
  'Requests from the presentation form are grouped by hotel name and email address. Each group shows the most recent open request, or the last closed one.'}</p>
  ${queue&&Object.hasOwn(guidance,view)?`<p class="note">${guidance[view]}</p>`:''}
  ${matching?`<nav aria-label="Match review"><a href="${path}">Presentation inbox</a>${request?`<a href="${path}?view=matches">All possible matches</a>`:''}</nav>`:`<nav aria-label="Inbox filters">${Object.entries(filters).map(([key,label])=>
@@ -104,7 +132,7 @@ export function renderInbox(data,{request,view='open',page=1},csrf){
  ${!request?`<details class="queues"${queue?' open':''}><summary>Work by stage</summary>
  <nav aria-label="Request stages">${Object.entries(queues).map(([key,name])=>
   `<a href="${path}?view=${key}"${key===view?' aria-current="page"':''}>${name}</a>`).join('')}</nav></details>`:''}
- <div class="${request?'records':'overview'}">${data.rows.map(matching?matchCard:r=>row(r,!!request,csrf,r.request_id===request)).join('')||'<p>No requests in this view.</p>'}</div>
+ <div class="${request?'records':'overview'}">${data.rows.map(matching?matchCard:r=>row(r,!!request,csrf,r.request_id===request,view,request?from:view+'.'+page)).join('')||'<p>No requests in this view.</p>'}</div>
  ${last>1?`<nav aria-label="Pages">${page>1?`<a href="${href(page-1)}">← Previous</a>`:''}<span>Page ${page} of ${last}</span>
  ${page<last?`<a href="${href(page+1)}">Next →</a>`:''}</nav>`:''}</main></body></html>`;
 }
@@ -113,8 +141,10 @@ export async function inboxRequest({call,params,csrf,form,send,failure,redirect,
  res.setHeader('Cache-Control','private, no-store');
  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
  const invalid=()=>failure(400,'Check the inbox selection.');
+ const from=params.get('from');
+ if(from!==null&&(!position(from)||params.getAll('from').length!==1))return invalid();
  if(form){
-  if(params.size||form.csrf!==csrf||form.confirm!=='yes'||!isId(form.request)||
+  if(params.size!==(from?1:0)||form.csrf!==csrf||form.confirm!=='yes'||!isId(form.request)||
    !/^[1-9]\d{0,9}$/.test(form.version)||Number(form.version)>=2147483647)return invalid();
   if(Object.hasOwn(form,'channel')){
    const {request,csrf:token,confirm,version,revision,sequence,...fields}=form;
@@ -125,7 +155,7 @@ export async function inboxRequest({call,params,csrf,form,send,failure,redirect,
     const result=await call('founder.reply.v1',request,input);
     if(result.requestId!==request||result.sequence!==input.sequence+1||result.channel!==input.channel||
      result.decision!==input.decision)throw Error();
-    return redirect(detail(request));
+    return redirect(detail(request,from));
    }catch(err){
     if(err.message==='version conflict')return failure(409,'Reopen the latest request and review the wording.');
     if(err.code==='23505')return failure(400,'Use a separate evidence reference for this decision.');
@@ -140,7 +170,7 @@ export async function inboxRequest({call,params,csrf,form,send,failure,redirect,
    try{
     const result=await call('founder.review.v1',request,input);
     if(result.requestId!==request||result.revision!==input.revision+1)throw Error();
-    return redirect(detail(request));
+    return redirect(detail(request,from));
    }catch(err){
     if(err.message==='version conflict')return failure(409,'Reopen the latest request.');
     if(['23505','23514'].includes(err.code))return failure(400,'Check the country and evidence reference.');
@@ -154,7 +184,7 @@ export async function inboxRequest({call,params,csrf,form,send,failure,redirect,
    try{
     const result=await call(hold?'founder.hold.v1':'founder.withdraw.v1',form.request,{version:Number(form.version),evidence:form.evidence});
     if(result.requestId!==form.request||result.state!=='withdrawn'||result.version!==Number(form.version)+1)throw Error();
-    return redirect(path);
+    return redirect(from?resume(from):path);
    }catch(err){
     if(err.message==='version conflict')return failure(409,'Reopen the latest request.');
     if(err.code==='23505')return failure(400,'Check the withdrawal evidence reference.');
@@ -165,14 +195,25 @@ export async function inboxRequest({call,params,csrf,form,send,failure,redirect,
   try{
    const result=await call('founder.presentation_transition',form.request,{state:form.state,version:Number(form.version)});
    if(result.requestId!==form.request||result.state!==form.state||result.version!==Number(form.version)+1)throw Error();
-   return redirect(detail(form.request));
+   return redirect(detail(form.request,from));
   }catch(err){
    if(err.message==='version conflict')return failure(409,'Reopen the latest request.');
    return failure(403,'Request unavailable.');
   }
  }
- if([...params.keys()].some(k=>!['request','page','view'].includes(k)||params.getAll(k).length!==1))return invalid();
+ if(params.has('resume')){
+  const back=position(params.get('resume'));
+  if(!back||params.size!==1)return invalid();
+  try{
+   const {total}=await call('founder.inbox.v1',null,back);
+   const page=Math.min(back.page,Math.max(1,Math.ceil(total/12)));
+   return redirect(path+'?view='+back.view+(page>1?'&page='+page:''));
+  }catch{return failure(403,'Inbox unavailable.')}
+ }
+ if(from&&(!params.has('request')||params.has('view')))return invalid();
+ if([...params.keys()].some(k=>!['request','page','view','from'].includes(k)||params.getAll(k).length!==1))return invalid();
  const selection=Object.fromEntries(params);
+ delete selection.from;
  if(params.has('request')&&(!isId(selection.request)||params.has('view')&&selection.view!=='matches')||
   params.has('view')&&!Object.hasOwn(filters,selection.view)&&!Object.hasOwn(queues,selection.view))return invalid();
  if(params.has('page')){
@@ -182,6 +223,6 @@ export async function inboxRequest({call,params,csrf,form,send,failure,redirect,
  try{
   const data=await call('founder.inbox.v1',null,selection);
   if(!data.rows.length&&(selection.request||selection.page>1))return failure(404,'Request unavailable.');
-  return send(200,renderInbox(data,selection,csrf));
+  return send(200,renderInbox(data,{...selection,from},csrf));
  }catch{return failure(403,'Inbox unavailable.')}
 }

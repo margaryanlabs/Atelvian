@@ -109,7 +109,7 @@ function inventoryEditor(item,key,model,profile,currency,row,entered){
  const current=model.approved[key];
  const v=entered??row??current;
  const amount=(name,title,min,max)=>`<label>${title}<input required type="number" inputmode="numeric" step="1" min="${min}" max="${max}" name="${name}" value="${esc(v?.[name])}"></label>`;
- const picture=profile?.photos.find(p=>p.name===profile.slots[room?'rooms':'services']);
+ const picture=profile?.photos.find(p=>p.name===profile.slots[room?'category-'+item.index:'services']);
  const label=room?'Room categories':'Guest services';
  const items=room?model.rooms:model.services.filter(s=>s.lang===item.lang);
  const list=items.map(({key:k,value:r})=>`<li${k===key?' class="selected"':''}><a href="?field=${k}"><span lang="${item.lang??'en'}">${esc(r.name)}</span><strong>${priceText(r.currency??currency,room?r.night:r.price)}</strong>

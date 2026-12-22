@@ -58,19 +58,33 @@ export async function ownerOnboarding(hotel,draft,profile,profiles,call,inventor
  const evidence=activationEvidence(brief,record,now);
  const quote=brief.quote;
  const inventoryOK=inventory.length>0&&inventory.every(row=>!row.issues.length);
- const checks=[...brief.checks,['Registered rooms and rates',inventoryOK],
-  ['Inventory and contact approvals current',validUntil>now]];
+ const checks=[...brief.checks,['Registered rooms and rates',inventoryOK,'inventory'],
+  ['Inventory and contact approvals current',validUntil>now,'profile']];
  if(catalogue!==undefined&&brief.plan.eligible&&brief.plan.features.includes('commerce')){
-  if(!catalogue||catalogue.limited)checks.push(['Check service catalogue coverage',false]);
+  if(!catalogue||catalogue.limited)checks.push(['Check service catalogue coverage',false,'services']);
   else{
-   if(catalogue.untranslated)checks.push(['Approve primary language service names',false]);
-   if(catalogue.differences)checks.push(['Compare service names and prices',false]);
+   if(catalogue.untranslated)checks.push(['Approve primary language service names',false,'services']);
+   if(catalogue.differences)checks.push(['Compare service names and prices',false,'services']);
   }
  }
- const pending=checks.filter(([,ok])=>!ok).map(([label])=>label);
- if(brief.template)pending.push(...evidence.rows.filter(([,ok])=>!ok).map(([label])=>label));
+ const pending=checks.filter(([,ok])=>!ok).map(([label,,target])=>({label,target}));
+ if(brief.template)pending.push(...evidence.rows.filter(([,ok])=>!ok).map(([label,,key])=>({label,target:'operator',key})));
  return {pending,complete:pending.length===0&&evidence.complete,
-  plan:brief.plan.state,lang:brief.lang,
+  plan:brief.plan.state,coverage:coverageGaps(brief),lang:brief.lang,
   quote:quote?{currency:quote.currency,setup:quote.setup,monthly:quote.monthly,
    total:quote.total,expiresAt:quote.expiresAt}:null};
+}
+
+// Explain the existing MERIDIAN decision without granting access or exposing
+// who restricted a module. A preview has no capacity limit to compare.
+function coverageGaps({plan,rooms}){
+ if(plan.eligible)return [];
+ if(plan.state==='pending')return ['Preview registration is pending. Check the approved room count and contact details.'];
+ if(plan.state==='enrolled')return ['Preview registered. Ask the platform operator to review a plan for this hotel.'];
+ const gaps=[];
+ if(plan.state==='expired')gaps.push('The term has expired. Request a term review.');
+ if(plan.state==='suspended')gaps.push('The plan is suspended. Contact the platform operator.');
+ if(rooms>plan.roomLimit)gaps.push('The hotel has '+rooms+' rooms. The plan covers up to '+plan.roomLimit+'.');
+ if(!plan.features.length)gaps.push('No operating modules are available under the current settings.');
+ return gaps;
 }

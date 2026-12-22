@@ -128,3 +128,33 @@ Open Founder Command → Possible hotel matches → Compare requests. Review the
 The optional founder.inbox.v1 view matches groups qualified receipts by hotel name, country and city across at least two distinct normalized mailboxes. The latest property check must be current and outside Armenia. Case, Unicode NFC and spacing are normalized in PostgreSQL. Different spellings can be missed and homonyms can coincide. Repeat enquiries remains the separate same-address filter. Both views use 12 rows per page. Suppression and withdrawal are checked again when opening a comparison by request UUID. A stale comparison can disappear. No match keys or contacts are returned. Review query cost before scaling.
 
 Rehearse with the disposable --inbox-pilot. To roll back, revert the matches selection and its navigation together. There is no new stored state. Synthetic [mobile](sovereign-10/matches/comparison-390.jpg) and [desktop](sovereign-10/matches/comparison-1440.jpg).
+
+## Upcoming term deadlines
+
+When both the inbox and commercial settings are enabled, use [MERIDIAN deadline review](MERIDIAN.md#review-upcoming-deadlines) for the current 168-hour window and a list of owner-supplied IDs. Founder Command and the calendar expose no property directory. An owner link deadline in the CRM remains a separate decision.
+
+## Incomplete contact records
+
+In Founder Command or Presentation inbox, choose **Incomplete contact records**. This read-only worklist is for reconciling evidence with the independent custodian. Each row is one qualified request. A channel is listed only if its latest decision on the current property check is an approval with an attested send and no recorded delivery or no recorded response. A reply can arrive without delivery evidence. Missing evidence does not imply failure and must never trigger a resend.
+
+Open Review to inspect the individual request first. The status cards show each latest approval separately. The previous 24 events remain a limited history. Current cards are computed from the exact request, property review revision, channel and approval sequence across the entire register. A new decision cannot inherit earlier outcomes. Revoked approvals disappear from the worklist, with earlier events retained under their original approvals. A new property check starts a new view. Excluded, held, retracted, closed and withdrawn cases are ineligible.
+
+The existing internal founder.inbox.v1 accepts view evidence. Only channel, sequence and the three observation times are projected in each summary. The contact register and grants stay unchanged. Keep the approved register, proof custody and permission checks separate from Studio. To withdraw this workflow disable the inbox or restore the previous read and rendering code. No migration or evidence change is required.
+
+Run the isolated command and inbox pilots. See the synthetic [desktop](sovereign-10/evidence/channel-review-1440.jpg) and [mobile](sovereign-10/evidence/channel-review-390.jpg) examples.
+
+## Work by stage
+
+Use Founder Command to open a queue from its current request count. One request with missing outcomes on both channels counts once. The historical event summary may still include a reported response when an approval is revoked. A response without an owner decision stays in follow-up until a decision exists for the current review.
+
+The 48-hour queue excludes expired and removed links. Removal takes precedence over expiry. All three are subsets of owner decisions. Contact holds, Armenia and retracted checks remain excluded from these queues. A changed review or new event can change the total before the inbox opens. Possible hotel matches remain a separate grouped comparison.
+
+Revert the overview and shared inbox predicates together to remove these totals. No stored data changes. [Desktop](sovereign-10/evidence/queues-1440.jpg) · [Phone](sovereign-10/evidence/queues-390.jpg) · Synthetic Chromium evidence.
+
+## Continue a sales review
+
+Open a named stage in Founder Command or a filtered inbox. Choose Review, then follow the selected receipt to qualification, property verification or proposal terms. Records from the same mailbox remain independent. A recorded owner decision points back to the property check. Verify access and deadlines separately. Holds, closed requests and geographic exclusions suppress sales guidance. No message, payment, activation or permission follows from using the guide.
+
+Return using the list name above Request history. The inbox rereads the current count, then opens the original page or the last available page. A withdrawal returns directly to that list. Links carry a fixed list name and page number only as navigation context. The commercial executor receives the original decision fields. Cross-address comparisons use their own separate read-only navigation.
+
+Synthetic [phone](sovereign-22/continuity/proposal-390.jpg) and [desktop](sovereign-22/continuity/proposal-1440.jpg) examples. Use the inbox and command pilots for isolated regression. Revert the views, form destinations and browser checks together to restore the previous navigation. No schema change.
