@@ -4,10 +4,11 @@ import {createIdentityVault} from './identity-vault.mjs';
 import {createFoundationBridge} from './foundation-bridge.mjs';
 import {createCommercialBridge} from './commercial-bridge.mjs';
 import {createPostgresAdapter} from './postgres-adapter.mjs';
-export function createPersistentApplication({identityPool,foundationPool,operationsPool,commercialPool=null,commercialMode=false,settingsEnabled=false,inboxEnabled=false,accessEnabled=false,timingEnabled=false}={}){
+export function createPersistentApplication({identityPool,foundationPool,operationsPool,commercialPool=null,commercialMode=false,settingsEnabled=false,inboxEnabled=false,portfolioEnabled=false,accessEnabled=false,timingEnabled=false}={}){
  if(!identityPool||!foundationPool||!operationsPool||new Set([identityPool,foundationPool,operationsPool]).size!==3)throw Error('Separate trusted pools required');
  if(commercialPool&&[identityPool,foundationPool,operationsPool].includes(commercialPool))throw Error('Separate commercial pool required');
  if(typeof inboxEnabled!=='boolean'||inboxEnabled&&!commercialPool)throw Error('Private inbox requires a commercial pool');
+ if(typeof portfolioEnabled!=='boolean'||portfolioEnabled&&!inboxEnabled)throw Error('Founder portfolio requires private inbox');
  if(typeof settingsEnabled!=='boolean'||settingsEnabled&&commercialMode!==true)throw Error('Settings require commercial mode');
  if(commercialMode&&!commercialPool)throw Error('Commercial pool required');
  const commercial=commercialPool?createCommercialBridge(commercialPool):null;
@@ -21,6 +22,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
     'founder.deadlines.v1':(a,p,i)=>commercial.deadlines(a,p,i),
     'founder.inactive.v1':(a,p,i)=>commercial.inactive(a,p,i)
    }:{}),
+   ...(portfolioEnabled?{'founder.portfolio.v1':(a,p,i)=>commercial.portfolio(a,p,i)}:{}),
    'founder.command.v2':(a,p,i)=>commercial.commandEvidence(a,p,i),
    'founder.command.v1':(a,p,i)=>commercial.command(a,p,i),
    'founder.hold.v1':(a,p,i)=>commercial.hold(a,p,i),
@@ -116,5 +118,6 @@ export function createPersistentApplication({identityPool,foundationPool,operati
  const ownerHandoff=async(raw,p,decision,state,recheck)=>foundation.handoff(await vault.resolveStaff(raw),p,decision,state,recheck);
  // Disabling the inbox must not make historical withdrawals disappear.
  const inspectProposal=(raw,p,state)=>ownerHandoff(raw,p,{},inboxEnabled?state:null);
- return Object.freeze({inspectProposal,settingsEnabled,...(inboxEnabled?{ownerHandoff}:{}),inboxEnabled,timingEnabled,accessEnabled,execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,redeemPairing:vault.redeemPairing,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
+ return Object.freeze({inspectProposal,settingsEnabled,portfolioEnabled,...(inboxEnabled?{ownerHandoff}:{}),inboxEnabled,timingEnabled,accessEnabled,execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,redeemPairing:vault.redeemPairing,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
 }
+

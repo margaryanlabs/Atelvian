@@ -1,3 +1,4 @@
+import {portfolioPage,renderPortfolio} from './founder-portfolio.mjs';
 import {proposalInspector} from './presentation-handoff.mjs';
 import {startPages} from './onboarding.mjs';
 import {settingsRequest,settingsCSS} from './module-settings.mjs';
@@ -337,13 +338,25 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
     return res.end(settingsCSS);
    }
+   if(path==='/studio/portfolio'&&application.portfolioEnabled===true){
+    res.setHeader('Cache-Control','private, no-store');
+    res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+    const page=portfolioPage(parsed.searchParams);
+    if(page===null)return failure(400,'Invalid portfolio page.');
+    try{
+     const snapshot=await call('founder.portfolio.v1',null,{page});
+     const owned=(await call('hotel.projects')).map(x=>x.id);
+     return send(200,renderPortfolio(snapshot,page,owned,settingsEnabled));
+    }catch{return failure(403,'Portfolio unavailable.')}
+   }
    if(path==='/studio/command'&&application.inboxEnabled===true){
+
     res.setHeader('Cache-Control','private, no-store');
     res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
     if(parsed.search)return failure(400,'No overview filters are available.');
     try{
      const snapshot=await call('founder.command.v2');
-     return send(200,renderCommand(snapshot,settingsEnabled));
+     return send(200,renderCommand(snapshot,settingsEnabled,application.portfolioEnabled===true));
     }catch{return failure(403,'Overview unavailable.')}
    }
    if(inboxPath)return inbox(null);
@@ -568,3 +581,4 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   }catch{return failure(409,'Your change could not be saved.')}
  };
 }
+
