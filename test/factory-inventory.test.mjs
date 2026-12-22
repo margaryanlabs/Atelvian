@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createFactoryIntake,IntakeProblem} from '../src/factory-intake.mjs';
-import {catalog,commercialKey,handoffIssues} from '../src/factory-inventory.mjs';
+import {catalog,commercialKey,handoffIssues,compareServices} from '../src/factory-inventory.mjs';
 const id='10000000-0000-4000-8000-000000000033';
 const property={id,dna:{name:'Juniper Court',city:'Tbilisi',country:'GE',currency:'GEL',timezone:'Asia/Tbilisi',locale:'en',roomCount:18}};
 const draft={propertyId:id,version:2,collection:'signature'};
@@ -186,4 +186,27 @@ test('discarding a new category keeps dependent proposals visible until explicit
  assert.match(html,/Confirm removal/);
  await save({key:'roomcopy.0.en',action:'discard',confirm:'yes'});
  assert.deepEqual((await read()).facts,{});
+});
+
+test('service review compares the chosen approved language and exact minor units only',()=>{
+ const item={name:' Ｂreakfast ',price:3000,active:true,id:'not public'};
+ const compare=(rows,lang='en')=>compareServices(profile,rows,lang,'GEL');
+ const match=compare([item]);
+ assert.equal(match.differences,0);
+ assert.doesNotMatch(JSON.stringify(match),/private|QA|not public|detail|Завтрак/);
+ assert.equal(compare([{...item,price:2999}]).rows[0].issue,'Price differs');
+ assert.equal(compare([{...item,active:false}]).rows[0].issue,'Hidden at the desk');
+ assert.equal(compare([item,item]).rows[0].issue,'Ambiguous name');
+ assert.equal(compare([item,{...item,active:false}]).differences,0);
+ assert.equal(compare([item],'ru').differences,2);
+ assert.equal(compare([]).rows[0].issue,'Missing at the desk');
+ assert.equal(compare(Array(501).fill(item)).limited,true);
+ assert.equal(compareServices({...profile,state:'closed'},[item],'en','GEL'),null);
+});
+test('service comparison preserves zero and never treats unknown prices or currency conflicts as equal',()=>{
+ const service=profile.stay[0],entry={name:'Breakfast',price:0,active:true};
+ const check=patch=>compareServices({...profile,stay:[{...service,price:0,...patch}]},[entry],'en','GEL');
+ assert.equal(check({}).differences,0);
+ assert.equal(check({currency:'USD'}).rows[0].issue,'Currency differs');
+ assert.equal(check({price:null}),null);
 });

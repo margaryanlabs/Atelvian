@@ -42,7 +42,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'hotel.team_properties':a=>foundation.teamProperties(a),
   'owner.access':(a,p)=>ops.ownerAccess(a,p),
   'owner.revenue':(a,p,i)=>ops.ownerRevenue(a,p,i),
-  'owner.snapshot':(a,p)=>ops.ownerSnapshot(a,p),
+  'owner.snapshot':(a,p,i)=>ops.ownerSnapshot(a,p,accessEnabled&&i.services===true),
   'hotel.projects':a=>foundation.projects(a),
   'hotel.get':(a,p)=>foundation.hotel(a,p),
   'site.get':(a,p)=>foundation.draft(a,p),

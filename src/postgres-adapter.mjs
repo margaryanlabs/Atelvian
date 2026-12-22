@@ -101,9 +101,13 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  function ownerAccess(a,p){
   return scalar(a,'SELECT EXISTS (SELECT 1 '+ownerScope+') AS result',[requireId(p)]);
  }
- async function ownerSnapshot(a,p){
+ async function ownerSnapshot(a,p,services=false){
   const result=await scalar(a,`SELECT jsonb_build_object(
    'propertyId',p.id,'currency',p.currency,'pulse',atl_private.synapse_pulse(p.id),
+   ${services===true?`'catalogue',coalesce((SELECT jsonb_agg(jsonb_build_object(
+    'name',c.name,'price',c.unit_price,'active',c.active) ORDER BY c.name,c.id)
+    FROM (SELECT id,name,unit_price,active FROM atl_private.service_catalog
+     WHERE property_id=p.id AND org_id=p.org_id ORDER BY name,id LIMIT 501) c),'[]'::jsonb),`:''}
    'staffing',(SELECT jsonb_build_object(
     'housekeeping',count(*) filter(where worker->>'role'='housekeeping'),
     'maintenance',count(*) filter(where worker->>'role'='maintenance'))
