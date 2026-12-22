@@ -1,4 +1,4 @@
-import {historySelection,orderSelection,orderURL,orderNotices,guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
+import {historySelection,orderReceiptReturn,orderSelection,orderURL,orderNotices,guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
 import {bootstrap,stayPolicy} from './stay-pwa.mjs';
 import {e,isId,hidden,form,link,page,version,ref} from './unity-html.mjs';
 import {roomView,roomAction,deskPageSize as pageSize} from './reception.mjs';
@@ -342,10 +342,11 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
     }
     if(f.action==='readOrder'){
      if(!servicesEnabled)return fail(403,'Hotel services unavailable.');
-     if(keys.length!==4||!isId(f.orderId))return fail(400,'Invalid order notice.');
+     const location=orderReceiptReturn(f);
+     if(!location)return fail(400,'Invalid order notice.');
      const read=await call('guest.order_read',{orderId:f.orderId,version:version(f.version)});
      if(read?.read!==true)throw Error('Refresh orders');
-     res.writeHead(303,{Location:'/stay#inbox'});return res.end();
+     res.writeHead(303,{Location:location});return res.end();
     }
     const fields={schedule:['slot'],unschedule:['taskId','version','confirm'],recover:['taskId','version','confirm'],read:['taskId','version'],request:['kind'],dnd:['version','enabled'],rate:['taskId','version','rating']};
     if(Object.hasOwn(fields,f.action)&&keys.some(k=>!['csrf','action',...fields[f.action]].includes(k)))return fail(400,'Invalid form.');

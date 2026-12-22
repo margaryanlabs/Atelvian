@@ -186,3 +186,43 @@ test('unread receipts keep the latest decision, local time and paging without pe
  assert.match(card,/Inbox \(25\)/);
  assert.match(card,/All unread orders · 25/);
 });
+
+test('reading a decision returns to the selected guest list and forwards only the receipt to the vault',async()=>{
+ const csrf='z'.repeat(43),origin='https://example.org';
+ const session=async()=>({raw:'a'.repeat(43),csrf});
+ const calls=[];
+ const application={mode:'persistent_candidate',accessEnabled:true,resolveGuest:async()=>({propertyId:serviceId}),
+  execute:async(raw,args)=>{calls.push(args);return {read:true}}};
+ const unity=createUnity({application,resolveGuestSession:session,resolveStaffSession:session,origin,
+  factoryPublishing:{reservationDesk:p=>p===serviceId}});
+ async function submit(patch){
+  const data=new URLSearchParams({action:'readOrder',csrf,orderId:requestKey,version:'2',...patch});
+  let result;
+  const request={method:'POST',url:'/stay',headers:{host:'example.org',origin,'content-type':'application/x-www-form-urlencoded'},
+   async *[Symbol.asyncIterator](){yield Buffer.from(data.toString())}};
+  await unity(request,{setHeader(){},writeHead(code,headers){result=[code,headers?.Location]},end(){}});
+  return result;
+ }
+ assert.deepEqual(await submit({}),[303,'/stay#inbox']);
+ assert.deepEqual(await submit({orders:'updates',page:'2'}),[303,'/stay?view=services&orders=updates&page=2#orders']);
+ assert.deepEqual(await submit({orders:'open',page:'1'}),[303,'/stay?view=services&orders=open#orders']);
+ assert.deepEqual(await submit({orders:'all',page:'3'}),[303,'/stay?view=services&page=3#orders']);
+ for(const [orders,page] of [['updates','0'],['resolved','-1'],['updates','01'],['all','1&stayId=x'],['//example.org','1']])
+  assert.equal((await submit({orders,page}))[0],400);
+ for(const patch of [{orders:'open'},{page:1},{returnTo:'https://example.org'},{orders:'updates',page:'2',stayId:requestKey}])
+  assert.equal((await submit(patch))[0],400);
+ assert.equal((await submit({csrf:'wrong'}))[0],403);
+ assert.equal(calls.length,4);
+ for(const args of calls)assert.deepEqual(args,{action:'guest.order_read',propertyId:null,input:{orderId:requestKey,version:2}});
+});
+
+test('only the final unread row steps back one page and the empty inbox offers full history',()=>{
+ const row={id:requestKey,version:2,unread:true,status:'fulfilled',service_name:'Tea',created_at:0,updated_at:1000,
+  quantity:1,currency:'USD',unit_price:500};
+ const show=(bucket,rows)=>guestServices([],{rows,timezone:'UTC',counts:{all:25,open:0,updates:rows.length?24+rows.length:0,resolved:25}},
+  'csrf',{bucket,page:3});
+ assert.match(show('updates',[row]),/name="page" value="2"/);
+ assert.match(show('updates',[row,row]),/name="page" value="3"/);
+ assert.match(show('resolved',[row]),/name="page" value="3"/);
+ assert.match(show('updates',[]),/Review all orders/);
+});
