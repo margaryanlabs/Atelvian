@@ -7,7 +7,13 @@ export const openings=Object.freeze({
 export const navigation=Object.freeze({
  inline:'Inline',menu:'Menu',centered:'Centered',index:'Numbered index',rail:'Side directory',priority:'Key pages'
 });
-export const editions=Object.freeze({classic:'Classic',journal:'Hotel Journal'});
+// Each edition pairs a room list with the corresponding G11 photo sequence.
+export const roomEditions=Object.freeze({
+ portraits:'Room portraits',atlas:'Travel atlas',salon:'Grand salon',
+ catalogue:'Room catalogue',panorama:'Panorama album',notebook:'Field notebook'
+});
+export const editions=Object.freeze({classic:'Classic',journal:'Hotel Journal',...roomEditions});
+export const needsEditionGrant=({selected,current})=>!!selected.edition&&selected.edition!==current.edition;
 export const layoutNames=Object.freeze({editorial:'Collection default',...openings});
 export const navigationNames=Object.freeze({auto:'Automatic',...navigation});
 export const originalLayouts=Object.freeze(['editorial','immersive','gallery']);

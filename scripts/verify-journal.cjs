@@ -6,7 +6,8 @@ const frames=require('./factory-viewport.cjs');
 module.exports=async function journal({page,url,fixture,origin,manager,other,access}){
  const {reviewedSite}=await import('./fixtures/genesis/release.mjs');
  const {issue}=await import('../src/private-collection/hotels.mjs');
- const {journalPath}=await import('../src/design-library-view.mjs');
+ const {roomEditions}=await import('../src/design-library.mjs');
+ const {journalPath,roomPath}=await import('../src/design-library-view.mjs');
  const output=process.env.JOURNAL_QA;
  const {sizes}=frames(page);
  for(const row of Object.values(fixture.review.content))Object.assign(row,{approved:true,approvedAt:Date.now()-1,source:'Fictional QA'});
@@ -33,6 +34,23 @@ module.exports=async function journal({page,url,fixture,origin,manager,other,acc
  }
  await page.setViewportSize({width:1440,height:960});
  await go(path);
+ for(const edition of Object.keys(roomEditions)){
+  await page.selectOption('[name=edition]',edition);
+  await page.getByRole('button',{name:'Preview design'}).press('Enter');
+  await page.waitForSelector('.edition-'+edition);
+  assert.ok(await page.evaluate(()=>[...document.images].every(i=>!i.complete||i.naturalWidth>0)));
+  assert.equal(await page.locator('.journal-register img').count(),2);
+  assert.equal(await page.locator('.journal-register li').count(),3);
+  assert.equal(await page.locator('.journal-plates img').count(),2);
+  assert.equal((await page.request.get(origin+roomPath)).status(),200);
+  await frames(page,output).capture(edition);
+  await page.setViewportSize({width:320,height:700});
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),edition);
+  await page.setViewportSize({width:1440,height:960});
+ }
+ assert.equal((await access('site.get')).version,2);
+ console.log('PASS · Six room and gallery designs, 12 sizes each, double text, unchanged draft');
  await page.selectOption('[name=edition]','journal');
  await page.getByRole('button',{name:'Preview design'}).press('Enter');
  await page.waitForSelector('.journal-register');
@@ -103,5 +121,28 @@ module.exports=async function journal({page,url,fixture,origin,manager,other,acc
  await go(url+'/website?page=rooms&version=5');
  assert.equal(await page.locator('.journal-plates img').count(),1);
  assert.doesNotMatch(await page.innerText('main'),/Evening light/);
+ await go(url+'/architect?version=5&page=rooms&surface=library&edition=portraits');
+ await page.getByRole('link',{name:'Review changes →'}).click();
+ await page.check('[name=confirm]');
+ await page.locator('form[method=post] button').click();
+ await page.waitForURL(/version=6/);
+ assert.equal((await access('site.get')).edition,'portraits');
+ await go(url+'/website?page=rooms&version=6');
+ await check();
+ const portrait=page.locator('.journal-register li').nth(1).locator('img');
+ const asset=new URL(await portrait.getAttribute('src'),origin);
+ assert.ok(asset.pathname.endsWith('/alpine.webp'));
+ assert.equal((await other.page.request.get(asset.href)).status(),403);
+ fixture.review.media.alpine.approved=false;
+ await fixture.save();
+ await page.reload();
+ assert.equal(await portrait.count(),0);
+ assert.match(await page.innerText('.journal-register'),/Courtyard room/);
+ assert.notEqual((await page.request.get(asset.href)).status(),200);
+ await go(url+'/history?version=6&source=5');
+ await page.check('[name=confirm]');
+ await page.locator('form[method=post] button').click();
+ await page.waitForURL(/version=7/);
+ assert.equal((await access('site.get')).edition,'journal');
  console.log('PASS · Journal · owner selection, role boundary, 12 sizes, 200% text, contact, services, story, G22 round trip, media withdrawal');
 };

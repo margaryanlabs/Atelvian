@@ -1,5 +1,5 @@
-import {libraryStyle,journalStyle} from './design-library-view.mjs';
-import {resolveNavigation} from './design-library.mjs';
+import {libraryStyle,journalStyle,roomStyle} from './design-library-view.mjs';
+import {resolveNavigation,roomEditions,known} from './design-library.mjs';
 import {words} from './factory-property-language.mjs';
 import {readFile} from 'node:fs/promises';
 import {collections} from './collections.mjs';
@@ -122,8 +122,18 @@ function block(b,v,w,profile){
 
 // Keep G11 order, including captions for pictures already used in the opening.
 // Resolve media on the supplied profile so G21 retains its release-scoped URLs.
-function journal(v,profile,w){
+function journal(v,profile,w,illustrated){
+ // Preserve captions and authored photo placements. Do not repurpose a
+ // neighboring room's photo when the matching one is absent or withdrawn.
  const used=new Set(v.photos.map(key=>slotPhoto(profile,key)).filter(Boolean).map(p=>p.duplicateOf??p.name));
+ const reserved=new Set(v.blocks.filter(b=>b.kind==='feature').map(b=>slotPhoto(profile,b.subject)).filter(Boolean).map(p=>p.duplicateOf??p.name));
+ const roomPortrait=i=>{
+  const key='category-'+i,photo=slotPhoto(profile,key);
+  const identity=photo?.duplicateOf??photo?.name;
+  if(!photo||used.has(identity)||reserved.has(identity))return '';
+  used.add(identity);
+  return profilePicture(profile,key,{lazy:true});
+ };
  let plates=[],html='',ordinal=0;
  const number=i=>String(i).padStart(2,'0');
  const flush=()=>{
@@ -146,7 +156,7 @@ function journal(v,profile,w){
   if(b.kind==='rooms'){
    const contact=v.inquiry?v.pages.find(p=>p.slug==='contact'&&p!==v.current):null;
    html+=`<section class="chapter journal-register"${sourceTarget(b,v)}><div class="register-head">${title}<p>${e(w.notice)}</p></div>
-    <ol>${b.values.map((r,i)=>`<li><span class="ordinal" aria-hidden="true">${number(i+1)}</span>
+    <ol>${b.values.map((r,i)=>`<li>${illustrated?roomPortrait(i):''}<span class="ordinal" aria-hidden="true">${number(i+1)}</span>
      <div><h3>${e(r.name)}</h3>${passage(r.description)}</div>
      <p class="capacity"><span>${e(w.guests)} · ${e(r.guests)}</span>${r.area?`<span>${e(r.area)} m²</span>`:''}</p>
      <p class="price">${e(v.currency)} ${e(r.night)}<small>${e(w.rate)}</small></p></li>`).join('')}</ol>
@@ -164,6 +174,7 @@ function journal(v,profile,w){
 }
 
 export function renderWebsite(v,profile,bar=''){
+ const illustrated=known(roomEditions,v.edition);
  const enhanced=custom(v)||!['inline','menu'].includes(navigationFor(v));
  const w=words[v.locale]??words.en;
  const index=v.pages.indexOf(v.current);
@@ -173,8 +184,8 @@ export function renderWebsite(v,profile,bar=''){
  const onward=v.pages.length>1&&v.blocks.at(-1)?.kind!=='link'?`<div class="onward"><span class="eyebrow">${w.next}</span>${pageLink(next,w)}</div>`:'';
  return `<!doctype html><html lang="${e(v.locale)}"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
- <title>${e(v.current.title)} · ${e(v.name)}</title><link rel="stylesheet" href="/studio/website.css">${enhanced||bar?libraryStyle:''}${v.edition==='journal'?journalStyle:''}</head>
- <body class="${v.collection}" id="start"><a class="skip" href="#content">${w.skip}</a>${bar||toolbar(v)}${header(v,profile,w)}
- <main id="content">${opening(v,profile,w)}${v.edition==='journal'?journal(v,profile,w):v.blocks.map(b=>block(b,v,w,profile)).join('')}${onward}</main>
+ <title>${e(v.current.title)} · ${e(v.name)}</title><link rel="stylesheet" href="/studio/website.css">${enhanced||bar?libraryStyle:''}${v.edition==='journal'||illustrated?journalStyle:''}${illustrated?roomStyle:''}</head>
+ <body class="${v.collection}${illustrated?' edition-'+v.edition:''}" id="start"><a class="skip" href="#content">${w.skip}</a>${bar||toolbar(v)}${header(v,profile,w)}
+ <main id="content">${opening(v,profile,w)}${v.edition==='journal'||illustrated?journal(v,profile,w,illustrated):v.blocks.map(b=>block(b,v,w,profile)).join('')}${onward}</main>
  <footer><span>${e(v.name)} · ${e(v.city)}</span><a href="#start">${w.top} ↑</a></footer></body></html>`;
 }

@@ -151,3 +151,32 @@ test('Journal keeps captions in order, omits repeated subjects and uses only sco
  assert.doesNotMatch(html,/\/private\/|<script|<form|https?:\/\//);
  assert.doesNotMatch(html.split('journal-register')[1].split('</section>')[0],/<a /);
 });
+
+test('room editions bind visible approved category images and gallery captions to the release',async()=>{
+ const {roomEditions}=await import('../src/design-library.mjs');
+ const {roomPath}=await import('../src/design-library-view.mjs');
+ const {releasePage}=await import('../src/factory-release.mjs');
+ const p=structuredClone(active);
+ p.slots['category-0']='suite';
+ p.slots['category-1']='loft';
+ p.photos.push({...p.photos[0],name:'loft',url:'/private/loft'});
+ p.rooms=['Courtyard','Loft'].map(name=>({name,guests:2,night:145}));
+ const spec=structuredClone(draft);
+ p.reviewedPages=spec.pages.map(page=>page.slug);
+ const rooms=spec.pages.find(page=>page.slug==='rooms');
+ rooms.sections=[{id:randomUUID(),kind:'feature',hidden:false,title:'The terrace',subject:'hero',body:'Quiet evenings'}];
+ for(const edition of Object.keys(roomEditions)){
+  const v=preview('&page=rooms&edition='+edition,spec,p);
+  assert.equal(v.components.web.rooms,edition);
+  assert.equal(v.components.web.gallery,edition);
+  const render=()=>releasePage({hotel,draft:{...spec,edition},profile:p},'review','rooms');
+  const html=render();
+  assert.ok(html.includes(roomPath));
+  assert.equal(html.match(/release=review&amp;asset=/g).length,3);
+  assert.match(html,/source-rooms[\s\S]*Courtyard[\s\S]*asset=loft[\s\S]*Loft[\s\S]*The terrace/);
+  assert.doesNotMatch(html,/\/private\/|<form|<script/);
+  rooms.sections.push({id:randomUUID(),kind:'rooms',hidden:true,title:'Rooms'});
+  assert.doesNotMatch(render(),/source-rooms|asset=loft|Courtyard/);
+  rooms.sections.pop();
+ }
+});
