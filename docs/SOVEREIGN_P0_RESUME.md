@@ -1,3 +1,17 @@
+## ALPHA · Accelerated commercial execution · [Draft #119](https://github.com/margaryanlabs/Atelvian/pull/119)
+
+SOV-11 / 13 / 24A · G15 · feature/sovereign-nightly-rates · implemented-private. Base 005755abbb3e6c2aae3b58956fb0a4fa9b2112db. Implementation b0a0d094728e81990c0bcf51a0e7c2b97df5758a. Use the following documentation commit as the checkpoint. Verify remote heads before continuing.
+
+Owners and managers compare proposed prices with current rates and approve one date range. Changes are atomic, audited and limited to new quotes. A concurrent edit requires review.
+
+Changed paths · database/migrations/039_nightly_rate_review.sql, database/tests/030_nightly_rate_review.sql, scripts/verify-factory-staff.cjs, src/persistent-application.mjs, src/postgres-adapter.mjs, src/reception.mjs, test/reception.test.mjs. See [Reservations](RESERVATIONS.md#nightly-rate-windows) for review evidence and rollback.
+
+Local evidence · Node 24.22.3 npm run verify:release 864/864. 24/24 focused. Fresh PostgreSQL 16 passed 39 migrations and 30 fixtures. TLS Chromium --hospitality-pilot passed with 12 rate comparison sizes, reception denial, stale review, reprice and preserved booking. No real hotel records.
+
+External gates · GitHub Actions startup_failure with zero jobs for PR / push 51002411161 / 51002377452 on the implementation. Independent device and security review, operator timing, owner approval, verified identity, rights, domain and provider access remain open. Preserve outreach exclusions. No merge, force push, production action, delivery, payment or SOMI change.
+
+Next · SOV-10 / 16 / 22 · Review expired and suspended terms from Founder Command using only owner-supplied IDs. Keep renewal and reactivation separate. Use high reasoning for rights and tenant access.
+
 ## ALPHA · Accelerated commercial execution · [Draft #118](https://github.com/margaryanlabs/Atelvian/pull/118)
 
 SOV-11 / 13 / 24A · G15 · feature/sovereign-desk-quotes · implemented-private. Base 448f1750a87c9e68f8c62334b992b06552156f1d. Implementation da0f8e8ce2c07855fce4c92fd193f2fbe65a3140. Use the following documentation commit as the checkpoint. Verify remote heads before continuing.
@@ -113,7 +127,8 @@ Use each draft's base branch. The later drafts depend on earlier work. Compare t
 | #115 | d98242b3ba410d8a1e4f329cf628deb2e0fed890 | [Room collections](ARCHITECT.md#room-and-gallery-editions) | 857 | 50971749265 / 50971729123 on c18cc41 |
 | #116 | 3ddf38dce3c31a1d77da580d307eb87dd56279f2 | [Sales review](FOUNDER_SOVEREIGN.md#continue-a-sales-review) | 859 | 51000095534 / 51000049603 on 18deb26 |
 | #117 | 448f1750a87c9e68f8c62334b992b06552156f1d | [Repeat service](PULSE.md#repeat-a-fulfilled-service) | 861 | 51001042509 / 51001008371 on a9e190a |
-| #118 | See this draft's documentation commit | [Desk quotes](RESERVATIONS.md#reception-quote-review) | 862 | 51001677475 / 51001652321 on da0f8e8 |
+| #118 | 005755abbb3e6c2aae3b58956fb0a4fa9b2112db | [Desk quotes](RESERVATIONS.md#reception-quote-review) | 862 | 51001677475 / 51001652321 on da0f8e8 |
+| #119 | See this draft's documentation commit | [Nightly rates](RESERVATIONS.md#nightly-rate-windows) | 864 | 51002411161 / 51002377452 on b0a0d09 |
 
 ### External blockers and evidence limits
 

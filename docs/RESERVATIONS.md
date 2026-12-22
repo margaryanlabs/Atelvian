@@ -12,3 +12,13 @@ The read uses hotel-local dates, capacity, scoped membership and the reservation
 Synthetic browser evidence · [phone size](sovereign-05/hospitality/desk-quote-390.jpg) · [desktop](sovereign-05/hospitality/desk-quote-1440.jpg). The private pilot changes the first night between review and submission and verifies no reservation was created, then edits and submits the reviewed request twice. It also checks an overlap and an adjacent stay. No guest contact or charge.
 
 Rollback · disable the desk pilot or revert the reviewed form and its two application actions together. The existing reservation function, confirmation, records and schema remain intact.
+
+## Nightly rate windows
+
+Owners and managers can open Rooms and arrivals → Nightly rates, select one category and compare up to 90 nights starting on or after today in hotel time. The last date is excluded. Both decimal separators are accepted. Amounts are in property currency. Check each current and proposed rate and the change to the stay total before approval. A replacement price applies to new requests for those dates. It leaves the category base rate and all existing quotes intact.
+
+The private pilot requires migration 039 and the reservations entitlement in commercial mode. The server binds a review to the proposed amount, property, dates, category and current prices. A fresh read must still match. Under the same transaction lock used by reservation intake, the database compares each effective amount again before using the existing single-night setter. No partial writes. Changed windows produce one room.rates_changed audit entry. A stale or repeated submission shows the current comparison without overwriting another decision.
+
+Verification · [phone](sovereign-05/hospitality/review-rates-390.jpg) · [desktop](sovereign-05/hospitality/review-rates-1440.jpg). The isolated manager saved two nights at GEL 145.25 after a stale review. Reception was denied. The new quote was GEL 290.50 and the preceding reservation remained GEL 240.00. SQL fixture 030 checks role scope, replay, audit, stale comparison, exclusive end and unchanged prior quote.
+
+Rollback · revert the new rate screens and application actions together. Keep the migration and audit history. A mistaken price requires a reviewed correction by an authorized manager. Previously recorded reservation totals remain unchanged.

@@ -68,6 +68,8 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'room.inspect':(a,p,i)=>ops.inspect(a,p,i),
   'booking.rate':(a,p,i)=>ops.setRate(a,p,i),
   ...(accessEnabled?{
+   'booking.rate_preview':(a,p,i)=>ops.rateWindow(a,p,i),
+   'booking.rate_apply':(a,p,i)=>ops.rateWindow(a,p,i,true),
    'booking.estimate':(a,p,i)=>ops.estimate(a,p,i),
    'booking.reviewed_request':(a,p,i)=>ops.reviewedRequest(a,p,i)
   }:{}),

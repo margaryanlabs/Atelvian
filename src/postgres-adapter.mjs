@@ -97,11 +97,10 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  function reviewKey(p,i,q){
   const lines=q.nightly.map(l=>[l.date,l.amount]);
   return createHash('sha256').update(JSON.stringify([p,i.typeId,i.arrival,i.departure,i.guests,
-   i.channel,i.requestKey,q.currency,q.total,lines])).digest('hex');
+   i.channel,i.requestKey,i.amount,q.currency,q.total,lines])).digest('hex');
  }
- async function estimate(a,p,i){
+ async function pricing(a,p,i,management){
   stayNights(i.arrival,i.departure);
-  if(!['direct_phone','walk_in'].includes(i.channel)||label(i.requestKey,120)!==i.requestKey)throw Error('Invalid intake');
   const quote=await scalar(a,`SELECT jsonb_build_object('currency',p.currency,'total',prices.total,'nightly',prices.lines,
    'available',(select count(*) from atl_private.rooms r where r.property_id=p.id and r.room_type_id=t.id
     and not exists(select 1 from atl_private.room_nights b where b.room_id=r.id and b.night>=$3::date and b.night<$4::date))
@@ -111,10 +110,26 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
     from generate_series(0,$4::date-$3::date-1) as days(d)
     left join atl_private.nightly_rates n on n.room_type_id=t.id and n.night=$3::date+d) prices
    where p.id=$1::uuid and t.id=$2::uuid and t.capacity>=$5::integer and $3::date>=(now() at time zone p.timezone)::date
-   and atl_private.has_role(p.org_id,p.id,array['owner','manager','reception'])`,
-   [requireId(p),requireId(i.typeId),i.arrival,i.departure,bounded(i.guests,1,20)],'reservations');
+   and atl_private.has_role(p.org_id,p.id,${management?"array['owner','manager']":"array['owner','manager','reception']"})`,
+   [requireId(p),requireId(i.typeId),i.arrival,i.departure,management?1:bounded(i.guests,1,20)],'reservations');
   if(!quote)throw Error('Cannot quote this stay');
   return {...quote,review:reviewKey(p,i,quote)};
+ }
+ async function estimate(a,p,i){
+  if(!['direct_phone','walk_in'].includes(i.channel)||label(i.requestKey,120)!==i.requestKey)throw Error('Invalid intake');
+  return pricing(a,p,i,false);
+ }
+ async function rateWindow(a,p,i,apply=false){
+  bounded(i.amount,0,100000000);
+  if(Object.keys(i).some(k=>!['typeId','arrival','departure','amount',...(apply?['review']:[])].includes(k))
+   ||(apply&&(typeof i.review!=='string'||!/^[a-f0-9]{64}$/.test(i.review))))throw Error('Invalid rate window');
+  const current=await pricing(a,p,i,true);
+  if(!apply)return current;
+  if(current.review!==i.review)return {changed:false,current};
+  // The SQL compare under the category lock covers a concurrent edit after this read.
+  const changed=await scalar(a,'SELECT atl_private.continuum_rate_window($1::uuid,$2::uuid,$3::date,$4::date,$5::text,$6::bigint[],$7::bigint) AS result',
+   [p,i.typeId,i.arrival,i.departure,current.currency,current.nightly.map(n=>n.amount),i.amount],'reservations');
+  return changed===true?{changed:true}:{changed:false,current:await pricing(a,p,i,true)};
  }
  function reviewedRequest(a,p,{review,...i}){
   if(typeof review!=='string'||!/^[a-f0-9]{64}$/.test(review)||!['direct_phone','walk_in'].includes(i.channel))throw Error('Invalid review');
@@ -251,5 +266,5 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
   return {...result,queue,page,size};
  }
  function commerceReport(a,p){return scalar(a,'SELECT atl_private.aurora_report($1::uuid) AS result',[requireId(p)])}
- return Object.freeze({roomBoard,arrive,ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,estimate,reviewedRequest,request,list,assignTask,cancelVisit,handoffTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,servicePrice,serviceActive,orderTransition,serviceDesk,commerceReport})
+ return Object.freeze({roomBoard,arrive,ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,rateWindow,estimate,reviewedRequest,request,list,assignTask,cancelVisit,handoffTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,servicePrice,serviceActive,orderTransition,serviceDesk,commerceReport})
 }
