@@ -42,3 +42,13 @@ Before quarantine, the check verifies one physical room throughout the stay, the
 The rehearsal tests a shortened stay with excess inventory, a changed nightly amount, a duplicate date, a missing receipt and a future order acknowledgement. Each failed transaction must leave the archived rows and policies untouched. In the valid offline copy, restrictive policies prevent executor access to reservations, allocated nights, rates, recorded cash, the catalogue, service orders and read receipts. Probes check an owner read and rate write, and a revoked guest session. The repeat quarantine must preserve all evidence and leave the source intact.
 
 Rollback · stop the disposable rehearsal and revert its script changes. The fixture has no application migration or external target. The production recovery plan, protected backups, asset restoration, post-snapshot reconciliation, RPO and RTO remain independent gates.
+
+## Restoring private proposal decisions
+
+Use the isolated recovery rehearsal with migrations 040 and 041. The synthetic owner approves a G19 edition through the existing presentation before the archive. The source owner then withdraws approval and removes the link. The source also records a separate withdrawal of contact consent and a suspended plan. Check the source independently after every restore.
+
+Before quarantine, compare every restored row and policy to the archive inventory. Check the proposal against its hotel path, site version and language, verify the offer currency and disclosure interval, require the scope and terms, and recompute the original total from the recorded setup and monthly amounts. The drill injects seven inconsistencies and requires each failed transaction to leave the restored inventory intact.
+
+A valid archive still predates the withdrawal. In the isolated target, keep the historical document, prevent the owner from reopening or changing it through the executor, and deny founder access to the timeline. Repeat quarantine and compare both inventories. Keep the target offline. Reconcile all later withdrawals, permissions, invitation rotations, protected files and operator evidence with the authoritative sources before any separately authorized recovery. Matching arithmetic cannot authenticate a proposal.
+
+Rollback by reverting the rehearsal changes together. No production restore, credentials, live records, recovery service levels or external backup validation are part of this test.
