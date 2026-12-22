@@ -101,15 +101,15 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  function ownerAccess(a,p){
   return scalar(a,'SELECT EXISTS (SELECT 1 '+ownerScope+') AS result',[requireId(p)]);
  }
- const orderCounts=`(SELECT jsonb_build_object(
+ const orderCounts=(period='')=>`(SELECT jsonb_build_object(
    'requested',count(*) filter(where status='requested'),
    'accepted',count(*) filter(where status='accepted'),
    'resolved',count(*) filter(where status in ('fulfilled','cancelled','declined')))
-   FROM atl_private.service_orders WHERE property_id=p.id AND org_id=p.org_id)`;
+   FROM atl_private.service_orders o WHERE property_id=p.id AND org_id=p.org_id ${period})`;
  async function ownerSnapshot(a,p,services=false){
   const result=await scalar(a,`SELECT jsonb_build_object(
    'propertyId',p.id,'currency',p.currency,'pulse',atl_private.synapse_pulse(p.id),
-   ${services===true?`'orderCounts',${orderCounts},'catalogue',coalesce((SELECT jsonb_agg(jsonb_build_object(
+   ${services===true?`'orderCounts',${orderCounts()},'catalogue',coalesce((SELECT jsonb_agg(jsonb_build_object(
     'name',c.name,'price',c.unit_price,'active',c.active) ORDER BY c.name,c.id)
     FROM (SELECT id,name,unit_price,active FROM atl_private.service_catalog
      WHERE property_id=p.id AND org_id=p.org_id ORDER BY name,id LIMIT 501) c),'[]'::jsonb),`:''}
@@ -176,15 +176,29 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  function serviceActive(a,p,i){if(typeof i.active!=='boolean')throw Error('Invalid active flag');return scalar(a,'SELECT atl_private.aurora_active($1::uuid,$2::uuid,$3::integer,$4::boolean) AS result',[requireId(p),requireId(i.serviceId),version(i.version),i.active])}
  function orderTransition(a,p,i){if(!['accepted','declined','fulfilled','cancelled'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.aurora_transition($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.orderId),version(i.version),i.status])}
  // Page after filtering. Resolved orders never displace pending work.
- async function serviceDesk(a,p,{queue,page}){
+ async function serviceDesk(a,p,input){
+  const {queue,page,day}=input;
+  if(Object.keys(input).some(k=>!['queue','page','day'].includes(k))||typeof queue!=='string')throw Error('Invalid order filter');
+  const daily=day!==undefined;
+  // Use consecutive local midnights. A calendar day need not last 24 hours.
+  const period=daily?`AND o.created_at >= (p.day::timestamp AT TIME ZONE p.timezone)
+   AND o.created_at < ((p.day+1)::timestamp AT TIME ZONE p.timezone)`:'';
+  const args=[requireId(p)];
   const states={open:['requested','accepted'],requested:['requested'],accepted:['accepted'],resolved:['fulfilled','cancelled','declined']};
   if(!Object.hasOwn(states,queue))throw Error('Invalid order queue');
   const direction=queue==='resolved'?'DESC':'ASC';
   const size=12,offset=(bounded(page,1,99999999)-1)*size;
+  args.push(states[queue],size,offset);
+  if(daily)args.push(day==='today'?null:date(day));
   const result=await scalar(a,`SELECT jsonb_build_object(
    'name',p.name,'currency',p.currency,'timezone',p.timezone,
+   ${daily?`'day',p.day,'summary',coalesce((SELECT jsonb_agg(to_jsonb(g) ORDER BY g.currency,g.status)
+    FROM (SELECT o.currency,o.status,count(*) AS orders,sum(o.quantity) AS units,
+      sum(o.quantity*o.unit_price)::text AS amount
+     FROM atl_private.service_orders o WHERE o.property_id=p.id AND o.org_id=p.org_id ${period}
+     GROUP BY o.currency,o.status) g),'[]'::jsonb),`:''}
    'manage',atl_private.has_role(p.org_id,p.id,array['owner','manager']),
-   'counts',${orderCounts},
+   'counts',${orderCounts(period)},
    'catalog',coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.name,c.id)
     FROM (SELECT id,name,category,active,unit_price,version FROM atl_private.service_catalog
      WHERE property_id=p.id AND org_id=p.org_id ORDER BY name,id LIMIT 500) c),'[]'::jsonb),
@@ -194,11 +208,12 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
      FROM atl_private.service_orders o
      LEFT JOIN atl_private.stays s ON s.id=o.stay_id AND s.property_id=o.property_id AND s.org_id=o.org_id
      LEFT JOIN atl_private.rooms r ON r.id=s.room_id AND r.property_id=s.property_id AND r.org_id=s.org_id
-     WHERE o.property_id=p.id AND o.org_id=p.org_id AND o.status=ANY($2::text[])
+     WHERE o.property_id=p.id AND o.org_id=p.org_id AND o.status=ANY($2::text[]) ${period}
      ORDER BY o.created_at ${direction},o.id LIMIT $3 OFFSET $4) item),'[]'::jsonb)
-   ) AS result FROM atl_private.properties p
-   WHERE p.id=$1::uuid AND atl_private.has_role(p.org_id,p.id,array['owner','manager','reception'])`,
-   [requireId(p),states[queue],size,offset]);
+   ) AS result FROM (SELECT id,org_id,name,currency,timezone
+    ${daily?',coalesce($5::date,(statement_timestamp() AT TIME ZONE timezone)::date) AS day':''}
+    FROM atl_private.properties WHERE id=$1::uuid
+    AND atl_private.has_role(org_id,id,${daily?"array['owner','manager']":"array['owner','manager','reception']"})) p`,args);
   if(!result)throw Error('Access denied');
   return {...result,queue,page,size};
  }

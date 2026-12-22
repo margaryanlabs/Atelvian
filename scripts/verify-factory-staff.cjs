@@ -571,6 +571,44 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
    assert.equal(await front.locator('#orders article').count(),0);
    await daily.goto(overview);
    assert.match(await daily.innerText('[aria-label="Open guest orders"]'),/Awaiting fulfillment · 0/);
+   await daily.locator('a[href$="services?day=today"]').click();
+   await daily.waitForSelector('#daily');
+   for(const person of [reception,other,worker])assert.equal((await person.page.request.get(services+'?day=today')).status(),403);
+   assert.equal((await manager.page.request.get(services+'?day=today')).status(),200);
+   assert.equal((await daily.request.get(services+'?day=2026-02-29')).status(),400);
+   const date='2024-03-31';
+   // Give this fixture a fixed, isolated local calendar day. The second
+   // midnight must be excluded and currency totals must stay independent.
+   sql(`insert into atl_private.service_orders
+     (org_id,property_id,stay_id,service_id,request_key,quantity,unit_price,currency,status,service_name,created_at)
+    select o.org_id,o.property_id,o.stay_id,o.service_id,'calendar-'||n,2,123,
+      case when n=1 then 'EUR' else 'USD' end,'fulfilled','Morning service '||n,
+      (date '${date}'+case when n=15 then interval '1 day' else (n-1)*interval '1 minute' end) at time zone p.timezone
+    from (select * from atl_private.service_orders where stay_id='${stayId}' limit 1) o
+    join atl_private.properties p on p.id=o.property_id cross join generate_series(1,15) n`);
+   const ledger=await call('commerce.desk',{queue:'resolved',day:date,page:1});
+   assert.equal(ledger.counts.resolved,14);
+   assert.deepEqual(ledger.summary,[
+    {currency:'EUR',status:'fulfilled',orders:1,units:2,amount:'246'},
+    {currency:'USD',status:'fulfilled',orders:13,units:26,amount:'3198'}
+   ]);
+   assert.doesNotMatch(JSON.stringify(ledger),/request_key|stay_id|org_id|calendar-/);
+   await daily.fill('#daily [name=day]',date);
+   await daily.getByRole('button',{name:'Review date'}).click();
+   await daily.waitForURL(services+'?day='+date);
+   assert.match(await daily.innerText('#daily'),/EUR 2.46/);
+   assert.match(await daily.innerText('#daily'),/USD 31.98/);
+   await viewport(daily,output,'.desk nav[aria-label="Service desk"]').capture('daily-review');
+   await daily.locator('#daily article a').first().click();
+   await daily.waitForURL(services+'?day='+date+'&queue=resolved');
+   await daily.locator('a[href$="page=2"]').click();
+   await daily.waitForURL(services+'?day='+date+'&queue=resolved&page=2');
+   assert.equal(await daily.locator('#orders article').count(),2);
+   assert.match(await daily.innerText('#orders'),/Morning service 1\b/);
+   assert.doesNotMatch(await daily.innerText('#orders'),/Morning service 15/);
+   await daily.goto(services+'?day=2024-04-02');
+   assert.match(await daily.innerText('#daily'),/No orders placed/);
+   console.log('PASS · day boundaries, two currencies, management scope, daily queue pages and empty dates');
    await daily.close();
    console.log('PASS · 517 orders, oldest open work, second page, owner totals, staff filtering and fulfillment');
   }

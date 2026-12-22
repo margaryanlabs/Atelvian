@@ -71,32 +71,55 @@ export function guestServices(catalog,orders,csrf){
 
 const queues={open:'Open',requested:'New',accepted:'Accepted',resolved:'Resolved'};
 export function orderSelection(params){
+ const day=params.get('day');
+ if(day!==null&&day!=='today'&&(!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day))return null;
  const queue=params.get('queue')??'open',n=params.get('page')??'1';
- if([...params.keys()].some(k=>!['queue','page'].includes(k)||params.getAll(k).length!==1)||
+ if([...params.keys()].some(k=>!['queue','page','day'].includes(k)||params.getAll(k).length!==1)||
   !Object.hasOwn(queues,queue)||!/^[1-9]\d{0,7}$/.test(n))return null;
- return {queue,page:Number(n)};
+ return {queue,page:Number(n),...(day?{day}:{})};
 }
-export function orderURL(path,queue,n=1){
+export function orderURL(path,queue,n=1,day){
  const params=new URLSearchParams();
+ if(day)params.set('day',day);
  if(queue!=='open')params.set('queue',queue);
  if(n!==1)params.set('page',String(n));
  return path+(params.size?'?'+params:'');
 }
 
+function dayReview(path,board){
+ if(!board.manage)return '';
+ if(!board.day)return link(orderURL(path,'open',1,'today'),'Review today’s orders');
+ const rows=board.summary.map(r=>{
+  const state=labels[r.status];
+  const target=Object.hasOwn(decisions,r.status)?r.status:'resolved';
+  return `<article class="unity-panel"><p class="ga-kicker">${e(state)}</p>
+   <h3>${ownerMoney(Number(r.amount),r.currency)}</h3>
+   <p>${r.orders} ${r.orders===1?'order':'orders'} · ${r.units} ${r.units===1?'unit':'units'}</p>
+   ${link(orderURL(path,target,1,board.day),'View '+queues[target].toLowerCase()+' orders')}</article>`;
+ }).join('');
+ return `<section id="daily"><h2>Orders placed on ${e(board.day)}</h2>
+  <p>Current status by order date in ${e(board.timezone)}. Amounts use the original order prices. Payment and revenue are tracked separately.</p>
+  <form method="get" action="${e(path)}"><label>Order date<input type="date" name="day" value="${e(board.day)}" required></label>
+  <button class="ga-button">Review date</button></form>
+  <div class="room-tools">${link(orderURL(path,'open',1,'today'),'Today')}${link(path,'All dates')}</div>
+  <div class="unity-grid">${rows||'<p>No orders placed on this date.</p>'}</div></section>`;
+}
+
 export function serviceDesk(p,board,csrf){
  const {catalog,orders,counts,queue,page:n,size}=board;
  const path='/team/'+p+'/services';
+ const url=(key=queue,num=1)=>orderURL(path,key,num,board.day);
  const totals={...counts,open:counts.requested+counts.accepted};
  const pages=Math.max(1,Math.ceil(totals[queue]/size));
  const nav=Object.entries(queues).map(([key,title])=>
-  `<a href="${e(orderURL(path,key))}"${key===queue?' aria-current="page"':''}>${title} · ${totals[key]}</a>`).join('');
+  `<a href="${e(url(key))}"${key===queue?' aria-current="page"':''}>${title} · ${totals[key]}</a>`).join('');
  const time=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:board.timezone});
  const cards=orders.map(q=>{
   const active=!!q.room;
   const buttons=Object.entries(decisions[q.status]??{}).filter(([state])=>active||state!=='accepted')
    .map(([status,label])=>{
     const prior=!active&&status==='fulfilled';
-    return form(orderURL(path,queue),csrf,'decide',{orderId:q.id,version:q.version,status},prior?'Record prior fulfillment':label,
+    return form(url(),csrf,'decide',{orderId:q.id,version:q.version,status},prior?'Record prior fulfillment':label,
      confirm(status==='fulfilled'?'I verified this service was already provided.':'Confirm '+label.toLowerCase()));
    }).join('');
   return `<article class="unity-panel">${receipt(q)}
@@ -104,9 +127,9 @@ export function serviceDesk(p,board,csrf){
    <p>${active?'Room '+e(q.room):'Stay closed · do not dispatch. Review records with reception.'}</p>${buttons}</article>`;
  }).join('');
  const pager=pages===1&&n===1?'':`<nav aria-label="Order pages">
-  ${n>1?link(orderURL(path,queue,Math.min(pages,n-1)),'Previous'):''}
+  ${n>1?link(url(queue,Math.min(pages,n-1)),'Previous'):''}
   ${n>pages?'This page is no longer available.':'Page '+n+' of '+pages}
-  ${n<pages?link(orderURL(path,queue,n+1),'Next'):''}</nav>`;
+  ${n<pages?link(url(queue,n+1),'Next'):''}</nav>`;
  const editor=board.manage?form(path,csrf,'create',{},'Add service',
   `<label>Service name<input name="name" maxlength="100" required></label>
   <label>Category<select name="category">${Object.entries(categories).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>
@@ -120,8 +143,9 @@ export function serviceDesk(p,board,csrf){
   <h3>${e(x.name)}</h3><p>${ownerMoney(x.unit_price,board.currency)}</p>
   ${board.manage?priceEditor(x)+form(path,csrf,'visibility',{serviceId:x.id,version:x.version,active:x.active?'no':'yes'},x.active?'Hide service':'Offer service',confirm('Change availability for new orders.')):''}</article>`).join('');
  return page('Service desk',`<div class="stay-layout desk reception"><p class="ga-kicker">${e(board.name)}</p><h1>Service orders</h1>
+  ${dayReview(path,board)}
   <nav aria-label="Service desk">${nav}</nav>
-  <div class="room-tools">${link('/team/'+p,'Service queue')}${link(orderURL(path,queue,n),'Refresh orders')}${link('#catalog','Catalogue')}</div>
+  <div class="room-tools">${link('/team/'+p,'Service queue')}${link(url(queue,n),'Refresh orders')}${link('#catalog','Catalogue')}</div>
   <p>${queue==='resolved'?'Newest first':'Oldest first'} · Hotel time · ${e(board.timezone)}. Verify arrangements and privacy with the guest. These decisions do not change checkout, authorize entry or record payment.</p>
   <h2>${queues[queue]} orders</h2><div class="unity-grid" id="orders">${cards||'<p>No orders on this page.</p>'}</div>${pager}
   <section id="catalog"><h2>Catalogue</h2><p>Up to 500 services. Hiding a service keeps existing orders intact.</p>

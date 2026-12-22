@@ -125,3 +125,31 @@ test('resolved service history is read-only, oldest open work and empty stale pa
  assert.match(empty,/page is no longer available/);
  assert.match(empty,/Previous/);
 });
+
+test('hotel-local order dates stay pinned across queues, pages and confirmed decisions',()=>{
+ const read=q=>orderSelection(new URLSearchParams(q));
+ assert.deepEqual(read('day=today'),{queue:'open',page:1,day:'today'});
+ const day='2024-02-29';
+ assert.deepEqual(read('day='+day+'&queue=accepted&page=2'),{queue:'accepted',page:2,day});
+ for(const key of ['','2025-02-29','2024-02-30','0000-01-01','yesterday','2024-02-02T00:00Z','today&day=today'])
+  assert.equal(read('day='+key),null);
+ const order={id:serviceId,status:'accepted',service_name:'Cake',room:'204',unit_price:100,currency:'EUR',quantity:2,created_at:'2024-02-29T12:00Z',version:2};
+ const model={day,manage:true,orders:[order],catalog:[],name:'House',timezone:'Asia/Tbilisi',counts:{requested:0,accepted:13,resolved:2},
+  page:1,size:12,queue:'accepted',summary:[{currency:'EUR',status:'accepted',orders:13,units:26,amount:'2600'},
+   {currency:'USD',status:'declined',orders:2,units:2,amount:'650'}]};
+ const html=serviceDesk(serviceId,model,'csrf');
+ assert.match(html,/EUR 26.00/);
+ assert.match(html,/USD 6.50/);
+ assert.match(html,/day=2024-02-29&amp;queue=accepted&amp;page=2/);
+ assert.match(html,/action="[^"]+day=2024-02-29&amp;queue=accepted"/);
+ assert.match(html,/day=2024-02-29&amp;queue=resolved/);
+ assert.doesNotMatch(serviceDesk(serviceId,{...model,manage:false},'csrf'),/EUR 26.00|USD 6.50|Review date/);
+});
+
+test('daily management snapshots reject role and timezone overrides before connecting',async()=>{
+ const {createPostgresAdapter}=await import('../src/postgres-adapter.mjs');
+ const adapter=createPostgresAdapter({connect(){assert.fail('unexpected query')}});
+ for(const patch of [{day:'2024-04-31'},{day:null},{queue:['open']},{timezone:'UTC'},{role:'owner'},{day:'today',page:0}]){
+  await assert.rejects(adapter.serviceDesk({userId:serviceId},requestKey,{queue:'open',page:1,...patch}),/Invalid/);
+ }
+});
