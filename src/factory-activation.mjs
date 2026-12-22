@@ -5,6 +5,8 @@ import {prepareQualityReview} from './factory-quality-review.mjs';
 import {proposalBrief} from './factory-proposal.mjs';
 
 export const activationURL=(base,version,checks=false)=>base+'/activation?version='+version+(checks?'&view=checks':'');
+export const decisionURL=(base,version,status)=>base+'/publishing?version='+version+
+ (['pending','approved'].includes(status)?'&view=proposal':'');
 const check=ok=>{if(!ok)throw Error('Activation unavailable')};
 const stamp=value=>digest(JSON.stringify(value));
 const time=t=>Number.isSafeInteger(t)&&t>0&&t<=8640000000000000;
@@ -42,7 +44,7 @@ export function planStatus(b,rooms,now){
   eligible:effective.length>0&&rooms<=roomLimit&&['active','trial'].includes(state)};
 }
 
-export function activationBrief({hotel,draft,profile,billing,offer,observations},now){
+export function activationBrief({hotel,draft,profile,billing,offer,observations,decision},now){
  const {id,dna}=hotel;
  check(id&&draft.propertyId===id&&profile?.state==='active'&&profile.propertyId===id&&profile.expires>now);
  const quality=prepareQualityReview(hotel,draft,profile);
@@ -60,12 +62,21 @@ export function activationBrief({hotel,draft,profile,billing,offer,observations}
   ['Media reviewed',observations?.results?.rights?.result==='pass','rights'],
   ['Plan covers this hotel',plan.eligible,'plan']
  ];
+ const status=decision?.status;
+ if(decision){
+  const task={pending:'Review the linked proposal',removed:'Proposal link removed',withdrawn:'Proposal approval withdrawn',
+   suspended:'Proposal access suspended',approved:'Owner approved the linked proposal'};
+  check(Object.hasOwn(task,status));
+  if(status==='approved')check(priced&&time(decision.at)&&decision.at>=proposal.offer.approvedAt&&decision.at<=now&&
+   time(decision.deadline)&&decision.deadline>now&&/^[a-f0-9]{64}$/.test(decision.binding));
+  checks.push([task[status],status==='approved','decision']);
+ }
  // A new entitlement version, draft, profile, invitation or offer needs
  // independent evidence. No release or entitlement can be written from it.
  const template=checks.every(([,ok])=>ok)?{
   kind:'private-activation',schemaVersion:2,propertyId:id,version:draft.version,
-  scope:stamp(['activation-review-v2',scope,proposal.lang,proposal.offer,observations]),
-  expiresAt:Math.min(profile.expires,plan.expires,proposal.offer.expiresAt),
+  scope:stamp(['activation-review-v2',scope,proposal.lang,proposal.offer,observations,...(decision?[decision.binding]:[])]),
+  expiresAt:Math.min(profile.expires,plan.expires,proposal.offer.expiresAt,decision?.deadline??Infinity),
   checks:Object.fromEntries([...Object.keys(labels),...plan.features].map(key=>[key,{approved:false,checkedAt:null,evidence:''}]))
  }:null;
  // The operator transcribes agreed terms independently. A matching name or
@@ -75,7 +86,7 @@ export function activationBrief({hotel,draft,profile,billing,offer,observations}
   Object.assign(template.checks.planFit,{plan:null,modules:null});
  }
  const quote=priced?proposal.offer:null;
- return {quote,base:proposal.base,version:draft.version,name:dna.name,city:dna.city,zone:dna.timezone,lang,
+ return {quote,...(decision?{decision:status,decisionAt:decision.at}:{}),base:proposal.base,version:draft.version,name:dna.name,city:dna.city,zone:dna.timezone,lang,
   collection:proposal.collection,rooms:dna.roomCount,plan,checks,template,enroll,scope,expires:profile.expires};
 }
 
@@ -91,7 +102,7 @@ export function activationEvidence(v,record,now){
    r.currency===v.quote.currency&&r.setup===v.quote.setup&&r.monthly===v.quote.monthly;
   if(k==='planFit')matches=!!r&&r.checkedAt>=v.quote.approvedAt&&r.plan===v.plan.plan&&
    Array.isArray(r.modules)&&r.modules.length===v.plan.features.length&&v.plan.features.every(f=>r.modules.includes(f));
-  return [labels[k]??modules[k]+' test',matches&&r?.approved===true&&time(r.checkedAt)&&r.checkedAt<=now&&
+  return [labels[k]??modules[k]+' test',matches&&r?.approved===true&&time(r.checkedAt)&&r.checkedAt<=now&&(!v.decisionAt||r.checkedAt>=v.decisionAt)&&
    typeof r.evidence==='string'&&r.evidence.trim().length>0&&r.evidence.length<=240&&!/[\x00-\x1f\x7f]/.test(r.evidence),k];
  });
  return {rows,complete:!!bound&&rows.every(([,ok])=>ok),invalid:record!==undefined&&!bound};

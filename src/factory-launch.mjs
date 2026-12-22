@@ -80,12 +80,12 @@ function serviceCoverage(review){
   outside:count('No approval in this language'),prices:count('Price differs')+count('Currency differs')};
 }
 
-export async function launchReview(v,profiles,call,servicePilot=false){
+export async function launchReview(v,profiles,call,servicePilot=false,inspectDecision){
  const preview=discoveryPreview(v);
  if(!preview||v.ctx.informationOnly)return {preview};
  try{
   const {hotel,draft,profile}=v.ctx;
-  const {brief,record,now,validUntil}=await readActivation(hotel,draft,profile,profiles,call);
+  const {brief,record,now,validUntil}=await readActivation(hotel,draft,profile,profiles,call,inspectDecision);
   const evidence=activationEvidence(brief,record,now);
   let operations;
   if(brief.plan.features.includes('operations')){

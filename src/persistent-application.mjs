@@ -114,5 +114,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   return await actions[action](actor,propertyId,input)
  }
  const ownerHandoff=async(raw,p,decision,state,recheck)=>foundation.handoff(await vault.resolveStaff(raw),p,decision,state,recheck);
- return Object.freeze({settingsEnabled,...(inboxEnabled?{ownerHandoff}:{}),inboxEnabled,timingEnabled,accessEnabled,execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,redeemPairing:vault.redeemPairing,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
+ // Disabling the inbox must not make historical withdrawals disappear.
+ const inspectProposal=(raw,p,state)=>ownerHandoff(raw,p,{},inboxEnabled?state:null);
+ return Object.freeze({inspectProposal,settingsEnabled,...(inboxEnabled?{ownerHandoff}:{}),inboxEnabled,timingEnabled,accessEnabled,execute,resolveStaff:vault.resolveStaff,issueVerifiedActor:vault.issueVerifiedActor,revokeSession:vault.revokeStaff,redeemPairing:vault.redeemPairing,resolveGuest:vault.resolveGuest,mode:'persistent_candidate'})
 }

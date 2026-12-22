@@ -1,5 +1,5 @@
 import {readFile} from 'node:fs/promises';
-import {activationURL,modules} from './factory-activation.mjs';
+import {activationURL,modules,decisionURL} from './factory-activation.mjs';
 import {ownerURL} from './factory-owner.mjs';
 import {qualityURL} from './factory-quality.mjs';
 import {proposalURL} from './factory-proposal.mjs';
@@ -65,6 +65,12 @@ function review(v,proof){
  return `<section class="heading"><p class="eyebrow">${e(v.name)} · V${v.version}</p><h1>Activation checks</h1>
  <p class="intro">${proof.complete?'All listed checks have current evidence. A separate decision is required to open services.':
  'Review the hotel records first. The operator verifies the agreement, price, contact details, media rights and module coverage.'}</p></section>
+ ${v.decision?`<section class="notice"><h2>${e(v.checks.find(row=>row[2]==='decision')[0])}</h2>
+ <p>${v.decision==='approved'?'The operator must verify this edition independently after owner approval.':
+  v.decision==='pending'?'The owner must review the exact edition before the operator can confirm activation checks.':
+  'Commercial onboarding is paused. Check owner permissions and the presentation link before resuming.'}</p>
+ ${link(decisionURL(v.base,v.version,v.decision),v.decision==='approved'?'Open approved proposal':
+  v.decision==='pending'?'Review and approve proposal':'Review publishing')}</section>`:''}
  ${comparison(v)}
  <div class="split checks"><section><h2>Hotel records</h2>${ledger(v.checks)}
  <div class="actions">${link(qualityURL(v.base,v.version),'Quality review')}${link(proposalURL(v.base,v.version,{lang:v.lang}),'Hotel proposal')}</div></section>

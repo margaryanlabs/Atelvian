@@ -6,7 +6,7 @@ import {handoffDecision,handoffState,proposalDecision} from './presentation-hand
 import {publishingURL,releasePage} from './factory-release.mjs';
 import {renderPublishing} from './factory-publishing-view.mjs';
 
-export async function publishingRequest({id,call,actor,teamEnabled=false,accessEnabled=false,handoff,inquiry,profiles,store,params,form,csrf,res,send,failure,redirect}){
+export async function publishingRequest({id,call,actor,inspectDecision,teamEnabled=false,accessEnabled=false,handoff,inquiry,profiles,store,params,form,csrf,res,send,failure,redirect}){
  if(!store?.enabled(id))return failure(403,'Publishing unavailable.');
  const authorize=async propertyId=>{
   if(propertyId!==id||await call('owner.access',id)!==true)throw Error('Owner access required');
@@ -53,7 +53,7 @@ export async function publishingRequest({id,call,actor,teamEnabled=false,accessE
   const stamp=v.stamp;
   try{
    const servicePilot=accessEnabled&&teamEnabled&&store.reservationDesk?.(id)===true;
-   const review=await launchReview(v,profiles,call,servicePilot);
+   const review=await launchReview(v,profiles,call,servicePilot,inspectDecision);
    // A second check catches changes while commercial evidence was loading.
    v=await store.inspect(id,authorize);
    if(v.stamp!==stamp||v.version!==Number(params.get('version'))||review.preview&&!v.release)return closed();
