@@ -7,7 +7,7 @@ export const queues=Object.freeze({
 
 // Resolve the last decision before filtering revocations. The limited history
 // shown on a receipt cannot stand in for a check of the exact approval.
-const channelFacts=`SELECT a.channel,a.sequence,o.sent,o.delivered,o.response
+export const channelFacts=`SELECT a.channel,a.sequence,o.sent,o.delivered,o.response
  FROM (
   SELECT DISTINCT ON (channel) channel,sequence,decision
   FROM atl_private.presentation_replies
@@ -20,6 +20,13 @@ const channelFacts=`SELECT a.channel,a.sequence,o.sent,o.delivered,o.response
   FROM atl_private.reply_outcomes
   WHERE request_id=c.request_id AND revision=c.revision AND channel=a.channel AND sequence=a.sequence
  ) o WHERE a.decision='approve'`;
+
+export const missingOutcome='f.sent IS NOT NULL AND (f.delivered IS NULL OR f.response IS NULL)';
+export const ownerDeadlines=Object.freeze({
+ due:"d.removed_at IS NULL AND d.deadline>statement_timestamp() AND d.deadline<=statement_timestamp()+interval '48 hours'",
+ expired:'d.removed_at IS NULL AND d.deadline<=statement_timestamp()',
+ removed:'d.removed_at IS NOT NULL'
+});
 
 // The normalized key never leaves the commercial executor. Group before paging,
 // keeping each receipt, consent record, goal and transition independent.
@@ -49,7 +56,7 @@ const query=`WITH source AS MATERIALIZED (
  LEFT JOIN LATERAL (
   SELECT jsonb_agg(f ORDER BY f.channel) AS incomplete
   FROM (${channelFacts}) f
-  WHERE $2='evidence' AND f.sent IS NOT NULL AND (f.delivered IS NULL OR f.response IS NULL)
+  WHERE $2='evidence' AND ${missingOutcome}
  ) g ON $2='evidence'
  WHERE CASE WHEN $1::uuid IS NOT NULL THEN EXISTS(
   SELECT 1 FROM source s WHERE s.request_id=$1 AND (r.hotel_key,r.mailbox)=(s.hotel_key,s.mailbox))
@@ -60,10 +67,9 @@ const query=`WITH source AS MATERIALIZED (
   r.state='qualified' AND c.method<>'retracted' AND c.country<>'AM' AND NOT atl_private.contact_held(r.request_id)
   AND CASE $2
   WHEN 'evidence' THEN g.incomplete IS NOT NULL
-  WHEN 'due' THEN d.removed_at IS NULL AND d.deadline>statement_timestamp()
-    AND d.deadline<=statement_timestamp()+interval '48 hours'
-  WHEN 'expired' THEN d.removed_at IS NULL AND d.deadline<=statement_timestamp()
-  WHEN 'removed' THEN d.removed_at IS NOT NULL
+  WHEN 'due' THEN ${ownerDeadlines.due}
+  WHEN 'expired' THEN ${ownerDeadlines.expired}
+  WHEN 'removed' THEN ${ownerDeadlines.removed}
   WHEN 'followup' THEN d.deadline IS NULL AND EXISTS (
    SELECT 1 FROM atl_private.reply_outcomes o WHERE o.request_id=r.request_id AND o.revision=c.revision AND kind='response'
   )
