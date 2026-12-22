@@ -411,6 +411,60 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
   await own.reload();
   assert.equal(await own.locator('.job').count(),0);
   console.log('PASS · hotel-time visit, desk confirmation, worker acceptance, early entry guard and guest cancellation');
+  const services=team+'/services',menu=stay+'?view=services';
+  for(const person of [worker,technician,other])assert.equal((await person.page.request.get(services)).status(),403);
+  await page.goto(services);
+  await page.fill('[name=name]','Breakfast basket');
+  await page.fill('[name=price]','12.50');
+  await apply(page,'create');
+  await page.waitForURL(services+'#catalog');
+  await guest.goto(stay);
+  await guest.locator('a[href="/stay?view=services"]').click();
+  await guest.waitForURL(menu);
+  await guestSnap.capture('service-menu');
+  await guest.selectOption('select[name=quantity]','2');
+  const order=action(guest,'order');
+  await order.locator('[name=confirm]').check();
+  const payload=await order.evaluate(form=>Object.fromEntries(new FormData(form)));
+  const replay=form=>guest.request.post(menu,{form,headers:{Origin:origin},maxRedirects:0});
+  assert.equal((await replay({...payload,unitPrice:'1'})).status(),409);
+  await submit(guest,order.locator('button'));
+  await guest.waitForURL(menu+'#orders');
+  assert.equal((await replay(payload)).status(),303);
+  assert.equal((await replay({...payload,quantity:'1'})).status(),409);
+  assert.equal((await guestCall('guest.orders')).length,1);
+  assert.match(await guest.innerText('#orders'),/25\.00/);
+  await front.goto(services);
+  assert.equal(await action(front,'create').count(),0);
+  await viewport(front,output,'.desk nav').capture('service-desk');
+  const decide=async status=>{
+   const form=front.locator('form').filter({has:front.locator('input[name=status][value='+status+']')});
+   await form.locator('[name=confirm]').check();
+   await submit(front,form.locator('button'));
+  };
+  await decide('accepted');
+  await guest.reload();
+  assert.match(await guest.innerText('#orders'),/Accepted/i);
+  await decide('fulfilled');
+  await guest.reload();
+  assert.match(await guest.innerText('#orders'),/Fulfilled/i);
+  for(const final of ['declined','cancelled']){
+   await apply(guest,'order');
+   await guest.waitForURL(menu+'#orders');
+   await front.goto(services);
+   if(final==='cancelled')await decide('accepted');
+   await decide(final);
+   await guest.reload();
+   assert.match(await guest.innerText('#orders'),new RegExp(final,'i'));
+  }
+  await apply(page,'visibility');
+  await guest.reload();
+  assert.match(await guest.innerText('#orders'),/Fulfilled/i);
+  assert.equal(await action(guest,'order').count(),0);
+  assert.equal((await replay({...payload,requestKey:require('node:crypto').randomUUID()})).status(),409);
+  const persisted=await reopen().execute(pass.token,{action:'guest.orders'});
+  assert.deepEqual(persisted.map(q=>q.status).sort(),['cancelled','declined','fulfilled']);
+  console.log('PASS · private catalogue, guest totals, tamper and replay, desk acceptance and fulfillment, withdrawal and restart');
   await application.revokeSession(alternate.session.token);
   console.log('PASS · recovery, shift handoff, worker isolation, fresh acceptance and PULSE receipt');
  }
@@ -422,6 +476,7 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
  await front.getByText('No active guest access',{exact:true}).waitFor();
  assert.equal((await guest.request.get(origin+'/stay')).status(),403);
  assert.equal((await guest.request.get(info)).status(),403);
+ assert.equal((await guest.request.get(origin+'/stay?view=services')).status(),403);
  await guestContext.close();
  await page.close();
  console.log('PASS · G15 · staff preview, 5 states × '+snap.sizes.length+' sizes, scoped assignment, stale rejection, DND, execution, guest refresh, rating and revocation');

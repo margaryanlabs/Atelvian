@@ -29,7 +29,7 @@ function controls(t,path,csrf,form){
  return '';
 }
 
-export function renderStaff(v,{csrf,form,studioAccess=false,teamEnabled=false,deskEnabled=false}={}){
+export function renderStaff(v,{csrf,form,studioAccess=false,teamEnabled=false,deskEnabled=false,servicesEnabled=false}={}){
  const {propertyId:id,preview,management,kind,queue}=v;
  const base='/studio/project/'+id;
  const url=patch=>staffURL(id,{...v,page:1,...patch});
@@ -61,7 +61,7 @@ export function renderStaff(v,{csrf,form,studioAccess=false,teamEnabled=false,de
  <body class="${v.collection} ${management?'coordination':'personal'}"><a class="skip" href="#tasks">Skip to tasks</a>
  <header>${link(preview?base:'/team',preview?'← Studio':'← Your team')}<span>${preview?'Private preview · V'+v.version:'ATELVIAN · Staff'}</span></header>
  <main><div class="heading"><div><p class="eyebrow">${scope}</p><h1>${e(v.name)}</h1></div>
- <div class="tools">${switcher}${!preview&&management&&deskEnabled?link('/team/'+id+'/reservations','Reservation desk')+link('/team/'+id+'/rooms','Rooms and arrivals'):''}${!preview&&management&&studioAccess?link('/team/'+id+'/concierge','Guest answers'):''}${link(current,'Refresh')}</div></div>
+ <div class="tools">${switcher}${!preview&&management&&servicesEnabled?link('/team/'+id+'/services','Service orders'):''}${!preview&&management&&deskEnabled?link('/team/'+id+'/reservations','Reservation desk')+link('/team/'+id+'/rooms','Rooms and arrivals'):''}${!preview&&management&&studioAccess?link('/team/'+id+'/concierge','Guest answers'):''}${link(current,'Refresh')}</div></div>
  <p class="context">${preview?'Read only. Assignments are managed in the team workspace.':management?'Service requests across this property.':'Only your assigned tasks appear here.'} ${v.limited?'Showing up to 500 authorized tasks, oldest open work first. ':''}Refresh for updates.</p>
  <nav class="queue-nav" aria-label="Task status">${group}</nav>
  <nav class="services" aria-label="Service type">${services}</nav>

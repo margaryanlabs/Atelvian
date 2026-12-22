@@ -1,3 +1,4 @@
+import {guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
 import {bootstrap,stayPolicy} from './stay-pwa.mjs';
 import {e,isId,hidden,form,link,page,version,ref} from './unity-html.mjs';
 import {roomView,roomAction,deskPageSize as pageSize} from './reception.mjs';
@@ -47,7 +48,7 @@ function answerAction(f){
  }
  throw Error('Invalid answer form');
 }
-export function renderStay(data,csrf,question=null,result=null){
+export function renderStay(data,csrf,question=null,result=null,services=false){
  const {room,requests}=data;
  const live=requests.filter(t=>['requested','assigned','accepted','in_progress'].includes(t.status));
  const care=Object.entries(kinds).map(([kind,name])=>{
@@ -93,7 +94,7 @@ export function renderStay(data,csrf,question=null,result=null){
  return page('Your stay',`<div class="stay-layout"><header class="stay-card" id="card"><p class="ga-kicker">Digital guest card</p><h1>Room ${e(room.label)}</h1>
  <p role="status" tabindex="-1" hidden id="stay-connection"></p><script type="module">${bootstrap}</script>
  <p>${room.dnd?'Do not disturb':'Privacy mode is off'} · ${live.length} active request${live.length===1?'':'s'}</p>
- <nav aria-label="Your stay"><a aria-current="page" href="#card">Card</a><a href="#inbox">Inbox (${unread.length})</a><a href="#live">Live</a><a href="#care">Care</a><a href="#personal">Personal</a><a href="#concierge">Concierge</a></nav></header>
+ <nav aria-label="Your stay"><a aria-current="page" href="#card">Card</a><a href="#inbox">Inbox (${unread.length})</a><a href="#live">Live</a><a href="#care">Care</a><a href="#personal">Personal</a><a href="#concierge">Concierge</a>${services?'<a href="/stay?view=services">Hotel services</a>':''}</nav></header>
  <section id="inbox" class="unity-panel"><p class="ga-kicker">PULSE</p><h2>Service updates</h2>
  ${inbox||'<p>No unread updates.</p>'}<p>Latest status per request for this stay. <a href="#live">View all requests</a></p></section>
  <section id="concierge" class="unity-panel"><p class="ga-kicker">Concierge</p><h2>Ask your hotel</h2>
@@ -185,7 +186,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
   res.setHeader('Referrer-Policy','same-origin');
   const send=(status,body)=>{res.writeHead(status,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(body)};
   const fail=(status,copy)=>send(status,page('Private experience','<h1>'+e(copy)+'</h1><p>Return to your previous page and refresh to see the current state.</p>'));
-  const path=(req.url??'').split('?')[0],guest=path==='/stay',m=/^\/team\/([0-9a-f-]{36})(?:\/(concierge|reservations|rooms))?$/i.exec(path),p=m?.[1]?.toLowerCase()??null;
+  const path=(req.url??'').split('?')[0],guest=path==='/stay',m=/^\/team\/([0-9a-f-]{36})(?:\/(concierge|reservations|rooms|services))?$/i.exec(path),p=m?.[1]?.toLowerCase()??null;
   const rooms=m?.[2]?.toLowerCase()==='rooms',answers=m?.[2]?.toLowerCase()==='concierge',desk=m?.[2]?.toLowerCase()==='reservations';
   if(!guest&&path!=='/team'&&path!=='/team/staff.css'&&!isId(p))return fail(404,'Page not found.');
   if(req.headers.host!==u.host||req.headers['sec-fetch-site']==='cross-site')return fail(403,'Access unavailable.');
@@ -194,7 +195,19 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
   const call=(action,input={})=>application.execute(s.raw,{action,propertyId:guest?null:p,input});
   const params=new URL(req.url,origin).searchParams;
   if(guest)res.setHeader('Content-Security-Policy',stayPolicy);
-  const question=guest&&params.size?Object.fromEntries(params):null;
+  const services=guest?params.get('view')==='services':m?.[2]?.toLowerCase()==='services';
+  // Same private pilot and property allowlist as reception. Resolve the property
+  // from the active guest capability, never from a browser parameter.
+  let servicesEnabled=false;
+  if(application.accessEnabled===true&&factoryPublishing?.reservationDesk&&(guest||p)){
+   try{
+    const id=guest?(await application.resolveGuest(s.raw)).propertyId:p;
+    servicesEnabled=isId(id)&&factoryPublishing.reservationDesk(id)===true;
+   }catch{/* keep the optional menu closed */}
+  }
+  if(services&&!servicesEnabled)return fail(403,'Hotel services unavailable.');
+  if(services&&params.size!==(guest?1:0))return fail(400,'Invalid service view.');
+  const question=guest&&!services&&params.size?Object.fromEntries(params):null;
   if(question&&(req.method!=='GET'||params.size!==2||!validQuestion(question)))return fail(400,'Choose a topic and language.');
   if(answers&&params.size)return fail(400,'Invalid request.');
   const deskEnabled=!!p&&factoryPublishing?.reservationDesk?.(p)===true;
@@ -210,10 +223,14 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
     return res.end(staffCSS);
    }
    try{
+    if(services){
+     if(guest)return send(200,guestServices(await call('guest.catalog'),await call('guest.orders'),s.csrf));
+     return send(200,serviceDesk(p,await call('room.board'),await call('commerce.report'),s.csrf));
+    }
     if(guest){
      const data=await call('guest.view');
      const result=question?await call('guest.fact',question):null;
-     return send(200,renderStay(data,s.csrf,question,result));
+     return send(200,renderStay(data,s.csrf,question,result,servicesEnabled));
     }
     if(rooms){
      const html=roomView(path,p,await call('room.board'),params,s.csrf);
@@ -234,7 +251,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
      try{studioAccess=(await call('hotel.projects')).some(x=>x.id===p)}catch{/* optional project link */}
     }
     res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
-    return send(200,renderStaff(v,{csrf:s.csrf,form,studioAccess,deskEnabled}));
+    return send(200,renderStaff(v,{csrf:s.csrf,form,studioAccess,deskEnabled,servicesEnabled}));
    }catch{return fail(403,'Workspace unavailable.')}
   }
   if(req.method!=='POST'||(!guest&&!p))return fail(405,'Action unavailable.');
@@ -245,6 +262,12 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    const q=new URLSearchParams(Buffer.concat(chunks).toString('utf8')),keys=[...q.keys()];
    if(keys.length!==new Set(keys).size)return fail(400,'Invalid form.');
    const f=Object.fromEntries(q);if(f.csrf!==s.csrf)return fail(403,'Request not authorized.');
+   if(services){
+    const a=serviceAction(f,guest);
+    if(!await call(a.action,a.input))throw Error('Order not confirmed');
+    res.writeHead(303,{Location:guest?'/stay?view=services#orders':path+(f.action==='decide'?'':'#catalog')});
+    return res.end();
+   }
    if(rooms){
     const result=await roomAction(path,p,call,f,origin);
     if(result.html)return send(200,result.html);
@@ -273,6 +296,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    if(!result||typeof result!=='object')throw Error('Action not confirmed');
    res.writeHead(303,{Location:guest?(f.action==='read'?'/stay#inbox':['schedule','unschedule','recover'].includes(f.action)?'/stay#live':path):staffURL(p,selection)});res.end();
   }catch{
+   if(services)return send(409,page('Review orders','<h1>Check your orders</h1><p>Refresh before submitting another request. Check availability, quantity and current status.</p>'+link(guest?'/stay?view=services#orders':path,'Review orders'),guest));
    if(rooms)return send(409,page('Check room','<h1>Check the room</h1><p>Review the latest room, reservation and access status. Check the hotel limit, permissions and any open service before retrying.</p>'+link(path,'Return to rooms')));
    if(desk)return send(409,page('Check reservation','<h1>Check the reservation</h1><p>The request may have changed or the room may be unavailable. Review its current status before another decision.</p>'+link(path,'Return to reservation desk')));
    if(answers)return fail(409,'Refresh guest answers before trying again.');
