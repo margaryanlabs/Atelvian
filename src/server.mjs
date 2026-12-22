@@ -22,7 +22,10 @@ import {renderLanding,renderHotel} from './render.mjs';
 import {createOwnerExperience} from './owner-experience.mjs';
 import {renderComposerDemo} from './site-preview.mjs';
 import {studioThemeCSS} from './studio-theme-css.mjs';
-const css=(await readFile(new URL('../public/styles.css',import.meta.url),'utf8'))+'\n'+(await readFile(new URL('../public/ux-refinement.css',import.meta.url),'utf8'))+'\n'+studioThemeCSS();
+import {foundation,designSheet} from './editorial.mjs';
+import {editionData} from './private-collection/editions.mjs';
+const editorialCSS=[foundation,await designSheet('flagship')].join('\n');
+const css=(await readFile(new URL('../public/styles.css',import.meta.url),'utf8'))+'\n'+(await readFile(new URL('../public/ux-refinement.css',import.meta.url),'utf8'))+'\n'+studioThemeCSS()+'\n'+editorialCSS;
 export function createServer({application=null,imperial=null,leadIntake=null,privateStudio=null,unity=null,account=null,runtimeMode='development-preview'}={}) {
  if(!['development-preview','isolated-staging'].includes(runtimeMode))throw Error('Unsupported runtime mode');
  const ownerExperience=createOwnerExperience();
@@ -58,6 +61,11 @@ export function createServer({application=null,imperial=null,leadIntake=null,pri
   }));
   if(unity&&path==='/stay-icon.svg')return send(200,'image/svg+xml','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" fill="#142e29"/><path fill="#f5f1e8" fill-rule="evenodd" d="M25 103L61 24H66L103 103H88L78 80H43L33 103ZM47 71H74L60 40Z"/></svg>');
   if(path==='/health')return send(200,'application/json',JSON.stringify({status:'ok',mode:runtimeMode,...(runtimeMode==='isolated-staging'?{productionReady:false}: {})}));
+  // Same reviewed public artwork when the collection router isn't mounted.
+  if(path.startsWith('/private-collection/assets/studies/')){
+   const art=editionData(path.slice('/private-collection/assets/studies/'.length));
+   return art?send(200,'image/webp',art):send(404,'text/plain','Not found');
+  }
   if(path==='/styles.css')return send(200,'text/css; charset=utf-8',css);
   if(path==='/guest-entry')return send(200,'text/html; charset=utf-8',renderGuestEntry());
   if(path==='/brand-assets/local-entry-qr.svg'){try{const a=physicalSpecimen();res.setHeader('Content-Disposition','attachment; filename="'+a.filename+'"');return send(200,'image/svg+xml; charset=utf-8',a.svg)}catch{return send(503,'text/plain; charset=utf-8','QR verification unavailable')}}
