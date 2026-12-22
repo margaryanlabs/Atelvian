@@ -486,3 +486,7 @@ Open **Publishing → Checks** and follow the named observation. Reported issues
 When the website observations pass, an authorized owner with publishing enabled can return to release checks. All other gates and owner decisions still apply. Changing a record can invalidate the release scope. Revert this change to restore the original ordering and navigation. No migration.
 
 [Desktop](sovereign-05/quality/remaining-1440.jpg) · [Phone](sovereign-05/quality/remaining-390.jpg) · Synthetic Chromium examples.
+
+## Category photographs in the Design Library
+
+The current approved inventory indexes each room photo against its own category. The media reader checks inventory approval for category-only files and always checks the original photo grant and bytes. Existing independent image uses such as an approved cover retain their own scope. Review the selected room image in intake. Pending uploads do not substitute for reviewed profile files. Updating the effective profile projection can invalidate previous quality evidence, including for earlier designs. Review and stage again as necessary. See [room editions and recovery](ARCHITECT.md#room-and-gallery-editions).
