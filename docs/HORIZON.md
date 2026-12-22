@@ -20,3 +20,9 @@ On a regular private candidate, Launch review counts questions with a visible ap
 Saving suspends the earlier private release. Revoke it, obtain fresh page, quality and release checks, stage again and follow the question to verify its source. Visibility here means a section is present in a private candidate. Accuracy and external discovery require separate verification. The contacts-only edition remains separate. Roll back the guidance and editor version links together. Use the normal history and approvals to restore prior content.
 
 Synthetic Launch review at [390 px](sovereign-05/discovery-repairs/launch-390.jpg) and [1440 px](sovereign-05/discovery-repairs/launch-1440.jpg). Use the handoff and information pilots for isolated acceptance.
+
+## Open the supporting section
+
+Each source points to a visible profile section within the authenticated release. The section fragment contains only its type. Explicit placement replaces automatic detail, including when hidden. Journal uses the same targets for its register and directory. Neither a URL fragment nor a saved proof grants access. Changes to rendered HTML require fresh candidate evidence for affected sites. The information-only renderer stays separate.
+
+Run the handoff and information pilots with disposable fixtures. To roll back, revert the projection, section targets and launch links together and recheck the rendered candidate before staging.
