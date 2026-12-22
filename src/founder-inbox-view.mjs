@@ -131,7 +131,7 @@ export function renderInbox(data,{request,view='open',page=1,from},csrf){
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex,nofollow"><title>${title} · ATELVIAN</title>
  <link rel="stylesheet" href="/studio/inbox.css"></head><body>
- <header><span>ATELVIAN</span><a href="/studio/command">Founder Command</a><a href="/studio">← Hotel studio</a></header><main>
+ <header><span>ATELVIAN</span><a href="/studio/command">Founder Command</a><a href="/studio#portfolio">Hotel portfolio</a><a href="/studio">← Hotel studio</a></header><main>
  <p class="kicker">Founder workspace</p>
  ${back?`<a class="back-list" href="${e(resume(from))}">← ${lists[back.view]} · Page ${back.page}</a>`:''}<h1>${title}</h1>
  <p class="note">${matching?`${data.total} ${request?'qualified requests':data.total===1?'possible match':'possible matches'}. The hotel name, country and city agree across different email addresses. Check each request separately before taking action. Records and permissions stay separate.`:request?(data.total===1?'One presentation request. Status changes send no messages.':(page===1?'The selected request appears first. ':'')+'These requests share a hotel name and email address. Review each separately. Status changes send no messages.'):

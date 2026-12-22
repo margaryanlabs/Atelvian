@@ -146,8 +146,13 @@ export function renderCommand({at,requests:r,terms:t,contact:c,work},settings=fa
  <header><span>ATELVIAN</span><a href="/studio">← Hotel studio</a></header>
  <main class="command"><p class="kicker">Founder Command · ${dates.format(new Date(at))} UTC</p>
  <h1>Commercial overview</h1>
- <nav aria-label="Founder workspace"><a href="/studio/inbox">Presentation inbox</a>
+ <nav aria-label="Founder workspace"><a href="/studio#portfolio">Hotel portfolio</a><a href="/studio#create">Create a hotel</a><a href="/studio/inbox">Presentation inbox</a>
  <a href="/studio/inbox?view=repeats">Repeat enquiries</a>${settings?'<a href="/studio/platform">Platform settings</a>':''}</nav>
+ <div class="command-register">
+ <a href="/studio/inbox?view=open"><span>Open requests</span><strong>${count(open)}</strong></a>
+ <a href="/studio/inbox?view=qualify"><span>Awaiting qualification</span><strong>${count(r.received)}</strong></a>
+ <a href="#hotel-plans"><span>Enrolled hotels</span><strong>${count(enrolled)}</strong></a>
+ </div>
  <section class="next-actions"><h2>Work by stage</h2>
  <div>${Object.entries(queues).map(([key,name])=>{
   const size={qualify:r.received,verify:r.unchecked,reviewed:c?.checked,replies:c?.response,holds:c?.held,
@@ -160,7 +165,7 @@ export function renderCommand({at,requests:r,terms:t,contact:c,work},settings=fa
  <p>${count(r.recent)} received in the last seven days. Each request counts once, including repeats. Withdrawn requests are excluded.</p>
  <dl>${line('Awaiting qualification',r.received)}${line('Qualified',r.qualified)}${line('Presentation ready',r.ready)}${line('Contact recorded',r.contacted)}${line('Closed',r.closed)}</dl>
  ${open?'<a href="/studio/inbox?view=open">Review open requests →</a>':'<p>No open requests.</p>'}
- </section><section><p class="kicker">Hotel plans</p><h2>${count(enrolled)} enrolled</h2>
+ </section><section id="hotel-plans"><p class="kicker">Hotel plans</p><h2>${count(enrolled)} enrolled</h2>
  <p>${count(t.due)} trial or active ${t.due===1?'term expires':'terms expire'} in the next seven days. Each hotel counts once, under its current term.</p>
  <dl>${line('Preview',t.preview)}${line('Trial',t.trial)}${line('Active',t.active)}${line('Expired',t.expired)}${line('Suspended',t.suspended)}</dl>
  ${settings?'<a href="/studio/platform?deadlines=week">Review upcoming deadlines →</a><a href="/studio/platform?deadlines=inactive">Review inactive terms →</a>':''}

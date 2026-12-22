@@ -19,8 +19,16 @@ export function guestIcon(id){
  return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+lineIcons[id]+'"/></svg>';
 }
 export function guestNavContent(id,label){return '<span aria-hidden="true">'+guestIcon(id)+'</span><small>'+e(label)+'</small>'}
+// Line work only. No access code, implied rewards or invented stay dates.
+export function cardEngraving(){
+ const arches=Array.from({length:12},(_,i)=>{
+  const r=27+i*5;
+  return 'M'+(100-r)+' 205V94a'+r+' '+r+' 0 0 1 '+(2*r)+' 0v111';
+ }).join('');
+ return '<svg class="guest-engraving" aria-hidden="true" viewBox="0 0 200 205" fill="none" stroke="currentColor"><path d="'+arches+'"/><circle cx="100" cy="94" r="17"/><path d="M100 35v118M55 94h90M100 62l6 26 17 6-17 5-6 27-6-27-17-5 17-6Z"/></svg>';
+}
 export function guestStayContext(room,{dnd=false,known=true}={}){
- return '<div class="im-guest-context"><div><small>YOUR ROOM / SAMPLE</small><strong>'+e(room)+'</strong></div><div><small>PRIVACY</small><strong>'+(known?(dnd?'Do not disturb':'Do not disturb off'):'Explore privacy')+'</strong></div></div>';
+ return '<div class="im-guest-context">'+cardEngraving()+'<div><small>YOUR ROOM / SAMPLE</small><strong>'+e(room)+'</strong></div><div><small>PRIVACY</small><strong>'+(known?(dnd?'Do not disturb':'Do not disturb off'):'Explore privacy')+'</strong></div></div>';
 }
 export function careProgress(stage){
  const index=Number.isInteger(stage)?Math.max(-1,Math.min(4,stage)):-1;

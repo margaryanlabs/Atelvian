@@ -1,0 +1,118 @@
+/* Work areas. Keep scenario and role boundaries visible on every screen. */
+body.grand-arrival:not(.flagship,.ux-guest),body.imperial,body.guest-entry{
+ --ux-ink:var(--atl-ink);--ux-forest:var(--atl-action);--ux-ivory:var(--atl-ivory);--ux-line:var(--atl-stone);
+ --ux-muted:var(--atl-muted);--ux-paper:var(--atl-paper);--ux-champagne:#d8d3c8;
+ --im-obsidian:var(--atl-ink);--im-ivory:var(--atl-ivory);--im-porcelain:white;--im-forest:var(--atl-ink);
+ font-family:var(--atl-body);background:var(--atl-ivory);color:var(--atl-ink)
+}
+body:is(.welcome-page,.identity-workspace,.activation-workspace,.unity-workspace,.architect-studio,.im-brand-studio,.growth-experience,.team-experience,.reserve-page,.guest-entry)>header:first-of-type{
+ background:var(--atl-paper);border-bottom:var(--atl-line);box-shadow:none;color:var(--atl-ink)
+}
+body.grand-arrival:not(.flagship,.ux-guest)>header:first-of-type :is(.ga-wordmark,.ga-wordmark span,.ga-link,nav a:not([aria-current])){color:var(--atl-ink)}
+body:is(.welcome-page,.activation-workspace,.identity-workspace,.unity-workspace,.team-experience,.growth-experience,.guest-entry) :is(h1,h2,h3){font-family:var(--atl-display);letter-spacing:-.035em}
+body:is(.welcome-page,.activation-workspace,.identity-workspace,.unity-workspace,.team-experience,.growth-experience,.guest-entry) :is(.ga-kicker,.ga-index){color:var(--atl-action);letter-spacing:.11em}
+body:is(.welcome-page,.activation-workspace,.identity-workspace,.unity-workspace,.team-experience,.growth-experience,.guest-entry,.ux-reserve) :is(.ga-button:not(.ga-secondary),button[type=submit]:not(:disabled),.activation-form>button:not(:disabled)){
+ border:1px solid var(--atl-action);border-radius:3px;background:var(--atl-action);color:white;
+ font:600 .95rem/1.4 var(--atl-body);min-height:46px;padding:.8rem 1.25rem
+}
+body:is(.welcome-page,.activation-workspace,.identity-workspace,.unity-workspace,.team-experience,.growth-experience,.guest-entry,.ux-reserve) .ga-button:not(.ga-secondary):hover{background:var(--atl-active)}
+body:is(.welcome-page,.identity-workspace,.activation-workspace,.unity-workspace,.ux-reserve) :is(input:not([type=checkbox],[type=radio],[type=hidden]),textarea,select){
+ color:var(--atl-ink);background:white;min-height:48px;border:1px solid #b9aea9;border-radius:3px;padding:.78rem .85rem;line-height:1.45;font-family:var(--atl-body)
+}
+body :is(.activation-form,.unity-panel,.identity-world,.welcome-shell) label{font-family:var(--atl-body);line-height:1.45}
+body:is(.activation-workspace,.unity-workspace,.team-experience) button:disabled{cursor:not-allowed;opacity:.67}
+body :is(.owner-table-scroll,.unity-panel,.factory-review,.team-panel,.growth-panel) table{font:400 .93rem/1.55 var(--atl-body);font-variant-numeric:tabular-nums}
+body :is(.owner-table-scroll,.unity-panel,.factory-review,.team-panel,.growth-panel) tbody tr:hover{background:#555f4b0a}
+body :is(.owner-table-scroll,.unity-panel,.factory-review,.team-panel,.growth-panel) th{font-size:.83rem;letter-spacing:.02em}
+body.grand-arrival:not(.flagship,.ux-guest)>footer{color:var(--atl-muted);background:var(--atl-ivory);border-top:var(--atl-line)}
+/* Portfolio, project workbench, activation and authentication. */
+body.activation-workspace .activation-shell{max-width:88rem;width:100%;margin:auto;padding:var(--atl-flow) var(--atl-gutter)}
+body.activation-workspace main{padding:0}
+body.activation-workspace .activation-shell h1,body.identity-workspace h1{font-size:clamp(2.7rem,5.4vw,5.8rem);letter-spacing:-.05em;line-height:1.04;margin:.22em 0;color:var(--atl-ink)}
+.activation-workspace .studio-rail,.activation-workspace .studio-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1.75rem}
+.activation-workspace .studio-rail{margin:1.65rem 0;border-block:var(--atl-line);padding-block:.75rem}
+.activation-workspace :is(.studio-rail,.studio-actions,.factory-links,.factory-open) a{display:inline-flex;align-items:center;min-height:44px;gap:.7rem;color:var(--atl-action);font:550 .91rem/1.5 var(--atl-body);text-decoration:none}
+.activation-workspace :is(.studio-rail,.studio-actions,.factory-links,.factory-open) a:hover{text-decoration:underline}
+.activation-workspace .studio-rail a:first-child,.activation-workspace .studio-actions a:first-child{background:var(--atl-action);color:white;padding:.7rem 1.2rem;border-radius:3px}
+.activation-workspace .studio-rail a:first-child:hover,.activation-workspace .studio-actions a:first-child:hover{background:var(--atl-active)}
+body.activation-workspace .activation-projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:var(--atl-gap);margin-block:var(--atl-flow);counter-reset:property}
+body.activation-workspace .activation-card{background:white;color:var(--atl-ink);border:var(--atl-line);box-shadow:none;border-radius:3px;padding:var(--atl-pad)}
+body.activation-workspace .activation-projects .activation-card{counter-increment:property;border:0;border-top:2px solid var(--atl-action);box-shadow:var(--atl-sheet);margin:0}
+.activation-projects .activation-card:before{content:counter(property,decimal-leading-zero);float:right;color:#887d7a;font:italic 1.6rem var(--atl-display)}
+.activation-workspace .activation-projects .activation-card h2{clear:both;color:var(--atl-ink);font-size:clamp(1.8rem,3vw,3rem);line-height:1.13;margin:.45em 0 .1em}
+.activation-workspace .studio-actions{margin-top:1.35rem;padding-top:1rem;border-top:var(--atl-line);gap:.45rem 1.2rem}
+.activation-workspace #create{background:white;padding:clamp(1.25rem,4vw,4rem)}
+.activation-workspace .identity-selection,body.identity-workspace .identity-selection{border-inline-start:3px solid var(--atl-action);background:var(--atl-tint);color:var(--atl-ink);padding:1rem}
+.activation-workspace .factory-heading{border-bottom:none;gap:var(--atl-gap)}
+.activation-workspace .factory-heading dl{background:white;padding:1rem;gap:1rem}
+.activation-workspace .activation-pages{gap:.3rem;border:0;padding-block:.65rem}
+.activation-workspace .activation-pages a{background:white;min-height:46px;border:var(--atl-line);border-radius:2px}
+.activation-workspace .activation-pages a[aria-current]{background:var(--atl-ink);color:white}
+.activation-workspace .activation-pages a[aria-current] span{color:#e2e4db}
+.activation-workspace :is(.factory-open,.factory-links){gap:.25rem 1.4rem;flex-wrap:wrap}
+.activation-workspace .factory-open{background:white;padding:1rem var(--atl-pad);border-top:2px solid var(--atl-action)}
+.activation-workspace .factory-review{padding-block:var(--atl-flow);border-top:var(--atl-line)}
+.activation-workspace .factory-review summary{min-height:44px;cursor:pointer}
+.activation-workspace #page-editor{border-top:2px solid var(--atl-action)}
+.activation-workspace .search-pair .snippet:last-child{background:var(--atl-ink)}
+.identity-workspace .identity-world{background:var(--atl-paper);box-shadow:var(--atl-sheet)}
+body.welcome-page .ux-wizard .welcome-progress li[data-complete]{border-color:var(--atl-eucalyptus)}
+body.welcome-page .ux-wizard .welcome-progress li[aria-current]{border-color:var(--atl-action);color:var(--atl-action)}
+body.welcome-page .ux-wizard .ux-option{background:white;border:var(--atl-line);border-radius:3px;box-shadow:var(--atl-sheet)}
+body.welcome-page .ux-wizard .ux-option:has(:checked){background:var(--atl-tint);border-color:var(--atl-action)}
+body.welcome-page .ux-wizard .ux-option:hover{border-color:var(--atl-action)}
+/* Daily workspaces use a compact ledger and clear highlights for the selected desk. */
+body.ux-command .owner-sidebar{background:var(--atl-ink);color:white;border:0}
+body.ux-command .owner-sidebar :is(.ga-wordmark span,.owner-property small){color:#e0dcd4}
+body.ux-command .owner-sidebar nav a[aria-current]{background:white;color:var(--atl-action);border-inline-start:4px solid #abb39f}
+body.ux-command .owner-sidebar nav a[aria-current] span{color:inherit}
+body.ux-command .owner-main{background:var(--atl-ivory);font-variant-numeric:tabular-nums;color:var(--atl-ink)}
+body.ux-command .owner-heading h1,body.im-team-command .team-shell h1,body.im-growth-command .growth-shell h1{font:400 clamp(2.25rem,4.2vw,4.4rem)/1.1 var(--atl-display);letter-spacing:-.04em;color:var(--atl-ink)}
+body.ux-command .im-owner-quick{background:white;border-bottom:var(--atl-line)}
+body.ux-command .im-owner-quick :is(a,summary){color:var(--atl-ink)}
+body.ux-command .im-owner-quick a[aria-current]{background:var(--atl-action);color:white}
+body.ux-command :is(.owner-metric,.owner-panel),body.im-team-command :is(.team-panel,.team-metric),body.im-growth-command :is(.growth-panel,.growth-metric){
+ background:white;color:var(--atl-ink);border:var(--atl-line);border-radius:3px;box-shadow:none
+}
+body.ux-command .owner-metric strong,.im-team-command .team-metric strong,.im-growth-command .growth-metric strong{font:400 clamp(1.75rem,3.1vw,3rem)/1.15 var(--atl-display);font-variant-numeric:tabular-nums;color:var(--atl-ink)}
+body.ux-command .owner-metrics>.owner-metric:first-child,.im-team-command .team-metrics>.team-metric:first-child,.im-growth-command .growth-metrics>.growth-metric:first-child{border-top:3px solid var(--atl-action)}
+body.ux-command .owner-panel-head h2,.team-panel h2,.growth-panel h2{font-family:var(--atl-display);font-size:clamp(1.5rem,2.3vw,2.4rem);letter-spacing:-.025em}
+body.ux-command .owner-empty{padding:1.5rem;background:var(--atl-wash);color:var(--atl-muted);border:0}
+body.ux-command .ux-ticket,body.im-team-command .team-task{background:white;color:var(--atl-ink);border-radius:0;border:var(--atl-line);border-left:3px solid var(--atl-eucalyptus)}
+body.im-team-command .team-nav a[aria-current],body.im-growth-command .growth-nav a[aria-current]{background:var(--atl-action);color:white}
+body.im-growth-command .growth-bars{font-variant-numeric:tabular-nums}
+body.unity-workspace[data-space=team] .unity-header{background:var(--atl-ink);color:white}
+body.unity-workspace[data-space=team] .unity-header .ga-link{color:white}
+body.unity-workspace[data-space=team] .unity-shell{max-width:86rem;padding-inline:var(--atl-gutter);margin-inline:auto}
+body.unity-workspace[data-space=team] .unity-panel{background:white;border:var(--atl-line);border-radius:3px;padding:var(--atl-pad)}
+body.unity-workspace[data-space=team] .unity-line{padding-block:1.25rem;border-top:var(--atl-line);margin:0}
+body.unity-workspace .unity-panel :is(h2,h3),body.unity-workspace .stay-layout>h1{color:var(--atl-ink)}
+body.unity-workspace .unity-panel .ga-link{color:var(--atl-action)}
+body.unity-workspace .reception .room-tools{gap:.5rem 1rem;padding:1rem;background:white;border-block:var(--atl-line)}
+body.unity-workspace .reception .departure-review{background:var(--atl-wash);border-color:var(--atl-action)}
+body.unity-workspace .desk article:target{border-color:var(--atl-action);box-shadow:var(--atl-sheet)}
+body.unity-workspace .unity-line:has(.stay-confirm){border-inline-start:2px solid var(--atl-stone);padding-left:var(--atl-pad)}
+body.unity-workspace :is(.stay-confirm,.stay-choice){min-width:0;gap:.7rem;font:400 .95rem/1.5 var(--atl-body)}
+body.unity-workspace .stay-confirm input{inline-size:1.2rem;block-size:1.2rem;flex:none}
+@media(max-width:670px){
+ .activation-workspace .studio-rail{gap:.22rem .85rem}
+ .activation-workspace .studio-actions a:first-child{width:100%;justify-content:space-between}
+ .activation-workspace .factory-heading dl{display:grid;grid-template-columns:100%}
+ body.ux-command .im-owner-quick details>div{background:white;border:var(--atl-line);box-shadow:var(--atl-sheet)}
+ body.ux-command .owner-top{gap:.5rem}
+ body.unity-workspace[data-space=team] .unity-shell{padding-inline:1rem}
+ body.unity-workspace .unity-panel .ga-button{max-width:100%;white-space:normal}
+}
+/* Keep work lists on paper even where the underlying hotel has a dark theme. */
+body.ux-command .owner-main .mj-command-priorities,body.im-team-command .mj-command-priorities{background:white;border:var(--atl-line);border-left:3px solid var(--atl-olive);color:var(--atl-ink)}
+body.ux-command .owner-main .mj-priority-list article,body.im-team-command .mj-priority-list article{background:var(--atl-wash);border:0}
+body.ux-command .owner-main .mj-priority-list .ga-link,body.im-team-command .mj-priority-list .ga-link{background:var(--atl-action);color:white}
+body.ux-command .owner-main .im-operation-metrics>div,body.im-team-command .im-operation-metrics>div{background:white;border:var(--atl-line);color:var(--atl-ink);padding:.9rem}
+body.ux-command .owner-main .im-operation-metrics :is(small,strong),body.im-team-command .im-operation-metrics :is(small,strong){color:var(--atl-ink)}
+body.ux-command .owner-main .im-operation-metrics small,body.im-team-command .im-operation-metrics small{color:var(--atl-muted);font-family:var(--atl-body)}
+body.ux-command .owner-main .im-operation-metrics strong,body.im-team-command .im-operation-metrics strong{font:400 clamp(1.7rem,3.6vw,3rem)/1 var(--atl-display)}
+body.ux-command .owner-main .sv-task-ticket{border-radius:0;border:0;border-block-start:2px solid var(--atl-sage);box-shadow:var(--atl-sheet)}
+body.ux-command .owner-main .sv-room-signal{border:var(--atl-line);box-shadow:none;background:white;color:var(--atl-ink)}
+body.ux-command .owner-main .sv-room-private{border-inline-start:4px solid var(--atl-eucalyptus)}
+body.ux-command .owner-main .command-progress .command-reached{color:var(--atl-action)}
+body.ux-command .owner-main meter{accent-color:var(--atl-action)}

@@ -1,21 +1,21 @@
-/* Burgundy Editorial. Semantic roles remain local to the application, never
+/* Muted Olive Editorial. Semantic roles remain local to the application, never
    override a hotel's --hotel-* variables or its owner's chosen identity. */
 :root {
-  --atl-ivory:#f7f4ef; --atl-paper:#fff; --atl-ink:#242124; --atl-wine:#722f40;
+  --atl-ivory:#f7f4ef; --atl-paper:#fff; --atl-ink:#242124; --atl-action:var(--atl-olive);
   --atl-stone:#ded8d0; --atl-graphite:#77777e; --atl-muted:#615d61;
   --atl-olive:#555f4b; --atl-eucalyptus:#414b43; --atl-forest:#303b34; --atl-sage:#858d7d;
-  --atl-inverse:#fdfbf7; --atl-blush:#f3e9e8; --atl-wash:#f0ece6;
+  --atl-inverse:#fdfbf7; --atl-tint:#ebeee6; --atl-wash:#f0ece6;
   --atl-line:1px solid var(--atl-stone); --atl-rule:1px solid currentColor;
-  --atl-error:#882824; --atl-done:#365841; --atl-active:#572030;
+  --atl-error:#882824; --atl-done:#365841; --atl-active:var(--atl-eucalyptus);
   --atl-display:"Bodoni 72","Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
   --atl-body:Manrope,"Avenir Next",Inter,"Segoe UI",system-ui,sans-serif;
   --atl-gutter:clamp(1rem,4.5vw,5rem); --atl-pad:clamp(1rem,2.4vw,2rem);
   --atl-flow:clamp(1.8rem,4vw,4rem); --atl-gap:clamp(.75rem,1.6vw,1.5rem);
-  --atl-sheet:0 16px 56px #32232b10,0 3px 9px #32232b08;
+  --atl-sheet:0 16px 56px #302f2d10,0 3px 9px #302f2d08;
   --atl-ease:cubic-bezier(.2,.72,.2,1); --atl-speed:220ms;
-  accent-color:var(--atl-wine);scroll-padding-top:5.5rem;
+  accent-color:var(--atl-action);scroll-padding-top:5.5rem;
 }
-::selection{color:white;background:var(--atl-wine)}
+::selection{color:white;background:var(--atl-action)}
 :where(body){-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :where(button,a,input,select,textarea,summary,label[for]){touch-action:manipulation}
 :where(button,a,summary,label[for]){transition:background-color var(--atl-speed) var(--atl-ease),color var(--atl-speed),border-color var(--atl-speed)}
@@ -33,7 +33,7 @@
 :where(dialog){max-inline-size:min(38rem,94vw);max-block-size:90dvh;background:var(--atl-paper);color:var(--atl-ink);box-shadow:var(--atl-sheet);border:var(--atl-line);padding:var(--atl-pad)}
 :where(dialog)::backdrop{background:#241e22a6}
 html body :is(a,summary,button,input:not([type=radio]),select,textarea,[tabindex="0"]):focus-visible{
-  outline:3px solid #91405a;outline-offset:3px;box-shadow:0 0 0 3px #fff;
+  outline:3px solid #495740;outline-offset:3px;box-shadow:0 0 0 3px #fff;
 }
 @media(max-width:640px){
   :where(dialog[open]){margin:auto 0 0;max-inline-size:100%;width:100%;padding-bottom:calc(1rem + env(safe-area-inset-bottom));border-radius:1.25rem 1.25rem 0 0}

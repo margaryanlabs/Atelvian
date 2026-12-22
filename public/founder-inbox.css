@@ -99,3 +99,35 @@ textarea{margin-top:.5rem;display:block;background:var(--paper);padding:1rem;wid
 .sales-step p{max-width:44ch;color:var(--muted)}
 .sales-step a{font-weight:bold;color:var(--green)}
 .records :target{scroll-margin-top:1rem;outline:2px solid var(--green);outline-offset:.3rem}
+
+/* Founder / CRM. Summary uses the same snapshot as the queue below it. */
+:root{--ink:#242124;--paper:#f7f4ef;--muted:#615d61;--green:#555f4b;--rule:#ded8d0;accent-color:var(--green)}
+body{font-family:Manrope,system-ui,sans-serif}
+header{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--rule);justify-content:flex-start;gap:.4rem 2rem}
+header span{margin-inline-end:auto;color:var(--green)}
+header a{font-size:.9rem;color:var(--ink)}
+main{padding-block:clamp(1.7rem,4.4vw,4rem)}
+main h1{font-family:Georgia,serif;letter-spacing:-.045em;font-size:clamp(2.55rem,5vw,5.8rem)}
+main :is(.status,.kicker){letter-spacing:.1em;color:var(--green)}
+.command-register{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--ink);gap:1px;margin:2rem 0}
+.command-register a{display:flex;flex-direction:column;justify-content:space-between;align-items:start;color:white;padding:clamp(1.25rem,2.8vw,3rem);gap:1rem;text-decoration:none;border-inline-start:1px solid #ffffff30}
+.command-register a:first-child{background:#343432;box-shadow:inset 0 3px #afb6a2}
+.command-register a:hover{background:#42423e}
+.command-register strong{font:400 clamp(2.4rem,4vw,5rem)/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.command .next-actions>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:0 2rem}
+.command .next-actions>div a{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.85rem 0;min-height:50px;border:0;border-top:1px solid var(--rule);background:none;color:var(--ink)}
+.command .next-actions>div a strong{white-space:nowrap;color:var(--green);font-variant-numeric:tabular-nums}
+.command .next-actions>div a:hover{background:white}
+main :is(.brief>section,.records>article,.offers section){background:white;padding:clamp(1rem,2vw,2rem);border:0;border-top:2px solid var(--green)}
+main nav a[aria-current=page],main button{background:var(--green);color:white;border-color:var(--green)}
+main nav a[aria-current=page] strong{color:inherit}
+main :is(input,select,textarea){min-width:0;background:white;border-color:#b9aca7;font-size:1rem}
+main .channel-records section{padding:1.2rem;background:#f1ece7}
+main .sales-step{background:white;padding:1.2rem}
+@media(max-width:650px){
+ .command-register{grid-template-columns:100%}
+ .command-register a{flex-direction:row;align-items:center;padding:1rem 1.25rem;border:0;border-bottom:1px solid #fff4}
+ .command-register strong{font-size:2rem}
+ header span{flex-basis:100%}
+ main nav a{min-height:44px;display:inline-flex;align-items:center}
+}

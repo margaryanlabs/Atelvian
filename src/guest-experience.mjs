@@ -1,5 +1,6 @@
 import {commerceMedia,commercePresentation,sampleQuantity,serviceQueueHref,serviceDetailsFor,renderServiceQuote,commerceJourney} from './commerce-presentation.mjs';
 import {guestTabs as tabs,guestNavContent,guestIcon,guestStayContext,careStages,careProgress,renderRoomCareStatus,careReplayHandoff,careJourneyMessage} from './guest-presentation.mjs';
+import {hotelStudy} from './editorial-art.mjs';
 import {royalePhoto} from './collections-royale.mjs';
 // Hotel-branded public experience. Every URL selects a bounded, fictional scenario.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,7 +42,7 @@ export function renderGuestExperience(s,data){
   const start=activeRequest?link(href(s,{view:'requests'}),data.blocked?'Review request':'Track request'):link(href(s,{view:'concierge'}),'Meet your concierge');
   const context=t?'YOUR CURRENT SAMPLE REQUEST':data.blocked?'SAMPLE REQUEST PAUSED':'YOUR PRIVATE RETREAT';
   const detail=activeRequest?'<p class="ux-stay-detail">'+e(serviceNames[s.service])+' · '+(data.blocked?'Privacy mode':e(state))+'</p>':'';
-  body='<div class="stay-hero"><div><p class="ga-index">'+context+'</p><h1>'+heading+'</h1>'+detail+start+'</div>'+royalePhoto('suite',{width:1000,eager:true})+'</div>'+
+  body='<div class="stay-hero"><div><p class="ga-index">'+context+'</p><h1>'+heading+'</h1>'+detail+start+'</div>'+hotelStudy('nordic','suite',true)+'</div>'+
    '<div class="ux-stay-summary">'+guestStayContext(data.room.label,{dnd:data.room.dnd})+care+'</div>'+
    '<h2 class="stay-section-title">A little more comfort.</h2>'+services+'<div class="im-stay-shortcuts">'+link(href(s,{view:'dining'}),'Dining & experiences','stay-button stay-outline')+link(href(s,{view:'hotel'}),'Hotel guide','stay-button stay-outline')+'</div>'+dnd;
  }
