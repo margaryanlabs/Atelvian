@@ -23,6 +23,9 @@ Each name also runs independently via node scripts/verify-factory-postgres.cjs w
 | journal-pilot | Responsive editorial content, history, scoped contacts and withdrawn media |
 | library-pilot | Openings, navigation, copy edits, release isolation and owner decisions |
 | cinema-pilot | Cinema view, accessible navigation, motion, resource checks and revocation |
+| activation-pilot | Prepared copy, generation, approved media and private enrollment |
+| owner-pilot | Owner role, scheduled arrivals and departures, partial cash, balances and private hotel report |
+| hospitality-pilot | Reception, verified stay, service orders, acknowledgement within guest history, housekeeping and revocation |
 
 ## Scope of this run
 
