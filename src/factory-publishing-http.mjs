@@ -1,7 +1,8 @@
 import {launchReview} from './factory-launch.mjs';
 import {informationPhotos} from './factory-information.mjs';
 import {checkInquiry,inquiryContext,renderInquiry} from './factory-inquiry.mjs';
-import {handoffDecision,handoffState} from './presentation-handoff.mjs';
+import {renderProposal} from './factory-proposal-view.mjs';
+import {handoffDecision,handoffState,proposalDecision} from './presentation-handoff.mjs';
 import {publishingURL,releasePage} from './factory-release.mjs';
 import {renderPublishing} from './factory-publishing-view.mjs';
 
@@ -21,7 +22,7 @@ export async function publishingRequest({id,call,actor,teamEnabled=false,accessE
  const names=[...params.keys()];
  if(names.some(k=>params.getAll(k).length!==1||!['version','view','release','page','asset',...(rehearsal?['lang']:[])].includes(k)))return invalid();
  const view=params.get('view')??'overview',candidate=params.has('release');
- if((!rehearsal&&!['overview','checks','history','launch'].includes(view))||!params.has('version'))return invalid();
+ if((!rehearsal&&!['overview','checks','history','launch','proposal'].includes(view))||!params.has('version'))return invalid();
  if(candidate){
   if(params.has('view')||params.has('page')===params.has('asset')||form)return invalid();
  }else if(params.has('page')||params.has('asset'))return invalid();
@@ -59,9 +60,32 @@ export async function publishingRequest({id,call,actor,teamEnabled=false,accessE
    v.launch={...review,accessEnabled,teamEnabled,deskEnabled:teamEnabled&&store.reservationDesk?.(id)===true};
   }catch{return closed()}
  }
+ const context=async current=>handoffState(current,profiles,call).catch(()=>null);
+ if(view==='proposal'){
+  if(!handoff||v.ctx.informationOnly)return closed();
+  const path=publishingURL(id,v.version),action=path+'&view=proposal';
+  try{
+   const state=form?.action==='withdraw'?null:await context(v);
+   const recheck=async()=>!!state&&state.scope===(await context(await store.inspect(id,authorize)))?.scope;
+   if(form){
+    const decision=proposalDecision(form,state);
+    if(!decision)return invalid();
+    const receipt=await handoff(id,decision,state,recheck);
+    if(!receipt.recorded)throw Error();
+    return redirect(decision.action==='withdraw'?path:action+'#approval');
+   }
+   if(!state)return closed();
+   const receipt=await handoff(id,{},state);
+   if(!receipt.current||receipt.withdrawn||!await recheck()||state.deadline<=Date.now())return closed();
+   const document=receipt.approved?receipt.document:state.edition;
+   if(!document)return closed();
+   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+   return send(200,renderProposal(document,v.ctx.profile,{path,action,csrf,stamp:state.scope,
+    deadline:state.deadline,sequence:receipt.sequence,approved:receipt.approved}));
+  }catch{return form?failure(409,'Reopen Publishing and check the latest owner decision.'):closed()}
+ }
  // A failed handoff must never prevent the owner from revoking G21.
  if(handoff&&!candidate&&view==='overview'){
-  const context=async current=>handoffState(current,profiles,call).catch(()=>null);
   if(form&&['link','unlink'].includes(form.action)){
    if(params.has('view'))return invalid();
    const state=form.action==='link'?await context(v):null;
