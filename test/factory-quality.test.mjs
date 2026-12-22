@@ -159,3 +159,16 @@ test('malformed operator files invalidate the whole observation set',async t=>{
   assert.deepEqual(await f.read(),{status:'invalid',results:{}});
  }
 });
+
+test('independent review navigation discloses no evidence and withholds owner release links from managers',async()=>{
+ const {renderQuality}=await import('../src/factory-quality-view.mjs');
+ const v=qualityReport(hotel,draft,null);
+ const show=owner=>renderQuality(v,{view:'evidence'},null,owner,null,'/publish?version=4');
+ assert.match(show(false),/0 of 10 passed/);
+ assert.match(show(false),/href="#check-desktop"/);
+ const {manualChecks}=await import('../src/factory-quality-review.mjs');
+ for(const key in manualChecks)if(key!=='recipient')v.observations.results[key]={result:key==='timing'?'under':'pass'};
+ assert.match(show(true),/Review release checks/);
+ assert.match(show(true),/id="check-recipient"[^>]*><dt>Recipient eligibility<\/dt><dd>Pending/);
+ assert.doesNotMatch(show(false),/Review release checks|\/publish/);
+});

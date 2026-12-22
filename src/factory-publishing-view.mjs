@@ -6,6 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {e,link,hidden} from './factory-revenue-format.mjs';
 import {profilePicture,slotPhoto} from './factory-profile-view.mjs';
 import {requiredGrants,publishingURL,releaseURL} from './factory-release.mjs';
+import {manualChecks} from './factory-quality-review.mjs';
 import {qualityURL} from './factory-quality.mjs';
 
 export const publishingCSS=await readFile(new URL('../public/factory-decision.css',import.meta.url),'utf8')+
@@ -47,11 +48,12 @@ function overview(v,path,csrf,format){
   ${v.inquiryAvailable?link(path+'&view=inquiry','Rehearse a stay inquiry'):''}${decision(v,path,csrf)}${handoffPanel(v,path,csrf)}`;
 }
 function checks(v,quality){
- const {gates,grants,template}=v.assessment;
+ const {gates,grants,template,nextCheck}=v.assessment;
+ const resume=nextCheck?link(qualityURL('/studio/project/'+v.ctx.hotel.id,v.version,'evidence')+'#check-'+nextCheck,'Review '+manualChecks[nextCheck]):'';
  const row=([title,ok,detail])=>`<li><div>${e(title)}${!ok&&detail?`<p>${e(detail)}</p>`:''}</div><strong>${ok?'Recorded':'Pending'}</strong></li>`;
  return `<div class="heading"><p class="eyebrow">${e(v.ctx.hotel.dna.name)} · Publishing</p><h1>Release checks</h1></div>
  <section class="ledger"><div><h2>Hotel review</h2><p>Check the approved website, hotel facts and independent operator observations.</p>
- ${link(quality,'Quality review')}</div><ul>${gates.map(row).join('')}</ul></section>
+ <div class="review-actions">${link(quality,'Quality review')}${resume}</div></div><ul>${gates.map(row).join('')}</ul></section>
  <section class="ledger"><div><h2>Release approvals</h2>
  <p>${grants.invalid?'The release record is invalid, expired or out of date. Replace it after checking this version.':
  'A trusted operator records each approval for the same hotel, version and destination. No external service is contacted.'}</p>

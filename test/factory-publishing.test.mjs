@@ -337,3 +337,27 @@ test('traveler repairs distinguish missing approvals, hidden placements and comp
  assert.deepEqual(gap('email'),{action:'approval'});
  assert.doesNotMatch(JSON.stringify(discoveryPreview(v).answers),/Internal heading|Reviewed copy|@|sourceRef|PRIVATE TEST/);
 });
+
+test('release review prioritizes issues and missed timing over pending observations, keeping recipients separate',async t=>{
+ const ctx=await (await setup(t)).read();
+ const checks=ctx.quality.checks;
+ const assess=()=>releaseAssessment(ctx,at);
+ checks.recipient.result='issue';
+ assert.equal(assess().nextCheck,null);
+ assert.ok(assess().template);
+ assert.equal(assess().ready,false,'changed evidence requires fresh release approval');
+ checks.desktop.result='pending';
+ checks.phone.result='issue';
+ checks.timing.startedAt=at-900000;
+ assert.equal(assess().nextCheck,'phone');
+ assert.equal(assess().template,null);
+ checks.phone.result='pass';
+ assert.equal(assess().nextCheck,'timing');
+ checks.timing.startedAt++;
+ assert.equal(assess().nextCheck,'desktop');
+ checks.desktop.result='pass';
+ assert.equal(assess().nextCheck,null);
+ ctx.quality.scope='stale';
+ assert.equal(assess().nextCheck,'desktop');
+ assert.equal(assess().template,null);
+});

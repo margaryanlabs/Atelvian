@@ -3,7 +3,7 @@ import {e,link} from './factory-revenue-format.mjs';
 import {ownerURL} from './factory-owner.mjs';
 import {profilePicture,slotPhoto} from './factory-profile-view.mjs';
 import {qualityURL,qualityViews} from './factory-quality.mjs';
-import {manualChecks} from './factory-quality-review.mjs';
+import {manualChecks,reviewProgress} from './factory-quality-review.mjs';
 
 export const qualityCSS=await readFile(new URL('../public/factory-quality.css',import.meta.url),'utf8');
 const levels={all:'All',blocker:'Blockers',review:'Review',note:'Notes'};
@@ -49,17 +49,31 @@ function data(v){
  <p>${l.missing.length?'Missing · '+e(l.missing.join(', ')):'All four facts available'} · ${plural(l.services,'service')}</p></div>
  ${link(l.url,'Open guide · '+l.lang.toUpperCase())}</li>`).join('')}</ol></section>`;
 }
-function evidence(v,template,timing){
+function evidence(v,template,timing,publishing){
+ const {pending,issues,passed,total,next}=reviewProgress(v.observations);
+ const actions=[...issues,...pending];
+ const onward=next?link('#check-'+next,'Review '+manualChecks[next]):
+  publishing?link(publishing+'&view=checks','Review release checks'):'';
+ const recipient=v.observations.results.recipient?.result;
+ const progress=`<div class="review-progress">
+ <p class="eyebrow">Website review</p><h3>${passed.length} of ${total} passed</h3>
+ <p>${issues.length} to revisit · ${pending.length} pending</p>
+ ${onward}
+ </div>`;
  const {status,results}=v.observations;
  const explanation=status==='invalid'?'The retained record is invalid, expired or no longer matches. Recheck the protected file.':
   status==='reported'?'These observations were supplied by an operator. Keep supporting records with the private project.':
   'No current observations. Screen emulation does not confirm performance on physical devices.';
- return `<section class="evidence">${timing}<h2>Independent checks</h2><p>${explanation}</p>
+ return `<section class="evidence">${timing}<h2 id="independent">Independent checks</h2><p>${explanation}</p>
+ ${progress}
  ${timing?'<p>Verify the timing reference and record the operator’s result separately. Automated trials do not count.</p>':'<p>Time the complete session with assets prepared. The target is under 15 minutes.</p>'}
- <dl>${Object.entries(manualChecks).map(([key,title])=>{
+ <dl>${[...actions,...passed].map(key=>{
   const measured=results[key];
-  return `<div id="check-${key}"><dt>${title}</dt><dd>${measured?.ms?e(measured.ms/1000)+' s · ':''}${recordLabels[measured?.result]??'Pending'}</dd></div>`;
+  return `<div id="check-${key}" tabindex="-1"><dt>${manualChecks[key]}</dt><dd>${measured?.ms?e(measured.ms/1000)+' s · ':''}${recordLabels[measured?.result]??'Pending'}</dd></div>`;
  }).join('')}</dl>
+ <h3>Sharing the preview</h3>
+ <p>Check the intended recipient separately before sharing. Website checks alone cannot authorize contact.</p>
+ <dl><div id="check-recipient" tabindex="-1"><dt>${manualChecks.recipient}</dt><dd>${recordLabels[recipient]??'Pending'}</dd></div></dl>
  ${template?`<details><summary>Prepare a review record</summary>
  <p>Copy this pending template for the trusted operator. Record findings and evidence references in the protected project folder. This page cannot save or approve a review.</p>
  <label>Current version template<textarea readonly spellcheck="false" rows="10">${e(JSON.stringify(template,null,2))}</textarea></label></details>`:
@@ -70,7 +84,7 @@ export function renderQuality(v,selection,profile,owner,template,publishing=null
  const {view,filter}=selection;
  const url=(key,level)=>qualityURL(v.base,v.version,key,level);
  const image=view==='overview'&&slotPhoto(profile,'hero')?profilePicture(profile,'hero'):'';
- const body=view==='overview'?summary(v,filter,url):view==='pages'?pages(v):view==='profile'?data(v):evidence(v,template,timing);
+ const body=view==='overview'?summary(v,filter,url):view==='pages'?pages(v):view==='profile'?data(v):evidence(v,template,timing,owner?publishing:null);
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex,nofollow"><title>${e(v.name)} · Quality review · ${qualityViews[view]}</title>
  <link rel="stylesheet" href="/studio/website.css"><link rel="stylesheet" href="/studio/quality.css"></head>
@@ -81,5 +95,5 @@ export function renderQuality(v,selection,profile,owner,template,publishing=null
  <main id="quality"><div class="title${image?' illustrated':''}"><div><p class="eyebrow">Quality review · ${e(v.city)}</p>
  <h1>${e(view==='overview'?v.name:qualityViews[view])}</h1>
  <p>${view==='overview'?plural(v.pages.length,'saved page'):e(v.name)} · ${e(v.collection)} · Private preview only</p></div>${image}</div>
- ${body}</main><footer><span>Public access disabled</span>${publishing?link(publishing,'Publishing'):''}${owner?link(ownerURL(v.base,v.version),'Owner overview'):''}${link(v.base,'Return to studio')}</footer></body></html>`;
+ ${body}</main><footer><span>Public access disabled</span>${owner&&publishing?link(publishing,'Publishing'):''}${owner?link(ownerURL(v.base,v.version),'Owner overview'):''}${link(v.base,'Return to studio')}</footer></body></html>`;
 }
