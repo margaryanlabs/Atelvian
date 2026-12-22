@@ -131,3 +131,53 @@ test('invalid departure wall times never reach PostgreSQL',()=>{
  const adapter=createPostgresAdapter({connect(){throw Error('Unexpected connection')}});
  for(const time of ['24:00','00:60','9:00','11:30Z','',null])assert.throws(()=>adapter.arrive({},p,{time}),/Invalid departure time/);
 });
+
+test('nightly editing requires management, a valid hotel window and explicit review',async()=>{
+ const manager={...board,manage:true};
+ const f={action:'rates',typeId,arrival:board.today,departure:'2027-01-09',rate:'101,10',confirm:'yes',csrf:'csrf'};
+ const current={currency:'GEL',total:10300,nightly:[{date:board.today,amount:10300}],review:'d'.repeat(64)};
+ const call=async(action,input)=>{
+  if(action==='room.board')return manager;
+  assert.equal(input.amount,10110);
+  if(action==='booking.rate_preview')return current;
+  assert.equal(action,'booking.rate_apply');
+  return {changed:false,current};
+ };
+ assert.match(view(manager),/Nightly rates/);
+ assert.doesNotMatch(view(board),/Nightly rates/);
+ await assert.rejects(roomAction(path,p,async()=>board,f,origin));
+ const html=(await roomAction(path,p,call,f,origin)).html;
+ assert.match(html,/GEL 103.00 → GEL 101.10/);
+ assert.match(html,/Save nightly rates/);
+ const save={...f,action:'apply_rates',review:current.review};
+ assert.match((await roomAction(path,p,call,save,origin)).html,/No update was made/);
+ for(const patch of [{confirm:'no'},{review:'x'},{rate:'1e3'},{rate:'1000000.01'},{typeId:randomUUID()},{arrival:'2027-01-07'},{departure:'2027-07-08'},{currency:'EUR'}])
+  await assert.rejects(roomAction(path,p,call,{...save,...patch},origin));
+});
+
+test('rate preview binds the proposed amount and checks new rates again if the locked comparison fails',async()=>{
+ const actor={userId:randomUUID()},input={typeId,arrival:board.today,departure:'2027-01-09',amount:0};
+ let writes=0,reads=0;
+ const ops=createPostgresAdapter({connect:async()=>({release(){},async query(sql,params){
+  if(sql.includes('generate_series')){
+   reads++;
+   assert.match(sql,/array\['owner','manager'\]/);
+   const amount=writes?22200:15200;
+   return {rows:[{result:{nightly:[{date:input.arrival,amount}],currency:'GEL',total:amount}}]};
+  }
+  if(sql.includes('continuum_rate_window')){
+   writes++;
+   assert.deepEqual(params,[p,typeId,input.arrival,input.departure,'GEL',[15200],0]);
+   return {rows:[{result:false}]};
+  }
+  return {rows:[]};
+ }})});
+ const {review}=await ops.rateWindow(actor,p,input);
+ assert.equal((await ops.rateWindow(actor,p,{...input,amount:1,review},true)).changed,false);
+ assert.equal(writes,0);
+ const result=await ops.rateWindow(actor,p,{...input,review},true);
+ assert.equal(result.changed,false);
+ assert.equal(result.current.total,22200);
+ assert.equal(reads,4);
+ assert.equal(writes,1);
+});
