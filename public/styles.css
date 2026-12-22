@@ -3432,3 +3432,34 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .unity-workspace .reception .departure-review{border-inline-start:3px solid #396950;background:#edf1e8;padding:clamp(1rem,3vw,1.6rem);margin-block:1.25rem;color:#173b2f}
 .unity-workspace .reception .departure-review h3{margin-top:0}
 .unity-workspace .reception .departure-review p{max-width:64ch;font-variant-numeric:tabular-nums}
+
+
+/* Founder visual review — Transformation: editorial journey cards, scoped to comparison. */
+.sovereign .sovereign-transformation .sovereign-fragments,
+.sovereign .sovereign-transformation .sovereign-connected-trace{gap:.45rem;margin-top:1rem}
+.sovereign .sovereign-transformation .sovereign-fragments span{border:1px solid #d6cec2;border-radius:999px;background:#fdfbf7;color:#514b43;padding:.65rem .35rem;font-size:.72rem;font-weight:600}
+.sovereign .sovereign-transformation .im-transform-flow{gap:.75rem;margin-top:1.4rem}
+.sovereign .sovereign-transformation .im-flow-heading{font-size:.69rem!important;letter-spacing:.13em;line-height:1.5;margin:0 0 .3rem;color:#61574c}
+.sovereign .sovereign-transformation .im-flow-row{border:1px solid #ded6ca;border-radius:16px;background:linear-gradient(145deg,#fffefa,#f7f3ed);box-shadow:0 6px 18px #30271c09;padding:clamp(.85rem,2vw,1.25rem);gap:.8rem;color:#282c28}
+.sovereign .sovereign-transformation .im-flow-row>div{gap:.65rem}
+.sovereign .sovereign-transformation .im-flow-row>div small{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#eee6db;color:#76533e;font-size:.7rem;font-weight:700;flex:none}
+.sovereign .sovereign-transformation .im-flow-row strong{font-size:clamp(.95rem,1.5vw,1.12rem);font-weight:650;letter-spacing:-.02em}
+.sovereign .sovereign-transformation .im-flow-row ol{gap:1rem;counter-reset:journey}
+.sovereign .sovereign-transformation .im-flow-row li{counter-increment:journey;display:flex;flex-direction:column;gap:.4rem;align-items:flex-start;justify-content:flex-start;text-align:start;min-height:76px;padding:.65rem;border:0;border-radius:9px;background:#eee9e1;color:#403a34;font-size:.78rem;line-height:1.4}
+.sovereign .sovereign-transformation .im-flow-row li:before{content:"0" counter(journey);font-size:.62rem;font-weight:700;letter-spacing:.08em;color:#796b5c}
+.sovereign .sovereign-transformation .im-flow-fragmented li:not(:last-child):after{content:"";position:absolute;inset-inline-end:-.8rem;top:50%;width:.6rem;height:8px;border-top:1px solid #a87d67;border-bottom:1px solid #a87d67;transform:translateY(-50%) rotate(-20deg)}
+.sovereign .sovereign-transformation .im-flow-row>small{display:flex;align-items:center;gap:.45rem;color:#79543e;font-size:.72rem;font-weight:600}
+.sovereign .sovereign-transformation .im-flow-row>small:before{content:"";width:7px;height:7px;border-radius:50%;background:#a66c50;flex:none}
+.sovereign .sovereign-transformation .im-flow-connected .im-flow-heading{color:#e4cda5}
+.sovereign .sovereign-transformation .im-flow-connected .im-flow-row{background:linear-gradient(145deg,#243c33,#192e27);border-color:#63796a;color:#fffdf8;box-shadow:0 8px 20px #0c171a20}
+.sovereign .sovereign-transformation .im-flow-connected .im-flow-row>div small{background:#c5aa7d22;color:#e4cda5}
+.sovereign .sovereign-transformation .im-flow-connected .im-flow-row li{background:#ffffff0b;color:#fffdf8;border:1px solid #c5aa7d45}
+.sovereign .sovereign-transformation .im-flow-connected .im-flow-row li:before{color:#e4cda5}
+.sovereign .sovereign-transformation .im-flow-connected .im-flow-row li:not(:last-child):after{inset-inline-end:-1rem;width:1rem;background:#c5aa7d}
+.sovereign .sovereign-transformation .im-flow-row>a:focus-visible{outline:2px solid #e4cda5;outline-offset:3px;border-radius:4px}
+@media(max-width:480px){
+ .sovereign .sovereign-transformation .im-flow-row ol{grid-template-columns:minmax(0,1fr);gap:.45rem}
+ .sovereign .sovereign-transformation .im-flow-row li{flex-direction:row;align-items:center;min-height:42px;padding:.55rem .7rem;font-size:.82rem}
+ .sovereign .sovereign-transformation .im-flow-row li:before{flex:none;margin-inline-end:.3rem}
+ .sovereign .sovereign-transformation .im-flow-row li:not(:last-child):after{display:none}
+}
