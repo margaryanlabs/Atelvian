@@ -86,3 +86,72 @@ test('guest form enforces the private scope, budget, CSRF and single-field excha
  assert.equal(cookies.resolveGuestSession({headers:{cookie:cookie.split(';')[0]}}).raw,raw);
  for(const value of [code,raw])assert.ok(!JSON.stringify(result).includes(value));
 });
+
+
+test('recovery uses a separate PKCE flow, verified matching identity and no password change on a login code',async()=>{
+ const email='founder@example.invalid',verifier='pkce-verifier/PASSWORD_RECOVERY';
+ let redirectType='PASSWORD_RECOVERY',confirmed=true,verifiedEmail=email,updated=0,signedOut=0;
+ const p=createSupabaseIdentity({url:'https://sample.supabase.co',publishableKey:'sb_publishable_fixture',origin:'https://hotel.example',createClient:(url,key,{auth:{storage}})=>({auth:{
+  async resetPasswordForEmail(address,opts){assert.equal(address,email);assert.equal(opts.redirectTo,'https://hotel.example/account/reset');storage.setItem('atl-provider-code-verifier',verifier);return {data:{}}},
+  async exchangeCodeForSession(code){assert.equal(code,'recovery-code');assert.equal(storage.getItem('atl-provider-code-verifier'),verifier);return {data:{session:{access_token:'mock'},redirectType}}},
+  async getUser(){return {data:{user:{id:actor.userId,email:verifiedEmail,email_confirmed_at:confirmed?'2026-12-22':null}}}},
+  async updateUser({password}){assert.equal(password,'long-test-password');updated++;return {data:{user:{id:actor.userId}}}},
+  async signOut({scope}){assert.equal(scope,'global');signedOut++;return {error:null}}
+ }})});
+ const flow=await p.requestRecovery(email);
+ assert.deepEqual(flow,{'atl-provider-code-verifier':verifier});
+ const state={...flow,purpose:'recovery',email};
+ await assert.rejects(p.completeRecovery('recovery-code',{...state,purpose:'signin'},'long-test-password'));
+ redirectType=null;await assert.rejects(p.completeRecovery('recovery-code',state,'long-test-password'));
+ redirectType='PASSWORD_RECOVERY';confirmed=false;await assert.rejects(p.completeRecovery('recovery-code',state,'long-test-password'));
+ confirmed=true;verifiedEmail='different@example.invalid';await assert.rejects(p.completeRecovery('recovery-code',state,'long-test-password'));
+ verifiedEmail=email;await assert.rejects(p.completeRecovery('recovery-code',state,'short'));
+ assert.equal(updated,0);
+ assert.deepEqual(await p.completeRecovery('recovery-code',state,'long-test-password'),{actor});
+ assert.equal(updated,1);assert.equal(signedOut,1);
+});
+
+test('recovery HTTP flow binds CSRF, origin, purpose and PKCE cookie; never establishes a staff session',async()=>{
+ const origin='https://studio.example', now=Date.now(),password='long-test-password',code='recovery-code';
+ const cookies=createSessionCookies({key:randomBytes(32).toString('base64url'),now:()=>now});
+ let requested=0,changed=0,allowed=true,providerError=false,established=0,revoked=0;
+ const handler=createAccountHandler({origin,now:()=>now,cookies,
+   application:{mode:'persistent_candidate',async issueVerifiedActor(){established++;throw Error('must not sign in')},revokeSession(){},resolveGuest(){},async revokeVerifiedActor(a){assert.deepEqual(a,actor);revoked++;return 2}},
+   provider:{password(){},google(){},exchange(){throw Error('must not sign in')},
+     async requestRecovery(email){requested++;assert.equal(email,'founder@example.invalid');if(providerError)throw Error('unavailable');return {'atl-provider-code-verifier':'fixture'}},
+     async completeRecovery(value,state,pass){assert.equal(value,code);assert.equal(state.email,'founder@example.invalid');assert.equal(pass,password);changed++;return {actor}}},
+   allowAttempt:(_,action)=>allowed&&['login','callback'].includes(action)});
+ const jar=new Map();
+ async function request(method,url,params={},overrides={}){
+   const res={headers:{}};
+   const request={method,url,headers:{host:'studio.example',origin,'content-type':'application/x-www-form-urlencoded',cookie:[...jar.values()].join('; '),...overrides},
+    async *[Symbol.asyncIterator](){yield Buffer.from(new URLSearchParams(params).toString())}};
+   await handler(request,{setHeader(k,v){res.headers[k]=v},writeHead(status,h){res.status=status;Object.assign(res.headers,h)},end(value){res.body=value}});
+   for(const h of res.headers['Set-Cookie']??[]){const pair=h.split(';')[0],name=pair.split('=')[0];if(pair.endsWith('='))jar.delete(name);else jar.set(name,pair)}
+   return res;
+ }
+ const currentCsrf=()=>cookies.read({headers:{cookie:[...jar.values()].join('; ')}},'form')?.csrf;
+ assert.match((await request('GET','/account/login')).body,/Forgot your password/);
+ assert.equal((await request('POST','/account/recovery',{csrf:currentCsrf(),email:'founder@example.invalid'})).status,400);
+ assert.equal((await request('GET','/account/recovery')).status,200);
+ let fields={csrf:currentCsrf(),email:'founder@example.invalid'};
+ assert.equal((await request('POST','/account/recovery',fields,{origin:'https://other.example'})).status,403);
+ allowed=false;assert.equal((await request('POST','/account/recovery',fields)).status,429);
+ allowed=true;assert.equal(requested,0);
+ providerError=true;const unknown=await request('POST','/account/recovery',fields);assert.equal(unknown.status,200);
+ providerError=false;await request('GET','/account/recovery');fields.csrf=currentCsrf();
+ const known=await request('POST','/account/recovery',fields);assert.equal(known.status,200);assert.equal(known.body,unknown.body);
+ assert.equal((await request('GET','/account/callback?code='+code)).status,403);
+ await request('GET','/account/recovery');fields.csrf=currentCsrf();await request('POST','/account/recovery',fields);
+ const redirect=await request('GET','/account/reset?code='+code);
+ assert.equal(redirect.status,303);assert.equal(redirect.headers.Location,'/account/reset');
+ assert.ok(!JSON.stringify(redirect).includes(code));
+ const form=await request('GET','/account/reset');assert.equal(form.status,200);assert.ok(!form.body.includes(code));
+ assert.equal((await request('POST','/account/reset',{csrf:currentCsrf(),password,confirm:'different'})).status,400);
+ assert.equal((await request('POST','/account/reset',{csrf:currentCsrf(),password,confirm:password},{origin:'https://other.example'})).status,403);
+ assert.equal(changed,0);
+ const result=await request('POST','/account/reset',{csrf:currentCsrf(),password,confirm:password});
+ assert.equal(result.status,200);assert.match(result.body,/Password updated/);assert.equal(changed,1);assert.equal(revoked,1);assert.equal(established,0);
+ assert.ok(!JSON.stringify(result).includes(password));
+ assert.equal((await request('GET','/account/reset')).status,403);
+});

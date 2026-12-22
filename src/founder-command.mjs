@@ -111,7 +111,7 @@ export function deadlinesBridge(call,id,inactive=false){
 }
 
 const dates=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
-export function renderCommand({at,requests:r,terms:t,contact:c,work},settings=false){
+export function renderCommand({at,requests:r,terms:t,contact:c,work},settings=false,portfolio=false){
  const count=n=>{
   if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid snapshot');
   return n;
@@ -146,7 +146,7 @@ export function renderCommand({at,requests:r,terms:t,contact:c,work},settings=fa
  <header><span>ATELVIAN</span><a href="/studio">← Hotel studio</a></header>
  <main class="command"><p class="kicker">Founder Command · ${dates.format(new Date(at))} UTC</p>
  <h1>Commercial overview</h1>
- <nav aria-label="Founder workspace"><a href="/studio/inbox">Presentation inbox</a>
+ <nav aria-label="Founder workspace"><a href="/studio">Hotel Factory</a>${portfolio?'<a href="/studio/portfolio">All hotels</a>':''}<a href="/studio/inbox">Presentation inbox</a>
  <a href="/studio/inbox?view=repeats">Repeat enquiries</a>${settings?'<a href="/studio/platform">Platform settings</a>':''}</nav>
  <section class="next-actions"><h2>Work by stage</h2>
  <div>${Object.entries(queues).map(([key,name])=>{
@@ -169,3 +169,4 @@ export function renderCommand({at,requests:r,terms:t,contact:c,work},settings=fa
  <p>Review current consent and ownership before any contact. A recorded status alone does not establish delivery or a reply.</p></aside>${evidence}
  </main></body></html>`;
 }
+

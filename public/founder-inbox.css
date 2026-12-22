@@ -1,8 +1,8 @@
 *{box-sizing:border-box}
-:root{--paper:#f8f6ef;--ink:#162e29;--rule:#c9cec2;--green:#225546;--muted:#495d53;--edge:clamp(1.1rem,6vw,7.6rem)}
+:root{--paper:#F5F3ED;--ink:#222420;--rule:#929984;--green:#414936;--muted:#53594E;--edge:clamp(1.1rem,6vw,7.6rem)}
 body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 Arial,sans-serif;overflow-wrap:anywhere}
 header,nav,.line,form{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.75rem;flex-wrap:wrap}
-header{background:var(--ink);color:var(--paper);padding:1rem var(--edge)}
+header{background:var(--green);color:var(--paper);padding:1rem var(--edge)}
 header span,.kicker,.status{letter-spacing:.17em;font-size:.8rem;text-transform:uppercase}
 header span{font:1.25rem Georgia,serif;letter-spacing:.18em}
 main{padding:clamp(2.4rem,6vw,6.25rem) var(--edge);max-width:105rem;margin:auto}
@@ -29,7 +29,7 @@ label{display:flex;align-items:center;gap:.6rem;margin-right:auto;min-height:2.8
 input{accent-color:var(--green);min-width:1.2rem;height:1.2rem}
 button{background:var(--green);color:white;padding:.8rem 1.25rem;font:inherit;border:1px solid var(--green)}
 .close{background:transparent;color:var(--green)}
-:focus-visible{outline:3px solid #ae7221;outline-offset:3px}
+:focus-visible{outline:3px solid #414936;outline-offset:3px}
 @media(max-width:40rem){form>*{width:100%;justify-content:center}nav{gap:.4rem 1.1rem}}
 .draft{margin-top:.25rem}
 .draft p{margin-top:.5rem}
@@ -50,7 +50,7 @@ textarea{margin-top:.5rem;display:block;background:var(--paper);padding:1rem;wid
 .command dd{font:1.7rem/1.1 Georgia,serif;margin:0;font-variant-numeric:tabular-nums}
 .command aside{background:var(--ink);color:var(--paper);padding:clamp(1.3rem,4vw,4rem)}
 .command aside h2{margin-top:0}
-.command aside p{color:#d9e5dc}
+.command aside p{color:#F5F3ED}
 .command aside dl div{border-color:#ffffff4d}
 @media(max-width:48rem){.command .brief{grid-template-columns:1fr;margin-top:2rem}.command section+section{border-top:1px solid var(--green);padding-top:2rem}}
 .draft .reply label{margin-top:0}
@@ -99,3 +99,4 @@ textarea{margin-top:.5rem;display:block;background:var(--paper);padding:1rem;wid
 .sales-step p{max-width:44ch;color:var(--muted)}
 .sales-step a{font-weight:bold;color:var(--green)}
 .records :target{scroll-margin-top:1rem;outline:2px solid var(--green);outline-offset:.3rem}
+

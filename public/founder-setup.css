@@ -1,0 +1,8 @@
+/* Signature Olive — restricted Founder identity setup only. */
+.identity-workspace { background:#F5F3ED; color:#222420; }
+.identity-workspace .identity-shell { background:#F5F3ED; color:#222420; }
+.identity-workspace .ga-button { background:#414936; color:#fff; border-color:#414936; }
+.identity-workspace .ga-link,.identity-workspace .ga-kicker { color:#414936; }
+.identity-workspace input { color:#222420; background:#fff; border:1px solid #929984; min-height:44px; }
+.identity-workspace input:focus-visible,.identity-workspace button:focus-visible,.identity-workspace a:focus-visible { outline:2px solid #414936; outline-offset:3px; }
+@media(max-width:550px){.identity-workspace .identity-world{display:block}.identity-workspace .identity-editorial{display:none}.identity-workspace .identity-shell{width:100%;max-width:100%;box-sizing:border-box;padding:24px 18px}.identity-workspace input{width:100%;box-sizing:border-box}}
