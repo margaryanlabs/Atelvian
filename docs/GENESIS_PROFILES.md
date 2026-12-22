@@ -500,3 +500,13 @@ Review the eligible category or all suitable options for the requested party. Th
 The response remains in the private page. No storage, contact, payment, hold, publication or reservation occurs. The information-only exclusion, approval review, owner session, scope and entitlement checks remain in place. To disable, remove the fictional property from inquiryRehearsals. Revert the rehearsal view and its scoped styles together if needed.
 
 [Capacity correction](sovereign-05/publishing/inquiry-retry-390.jpg) · [Reply on mobile](sovereign-05/publishing/result-en-390.jpg) · [Desktop](sovereign-05/publishing/result-en-1440.jpg) · Synthetic owner review.
+
+## Owner decision on a linked proposal
+
+Apply migration 040 before enabling the new review. In the private Studio, prepare G19 in the hotel language, verify G20 recipient and G21 release permissions, and use Publishing to link the independently reviewed request. The linked hotel owner opens **Review and approve proposal**. This is an in-workspace handoff only. The separate G19 calculator still permits other periods and languages. Only the linked twelve-month estimate in the primary proposal language can enter this decision.
+
+On explicit confirmation the existing handoff row keeps the server-generated document, decision time and original owner. The version, hotel, plan, fees, estimate, currency, scope, terms and display grant dates remain fixed. No media, contact address, session or operator evidence enters the document. Each read checks the latest grant, edition, owner, link, qualifying receipt, hold, term and release again. The independent file and database stores cannot share a transaction. Inspect current status before relying on any receipt. A printout cannot reflect later changes.
+
+**Withdraw approval** preserves the document for restricted audit and permanently closes that decision. An owner can still withdraw in Publishing during suspension. Removing the link also closes access. A new decision requires a new independently verified revision and link. Withdrawing approval does not remove the operator's separate G19 display permission. Withdraw that grant separately to withhold the underlying estimate. No signature, outreach permission, entitlement, activation, payment or publication results.
+
+Review the synthetic [desktop proposal](sovereign-05/proposals/decision-1440.jpg) and [mobile decision](sovereign-05/proposals/approved-390.jpg). Roll back by suspending affected links, withdrawing the applicable grants and reverting the application change. Retain migration 040 and restricted records under approved retention controls.
