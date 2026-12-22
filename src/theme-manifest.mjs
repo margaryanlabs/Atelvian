@@ -1,4 +1,4 @@
-import {openings,navigation,known,layoutNames,pairedOpening,resolveNavigation} from './design-library.mjs';
+import {openings,navigation,roomEditions,known,layoutNames,pairedOpening,resolveNavigation} from './design-library.mjs';
 // Only authored sources are compiled. Requests select an immutable recipe by ID.
 import {createHash} from 'node:crypto';
 import {collections} from './collections.mjs';
@@ -22,7 +22,7 @@ const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex
 const choices={
  hero:Object.keys(openings).map(k=>k==='split'?'editorial':k).concat('type-only'),
  navigation:[...Object.keys(navigation),'guide'],
- rooms:['inventory','register'],gallery:['single','pair','journal'],story:['essay','passage','column'],
+ rooms:['inventory','register',...Object.keys(roomEditions)],gallery:['single','pair','journal',...Object.keys(roomEditions)],story:['essay','passage','column'],
  services:['facts','disclosure','directory'],booking:['page-link'],motion:['arrow','arrival','still'],
  type:['serif','sans']
 };
@@ -73,9 +73,10 @@ export function componentsFor(site,guide,{guestPhoto=false,reducedMotion=false,n
  const web={hero:site.photos.length?site.layout:'type-only',navigation:nav,type:theme.type,
   motion:reducedMotion?'still':'arrow'};
  if(site.photos.length)web.gallery=site.photos.length===2?'pair':'single';
- const journal=site.edition==='journal';
- if(journal&&blocks.includes('feature'))web.gallery='journal';
- if(blocks.includes('rooms'))web.rooms=journal?'register':'inventory';
+ const illustrated=known(roomEditions,site.edition);
+ const journal=site.edition==='journal'||illustrated;
+ if(journal&&blocks.includes('feature'))web.gallery=site.edition;
+ if(blocks.includes('rooms'))web.rooms=illustrated?site.edition:journal?'register':'inventory';
  if(blocks.includes('text')||blocks.includes('story'))web.story=journal?'column':'essay';
  if(blocks.includes('services'))web.services=journal?'directory':'facts';
  if(site.pages.some(p=>p.slug==='reservations'))web.booking='page-link';

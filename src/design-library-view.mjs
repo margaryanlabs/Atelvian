@@ -3,6 +3,9 @@ import {createHash} from 'node:crypto';
 import {e,hidden} from './factory-revenue-format.mjs';
 import {openings,layoutNames,navigationNames,editions,openingName} from './design-library.mjs';
 
+export const roomCSS=await readFile(new URL('../public/hotel-rooms.css',import.meta.url));
+export const roomPath='/studio/rooms-'+createHash('sha256').update(roomCSS).digest('hex')+'.css';
+export const roomStyle=`<link rel="stylesheet" href="${roomPath}">`;
 export const journalCSS=await readFile(new URL('../public/hotel-journal.css',import.meta.url));
 export const journalPath='/studio/journal-'+createHash('sha256').update(journalCSS).digest('hex')+'.css';
 export const journalStyle=`<link rel="stylesheet" href="${journalPath}">`;

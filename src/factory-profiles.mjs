@@ -214,9 +214,11 @@ async function approvedPhoto(folder,name,r){
  check(file.sha256===r.sha256&&file.width===r.width&&file.height===r.height);
  return file;
 }
-function previewSlots(h){
+function previewSlots(h,inventory){
+ // Bind room-specific media to the same approved inventory order as room copy.
+ const categories=inventory?Object.fromEntries(h.rooms.map((r,i)=>['category-'+i,r.photo])):{};
  return {hero:h.photos.hero,compact:h.photos.compact,rooms:h.rooms[0].photo,interior:h.photos.interior,
-    exterior:h.photos.exterior,restaurant:h.photos.dining,services:h.services[0]?.photo,logo:h.logoPhoto};
+    exterior:h.photos.exterior,restaurant:h.photos.dining,services:h.services[0]?.photo,logo:h.logoPhoto,...categories};
 }
 export function createFactoryProfiles({root,bindings,now=Date.now}){
  check(isAbsolute(root)&&Array.isArray(bindings)&&typeof now==='function');
@@ -262,7 +264,7 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
    const inventory=isApproved(review.inventory,t);
    const rooms=inventory?h.rooms.map(({name,count,guests,night,area})=>({name,count,guests,night,area})):[];
    const photos=[],seen=new Map();
-   const slots=previewSlots(h);
+   const slots=previewSlots(h,inventory);
    for(const name of new Set(Object.values(slots).filter(Boolean))){
     const r=record(review,name,t);
     if(!r)continue;
@@ -292,7 +294,7 @@ export function createFactoryProfiles({root,bindings,now=Date.now}){
  async function media(property,draft,revision,name,width=null){
   try{
    const data=await load(property,draft);
-   check(revision===data.revision&&data.h.media.has(name)&&Object.values(previewSlots(data.h)).includes(name));
+   check(revision===data.revision&&data.h.media.has(name)&&Object.values(previewSlots(data.h,isApproved(data.review.inventory,data.t))).includes(name));
    const r=record(data.review,name,data.t);
    check(r);
    const base=await approvedPhoto(data.folder,name,r);

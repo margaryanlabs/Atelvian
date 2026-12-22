@@ -113,7 +113,7 @@ async function exercise({id,db}){
   const collectionRoot=join(root,'collection');
   await mkdir(collectionRoot,{mode:0o700});
   const now=Date.now(),fixture=await fixtureProfile(collectionRoot,property,'signature',now,
-   process.argv[2]==='--journal-pilot'?{exterior:'coastal'}:undefined);
+   process.argv[2]==='--journal-pilot'?{exterior:'coastal',roomPhotos:['suite','alpine','lake']}:undefined);
   const {issue}=await import('../src/private-collection/hotels.mjs');
   await issue(fixture.dir,300000,now);
   const factoryProfiles=createFactoryProfiles({root:collectionRoot,bindings:[fixture.binding]});

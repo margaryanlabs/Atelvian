@@ -108,7 +108,7 @@ export function composeWebsite(hotel,draft,approved,params){
  }
  const body=openingCopy(page,hotel.dna);
  const contact=selected.find(row=>row.slug==='contact');
- const inquiry=spec.edition==='journal'&&!!contact&&!!profile?.contacts?.some(c=>['phone','email'].includes(c.key))
+ const inquiry=!!spec.edition&&!!contact&&!!profile?.contacts?.some(c=>['phone','email'].includes(c.key))
   &&!contact.sections?.some(row=>row.kind==='contact'&&row.hidden);
  const alternate=reviewed||granted.has(page.slug)?page:spec.pages.find(p=>granted.has(p.slug));
  return {status:200,base,version:draft.version,name,city,country,locale,currency,collection,trial,layout,

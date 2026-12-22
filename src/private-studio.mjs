@@ -5,7 +5,7 @@ import {informationCSS} from './factory-information.mjs';
 import {inboxRequest,inboxCSS} from './founder-inbox-view.mjs';
 import {finishTiming,timingPanel} from './factory-timing.mjs';
 import {accessRequest} from './hotel-access-http.mjs';
-import {libraryPath,libraryCSS,journalPath,journalCSS} from './design-library-view.mjs';
+import {libraryPath,libraryCSS,journalPath,journalCSS,roomPath,roomCSS} from './design-library-view.mjs';
 import {layoutNames,originalLayouts,pairedOpening} from './design-library.mjs';
 import {cinemaCSS,cinemaPlayer} from './cinematic-view.mjs';
 import {architectRequest} from './architect-http.mjs';
@@ -349,9 +349,9 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     return res.end(inboxCSS);
    }
    if(accessPath)return access(null);
-   if(path===libraryPath||path===journalPath){
+   if(path===libraryPath||path===journalPath||path===roomPath){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(path===journalPath?journalCSS:libraryCSS);
+    return res.end(path===roomPath?roomCSS:path===journalPath?journalCSS:libraryCSS);
    }
    if(path==='/studio/cinema.css'||path==='/studio/cinema.js'){
     const script=path.endsWith('.js');

@@ -115,3 +115,20 @@ Use Node 22, the existing Playwright environment and the local disposable Postgr
 In the private Library choose Site details → Hotel Journal → Preview design. Reset to saved discards the proposal. Review changes shows both editions. Only the current owner with website coverage can confirm. The site-wide optional field is `edition: "journal"`. Classic omits it. G22 can append a prior Classic version, and reapplying Journal requires coverage even within the same collection.
 
 Place a Rooms section in G11 to show the register with approved room names, descriptions, occupancy, floor area and reference rates. A visible Contact page with an approved phone or email provides a local next step. Use consecutive Feature sections to compose a spread with approved images, titles and captions. Another section ends the spread. Repeated images keep their captions. Story, text, service and contact content follow existing approvals. Media withdrawal also applies to older versions. No reservation, availability request, payment, delivery or change to the guest guide follows from selecting the edition.
+
+## Room and gallery editions
+
+Select the room page in the private Design Library. Under Site details, try a layout and choose Preview design. Use Reset to saved to discard the trial. Each edition pairs room and gallery compositions across the site. The original opening and navigation choices remain independent.
+
+| Edition | Room layout | Feature sequence |
+| --- | --- | --- |
+| [Room portraits](sovereign-08/rooms/portraits-1440.jpg) | Alternating photo and description | Paired arches |
+| [Travel atlas](sovereign-08/rooms/atlas-390.jpg) | Two columns on larger screens | Wide, narrow and full-width plates |
+| [Grand salon](sovereign-08/rooms/salon-390.jpg) | Centered full entries | Alternating captions |
+| [Room catalogue](sovereign-08/rooms/catalogue-1440.jpg) | Compact columns with aligned rates | Square contact sheet |
+| [Panorama album](sovereign-08/rooms/panorama-1440.jpg) | Wide photographs with split pricing | Landscape sequence |
+| [Field notebook](sovereign-08/rooms/notebook-390.jpg) | Small studies beside the text | Margin illustrations |
+
+The images above are synthetic layout fixtures. They do not attest to the accuracy of any room photo. Classic and Hotel Journal remain available. Compare actual room contents, photographs and pricing with the owner. The approved room order binds each category slot. The renderer avoids repeating the cover, authored feature photographs and identical image files. Missing photographs leave a readable text entry. Rates remain indicative. The Contact link needs a visible contact destination. No booking or public access is created.
+
+Only an owner with current website coverage can save a new edition or restore a different non-default edition. Check review permissions again after a change. Use History to append an earlier version. Return to Classic before reverting support for newly persisted edition IDs. Retain support for reading any saved versions. Run the disposable Journal pilot for preview, restore, rights withdrawal and session checks. Remaining design breadth, independent devices and owner approval are still open.

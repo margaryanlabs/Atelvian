@@ -1,3 +1,4 @@
+import {needsEditionGrant} from './design-library.mjs';
 import {planStatus} from './factory-activation.mjs';
 import {createHash} from 'node:crypto';
 
@@ -19,13 +20,13 @@ export async function targetFor(profiles,hotel,version,spec){
 }
 
 export async function restoreDecision(profiles,call,hotel,view){
- const addingJournal=view.selected.edition==='journal'&&view.current.edition!=='journal';
- if(!addingJournal&&view.current.collection===view.selected.collection)return {stamp:view.stamp};
+ const changingEdition=needsEditionGrant(view);
+ if(!changingEdition&&view.current.collection===view.selected.collection)return {stamp:view.stamp};
  // A withdrawn alternative must never trap an owner in that collection.
  // The original profile and unbound drafts retain ordinary G22 recovery.
  const read=()=>targetFor(profiles,hotel,view.version,view.selected);
  const target=await read();
- const requiresCoverage=addingJournal||target?.kind==='approved';
+ const requiresCoverage=changingEdition||target?.kind==='approved';
  const approval=requiresCoverage?await websiteGrant(call,hotel):null;
  if(requiresCoverage&&!approval)throw Error('Website coverage required');
  const stamp=createHash('sha256').update(JSON.stringify(['restore-design-v1',view.stamp,target,approval])).digest('hex');
