@@ -5,14 +5,23 @@ import {revenueURL} from './factory-revenue.mjs';
 import {staffURL} from './factory-staff.mjs';
 const link=([title,url])=>'<a href="'+e(url)+'">'+e(title)+' <span>↗</span></a>';
 const group=(title,links)=>'<section><h2>'+e(title)+'</h2><nav>'+links.map(link).join('')+'</nav></section>';
-function project(p,csrf,role){
+function project(p,csrf){
  const base='/studio/project/'+p.id,v=p.version;
- const owner=role==='owner'||role==='second';
+ const owner=p.owner===true;
  return group(p.name+' · V'+v,[['Редактор',base],['ARCHITECT',base+'/architect?version='+v],
   ['Сайт',base+'/website?page=home&version='+v],['Staff Workspace',staffURL(p.id,{version:v})],
   ['Growth Intelligence',growthURL(base,v)],['AURORA SEO',growthURL(base,v,'aurora')],
   ['HORIZON GEO',growthURL(base,v,'horizon')],...(owner?[['Owner Command',ownerURL(base,v)],['Revenue Intelligence',revenueURL(base,v)]]:[])])+
   (owner?'<form method="post" action="/review/link"><input type="hidden" name="id" value="'+p.id+'"><input type="hidden" name="version" value="'+v+'"><input type="hidden" name="csrf" value="'+csrf+'"><button>Создать ссылку на V'+v+' · 30 мин</button></form>':'');
+}
+function operations(p,role){
+ const base='/team/'+p.id;
+ const links=[['FLOW · задачи',base]];
+ if(role!=='housekeeping'){
+  if(p.desk)links.push(['Reception',base+'/rooms'],['Бронирования',base+'/reservations'],['Commerce',base+'/services']);
+  if(role!=='reception')links.push(['Concierge',base+'/concierge']);
+ }
+ return group(p.name+' · операции',links);
 }
 export function reviewCenter({role,roles,csrf,projects,team}){
  const login='<form action="/account/login" method="post"><input type="hidden" name="csrf" value="'+csrf+'"><label>Роль<select name="email">'+roles.map(r=>'<option value="'+r+'@review.invalid">'+r+'</option>').join('')+'</select></label><label>Пароль роли<input type="password" required autocomplete="current-password" name="password"></label><button>Войти →</button></form>';
@@ -27,14 +36,17 @@ export function reviewCenter({role,roles,csrf,projects,team}){
  ...(['owner','second','manager'].includes(role)?[['GENESIS · создать сайт','/studio']]:[]),
  ...(role==='founder'?[['Founder Command','/studio/command'],['CRM & Sales','/studio/inbox']]:[]),
  ...team.length?[['Hotel Command · UNITY','/team']]:[],['Заявка на демонстрацию','/request-demo']]):''}
- ${projects.filter(p=>p.version).map(p=>project(p,csrf,role)).join('')}
- ${projects.length?'<p>Сохраните правки в GENESIS и обновите эту страницу. Кнопка создаёт снимок текста и дизайна без частных медиа. Скопируйте адрес открывшейся страницы. Он доступен только за входным паролем до перезапуска или истечения срока. Не передавайте пароль гостиницам.</p>':''}
- ${team.map(p=>group(p.name+' · операции',[[ 'FLOW · задачи','/team/'+p.id],...role==='housekeeping'?[]:[['Reception','/team/'+p.id+'/rooms'],['Commerce','/team/'+p.id+'/services'],['Concierge','/team/'+p.id+'/concierge']]])).join('')}
+ ${projects.filter(p=>p.version).map(p=>project(p,csrf)).join('')}
+ ${projects.some(p=>p.owner)?'<p>Сохраните правки в GENESIS и обновите эту страницу. Кнопка создаёт снимок текста и дизайна без частных медиа. Скопируйте адрес открывшейся страницы. Он доступен только за входным паролем до перезапуска или истечения срока. Не передавайте пароль гостиницам.</p>':''}
+ ${team.map(p=>operations(p,role)).join('')}
  ${group('Презентации · демо',[['ATELVIAN Flagship','/'],['Hotel Master Template · W15','/private-collection/preview'],['ARCHITECT · концепт','/composer-demo'],['Ivory House','/demo/ivory-house'],['Metro Residence','/demo/metro-residence'],['Heritage Court','/demo/heritage-court'],['Owner Command','/workspace-demo'],['Staff Workspace','/staff-demo'],['Growth Intelligence','/growth-demo']])}
  ${group('Guest Intelligence · демо',[['Карта гостя · LIVE','/guest-demo'],['CARE · Housekeeping','/guest-demo?view=requests&service=cleaning&step=1'],['Concierge','/guest-demo?view=concierge'],['Commerce','/guest-demo?view=dining']])}
- <article><img width="135" height="135" src="/review/qr.svg" alt="QR для возврата в проживание">
- <h2>Guest PWA</h2><p>В Reception оформите заезд и получите одноразовый код. QR открывает /stay на уже привязанном устройстве. Нужен вход в staging.</p>
- ${link(['Ввести код','/account/guest'])} · ${link(['LIVE · CARE · PERSONAL · PULSE','/stay'])}</article>
+ <article><img width="135" height="135" src="/review/qr.svg" alt="QR для доступа к проживанию">
+ <h2>Guest PWA</h2><p>В Reception оформите заезд и получите одноразовый код. QR открывает карту на привязанном устройстве или форму для ввода кода. Нужен вход в staging.</p>
+ ${link(['Ввести код','/account/guest'])} · ${link(['LIVE · CARE · PERSONAL · PULSE','/review/guest'])}</article>
+ <h2>Как провести показ</h2>
+ <p>Войдите как owner, выберите GENESIS и создайте вымышленный отель. Сохраните текст в редакторе, вернитесь в Review Center и нажмите «Создать ссылку». Для работы со стойкой используйте Juniper Court. В новых проектах доступны редактор и предпросмотр, а стойка и каталог подключены только у трёх подготовленных отелей.</p>
+ <p>Заполните заявку с адресом @example.org. В другом профиле браузера войдите как founder, откройте CRM и проверьте заявку. Для демонстрации владельцу по видеосвязи показывайте только вкладку с сайтом.</p>
  <h2>Границы приёмки</h2>
  <p>Частично доступны Guest Recovery, MERIDIAN и публикация. Версии сайтов хранятся в базе. Подготовленные медиа, локальные проверки и решения о публикации сбрасываются при перезапуске. Входы демонстрационные.</p>
  <p>PRIVILEGE, FLEX, DIRECTOR и внешний PROMPTENCE не подключены как отдельные сервисы. У AURORA и HORIZON доступны проверки контента без внешних данных о позициях и трафике.</p>

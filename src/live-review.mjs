@@ -109,12 +109,25 @@ export async function createReview({origin,env,pools,sessionKey,allowAttempt}){
    res.setHeader=(k,v)=>header(k,k.toLowerCase()==='cache-control'?'private, no-store':v);
    return collection(req,res);
   }
+  if(path==='/account/register'&&req.method==='GET'){
+   res.writeHead(303,{Location:'/review'});return res.end();
+  }
   if(/^\/account\/(register|google|callback)/.test(path))return deny();
   if(path==='/review/style.css'&&req.method==='GET')return send(200,await readFile(new URL('../public/review.css',import.meta.url)),'text/css');
-  if(path==='/review/qr.svg'&&req.method==='GET')return send(200,qrSvg(origin+'/stay'),'image/svg+xml');
-  if(path==='/account/login'&&req.method==='POST'){
+  if(path==='/review/guest'&&req.method==='GET'){
+   const guest=cookies.resolveGuestSession(req);
+   let valid=false;
+   if(guest)try{valid=!!(await application.resolveGuest(guest.raw))}catch{}
+   res.writeHead(303,{Location:valid?'/stay':'/account/guest'});
+   return res.end();
+  }
+  if(path==='/review/qr.svg'&&req.method==='GET')return send(200,qrSvg(origin+'/review/guest'),'image/svg+xml');
+  if(path==='/account/login'&&req.method==='GET'){
+   res.writeHead(303,{Location:'/review'});return res.end();
+  }
+  if((path==='/account/login'||path==='/account/logout')&&req.method==='POST'){
    const write=res.writeHead.bind(res);
-   res.writeHead=(status,headers)=>write(status,status===303&&headers.Location==='/studio'?{...headers,Location:'/review'}:headers);
+   res.writeHead=(status,headers)=>write(status,status===303?{...headers,Location:'/review'}:headers);
   }
   if(!/^\/review(?:\/|$)/.test(path))return original(req,res);
   const session=cookies.resolveStaffSession(req);
@@ -152,7 +165,11 @@ export async function createReview({origin,env,pools,sessionKey,allowAttempt}){
     if(role){
      projects=await call('hotel.projects');
      team=await call('hotel.team_properties');
-     for(const p of projects.slice(0,10))p.version=(await call('site.get',p.id)).version;
+     for(const p of team)p.desk=examples.factoryPublishing.reservationDesk(p.id);
+     for(const p of projects.slice(0,10)){
+      p.version=(await call('site.get',p.id)).version;
+      p.owner=await call('owner.access',p.id)===true;
+     }
     }
    }catch{role=null;projects=[];team=[]}
   }
