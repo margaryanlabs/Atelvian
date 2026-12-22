@@ -19,8 +19,19 @@ revoke insert on atl_private.presentation_events,atl_private.presentation_withdr
 create policy receipt_lock on atl_private.presentation_requests for update to atl_commercial_executor
  using(atl_private.meridian_is_founder()) with check(false);
 
+-- Managed PG17 checks EXECUTE at trigger creation. Restore the original role graph immediately.
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('grant atl_contact_guard to %I with inherit true, set true granted by %I',current_user,current_user);
+ end if;
+end $$;
 create trigger check_qualification before update of state on atl_private.presentation_requests
  for each row when (new.state='qualified') execute function atl_private.guard_contact_write();
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('revoke atl_contact_guard from %I granted by %I',current_user,current_user);
+ end if;
+end $$;
 
 create function atl_private.receipt_write(rid uuid,v integer,target text,proof uuid,withdrawal_scope text)
 returns jsonb language plpgsql security invoker set search_path=pg_catalog,atl_private as $$

@@ -33,8 +33,19 @@ create policy outcome_review on atl_private.presentation_reviews for select to a
 grant select(request_id,receipt_version,revision,channel,sequence,decision,draft_scope,evidence_id,decided_at)
  on atl_private.presentation_replies to atl_outcome_writer;
 create policy outcome_approval on atl_private.presentation_replies for select to atl_outcome_writer using(true);
+-- Managed PG17 checks EXECUTE at trigger creation. Restore the original role graph immediately.
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('grant atl_contact_guard to %I with inherit true, set true granted by %I',current_user,current_user);
+ end if;
+end $$;
 create trigger outcome_hold before insert on atl_private.reply_outcomes
  for each row execute function atl_private.guard_contact_write();
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('revoke atl_contact_guard from %I granted by %I',current_user,current_user);
+ end if;
+end $$;
 
 create function atl_private.attest_reply(rid uuid,rev integer,via text,seq integer,fingerprint text,
  event_kind text,observed timestamptz,proof uuid)

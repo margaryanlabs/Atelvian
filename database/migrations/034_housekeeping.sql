@@ -45,6 +45,12 @@ end $$;
 revoke all on function atl_private.flow_cancel_visit(uuid,uuid,integer) from public;
 grant execute on function atl_private.flow_cancel_visit(uuid,uuid,integer) to atl_operations_executor;
 
+-- Managed PG17 checks ownership on replacement. Restore the original role graph immediately.
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('grant atl_flow_guard to %I with inherit true, set true granted by %I',current_user,current_user);
+ end if;
+end $$;
 create or replace function atl_private.flow_task_guard() returns trigger
 language plpgsql security definer set search_path=pg_catalog,atl_private as $$
 declare s atl_private.stays%rowtype;
@@ -64,6 +70,12 @@ begin
   if new.status='in_progress' and s.dnd then raise exception 'DND active'; end if;
  end if;
  return new;
+end $$;
+
+do $$ begin
+ if current_setting('server_version_num')::integer>=160000 and not (select rolsuper from pg_roles where rolname=current_user) then
+  execute format('revoke atl_flow_guard from %I granted by %I',current_user,current_user);
+ end if;
 end $$;
 
 create or replace function atl_private.guest_pulse(h text,action text,arg jsonb) returns jsonb
