@@ -314,7 +314,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    if(services){
     const a=serviceAction(f,guest);
     if(!await call(a.action,a.input))throw Error('Order not confirmed');
-    res.writeHead(303,{Location:guest?'/stay?view=services#orders':f.action==='decide'?orderURL(path,orders.queue):path+'#catalog'});
+    res.writeHead(303,{Location:guest?'/stay?view=services#orders':f.action==='decide'?orderURL(path,orders.queue,1,orders.day):path+'#catalog'});
     return res.end();
    }
    if(rooms){
