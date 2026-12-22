@@ -34,3 +34,15 @@ The guest.service_menu projection intersects the current order page with the sco
 Isolated hospitality pilot · [mobile](sovereign-05/catalogue/repeat-service-390.jpg) · [desktop](sovereign-05/catalogue/repeat-service-1440.jpg). Two at GEL 12.50 remain GEL 25.00. Reordering at GEL 13.75 requires review of GEL 27.50. Exercise stale price, retries, open suppression and withdrawal with synthetic stays.
 
 Rollback · revert the service menu read, route and form together, keeping stored requests, decisions and receipts. No schema change.
+
+## Withdraw a pending order
+
+In the existing private services pilot, open **My orders**, choose **Open**, then **Withdraw request**. Confirm the service, quantity and reference. The hotel must still be awaiting a decision when the request reaches the database. If the hotel has accepted it, contact reception. A withdrawal cannot change the original price, request a refund, alter checkout or cancel an accepted service.
+
+After confirmation the server returns the guest to the resolved receipt page, including older orders beyond the first 500. The receipt distinguishes a guest withdrawal from a hotel cancellation. It retains the original units and price. The same transaction acknowledges the new version so this action does not generate an unread hotel response. Repeating the original submission keeps the original order key.
+
+Apply migration 042 before the application change. The private guest capability supplies the stay. The request carries an order ID, expected version and confirmation only. The database locks the stay before the order and rechecks access. Its identity role can mark only the cancellation flag under forced RLS. A trigger limits the transition to a pending request and records its new state, version and time. Receipt and staff reads use the existing menu and desk projections. A concurrent acceptance and withdrawal cannot both succeed. Refresh after a conflict. No push delivery or payment processing is involved.
+
+Rehearse with the disposable hospitality pilot. For rollback, disable the guest withdrawal control and dispatch action together, and restrict withdrawal execution and the flag update grant. Keep the cancellation column, history and read receipts. Reconcile outstanding requests in reception before reopening the pilot.
+
+Synthetic browser evidence · [confirmation on mobile](sovereign-05/catalogue/withdraw-order-390.jpg) and [desktop](sovereign-05/catalogue/withdraw-order-1440.jpg) · [resolved receipt on mobile](sovereign-05/catalogue/withdrawn-order-390.jpg) and [desktop](sovereign-05/catalogue/withdrawn-order-1440.jpg).

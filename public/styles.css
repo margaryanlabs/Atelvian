@@ -3425,3 +3425,7 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .desk-quote dd{margin:0}
 .desk-quote dl div:last-child{font-weight:600;color:#194536;font-size:1.14rem;border-color:currentColor}
 .desk-quote [role=alert]{background:#fff3d7;color:#493113;padding:1rem;border-inline-start:3px solid #93682d}
+.stay-layout .withdraw-service{border-top:1px solid #bcc7bc;margin-top:1rem}
+.stay-layout .withdraw-service summary{font-weight:600;text-decoration:underline;text-underline-offset:.25em}
+.stay-layout .withdraw-service form{display:grid;gap:.9rem;margin-top:1rem}
+.stay-layout .withdraw-service .ga-button{justify-self:start}

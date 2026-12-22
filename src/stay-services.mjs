@@ -22,6 +22,8 @@ function priceUnits(value){
 export function serviceAction(f,guest){
  if(f.confirm!=='yes')reject();
  if(guest){
+  if(f.action==='withdrawOrder'&&exact(f,['orderId','version','confirm'])&&isId(f.orderId))
+   return {action:'guest.withdraw_order',input:{orderId:f.orderId,version:version(f.version),confirm:true}};
   if(f.action!=='order'||!exact(f,['serviceId','version','quantity','requestKey','confirm'])||
      !isId(f.serviceId)||!isId(f.requestKey)||!/^([1-9]|10)$/.test(f.quantity))reject();
   return {action:'guest.order',input:{serviceId:f.serviceId,quantity:Number(f.quantity),requestKey:f.requestKey,version:version(f.version)}};
@@ -61,7 +63,7 @@ export function historySelection(params){
     !Object.hasOwn(guestBuckets,bucket)||!/^[1-9]\d{0,7}$/.test(n))return null;
  return {bucket,page:Number(n)};
 }
-function historyURL(bucket,n=1){
+export function historyURL(bucket,n=1){
  return ordersPath+(bucket==='all'?'':'&orders='+bucket)+(n===1?'':'&page='+n)+'#orders';
 }
 function markRead(q,csrf,position={}){
@@ -95,7 +97,15 @@ function requestAgain(q,item,csrf){
   ${requestForm(item,csrf,q.quantity)}</details>`;
 }
 
-function orderHistory({rows,counts,timezone},csrf,{bucket,page:n},offer){
+function withdrawal(q,csrf){
+ if(q.status!=='requested')return '';
+ return `<details class="visit withdraw-service"><summary>Withdraw request</summary>
+ <p>You can withdraw before the hotel accepts. If the hotel has already accepted, contact reception.</p>
+ ${form(ordersPath,csrf,'withdrawOrder',{orderId:q.id,version:q.version},'Confirm withdrawal',
+ confirm('Withdraw '+q.quantity+' × '+q.service_name+' · Order '+ref(q.id)))}</details>`;
+}
+
+function orderHistory({rows,counts,timezone},csrf,{bucket,page:n},offer,withdrawn){
  const pages=Math.max(1,Math.ceil(counts[bucket]/12));
  const time=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:timezone});
  const nav=Object.entries(guestBuckets).map(([key,label])=>
@@ -109,6 +119,7 @@ function orderHistory({rows,counts,timezone},csrf,{bucket,page:n},offer){
   <p>Placed ${e(time.format(new Date(q.created_at)))}</p>
   ${q.status==='requested'?'':`<p>Updated ${e(time.format(new Date(q.updated_at)))}</p>`}
   ${q.unread?markRead(q,csrf,{orders:bucket,page:returnPage}):''}
+  ${withdrawn.includes(q.id)&&q.status==='cancelled'?'<p>You withdrew this request.</p>':withdrawal(q,csrf)}
   ${requestAgain(q,offer(q.id),csrf)}</article>`).join('');
  return `<nav aria-label="Order filters">${nav}</nav>
   <p>Hotel time · ${e(timezone)}. ${bucket==='updates'?'Latest decisions first.':'Newest orders first.'}</p>
@@ -118,7 +129,7 @@ function orderHistory({rows,counts,timezone},csrf,{bucket,page:n},offer){
    '<p>No orders in this view.</p>')}${pager}`;
 }
 
-export function guestServices(catalog,orders,csrf,selection,repeatable={}){
+export function guestServices(catalog,orders,csrf,selection,repeatable={},withdrawn=[]){
  const offers=new Map(catalog.map(item=>[item.id,item]));
  const offer=id=>offers.get(repeatable[id]);
  const menu=catalog.map(x=>`<article class="unity-panel"><p class="ga-kicker">${e(categories[x.category])}</p><h2>${e(x.name)}</h2>
@@ -129,7 +140,7 @@ export function guestServices(catalog,orders,csrf,selection,repeatable={}){
  <nav aria-label="Your stay"><a href="/stay">Guest card</a><a aria-current="page" href="#menu">Services</a><a href="#orders">My orders</a></nav></header>
  <p>Reception confirms each request. No payment is taken here. Contact the desk for changes. Checkout and room privacy stay unchanged.</p>
  <section id="menu" class="unity-grid">${menu||'<p>There are no services on offer right now.</p>'}</section>
- <section id="orders" class="unity-panel"><h2>My orders</h2>${orderHistory(orders,csrf,selection,offer)}</section></div>`,true);
+ <section id="orders" class="unity-panel"><h2>My orders</h2>${orderHistory(orders,csrf,selection,offer,withdrawn)}</section></div>`,true);
 }
 
 const queues={open:'Open',requested:'New',accepted:'Accepted',resolved:'Resolved'};
@@ -187,6 +198,7 @@ export function serviceDesk(p,board,csrf){
    }).join('');
   return `<article class="unity-panel">${receipt(q)}
    <p>Placed ${e(time.format(new Date(q.created_at)))}</p>
+   ${q.guest_cancelled?'<p>Withdrawn by guest · Do not dispatch.</p>':''}
    <p>${active?'Room '+e(q.room):'Stay closed · do not dispatch. Review records with reception.'}</p>${buttons}</article>`;
  }).join('');
  const pager=pages===1&&n===1?'':`<nav aria-label="Order pages">

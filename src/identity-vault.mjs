@@ -14,7 +14,10 @@ const serviceMenu=`WITH receipts AS MATERIALIZED (
 ), menu AS MATERIALIZED (
  SELECT history,atl_private.aurora_guest($1::text,'catalog','{}'::jsonb) AS catalog FROM receipts
 )
-SELECT jsonb_build_object('history',history,'catalog',catalog,'repeatable',coalesce((
+SELECT jsonb_build_object('history',history,'catalog',catalog,
+ 'withdrawn',coalesce((SELECT jsonb_agg(o.id) FROM jsonb_array_elements(history->'rows') row_data
+  JOIN atl_private.service_orders o ON o.id=(row_data->>'id')::uuid WHERE o.guest_cancelled),'[]'::jsonb),
+ 'repeatable',coalesce((
  SELECT jsonb_object_agg(o.id,o.service_id)
  FROM jsonb_array_elements(history->'rows') row_data
  JOIN atl_private.service_orders o ON o.id=(row_data->>'id')::uuid
@@ -107,6 +110,11 @@ export function createIdentityVault(pool){
  }
  function guestCommerce(raw,action,input={}){
   const h=digest(raw);let payload={};
+  if(action==='withdraw_order'){
+   if(Object.keys(input).length!==3||input.confirm!==true||!Number.isInteger(input.version)||
+      input.version<1||input.version>=2147483647)deny();
+   return call('SELECT atl_private.withdraw_order($1::text,$2::uuid,$3::integer) AS result',[h,id(input.orderId),input.version]);
+  }
   if(['order_inbox','order_read','order_summary','order_history','service_menu'].includes(action)){
    if(action==='order_read'){
     if(Object.keys(input).length!==2||!Number.isInteger(input.version)||input.version<2||input.version>2147483647)deny();
