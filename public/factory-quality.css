@@ -68,3 +68,10 @@
 .quality .preparation li{display:block;padding:.25rem 0;border-color:currentColor}
 .quality .preparation .destination{display:flex;justify-content:space-between;min-height:44px}
 .quality .preparation a:focus-visible{outline:2px solid;outline-offset:3px}
+
+.quality .review-progress{margin-block:1.5rem;padding:clamp(1rem,3vw,2.5rem);background:var(--primary);color:var(--on)}
+.quality .review-progress .eyebrow{margin-bottom:.8rem}
+.quality .review-progress a{margin-top:.75rem}
+.quality .review-progress a:focus-visible{outline:2px solid;outline-offset:3px}
+.quality .evidence dl>[tabindex]{width:100%;scroll-margin-top:1.5rem}
+.quality .evidence dl+h3{margin-top:var(--gap)}
