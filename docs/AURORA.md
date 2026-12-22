@@ -18,3 +18,7 @@ Synthetic [wide review](sovereign-05/launch/launch-1440.jpg) · [mobile review](
 ## Repair a staged search preview
 
 Open Publishing → Launch review for a reviewed multi-page version. Check the final branded titles and the proposed excerpts side by side. The review groups duplicates after Unicode normalization, whitespace folding and case conversion, flags each affected page, and calls out missing excerpts and titles longer than 60 characters. This length is editorial guidance. Search engines choose their own display. Open the indicated editor, correct the source, submit it for approval again and stage a fresh version. Missing sections must be restored through the normal page workflow. No content changes automatically.
+
+## Service desk verification
+
+See [UNITY](UNITY.md#service-orders-in-the-private-access-pilot) for the private order journey. Fixture 009 now runs on disposable PostgreSQL 16 and covers prior fulfillment after checkout, stale cancellation rejection and staff audit counts. Fixture 029 additionally verifies automatic visit cancellation and denial of both scheduling and order history after checkout. The catalogue and order decisions use the original service procedures. Search preview and service order review are independent.
