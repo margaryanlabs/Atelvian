@@ -30,3 +30,15 @@ The hold is an isolated test, not a live recovery procedure. Superusers, backup 
 ### Reception hold after migration 030
 
 The rehearsal also seeds an owner-issued pending stay pairing. During quarantine cancel every outstanding challenge in `atl_private.stay_pairings` before restoring access, including those issued by owners. Retain redeemed and cancelled history. The smoke check fails if any pending challenge survives. Never rely on waiting for a code to expire or on staff revocation alone.
+
+## Hospitality recovery rehearsal
+
+Use the same isolated two-cluster command above after migration 039. The exercise runs entirely on synthetic reservations and service requests. The database is isolated throughout. Do not apply its target-only policies to a running hotel.
+
+The source records GEL 40 in synthetic cash against a two-night GEL 200 quote. A later rate window makes those dates worth GEL 230 for a fresh request. A fulfilled order for GEL 25 is acknowledged before a new request for GEL 27.50. After the snapshot, the source declines that repeat request and withdraws the item. The restored archive still shows the earlier pending request. Reconcile every later decision with the source before dispatching work or reopening a menu.
+
+Before quarantine, the check verifies one physical room throughout the stay, the allocation bounds, each dated quote line, the captured currency, total, recorded cash and order read versions. It rejects a missing or inconsistent nightly breakdown. Historical records without itemized quotes need separate reconciliation. Current prices cannot reconstruct what a guest accepted.
+
+The rehearsal tests a shortened stay with excess inventory, a changed nightly amount, a duplicate date, a missing receipt and a future order acknowledgement. Each failed transaction must leave the archived rows and policies untouched. In the valid offline copy, restrictive policies prevent executor access to reservations, allocated nights, rates, recorded cash, the catalogue, service orders and read receipts. Probes check an owner read and rate write, and a revoked guest session. The repeat quarantine must preserve all evidence and leave the source intact.
+
+Rollback · stop the disposable rehearsal and revert its script changes. The fixture has no application migration or external target. The production recovery plan, protected backups, asset restoration, post-snapshot reconciliation, RPO and RTO remain independent gates.
