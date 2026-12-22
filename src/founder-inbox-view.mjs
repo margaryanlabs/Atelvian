@@ -73,26 +73,38 @@ function row(r,detailView,csrf,selected){
  </article>`;
 }
 
+function matchCard(r){
+ const info=r.check_info;
+ return `<article><p class="kicker">${e(r.city)} · ${e(r.country)}</p>
+ <h2>${e(r.hotel_name)}</h2>
+ ${info?`<p>${goals[info.goal]} · ${e(info.size)} property</p>
+ <p class="note">${info.method==='business_register'?'Business register':'Owner confirmation'} · ${date(info.at)}</p>
+ <div class="line base"><time>${date(r.received_at)}</time><a href="${detail(r.request_id)}">Review request →</a></div>`:
+ `<div class="line base"><span>${r.receipts} requests</span><a href="${detail(r.request_id)}&amp;view=matches">Compare requests →</a></div>`}
+ </article>`;
+}
+
 export function renderInbox(data,{request,view='open',page=1},csrf){
- const href=n=>(request?detail(request):path+'?view='+view)+'&amp;page='+n;
+ const matching=view==='matches';
+ const href=n=>(request?detail(request)+(matching?'&amp;view=matches':''):path+'?view='+view)+'&amp;page='+n;
  const last=Math.max(Math.ceil(data.total/12),1);
  const queue=Object.hasOwn(queues,view);
- const title=request?'Request history':queue?queues[view]:'Presentation inbox';
+ const title=matching&&request?'Compare requests':request?'Request history':queue?queues[view]:'Presentation inbox';
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex,nofollow"><title>${title} · ATELVIAN</title>
  <link rel="stylesheet" href="/studio/inbox.css"></head><body>
  <header><span>ATELVIAN</span><a href="/studio/command">Founder Command</a><a href="/studio">← Hotel studio</a></header><main>
  <p class="kicker">Founder workspace</p><h1>${title}</h1>
- <p class="note">${request?(data.total===1?'One presentation request. Status changes send no messages.':(page===1?'The selected request appears first. ':'')+'These requests share a hotel name and email address. Review each separately. Status changes send no messages.'):
+ <p class="note">${matching?`${data.total} ${request?'qualified requests':data.total===1?'possible match':'possible matches'}. The hotel name, country and city agree across different email addresses. Check each request separately before taking action. Records and permissions stay separate.`:request?(data.total===1?'One presentation request. Status changes send no messages.':(page===1?'The selected request appears first. ':'')+'These requests share a hotel name and email address. Review each separately. Status changes send no messages.'):
  queue?`${data.total} individual requests. Review opens the selected request first, followed by related submissions. A recorded decision does not establish current access or permission to contact.`:
  'Requests from the presentation form are grouped by hotel name and email address. Each group shows the most recent open request, or the last closed one.'}</p>
  ${queue&&Object.hasOwn(guidance,view)?`<p class="note">${guidance[view]}</p>`:''}
- <nav aria-label="Inbox filters">${Object.entries(filters).map(([key,label])=>
- `<a href="${path}?view=${key}"${!request&&key===view?' aria-current="page"':''}>${label} <strong>${data[key]}</strong></a>`).join('')}</nav>
+ ${matching?`<nav aria-label="Match review"><a href="${path}">Presentation inbox</a>${request?`<a href="${path}?view=matches">All possible matches</a>`:''}</nav>`:`<nav aria-label="Inbox filters">${Object.entries(filters).map(([key,label])=>
+ `<a href="${path}?view=${key}"${!request&&key===view?' aria-current="page"':''}>${label} <strong>${data[key]}</strong></a>`).join('')}</nav>`}
  ${!request?`<details class="queues"${queue?' open':''}><summary>Work by stage</summary>
  <nav aria-label="Request stages">${Object.entries(queues).map(([key,name])=>
   `<a href="${path}?view=${key}"${key===view?' aria-current="page"':''}>${name}</a>`).join('')}</nav></details>`:''}
- <div class="${request?'records':'overview'}">${data.rows.map(r=>row(r,!!request,csrf,r.request_id===request)).join('')||'<p>No requests in this view.</p>'}</div>
+ <div class="${request?'records':'overview'}">${data.rows.map(matching?matchCard:r=>row(r,!!request,csrf,r.request_id===request)).join('')||'<p>No requests in this view.</p>'}</div>
  ${last>1?`<nav aria-label="Pages">${page>1?`<a href="${href(page-1)}">← Previous</a>`:''}<span>Page ${page} of ${last}</span>
  ${page<last?`<a href="${href(page+1)}">Next →</a>`:''}</nav>`:''}</main></body></html>`;
 }
@@ -161,7 +173,7 @@ export async function inboxRequest({call,params,csrf,form,send,failure,redirect,
  }
  if([...params.keys()].some(k=>!['request','page','view'].includes(k)||params.getAll(k).length!==1))return invalid();
  const selection=Object.fromEntries(params);
- if(params.has('request')&&(!isId(selection.request)||params.has('view'))||
+ if(params.has('request')&&(!isId(selection.request)||params.has('view')&&selection.view!=='matches')||
   params.has('view')&&!Object.hasOwn(filters,selection.view)&&!Object.hasOwn(queues,selection.view))return invalid();
  if(params.has('page')){
   if(!/^[1-9]\d{0,5}$/.test(selection.page)||Number(selection.page)>100000)return invalid();
