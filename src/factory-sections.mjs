@@ -158,7 +158,8 @@ export async function sectionRequest({id,call,csrf,params,form,factoryProfiles,o
  const find=id=>page.sections?.find(row=>row.id===id);
  if(!form){
   const add=params.get('add'),edit=params.get('edit');
-  if([...params.keys()].some(k=>!['page','edit','add'].includes(k)||params.getAll(k).length>1)||add!==null&&edit!==null)return failure(400,'Choose one section.');
+  if([...params.keys()].some(k=>!['page','edit','add','version'].includes(k)||params.getAll(k).length>1)||add!==null&&edit!==null)return failure(400,'Choose one section.');
+  if(params.has('version')&&params.get('version')!==String(draft.version))return failure(409,'This draft changed. Reopen Launch review.');
   if(edit!==null)return find(edit)?render({selection:find(edit),highlight:edit}):failure(404,'Section unavailable.');
   if(add!==null){
    if(unavailable(add,ctx)||(page.sections?.length??0)>=sectionLimit)return failure(422,'Section unavailable for this page.');

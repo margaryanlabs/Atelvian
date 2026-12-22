@@ -152,3 +152,15 @@ test('all eleven home section types coexist without duplicating profile values i
   assert.ok(!JSON.stringify(state.draft).includes(value));
  }
 });
+
+test('versioned launch links recheck approval and cannot open a changed draft',async t=>{
+ const {state,get}=await setup(t);
+ const link='?page=home&add=restaurant&version=1';
+ assert.equal((await get(link)).status,200);
+ assert.equal((await get(link+'&version=1')).status,400);
+ state.profile.stay=[];
+ assert.equal((await get(link)).status,422);
+ state.draft.version++;
+ assert.equal((await get(link)).status,409);
+ assert.equal(state.writes,0);
+});

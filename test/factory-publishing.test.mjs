@@ -314,3 +314,26 @@ test('service launch totals require the pilot and property, redact names and dis
  assert.equal(operationalReview(hotel,profile,{...snapshot,catalogue:Array(501).fill(catalogue[0])},true).services,null);
  assert.equal(operationalReview(hotel,profile,{...snapshot,propertyId:randomUUID()},true),null);
 });
+
+test('traveler repairs distinguish missing approvals, hidden placements and compatible space',async t=>{
+ const f=await setup(t);
+ await f.decide((await f.inspect()).stamp);
+ const v=await f.inspect(),{draft,profile}=v.ctx;
+ const gap=key=>discoveryPreview(v).answers.find(a=>a.key===key).repair;
+ assert.deepEqual(gap('breakfast'),{action:'add',slug:'home',kind:'restaurant'});
+ assert.equal(gap('phone'),undefined);
+ const hidden={id:randomUUID(),kind:'restaurant',hidden:true,title:'Internal heading'};
+ draft.pages[1].sections=[hidden];
+ assert.deepEqual(gap('breakfast'),{action:'show',slug:'rooms',kind:'restaurant'});
+ hidden.hidden=false;
+ assert.equal(gap('breakfast'),undefined);
+ const full=()=>Array.from({length:16},()=>({id:randomUUID(),kind:'text',hidden:false,title:'Detail',body:'Reviewed copy'}));
+ draft.pages[0].sections=full();
+ draft.pages[1].sections=full();
+ assert.deepEqual(gap('breakfast'),{action:'space',slug:'home'});
+ profile.stay=profile.stay.filter(r=>r.key!=='breakfast'||r.lang!=='en');
+ assert.deepEqual(gap('breakfast'),{action:'approval'});
+ profile.contacts=profile.contacts.filter(r=>r.key!=='email');
+ assert.deepEqual(gap('email'),{action:'approval'});
+ assert.doesNotMatch(JSON.stringify(discoveryPreview(v).answers),/Internal heading|Reviewed copy|@|sourceRef|PRIVATE TEST/);
+});
