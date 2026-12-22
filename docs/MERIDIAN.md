@@ -38,3 +38,11 @@ Paste up to 20 distinct property IDs from verified owner records, one per line. 
 The private founder.deadlines.v1 read takes only a properties array. It uses MERIDIAN founder authorization and entitlement RLS to calculate the calendar and return matching positions, states and deadlines in one statement. It returns no property identifiers, names, contacts, evidence or event history. The private form echoes submitted IDs and links to the existing property settings route. Keep HTTP request bodies and query strings out of logs. Disable the inbox or settings to withdraw this view. No data migration or restoration is needed.
 
 Rehearse the command pilot and review synthetic [mobile](sovereign-10/deadlines/deadlines-390.jpg) and [desktop](sovereign-10/deadlines/deadlines-1440.jpg) evidence. The calendar remains independent of CRM owner link deadlines.
+
+## Review inactive terms
+
+Founder Command → Review inactive terms shows expired trials, expired active terms and suspended terms. Each property counts once. A suspension stays in its own group even after the scheduled end. Status is independent of delivery, payment and publication.
+
+With both inbox and settings enabled, a verified founder can compare up to 20 distinct property IDs supplied by authorized owners. The private report returns submission positions for matching terms. An unmatched entry discloses no other status. Open Review plan for a fresh read and review the plan history before any separate decision. The comparison cannot extend, reactivate or charge a term.
+
+The isolated command pilot checks both timing boundaries, denial to hotel staff and revocation of founder access. [Phone](sovereign-05/accelerated/inactive-390.jpg) · [Desktop](sovereign-05/accelerated/inactive-1440.jpg) · Synthetic records only. Roll back by removing the inactive link, report and founder.inactive.v1 together. Existing deadlines and settings retain their original contracts. No migration.

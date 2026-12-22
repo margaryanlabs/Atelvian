@@ -1,3 +1,17 @@
+## ALPHA · Accelerated commercial execution · [Draft #120](https://github.com/margaryanlabs/Atelvian/pull/120)
+
+SOV-10 / 16 / 22 · feature/sovereign-inactive-plan-checks · implemented-private. Base 137d967bc8d56f2150eeecdda40363fe1caa6790. Implementation 0ae5d4a7dfa58f674a4d4cb3cdd9cb7d65aa0c08. Use the following documentation commit as the checkpoint. Verify remote heads before continuing.
+
+Founder Command compares expired and suspended terms against owner-supplied IDs. No directory, automatic renewal or change of access. Branch incident · a normal fast-forward initially moved the existing #106 head from 2d8ec8805cea57007efc2e356402ae6f0407e9c9 to 0ae5d4a7dfa58f674a4d4cb3cdd9cb7d65aa0c08. Review #120 on its own branch. Check #106 before integration. Restoring its original ref requires separate explicit authorization.
+
+Changed paths · scripts/verify-founder-command.cjs, src/commercial-bridge.mjs, src/founder-command.mjs, src/module-settings.mjs, src/persistent-application.mjs, test/founder-command.test.mjs, test/module-settings.test.mjs. See [MERIDIAN](MERIDIAN.md#review-inactive-terms) for review evidence and rollback.
+
+Local evidence · Node 24.22.3 npm run verify:release 865/865. 24/24 focused. TLS Chromium --command-pilot on disposable PostgreSQL 16 with 39 migrations and 30 fixtures. Inactive terms at 12 sizes, suspension precedence, expiry, permissions and revocation passed.
+
+External gates · GitHub Actions startup_failure with zero jobs for PR / push 51003070764 / 51002930523 / 51003044073 / 51002922182 on the implementation. Independent device and security review, operator timing, owner approval, verified identity, rights, domain and provider access remain open. Preserve outreach exclusions. No merge, force push, production action, delivery, payment or SOMI change.
+
+Next · SOV-24 / 24A · Exercise backup and recovery with reservation and service receipts, night rates and pending orders under isolation. Check new branch names against every remote head. Use high reasoning for rights and tenant access.
+
 ## ALPHA · Accelerated commercial execution · [Draft #119](https://github.com/margaryanlabs/Atelvian/pull/119)
 
 SOV-11 / 13 / 24A · G15 · feature/sovereign-nightly-rates · implemented-private. Base 005755abbb3e6c2aae3b58956fb0a4fa9b2112db. Implementation b0a0d094728e81990c0bcf51a0e7c2b97df5758a. Use the following documentation commit as the checkpoint. Verify remote heads before continuing.
@@ -128,7 +142,8 @@ Use each draft's base branch. The later drafts depend on earlier work. Compare t
 | #116 | 3ddf38dce3c31a1d77da580d307eb87dd56279f2 | [Sales review](FOUNDER_SOVEREIGN.md#continue-a-sales-review) | 859 | 51000095534 / 51000049603 on 18deb26 |
 | #117 | 448f1750a87c9e68f8c62334b992b06552156f1d | [Repeat service](PULSE.md#repeat-a-fulfilled-service) | 861 | 51001042509 / 51001008371 on a9e190a |
 | #118 | 005755abbb3e6c2aae3b58956fb0a4fa9b2112db | [Desk quotes](RESERVATIONS.md#reception-quote-review) | 862 | 51001677475 / 51001652321 on da0f8e8 |
-| #119 | See this draft's documentation commit | [Nightly rates](RESERVATIONS.md#nightly-rate-windows) | 864 | 51002411161 / 51002377452 on b0a0d09 |
+| #119 | 137d967bc8d56f2150eeecdda40363fe1caa6790 | [Nightly rates](RESERVATIONS.md#nightly-rate-windows) | 864 | 51002411161 / 51002377452 on b0a0d09 |
+| #120 | See this draft's documentation commit | [Inactive terms](MERIDIAN.md#review-inactive-terms) | 865 | 51003070764 / 51002930523 / 51003044073 / 51002922182 on 0ae5d4a |
 
 ### External blockers and evidence limits
 
