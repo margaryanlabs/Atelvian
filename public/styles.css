@@ -3429,3 +3429,6 @@ body.avant-garde,.spec-fragment.avant-garde,.collection-card.avant-garde{backgro
 .stay-layout .withdraw-service summary{font-weight:600;text-decoration:underline;text-underline-offset:.25em}
 .stay-layout .withdraw-service form{display:grid;gap:.9rem;margin-top:1rem}
 .stay-layout .withdraw-service .ga-button{justify-self:start}
+.unity-workspace .reception .departure-review{border-inline-start:3px solid #396950;background:#edf1e8;padding:clamp(1rem,3vw,1.6rem);margin-block:1.25rem;color:#173b2f}
+.unity-workspace .reception .departure-review h3{margin-top:0}
+.unity-workspace .reception .departure-review p{max-width:64ch;font-variant-numeric:tabular-nums}

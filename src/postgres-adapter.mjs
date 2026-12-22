@@ -45,7 +45,7 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  }
  // Use the allocation for the hotel's current night, independently of the
  // latest-500 reservation ledger. No guest identity or capability enters this read.
- async function roomBoard(actor,p){
+ async function roomBoard(actor,p,services=false){
   const board=await scalar(actor,`SELECT jsonb_build_object(
    'propertyId',p.id,'name',p.name,'limit',p.room_count,'currency',p.currency,'timezone',p.timezone,
    'today',local.day,'manage',atl_private.has_role(p.org_id,p.id,array['owner','manager']),
@@ -57,6 +57,7 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
      'arrival',case when b.id is not null and b.arrival=local.day and b.id is distinct from s.reservation_id
       then jsonb_build_object('id',b.id,'version',b.version,'departure',b.departure,'guests',b.guests) end,
      'stay',case when s.id is not null then jsonb_build_object('id',s.id,'bookingId',s.reservation_id,
+      ${services?`'orders',${orderCounts('AND o.stay_id=s.id')},`:''}
       'departure',existing.departure,'valid',s.ends_at>now(),'until',to_char(s.ends_at at time zone p.timezone,'YYYY-MM-DD HH24:MI')) end
     ) order by r.label,r.id) from atl_private.rooms r
     left join atl_private.room_nights n on n.room_id=r.id and n.night=local.day
@@ -222,14 +223,27 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
    [requireId(p),requireId(i.serviceId),version(i.version),bounded(i.unitPrice,0,100000000)],'commerce');
  }
  function serviceActive(a,p,i){if(typeof i.active!=='boolean')throw Error('Invalid active flag');return scalar(a,'SELECT atl_private.aurora_active($1::uuid,$2::uuid,$3::integer,$4::boolean) AS result',[requireId(p),requireId(i.serviceId),version(i.version),i.active])}
- function orderTransition(a,p,i){if(!['accepted','declined','fulfilled','cancelled'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.aurora_transition($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.orderId),version(i.version),i.status])}
+ function orderTransition(a,p,i){
+  if(!['accepted','declined','fulfilled','cancelled'].includes(i.status))throw Error('Invalid status');
+  const args=[requireId(p),requireId(i.orderId),version(i.version),i.status];
+  const scoped=i.reservation!==undefined;
+  if(scoped)args.push(requireId(i.reservation));
+  // Scope the write as well as the view. The existing transition locks and
+  // rechecks the stay and order, including expiry before acceptance.
+  return scalar(a,`SELECT atl_private.aurora_transition($1::uuid,$2::uuid,$3::integer,$4::text) AS result
+   ${scoped?`WHERE EXISTS(SELECT FROM atl_private.stays s JOIN atl_private.service_orders o
+    ON o.stay_id=s.id AND o.org_id=s.org_id AND o.property_id=s.property_id
+    WHERE s.property_id=$1 AND s.reservation_id=$5::uuid AND o.id=$2)`:''}`,args,null,null,
+   result=>{if(!result)throw Error('Order conflict')});
+ }
  // Page after filtering. Resolved orders never displace pending work.
  async function serviceDesk(a,p,input){
-  const {queue,page,day}=input;
-  if(Object.keys(input).some(k=>!['queue','page','day'].includes(k))||typeof queue!=='string')throw Error('Invalid order filter');
-  const daily=day!==undefined;
+  const {queue,page,day,reservation}=input;
+  const daily=day!==undefined,scoped=reservation!==undefined;
+  if((daily&&scoped)||Object.keys(input).some(k=>!['queue','page','day','reservation'].includes(k))||
+     typeof queue!=='string')throw Error('Invalid order filter');
   // Use consecutive local midnights. A calendar day need not last 24 hours.
-  const period=daily?`AND o.created_at >= (p.day::timestamp AT TIME ZONE p.timezone)
+  const period=scoped?'AND o.stay_id=p.review_id':daily?`AND o.created_at >= (p.day::timestamp AT TIME ZONE p.timezone)
    AND o.created_at < ((p.day+1)::timestamp AT TIME ZONE p.timezone)`:'';
   const args=[requireId(p)];
   const states={open:['requested','accepted'],requested:['requested'],accepted:['accepted'],resolved:['fulfilled','cancelled','declined']};
@@ -238,6 +252,7 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
   const size=12,offset=(bounded(page,1,99999999)-1)*size;
   args.push(states[queue],size,offset);
   if(daily)args.push(day==='today'?null:date(day));
+  if(scoped)args.push(requireId(reservation));
   const result=await scalar(a,`SELECT jsonb_build_object(
    'name',p.name,'currency',p.currency,'timezone',p.timezone,
    ${daily?`'day',p.day,'summary',coalesce((SELECT jsonb_agg(to_jsonb(g) ORDER BY g.currency,g.status)
@@ -247,9 +262,10 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
      GROUP BY o.currency,o.status) g),'[]'::jsonb),`:''}
    'manage',atl_private.has_role(p.org_id,p.id,array['owner','manager']),
    'counts',${orderCounts(period)},
+   ${scoped?`'reservation',p.reservation_id,'closed',p.closed,'catalog','[]'::jsonb,`:`
    'catalog',coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.name,c.id)
     FROM (SELECT id,name,category,active,unit_price,version FROM atl_private.service_catalog
-     WHERE property_id=p.id AND org_id=p.org_id ORDER BY name,id LIMIT 500) c),'[]'::jsonb),
+     WHERE property_id=p.id AND org_id=p.org_id ORDER BY name,id LIMIT 500) c),'[]'::jsonb),`}
    'orders',coalesce((SELECT jsonb_agg(to_jsonb(item) ORDER BY item.created_at ${direction},item.id)
     FROM (SELECT o.id,o.status,o.version,o.guest_cancelled,o.service_name,o.quantity,o.unit_price,o.currency,o.created_at,
       CASE WHEN s.state='active' AND s.ends_at>statement_timestamp() THEN r.label END AS room
@@ -258,10 +274,14 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
      LEFT JOIN atl_private.rooms r ON r.id=s.room_id AND r.property_id=s.property_id AND r.org_id=s.org_id
      WHERE o.property_id=p.id AND o.org_id=p.org_id AND o.status=ANY($2::text[]) ${period}
      ORDER BY o.created_at ${direction},o.id LIMIT $3 OFFSET $4) item),'[]'::jsonb)
-   ) AS result FROM (SELECT id,org_id,name,currency,timezone
-    ${daily?',coalesce($5::date,(statement_timestamp() AT TIME ZONE timezone)::date) AS day':''}
-    FROM atl_private.properties WHERE id=$1::uuid
-    AND atl_private.has_role(org_id,id,${daily?"array['owner','manager']":"array['owner','manager','reception']"})) p`,args);
+   ) AS result FROM (SELECT h.id,h.org_id,h.name,h.currency,h.timezone
+    ${daily?',coalesce($5::date,(statement_timestamp() AT TIME ZONE h.timezone)::date) AS day':''}
+    ${scoped?`,v.id AS review_id,v.reservation_id,v.state='checked_out' AS closed`:''}
+    FROM atl_private.properties h
+    ${scoped?`JOIN atl_private.stays v ON v.property_id=h.id AND v.org_id=h.org_id
+     AND v.reservation_id=$5::uuid`:''}
+    WHERE h.id=$1::uuid
+    AND atl_private.has_role(h.org_id,h.id,${daily?"array['owner','manager']":"array['owner','manager','reception']"})) p`,args);
   if(!result)throw Error('Access denied');
   return {...result,queue,page,size};
  }

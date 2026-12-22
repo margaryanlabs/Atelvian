@@ -58,7 +58,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'site.save':(a,p,i)=>foundation.save(a,p,i.version,i.spec),
   'booking.type':(a,p,i)=>ops.addType(a,p,i),
   'room.board':async(a,p)=>{
-   const board=await ops.roomBoard(a,p);
+   const board=await ops.roomBoard(a,p,accessEnabled===true);
    const states=board.rooms.some(r=>r.stay?.valid)?await vault.accessStates(a,p):{};
    for(const room of board.rooms)if(room.stay?.valid){
     const state=states?.[room.stay.id];

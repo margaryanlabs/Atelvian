@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {stayNights} from './reservations.mjs';
 import {e,isId,form,link,page,version,ref} from './unity-html.mjs';
 import {ownerMoney} from './owner-command.mjs';
+import {orderURL} from './stay-services.mjs';
 import {qrSvg} from './qr.mjs';
 
 const labels={inspection_required:'Inspection due',ready:'Ready',occupied:'Occupied',dirty:'Cleaning due'};
@@ -128,6 +129,17 @@ function roomCard(r,type,board,submit){
     confirm('I verified the guest in person for this stay. Pairing a device replaces previous access.'));
    if(active||pending)actions+=submit('revoke',{...room,stayId:stay.id},'Revoke access',confirm('End guest access and cancel any unused code.'));
   }else actions+='<p>Guest access expired. Review departure.</p>';
+  if(stay.orders){
+   const {requested,accepted,resolved}=stay.orders;
+   check([requested,accepted,resolved].every(v=>Number.isSafeInteger(v)&&v>=0));
+   if(requested+accepted+resolved>0){
+    const review=orderURL('/team/'+board.propertyId+'/services',requested+accepted?'open':'resolved',1,null,stay.bookingId);
+    actions+=`<div class="unity-line departure-review"><h3>Guest orders</h3>
+     <p>New · ${requested} &nbsp; Accepted · ${accepted} &nbsp; Resolved · ${resolved}</p>
+     ${requested+accepted&&stay.departure<=board.today?'<p>Review outstanding orders. Checkout ends guest access and leaves orders open for reconciliation.</p>':''}
+     ${link(review,'Review orders for this stay')}</div>`;
+   }
+  }
   if(stay.departure<=board.today)actions+=submit('checkout',{...room,bookingId:stay.bookingId},'Check out',
    confirm('I verified departure. Close the stay, end access and request cleaning. No payment is taken.'));
  }
@@ -244,6 +256,15 @@ export async function roomAction(path,p,call,f,origin){
    check(isId(f.bookingId)&&r.stay?.bookingId===f.bookingId&&r.stay.departure<=board.today);
    result=await call('stay.checkout',{bookingId:f.bookingId,version:r.version});
    check(result?.stayId===r.stay.id);
+   if(r.stay.orders){
+    // Checkout has committed. A last request may have won the stay lock
+    // after the room read. A failed follow-up read must never invite a retry.
+    const location=orderURL('/team/'+p+'/services','open',1,null,f.bookingId);
+    try{
+     const review=await call('commerce.desk',{reservation:f.bookingId,queue:'open',page:1});
+     if(!review.closed||review.counts.requested+review.counts.accepted!==0)return {location};
+    }catch{return {location}}
+   }
   }else{
    check(isId(f.stayId)&&r.stay?.id===f.stayId&&r.stay.valid);
    if(f.action==='pair'){

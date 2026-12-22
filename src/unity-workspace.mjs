@@ -316,9 +316,13 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    const f=Object.fromEntries(q);if(f.csrf!==s.csrf)return fail(403,'Request not authorized.');
    if(services){
     const a=serviceAction(f,guest);
+    if(orders.reservation){
+     if(a.action!=='commerce.transition')throw Error('Review the reservation');
+     a.input.reservation=orders.reservation;
+    }
     const result=await call(a.action,a.input);
     if(!result)throw Error('Order not confirmed');
-    let location=guest?historyURL('all'):f.action==='decide'?orderURL(path,orders.queue,1,orders.day):path+'#catalog';
+    let location=guest?historyURL('all'):f.action==='decide'?orderURL(path,orders.queue,1,orders.day,orders.reservation):path+'#catalog';
     if(a.action==='guest.withdraw_order'){
      if(!Number.isSafeInteger(result.page)||result.page<1||result.page>99999999)throw Error('Refresh orders');
      location=historyURL('resolved',result.page);
