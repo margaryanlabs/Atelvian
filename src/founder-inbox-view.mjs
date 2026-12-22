@@ -3,7 +3,7 @@ import {terms,schedule} from './factory-proposal.mjs';
 import {publicPlans,offerDisclaimer} from './public-offers.mjs';
 import {commercialComparison} from './commercial-guidance.mjs';
 import {responseDraft,replyInput,eligible,channelEvidence} from './founder-reply.mjs';
-import {reviewPanel,reviewInput} from './founder-review.mjs';
+import {reviewPanel,reviewInput,proposalHistory} from './founder-review.mjs';
 import {readFile} from 'node:fs/promises';
 import {e,hidden} from './factory-revenue-format.mjs';
 
@@ -32,8 +32,15 @@ function nextStep(r){
  if(r.state!=='qualified')return '';
  if(!r.review||r.review.method==='retracted')return step('Verify property','property','Confirm the location and record the source of the check.');
  if(!eligible(r))return '';
- if(r.review.decision)return step('Review owner decision','property',r.review.decision.revoked?
-  'The owner removed the link. Keep onboarding paused.':'Verify the deadline and current access with the owner before onboarding.');
+ const d=r.review.decision;
+ if(d){
+  const note=d.revoked?'The owner removed the link. Keep onboarding paused.':
+   d.withdrawn?'The owner withdrew approval. Stop onboarding and require a new property check and link.':
+   d.expired?'The original deadline passed. Pause onboarding until a new review.':
+   d.approved?'Confirm the saved edition with the owner in Publishing. Check agreement, rights, price and modules separately.':
+   'The link has no proposal approval. The owner can review the exact terms in Publishing.';
+  return step('Review owner decision','property',note);
+ }
  if(!Object.hasOwn(demonstrations,r.goal))return '';
  return step('Compare proposal terms','proposal','Prepare a demonstration for this request. Check contact permission separately.');
 }
@@ -58,6 +65,9 @@ function withdrawal(r,csrf,action){
 const guidance=Object.freeze({
  evidence:'These approvals have a send record but lack delivery or response evidence. Check each channel separately. Do not resend based on this list.',
  followup:'Review the recorded response and verify the owner before onboarding. A response does not grant permission to send a proposal.',
+ awaiting:'No approval is recorded. The owner can review the proposal in Publishing. A link alone does not confirm acceptance.',
+ approved:'Confirm that the same edition is still available to the owner. Verify the agreement and activation checks independently.',
+ withdrawals:'Stop onboarding. A withdrawn edition cannot be approved again. Respect separate contact restrictions.',
  due:'Check onboarding with the verified owner. Original deadlines appear soonest first. Confirm current access separately.',
  expired:'The original deadline has passed. Require a fresh verified decision before resuming onboarding.',
  removed:'The owner link was removed. Keep onboarding paused and respect withdrawal.'
@@ -69,7 +79,7 @@ const demonstrations={
  growth:'Review a destination page and local search information. Confirm target markets, seasonal priorities and access to measurement accounts.'
 };
 function proposalReview(r){
- if(!eligible(r)||!Object.hasOwn(demonstrations,r.goal)||r.review.decision?.revoked)return '';
+ if(!eligible(r)||!Object.hasOwn(demonstrations,r.goal)||r.review.decision)return '';
  const group='period-'+r.request_id;
  return `<details class="sales"><summary id="proposal-${e(r.request_id)}">Prepare demonstration and proposal</summary>
  <h3>${e(goals[r.goal])}</h3><p>${demonstrations[r.goal]}</p>
@@ -90,6 +100,7 @@ function row(r,detailView,csrf,selected,view,from){
  <h2>${e(r.hotel_name)}</h2><p>${goals[r.goal]} · ${e(r.size)} property</p>
  ${view==='evidence'&&!r.held&&r.state==='qualified'?channelEvidence(r.incomplete,date):''}
  ${r.removed_at?`<p>Link removed · ${date(r.removed_at)}</p>`:r.deadline?`<p>Original deadline · ${date(r.deadline)}</p>`:''}
+ ${!detailView&&!r.held&&r.deadline?proposalHistory(r.approved_at,r.withdrawn_at,date):''}
  ${r.held?'<p class="note">Do not contact · This address is on hold. Draft approvals and presentation links are suspended.</p>':''}
  ${selected?nextStep(r):''}
  ${detailView?`<details><summary>Request history · V${r.version}</summary><ol>${history.map(h=>

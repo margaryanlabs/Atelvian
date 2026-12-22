@@ -89,12 +89,12 @@ test('deadline checks require both opt-ins and accept only bounded, distinct own
 });
 
 test('action counts keep owner deadlines distinct from term deadlines and historical responses',()=>{
- const work={handoffs:3,followup:1,evidence:2,due:1,removed:1,expired:1};
+ const work={handoffs:3,awaiting:1,approved:0,withdrawals:0,followup:1,evidence:2,due:1,removed:1,expired:1};
  const contact={checked:4,held:0,sent:3,delivered:0,response:2};
  const show=patch=>renderCommand({at,terms,requests:{...requests,qualified:7},contact,work:{...work,...patch}});
  for(const [key,size] of Object.entries(work))
   assert.match(show(),new RegExp('view='+key+'"></?span>[^<]+</span><strong>'+size+' →'));
- for(const patch of [{due:2},{removed:null},{expired:-1},{evidence:4},{followup:2},{handoffs:5}])
+ for(const patch of [{due:2},{awaiting:0},{approved:1},{withdrawals:-1},{removed:null},{expired:-1},{evidence:4},{followup:2},{handoffs:5}])
   assert.throws(()=>show(patch));
  assert.doesNotMatch(show({matches:23}),/23 →/);
 });
@@ -105,4 +105,12 @@ test('only the extended snapshot reads owner links and the current approval for 
  assert.match(read(true),/DISTINCT ON \(channel\)/);
  assert.match(read(true),/using\(request_id,revision\)/);
  assert.doesNotMatch(read(true),/email|hotel_name|property_id|evidence_id/);
+});
+
+test('every eligible link occupies one proposal or closed bucket and deadlines can overlap',()=>{
+ const work={awaiting:1,approved:2,withdrawals:1,expired:1,removed:1,handoffs:6,due:4,followup:0,evidence:0};
+ const contact={checked:6,held:0,sent:0,delivered:0,response:0};
+ const show=patch=>renderCommand({at,terms,requests:{...requests,qualified:9},contact,work:{...work,...patch}});
+ assert.match(show(),/Recorded proposal approvals<\/span><strong>2 →/);
+ for(const patch of [{awaiting:2},{approved:1},{withdrawals:null},{expired:0},{due:5}])assert.throws(()=>show(patch));
 });

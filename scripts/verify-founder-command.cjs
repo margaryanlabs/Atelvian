@@ -10,7 +10,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  const evidence=async()=> (await application.execute(session.token,{action:'founder.command.v2'})).contact;
  const checkWork=async expected=>{
   const {work}=await application.execute(session.token,{action:'founder.command.v2'});
-  assert.deepEqual(work,{handoffs:0,due:0,expired:0,removed:0,evidence:0,followup:0,...expected});
+  assert.deepEqual(work,{handoffs:0,awaiting:0,approved:0,withdrawals:0,due:0,expired:0,removed:0,evidence:0,followup:0,...expected});
   for(const [view,total] of Object.entries(work))assert.equal((await call('founder.inbox.v1',null,{view})).total,total,view);
  };
  const call=(action,propertyId,input)=>application.execute(session.token,{action,propertyId,input});
@@ -225,7 +225,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
   (property_id,org_id,sequence,request_id,revision,actor_id,scope,expires_at,linked_at)
   select id,org_id,1,'${b}',2,'${userId}',repeat('0',64),now()+interval '30 hours',now()-interval '1 day'
   from atl_private.properties where id='${propertyId}'`);
- await checkWork({handoffs:1,due:1});
+ await checkWork({handoffs:1,due:1,awaiting:1});
  await page.goto(url);
  await page.getByRole('link',{name:/Owner deadlines within 48 hours/}).press('Enter');
  await page.waitForURL('**/inbox?view=due');

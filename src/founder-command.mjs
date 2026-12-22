@@ -17,14 +17,12 @@ const contactCounts=`
  'work',(select jsonb_build_object(
   'evidence',count(*) filter(where exists (select 1 from (${channelFacts}) f where ${missingOutcome})),
   'handoffs',count(d.deadline),
-  'due',count(*) filter(where ${ownerDeadlines.due}),
-  'expired',count(*) filter(where ${ownerDeadlines.expired}),
-  'removed',count(*) filter(where ${ownerDeadlines.removed}),
+  ${Object.entries(ownerDeadlines).map(([key,condition])=>`'${key}',count(*) filter(where ${condition})`).join(',\n  ')},
   'followup',count(*) filter(where d.deadline is null and exists (
    select 1 from atl_private.reply_outcomes o
    where o.request_id=c.request_id and o.revision=c.revision and kind='response'))
  ) from receipt c
- left join (select request_id,revision,expires_at as deadline,revoked_at as removed_at
+ left join (select request_id,revision,expires_at as deadline,revoked_at as removed_at,approved_at,withdrawn_at
   from atl_private.presentation_handoffs) d using(request_id,revision)
  where c.state='qualified' and not c.held and c.country<>'AM' and c.method<>'retracted'),`;
 
@@ -123,9 +121,11 @@ export function renderCommand({at,requests:r,terms:t,contact:c,work},settings=fa
  const enrolled=count(t.preview)+count(t.trial)+count(t.active)+count(t.suspended)+count(t.expired);
  if(r.unchecked+r.excluded>r.qualified||t.due>t.active+t.trial||r.recent>open+r.closed)throw Error('Inconsistent snapshot');
  if(work!==undefined){
+  const decisions=count(work.awaiting)+count(work.approved)+count(work.withdrawals);
+  if(decisions+count(work.expired)+count(work.removed)!==work.handoffs||count(work.due)>decisions)
+   throw Error('Inconsistent proposal counts');
   if(!c||count(work.evidence)>c.sent||count(work.handoffs)>c.checked||
-   count(work.followup)>c.response||work.followup+work.handoffs>c.checked||
-   count(work.due)+count(work.expired)+count(work.removed)>work.handoffs)throw Error('Inconsistent work counts');
+   count(work.followup)>c.response||work.followup+work.handoffs>c.checked)throw Error('Inconsistent work counts');
  }
  let evidence='';
  if(c!==undefined){
@@ -151,9 +151,10 @@ export function renderCommand({at,requests:r,terms:t,contact:c,work},settings=fa
  <section class="next-actions"><h2>Work by stage</h2>
  <div>${Object.entries(queues).map(([key,name])=>{
   const size={qualify:r.received,verify:r.unchecked,reviewed:c?.checked,replies:c?.response,holds:c?.held,
-   evidence:work?.evidence,handoffs:work?.handoffs,followup:work?.followup,due:work?.due,expired:work?.expired,removed:work?.removed}[key];
+   evidence:work?.evidence,handoffs:work?.handoffs,followup:work?.followup,due:work?.due,expired:work?.expired,removed:work?.removed,
+   awaiting:work?.awaiting,approved:work?.approved,withdrawals:work?.withdrawals}[key];
   return `<a href="/studio/inbox?view=${key}"><span>${name}</span><strong>${size===undefined?'Review':count(size)} →</strong></a>`;
- }).join('')}</div><p>Possible matches group requests by hotel. Other stages list individual requests. Each request counts once per stage, even across channels. Stages may overlap. Owner decisions include removed and expired links.</p></section>
+ }).join('')}</div><p>Possible matches group requests by hotel. Other stages list individual requests. Each request counts once per stage, even across channels. Stages may overlap. Owner decisions include removed and expired links. The three proposal queues cover the remaining links. Recheck access in Studio before onboarding.</p></section>
  <div class="brief"><section><p class="kicker">Presentation requests</p>
  <h2>${count(open)} open</h2>
  <p>${count(r.recent)} received in the last seven days. Each request counts once, including repeats. Withdrawn requests are excluded.</p>

@@ -265,3 +265,32 @@ test('queue return is local and bounded, with no routing fields on reads or deci
  assert.equal(await handle('resume=qualify.4'),'/studio/inbox?view=qualify&page=2');
  assert.deepEqual(calls.pop(),['founder.inbox.v1',null,{view:'qualify',page:4}]);
 });
+
+test('founder follows the owner decision without seeing the private document or authorizing onboarding',()=>{
+ const at='2026-12-20T12:30:00Z';
+ const decision={linked:at,expires:at,document:{plan:'Private plan',monthly:899}};
+ const row={...data.rows[0],state:'qualified',review:{country:'GE',city:'Batumi',revision:1,method:'owner_confirmation',at,decision}};
+ const show=()=>renderInbox({...data,rows:[row]},{request,from:'approved.2'},'csrf');
+ assert.match(show(),/no proposal approval/);
+ decision.approved=at;
+ assert.match(show(),/Confirm the saved edition/);
+ assert.match(show(),/Approval recorded · .*12:30 UTC/);
+ assert.doesNotMatch(show(),/Private plan|899|Prepare demonstration/);
+ decision.expired=true;
+ assert.match(show(),/Pause onboarding/);
+ decision.withdrawn=at;
+ assert.match(show(),/Stop onboarding/);
+ assert.match(show(),/Approval withdrawn/);
+ assert.match(show(),/resume=approved.2/);
+ row.held=true;
+ assert.doesNotMatch(show(),/Approval withdrawn|Approval recorded|Stop onboarding/);
+});
+test('proposal queues use the existing founder receipt query with no terms projection',()=>{
+ for(const view of ['awaiting','approved','withdrawals']){
+  const read=inboxBridge((a,sql,args)=>({sql,args}),x=>x);
+  const {sql,args}=read({},{view,page:2});
+  assert.deepEqual(args,[null,view,12]);
+  assert.match(sql,/approved_at IS NOT NULL AND d.withdrawn_at IS NULL/);
+  assert.doesNotMatch(sql,/h\.proposal|actor_id|property_id/);
+ }
+});
