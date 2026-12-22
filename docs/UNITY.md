@@ -40,3 +40,7 @@ The private desk projection uses the existing operations pool and policies. Only
 Rollback can restore the previous service desk read and remove shortcuts together. Check the complete open ledger separately during a rollback because the older report can omit outstanding work.
 
 Synthetic reception views at [390 px](sovereign-05/catalogue/accepted-orders-390.jpg) and [1440 px](sovereign-05/catalogue/accepted-orders-1440.jpg).
+
+## Guest receipt pages
+
+The private menu now uses [paged history](PULSE.md#complete-guest-order-history) with all, open, unread and resolved filters. The 500-row window described above applies to the older guest.orders API. The guest card and My orders use the current stay across all dates.

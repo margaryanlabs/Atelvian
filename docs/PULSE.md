@@ -8,3 +8,11 @@ For a verified stay in the private reception pilot, PULSE combines task notices 
 Migration 036 reuses the existing active stay lock and most recent 500 orders. A receipt stores an order ID and revision. It follows the order's deletion and is shared within the stay. No message bodies, price, customer details or access tokens are copied to the receipt. Staff and public roles have no receipt grants. The service worker never caches the guest card or queues acknowledgments. Refresh after reconnecting. No email, SMS or external push is sent.
 
 Verify with the isolated hospitality pilot, verify-guest-pulse.mjs and verify-stay-offline.cjs. Review shared roles and retention before activation. To roll back, withdraw the order notices and read action while keeping the order desk and receipt data.
+
+## Complete guest order history
+
+Install migration 038 before enabling the new UI. In the private pilot, the guest card shows up to five recent unread order decisions plus the total across this stay. Review unread orders opens My orders. Filter by all, open, unread or resolved and page through 12 at a time. Unread uses decision time, other filters use order time, both in the hotel's timezone. New decisions can move a receipt between pages. Marking one decision as read returns to the card. Refresh for later versions. A service with no hotel decision has no read button.
+
+The new guest.order_history and guest.order_summary actions share the identity executor, active stay checks and per-version receipts. No guest-supplied property or stay is accepted. The original guest.orders list stays bounded at 500 for existing callers. The legacy order inbox now filters unread decisions before its limit. History includes original amounts but no room, stay, catalogue or replay keys. Receipts remain shared within one stay. No external push or offline submissions.
+
+Verify with the disposable hospitality, PULSE restart and Chromium offline checks. Synthetic [mobile](sovereign-05/catalogue/guest-history-390.jpg) and [desktop](sovereign-05/catalogue/guest-history-1440.jpg). Revert the two new actions and UI together before restoring the previous function body from 036. Retain the receipt table. Review grants, query cost, retention, recovery and shared-stay policy independently.
