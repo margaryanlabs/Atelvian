@@ -33,6 +33,14 @@ export function serviceAction(f,guest){
  reject();
 }
 
+export function orderNotices(rows,csrf){
+ if(rows===null)return '<p>Order updates unavailable. '+link(ordersPath+'#orders','Check my orders')+'</p>';
+ return rows.map(q=>`<article class="unity-line"><p class="ga-kicker">Order ${ref(q.id)}</p>
+  <h3>${e(q.name)}</h3><p>${e(labels[q.status])}</p>
+  ${link(ordersPath+'#orders','Review orders')}
+  ${form('/stay',csrf,'readOrder',{orderId:q.id,version:q.version},'Mark order as read')}</article>`).join('');
+}
+
 function receipt(q){
  return `<p class="ga-kicker">Order ${ref(q.id)} · ${e(labels[q.status])}</p>
  <h3>${e(q.service_name)}</h3><p>${q.quantity} × ${ownerMoney(q.unit_price,q.currency)} · <strong>${ownerMoney(q.quantity*q.unit_price,q.currency)}</strong></p>`;

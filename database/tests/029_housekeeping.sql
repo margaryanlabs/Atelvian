@@ -71,6 +71,30 @@ end $$;
 set local role atl_operations_executor;
 select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
 select atl_private.flow_cancel_visit('20000000-0000-0000-0000-000000000001',current_setting('atelvian.test_visit')::uuid,1);
+-- A different active stay at the same hotel cannot see or acknowledge this order.
+set local role atl_operations_executor;
+select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
+select set_config('atelvian.tea',atl_private.aurora_service('20000000-0000-0000-0000-000000000001','Tea','dining',250)->>'id',true);
+set local role atl_identity_executor;
+select atl_private.vault_issue_guest('20000000-0000-0000-0000-000000000001','70000000-0000-0000-0000-000000000002',repeat('b',64));
+select set_config('atelvian.actor_id','',true);
+select set_config('atelvian.test_order',atl_private.aurora_guest(repeat('a',64),'order',
+ jsonb_build_object('serviceId',current_setting('atelvian.tea'),'quantity',1,'version',1,'requestKey','trial'))->>'id',true);
+set local role atl_operations_executor;
+select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
+select atl_private.aurora_transition('20000000-0000-0000-0000-000000000001',current_setting('atelvian.test_order')::uuid,1,'accepted');
+set local role atl_identity_executor;
+select set_config('atelvian.actor_id','',true);
+do $$ declare i uuid:=current_setting('atelvian.test_order')::uuid;
+begin
+ if atl_private.order_pulse(repeat('b',64),'order_inbox','{}') is distinct from '[]'::jsonb then raise exception 'foreign inbox'; end if;
+ begin perform atl_private.order_pulse(repeat('b',64),'order_read',jsonb_build_object('orderId',i,'version',2));
+  raise exception 'foreign receipt';
+ exception when raise_exception then if sqlerrm<>'refresh inbox' then raise; end if; end;
+ begin insert into atl_private.order_reads values(i,2); raise exception 'foreign receipt grant';
+ exception when insufficient_privilege then null; end;
+ if jsonb_array_length(atl_private.order_pulse(repeat('a',64),'order_inbox','{}'))<>1 then raise exception 'lost notice'; end if;
+end $$;
 -- A scheduled visit cannot follow the room into the next stay.
 set local role atl_identity_executor;
 select set_config('atelvian.actor_id','',true);
