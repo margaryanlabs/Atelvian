@@ -95,6 +95,21 @@ begin
  exception when insufficient_privilege then null; end;
  if jsonb_array_length(atl_private.order_pulse(repeat('a',64),'order_inbox','{}'))<>1 then raise exception 'lost notice'; end if;
 end $$;
+-- Consent is scoped to one stay, even if the hotel and device session change.
+do $$ declare a text:=repeat('a',64); b text:=repeat('b',64);
+begin
+ perform atl_private.aurora_guest(a,'memory_grant','{"confirm":true}');
+ perform atl_private.aurora_guest(a,'memory_write','{"key":"language","value":"ru"}');
+ if atl_private.aurora_guest(b,'memory_read','{}') is distinct from '{"consented":false,"values":{}}'::jsonb then
+  raise exception 'personal choice visible in another stay';
+ end if;
+ begin perform atl_private.aurora_guest(b,'memory_write','{"key":"language","value":"en"}'); raise exception 'shared consent';
+ exception when raise_exception then if sqlerrm<>'consent required' then raise; end if; end;
+ perform atl_private.aurora_guest(b,'memory_revoke','{}');
+ if atl_private.aurora_guest(a,'memory_read','{}')#>>'{values,language}' is distinct from 'ru' then
+  raise exception 'foreign delete';
+ end if;
+end $$;
 -- A scheduled visit cannot follow the room into the next stay.
 set local role atl_identity_executor;
 select set_config('atelvian.actor_id','',true);
@@ -120,4 +135,9 @@ do $$ begin
  exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; end;
 end $$;
 reset role;
+do $$ begin
+ if exists(select from atl_private.stay_preferences where stay_id='70000000-0000-0000-0000-000000000001') then
+  raise exception 'preferences survived checkout';
+ end if;
+end $$;
 rollback;

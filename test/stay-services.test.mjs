@@ -71,15 +71,15 @@ test('private service routes require an allowed pilot property from the stay ses
 test('PULSE joins task and order counts while keeping private order details off the guest card',()=>{
  const updates=[{id:requestKey,version:2,status:'accepted',name:'<Tea>',request_key:'secret-key',stay_id:'private-id'}];
  const view={room:{label:'204',version:1},requests:[{id:serviceId,kind:'towels',status:'assigned',version:2,read:false}]};
- const html=renderStay(view,'csrf',null,null,true,updates);
+ const html=renderStay(view,'csrf',null,null,{services:true,updates});
  assert.match(html,/Inbox \(2\)/);
  assert.match(html,/&lt;Tea&gt;/);
  assert.match(html,/Mark order as read/);
  assert.doesNotMatch(html,/secret-key|private-id|<Tea>/);
- const limited=renderStay(view,'csrf',null,null,false,updates);
+ const limited=renderStay(view,'csrf',null,null,{services:false,updates});
  assert.match(limited,/Inbox \(1\)/);
  assert.doesNotMatch(limited,/Tea|readOrder|view=services/);
- const failed=renderStay({...view,requests:[]},'csrf',null,null,true,null);
+ const failed=renderStay({...view,requests:[]},'csrf',null,null,{services:true,updates:null});
  assert.match(failed,/Order updates unavailable/);
  assert.doesNotMatch(failed,/No unread updates/);
 });
