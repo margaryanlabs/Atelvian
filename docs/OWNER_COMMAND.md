@@ -74,3 +74,11 @@ Synthetic launch views at [390 px](sovereign-05/catalogue/launch-390.jpg) and [1
 ## Service desk shortcuts
 
 The private Owner overview shows open service orders across all dates. Awaiting decision opens new requests. Awaiting fulfillment opens accepted orders. Both links use the same hotel's authorized reception queue. Return to the overview and refresh to see revised totals. A service order is distinct from a housekeeping task, reservation balance or receipt of payment.
+
+## Daily order reconciliation
+
+From Owner overview or Service orders, choose Review today’s orders. Owners and managers in the private pilot can select a calendar day at the hotel. The report includes all orders placed from that local midnight up to the next, using current status and original prices. Each currency and outcome stays separate. Amounts on declined and cancelled requests describe requested value only. Fulfillment does not establish collection or recognized revenue. An amount outside the exact display range appears as unavailable.
+
+Choose a queue to inspect its orders across currencies. Resolved includes fulfilled, cancelled and declined outcomes. A specific date stays selected through paging and decisions. Use All dates to check older pending work. Refresh when another operator changes the queue. Reception retains its all-date permissions. The catalogue always shows current offers. No sales, tax or cashier journal is created.
+
+Disable the daily view by reverting its shortcuts, selection and scoped query together. No stored state changes. Synthetic [mobile](sovereign-05/catalogue/daily-review-390.jpg) and [desktop](sovereign-05/catalogue/daily-review-1440.jpg) from the hospitality pilot.
