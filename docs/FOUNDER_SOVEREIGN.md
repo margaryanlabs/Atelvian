@@ -128,3 +128,7 @@ Open Founder Command → Possible hotel matches → Compare requests. Review the
 The optional founder.inbox.v1 view matches groups qualified receipts by hotel name, country and city across at least two distinct normalized mailboxes. The latest property check must be current and outside Armenia. Case, Unicode NFC and spacing are normalized in PostgreSQL. Different spellings can be missed and homonyms can coincide. Repeat enquiries remains the separate same-address filter. Both views use 12 rows per page. Suppression and withdrawal are checked again when opening a comparison by request UUID. A stale comparison can disappear. No match keys or contacts are returned. Review query cost before scaling.
 
 Rehearse with the disposable --inbox-pilot. To roll back, revert the matches selection and its navigation together. There is no new stored state. Synthetic [mobile](sovereign-10/matches/comparison-390.jpg) and [desktop](sovereign-10/matches/comparison-1440.jpg).
+
+## Upcoming term deadlines
+
+When both the inbox and commercial settings are enabled, use [MERIDIAN deadline review](MERIDIAN.md#review-upcoming-deadlines) for the current 168-hour window and a list of owner-supplied IDs. Founder Command and the calendar expose no property directory. An owner link deadline in the CRM remains a separate decision.
