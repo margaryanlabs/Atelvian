@@ -70,3 +70,7 @@ In the private reception pilot, an eligible plan with operations and commerce ad
 Owner onboarding flags unresolved comparisons when the commercial module applies. Hotels with no listed or approved offers do not have to add a service to finish this review. A missing translation is counted separately from unmatched names. A match never edits approval, activation or publication state. The restricted edition remains contacts-only.
 
 Synthetic launch views at [390 px](sovereign-05/catalogue/launch-390.jpg) and [1440 px](sovereign-05/catalogue/launch-1440.jpg).
+
+## Service desk shortcuts
+
+The private Owner overview shows open service orders across all dates. Awaiting decision opens new requests. Awaiting fulfillment opens accepted orders. Both links use the same hotel's authorized reception queue. Return to the overview and refresh to see revised totals. A service order is distinct from a housekeeping task, reservation balance or receipt of payment.

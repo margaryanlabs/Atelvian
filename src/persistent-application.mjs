@@ -85,7 +85,7 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'knowledge.decide':(a,p,i)=>ops.factDecide(a,p,i),
   'knowledge.list':(a,p)=>ops.facts(a,p),
   'pulse.snapshot':(a,p)=>ops.pulse(a,p),
-  ...(accessEnabled?{'commerce.price':(a,p,i)=>ops.servicePrice(a,p,i)}:{}),
+  ...(accessEnabled?{'commerce.desk':(a,p,i)=>ops.serviceDesk(a,p,i),'commerce.price':(a,p,i)=>ops.servicePrice(a,p,i)}:{}),
   'commerce.service':(a,p,i)=>ops.addService(a,p,i),
   'commerce.active':(a,p,i)=>ops.serviceActive(a,p,i),
   'commerce.transition':(a,p,i)=>ops.orderTransition(a,p,i),

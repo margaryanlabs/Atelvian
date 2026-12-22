@@ -1,4 +1,4 @@
-import {orderNotices,guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
+import {orderSelection,orderURL,orderNotices,guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
 import {bootstrap,stayPolicy} from './stay-pwa.mjs';
 import {e,isId,hidden,form,link,page,version,ref} from './unity-html.mjs';
 import {roomView,roomAction,deskPageSize as pageSize} from './reception.mjs';
@@ -246,7 +246,8 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    }catch{/* keep the optional menu closed */}
   }
   if(services&&!servicesEnabled)return fail(403,'Hotel services unavailable.');
-  if(services&&params.size!==(guest?1:0))return fail(400,'Invalid service view.');
+  const orders=services&&!guest?orderSelection(params):null;
+  if(services&&(guest?params.size!==1:!orders||req.method==='POST'&&params.has('page')))return fail(400,'Invalid service view.');
   const question=guest&&!services&&params.size?Object.fromEntries(params):null;
   if(question&&(req.method!=='GET'||params.size!==2||!validQuestion(question)))return fail(400,'Choose a topic and language.');
   if(answers&&params.size)return fail(400,'Invalid request.');
@@ -255,7 +256,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
   if(rooms&&req.method==='POST'&&params.size)return fail(400,'Invalid request.');
   if((rooms||desk)&&!deskEnabled)return fail(403,'Reservation desk unavailable.');
   if(desk&&(!filter||req.method==='POST'&&params.size))return fail(400,'Invalid reservation view.');
-  const selection=p&&!desk&&!rooms?staffSelection(params):null;
+  const selection=p&&!desk&&!rooms&&!services?staffSelection(params):null;
   if(selection&&selection.status!==200)return fail(selection.status,selection.message);
   if(req.method==='GET'){
    if(path==='/team/staff.css'){
@@ -265,7 +266,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    try{
     if(services){
      if(guest)return send(200,guestServices(await call('guest.catalog'),await call('guest.orders'),s.csrf));
-     return send(200,serviceDesk(p,await call('room.board'),await call('commerce.report'),s.csrf));
+     return send(200,serviceDesk(p,await call('commerce.desk',orders),s.csrf));
     }
     if(guest){
      const data=await call('guest.view');
@@ -313,7 +314,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    if(services){
     const a=serviceAction(f,guest);
     if(!await call(a.action,a.input))throw Error('Order not confirmed');
-    res.writeHead(303,{Location:guest?'/stay?view=services#orders':path+(f.action==='decide'?'':'#catalog')});
+    res.writeHead(303,{Location:guest?'/stay?view=services#orders':f.action==='decide'?orderURL(path,orders.queue):path+'#catalog'});
     return res.end();
    }
    if(rooms){

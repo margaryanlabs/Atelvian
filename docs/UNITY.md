@@ -19,7 +19,7 @@ Run scripts/verify-stay-offline.cjs with Playwright and CHROMIUM_PATH pointing t
 
 From the digital guest card open Hotel services. Pick a quantity and read the total before confirming. SQL determines the amount from an active versioned catalogue entry. Repeating the same form returns the same order. A new submission from a fresh form is a new order. Refresh My orders for decisions. Contact reception directly for changes.
 
-In Service orders, owners and managers offer or hide items. Reception can decide requests but cannot change the catalogue. The room label comes from an active stay on the same property. No label is shown for departed guests. Reconcile an accepted order by confirming prior fulfillment or cancelling it. There is no implied entry permission, payment, stay extension or automatic provider booking. Existing report limits of 500 rows apply. This menu uses the private access pilot and the configured reception allowlist. It is closed in commercial mode and the restricted edition.
+In Service orders, owners and managers offer or hide items. Reception can decide requests but cannot change the catalogue. The room label comes from an active stay on the same property. No label is shown for departed guests. Reconcile an accepted order by confirming prior fulfillment or cancelling it. There is no implied entry permission, payment, stay extension or automatic provider booking. The original report, catalogue and guest history keep their 500-row windows. The reception order queue pages independently. This menu uses the private access pilot and the configured reception allowlist. It is closed in commercial mode and the restricted edition.
 
 Migration 035 adds scoped decision auditing. Review it with the shared-core owner. Roll back the routes first, retaining orders, price snapshots and audit history. Verify module enforcement, accounting terms and approved menus separately before commercial activation.
 
@@ -30,3 +30,13 @@ In Service orders → Catalogue, an owner or manager opens Change price, enters 
 Migration 037 uses the existing catalogue version, management policies and audit table. The event records the property, staff actor, action and time. The event has no price history. Correct the approved site separately through the existing profile review. To roll back, disable the price editor and its action first. Restore a price only by an authorized new decision against the latest version. Never rewrite orders or remove audit records.
 
 Synthetic editor checks at [390 px](sovereign-05/catalogue/price-editor-390.jpg) and [1440 px](sovereign-05/catalogue/price-editor-1440.jpg).
+
+## Working the order queue
+
+In Service orders, Open combines new and accepted requests. New and Accepted isolate the corresponding decision. Every open queue is ordered by placement time, oldest first. Resolved shows fulfilled, declined and cancelled orders, newest first. Placement times use the hotel timezone. Each page holds up to twelve orders. The counters cover the property across all dates. Newer completions cannot push an unresolved request out of the queue. A decision returns to the first page of the selected queue. Refresh for the latest data when another operator is working.
+
+The private desk projection uses the existing operations pool and policies. Only owners, managers and reception can read it. It retrieves room labels only for active, unexpired stays. It omits request keys, stay identifiers and guest identity fields. The decision procedure and version check still run on every action. Once a stay closes, verify prior fulfillment with reception before reconciliation. Never dispatch to a departed guest. The guest inbox and desk catalogue retain separate limits.
+
+Rollback can restore the previous service desk read and remove shortcuts together. Check the complete open ledger separately during a rollback because the older report can omit outstanding work.
+
+Synthetic reception views at [390 px](sovereign-05/catalogue/accepted-orders-390.jpg) and [1440 px](sovereign-05/catalogue/accepted-orders-1440.jpg).

@@ -1,7 +1,7 @@
 import {createIdentityVault} from '../src/identity-vault.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {guestServices,serviceAction,serviceDesk} from '../src/stay-services.mjs';
+import {guestServices,serviceAction,serviceDesk,orderSelection,orderURL} from '../src/stay-services.mjs';
 import {createUnity,renderStay} from '../src/unity-workspace.mjs';
 
 const serviceId='30000000-0000-0000-0000-000000000001',requestKey='40000000-0000-0000-0000-000000000001';
@@ -30,13 +30,14 @@ test('private receipts use the original total, never disclose stay IDs or room l
  assert.match(html,/GEL 25.00/);
  assert.match(html,/&lt;Basket&gt;/);
  assert.doesNotMatch(html,/private-stay|<Basket>/);
- const board={rooms:[{label:'204',stay:{id:q.stay_id,valid:false}}],manage:false};
- const show=()=>serviceDesk(serviceId,board,{orders:[q],catalog:[]},'csrf');
+ q.created_at='2026-12-21T12:00:00Z';
+ const board={manage:false,orders:[q],catalog:[],timezone:'UTC',queue:'open',page:1,size:12,counts:{accepted:1,requested:0,resolved:0}};
+ const show=()=>serviceDesk(serviceId,board,'csrf');
  assert.match(show(),/Cancel order/);
  assert.match(show(),/Record prior fulfillment/);
  assert.match(show(),/already provided/);
  assert.doesNotMatch(show(),/Mark fulfilled|Room 204|Add service|private-stay/);
- board.rooms[0].stay.valid=true;
+ q.room='204';
  assert.match(show(),/Room 204/);
  assert.match(show(),/Mark fulfilled/);
 });
@@ -101,4 +102,26 @@ test('only explicit staff price corrections accept exact decimal amounts and a r
  assert.throws(()=>serviceAction(f,true));
  for(const patch of [{version:'0'},{version:'1e2'},{price:'1.000'},{price:'-2'},{price:'2e5'},{currency:'USD'},{confirm:''},{price:'1000000.01'}])
   assert.throws(()=>serviceAction({...f,...patch},false));
+});
+
+test('order queue filters reject injected authority, duplicates, unsafe offsets and unsupported transitions',()=>{
+ const read=q=>orderSelection(new URLSearchParams(q));
+ assert.deepEqual(read(''),{queue:'open',page:1});
+ assert.deepEqual(read('queue=accepted&page=12'),{queue:'accepted',page:12});
+ assert.equal(orderURL('/orders','requested',2),'/orders?queue=requested&page=2');
+ for(const q of ['queue=constructor','queue=unknown','queue=open&queue=requested','page=3&page=3','page=-1','page=1e4','page=100000000','role=owner','propertyId=x'])
+  assert.equal(read(q),null);
+});
+
+test('resolved service history is read-only, oldest open work and empty stale pages stay navigable',()=>{
+ const q={id:serviceId,status:'fulfilled',version:3,service_name:'Tea',quantity:1,currency:'GEL',unit_price:100,created_at:'2026-12-21T08:10:00Z'};
+ const model={queue:'resolved',counts:{requested:1,accepted:2,resolved:13},page:1,size:12,orders:[q],catalog:[],timezone:'Asia/Tbilisi',name:'House'};
+ const html=serviceDesk(serviceId,model,'csrf');
+ assert.match(html,/Open · 3/);
+ assert.match(html,/12:10/);
+ assert.match(html,/queue=resolved&amp;page=2/);
+ assert.doesNotMatch(html,/name="status"|name="confirm"/);
+ const empty=serviceDesk(serviceId,{...model,page:4,orders:[]},'csrf');
+ assert.match(empty,/page is no longer available/);
+ assert.match(empty,/Previous/);
 });

@@ -69,21 +69,44 @@ export function guestServices(catalog,orders,csrf){
  ${orders.map(q=>'<article class="unity-line">'+receipt(q)+'</article>').join('')||'<p>No orders during this stay.</p>'}</section></div>`,true);
 }
 
-export function serviceDesk(p,board,{catalog,orders},csrf){
+const queues={open:'Open',requested:'New',accepted:'Accepted',resolved:'Resolved'};
+export function orderSelection(params){
+ const queue=params.get('queue')??'open',n=params.get('page')??'1';
+ if([...params.keys()].some(k=>!['queue','page'].includes(k)||params.getAll(k).length!==1)||
+  !Object.hasOwn(queues,queue)||!/^[1-9]\d{0,7}$/.test(n))return null;
+ return {queue,page:Number(n)};
+}
+export function orderURL(path,queue,n=1){
+ const params=new URLSearchParams();
+ if(queue!=='open')params.set('queue',queue);
+ if(n!==1)params.set('page',String(n));
+ return path+(params.size?'?'+params:'');
+}
+
+export function serviceDesk(p,board,csrf){
+ const {catalog,orders,counts,queue,page:n,size}=board;
  const path='/team/'+p+'/services';
- const rooms=new Map(board.rooms.filter(r=>r.stay?.valid).map(r=>[r.stay.id,r.label]));
+ const totals={...counts,open:counts.requested+counts.accepted};
+ const pages=Math.max(1,Math.ceil(totals[queue]/size));
+ const nav=Object.entries(queues).map(([key,title])=>
+  `<a href="${e(orderURL(path,key))}"${key===queue?' aria-current="page"':''}>${title} · ${totals[key]}</a>`).join('');
+ const time=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:board.timezone});
  const cards=orders.map(q=>{
-  const active=rooms.has(q.stay_id);
+  const active=!!q.room;
   const buttons=Object.entries(decisions[q.status]??{}).filter(([state])=>active||state!=='accepted')
    .map(([status,label])=>{
     const prior=!active&&status==='fulfilled';
-    return form(path,csrf,'decide',{orderId:q.id,version:q.version,status},prior?'Record prior fulfillment':label,
+    return form(orderURL(path,queue),csrf,'decide',{orderId:q.id,version:q.version,status},prior?'Record prior fulfillment':label,
      confirm(status==='fulfilled'?'I verified this service was already provided.':'Confirm '+label.toLowerCase()));
    }).join('');
   return `<article class="unity-panel">${receipt(q)}
-   <p>${active?'Room '+e(rooms.get(q.stay_id)):'Stay closed · do not dispatch. Review records with reception.'}</p>${buttons}</article>`;
- });
- const list=open=>cards.filter((_,i)=>Object.hasOwn(decisions,orders[i].status)===open).join('');
+   <p>Placed ${e(time.format(new Date(q.created_at)))}</p>
+   <p>${active?'Room '+e(q.room):'Stay closed · do not dispatch. Review records with reception.'}</p>${buttons}</article>`;
+ }).join('');
+ const pager=pages===1&&n===1?'':`<nav aria-label="Order pages">
+  ${n>1?link(orderURL(path,queue,Math.min(pages,n-1)),'Previous'):''}
+  ${n>pages?'This page is no longer available.':'Page '+n+' of '+pages}
+  ${n<pages?link(orderURL(path,queue,n+1),'Next'):''}</nav>`;
  const editor=board.manage?form(path,csrf,'create',{},'Add service',
   `<label>Service name<input name="name" maxlength="100" required></label>
   <label>Category<select name="category">${Object.entries(categories).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>
@@ -97,10 +120,10 @@ export function serviceDesk(p,board,{catalog,orders},csrf){
   <h3>${e(x.name)}</h3><p>${ownerMoney(x.unit_price,board.currency)}</p>
   ${board.manage?priceEditor(x)+form(path,csrf,'visibility',{serviceId:x.id,version:x.version,active:x.active?'no':'yes'},x.active?'Hide service':'Offer service',confirm('Change availability for new orders.')):''}</article>`).join('');
  return page('Service desk',`<div class="stay-layout desk reception"><p class="ga-kicker">${e(board.name)}</p><h1>Service orders</h1>
-  <nav aria-label="Service desk"><a href="/team/${p}">Service queue</a><a href="${path}" aria-current="page">Refresh orders</a><a href="#catalog">Catalogue</a></nav>
-  <p>Latest 500 orders. Verify arrangements and privacy with the guest. These decisions do not change checkout, authorize entry or record payment.</p>
-  <h2>Awaiting action</h2><div class="unity-grid">${list(true)||'<p>No pending decisions in this list.</p>'}</div>
-  <details><summary>Resolved orders</summary><div class="unity-grid">${list(false)||'<p>No resolved orders in this list.</p>'}</div></details>
+  <nav aria-label="Service desk">${nav}</nav>
+  <div class="room-tools">${link('/team/'+p,'Service queue')}${link(orderURL(path,queue,n),'Refresh orders')}${link('#catalog','Catalogue')}</div>
+  <p>${queue==='resolved'?'Newest first':'Oldest first'} · Hotel time · ${e(board.timezone)}. Verify arrangements and privacy with the guest. These decisions do not change checkout, authorize entry or record payment.</p>
+  <h2>${queues[queue]} orders</h2><div class="unity-grid" id="orders">${cards||'<p>No orders on this page.</p>'}</div>${pager}
   <section id="catalog"><h2>Catalogue</h2><p>Up to 500 services. Hiding a service keeps existing orders intact.</p>
   ${editor?'<div class="unity-panel"><h3>New service</h3>'+editor+'</div>':''}<div class="unity-grid">${items}</div></section></div>`);
 }

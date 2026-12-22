@@ -1,3 +1,32 @@
+## ALPHA · Accelerated commercial execution · [Draft #100](https://github.com/margaryanlabs/Atelvian/pull/100)
+
+SOV-11 / 13 / 26 · G14 / G15 pending order queues · feature/sovereign-order-queues · implementation e5efc9fbbe1e985f6b9268278e64c623bf2f6c78. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.
+
+Base 0b0f2ba3fcc790b16b39e06caeb724e297647b4c. Changed paths in the implementation commit — scripts/verify-factory-staff.cjs,src/factory-owner-view.mjs,src/factory-owner.mjs,src/persistent-application.mjs,src/postgres-adapter.mjs,src/stay-services.mjs,src/unity-workspace.mjs,test/stay-services.test.mjs. Review with high reasoning for shared data or authorization changes.
+
+Owner shortcuts open the authorized desk for new and accepted orders. PostgreSQL filters before paging, keeping older work visible. No stay identifiers or request keys in the desk projection. Guest history and catalogue limits unchanged. See UNITY.md and OWNER_COMMAND.md for screenshots and rollback. No hosted checks reported.
+
+Evidence on Node 24.22.3 · 16 focused, npm run verify:release 826/826, 456 modules and 66 SQL sources. PostgreSQL 16 with 37 migrations and 29 fixtures. TLS Chromium verify-factory-postgres.cjs --hospitality-pilot and --handoff-pilot passed including 517 synthetic orders, old open work, pagination, owner shortcuts, 12 desk widths, completion and updated counts. Private candidate. External gates remain open for shared review, hosted CI, operator approval, devices, providers and real data. No merge, deployment, delivery or SOMI changes.
+
+Next · SOV-10 / 22. Review potential duplicate CRM enquiries beyond exact mailbox matching. Use authorized hotel, country and city evidence, respect withdrawal and holds, and avoid automatic merges or outreach. Recheck active workstreams first.
+
+### Private catalogue and order desk · review sequence
+
+Start with the latest verified branch head. Fetch all remote refs and compare PRs, their bases, open workstream claims, tests and documentation commits before editing. Earlier entries describe historical states. The original roadmap, task IDs, design directions, security gates and commercial sequencing remain in effect.
+
+| Draft | Code | Checkpoint | Release checks | Owner or guest outcome |
+| --- | --- | --- | --- | --- |
+| #97 | cd815e0 | 0ada33d | 821/821 | Compare approvals and offers |
+| #98 | c5a1fcf | a6a1f7d | 822/822 | Correct versioned prices and preserve placed orders |
+| #99 | cebb8f8 | 0b0f2ba | 824/824 | Check coverage before handoff |
+| #100 | e5efc9f | #100 head | 826/826 | Find and process outstanding service orders |
+
+The stack starts at #96, d2070dcf014e5cb907056997c9e09e4ed32ca9c3. Each review is based on the preceding checkpoint. See [Owner Command](OWNER_COMMAND.md#service-catalogue-reconciliation) and [UNITY](UNITY.md#working-the-order-queue) for operating limits, synthetic screenshots and rollback.
+
+**Verification.** Run npm run verify:release. For the existing disposable Docker harness only, set ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE and run node scripts/verify-factory-postgres.cjs separately with --handoff-pilot, --hospitality-pilot and --information-pilot. The last switch exercises the restricted edition using synthetic fixtures. No live hotel, provider, payment or SOMI environment is required.
+
+**External blockers.** GitHub reported no hosted checks at inspection. Review migration 037 and commercial module enforcement before integration. Staff privileges, owner approval of catalogue terms, currencies, translation equivalence, operator timing, retention, real-device checks, provider custody, recovery and domain authorization remain open. An order status is not a receipt of funds. No external messages, publication, production deployment, merge, force push or separate SOMI changes.
+
 ## ALPHA · Accelerated commercial execution · [Draft #99](https://github.com/margaryanlabs/Atelvian/pull/99)
 
 SOV-05 / 11 / 22 · G14 / G23 service coverage · feature/sovereign-launch-services · implementation cebb8f8cc3bc457e81776e6b89f2660bbe0de99b. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.
