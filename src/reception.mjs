@@ -16,21 +16,39 @@ function matches(r,group){
  if(group==='turnover')return ['inspection_required','dirty'].includes(r.status);
  return r.status===group;
 }
-function requestForm(board,submit){
+function requestForm(board,submit,values={}){
  const registered=new Set(board.rooms.map(r=>r.typeId));
  const available=board.types.filter(t=>registered.has(t.id));
  if(!available.length)return '';
- return `<details class="unity-panel" id="new-request"><summary>New reservation request</summary>
+ return `<details class="unity-panel" id="new-request"><summary>${values.typeId?'Change dates or party':'New reservation request'}</summary>
  <p>Record a phone call or walk-in. Review the quote and confirm availability separately at the reservation desk.</p>
- ${submit('request',{requestKey:randomUUID()},'Review request',
+ ${submit('estimate',{requestKey:values.requestKey??randomUUID()},'Check rates and availability',
   `<label>Room category<select name="typeId" required><option value="">Choose category</option>
-   ${available.map(t=>`<option value="${t.id}">${e(t.name)} · Sleeps ${e(t.capacity)}</option>`).join('')}</select></label>
-   <div class="stay-choice"><label>Arrival<input name="arrival" type="date" min="${e(board.today)}" value="${e(board.today)}" required></label>
-   <label>Departure<input name="departure" type="date" min="${e(board.today)}" required></label></div>
-   <div class="stay-choice"><label>Guests<input name="guests" type="number" min="1" max="20" required></label>
-   <label>Channel<select name="channel" required><option value="">Choose channel</option><option value="walk_in">Walk-in</option><option value="direct_phone">Phone</option></select></label></div>
+   ${available.map(t=>`<option value="${t.id}"${values.typeId===t.id?' selected':''}>${e(t.name)} · Sleeps ${e(t.capacity)}</option>`).join('')}</select></label>
+   <div class="stay-choice"><label>Arrival<input name="arrival" type="date" min="${e(board.today)}" value="${e(values.arrival??board.today)}" required></label>
+   <label>Departure<input name="departure" value="${e(values.departure)}" type="date" min="${e(board.today)}" required></label></div>
+   <div class="stay-choice"><label>Guests<input name="guests" value="${e(values.guests)}" type="number" min="1" max="20" required></label>
+   <label>Channel<select name="channel" required><option value="">Choose channel</option><option value="walk_in"${values.channel==='walk_in'?' selected':''}>Walk-in</option><option value="direct_phone"${values.channel==='direct_phone'?' selected':''}>Phone</option></select></label></div>
    ${confirm('I checked the dates and party size with the guest.')}`)}
  </details>`;
+}
+function quotePage(path,board,type,f,quote,changed){
+ const {arrival,departure,channel,guests,typeId,requestKey}=f;
+ const {currency,total,nightly,available,review}=quote;
+ const submit=(...args)=>form(path,f.csrf,...args);
+ const lines=nightly.map(n=>`<div><dt>${e(n.date)}</dt><dd>${ownerMoney(n.amount,currency)}</dd></div>`).join('');
+ return page('Review stay',`<div class="stay-layout desk reception desk-quote">
+ <p class="ga-kicker">${e(board.name)} · ${channel==='walk_in'?'Walk-in':'Phone'}</p>
+ <h1>Review stay</h1>
+ ${changed?'<p role="alert">The quote changed. No new request was saved. Review the updated rates with the guest.</p>':''}
+ <section class="unity-panel"><h2>${e(type.name)}</h2>
+ <p>${e(arrival)} → ${e(departure)} · ${nightly.length} ${nightly.length===1?'night':'nights'} · ${guests} ${guests==='1'?'guest':'guests'}</p>
+ <dl>${lines}<div><dt>Stay total</dt><dd>${ownerMoney(total,currency)}</dd></div></dl>
+ <p><strong>${available===0?'No room available for the entire stay':available+' '+(available===1?'room available':'rooms available')+' for the entire stay'}</strong></p>
+ <p>This request holds no room. Confirm availability separately at the reservation desk.</p>
+ ${submit('request',{arrival,departure,channel,guests,typeId,requestKey,review},'Record request',
+ confirm('I reviewed the nightly rates and total with the guest.'))}
+ </section>${requestForm(board,submit,f)}${link(path,'Back to rooms')}</div>`);
 }
 function inventory(board,submit){
  const types=board.types.map(t=>`<p>${e(t.name)} · Sleeps ${e(t.capacity)} · ${ownerMoney(t.rate,board.currency)}</p>`).join('');
@@ -109,26 +127,34 @@ function pairingPage(path,origin,r,result,timezone){
  <p>Close this screen after entry. Check the room to confirm access or revoke it.</p>
  ${link(path+'?view=occupied','Return to occupied rooms')}</section></div>`);
 }
+const intake=['typeId','arrival','departure','guests','requestKey','channel'];
 const fields={
- request:['typeId','arrival','departure','guests','requestKey','channel'],
+ estimate:intake,request:[...intake,'review'],
  category:['name','capacity','rate'],register:['typeId','label'],inspect:[],
  checkin:['bookingId','bookingVersion','time'],checkout:['bookingId'],pair:['stayId','previous'],revoke:['stayId']
 };
 export async function roomAction(path,p,call,f,origin){
  check(Object.hasOwn(fields,f.action)&&f.confirm==='yes');
- const setup=['category','register','request'].includes(f.action);
+ const setup=['category','register','estimate','request'].includes(f.action);
  const keys=['action','confirm','csrf',...fields[f.action],...(setup?[]:['roomId','version'])];
  check(keys.length===Object.keys(f).length&&keys.every(k=>Object.hasOwn(f,k)));
  const board=await call('room.board');
  check(board.propertyId===p);
  let id=f.roomId,result;
- if(f.action==='request'){
+ if(f.action==='estimate'||f.action==='request'){
   const type=board.types.find(t=>t.id===f.typeId);
   check(type&&isId(f.requestKey)&&['walk_in','direct_phone'].includes(f.channel)&&/^[1-9]\d?$/.test(f.guests)
    &&Number(f.guests)<=type.capacity&&board.rooms.some(r=>r.typeId===type.id));
   stayNights(f.arrival,f.departure);
-  const booking=await call('booking.request',{typeId:type.id,arrival:f.arrival,departure:f.departure,
-   guests:Number(f.guests),channel:f.channel,requestKey:'desk:'+f.requestKey});
+  check(f.arrival>=board.today);
+  const input={typeId:type.id,arrival:f.arrival,departure:f.departure,
+   guests:Number(f.guests),channel:f.channel,requestKey:'desk:'+f.requestKey};
+  const preview=async changed=>({html:quotePage(path,board,type,f,await call('booking.estimate',input),changed)});
+  if(f.action==='estimate')return preview(false);
+  check(/^[a-f0-9]{64}$/.test(f.review));
+  let booking;
+  try{booking=await call('booking.reviewed_request',{...input,review:f.review})}
+  catch(err){if(err.code==='STALE_QUOTE')return preview(true);throw err}
   check(isId(booking?.id));
   const ledger=await call('booking.list');
   const index=ledger.filter(b=>b.status==='requested').findIndex(b=>b.id===booking.id);

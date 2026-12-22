@@ -43,17 +43,60 @@ test('approved amount preserves exact minor units and rejects exponent or excess
  for(const rate of ['-1','1e3','10.001'])await assert.rejects(roomAction(path,p,call,{...f,rate},origin));
 });
 test('phone and walk-in intake restrict source and capacity before the reservation adapter',async()=>{
- const f={action:'request',typeId,guests:'2',channel:'direct_phone',requestKey:randomUUID(),arrival:board.today,departure:'2027-01-09',confirm:'yes',csrf:'csrf'};
+ const f={action:'estimate',typeId,guests:'2',channel:'direct_phone',requestKey:randomUUID(),arrival:board.today,departure:'2027-01-09',confirm:'yes',csrf:'csrf'};
  const call=async(action,input)=>{
   if(action==='room.board')return board;
   if(action==='booking.list')return [{id:bookingId,status:'requested'}];
-  assert.equal(action,'booking.request');
+  if(action==='booking.estimate')return {review:'a'.repeat(64),nightly:[{date:f.arrival,amount:12345}],currency:'GEL',total:12345,available:0};
+  assert.equal(action,'booking.reviewed_request');
+  assert.equal(input.review,'a'.repeat(64));
   assert.equal(input.requestKey,'desk:'+f.requestKey);
   return {id:bookingId};
  };
- assert.ok((await roomAction(path,p,call,f,origin)).location.endsWith('#request-'+bookingId));
+ const {html}=await roomAction(path,p,call,f,origin);
+ assert.match(html,/No room available for the entire stay/);
+ assert.match(html,/GEL 123.45/);
+ assert.match(html,/Suite &amp; terrace/);
+ assert.match(html,/value="direct_phone" selected/);
+ const reviewed={...f,action:'request',review:'a'.repeat(64)};
+ assert.ok((await roomAction(path,p,call,reviewed,origin)).location.endsWith('#request-'+bookingId));
+ for(const patch of [{review:''},{review:'0'},{total:'12345'},{confirm:'no'}])
+  await assert.rejects(roomAction(path,p,call,{...reviewed,...patch},origin));
  for(const patch of [{channel:'ota'},{guests:'3'},{departure:board.today},{requestKey:'bad'}])
   await assert.rejects(roomAction(path,p,call,{...f,...patch},origin));
+});
+test('review key binds each night, property and intake, and stale inserts roll back even for equal totals',async()=>{
+ const actor={userId:randomUUID()},input={arrival:board.today,departure:'2027-01-10',typeId,guests:1,requestKey:'desk:'+randomUUID(),channel:'walk_in'};
+ const quote={currency:'GEL',total:31000,nightly:[{date:input.arrival,amount:16000},{date:'2027-01-09',amount:15000}]};
+ const calls=[];
+ let stored=quote;
+ const db=createPostgresAdapter({connect:async()=>({release(){},async query(sql,params){
+  calls.push(sql);
+  if(sql.includes('meridian_require'))return {rows:[{result:true}]};
+  if(sql.includes('generate_series')){
+   assert.match(sql,/has_role/);
+   assert.deepEqual(params,[p,typeId,input.arrival,input.departure,1]);
+   return {rows:[{result:{...quote,available:1}}]};
+  }
+  if(sql.includes('continuum_request'))return {rows:[{result:{id:bookingId,quote:stored}}]};
+  return {rows:[]};
+ }})},{commercialMode:true});
+ const {review}=await db.estimate(actor,p,input);
+ assert.ok(calls.some(sql=>sql.includes('meridian_require')));
+ assert.ok(!calls.some(sql=>sql.includes('continuum_request')));
+ const valid={...input,review};
+ assert.equal((await db.reviewedRequest(actor,p,valid)).id,bookingId);
+ assert.equal(calls.at(-1),'COMMIT');
+ for(const [scope,patch] of [[randomUUID(),{}],[p,{guests:2}],[p,{channel:'direct_phone'}],[p,{requestKey:'other'}]]){
+  await assert.rejects(db.reviewedRequest(actor,scope,{...valid,...patch}),{code:'STALE_QUOTE'});
+  assert.equal(calls.at(-1),'ROLLBACK');
+ }
+ stored={...quote,nightly:quote.nightly.map(l=>({...l,amount:15500}))};
+ await assert.rejects(db.reviewedRequest(actor,p,valid),{code:'STALE_QUOTE'});
+ assert.equal(calls.at(-1),'ROLLBACK');
+ assert.throws(()=>db.request(actor,p,valid));
+ assert.throws(()=>db.reviewedRequest(actor,p,{...valid,price:1}));
+ await assert.rejects(db.estimate(actor,p,{...input,departure:'2028-01-10'}));
 });
 test('guest code appears once outside QR and never carries capability, room or stay in entry URL',async()=>{
  const stay={id:stayId,bookingId,valid:true,access:{previous:null},departure:'2027-01-09'};

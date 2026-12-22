@@ -67,6 +67,10 @@ export function createPersistentApplication({identityPool,foundationPool,operati
   'room.register':(a,p,i)=>ops.addRoom(a,p,i),
   'room.inspect':(a,p,i)=>ops.inspect(a,p,i),
   'booking.rate':(a,p,i)=>ops.setRate(a,p,i),
+  ...(accessEnabled?{
+   'booking.estimate':(a,p,i)=>ops.estimate(a,p,i),
+   'booking.reviewed_request':(a,p,i)=>ops.reviewedRequest(a,p,i)
+  }:{}),
   'booking.request':(a,p,i)=>ops.request(a,p,i),
   'booking.list':(a,p)=>ops.list(a,p),
   'booking.confirm':(a,p,i)=>ops.confirm(a,p,i.bookingId,i.version),

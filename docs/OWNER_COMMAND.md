@@ -98,3 +98,5 @@ Open **Owner overview** and scroll to **Before activation**. Each pending item o
 Use **Owner onboarding** on the activation screen to return. Refresh after corrections. The list reflects the current draft and approvals. If terms are withdrawn, previously displayed totals disappear on refresh. When all records match, private review is complete. Assigning a plan, changing a service or opening the website still requires separate authorization.
 
 Revert the owner checklist, check identifiers, activation anchors and launch projection together. There is no migration. The operator retains the private references. [Phone](sovereign-05/owner/onboarding-390.jpg) · [Desktop](sovereign-05/owner/onboarding-1440.jpg) · Synthetic 18-room property on a 10-room trial.
+
+Rooms and arrivals now provides [a nightly quote before intake](RESERVATIONS.md#reception-quote-review) with separate inventory confirmation.
