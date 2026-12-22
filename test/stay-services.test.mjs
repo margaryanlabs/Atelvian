@@ -1,7 +1,8 @@
+import {createIdentityVault} from '../src/identity-vault.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {guestServices,serviceAction,serviceDesk} from '../src/stay-services.mjs';
-import {createUnity} from '../src/unity-workspace.mjs';
+import {createUnity,renderStay} from '../src/unity-workspace.mjs';
 
 const serviceId='30000000-0000-0000-0000-000000000001',requestKey='40000000-0000-0000-0000-000000000001';
 const confirmed={csrf:'csrf',confirm:'yes'};
@@ -64,4 +65,31 @@ test('private service routes require an allowed pilot property from the stay ses
  assert.deepEqual(calls,['guest.catalog','guest.orders']);
  application.resolveGuest=async()=>({propertyId:requestKey});
  assert.equal(await get(menu),403);
+});
+
+
+test('PULSE joins task and order counts while keeping private order details off the guest card',()=>{
+ const updates=[{id:requestKey,version:2,status:'accepted',name:'<Tea>',request_key:'secret-key',stay_id:'private-id'}];
+ const view={room:{label:'204',version:1},requests:[{id:serviceId,kind:'towels',status:'assigned',version:2,read:false}]};
+ const html=renderStay(view,'csrf',null,null,true,updates);
+ assert.match(html,/Inbox \(2\)/);
+ assert.match(html,/&lt;Tea&gt;/);
+ assert.match(html,/Mark order as read/);
+ assert.doesNotMatch(html,/secret-key|private-id|<Tea>/);
+ const limited=renderStay(view,'csrf',null,null,false,updates);
+ assert.match(limited,/Inbox \(1\)/);
+ assert.doesNotMatch(limited,/Tea|readOrder|view=services/);
+ const failed=renderStay({...view,requests:[]},'csrf',null,null,true,null);
+ assert.match(failed,/Order updates unavailable/);
+ assert.doesNotMatch(failed,/No unread updates/);
+});
+
+test('order receipt enforces an existing decision and a strict guest payload',()=>{
+ const vault=createIdentityVault({connect(){throw Error('unexpected connection')}});
+ const raw='a'.repeat(43);
+ const input={orderId:serviceId,version:2};
+ for(const patch of [{version:1},{version:2147483648},{orderId:'not an id'},{stayId:serviceId},{status:'accepted'}]){
+  assert.throws(()=>vault.guestCommerce(raw,'order_read',{...input,...patch}),/Access denied/);
+ }
+ assert.throws(()=>vault.guestCommerce(raw,'order_inbox',{propertyId:serviceId}),/Access denied/);
 });

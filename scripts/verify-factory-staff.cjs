@@ -445,8 +445,22 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
   await decide('accepted');
   await guest.reload();
   assert.match(await guest.innerText('#orders'),/Accepted/i);
+  await guest.goto(stay);
+  const receipt=action(guest,'readOrder');
+  assert.match(await guest.innerText('#inbox'),/Breakfast basket/);
+  const readBody=await receipt.evaluate(form=>Object.fromEntries(new FormData(form)));
+  await submit(guest,receipt.locator('button'));
+  await guest.waitForURL(stay+'#inbox');
+  assert.equal(await receipt.count(),0);
   await decide('fulfilled');
+  const stale=await guest.request.post(stay,{form:readBody,headers:{Origin:origin},maxRedirects:0});
+  assert.equal(stale.status(),409);
   await guest.reload();
+  assert.equal(await receipt.count(),1);
+  assert.match(await guest.innerText('#inbox'),/Fulfilled/i);
+  await guestSnap.capture('order-notice');
+  await guest.locator('#inbox a[href="/stay?view=services#orders"]').click();
+  await guest.waitForURL(menu+'#orders');
   assert.match(await guest.innerText('#orders'),/Fulfilled/i);
   for(const final of ['declined','cancelled']){
    await apply(guest,'order');
@@ -462,6 +476,11 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
   assert.match(await guest.innerText('#orders'),/Fulfilled/i);
   assert.equal(await action(guest,'order').count(),0);
   assert.equal((await replay({...payload,requestKey:require('node:crypto').randomUUID()})).status(),409);
+  await guest.goto(stay);
+  assert.equal(await receipt.count(),3);
+  assert.match(await guest.innerText('#inbox'),/Declined/i);
+  assert.match(await guest.innerText('#inbox'),/Cancelled/i);
+  console.log('PASS · PULSE decision, read, stale receipt, new status, order navigation and 12 sizes');
   const persisted=await reopen().execute(pass.token,{action:'guest.orders'});
   assert.deepEqual(persisted.map(q=>q.status).sort(),['cancelled','declined','fulfilled']);
   console.log('PASS · private catalogue, guest totals, tamper and replay, desk acceptance and fulfillment, withdrawal and restart');

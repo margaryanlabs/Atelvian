@@ -1,4 +1,4 @@
-import {guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
+import {orderNotices,guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
 import {bootstrap,stayPolicy} from './stay-pwa.mjs';
 import {e,isId,hidden,form,link,page,version,ref} from './unity-html.mjs';
 import {roomView,roomAction,deskPageSize as pageSize} from './reception.mjs';
@@ -48,7 +48,7 @@ function answerAction(f){
  }
  throw Error('Invalid answer form');
 }
-export function renderStay(data,csrf,question=null,result=null,services=false){
+export function renderStay(data,csrf,question=null,result=null,services=false,updates=[]){
  const {room,requests}=data;
  const live=requests.filter(t=>['requested','assigned','accepted','in_progress'].includes(t.status));
  const care=Object.entries(kinds).map(([kind,name])=>{
@@ -72,6 +72,8 @@ export function renderStay(data,csrf,question=null,result=null,services=false){
  };
  const subject=t=>(t.recovery===true?'Follow-up · ':'')+e(known(kinds,t.kind));
  const unread=requests.filter(t=>t.read===false);
+ const notices=services?orderNotices(updates,csrf):'';
+ const count=unread.length+(services?updates?.length??0:0);
  const inbox=unread.map(t=>`<article class="unity-line"><h3>${subject(t)}</h3>
  <p>${stage(t)}</p>${form('/stay',csrf,'read',{taskId:t.id,version:t.version},'Mark as read')}</article>`).join('');
  const history=requests.map(t=>{
@@ -94,9 +96,9 @@ export function renderStay(data,csrf,question=null,result=null,services=false){
  return page('Your stay',`<div class="stay-layout"><header class="stay-card" id="card"><p class="ga-kicker">Digital guest card</p><h1>Room ${e(room.label)}</h1>
  <p role="status" tabindex="-1" hidden id="stay-connection"></p><script type="module">${bootstrap}</script>
  <p>${room.dnd?'Do not disturb':'Privacy mode is off'} · ${live.length} active request${live.length===1?'':'s'}</p>
- <nav aria-label="Your stay"><a aria-current="page" href="#card">Card</a><a href="#inbox">Inbox (${unread.length})</a><a href="#live">Live</a><a href="#care">Care</a><a href="#personal">Personal</a><a href="#concierge">Concierge</a>${services?'<a href="/stay?view=services">Hotel services</a>':''}</nav></header>
+ <nav aria-label="Your stay"><a aria-current="page" href="#card">Card</a><a href="#inbox">Inbox (${count}${services&&updates===null?'+':''})</a><a href="#live">Live</a><a href="#care">Care</a><a href="#personal">Personal</a><a href="#concierge">Concierge</a>${services?'<a href="/stay?view=services">Hotel services</a>':''}</nav></header>
  <section id="inbox" class="unity-panel"><p class="ga-kicker">PULSE</p><h2>Service updates</h2>
- ${inbox||'<p>No unread updates.</p>'}<p>Latest status per request for this stay. <a href="#live">View all requests</a></p></section>
+ ${(inbox+notices)||'<p>No unread updates.</p>'}<p>Latest status per request for this stay. <a href="#live">View all requests</a></p></section>
  <section id="concierge" class="unity-panel"><p class="ga-kicker">Concierge</p><h2>Ask your hotel</h2>
  <form method="get" action="/stay">${questions(question?.topic??'breakfast',question?.locale??'en')}<button class="ga-button">Find answer →</button></form>${answer}</section>
  <section id="care" class="unity-panel"><p class="ga-kicker">Care</p><h2>Your comfort.</h2><div class="unity-grid">${care}</div>${schedule}</section>
@@ -230,7 +232,14 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
     if(guest){
      const data=await call('guest.view');
      const result=question?await call('guest.fact',question):null;
-     return send(200,renderStay(data,s.csrf,question,result,servicesEnabled));
+     let updates=[];
+     if(servicesEnabled){
+      try{
+       updates=await call('guest.order_inbox');
+       if(!Array.isArray(updates))updates=null;
+      }catch{updates=null}
+     }
+     return send(200,renderStay(data,s.csrf,question,result,servicesEnabled,updates));
     }
     if(rooms){
      const html=roomView(path,p,await call('room.board'),params,s.csrf);
@@ -284,6 +293,13 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
     res.writeHead(303,{Location:path});return res.end();
    }
    if(guest){
+    if(f.action==='readOrder'){
+     if(!servicesEnabled)return fail(403,'Hotel services unavailable.');
+     if(keys.length!==4||!isId(f.orderId))return fail(400,'Invalid order notice.');
+     const read=await call('guest.order_read',{orderId:f.orderId,version:version(f.version)});
+     if(read?.read!==true)throw Error('Refresh orders');
+     res.writeHead(303,{Location:'/stay#inbox'});return res.end();
+    }
     const fields={schedule:['slot'],unschedule:['taskId','version','confirm'],recover:['taskId','version','confirm'],read:['taskId','version'],request:['kind'],dnd:['version','enabled'],rate:['taskId','version','rating']};
     if(Object.hasOwn(fields,f.action)&&keys.some(k=>!['csrf','action',...fields[f.action]].includes(k)))return fail(400,'Invalid form.');
    }else{

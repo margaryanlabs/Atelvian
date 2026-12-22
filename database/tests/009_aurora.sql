@@ -49,7 +49,30 @@ do $$ declare p uuid:='20000000-0000-0000-0000-000000000001'; i uuid:=current_se
  if (j->'byCurrency'->0->>'fulfilled_value')::bigint is distinct from 5000 or j->'cashCollected' is distinct from 'null'::jsonb then raise exception 'financial metric mismatch'; end if;
 end $$;
 reset role;
+set local role atl_identity_executor;
+select set_config('atelvian.actor_id','',true);
+do $$ declare h text:=repeat('f',64); i text:=current_setting('atelvian.fixture_order'); receipts jsonb;
+begin
+ receipts:=atl_private.order_pulse(h,'order_inbox','{}');
+ if jsonb_array_length(receipts)<>2 or exists(
+  select 1 from jsonb_array_elements(receipts) x where x-'{id,name,version,status}'::text[]<>'{}'::jsonb
+ ) then raise exception 'notice scope'; end if;
+ begin perform atl_private.order_pulse(h,'order_read',jsonb_build_object('orderId',i,'version',2)); raise exception 'stale receipt';
+ exception when raise_exception then if sqlerrm<>'refresh inbox' then raise; end if; end;
+ perform atl_private.order_pulse(h,'order_read',jsonb_build_object('orderId',i,'version',3));
+ perform atl_private.order_pulse(h,'order_read',jsonb_build_object('orderId',i,'version',3));
+ if atl_private.order_pulse(h,'order_inbox','{}')#>>'{0,id}' is distinct from current_setting('atelvian.late_order') then
+  raise exception 'receipt leaked'; end if;
+end $$;
+reset role;
 update atl_private.stays set state='checked_out',checked_out_at=now() where id='70000000-0000-0000-0000-000000000001';
+set local role atl_identity_executor;
+do $$ begin
+ perform atl_private.order_pulse(repeat('f',64),'order_inbox','{}'); raise exception 'departed inbox';
+exception when raise_exception then if sqlerrm<>'access denied' then raise; end if;
+end $$;
+reset role;
+select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
 do $$ begin if exists(select 1 from atl_private.stay_preferences where stay_id='70000000-0000-0000-0000-000000000001') then raise exception 'checkout retention failed'; end if; end $$;
 set local role atl_operations_executor;
 do $$ declare p uuid:='20000000-0000-0000-0000-000000000001'; i uuid:=current_setting('atelvian.late_order')::uuid;

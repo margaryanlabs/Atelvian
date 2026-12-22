@@ -15,8 +15,11 @@ const assert=require('node:assert/strict');
   const port=server.address().port,host='127.0.0.1:'+port,url='http://'+host;
   handler=createUnity({origin:'https://'+host,resolveStaffSession:async()=>null,
    resolveGuestSession:async()=>active?{raw:'r'.repeat(43),csrf:'x'.repeat(43)}:null,
-   application:{mode:'persistent_candidate',async execute(raw,{action}){
+   factoryPublishing:{reservationDesk:()=>true},
+   application:{mode:'persistent_candidate',accessEnabled:true,resolveGuest:async()=>({propertyId:'10000000-0000-0000-0000-000000000001'}),
+    async execute(raw,{action}){
     calls.push(action);
+    if(action==='guest.order_inbox')return [{id:'20000000-0000-0000-0000-000000000001',name:'Private tea',version:2,status:'accepted'}];
     return {room:{label:'PRIVATE-204',version:1,dnd:false},requests:[]};
    }}});
   const page=await browser.newPage({viewport:{width:390,height:844}});
@@ -28,14 +31,16 @@ const assert=require('node:assert/strict');
   await page.context().setOffline(true);
   await page.locator('#stay-connection').waitFor({state:'visible'});
   await page.getByRole('button',{name:/Request service/}).first().click();
-  assert.deepEqual(calls,['guest.view']);
+  assert.deepEqual(calls,['guest.view','guest.order_inbox']);
+  await page.getByRole('button',{name:/Mark order as read/}).click();
+  assert.deepEqual(calls,['guest.view','guest.order_inbox']);
   await page.context().setOffline(false);
   await stop();
   const offline=await page.goto(url+'/stay?topic=reception&locale=en');
   assert.equal(offline.status(),503);
   assert.equal(offline.headers()['cache-control'],'no-store');
   assert.match(await page.innerText('body'),/Connection lost/);
-  assert.doesNotMatch(await page.content(),/PRIVATE-204|xxxxxxx|topic=|<form/);
+  assert.doesNotMatch(await page.content(),/PRIVATE-204|Private tea|xxxxxxx|topic=|<form/);
   assert.deepEqual(await page.evaluate(()=>caches.keys()),[]);
   active=false;
   await listen(port);
@@ -43,7 +48,7 @@ const assert=require('node:assert/strict');
   assert.equal(denied.status(),401);
   await page.waitForLoadState();
   assert.doesNotMatch(await page.content(),/PRIVATE-204|Connection lost/);
-  assert.deepEqual(calls,['guest.view']);
+  assert.deepEqual(calls,['guest.view','guest.order_inbox']);
   assert.deepEqual(await page.evaluate(()=>caches.keys()),[]);
   console.log('PASS · offline guard, public fallback, empty cache and 401 on reconnect');
  }finally{
