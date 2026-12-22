@@ -93,3 +93,12 @@ test('order receipt enforces an existing decision and a strict guest payload',()
  }
  assert.throws(()=>vault.guestCommerce(raw,'order_inbox',{propertyId:serviceId}),/Access denied/);
 });
+
+test('only explicit staff price corrections accept exact decimal amounts and a reviewed version',()=>{
+ const f={...confirmed,action:'price',serviceId,version:'3',price:'62.09'};
+ assert.deepEqual(serviceAction(f,false),{action:'commerce.price',input:{serviceId,version:3,unitPrice:6209,confirm:true}});
+ assert.equal(serviceAction({...f,price:'0'},false).input.unitPrice,0);
+ assert.throws(()=>serviceAction(f,true));
+ for(const patch of [{version:'0'},{version:'1e2'},{price:'1.000'},{price:'-2'},{price:'2e5'},{currency:'USD'},{confirm:''},{price:'1000000.01'}])
+  assert.throws(()=>serviceAction({...f,...patch},false));
+});

@@ -88,7 +88,16 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
   await require('./factory-viewport.cjs')(checkPage,process.env.HANDOFF_QA,'.mast nav').capture('service-comparison');
   await checkPage.locator('#services a[href*="/team/"]').click();
   await checkPage.waitForURL(origin+'/team/'+property.id+'/services#catalog');
-  await access('commerce.active',{serviceId:item.id,version:item.version,active:false});
+  await checkPage.locator('#catalog summary').click();
+  const edit=checkPage.locator('#catalog details');
+  await edit.locator('input[name=price]').fill('62.00');
+  await edit.locator('input[name=confirm]').check();
+  await require('./factory-viewport.cjs')(checkPage,process.env.HANDOFF_QA,'.desk nav').capture('price-editor');
+  await edit.locator('button').click();
+  await checkPage.getByText('GEL 62.00',{exact:true}).waitFor();
+  await checkPage.goto(review);
+  assert.match(await checkPage.innerText('#services'),/Name and price match/);
+  await access('commerce.active',{serviceId:item.id,version:item.version+1,active:false});
   await checkPage.goto(review);
   assert.match(await checkPage.innerText('#services'),/Hidden at the desk/);
   console.log('PASS · owner service price mismatch, desk navigation, hidden offer, foreign denial and 12 sizes');

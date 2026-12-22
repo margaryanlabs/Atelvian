@@ -42,6 +42,11 @@ reset role;
 set local role atl_operations_executor;
 select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
 do $$ declare p uuid:='20000000-0000-0000-0000-000000000001'; i uuid:=current_setting('atelvian.fixture_order')::uuid; j jsonb; begin
+ perform atl_private.aurora_price(p,current_setting('atelvian.fixture_service')::uuid,1,0);
+ begin perform atl_private.aurora_price(p,current_setting('atelvian.fixture_service')::uuid,1,1000); raise exception 'stale price';
+ exception when raise_exception then if sqlerrm<>'catalogue conflict' then raise; end if; end;
+ begin perform atl_private.aurora_price(p,current_setting('atelvian.fixture_service')::uuid,2,0); raise exception 'unchanged price';
+ exception when raise_exception then if sqlerrm<>'catalogue conflict' then raise; end if; end;
  perform atl_private.aurora_transition(p,i,1,'accepted');
  perform atl_private.aurora_transition(p,i,2,'fulfilled');
  perform atl_private.aurora_transition(p,current_setting('atelvian.late_order')::uuid,1,'accepted');
@@ -83,6 +88,8 @@ begin
 end $$;
 reset role;
 do $$ begin
+ if (select count(*) from atl_private.audit_events where action='catalog.repriced'
+  and property_id='20000000-0000-0000-0000-000000000001')<>1 then raise exception 'price log mismatch'; end if;
  if (select count(*) from atl_private.audit_events where property_id='20000000-0000-0000-0000-000000000001'
   and action in ('catalog.created','order.accepted','order.fulfilled','order.cancelled'))<>5 then
   raise exception 'service decision audit mismatch';
