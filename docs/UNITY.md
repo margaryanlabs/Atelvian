@@ -44,3 +44,5 @@ Synthetic reception views at [390 px](sovereign-05/catalogue/accepted-orders-390
 ## Guest receipt pages
 
 The private menu now uses [paged history](PULSE.md#complete-guest-order-history) with all, open, unread and resolved filters. The 500-row window described above applies to the older guest.orders API. The guest card and My orders use the current stay across all dates.
+
+The service screen supports [a fresh request from a fulfilled receipt](PULSE.md#repeat-a-fulfilled-service). Each request still needs a separate staff decision.
