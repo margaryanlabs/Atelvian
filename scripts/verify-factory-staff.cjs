@@ -534,6 +534,46 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
   const persisted=await reopen().execute(pass.token,{action:'guest.orders'});
   assert.deepEqual(persisted.map(q=>q.status).sort(),['cancelled','declined','fulfilled']);
   console.log('PASS · private catalogue, guest totals, tamper and replay, desk acceptance and fulfillment, withdrawal and restart');
+  if(process.argv[2]==='--hospitality-pilot'){
+   // Older open work must remain reachable after hundreds of later completions.
+   assert.match(stayId,/^[a-f0-9-]{36}$/);
+   sql(`insert into atl_private.service_orders
+     (org_id,property_id,stay_id,service_id,request_key,quantity,unit_price,currency,status,service_name,created_at)
+    select o.org_id,o.property_id,o.stay_id,o.service_id,'private-test-'||n,1,100,o.currency,
+      case when n<=13 then 'requested' when n=14 then 'accepted' else 'fulfilled' end,
+      'Test delivery '||n,now()-(515-n)*interval '1 minute'
+    from (select * from atl_private.service_orders where stay_id='${stayId}' limit 1) o
+    cross join generate_series(1,514) n`);
+   const queue=await call('commerce.desk',{queue:'requested',page:1});
+   assert.deepEqual(queue.counts,{requested:13,accepted:1,resolved:503});
+   assert.equal(queue.orders.length,12);
+   assert.equal(queue.orders[0].service_name,'Test delivery 1');
+   assert.ok(queue.orders[0].room);
+   assert.doesNotMatch(JSON.stringify(queue),/request_key|stay_id|org_id|private-test-/);
+   for(const suffix of ['?queue=all','?page=0','?queue=accepted&queue=open','?propertyId='+propertyId])
+    assert.equal((await front.request.get(services+suffix)).status(),400);
+   const daily=await ownerContext.newPage();
+   await daily.goto(overview);
+   await daily.locator('a[href$="services?queue=requested"]').click();
+   await daily.waitForURL(services+'?queue=requested');
+   assert.equal(await daily.locator('#orders article').count(),12);
+   await daily.locator('a[href$="page=2"]').click();
+   assert.equal(await daily.locator('#orders article').count(),1);
+   assert.match(await daily.innerText('#orders'),/Test delivery 13/);
+   await daily.goto(overview);
+   await daily.locator('a[href$="services?queue=accepted"]').click();
+   await daily.waitForURL(services+'?queue=accepted');
+   assert.match(await daily.innerText('#orders'),/Test delivery 14/);
+   await front.goto(services+'?queue=accepted');
+   await viewport(front,output,'.desk nav').capture('accepted-orders');
+   await decide('fulfilled');
+   await front.waitForURL(services+'?queue=accepted');
+   assert.equal(await front.locator('#orders article').count(),0);
+   await daily.goto(overview);
+   assert.match(await daily.innerText('[aria-label="Open guest orders"]'),/Awaiting fulfillment · 0/);
+   await daily.close();
+   console.log('PASS · 517 orders, oldest open work, second page, owner totals, staff filtering and fulfillment');
+  }
   await application.revokeSession(alternate.session.token);
   console.log('PASS · recovery, shift handoff, worker isolation, fresh acceptance and PULSE receipt');
  }

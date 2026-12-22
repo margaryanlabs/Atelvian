@@ -45,6 +45,8 @@ export function ownerBrief(hotel,draft,profile,snapshot,params){
   counts[b.status]++;
   return {status:b.status,arrival:b.arrival,departure:b.departure,total:b.total,paid:b.paid};
  });
+ const orderCounts=snapshot.orderCounts;
+ if(orderCounts)check([orderCounts.requested,orderCounts.accepted].every(count));
  const zone=dna.timezone;
  check(typeof zone==='string'&&zone.length>0);
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(new Date(pulse.asOf));
@@ -68,6 +70,7 @@ export function ownerBrief(hotel,draft,profile,snapshot,params){
   counts,today,amounts:confirmedAmounts(reservations,currency),rowCount:rows.length,
   ledger:view==='reservations'?subset.slice((Number(page)-1)*size,Number(page)*size):[],
   content,reviewed:content.filter(p=>p.reviewed).length,profileActive:!!active,
+  ...(view==='overview'&&orderCounts?{orders:{requested:orderCounts.requested,accepted:orderCounts.accepted}}:{}),
   ...(view!=='reservations'&&snapshot.catalogue!==undefined?{catalogue:compareServices(active,snapshot.catalogue,dna.locale,currency)}:{}),
   reconciliation:view!=='reservations'?compareInventory(active,snapshot.inventory,currency):[],
   categories:active?.rooms?.length??0,contacts:active?.contacts?.length??0};

@@ -34,6 +34,9 @@ function overview(v,url,publishing,team,deskEnabled){
  <nav aria-label="Daily reservation shortcuts">${['arrivals','departures','balance'].map(k=>link(url('reservations',k),label[k]+' · '+v.counts[k])).join('')}</nav>
  <p>Confirmed reservations${v.rowCount===500?' among the latest 500 entries':''}. Unpaid balances cover all dates. Scheduled dates do not confirm physical check-in or departure.</p>
  ${team?'<nav aria-label="Hotel operations">'+(deskEnabled?link(team+'/reservations','Reservation desk')+link(team+'/rooms','Rooms and arrivals'):'')+link(team+'?queue=waiting','Assign waiting requests')+link(team+'?queue=active','Follow active service')+link(team+'?queue=visits','Housekeeping visits')+link(team+'?queue=recovery','Guest follow-ups')+link(team+'/concierge','Guest answers')+'</nav>':''}</section>
+ ${team&&deskEnabled&&v.orders?`<section class="shift"><p class="eyebrow">Guest orders · All dates</p><h2>Service desk</h2>
+ <nav aria-label="Open guest orders">${link(team+'/services?queue=requested','Awaiting decision · '+v.orders.requested)}
+ ${link(team+'/services?queue=accepted','Awaiting fulfillment · '+v.orders.accepted)}</nav></section>`:''}
  ${moneyBand(v)}
  ${v.rowCount?`<section class="attention"><div><h2>${n?n+' booking request'+(n===1?'':'s'):'Reservation review'}</h2>
  <p>${n?'Awaiting a decision in the reservation system.':'No pending requests in the current ledger window.'}</p></div>

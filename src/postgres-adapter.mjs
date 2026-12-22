@@ -101,10 +101,15 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  function ownerAccess(a,p){
   return scalar(a,'SELECT EXISTS (SELECT 1 '+ownerScope+') AS result',[requireId(p)]);
  }
+ const orderCounts=`(SELECT jsonb_build_object(
+   'requested',count(*) filter(where status='requested'),
+   'accepted',count(*) filter(where status='accepted'),
+   'resolved',count(*) filter(where status in ('fulfilled','cancelled','declined')))
+   FROM atl_private.service_orders WHERE property_id=p.id AND org_id=p.org_id)`;
  async function ownerSnapshot(a,p,services=false){
   const result=await scalar(a,`SELECT jsonb_build_object(
    'propertyId',p.id,'currency',p.currency,'pulse',atl_private.synapse_pulse(p.id),
-   ${services===true?`'catalogue',coalesce((SELECT jsonb_agg(jsonb_build_object(
+   ${services===true?`'orderCounts',${orderCounts},'catalogue',coalesce((SELECT jsonb_agg(jsonb_build_object(
     'name',c.name,'price',c.unit_price,'active',c.active) ORDER BY c.name,c.id)
     FROM (SELECT id,name,unit_price,active FROM atl_private.service_catalog
      WHERE property_id=p.id AND org_id=p.org_id ORDER BY name,id LIMIT 501) c),'[]'::jsonb),`:''}
@@ -170,6 +175,33 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  }
  function serviceActive(a,p,i){if(typeof i.active!=='boolean')throw Error('Invalid active flag');return scalar(a,'SELECT atl_private.aurora_active($1::uuid,$2::uuid,$3::integer,$4::boolean) AS result',[requireId(p),requireId(i.serviceId),version(i.version),i.active])}
  function orderTransition(a,p,i){if(!['accepted','declined','fulfilled','cancelled'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.aurora_transition($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.orderId),version(i.version),i.status])}
+ // Page after filtering. Resolved orders never displace pending work.
+ async function serviceDesk(a,p,{queue,page}){
+  const states={open:['requested','accepted'],requested:['requested'],accepted:['accepted'],resolved:['fulfilled','cancelled','declined']};
+  if(!Object.hasOwn(states,queue))throw Error('Invalid order queue');
+  const direction=queue==='resolved'?'DESC':'ASC';
+  const size=12,offset=(bounded(page,1,99999999)-1)*size;
+  const result=await scalar(a,`SELECT jsonb_build_object(
+   'name',p.name,'currency',p.currency,'timezone',p.timezone,
+   'manage',atl_private.has_role(p.org_id,p.id,array['owner','manager']),
+   'counts',${orderCounts},
+   'catalog',coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.name,c.id)
+    FROM (SELECT id,name,category,active,unit_price,version FROM atl_private.service_catalog
+     WHERE property_id=p.id AND org_id=p.org_id ORDER BY name,id LIMIT 500) c),'[]'::jsonb),
+   'orders',coalesce((SELECT jsonb_agg(to_jsonb(item) ORDER BY item.created_at ${direction},item.id)
+    FROM (SELECT o.id,o.status,o.version,o.service_name,o.quantity,o.unit_price,o.currency,o.created_at,
+      CASE WHEN s.state='active' AND s.ends_at>statement_timestamp() THEN r.label END AS room
+     FROM atl_private.service_orders o
+     LEFT JOIN atl_private.stays s ON s.id=o.stay_id AND s.property_id=o.property_id AND s.org_id=o.org_id
+     LEFT JOIN atl_private.rooms r ON r.id=s.room_id AND r.property_id=s.property_id AND r.org_id=s.org_id
+     WHERE o.property_id=p.id AND o.org_id=p.org_id AND o.status=ANY($2::text[])
+     ORDER BY o.created_at ${direction},o.id LIMIT $3 OFFSET $4) item),'[]'::jsonb)
+   ) AS result FROM atl_private.properties p
+   WHERE p.id=$1::uuid AND atl_private.has_role(p.org_id,p.id,array['owner','manager','reception'])`,
+   [requireId(p),states[queue],size,offset]);
+  if(!result)throw Error('Access denied');
+  return {...result,queue,page,size};
+ }
  function commerceReport(a,p){return scalar(a,'SELECT atl_private.aurora_report($1::uuid) AS result',[requireId(p)])}
- return Object.freeze({roomBoard,arrive,ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,cancelVisit,handoffTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,servicePrice,serviceActive,orderTransition,commerceReport})
+ return Object.freeze({roomBoard,arrive,ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,cancelVisit,handoffTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,servicePrice,serviceActive,orderTransition,serviceDesk,commerceReport})
 }
