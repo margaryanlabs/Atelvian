@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {request} from 'node:http';
+import {createFounderSetupServer,founderEmail} from '../src/founder-setup-server.mjs';
+import {createSupabaseIdentity} from '../src/supabase-identity.mjs';
+const origin='https://founder.example',actor='10000000-0000-0000-0000-000000000001';
+test('restricted provider rejects other emails and verifies provider-side identity',async()=>{
+ let attempts=0,email=founderEmail;const createClient=()=>({auth:{async signInWithPassword(){attempts++;return {data:{session:{access_token:'fixture'}}}},async getUser(){return {data:{user:{id:actor,email,email_confirmed_at:'2026-12-22'}}}}}});
+ const p=createSupabaseIdentity({createClient,url:'https://sample.supabase.co',publishableKey:'sb_publishable_fixture',origin,restrictedEmail:founderEmail});
+ await assert.rejects(p.password('other@example.invalid','fixture-password'));
+ await assert.rejects(p.google());assert.equal(attempts,0);
+ assert.deepEqual(await p.password(founderEmail,'fixture-password'),{actor:{userId:actor}});
+ email='other@example.invalid';await assert.rejects(p.password(founderEmail,'fixture-password'));
+});
+test('setup host exposes only verified registration/login and never issues app access',async(t)=>{
+ let signup=0,login=0;const createClient=()=>({auth:{async signUp(){signup++;return {data:{session:null}}},async signInWithPassword(){login++;return {data:{session:{access_token:'fixture'}}}},async getUser(){return {data:{user:{id:actor,email:founderEmail,email_confirmed_at:'2026-12-22'}}}}}});
+ const server=createFounderSetupServer({createClient,supabaseUrl:'https://sample.supabase.co',publishableKey:'sb_publishable_fixture',origin,sessionKey:randomBytes(32).toString('base64url'),css:'body{}'});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close());
+ const base='http://127.0.0.1:'+server.address().port;
+ const call=(path,opts={})=>new Promise((resolve,reject)=>{const req=request(base+path,{method:opts.method??'GET',headers:{host:'founder.example',...opts.headers}},res=>{const data=[];res.on('data',x=>data.push(x));res.on('end',()=>{const value=Buffer.concat(data).toString();resolve({status:res.statusCode,text:async()=>value,json:async()=>JSON.parse(value),headers:{getSetCookie:()=>res.headers['set-cookie']??[]}})})});req.on('error',reject);req.end(opts.body?.toString())});
+ for(const path of ['/studio','/team','/stay','/account/google','/account/guest','/account/reset','/internal/action'])assert.equal((await call(path)).status,404,path);
+ assert.equal((await (await call('/health')).json()).applicationAccess,false);
+ const page=await call('/account/register'),html=await page.text(),cookie=page.headers.getSetCookie()[0].split(';')[0],csrf=html.match(/name="csrf" value="([^"]+)"/)[1];
+ assert.doesNotMatch(html,/Continue with Google/);assert.match(html,/minlength="12"/);
+ const register=(email,password,source=origin)=>call('/account/register',{method:'POST',headers:{cookie,origin:source,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({email,password,csrf})});
+ assert.equal((await register(founderEmail,'long-test-password','https://other.example')).status,403);
+ assert.equal((await register('other@example.invalid','long-test-password')).status,403);assert.equal(signup,0);
+ assert.equal((await register(founderEmail,'short')).status,400);assert.equal(signup,0);
+ const pending=await register(founderEmail,'long-test-password');assert.equal(pending.status,200);assert.match(await pending.text(),/Check your email/);assert.equal(signup,1);
+ const loginPage=await call('/account/login'),loginHtml=await loginPage.text(),loginCookie=loginPage.headers.getSetCookie()[0].split(';')[0],loginCsrf=loginHtml.match(/name="csrf" value="([^"]+)"/)[1];
+ const signed=await call('/account/login',{method:'POST',headers:{cookie:loginCookie,origin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({email:founderEmail,password:'long-test-password',csrf:loginCsrf})});
+ assert.equal(signed.status,200);assert.match(await signed.text(),/Founder email verified/);assert.equal(login,1);assert.ok(signed.headers.getSetCookie().every(c=>c.includes('Max-Age=0')));
+});

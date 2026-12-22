@@ -1,9 +1,10 @@
 // Inject the official supabase-js createClient from the deployment composition.
 // No admin/service key, shared SDK instance, or user_metadata-based authorization.
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function createSupabaseIdentity({createClient,url,publishableKey,origin}={}){
+export function createSupabaseIdentity({createClient,url,publishableKey,origin,restrictedEmail=null}={}){
  const u=new URL(url),o=new URL(origin);
  if(typeof createClient!=='function'||u.protocol!=='https:'||u.origin!==url||o.protocol!=='https:'||o.origin!==origin||typeof publishableKey!=='string'||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey))throw Error('Verified provider settings required');
+ if(restrictedEmail!==null&&(typeof restrictedEmail!=='string'||restrictedEmail!==restrictedEmail.trim().toLowerCase()||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(restrictedEmail)))throw Error('Invalid restricted identity');
  const callback=origin+'/account/callback';
  function client(state={}){
   const map=new Map(Object.entries(state));const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
@@ -16,10 +17,11 @@ export function createSupabaseIdentity({createClient,url,publishableKey,origin}=
   if(result?.error||typeof result?.data?.session?.access_token!=='string')throw Error('Sign-in unavailable');
   const {data,error}=await auth.getUser(result.data.session.access_token),user=data?.user;
   if(error||!uuid.test(user?.id??'')||user.is_anonymous===true||!user.email_confirmed_at||typeof user.email!=='string')throw Error('Verified email required');
-  if(expectedEmail!==null&&user.email.trim().toLowerCase()!==expectedEmail)throw Error('Verified recovery identity required');
+  if((restrictedEmail!==null&&user.email.trim().toLowerCase()!==restrictedEmail)||(expectedEmail!==null&&user.email.trim().toLowerCase()!==expectedEmail))throw Error('Verified recovery identity required');
   return {userId:user.id};
  }
  async function password(email,password,register=false){
+  if(restrictedEmail!==null&&email!==restrictedEmail)throw Error('Sign-in unavailable');
   const {auth,flow}=client();
   const r=register?await auth.signUp({email,password,options:{emailRedirectTo:callback}}):await auth.signInWithPassword({email,password});
   if(register&&!r?.data?.session){
@@ -29,6 +31,7 @@ export function createSupabaseIdentity({createClient,url,publishableKey,origin}=
   return {actor:await verify(auth,r)};
  }
  async function google(){
+  if(restrictedEmail!==null)throw Error('Sign-in unavailable');
   const {auth,flow}=client(),r=await auth.signInWithOAuth({provider:'google',options:{redirectTo:callback,skipBrowserRedirect:true}});
   if(r?.error||typeof r?.data?.url!=='string')throw Error('Sign-in unavailable');
   const target=new URL(r.data.url),state=flow();
@@ -43,6 +46,7 @@ export function createSupabaseIdentity({createClient,url,publishableKey,origin}=
  // A recovery request has its own PKCE verifier and callback. A regular
  // OAuth or signup callback never becomes a password-reset capability.
  async function requestRecovery(email){
+  if(restrictedEmail!==null&&email!==restrictedEmail)throw Error('Recovery unavailable');
   const {auth,flow}=client();
   const r=await auth.resetPasswordForEmail(email,{redirectTo:origin+'/account/reset'});
   if(r?.error)throw Error('Recovery unavailable');
