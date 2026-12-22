@@ -84,3 +84,22 @@ test('deadline checks require both opt-ins and accept only bounded, distinct own
  assert.doesNotMatch(renderCommand({at,terms,requests}),/platform\?deadlines=week/);
  assert.match(renderCommand({at,terms,requests},true),/platform\?deadlines=week/);
 });
+
+test('action counts keep owner deadlines distinct from term deadlines and historical responses',()=>{
+ const work={handoffs:3,followup:1,evidence:2,due:1,removed:1,expired:1};
+ const contact={checked:4,held:0,sent:3,delivered:0,response:2};
+ const show=patch=>renderCommand({at,terms,requests:{...requests,qualified:7},contact,work:{...work,...patch}});
+ for(const [key,size] of Object.entries(work))
+  assert.match(show(),new RegExp('view='+key+'"></?span>[^<]+</span><strong>'+size+' →'));
+ for(const patch of [{due:2},{removed:null},{expired:-1},{evidence:4},{followup:2},{handoffs:5}])
+  assert.throws(()=>show(patch));
+ assert.doesNotMatch(show({matches:23}),/23 →/);
+});
+
+test('only the extended snapshot reads owner links and the current approval for each channel',()=>{
+ const read=extended=>commandBridge((actor,sql)=>sql,extended)({},null,{});
+ assert.doesNotMatch(read(false),/presentation_handoffs|presentation_replies/);
+ assert.match(read(true),/DISTINCT ON \(channel\)/);
+ assert.match(read(true),/using\(request_id,revision\)/);
+ assert.doesNotMatch(read(true),/email|hotel_name|property_id|evidence_id/);
+});

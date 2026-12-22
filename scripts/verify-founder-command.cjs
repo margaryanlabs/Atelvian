@@ -8,6 +8,11 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  const url=origin+'/studio/command';
  const read=()=>application.execute(session.token,{action:'founder.command.v1'});
  const evidence=async()=> (await application.execute(session.token,{action:'founder.command.v2'})).contact;
+ const checkWork=async expected=>{
+  const {work}=await application.execute(session.token,{action:'founder.command.v2'});
+  assert.deepEqual(work,{handoffs:0,due:0,expired:0,removed:0,evidence:0,followup:0,...expected});
+  for(const [view,total] of Object.entries(work))assert.equal((await call('founder.inbox.v1',null,{view})).total,total,view);
+ };
  const call=(action,propertyId,input)=>application.execute(session.token,{action,propertyId,input});
  for(const p of [hotel,other.page,manager.page,page])assert.equal((await p.goto(url)).status(),403);
  sql(`insert into atl_private.commercial_founders(user_id) values('${userId}')`);
@@ -142,6 +147,8 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  }
  await page.goto(url);
  assert.match(await page.innerText('main'),/Custodian reports/i);
+ await checkWork({evidence:1,followup:1});
+ assert.equal(await page.locator('a[href$="view=evidence"] strong').innerText(),'1 →');
  await capture('evidence');
  assert.deepEqual(await queue('replies'),[b]);
  assert.deepEqual(await queue('reviewed'),[b]);
@@ -166,6 +173,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  const decide=(sequence,decision)=>call('founder.reply.v1',b,{version:2,revision:1,sequence,decision,channel:'email',
   scope:via('email'),...(decision==='approve'?{evidence:randomUUID()}:{})});
  await decide(1,'revoke');
+ await checkWork({followup:1});
  assert.deepEqual(await queue('evidence'),[]);
  await decide(2,'approve');
  assert.deepEqual(await queue('evidence'),[]);
@@ -177,6 +185,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.equal(entry.sequence,3);
  assert.ok(entry.sent&&entry.delivered);
  assert.equal(entry.response,null);
+ await checkWork({evidence:1,followup:1});
  assert.deepEqual(Object.keys(entry).sort(),['channel','delivered','response','sent','sequence']);
  assert.ok(!JSON.stringify(partial).includes(via('email')));
  await page.goto(url);
@@ -188,9 +197,24 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.deepEqual(await queue('replies'),[]);
  assert.deepEqual(await queue('evidence'),[]);
  console.log('PASS · per-channel evidence, missing delivery, revocation, new approval, new check and 12 sizes');
+ // Synthetic owner history in the disposable database. No live link or access token.
+ sql(`insert into atl_private.presentation_handoffs
+  (property_id,org_id,sequence,request_id,revision,actor_id,scope,expires_at,linked_at)
+  select id,org_id,1,'${b}',2,'${userId}',repeat('0',64),now()+interval '30 hours',now()-interval '1 day'
+  from atl_private.properties where id='${propertyId}'`);
+ await checkWork({handoffs:1,due:1});
+ await page.goto(url);
+ await page.getByRole('link',{name:/Owner deadlines within 48 hours/}).press('Enter');
+ await page.waitForURL('**/inbox?view=due');
+ assert.equal(await page.locator('article').count(),1);
+ sql(`update atl_private.presentation_handoffs set expires_at=now()-interval '1 hour' where request_id='${b}'`);
+ await checkWork({handoffs:1,expired:1});
+ sql(`update atl_private.presentation_handoffs set revoked_at=now(),revoked_by='${userId}' where request_id='${b}'`);
+ await checkWork({handoffs:1,removed:1});
  await call('founder.hold.v1',c,{version:2,evidence:randomUUID()});
  assert.deepEqual(await evidence(),{...empty,held:1});
  assert.deepEqual(await queue('holds'),[b]);
+ await checkWork({});
  assert.deepEqual(await queue('reviewed'),[]);
  await assign(2,'active');
  const active=await deadlines([unknown,propertyId]);
