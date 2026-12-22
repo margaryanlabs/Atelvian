@@ -286,7 +286,7 @@ test('HORIZON cites visible approved sections and drops telephone if contact pla
  const active=await f.inspect();
  const draft=structuredClone(active.ctx.draft);
  const read=()=>discoveryPreview({...active,ctx:{...active.ctx,draft}});
- const sources=key=>read().answers.find(row=>row.key===key).sources;
+ const sources=key=>read().answers.find(row=>row.key===key).sources.map(s=>s.slug);
  assert.deepEqual(sources('phone'),['contact']);
  assert.deepEqual(sources('rooms'),['rooms']);
  assert.deepEqual(sources('breakfast'),[]);
@@ -360,4 +360,39 @@ test('release review prioritizes issues and missed timing over pending observati
  ctx.quality.scope='stale';
  assert.equal(assess().nextCheck,'desktop');
  assert.equal(assess().template,null);
+});
+
+test('AURORA groups peers separately for final titles and excerpts without duplicate warnings',()=>{
+ const earlier={page:'rooms',code:'duplicate_title',severity:'warning'};
+ const findings=previewFindings([
+  {slug:'home',title:'Ｓｔａｙ',description:'A terrace'},
+  {slug:'rooms',title:'stay',description:'A garden'},
+  {slug:'gallery',title:' Stay ',description:'A   terrace'},
+  {slug:'contact',title:'Call',description:'a garden'}
+ ],[earlier]);
+ assert.equal(findings.length,7);
+ assert.deepEqual(findings.filter(f=>f.page==='rooms').map(f=>f.matches),[['home','gallery'],['contact']]);
+ assert.deepEqual(findings.find(f=>f.page==='home'&&f.code==='duplicate_description').matches,['gallery']);
+ assert.ok(!Object.hasOwn(earlier,'matches'));
+});
+
+test('each cited source targets one visible release section in classic and Journal',async t=>{
+ const f=await setup(t),v=await f.inspect();
+ await f.decide(v.stamp);
+ const active=await f.inspect();
+ for(const edition of ['classic','journal']){
+  const ctx=structuredClone(active.ctx);
+  ctx.draft.edition=edition;
+  const place=(slug,kind,hidden)=>ctx.draft.pages.find(p=>p.slug===slug).sections=[
+   {id:randomUUID(),kind,title:'Profile details',hidden}];
+  place('home','contact',false);
+  place('contact','contact',true);
+  const {answers}=discoveryPreview({...active,ctx});
+  assert.deepEqual(answers.find(a=>a.key==='phone').sources,[{slug:'home',kind:'contact'}]);
+  assert.doesNotMatch(releasePage(ctx,active.release,'contact'),/id="source-contact"/);
+  for(const {sources} of answers)for(const {slug,kind} of sources){
+   const html=releasePage(ctx,active.release,slug);
+   assert.equal(html.split('id="source-'+kind+'" tabindex="-1"').length,2);
+  }
+ }
 });

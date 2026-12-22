@@ -158,7 +158,8 @@ function searchTrial(hotel,current,edit,slug,csrf){
   return `<article class="snippet"><p class="ga-kicker">${e(title)}</p>
    <h2>${e(target.title)}</h2><p>${e(target.description||'Description needed')}</p>
    <p>${[...target.title].length} title characters · ${[...target.description].length} excerpt characters</p>
-   ${issues.length?`<ul>${issues.map(i=>`<li>${e(repairs[i.code]??i.code)}</li>`).join('')}</ul>`:'<p>No flags in this page check.</p>'}</article>`;
+   ${issues.length?`<ul>${issues.map(i=>`<li>${e(repairs[i.code]??i.code)}
+    ${i.matches?.map(other=>`<a href="${e(proofURL(base,other,edit.version))}" target="_blank" rel="noopener">Compare saved page · /${e(other)} (new tab)</a>`).join('')??''}</li>`).join('')}</ul>`:'<p>No flags in this page check.</p>'}</article>`;
  };
  return shell('Search preview',`<div class="factory-heading"><div><p class="ga-kicker">AURORA · Private draft V${edit.version}</p>
   <h1>Search preview</h1><p>${e(dna.name)} · ${e(slug)} · Unsaved changes</p></div>

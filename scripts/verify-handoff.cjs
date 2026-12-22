@@ -25,7 +25,9 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await access('billing.enroll');
  await crm('founder.entitlement',property.id,{expectedVersion:0,plan:'professional',state:'trial',
   expiresAt:Date.now()+3600000,evidenceRef:'Private fixture'});
- await access('site.save',{version:before.version,spec:reviewedSite(before)});
+ const spec=reviewedSite(before);
+ if(process.argv[2]==='--handoff-pilot')spec.pages.find(p=>p.slug==='home').body=spec.pages.find(p=>p.slug==='rooms').body;
+ await access('site.save',{version:before.version,spec});
  const draft=await access('site.get');
  fixture.review.website=reviewPages(property,draft,Date.now()-100);
  await fixture.save();
@@ -88,6 +90,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
   const source=page.locator('.answers article').filter({hasText:'Can I call the hotel?'}).locator('a').first();
   const sourceURL=new URL(await source.getAttribute('href'),origin);
   assert.equal(sourceURL.origin,origin);
+  assert.equal(sourceURL.hash,'#source-contact');
   assert.equal(sourceURL.searchParams.get('page'),'contact');
   assert.equal((await page.request.get(sourceURL.href)).status(),200);
   assert.equal((await other.page.request.get(sourceURL.href)).status(),403);
@@ -99,6 +102,10 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  const review=url+'/owner?version='+draft.version+'&view=property';
  const checkPage=await page.context().newPage();
  if(process.argv[2]==='--handoff-pilot'){
+  await page.locator('#search-home a[href="#search-rooms"]').press('Enter');
+  assert.equal(await page.locator('#search-rooms:focus').count(),1);
+  await page.locator('#search-rooms a[href="#search-home"]').press('Enter');
+  assert.equal(await page.locator('#search-home:focus').count(),1);
   const item=await access('commerce.service',{name:'Breakfast for two',category:'dining',unitPrice:6199});
   await page.reload();
   const coverage=page.locator('#service-coverage');
@@ -247,27 +254,31 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.equal(revised.version,draft.version+1);
  assert.equal((await page.request.get(editURL.href)).status(),409);
  assert.equal((await page.request.get(path+'&view=launch')).status(),409);
- const reviewPath=url+'/publishing?version='+revised.version;
- await page.goto(reviewPath);
- await page.waitForSelector('h2:text("Access suspended")');
- await page.check('.decision [name=confirm]');
- await page.getByText('Revoke candidate',{exact:true}).click();
- await page.waitForSelector('h2:text("Review required")');
- fixture.review.website=reviewPages(property,revised,Date.now()-100);
- await fixture.save();
- await write('studio-quality',reviewSession(property,revised,await factoryProfiles.inspect(property,revised),Date.now()-10));
- await page.goto(reviewPath+'&view=checks');
- await write('studio-release',releaseFixture(JSON.parse(await page.locator('textarea').inputValue()),Date.now()-1));
- await page.goto(reviewPath);
- await page.check('.decision [name=confirm]');
- await page.getByText('Stage candidate',{exact:true}).click();
- await page.waitForSelector('a[href*="release="]');
- await page.goto(reviewPath+'&view=launch');
+ const restage=async revised=>{
+  const reviewPath=url+'/publishing?version='+revised.version;
+  await page.goto(reviewPath);
+  await page.waitForSelector('h2:text("Access suspended")');
+  await page.check('.decision [name=confirm]');
+  await page.getByText('Revoke candidate',{exact:true}).click();
+  await page.waitForSelector('h2:text("Review required")');
+  fixture.review.website=reviewPages(property,revised,Date.now()-100);
+  await fixture.save();
+  await write('studio-quality',reviewSession(property,revised,await factoryProfiles.inspect(property,revised),Date.now()-10));
+  await page.goto(reviewPath+'&view=checks');
+  await write('studio-release',releaseFixture(JSON.parse(await page.locator('textarea').inputValue()),Date.now()-1));
+  await page.goto(reviewPath);
+  await page.check('.decision [name=confirm]');
+  await page.getByText('Stage candidate',{exact:true}).click();
+  await page.waitForSelector('a[href*="release="]');
+  await page.goto(reviewPath+'&view=launch');
+ };
+ await restage(revised);
  const source=new URL(await answer.locator('a').first().getAttribute('href'),origin);
  assert.ok(source.searchParams.has('release'));
  assert.equal((await other.page.request.get(source.href)).status(),403);
  await page.goto(source.href);
- assert.match(await page.innerText('main'),/Morning table/);
+ assert.equal(source.hash,'#source-restaurant');
+ assert.match(await page.innerText('main :target'),/Morning table/);
  console.log('PASS · HORIZON placement, preview, draft, stale links, reapproval and staged answer');
  await page.goto(url+'?page=home');
  const previewButton=page.getByRole('button',{name:'Preview search text'});
@@ -278,6 +289,19 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  const proposal=page.locator('.snippet').last();
  assert.match(await proposal.innerText(),/distinct title/);
  assert.match(await proposal.innerText(),/excerpt matches/);
+ const matches=proposal.locator('a');
+ assert.equal(await matches.count(),2);
+ for(const href of await matches.evaluateAll(links=>links.map(a=>a.href))){
+  const destination=new URL(href);
+  assert.equal(destination.searchParams.get('page'),'rooms');
+  assert.equal(destination.searchParams.get('proof'),String(revised.version));
+  assert.equal((await other.page.request.get(href)).status(),403);
+ }
+ const [comparison]=await Promise.all([page.waitForEvent('popup'),matches.first().press('Enter')]);
+ await comparison.waitForSelector('.factory-proof');
+ await comparison.close();
+ assert.equal(await page.inputValue('[name=title]'),roomsCopy.title);
+ await require('./factory-viewport.cjs')(page,process.env.HANDOFF_QA).capture('matching-pages');
  const corrected='Inside the old town courtyard';
  await page.fill('[name=title]',corrected);
  await page.fill('[name=body]','Start your morning at Juniper Court. Our team serves breakfast in the garden overlooking the courtyard.');
@@ -292,6 +316,10 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  const savedPage=await access('site.get');
  assert.equal(savedPage.version,revised.version+1);
  assert.equal(savedPage.pages.find(p=>p.slug==='home').title,corrected);
+ assert.equal((await page.request.get(source.href)).status(),409);
+ await restage(savedPage);
+ assert.match(await page.innerText('#search-home'),/Inside the old town courtyard/);
+ assert.equal(await page.locator('#search-home .repairs a[href^="#search-"]').count(),0);
  assert.equal((await page.request.get(source.href)).status(),409);
  console.log('PASS · AURORA duplicate warnings, revision, no writes until save, stale approval and 12 sizes');
  await application.revokeSession(session.token);

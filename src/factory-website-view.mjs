@@ -103,6 +103,11 @@ function inventory(b,v,w){
   <div class="price"><span>${w.rate}</span>${e(v.currency)} ${e(r.night)}</div></article>`).join('')}
   <p class="notice">${w.notice}</p></div>`;
 }
+// Profile references are unique per kind on each page, including automatic
+// details. The anchor never contains profile data or a section record ID.
+function sourceTarget(b,v){
+ return v.releaseBack?` id="source-${e(b.kind)}" tabindex="-1"`:'';
+}
 function block(b,v,w,profile){
  const title=`<h2>${e(b.title??w[b.kind]??v.current.title)}</h2>`;
  if(b.kind==='question')return `<details class="chapter question"><summary>${e(b.title)}</summary>${passage(b.body)}</details>`;
@@ -111,8 +116,8 @@ function block(b,v,w,profile){
  if(b.kind==='feature'&&b.inCover)return `<section class="chapter gallery-caption">${text}</section>`;
  if(b.kind==='feature')return `<section class="chapter feature">${profilePicture(profile,b.subject,{lazy:true})}<div>${text}</div></section>`;
  if(b.kind==='story'||b.kind==='text')return `<section class="chapter essay">${title}${passage(b.body??b.values)}</section>`;
- if(b.kind==='rooms')return `<section class="chapter rooms">${title}${inventory(b,v,w)}</section>`;
- return `<section class="chapter facts">${title}<dl>${b.values.map(x=>`<div><dt>${e(x.title??w[x.key])}${x.price!=null?' · '+e(v.currency)+' '+e(x.price):''}</dt><dd>${e(x.value)}</dd></div>`).join('')}</dl></section>`;
+ if(b.kind==='rooms')return `<section class="chapter rooms"${sourceTarget(b,v)}>${title}${inventory(b,v,w)}</section>`;
+ return `<section class="chapter facts"${sourceTarget(b,v)}>${title}<dl>${b.values.map(x=>`<div><dt>${e(x.title??w[x.key])}${x.price!=null?' · '+e(v.currency)+' '+e(x.price):''}</dt><dd>${e(x.value)}</dd></div>`).join('')}</dl></section>`;
 }
 
 // Keep G11 order, including captions for pictures already used in the opening.
@@ -140,7 +145,7 @@ function journal(v,profile,w){
   const title=`<h2>${e(b.title??w[b.kind]??v.current.title)}</h2>`;
   if(b.kind==='rooms'){
    const contact=v.inquiry?v.pages.find(p=>p.slug==='contact'&&p!==v.current):null;
-   html+=`<section class="chapter journal-register"><div class="register-head">${title}<p>${e(w.notice)}</p></div>
+   html+=`<section class="chapter journal-register"${sourceTarget(b,v)}><div class="register-head">${title}<p>${e(w.notice)}</p></div>
     <ol>${b.values.map((r,i)=>`<li><span class="ordinal" aria-hidden="true">${number(i+1)}</span>
      <div><h3>${e(r.name)}</h3>${passage(r.description)}</div>
      <p class="capacity"><span>${e(w.guests)} · ${e(r.guests)}</span>${r.area?`<span>${e(r.area)} m²</span>`:''}</p>
@@ -149,7 +154,7 @@ function journal(v,profile,w){
   }else if(b.kind==='story'||b.kind==='text'){
    html+=`<section class="chapter journal-column">${title}${passage(b.body??b.values)}</section>`;
   }else if(b.kind==='services'||b.kind==='contact'){
-   html+=`<section class="chapter journal-directory">${title}<dl>${b.values.map(x=>
+   html+=`<section class="chapter journal-directory"${sourceTarget(b,v)}>${title}<dl>${b.values.map(x=>
     `<div><dt>${e(x.title??w[x.key])}${x.price!=null?`<small>${e(v.currency)} ${e(x.price)}</small>`:''}</dt>
      <dd>${e(x.value)}</dd></div>`).join('')}</dl></section>`;
   }else html+=block(b,v,w,profile);
