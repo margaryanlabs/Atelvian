@@ -124,3 +124,20 @@ test('date navigation rejects ambiguous or impossible selections and safely hand
  assert.equal(v.schedule.next,booking.arrival);
  assert.match(renderOwnerBrief(v,profile),/No matching confirmed reservations/);
 });
+
+test('owner setup links follow the current property, locale, quality record and module without accepting destinations',()=>{
+ const v=read();
+ const pending=['profile','proposal','plan','facts','rights','inventory','services','operator'].map(target=>({target,label:target,key:'operations'}));
+ v.onboarding={plan:'active',coverage:['<capacity>'],lang:'ru',pending,complete:false};
+ const html=renderOwnerBrief(v,profile);
+ for(const path of ['/profile','/proposal?version=3&amp;view=proposal&amp;lang=ru&amp;months=12',
+  '/activation?version=3','/quality?version=3&amp;view=evidence#check-facts','/quality?version=3&amp;view=evidence#check-rights',
+  '/owner?version=3&amp;view=property#inventory','/owner?version=3&amp;view=property#services',
+  '/activation?version=3&amp;view=checks#operator-operations']){
+  assert.ok(html.includes('href="'+v.base+path+'"'),path);
+ }
+ assert.match(html,/&lt;capacity&gt;/);
+ assert.doesNotMatch(html,/<form|<capacity>|Private checks complete/);
+ assert.doesNotMatch(renderOwnerBrief({...v,profileActive:false},profile),/#operator-|Pending onboarding checks/);
+ assert.match(renderOwnerBrief({...v,onboarding:null},profile),/Onboarding review unavailable/);
+});

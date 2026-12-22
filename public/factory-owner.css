@@ -87,3 +87,11 @@
 .owner .schedule p+p{margin-top:.65rem}
 .owner .schedule nav{margin-top:.8rem}
 .owner .schedule:focus-visible{outline:2px solid currentColor;outline-offset:.3rem}
+
+.owner :is(#inventory,#onboarding){scroll-margin-block:2rem}
+.owner .onboarding{align-items:start}
+.owner .onboarding :is(.register,ul){margin:1rem 0}
+.owner .onboarding ul{width:100%;list-style:none;padding:0;border-top:1px solid var(--line)}
+.owner .onboarding li a{width:100%;min-height:48px;padding:.85rem 0;gap:1.2rem;justify-content:space-between;border-bottom:1px solid var(--line)}
+.owner .onboarding li a:hover{background:color-mix(in srgb,var(--primary) 5%,transparent);text-decoration:none}
+.owner .onboarding small{display:block;font-size:.93rem;line-height:1.5;margin-top:.3rem}

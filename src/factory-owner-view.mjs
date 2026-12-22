@@ -113,10 +113,10 @@ export function renderOwnerBrief(v,profile,publishing=null,team=null,deskEnabled
 
 function inventoryReview(v){
  const rows=v.reconciliation;
- if(!rows?.length)return '<p>Inventory comparison requires approved categories and a current room register.</p>';
+ if(!rows?.length)return '<section id="inventory" tabindex="-1"><h2>Inventory review</h2><p>Inventory comparison requires approved categories and a current room register.</p></section>';
  const differences=rows.filter(row=>row.issues.length);
  const describe=(r,approved)=>r.name+' · '+r.count+' rooms · sleeps '+(approved?r.guests:r.capacity)+' · '+ownerMoney(approved?r.night*100:r.rate,r.currency??v.currency);
- return `<section><p class="eyebrow">GENESIS · Hotel Command</p><h2>Inventory review</h2>
+ return `<section id="inventory" tabindex="-1"><p class="eyebrow">GENESIS · Hotel Command</p><h2>Inventory review</h2>
  <p>${differences.length} of ${rows.length} groups need review. Compare reference and base rates per night. Confirm changes with the hotel in Rooms and arrivals. This review changes no bookings or rates.</p>
  ${[...differences,...rows.filter(row=>!row.issues.length)].map(row=>`<details${row.issues.length?' open':''}><summary>${e((row.approved[0]??row.registered[0]).name)} · ${e(row.issues.join(', ')||'Matched')}</summary>
  ${list([['Approved',row.approved.map(r=>describe(r,true)).join(' / ')||'None'],['Registered',row.registered.map(r=>describe(r,false)).join(' / ')||'None']])}</details>`).join('')}</section>`;
@@ -125,22 +125,35 @@ function inventoryReview(v){
 function onboarding(v,url){
  if(!v.profileActive)return '';
  const o=v.onboarding;
- if(!o)return '<section class="attention"><h2>Onboarding review unavailable</h2>'+
+ if(!o)return '<section id="onboarding" tabindex="-1" class="attention"><h2>Onboarding review unavailable</h2>'+
   link(activationURL(v.base,v.version),'Check current activation record')+'</section>';
  const q=o.quote;
+ const proposal=proposalURL(v.base,v.version,{lang:o.lang});
+ const quality=qualityURL(v.base,v.version,'evidence');
+ const targets={
+  profile:v.base+'/profile',proposal,plan:activationURL(v.base,v.version),
+  inventory:url('property')+'#inventory',services:url('property')+'#services',
+  facts:quality+'#check-facts',rights:quality+'#check-rights'
+ };
+ const task=({label,target,key})=>{
+  const href=target==='operator'?activationURL(v.base,v.version,true)+'#operator-'+key:targets[target];
+  const message=target==='plan'?o.coverage.map(reason=>`<small>${e(reason)}</small>`).join(''):'';
+  const action=target==='inventory'?'<small>Compare registered rooms</small>':'';
+  return `<li><a href="${e(href)}"><span>${e(label)}${message}${action}</span><span class="arrow" aria-hidden="true"></span></a></li>`;
+ };
  const money=n=>q.currency+' '+n.toLocaleString('en-US');
- return `<div class="columns"><section><p class="eyebrow">GENESIS · Owner proposal</p>
+ return `<div class="columns onboarding" id="onboarding" tabindex="-1"><section><p class="eyebrow">GENESIS · Owner proposal</p>
  <h2>Commercial terms</h2>
  ${q?list([['Setup',money(q.setup)],['Monthly',money(q.monthly)],['First 12 months',money(q.total)]])+
  '<p>Expires '+e(new Date(q.expiresAt).toISOString().slice(0,16).replace('T',' '))+' UTC</p>':
  '<p>No current approved proposal. Review terms with your operator.</p>'}
- ${link(proposalURL(v.base,v.version,{lang:o.lang}),'Review hotel proposal')}</section>
+ ${link(proposal,'Review hotel proposal')}</section>
  <section><p class="eyebrow">Onboarding · Plan ${e(o.plan)}</p>
  <h2>${o.complete?'Private checks complete':'Before activation'}</h2>
- ${o.pending.length?`<ul>${o.pending.map(label=>'<li>'+e(label)+'</li>').join('')}</ul>`:''}
+ ${o.pending.length?`<p>${o.pending.length} pending · Open each item to review the current record.</p>
+ <ul aria-label="Pending onboarding checks">${o.pending.map(task).join('')}</ul>`:''}
  <p>Private review only. No publication, billing or access changes.</p>
- ${v.reconciliation.some(row=>row.issues.length)||!v.reconciliation.length?link(url('property'),'Compare registered rooms'):''}
- ${link(qualityURL(v.base,v.version,'evidence'),'Check quality evidence')}
+ ${link(quality,'Check quality evidence')}
  ${link(activationURL(v.base,v.version),'Review activation')}</section></div>`;
 }
 
@@ -157,7 +170,7 @@ function serviceReview(v,team){
  const review=v.catalogue;
  if(review===undefined)return '';
  const prices=rows=>rows.map(r=>r.name+' · '+ownerMoney(r.price,r.currency)).join(' / ')||'None';
- return `<section id="services" class="shift"><p class="eyebrow">GENESIS · Hotel Command</p>
+ return `<section id="services" tabindex="-1" class="shift"><p class="eyebrow">GENESIS · Hotel Command</p>
  <h2>Service catalogue</h2><p>${serviceSummary(review)}</p>
  <p>Compare approved ${e(v.locale.toUpperCase())} names and reference prices with desk offers. Check translations, portions and terms with the hotel. This review changes no prices or orders.</p>
  <nav aria-label="Service catalogue">${v.profileActive?link(v.base+'/profile','Review approved services'):''}

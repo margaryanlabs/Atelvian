@@ -17,7 +17,7 @@ const states={
  expired:['Plan expired','Ask the platform operator to review the term. A new registration is unnecessary.'],
  suspended:['Plan suspended','Contact the platform operator before resuming service. The saved draft remains available.']
 };
-const ledger=rows=>`<ul>${rows.map(([title,ok])=>`<li><span>${e(title)}</span><strong>${ok?'Recorded':'Pending'}</strong></li>`).join('')} </ul>`;
+const ledger=(rows,operator=false)=>`<ul>${rows.map(([title,ok,key])=>`<li${operator?' id="operator-'+e(key)+'" tabindex="-1"':''}><span>${e(title)}</span><strong>${ok?'Recorded':'Pending'}</strong></li>`).join('')} </ul>`;
 function overview(v,profile,csrf){
  const {plan:p}=v;
  const [title,message]=states[p.state];
@@ -68,7 +68,7 @@ function review(v,proof){
  ${comparison(v)}
  <div class="split checks"><section><h2>Hotel records</h2>${ledger(v.checks)}
  <div class="actions">${link(qualityURL(v.base,v.version),'Quality review')}${link(proposalURL(v.base,v.version,{lang:v.lang}),'Hotel proposal')}</div></section>
- <section><h2>Operator review</h2>${ledger(proof.rows)}
+ <section><h2>Operator review</h2>${ledger(proof.rows,true)}
  ${proof.invalid?'<p>Previous evidence is invalid, out of date or belongs to a different review.</p>':''}
  ${template||'<p>Complete the hotel records to prepare the operator review.</p>'}</section></div>`;
 }
@@ -83,5 +83,6 @@ export function renderActivation(v,proof,profile,checks,csrf){
  <nav aria-label="Activation">${tab(false,'Plan')}${tab(true,'Checks')}</nav></header>
  <main id="main">${checks?review(v,proof):overview(v,profile,csrf)}</main>
  <footer><p>This review does not collect payments, open bookings or publish the website.</p>
+ ${link(ownerURL(v.base,v.version)+'#onboarding','Owner onboarding')}
  ${link(ownerURL(v.base,v.version,'property'),'Digital property')}</footer></body></html>`;
 }
