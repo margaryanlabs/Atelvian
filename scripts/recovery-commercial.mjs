@@ -1,3 +1,4 @@
+import {proposalBrief} from '../src/factory-proposal.mjs';
 // Synthetic data only. Keep the historical facts intact while the restored
 // database is offline. No synthetic consent, owner revocation or billing event
 // is written to the recovered audit trail.
@@ -22,6 +23,29 @@ do $$ declare t text; begin
  then raise exception 'term audit mismatch'; end if;
  if exists(select from atl_private.presentation_reviews group by request_id having count(*)<>max(revision))
  then raise exception 'property review gap'; end if;
+ -- Reconcile the historical document in its own currency. Current hotel
+ -- settings or the current price list cannot reconstruct a signed edition.
+ if exists(
+  select from atl_private.presentation_handoffs h
+  cross join lateral (select h.proposal->'offer' as o) q
+  where h.proposal is not null and (
+   h.proposal->>'base'='/studio/project/'||h.property_id::text
+   and h.proposal->'months'='12'::jsonb and h.proposal->>'view'='proposal'
+   and h.proposal->>'lang' in ('en','ru') and h.proposal->>'lang'=h.proposal->>'activationLanguage'
+   and exists(select from atl_private.site_versions v where v.property_id=h.property_id
+    and v.org_id=h.org_id and to_jsonb(v.version)=h.proposal->'version')
+   and o->>'currency' ~ '^[A-Z]{3}$'
+   and not exists(select from unnest(array['plan','scope','terms']) k
+     where jsonb_typeof(o->k) is distinct from 'string' or btrim(o->>k)='')
+   and not exists(select from unnest(array['setup','monthly','recurring','total','approvedAt','expiresAt']) k
+     where jsonb_typeof(o->k) is distinct from 'number' or (o->>k)!~'^[0-9]+$')
+   and (o->>'setup')::numeric between 0 and 1000000 and (o->>'monthly')::numeric between 0 and 1000000
+   and (o->>'recurring')::numeric=12*(o->>'monthly')::numeric
+   and (o->>'total')::numeric=(o->>'recurring')::numeric+(o->>'setup')::numeric
+   and (o->>'approvedAt')::numeric between 1 and extract(epoch from h.linked_at)*1000
+   and (o->>'expiresAt')::numeric>=extract(epoch from h.expires_at)*1000
+  ) is not true)
+ then raise exception 'proposal audit mismatch'; end if;
  if (select count(*) from atl_private.contact_key)<>1 or exists(
   select from atl_private.presentation_withdrawals w left join atl_private.contact_holds h using(request_id)
   join atl_private.presentation_requests r on r.request_id=w.request_id
@@ -43,6 +67,15 @@ do $$ declare t text; begin
 end $$;`;
 
 export function commercialFixture({hotel,a,b,request,proof,scope,deadline,blocked,repeat}){
+ const expires=Date.parse(deadline);
+ const doc=proposalBrief({id:hotel,dna:{name:'Juniper Court',city:'Tbilisi',country:'GE',timezone:'UTC',roomCount:1,locale:'en'}},
+  {propertyId:hotel,version:1,collection:'signature',pages:[{slug:'home',title:'Juniper Court',body:'Synthetic preview'}]},
+  {state:'active',propertyId:hotel,revision:'fixture',expires},
+  {status:200,view:'proposal',lang:'en',months:12},
+  {propertyId:hotel,revision:'fixture',lang:'en',plan:'Professional',scope:'Private website',terms:'Sample terms',
+   setup:499,monthly:49,currency:'USD',approvedAt:Date.now()-1000,expiresAt:expires});
+ const edition=`'${JSON.stringify(doc).replaceAll("'","''")}'::jsonb`;
+ const check=`atl_private.owner_proposal('${hotel}','inspect',null,'guest@example.invalid','${scope}','${deadline}',${edition})`;
  return {
   seed:`
   set local role atl_intake_executor;
@@ -69,12 +102,15 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline,blocke
   set local atelvian.actor_id='${a}';
   do $$ begin
    perform atl_private.presentation_handoff('${hotel}','link',0,'${request}',2,'guest@example.invalid','${scope}','${deadline}');
+   perform atl_private.owner_proposal('${hotel}','approve',1,'guest@example.invalid','${scope}','${deadline}',${edition});
   end $$;`,
   // The authoritative source moves on after the snapshot.
   later:`
   set local role atl_foundation_executor;
   set local atelvian.actor_id='${a}';
   do $$ begin
+   perform atl_private.owner_proposal('${hotel}','withdraw',1,null,null,null,null);
+   if ${check}->>'document' is not null then raise exception 'withdrawal failed'; end if;
    perform atl_private.presentation_handoff('${hotel}','unlink',1,null,null,null,null,null);
   end $$;
   set local role atl_commercial_executor;
@@ -88,7 +124,7 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline,blocke
    exists(select from atl_private.presentation_requests where request_id='${request}' and state='withdrawn')
    and exists(select from atl_private.presentation_replies where request_id='${request}' and decision='revoke')
    and exists(select from atl_private.presentation_withdrawals where request_id='${request}')
-   and exists(select from atl_private.presentation_handoffs where request_id='${request}' and revoked_by='${a}')
+   and exists(select from atl_private.presentation_handoffs where request_id='${request}' and revoked_by='${a}' and withdrawn_at is not null and proposal=${edition})
    and exists(select from atl_private.entitlements where property_id='${hotel}' and state='suspended');`,
   beforeHold:`begin read only;
    set local role atl_commercial_executor;
@@ -99,6 +135,7 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline,blocke
    set local role atl_foundation_executor;
    set local atelvian.actor_id='${a}';
    select atl_private.meridian_settings('${hotel}')->'features'='["website","reservations"]'::jsonb
+    and ${check}->'document'=${edition}
     and atl_private.presentation_handoff('${hotel}','inspect',null,null,null,'guest@example.invalid','${scope}','${deadline}')->>'current'='true';
    rollback;`,
   retained:`select
@@ -106,7 +143,7 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline,blocke
    and exists(select from atl_private.presentation_replies where request_id='${request}' and decision='approve')
    and (select count(*) from atl_private.reply_outcomes where request_id='${request}')=2
    and exists(select from atl_private.presentation_reviews where request_id='${request}' and evidence_id='${proof}')
-   and exists(select from atl_private.presentation_handoffs where request_id='${request}' and revoked_at is null)
+   and exists(select from atl_private.presentation_handoffs where request_id='${request}' and revoked_at is null and withdrawn_at is null and approved_at is not null and proposal=${edition})
    and exists(select from atl_private.entitlements where property_id='${hotel}' and state='trial')
    and exists(select from atl_private.module_events where property_id='${hotel}' and disabled=array['operations']);`,
   probes:`
@@ -122,7 +159,16 @@ export function commercialFixture({hotel,a,b,request,proof,scope,deadline,blocke
     and atl_private.meridian_settings('${hotel}') is null;
   set local role atl_foundation_executor;
   set local atelvian.actor_id='${a}';
-  select atl_private.presentation_handoff('${hotel}','inspect',null,null,null,'guest@example.invalid','${scope}','${deadline}')->>'current'='false'
+  do $$ begin
+   begin
+    perform atl_private.owner_proposal('${hotel}','withdraw',1,null,null,null,null);
+    raise exception 'quarantined withdrawal accepted';
+   exception when raise_exception then
+    if sqlerrm not in ('version conflict','access denied') then raise; end if;
+   end;
+  end $$;
+  select ${check}->>'document' is null and ${check}->>'approved' is null
+    and atl_private.presentation_handoff('${hotel}','inspect',null,null,null,'guest@example.invalid','${scope}','${deadline}')->>'current'='false'
     and atl_private.meridian_settings('${hotel}') is null;
   set local role atl_operations_executor;
   do $$ begin

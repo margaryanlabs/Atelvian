@@ -167,6 +167,15 @@ async function snapshot({id,db}){
    ["delete from atl_private.presentation_events where state='qualified'",'receipt audit mismatch'],
    ['delete from atl_private.presentation_reviews where revision=1','property review gap'],
    ["delete from atl_private.reply_outcomes where kind='sent'",'outcome audit mismatch'],
+   ...[
+    `jsonb_set(proposal,'{base}',to_jsonb('/studio/project/${peer}'::text))`,
+    "jsonb_set(proposal,'{version}','99')",
+    "jsonb_set(proposal,'{lang}','\"ru\"')",
+    "jsonb_set(proposal,'{offer,total}','499')",
+    "jsonb_set(proposal,'{offer,monthly}','0')",
+    "proposal#-'{offer,terms}'",
+    "jsonb_set(proposal,'{offer,expiresAt}','1')"
+   ].map(value=>['update atl_private.presentation_handoffs set proposal='+value,'proposal audit mismatch']),
    ['delete from atl_private.contact_holds','contact hold mismatch'],
    ['delete from atl_private.contact_key','contact hold mismatch'],
    ['delete from atl_private.entitlement_events','term audit mismatch'],
@@ -185,7 +194,7 @@ async function snapshot({id,db}){
   const held=query(other,target,inventory);
   query(other,target,quarantine);
   assert.ok(query(other,target,inventory)===held,'repeat hold changed restored evidence');
-  console.log('PASS · commercial hold · historical receipt, review, link, trial and restrictions retained offline, later withdrawal and suspension on source, failed audits rolled back');
+  console.log('PASS · commercial hold · seven proposal faults rejected, historical approval, receipt, review, link, trial and restrictions retained offline, later withdrawal and suspension on source, failed audits rolled back');
   assert.equal(query(other,target,smoke),'t\nt\nt\nt\nt');
   assert.equal(query(other,target,`select count(*) from atl_private.audit_events where action like 'access.v1.issue:%'`),'1');
   assert.ok(query(id,db,inventory)===sourceAfter,'source changed during restore');
