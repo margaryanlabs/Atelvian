@@ -62,3 +62,11 @@ In the private reception pilot, Owner overview → Compare services and prices o
 A group with multiple active offers or multiple approved items needs manual review. Hidden offers are labelled separately. Prices compare whole GENESIS units with exact desk hundredths, including zero. A missing approval, missing offer or changed price remains visible. For more than 500 desk entries the review reports that the comparison is unavailable. The owner query returns no service IDs, order history, access credentials or guest information for this comparison. The restricted edition does not offer this review.
 
 Synthetic comparison views at [390 px](sovereign-05/catalogue/service-comparison-390.jpg) and [1440 px](sovereign-05/catalogue/service-comparison-1440.jpg).
+
+## Catalogue checks before handoff
+
+In the private reception pilot, an eligible plan with operations and commerce adds a service summary to Publishing → Launch review. The owner sees only counts there. From Compare services and prices, open the matching Digital property review. Check unapproved translations, unlisted and hidden offers, duplicate names and prices with reception. Correct the operational price at the desk or revise the approved profile through its existing workflow. Refresh Launch review after a change.
+
+Owner onboarding flags unresolved comparisons when the commercial module applies. Hotels with no listed or approved offers do not have to add a service to finish this review. A missing translation is counted separately from unmatched names. A match never edits approval, activation or publication state. The restricted edition remains contacts-only.
+
+Synthetic launch views at [390 px](sovereign-05/catalogue/launch-390.jpg) and [1440 px](sovereign-05/catalogue/launch-1440.jpg).
