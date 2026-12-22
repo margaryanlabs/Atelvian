@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {guestServices,serviceAction,serviceDesk} from '../src/stay-services.mjs';
+import {createUnity} from '../src/unity-workspace.mjs';
+
+const serviceId='30000000-0000-0000-0000-000000000001',requestKey='40000000-0000-0000-0000-000000000001';
+const confirmed={csrf:'csrf',confirm:'yes'};
+const order={...confirmed,action:'order',requestKey,serviceId,version:'1',quantity:'2'};
+
+test('guest form keeps only a service version, quantity and idempotency key',()=>{
+ assert.deepEqual(serviceAction(order,true),{action:'guest.order',input:{serviceId,quantity:2,requestKey,version:1}});
+ for(const patch of [{price:'1'},{currency:'USD'},{stayId:serviceId},{quantity:'11'},{quantity:'1e0'},{confirm:''},{requestKey:'x'},{version:'0'}])
+  assert.throws(()=>serviceAction({...order,...patch},true));
+ assert.throws(()=>serviceAction(order,false));
+});
+
+test('catalogue accepts exact minor units with explicit confirmation and no client currency',()=>{
+ const form={...confirmed,action:'create',category:'dining',name:' Brunch ',price:'10.09'};
+ assert.deepEqual(serviceAction(form,false).input,{category:'dining',name:'Brunch',unitPrice:1009});
+ assert.equal(serviceAction({...form,price:'1.2'},false).input.unitPrice,120);
+ for(const patch of [{currency:'GEL'},{price:'1.009'},{price:'1000000.01'},{price:'-0'},{category:'constructor'},{name:' '},{confirm:'no'}])
+  assert.throws(()=>serviceAction({...form,...patch},false));
+ assert.throws(()=>serviceAction(form,true));
+});
+
+test('private receipts use the original total, never disclose stay IDs or room labels for a closed stay',()=>{
+ const q={id:serviceId,service_name:'<Basket>',currency:'GEL',unit_price:1250,quantity:2,stay_id:'private-stay',status:'accepted',version:2};
+ const html=guestServices([],[q],'csrf');
+ assert.match(html,/GEL 25.00/);
+ assert.match(html,/&lt;Basket&gt;/);
+ assert.doesNotMatch(html,/private-stay|<Basket>/);
+ const board={rooms:[{label:'204',stay:{id:q.stay_id,valid:false}}],manage:false};
+ const show=()=>serviceDesk(serviceId,board,{orders:[q],catalog:[]},'csrf');
+ assert.match(show(),/Cancel order/);
+ assert.match(show(),/Record prior fulfillment/);
+ assert.match(show(),/already provided/);
+ assert.doesNotMatch(show(),/Mark fulfilled|Room 204|Add service|private-stay/);
+ board.rooms[0].stay.valid=true;
+ assert.match(show(),/Room 204/);
+ assert.match(show(),/Mark fulfilled/);
+});
+
+test('private service routes require an allowed pilot property from the stay session',async()=>{
+ const session=async()=>({raw:'a'.repeat(43),csrf:'b'.repeat(43)});
+ const calls=[];
+ const application={mode:'persistent_candidate',accessEnabled:false,resolveGuest:async()=>({propertyId:serviceId}),
+  execute:async(raw,{action})=>{calls.push(action);return []}};
+ const unity=createUnity({application,resolveGuestSession:session,resolveStaffSession:session,
+  origin:'https://example.org',factoryPublishing:{reservationDesk:p=>p===serviceId}});
+ async function get(url){
+  let status;
+  await unity({method:'GET',url,headers:{host:'example.org'}},{setHeader(){},writeHead(code){status=code},end(){}});
+  return status;
+ }
+ const menu='/stay?view=services';
+ assert.equal(await get(menu),403);
+ assert.equal(await get('/team/'+serviceId+'/services'),403);
+ application.accessEnabled=true;
+ assert.equal(await get(menu+'&stayId='+requestKey),400);
+ assert.equal(await get(menu+'&view=services'),400);
+ assert.equal(await get('/team/'+requestKey+'/services'),403);
+ assert.deepEqual(calls,[]);
+ assert.equal(await get(menu),200);
+ assert.deepEqual(calls,['guest.catalog','guest.orders']);
+ application.resolveGuest=async()=>({propertyId:requestKey});
+ assert.equal(await get(menu),403);
+});

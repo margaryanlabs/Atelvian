@@ -8,7 +8,7 @@ insert into atl_private.memberships(org_id,user_id,role,property_id) values
  ('10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000003','maintenance','20000000-0000-0000-0000-000000000001');
 insert into atl_private.room_types(id,org_id,property_id,name,capacity) values('40000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','Double',2);
 insert into atl_private.rooms(id,org_id,property_id,room_type_id,label,readiness) values('50000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','204','occupied');
-insert into atl_private.reservations(id,org_id,property_id,room_type_id,arrival,departure,guests,currency,total,quote,status) values('60000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001',current_date,current_date+1,2,'GEL',20000,'{}','confirmed');
+insert into atl_private.reservations(id,org_id,property_id,room_type_id,arrival,departure,guests,currency,total,quote,status) values('60000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001',current_date-1,current_date,2,'GEL',20000,'{}','confirmed');
 insert into atl_private.stays(id,org_id,property_id,room_id,reservation_id,ends_at) values('70000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000001','60000000-0000-0000-0000-000000000001',now()+interval '3 hours');
 insert into atl_private.rooms(id,org_id,property_id,room_type_id,label,readiness) values('50000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','205','occupied');
 insert into atl_private.reservations(id,org_id,property_id,room_type_id,arrival,departure,guests,currency,total,quote,status) values('60000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001',current_date,current_date+1,2,'GEL',20000,'{}','confirmed');
@@ -71,5 +71,29 @@ end $$;
 set local role atl_operations_executor;
 select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
 select atl_private.flow_cancel_visit('20000000-0000-0000-0000-000000000001',current_setting('atelvian.test_visit')::uuid,1);
+-- A scheduled visit cannot follow the room into the next stay.
+set local role atl_identity_executor;
+select set_config('atelvian.actor_id','',true);
+do $$ declare h text:=repeat('a',64); j jsonb;
+begin
+ j:=atl_private.guest_pulse(h,'schedule',jsonb_build_object('slot',(atl_private.guest_pulse(h,'view','{}')#>>'{slots,2}')::bigint));
+ perform set_config('atelvian.test_visit',j->>'id',true);
+end $$;
+set local role atl_operations_executor;
+select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',true);
+select atl_private.check_out_reserved_room('20000000-0000-0000-0000-000000000001','60000000-0000-0000-0000-000000000001',1);
+do $$ begin
+ if (select status from atl_private.service_tasks where id=current_setting('atelvian.test_visit')::uuid) is distinct from 'cancelled' then
+  raise exception 'appointment survived checkout';
+ end if;
+end $$;
+set local role atl_identity_executor;
+select set_config('atelvian.actor_id','',true);
+do $$ begin
+ begin perform atl_private.guest_pulse(repeat('a',64),'schedule','{}'); raise exception 'revoked schedule';
+ exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; end;
+ begin perform atl_private.aurora_guest(repeat('a',64),'orders','{}'); raise exception 'revoked order history';
+ exception when raise_exception then if sqlerrm<>'access denied' then raise; end if; end;
+end $$;
 reset role;
 rollback;

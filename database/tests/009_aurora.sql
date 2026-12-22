@@ -26,6 +26,8 @@ do $$ declare h text:=repeat('f',64); i jsonb:=jsonb_build_object('serviceId',cu
  begin perform atl_private.aurora_guest(h,'order',i||'{"quantity":3}'::jsonb); exception when raise_exception then if sqlerrm<>'request conflict' then raise; end if; blocked:=true; end;
  if not blocked then raise exception 'conflicting replay accepted'; end if;
  perform set_config('atelvian.fixture_order',previous::text,true);
+ j:=atl_private.aurora_guest(h,'order',i||'{"requestKey":"late"}'::jsonb);
+ perform set_config('atelvian.late_order',j->>'id',true);
  blocked:=false;
  begin perform atl_private.aurora_guest(h,'memory_write','{"key":"pillow","value":"firm"}'); exception when raise_exception then if sqlerrm<>'consent required' then raise; end if; blocked:=true; end;
  if not blocked then raise exception 'consent bypass'; end if;
@@ -42,10 +44,25 @@ select set_config('atelvian.actor_id','30000000-0000-0000-0000-000000000001',tru
 do $$ declare p uuid:='20000000-0000-0000-0000-000000000001'; i uuid:=current_setting('atelvian.fixture_order')::uuid; j jsonb; begin
  perform atl_private.aurora_transition(p,i,1,'accepted');
  perform atl_private.aurora_transition(p,i,2,'fulfilled');
+ perform atl_private.aurora_transition(p,current_setting('atelvian.late_order')::uuid,1,'accepted');
  j:=atl_private.aurora_report(p);
  if (j->'byCurrency'->0->>'fulfilled_value')::bigint is distinct from 5000 or j->'cashCollected' is distinct from 'null'::jsonb then raise exception 'financial metric mismatch'; end if;
 end $$;
 reset role;
 update atl_private.stays set state='checked_out',checked_out_at=now() where id='70000000-0000-0000-0000-000000000001';
 do $$ begin if exists(select 1 from atl_private.stay_preferences where stay_id='70000000-0000-0000-0000-000000000001') then raise exception 'checkout retention failed'; end if; end $$;
+set local role atl_operations_executor;
+do $$ declare p uuid:='20000000-0000-0000-0000-000000000001'; i uuid:=current_setting('atelvian.late_order')::uuid;
+begin
+ perform atl_private.aurora_transition(p,i,2,'fulfilled');
+ begin perform atl_private.aurora_transition(p,i,2,'cancelled'); raise exception 'stale decision';
+ exception when raise_exception then if sqlerrm<>'order conflict' then raise; end if; end;
+end $$;
+reset role;
+do $$ begin
+ if (select count(*) from atl_private.audit_events where property_id='20000000-0000-0000-0000-000000000001'
+  and action in ('catalog.created','order.accepted','order.fulfilled','order.cancelled'))<>5 then
+  raise exception 'service decision audit mismatch';
+ end if;
+end $$;
 rollback;

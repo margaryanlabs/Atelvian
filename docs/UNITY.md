@@ -14,3 +14,11 @@ Open My stay from the verified guest session. The shortcut starts at /stay witho
 The worker intercepts only same-origin navigation GETs for the exact /stay path. It fetches the current response without caching. A network failure returns a generic 503 page embedded in the worker, with a link back to /stay. Authorization denials and HTTP errors remain unchanged. No Cache Storage, guest data persistence, background sync or automatic resubmission. The previously rendered screen can remain visible until navigation. Never treat an offline screen as confirmation of delivery or current access.
 
 Run scripts/verify-stay-offline.cjs with Playwright and CHROMIUM_PATH pointing to Chromium. The loopback exercise stops the synthetic server, checks the public fallback and then restores the server with guest access denied. It does not establish actual device installation, push delivery or physical QR acceptance. To retire a deployed worker, replace the same script URL with a reviewed unregistering version before removing registration. Hiding the install link alone cannot remove an existing worker.
+
+## Service orders in the private access pilot
+
+From the digital guest card open Hotel services. Pick a quantity and read the total before confirming. SQL determines the amount from an active versioned catalogue entry. Repeating the same form returns the same order. A new submission from a fresh form is a new order. Refresh My orders for decisions. Contact reception directly for changes.
+
+In Service orders, owners and managers offer or hide items. Reception can decide requests but cannot change the catalogue. The room label comes from an active stay on the same property. No label is shown for departed guests. Reconcile an accepted order by confirming prior fulfillment or cancelling it. There is no implied entry permission, payment, stay extension or automatic provider booking. Existing report limits of 500 rows apply. This menu uses the private access pilot and the configured reception allowlist. It is closed in commercial mode and the restricted edition.
+
+Migration 035 adds scoped decision auditing. Review it with the shared-core owner. Roll back the routes first, retaining orders, price snapshots and audit history. Verify module enforcement, accounting terms and approved menus separately before commercial activation.
