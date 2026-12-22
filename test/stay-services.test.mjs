@@ -293,3 +293,30 @@ test('only pending receipts offer withdrawal and the cancelled receipt preserves
  assert.match(desk,/Withdrawn by guest/);
  assert.doesNotMatch(desk,/Accept order|Mark fulfilled/);
 });
+
+test('reservation review is a staff-only filter independent of the daily ledger',async()=>{
+ const read=q=>orderSelection(new URLSearchParams(q));
+ const scope='reservation='+serviceId;
+ assert.deepEqual(read(scope+'&queue=accepted&page=2'),{reservation:serviceId,queue:'accepted',page:2});
+ for(const query of ['reservation=x','reservation=',scope+'&'+scope,scope+'&day=today',scope+'&stayId='+requestKey])
+  assert.equal(read(query),null);
+ assert.equal(historySelection(new URLSearchParams('view=services&'+scope)),null);
+ const {createPostgresAdapter}=await import('../src/postgres-adapter.mjs');
+ const ops=createPostgresAdapter({connect(){assert.fail('unexpected connection')}});
+ for(const patch of [{reservation:'x'},{reservation:null},{day:'today'},{stayId:requestKey}])
+  await assert.rejects(ops.serviceDesk({userId:requestKey},serviceId,{queue:'open',page:1,reservation:serviceId,...patch}),/Invalid/);
+ assert.throws(()=>ops.orderTransition({userId:requestKey},serviceId,{orderId:requestKey,status:'declined',version:1,reservation:null}),/Invalid UUID/);
+});
+
+test('checked-out reservation keeps page and action links scoped without catalogue changes or new dispatch',()=>{
+ const accepted={id:requestKey,status:'accepted',version:2,quantity:2,unit_price:1250,currency:'GEL',service_name:'Tea',created_at:0};
+ const html=serviceDesk(serviceId,{manage:true,name:'House',timezone:'UTC',queue:'open',reservation:serviceId,closed:true,
+  page:1,size:12,counts:{requested:1,accepted:12,resolved:500},orders:[accepted,{...accepted,status:'requested'}],catalog:[]},'csrf');
+ assert.match(html,/Record prior fulfillment/);
+ assert.match(html,/Checked out/);
+ assert.match(html,/Decline order/);
+ assert.ok(html.includes('reservation='+serviceId+'&amp;page=2'));
+ assert.ok(html.includes('reservation='+serviceId+'&amp;queue=resolved'));
+ assert.ok(html.includes('action="/team/'+serviceId+'/services?reservation='+serviceId+'"'));
+ assert.doesNotMatch(html,/Catalogue|Accept order|New service|Review date/);
+});

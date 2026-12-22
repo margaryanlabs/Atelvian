@@ -181,3 +181,49 @@ test('rate preview binds the proposed amount and checks new rates again if the l
  assert.equal(reads,4);
  assert.equal(writes,1);
 });
+
+test('departure keeps the checkout action and follows the reviewed booking when work is open',async()=>{
+ const stay={id:stayId,bookingId,valid:false,departure:board.today,orders:{requested:1,accepted:2,resolved:532}};
+ const occupied={...board,rooms:[{...room,status:'occupied',stay,arrival:null}]};
+ const html=view(occupied);
+ assert.match(html,/Accepted · 2/);
+ assert.match(html,/Resolved · 532/);
+ assert.match(html,/checkout"/);
+ assert.ok(html.includes('/services?reservation='+bookingId));
+ assert.ok(!html.includes(stayId));
+ const fields={action:'checkout',roomId,bookingId,version:'2',confirm:'yes',csrf:'csrf'};
+ const result=await roomAction(path,p,async(action,input)=>{
+  if(action==='room.board')return occupied;
+  if(action==='commerce.desk'){
+   assert.deepEqual(input,{reservation:bookingId,queue:'open',page:1});
+   return {closed:true,counts:stay.orders};
+  }
+  assert.equal(action,'stay.checkout');
+  assert.deepEqual(input,{version:2,bookingId});
+  return {stayId};
+ },fields,origin);
+ assert.equal(result.location,'/team/'+p+'/services?reservation='+bookingId);
+ stay.orders={requested:0,accepted:0,resolved:534};
+ assert.ok(view(occupied).includes('reservation='+bookingId+'&amp;queue=resolved'));
+ stay.orders=null;
+ assert.doesNotMatch(view(occupied),/Review orders for this stay/);
+});
+
+test('a final order between room review and checkout is found after commit without retrying checkout',async()=>{
+ const stay={id:stayId,bookingId,valid:false,departure:board.today,orders:{requested:0,accepted:0,resolved:0}};
+ const occupied={...board,rooms:[{...room,status:'occupied',stay,arrival:null}]};
+ for(const outcome of ['late','unavailable','empty']){
+  const calls=[];
+  const call=async action=>{
+   calls.push(action);
+   if(action==='room.board')return occupied;
+   if(action==='stay.checkout')return {stayId};
+   if(outcome==='unavailable')throw Error('offline');
+   return {closed:true,counts:{requested:outcome==='late'?1:0,accepted:0}};
+  };
+  const result=await roomAction(path,p,call,{action:'checkout',roomId,bookingId,version:'2',confirm:'yes',csrf:'csrf'},origin);
+  assert.deepEqual(calls.slice(0,3),['room.board','stay.checkout','commerce.desk']);
+  assert.equal(calls.filter(x=>x==='stay.checkout').length,1);
+  assert.equal(result.location,outcome==='empty'?path+'?view=all#room-'+roomId:'/team/'+p+'/services?reservation='+bookingId);
+ }
+});

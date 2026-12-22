@@ -145,16 +145,18 @@ export function guestServices(catalog,orders,csrf,selection,repeatable={},withdr
 
 const queues={open:'Open',requested:'New',accepted:'Accepted',resolved:'Resolved'};
 export function orderSelection(params){
- const day=params.get('day');
+ const day=params.get('day'),reservation=params.get('reservation');
+ if(reservation!==null&&(!isId(reservation)||day!==null))return null;
  if(day!==null&&day!=='today'&&(!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day))return null;
  const queue=params.get('queue')??'open',n=params.get('page')??'1';
- if([...params.keys()].some(k=>!['queue','page','day'].includes(k)||params.getAll(k).length!==1)||
+ if([...params.keys()].some(k=>!['queue','page','day','reservation'].includes(k)||params.getAll(k).length!==1)||
   !Object.hasOwn(queues,queue)||!/^[1-9]\d{0,7}$/.test(n))return null;
- return {queue,page:Number(n),...(day?{day}:{})};
+ return {queue,page:Number(n),...(day?{day}:{}),...(reservation?{reservation}:{})};
 }
-export function orderURL(path,queue,n=1,day){
+export function orderURL(path,queue,n=1,day,reservation){
  const params=new URLSearchParams();
  if(day)params.set('day',day);
+ if(reservation)params.set('reservation',reservation);
  if(queue!=='open')params.set('queue',queue);
  if(n!==1)params.set('page',String(n));
  return path+(params.size?'?'+params:'');
@@ -182,7 +184,8 @@ function dayReview(path,board){
 export function serviceDesk(p,board,csrf){
  const {catalog,orders,counts,queue,page:n,size}=board;
  const path='/team/'+p+'/services';
- const url=(key=queue,num=1)=>orderURL(path,key,num,board.day);
+ const {reservation}=board;
+ const url=(key=queue,num=1)=>orderURL(path,key,num,board.day,reservation);
  const totals={...counts,open:counts.requested+counts.accepted};
  const pages=Math.max(1,Math.ceil(totals[queue]/size));
  const nav=Object.entries(queues).map(([key,title])=>
@@ -218,11 +221,14 @@ export function serviceDesk(p,board,csrf){
   <h3>${e(x.name)}</h3><p>${ownerMoney(x.unit_price,board.currency)}</p>
   ${board.manage?priceEditor(x)+form(path,csrf,'visibility',{serviceId:x.id,version:x.version,active:x.active?'no':'yes'},x.active?'Hide service':'Offer service',confirm('Change availability for new orders.')):''}</article>`).join('');
  return page('Service desk',`<div class="stay-layout desk reception"><p class="ga-kicker">${e(board.name)}</p><h1>Service orders</h1>
-  ${dayReview(path,board)}
+  ${reservation?`<section class="unity-panel departure-review"><p class="ga-kicker">Reservation ${ref(reservation)}</p>
+   <h2>${board.closed?'Checked out':'Departure review'}</h2>
+   <p>${board.closed?'Guest access has ended. Record only verified past service or close the request.':'Reconcile these orders with the guest before checkout. Access can be ended separately.'}</p>
+   <div class="room-tools">${link('/team/'+p+'/rooms','Rooms and arrivals')}${link(path,'All reservations')}</div></section>`:dayReview(path,board)}
   <nav aria-label="Service desk">${nav}</nav>
-  <div class="room-tools">${link('/team/'+p,'Service queue')}${link(url(queue,n),'Refresh orders')}${link('#catalog','Catalogue')}</div>
+  <div class="room-tools">${link('/team/'+p,'Service queue')}${link(url(queue,n),'Refresh orders')}${reservation?'':link('#catalog','Catalogue')}</div>
   <p>${queue==='resolved'?'Newest first':'Oldest first'} · Hotel time · ${e(board.timezone)}. Verify arrangements and privacy with the guest. These decisions do not change checkout, authorize entry or record payment.</p>
   <h2>${queues[queue]} orders</h2><div class="unity-grid" id="orders">${cards||'<p>No orders on this page.</p>'}</div>${pager}
-  <section id="catalog"><h2>Catalogue</h2><p>Up to 500 services. Hiding a service keeps existing orders intact.</p>
-  ${editor?'<div class="unity-panel"><h3>New service</h3>'+editor+'</div>':''}<div class="unity-grid">${items}</div></section></div>`);
+  ${reservation?'':`<section id="catalog"><h2>Catalogue</h2><p>Up to 500 services. Hiding a service keeps existing orders intact.</p>
+  ${editor?'<div class="unity-panel"><h3>New service</h3>'+editor+'</div>':''}<div class="unity-grid">${items}</div></section>`}</div>`);
 }

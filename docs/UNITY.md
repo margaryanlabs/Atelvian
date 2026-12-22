@@ -50,3 +50,17 @@ The service screen supports [a fresh request from a fulfilled receipt](PULSE.md#
 ## Guest withdrawals at reception
 
 A [guest withdrawal](PULSE.md#withdraw-a-pending-order) before acceptance moves the order to Resolved. Refresh the queue before dispatch. **Withdrawn by guest** retains the recorded price and quantity for reconciliation. Owner counts and day reports follow the cancellation. A pending request on an older screen may have become unavailable when the guest withdrew it. A successful hotel acceptance instead closes the guest withdrawal path.
+
+## Departure order review
+
+Open **Rooms and arrivals** in the private pilot as reception, manager or owner. On an occupied room with orders, compare the new, accepted and resolved counts. Choose **Review orders for this stay**. Match the reservation reference before making a decision. The filter covers every order date and follows the reservation across queues, pages, refreshes and confirmations. The daily management report and catalogue stay separate.
+
+The reservation belongs to exactly one stay in this property. The existing operations role and row policies still apply. The service desk rechecks the reservation when deciding an order. The guest cannot select a reservation. No guest credential, stay identifier or guest name goes into the link. Keep internal reservation URLs private.
+
+At departure, verify outstanding requests with the guest. Expiry hides the room and prevents new acceptance. Check out when departure is confirmed, even when the desk still has records to reconcile. Checkout revokes access and requests cleaning as before. It cannot collect money or decide service orders. After checkout the desk checks this reservation again and opens its queue if work remains or the check needs refreshing.
+
+In **Checked out**, decline unaccepted requests. For accepted work, check hotel records before recording prior fulfillment or cancellation. Never dispatch to the next occupant. Refresh the hotel-wide Open queue at shift change. The room counts are a snapshot. The check after checkout includes requests that arrived between the room read and the checkout lock. If the queue fails to open, refresh orders before further action. Never repeat a confirmed checkout.
+
+Rehearse on disposable data with `node scripts/verify-factory-postgres.cjs --hospitality-pilot`. Check the same room across separate reservations, expiry, substitution of an unrelated order, stale replay, guest denial, prior fulfillment and the original receipt price. Roll back the room shortcuts, redirect and scoped desk together. Keep all existing checkout, audit and order history. Continue reconciliation using the hotel-wide queue.
+
+Synthetic desk review after checkout · [phone](sovereign-05/catalogue/checkout-review-390.jpg) · [desktop](sovereign-05/catalogue/checkout-review-1440.jpg).

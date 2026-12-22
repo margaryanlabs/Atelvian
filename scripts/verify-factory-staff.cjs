@@ -748,6 +748,67 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
    assert.match(await daily.innerText('#daily'),/No orders placed/);
    console.log('PASS · day boundaries, two currencies, management scope, daily queue pages and empty dates');
    await daily.close();
+   // A second reservation in a previously inspected room. The guest's
+   // access window has ended while the desk still has two decisions to make.
+   sql(`do $$ declare r atl_private.rooms%rowtype; b uuid; sid uuid;
+     today date:=(now() at time zone 'Asia/Tbilisi')::date;
+    begin
+     update atl_private.rooms set readiness='occupied',version=version+1
+      where id='${departure.id}' and readiness='ready' returning * into strict r;
+     insert into atl_private.reservations(org_id,property_id,room_type_id,arrival,departure,guests,currency,total,quote,status)
+      values(r.org_id,r.property_id,r.room_type_id,today-2,today-1,1,'GEL',12000,'{}','confirmed') returning id into b;
+     insert into atl_private.room_nights(org_id,property_id,room_type_id,room_id,reservation_id,night)
+      values(r.org_id,r.property_id,r.room_type_id,r.id,b,today-2);
+     insert into atl_private.stays(org_id,property_id,room_id,reservation_id,ends_at,checked_in_at)
+      values(r.org_id,r.property_id,r.id,b,now()-interval '1 day',now()-interval '2 days') returning id into sid;
+     insert into atl_private.service_orders
+      (org_id,property_id,stay_id,service_id,request_key,quantity,unit_price,currency,status,service_name,created_at,version)
+     select r.org_id,r.property_id,sid,o.service_id,'departure-'||n,1,1250,'GEL',
+      case when n=1 then 'requested' else 'accepted' end,
+      case when n=1 then 'Tea selection' else 'Terrace breakfast' end,now()-interval '36 hours',n
+     from (select service_id from atl_private.service_orders where stay_id='${stayId}' limit 1) o
+      cross join generate_series(1,2) n;
+    end $$`);
+   const review=(await read()).stay;
+   assert.deepEqual(review.orders,{requested:1,accepted:1,resolved:0});
+   const address=services+'?reservation='+review.bookingId;
+   await front.goto(rooms);
+   await front.locator('#room-'+departure.id+' .departure-review a').click();
+   await front.waitForURL(address);
+   assert.match(await front.innerText('main'),/Departure review/);
+   assert.doesNotMatch(await front.innerText('main'),/Test delivery|Room 303|Accept order|Catalogue/);
+   assert.equal(await front.locator('#orders article').count(),2);
+   assert.equal((await worker.page.request.get(address)).status(),403);
+   assert.equal((await other.page.request.get(address)).status(),403);
+   assert.equal((await front.request.get(services+'?reservation='+stayId)).status(),403);
+   assert.equal((await front.request.get(address+'&day=today')).status(),400);
+   assert.equal((await guest.request.get(menu+'&reservation='+review.bookingId)).status(),400);
+   const declineForm=front.locator('form:has(input[value="declined"])');
+   await declineForm.locator('[name=confirm]').check();
+   const closeForm=await declineForm.evaluate(el=>Object.fromEntries(new FormData(el)));
+   const postReview=patch=>front.request.post(address,{headers:{Origin:origin},maxRedirects:0,form:{...closeForm,...patch}});
+   assert.equal((await postReview({orderId:queue.orders[2].id})).status(),409);
+   assert.equal((await postReview({status:'accepted'})).status(),409);
+   assert.equal((await postReview({csrf:'bad'})).status(),403);
+   await front.goto(rooms);
+   await apply(front,'checkout');
+   await front.waitForURL(address);
+   assert.equal((await read()).status,'dirty');
+   assert.match(await front.innerText('main'),/Checked out/);
+   await viewport(front,process.env.DEPARTURE_QA,'.desk nav').capture('checkout-review');
+   await decide('declined');
+   await front.waitForURL(address);
+   assert.equal((await postReview({})).status(),409);
+   await front.locator('a[href$="queue=accepted"]').click();
+   await decide('fulfilled');
+   await front.waitForURL(address+'&queue=accepted');
+   await front.locator('a[href$="queue=resolved"]').click();
+   assert.equal(await front.locator('#orders article').count(),2);
+   assert.equal(await action(front,'decide').count(),0);
+   assert.match(await front.innerText('#orders'),/Terrace breakfast/);
+   assert.doesNotMatch(await front.innerText('main'),/Test delivery|Room 303/);
+   assert.deepEqual((await history('open')).counts.open,final==='cancelled'?11:12);
+   console.log('PASS · departure review, isolated orders, expired access, checkout, stale replay and prior fulfillment');
    console.log('PASS · 517 orders, oldest open work, second page, owner totals, staff filtering and fulfillment');
   }
   await application.revokeSession(alternate.session.token);
