@@ -86,3 +86,26 @@ test('deadline report links only supplied matches, without looking up the rest o
  assert.doesNotMatch(html,/example.invalid|Extend trial|Suspend trial|name="operation"/);
  assert.equal(calls.filter(x=>x==='founder.deadlines.v1').length,1);
 });
+
+test('inactive terms limit plan links to supplied matches and reject inconsistent reports',async()=>{
+ const other=randomUUID(),unused=randomUUID(),at=new Date(now).toISOString();
+ const entry={position:2,state:'trial',expires:at,hotel:unused,evidence:'Hidden'};
+ const run=(patch={},command=true)=>settingsRequest({command,platform:true,params:new URLSearchParams('deadlines=inactive'),
+  csrf:'test',form:{csrf:'test',properties:other+'\n'+id},res:{setHeader(){}},isId:x=>[other,id].includes(x),
+  call:async(action,p,input)=>{
+   if(action==='founder.settings_access')return true;
+   assert.equal(action,'founder.inactive.v1');
+   assert.equal(p,null);
+   assert.deepEqual(input,{properties:[other,id]});
+   return {at,trial:1,active:0,suspended:2,matches:[entry],...patch};
+  },send:(status,html)=>html,failure:code=>code});
+ const html=await run();
+ assert.match(html,/Expired trial/);
+ assert.ok(html.includes('href="/studio/platform?hotel='+id+'"'));
+ assert.ok(!html.includes('hotel='+other)&&!html.includes(unused));
+ assert.doesNotMatch(html,/Hidden|name="operation"|name="plan"/);
+ for(const patch of [{trial:0},{active:-1},{trial:2,matches:[entry,entry]},
+  {matches:[{...entry,position:3}]},{matches:[{...entry,state:'preview'}]},
+  {matches:[{...entry,expires:new Date(now+1).toISOString()}]}])assert.equal(await run(patch),403);
+ assert.equal(await run({},false),400);
+});

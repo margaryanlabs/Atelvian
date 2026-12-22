@@ -74,9 +74,12 @@ test('deadline checks require both opt-ins and accept only bounded, distinct own
  const options={identityPool:pool(),foundationPool:pool(),operationsPool:pool(),commercialPool:pool(),commercialMode:true};
  for(const flags of [{settingsEnabled:true},{inboxEnabled:true},{}]){
   const app=createPersistentApplication({...options,...flags});
-  await assert.rejects(app.execute('session',{action:'founder.deadlines.v1',input:{properties:[]}}),/Access denied/);
+  for(const action of ['founder.deadlines.v1','founder.inactive.v1'])
+   await assert.rejects(app.execute('session',{action,input:{properties:[]}}),/Access denied/);
  }
- const read=createCommercialBridge(pool()).deadlines;
+ const {deadlines:read,inactive}=createCommercialBridge(pool());
+ assert.throws(()=>inactive({},null,{properties:[],status:'active'}),/Invalid/);
+ assert.match(renderCommand({at,terms,requests},true),/platform\?deadlines=inactive/);
  const property='aaaaaaaa-1111-2222-3333-444444444444';
  for(const input of [{},{properties:null},{properties:[null]},{properties:['*']},{properties:[property,property.toUpperCase()]},
   {properties:Array(21).fill(property)},{properties:[],until:at}])assert.throws(()=>read({},null,input),/Invalid|Duplicate|Access denied/);

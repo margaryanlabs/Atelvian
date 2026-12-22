@@ -158,3 +158,7 @@ Open a named stage in Founder Command or a filtered inbox. Choose Review, then f
 Return using the list name above Request history. The inbox rereads the current count, then opens the original page or the last available page. A withdrawal returns directly to that list. Links carry a fixed list name and page number only as navigation context. The commercial executor receives the original decision fields. Cross-address comparisons use their own separate read-only navigation.
 
 Synthetic [phone](sovereign-22/continuity/proposal-390.jpg) and [desktop](sovereign-22/continuity/proposal-1440.jpg) examples. Use the inbox and command pilots for isolated regression. Revert the views, form destinations and browser checks together to restore the previous navigation. No schema change.
+
+## Inactive plan review
+
+Use [MERIDIAN inactive terms](MERIDIAN.md#review-inactive-terms) to check supplied owner records against expired and suspended terms without opening a property directory.
