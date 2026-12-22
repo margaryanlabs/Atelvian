@@ -10,3 +10,11 @@ The private UNITY card combines room, privacy, service status and [approved answ
 The QR in Guest answers encodes only the configured HTTPS origin and /stay. For URLs beyond the existing 53-byte encoder limit, use the displayed address. A scan requires a pre-authorized device. The web app manifest also opens /stay without identity parameters. The card requires connectivity and a current guest session. No offline storage of private responses. Native installation, physical scan, first-device reception pairing and provider acceptance remain open. No new public session issuance, push, billing or external communication.
 
 Synthetic [card](sovereign-05/hospitality/guest-card-1440.jpg) · [mobile card](sovereign-05/hospitality/guest-card-390.jpg) · [service progress](sovereign-05/hospitality/guest-progress-390.jpg).
+
+## Personal · optional settings for the current stay
+
+The private reception pilot reuses the stay preference functions in migration 011. Personal asks for explicit consent before enabling language and housekeeping preferences. Consent alone does not save a choice. Anyone with access to the same stay can see, edit or withdraw the settings. This is separate from Do not disturb. No free text, sensitive health fields, cross-stay profile or marketing subscription is requested.
+
+The saved language sets the default for Concierge answers in English, Russian, Georgian or Armenian. Selecting a language for one question overrides that default for the question only. A missing translation still goes to reception. Care marks visits starting from 06:00 to before noon or from noon to before 18:00 in the hotel timezone. These are suggestion bands only. All existing times remain selectable in chronological order. No staff instruction, booking or room entry is created by saving a preference.
+
+Delete preferences withdraws consent and removes all settings for the stay. The checkout trigger also removes them. Session expiry or access revocation prevents further access. For an expired stay without recorded checkout, a separate retention process remains necessary. Review privacy language and retention before activation. If reverting the UI, preserve a withdrawal path for consent already granted.

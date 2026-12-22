@@ -1,3 +1,30 @@
+## ALPHA · Accelerated commercial execution · [Draft #96](https://github.com/margaryanlabs/Atelvian/pull/96)
+
+SOV-12 / 24A · Personal preferences · feature/sovereign-stay-preferences · implementation 9da5b48e3d8acc584b4ed6d8c200437fd2330ae8. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.
+
+Opt-in Concierge default language and hotel-time suggestions, no automatic selection, DND unchanged. Confirmed deletion and checkout purge use migration 011. The pilot shares preferences within a single stay. See GUEST_EXPERIENCE.md for expiry and rollback limits.
+
+Evidence on Node 24.22.3 · 10 focused, verify:release 819/819 including 456 modules and 65 SQL sources. Chromium TLS --hospitality-pilot passed including 12 Personal sizes and an explicit language override. Offline forms stayed local without queuing. Disposable PostgreSQL 16 passed 36 migrations and 29 fixtures including a separate rerun for two-stay consent isolation and checkout deletion. Private candidate. External gates remain open for shared review, hosted CI, operator approval, devices, providers and real data. No merge, deployment, delivery or SOMI changes.
+
+Next · Return to SOV-05 / 11 / 22. Compare approved GENESIS services with the active Hotel Command catalogue and prices in private owner review. Flag ambiguous or missing offers. Never auto-publish, infer equivalence across languages or change existing orders.
+
+### Resume the private candidate after #96
+
+Always verify GitHub heads, open and closed reviews and workstream claims first. The following stack extends the prior #90 checkpoint 89c4e0d831d67151f7b7fe3d3395e02bd4808e85. Each branch includes its predecessor. Entries below this handoff describe earlier states. Preserve every original plan, variant, ID and pending acceptance criterion.
+
+| Draft | Code | Checkpoint | Local suite | Journey |
+| --- | --- | --- | --- | --- |
+| #91 | 597c7b3 | ad07f55 | 806/806 | Request and confirm housekeeping visits |
+| #92 | 38071b2 | a194d24 | 807/807 | Owner review of operational readiness |
+| #93 | 8443200 | 41c3f5e | 809/809 | AURORA and HORIZON evidence and editing links |
+| #94 | 8987de4 | ee53bf5 | 813/813 | Catalogue, verified orders and desk decisions |
+| #95 | 0b183de | 5171cb5 | 815/815 | Read individual order updates in PULSE |
+| #96 | 9da5b48 | #96 head | 819/819 | Opt in, personalize and erase stay settings |
+
+**Reproduce locally** with Node 24, the existing locked dependencies and Chromium. Run npm run verify:release and node scripts/verify-stay-offline.cjs. For an isolated local Docker engine with the reviewed postgres:16 image only, set ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE for node scripts/verify-guest-pulse.mjs and node scripts/verify-factory-postgres.cjs --hospitality-pilot. Use --handoff-pilot and --information-pilot separately for the owner launch paths. Never supply a live database.
+
+**External blockers.** No GitHub checks were reported on #91–96 at inspection. Recheck runner status independently. Review 034–036, role separation, commercial module enforcement, event retention and backup recovery with the shared-core owner. Confirm operating hours, staff coverage, approved menus and privacy notices with the operator. Test real devices, domains, identity and provider permissions separately. No public release, payment, external notification, merge, production change or separate SOMI work.
+
 ## ALPHA · Accelerated commercial execution · [Draft #95](https://github.com/margaryanlabs/Atelvian/pull/95)
 
 SOV-12 / 13 / 24A · PULSE order notices · feature/sovereign-order-pulse · implementation 0b183dea3ad4f0cfa05e1a0cb47f787f578761e3. The following documentation commit is the checkpoint. Verify the PR head before branching. No concurrent claim.
