@@ -126,8 +126,10 @@ function onboarding(v,url){
 function serviceSummary(review){
  if(!review)return 'Review unavailable. Check the current profile and service catalogue.';
  if(review.limited)return 'More than 500 catalogue entries. A complete comparison is unavailable.';
+ const missing=review.untranslated?' '+review.untranslated+' services lack approval in the primary language.':'';
+ if(!review.rows.length&&missing)return missing.trim();
  if(!review.rows.length)return 'No approved services in this language or active offers to compare.';
- return review.differences+' of '+review.rows.length+' service groups need review.';
+ return review.differences+' of '+review.rows.length+' service groups need review.'+missing;
 }
 
 function serviceReview(v,team){

@@ -51,7 +51,8 @@ export async function publishingRequest({id,call,actor,teamEnabled=false,accessE
   if(form)return invalid();
   const stamp=v.stamp;
   try{
-   const review=await launchReview(v,profiles,call);
+   const servicePilot=accessEnabled&&teamEnabled&&store.reservationDesk?.(id)===true;
+   const review=await launchReview(v,profiles,call,servicePilot);
    // A second check catches changes while commercial evidence was loading.
    v=await store.inspect(id,authorize);
    if(v.stamp!==stamp||v.version!==Number(params.get('version'))||review.preview&&!v.release)return closed();

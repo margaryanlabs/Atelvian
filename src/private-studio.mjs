@@ -439,7 +439,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
       res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
       if(v.view==='overview'&&v.profileActive){
        try{
-        v.onboarding=await ownerOnboarding(hotel,draft,profile,factoryProfiles,call,v.reconciliation);
+        v.onboarding=await ownerOnboarding(hotel,draft,profile,factoryProfiles,call,v.reconciliation,v.catalogue);
        }catch{
         // Stale profile or unavailable billing must never imply approval.
         v.onboarding=null;

@@ -1,5 +1,5 @@
 // Owner-only review for the current staged edition. No publication side effects.
-import {compareInventory} from './factory-inventory.mjs';
+import {compareInventory,compareServices} from './factory-inventory.mjs';
 import {auditSEO,searchPage} from './growth.mjs';
 import {hotelSchema} from './horizon.mjs';
 import {inspectHotelArtifacts} from './growth-observatory.mjs';
@@ -45,7 +45,7 @@ export function discoveryPreview(v){
 
 // Operational evidence is independent of approval to stage a website.
 // Only aggregate data is projected into the launch screen.
-export function operationalReview(hotel,profile,snapshot){
+export function operationalReview(hotel,profile,snapshot,withServices=false){
  const {id,dna}=hotel;
  const {rooms,staffing,pulse,inventory}=snapshot??{};
  if(!id||profile?.state!=='active'||profile.propertyId!==id||snapshot?.propertyId!==id||
@@ -58,11 +58,22 @@ export function operationalReview(hotel,profile,snapshot){
   inventory.reduce((sum,r)=>sum+r.count,0)!==total)return null;
  const groups=compareInventory(profile,inventory,dna.currency);
  const differences=groups.filter(r=>r.issues.length).length;
- return {at:Date.parse(pulse.asOf),registered:total,declared:dna.roomCount,inspection,dirty,housekeeping,maintenance,
+ const services=withServices?serviceCoverage(compareServices(profile,snapshot.catalogue,dna.locale,dna.currency)):undefined;
+ return {...(withServices?{services}:{}),at:Date.parse(pulse.asOf),registered:total,declared:dna.roomCount,inspection,dirty,housekeeping,maintenance,
   compared:groups.length,differences,aligned:total===dna.roomCount&&groups.length>0&&!differences};
 }
 
-export async function launchReview(v,profiles,call){
+// No catalogue names, prices or order details in the launch summary.
+function serviceCoverage(review){
+ if(!review||review.limited)return null;
+ const {rows,untranslated,differences}=review;
+ const count=issue=>rows.filter(r=>r.issue===issue).length;
+ return {groups:rows.length,differences,untranslated,missing:count('Missing at the desk'),
+  hidden:count('Hidden at the desk'),ambiguous:count('Ambiguous name'),
+  outside:count('No approval in this language'),prices:count('Price differs')+count('Currency differs')};
+}
+
+export async function launchReview(v,profiles,call,servicePilot=false){
  const preview=discoveryPreview(v);
  if(!preview||v.ctx.informationOnly)return {preview};
  try{
@@ -71,7 +82,8 @@ export async function launchReview(v,profiles,call){
   const evidence=activationEvidence(brief,record,now);
   let operations;
   if(brief.plan.features.includes('operations')){
-   try{operations=operationalReview(hotel,profile,await call('owner.snapshot',hotel.id))}
+   const services=servicePilot&&brief.plan.eligible&&brief.plan.features.includes('commerce');
+   try{operations=operationalReview(hotel,profile,await call('owner.snapshot',hotel.id,{services}),services)}
    catch{operations=null}
   }
   return {preview,operations,plan:brief.plan.state,checks:[...brief.checks,...evidence.rows],
