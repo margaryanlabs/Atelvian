@@ -43,6 +43,8 @@ function overview(v,url,publishing,team,deskEnabled){
  ${r.total?list([['Ready',r.ready],['Occupied',r.occupied],['Awaiting inspection',r.inspection],['Needs cleaning',r.dirty]]):'<p>No registered rooms. Readiness is unavailable.</p>'}</section>
  <section><h2>Service pulse</h2><p>Property-wide tasks · Overdue tasks are included in open tasks.</p>
  ${list([['Open',s.open],['Overdue',s.overdue],['Completed',s.completed],['Cancelled',s.cancelled]])}</section></div>
+ ${v.catalogue!==undefined?`<section class="attention"><div><h2>Service catalogue</h2><p>${serviceSummary(v.catalogue)}</p></div>
+ ${link(url('property')+'#services','Compare services and prices')}</section>`:''}
  ${onboarding(v,url)}
  <div class="closing">${link(revenueURL(v.base,v.version),'Revenue Intelligence')}${link(url('property'),'Review website and guest guide')}${publishing?link(publishing,'Publishing'):''}${v.profileActive?link(activationURL(v.base,v.version),'Activation'):''}${link(v.base+'/report','Open owner report')}${link(proposalURL(v.base,v.version,{lang:v.locale==='ru'?'ru':'en'}),'Hotel proposal')}</div>`;
 }
@@ -55,7 +57,7 @@ function reservations(v,url){
  <nav class="filters" aria-label="Filter by status">${filters}</nav>${table}
  ${v.pages>1?`<nav class="pager" aria-label="Ledger pages">${v.page>1?link(page(v.page-1),'Previous'):''}<span>Page ${v.page} of ${v.pages}</span>${v.page<v.pages?link(page(v.page+1),'Next'):''}</nav>`:''}</section>`;
 }
-function property(v,publishing){
+function property(v,publishing,team){
  const pageURL=slug=>websiteURL(v.base,slug,v.version);
  return `<div class="columns digital"><section><h2>Website review</h2>
  <p>${v.reviewed} of ${v.content.length} pages reviewed for private use.</p>
@@ -65,6 +67,7 @@ function property(v,publishing){
  ${list([['Design collection',v.design],['Room categories',v.categories||'Not supplied'],['Contact methods',v.contacts||'Not supplied']])}
  ${v.profileActive?link(v.base+'/profile','Review hotel profile'):''}${link(guestURL(v.base,v.version,v.locale??'en'),'Open guest guide')}</section></div>
  ${inventoryReview(v)}
+ ${serviceReview(v,team)}
  <div class="closing">${link(qualityURL(v.base,v.version),'Quality review')}${publishing?link(publishing,'Publishing'):''}${v.profileActive?link(activationURL(v.base,v.version),'Activation'):''}${link(v.base+'/report','Open owner report')}${link(v.base,'Return to editor')}</div>`;
 }
 
@@ -83,7 +86,7 @@ export function renderOwnerBrief(v,profile,publishing=null,team=null,deskEnabled
  <main id="brief"><div class="headline${image?' illustrated':''}"><div>
  <p class="eyebrow">${v.view==='overview'?'Owner overview':e(v.name)} · ${e(v.city)}</p>
  <h1>${e(heading)}</h1><p class="clock">As of ${e(v.asOf)} · ${e(v.zone)}</p></div>${image}</div>
- ${v.view==='reservations'?reservations(v,url):v.view==='property'?property(v,publishing):overview(v,url,publishing,team,deskEnabled)}</main>
+ ${v.view==='reservations'?reservations(v,url):v.view==='property'?property(v,publishing,team):overview(v,url,publishing,team,deskEnabled)}</main>
  <footer><span>${e(v.name)}</span><small>Private workspace · Read only</small></footer></body></html>`;
 }
 
@@ -118,4 +121,24 @@ function onboarding(v,url){
  ${v.reconciliation.some(row=>row.issues.length)||!v.reconciliation.length?link(url('property'),'Compare registered rooms'):''}
  ${link(qualityURL(v.base,v.version,'evidence'),'Check quality evidence')}
  ${link(activationURL(v.base,v.version),'Review activation')}</section></div>`;
+}
+
+function serviceSummary(review){
+ if(!review)return 'Review unavailable. Check the current profile and service catalogue.';
+ if(review.limited)return 'More than 500 catalogue entries. A complete comparison is unavailable.';
+ if(!review.rows.length)return 'No approved services in this language or active offers to compare.';
+ return review.differences+' of '+review.rows.length+' service groups need review.';
+}
+
+function serviceReview(v,team){
+ const review=v.catalogue;
+ if(review===undefined)return '';
+ const prices=rows=>rows.map(r=>r.name+' · '+ownerMoney(r.price,r.currency)).join(' / ')||'None';
+ return `<section id="services" class="shift"><p class="eyebrow">GENESIS · Hotel Command</p>
+ <h2>Service catalogue</h2><p>${serviceSummary(review)}</p>
+ <p>Compare approved ${e(v.locale.toUpperCase())} names and reference prices with desk offers. Check translations, portions and terms with the hotel. This review changes no prices or orders.</p>
+ <nav aria-label="Service catalogue">${v.profileActive?link(v.base+'/profile','Review approved services'):''}
+ ${team?link(team+'/services#catalog','Open desk catalogue'):''}</nav>
+ ${(review?.rows??[]).map(r=>`<details${r.issue?' open':''}><summary>${e(r.name)} · ${e(r.issue??'Name and price match')}</summary>
+ ${list([['Approved',prices(r.approved)],['Offered',prices(r.offers)],...(r.hidden.length?[['Hidden',prices(r.hidden)]]:[])])}</details>`).join('')}</section>`;
 }

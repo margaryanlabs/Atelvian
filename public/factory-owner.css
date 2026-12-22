@@ -77,3 +77,7 @@
 .owner .shift nav{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 2rem}
 .owner .shift .destination{display:inline-flex;align-items:center;min-height:48px;max-width:100%}
 .owner .shift p{max-width:80ch}
+.owner #services{scroll-margin-block:2rem;overflow-wrap:anywhere}
+.owner #services details{border-top:1px solid currentColor;margin-top:.75rem}
+.owner #services summary{min-height:48px;line-height:1.55;cursor:pointer;padding-block:.9rem}
+.owner #services .register{margin-block:0 1.25rem}

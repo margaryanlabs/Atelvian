@@ -74,6 +74,31 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  }
  await require('./factory-viewport.cjs')(page,process.env.HANDOFF_QA,'.mast nav').capture('launch');
  console.log('PASS · owner launch review, authorized scope and search preview · 12 sizes');
+ const review=url+'/owner?version='+draft.version+'&view=property';
+ const checkPage=await page.context().newPage();
+ if(process.argv[2]==='--handoff-pilot'){
+  const item=await access('commerce.service',{name:'Breakfast for two',category:'dining',unitPrice:6199});
+  await checkPage.goto(review);
+  const body=await checkPage.innerText('#services');
+  assert.match(body,/Price differs/);
+  assert.match(body,/GEL 62.00/);
+  assert.match(body,/GEL 61.99/);
+  assert.ok(!(await checkPage.content()).includes(item.id));
+  for(const person of [manager,other])assert.equal((await person.page.request.get(review)).status(),403);
+  await require('./factory-viewport.cjs')(checkPage,process.env.HANDOFF_QA,'.mast nav').capture('service-comparison');
+  await checkPage.locator('#services a[href*="/team/"]').click();
+  await checkPage.waitForURL(origin+'/team/'+property.id+'/services#catalog');
+  await access('commerce.active',{serviceId:item.id,version:item.version,active:false});
+  await checkPage.goto(review);
+  assert.match(await checkPage.innerText('#services'),/Hidden at the desk/);
+  console.log('PASS · owner service price mismatch, desk navigation, hidden offer, foreign denial and 12 sizes');
+ }else if(process.argv[2]==='--information-pilot'){
+  assert.equal((await checkPage.goto(review)).status(),200);
+  assert.equal(await checkPage.locator('#services').count(),0);
+  assert.equal((await checkPage.request.get(origin+'/team/'+property.id+'/services')).status(),403);
+ }
+ await checkPage.close();
+
  await page.goto(path);
  if(process.argv[2]==='--information-pilot'){
   return await require('./verify-information.cjs')({page,path,origin,other,manager,founder,fixture,application,session});

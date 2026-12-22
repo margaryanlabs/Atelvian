@@ -109,3 +109,38 @@ export function compareInventory(profile,types,currency){
   return {approved,registered,issues};
  });
 }
+
+// Operational names have no language tag. Compare one approved language only.
+// The desk displays 500 entries. Never present a truncated comparison as complete.
+export function compareServices(profile,items,locale,currency){
+ if(profile?.state!=='active'||!Array.isArray(profile.stay)||!Array.isArray(items))return null;
+ if(items.length>500)return {limited:true};
+ const groups=new Map();
+ function group(name){
+  const key=normalized(name);
+  if(!groups.has(key))groups.set(key,{name,approved:[],offers:[],hidden:[]});
+  return groups.get(key);
+ }
+ for(const s of profile.stay){
+  if(!/^service-\d+$/.test(s.key)||s.lang!==locale)continue;
+  if(!s.title?.trim()||!Number.isSafeInteger(s.price)||s.price<0||!Number.isSafeInteger(s.price*100))return null;
+  group(s.title).approved.push({name:s.title,price:s.price*100,currency:s.currency??currency});
+ }
+ for(const item of items){
+  if(!item.name?.trim()||typeof item.active!=='boolean'||!Number.isSafeInteger(item.price)||item.price<0)return null;
+  group(item.name)[item.active?'offers':'hidden'].push({name:item.name,price:item.price,currency});
+ }
+ const rows=[];
+ for(const {name,approved,offers,hidden} of groups.values()){
+  if(!approved.length&&!offers.length)continue;
+  let issue=null;
+  if(approved.length>1||offers.length>1)issue='Ambiguous name';
+  else if(!approved.length)issue='No approval in this language';
+  else if(!offers.length)issue=hidden.length?'Hidden at the desk':'Missing at the desk';
+  else if(approved[0].currency!==currency)issue='Currency differs';
+  else if(approved[0].price!==offers[0].price)issue='Price differs';
+  rows.push({name,approved,offers,hidden,issue});
+ }
+ rows.sort((a,b)=>Number(!!b.issue)-Number(!!a.issue));
+ return {rows,locale,differences:rows.filter(r=>r.issue).length};
+}

@@ -433,7 +433,8 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
       return send(200,renderGrowth({hotel,draft,profile,view:v.view,history,evidence:growthEvidence?.(p)}));
      }
      if(project[2]?.toLowerCase()==='/owner'){
-      const v=ownerBrief(hotel,draft,profile,await call('owner.snapshot',p),params);
+      const services=accessEnabled&&teamEnabled===true&&factoryPublishing?.reservationDesk?.(p)===true&&params.get('view')!=='reservations';
+      const v=ownerBrief(hotel,draft,profile,await call('owner.snapshot',p,{services}),params);
       if(v.status!==200)return failure(v.status,v.message);
       res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
       if(v.view==='overview'&&v.profileActive){
