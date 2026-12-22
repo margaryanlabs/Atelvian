@@ -1,3 +1,17 @@
+## ALPHA · Accelerated commercial execution · [Draft #122](https://github.com/margaryanlabs/Atelvian/pull/122)
+
+SOV-05 / 08 / 22 · G12 / G21 · feature/sovereign-private-inquiry-reply-preview · implemented-private. Base cb81e93be0f4619304c49be697b956ac39485b49. Implementation de64bbddbd39f40465c3834a8df29a86003e55db. Use the following documentation commit as the checkpoint. Verify remote heads before continuing.
+
+A private fictional inquiry can recover from a room capacity mismatch. Owners see an approved category picture, qualifying options and a separate sample response in English or Russian. No delivery, live availability, payment or storage. Read the #106 / #107 branch incident in SOVEREIGN_P0_RESUME before integration.
+
+Changed paths · public/factory-publishing.css, scripts/verify-inquiry.cjs, src/factory-inquiry.mjs, test/factory-inquiry.test.mjs. See [GENESIS](GENESIS_PROFILES.md#inquiry-correction-and-reply-preview) for review evidence and rollback.
+
+Local evidence · Node 24.22.3 npm run verify:release 867/867. Node 22.24.0 passed 867/867 too. 38/38 focused. TLS Chromium --inquiry-pilot passed 60 inquiry viewport checks plus 12 launch checks. Disposable PostgreSQL 16 with 39 migrations and 30 fixtures. Site unchanged. Contact withdrawal, role loss and suspension denied access.
+
+External gates · GitHub Actions startup_failure with zero jobs for PR / push 51004590641 / 51004566712 on the implementation. Independent device and security review, operator timing, owner approval, verified identity, rights, domain and provider access remain open. Preserve outreach exclusions. No merge, force push, production action, delivery, payment or SOMI change.
+
+Next · SOV-05 / 22 · Review owner proposal handoff from the private hotel workspace, preserving the approved version and withdrawal checks. Keep real prospect outreach and provider authorization separate. Check the exact proposed branch name against all remote refs. Use high reasoning for rights and tenant access.
+
 ## ALPHA · Accelerated commercial execution · [Draft #121](https://github.com/margaryanlabs/Atelvian/pull/121)
 
 SOV-24 / 24A / 26 · G15 / G23 · feature/sovereign-hospitality-restore-gate · implemented-private. Base f93b28605043cf873e75c3d77ad8319816855964. Implementation 76c97e401b44ccb7fdb52c57eb2a3e076c3d72af. Use the following documentation commit as the checkpoint. Verify remote heads before continuing.
@@ -164,7 +178,8 @@ Use each draft's base branch. The later drafts depend on earlier work. Compare t
 | #118 | 005755abbb3e6c2aae3b58956fb0a4fa9b2112db | [Desk quotes](RESERVATIONS.md#reception-quote-review) | 862 | 51001677475 / 51001652321 on da0f8e8 |
 | #119 | 137d967bc8d56f2150eeecdda40363fe1caa6790 | [Nightly rates](RESERVATIONS.md#nightly-rate-windows) | 864 | 51002411161 / 51002377452 on b0a0d09 |
 | #120 | f93b28605043cf873e75c3d77ad8319816855964 | [Inactive terms](MERIDIAN.md#review-inactive-terms) | 865 | 51003070764 / 51002930523 / 51003044073 / 51002922182 on 0ae5d4a |
-| #121 | See this draft's documentation commit | [Hospitality recovery](RECOVERY.md#hospitality-recovery-rehearsal) | 865 | 51003760943 / 51003722109 on 76c97e4 |
+| #121 | cb81e93be0f4619304c49be697b956ac39485b49 | [Hospitality recovery](RECOVERY.md#hospitality-recovery-rehearsal) | 865 | 51003760943 / 51003722109 on 76c97e4 |
+| #122 | See this draft's documentation commit | [Inquiry correction](GENESIS_PROFILES.md#inquiry-correction-and-reply-preview) | 867 | 51004590641 / 51004566712 on de64bbd |
 
 ### External blockers and evidence limits
 

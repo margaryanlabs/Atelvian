@@ -490,3 +490,13 @@ When the website observations pass, an authorized owner with publishing enabled 
 ## Category photographs in the Design Library
 
 The current approved inventory indexes each room photo against its own category. The media reader checks inventory approval for category-only files and always checks the original photo grant and bytes. Existing independent image uses such as an approved cover retain their own scope. Review the selected room image in intake. Pending uploads do not substitute for reviewed profile files. Updating the effective profile projection can invalidate previous quality evidence, including for earlier designs. Review and stage again as necessary. See [room editions and recovery](ARCHITECT.md#room-and-gallery-editions).
+
+## Inquiry correction and reply preview
+
+In the allowlisted private rehearsal, select a room too small for the party. If another approved category fits, the form retains valid dates, party size, fictional address and escaped notes. Choose a new category and confirm the fictional input again. A malformed submission or an unapproved address does not receive the retained fields.
+
+Review the eligible category or all suitable options for the requested party. The photograph follows the approved category, including after a correction. Missing photo rights suppress the image. The published nightly amount is reference information. It does not establish availability or the rate for the selected dates. The English or Russian sample response includes the dates, party size and room preference. It omits the test address, private notes and prices.
+
+The response remains in the private page. No storage, contact, payment, hold, publication or reservation occurs. The information-only exclusion, approval review, owner session, scope and entitlement checks remain in place. To disable, remove the fictional property from inquiryRehearsals. Revert the rehearsal view and its scoped styles together if needed.
+
+[Capacity correction](sovereign-05/publishing/inquiry-retry-390.jpg) · [Reply on mobile](sovereign-05/publishing/result-en-390.jpg) · [Desktop](sovereign-05/publishing/result-en-1440.jpg) · Synthetic owner review.
