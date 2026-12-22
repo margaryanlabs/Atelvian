@@ -49,3 +49,44 @@ test('a changed private file aborts before the transaction acquires locks',async
  const execute=handoffBridge(()=>assert.fail(),x=>x);
  await assert.rejects(execute({},id,{action:'link'},state,async()=>false),/Review expired/);
 });
+
+import {proposalDecision} from '../src/presentation-handoff.mjs';
+import {renderProposal} from '../src/factory-proposal-view.mjs';
+
+test('the owner signs only the server edition and cannot replay a different price or term',()=>{
+ const form={action:'approve',confirm:'yes',sequence:'1',stamp:state.scope,csrf:'secret'};
+ assert.deepEqual(proposalDecision(form,state),{action:'approve',sequence:1});
+ for(const change of [{stamp:'old'},{months:'24'},{monthly:0},{action:'link'},{sequence:'0'},{confirm:'no'}])
+  assert.equal(proposalDecision({...form,...change},state),null);
+ assert.equal(proposalDecision(form,null),null);
+ const withdrawal={action:'withdraw',confirm:'yes',sequence:'1',csrf:'secret'};
+ assert.deepEqual(proposalDecision(withdrawal,null),{action:'withdraw',sequence:1});
+ assert.equal(proposalDecision({...withdrawal,stamp:state.scope},state),null);
+ assert.equal(state.edition.offer.total,78);
+ assert.doesNotMatch(JSON.stringify(state.edition),/private@example|issued|mailbox|quality|actor/);
+});
+test('owner review displays one localized edition and a distinct withdrawal action',()=>{
+ const r={action:'/studio',path:'/studio',sequence:1,stamp:state.scope,deadline:expires,csrf:'key'};
+ for(const lang of ['en','ru']){
+  const document={...state.edition,lang,zone:'Asia/Tbilisi'};
+  const html=renderProposal(document,null,r);
+  assert.match(html,lang==='ru'?/Согласовать предложение/:/Approve proposal/);
+  assert.match(html,/name="action" value="approve"/);
+  assert.doesNotMatch(html,/name="monthly"|view=plans|private@example|name="months"/);
+  const receipt=renderProposal(document,null,{...r,approved:new Date(now).toISOString()});
+  assert.match(receipt,lang==='ru'?/Отозвать согласование/:/Withdraw approval/);
+  assert.doesNotMatch(receipt,/name="stamp"|value="approve"/);
+ }
+});
+test('proposal recheck precedes the site and plan locks, withdrawal needs no live grant',async()=>{
+ const run=handoffBridge((actor,sql,args,locks)=>({sql,args,locks}),p=>p);
+ const approval={action:'approve',sequence:1};
+ await assert.rejects(run({},id,approval,state,async()=>false),/expired/);
+ const approved=await run({},id,approval,state,async()=>true);
+ assert.match(approved.sql,/owner_proposal/);
+ assert.equal(approved.args[6],state.edition);
+ assert.deepEqual(approved.args.slice(-3),[8,1,0]);
+ assert.ok(approved.locks);
+ const withdrawn=await run({},id,{action:'withdraw',sequence:1},null);
+ assert.deepEqual(withdrawn.args,[id,'withdraw',1,null,null,null,null]);
+});

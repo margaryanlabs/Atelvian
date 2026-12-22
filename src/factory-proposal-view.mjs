@@ -61,14 +61,32 @@ function offerBody(v,{t,money,months}){
  <p>${e(v.zone)} · ${t('Access dates do not set the contract term.','Срок доступа не определяет срок договора.')}</p></section>`;
 }
 
-export function renderProposal(v,profile){
+function approvalPanel(v,review,t,money){
+ const {path,action,csrf,sequence,stamp,approved,deadline}=review;
+ const date=n=>e(new Intl.DateTimeFormat(v.lang==='ru'?'ru-RU':'en-GB',{timeZone:v.zone,dateStyle:'medium',timeStyle:'medium'}).format(new Date(n)));
+ return `<section class="review-links approval" id="approval" tabindex="-1"><div>
+ <p class="eyebrow">${t('Owner decision','Решение владельца')} · V${v.version} / ${sequence}</p>
+ <h2>${approved?t('Proposal approved','Предложение согласовано'):t('Review this edition','Согласование условий')}</h2>
+ <p>${approved?date(approved)+' · '+e(v.zone):t('Review by ','Срок согласования до ')+date(deadline)+' · '+e(v.zone)}</p>
+ <p>${t('Approval saves these terms for onboarding. It does not sign a contract, activate a plan or authorize payment or contact.','Условия сохранятся для подготовки подключения. Согласование не заключает договор, не подключает тариф и не разрешает оплату или рассылку.')}</p>
+ ${link(path,t('Return to publishing','Вернуться к публикации'))}</div>
+ <form method="post" action="${e(action)}">
+ ${hidden('csrf',csrf)}${hidden('sequence',sequence)}${hidden('action',approved?'withdraw':'approve')}${approved?'':hidden('stamp',stamp)}
+ <label><input type="checkbox" required name="confirm" value="yes"><span>${approved?
+ t('Withdraw approval permanently for this edition. The original record will be kept.','Отзываю согласование этой версии без возможности восстановления. Запись останется в истории.'):
+ t('I approve the scope and terms above. Estimate for 12 months','Согласую состав услуг и условия выше. Расчёт на 12 месяцев')+' · '+money(v.offer.total)}</span></label>
+ <button>${approved?t('Withdraw approval','Отозвать согласование'):t('Approve proposal','Согласовать предложение')}</button>
+ </form></section>`;
+}
+
+export function renderProposal(v,profile,review=null){
  const ru=v.lang==='ru',t=(en,russian)=>ru?russian:en;
  const currency=v.catalog?'USD':v.offer?.currency;
  const money=n=>e(currency+' '+n.toLocaleString(ru?'ru-RU':'en-US'));
  const url=patch=>proposalURL(v.base,v.version,{...v,...patch});
  const change=(patch,label,active,anchor='')=>`<a href="${e(url(patch))}${anchor}"${active?' aria-current="page"':''}>${label}</a>`;
  const title=t('Hotel proposal','Предложение для отеля'),compare=t('Public plans','Публичные тарифы');
- const months=`<nav class="periods" aria-label="${t('Estimate period in months','Период расчёта в месяцах')}">
+ const months=review?t('12-month estimate','Расчёт за 12 месяцев'):`<nav class="periods" aria-label="${t('Estimate period in months','Период расчёта в месяцах')}">
  <span>${t('Months','Месяцы')}</span>${terms.map(n=>change({months:n},n,n===v.months,v.catalog?'#comparison':'#investment')).join('')}</nav>`;
  const image=slotPhoto(profile,'hero')?profilePicture(profile,'hero'):'';
  const context={t,money,months};
@@ -82,15 +100,16 @@ export function renderProposal(v,profile){
  <body class="proposal ${e(v.collection)}"><a class="skip" href="#proposal">${t('Skip to proposal','К предложению')}</a>
  <div class="review"><a href="${e(owner)}">← ${t('Owner overview','Обзор отеля')}</a><span>${t('Private · Owner','Приватно · Владелец')} · V${v.version}</span></div>
  <header class="mast"><a class="identity" href="${e(v.base)}">ATELVIAN</a>
- <nav aria-label="${t('Commercial review','Коммерческие условия')}">${change({view:'proposal'},title,!v.catalog)}${change({view:'plans'},compare,!!v.catalog)}</nav>
- <nav class="languages" aria-label="${t('Language','Язык')}">${change({lang:'en'},'EN',!ru)}${change({lang:'ru'},'RU',ru)}</nav></header>
+ ${review?`<nav><a aria-current="page" href="#approval">${t('Owner decision','Решение владельца')} · ${v.lang.toUpperCase()}</a></nav>`:`<nav aria-label="${t('Commercial review','Коммерческие условия')}">${change({view:'proposal'},title,!v.catalog)}${change({view:'plans'},compare,!!v.catalog)}</nav>
+ <nav class="languages" aria-label="${t('Language','Язык')}">${change({lang:'en'},'EN',!ru)}${change({lang:'ru'},'RU',ru)}</nav>`}</header>
  <main id="proposal"><div class="folio${image?' illustrated':''}"><div>
  <p class="eyebrow">${v.catalog?t('Catalog comparison','Сравнение тарифов'):title} · ${e(v.city)}, ${e(v.country)}</p>
  <h1>${e(v.name)}</h1><p class="property-meta">${t('Rooms','Номера')} · ${v.rooms} · ${e(v.design)}</p>
  <h2>${heading}</h2><p class="passage">${copy}</p>
  ${!v.offer&&!v.catalog?link(url({view:'plans'}),t('Compare public plans','Сравнить публичные тарифы')):''}</div>${image}</div>
  ${v.catalog?plans(v,context):v.offer?offerBody(v,context):''}
- <section class="review-links"><div><h2>${t('Before you decide','Перед принятием решения')}</h2>
+ ${review?approvalPanel(v,review,t,money):''}
+ <section class="review-links"><div><h2>${review?t('Related reviews','Дополнительные проверки'):t('Before you decide','Перед принятием решения')}</h2>
  <p>${t('Review the saved website and test your own costs. This private document does not create a contract, collect payment or activate services.','Проверьте сохранённый сайт и рассчитайте собственные расходы. Просмотр предложения не влечёт заключения договора, списания средств или подключения услуг.')}</p></div>
  <div>${link(websiteURL(v.base,v.page,v.version),t('Preview hotel website','Открыть сайт отеля'))}
  ${v.offer&&profile?.state==='active'&&v.lang===v.activationLanguage?link(activationURL(v.base,v.version,true),t('Check price and modules','Проверить цену и модули')):''}
