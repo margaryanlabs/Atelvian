@@ -12,10 +12,11 @@ export function createSupabaseIdentity({createClient,url,publishableKey,origin}=
   const flow=()=>Object.fromEntries([...map].filter(([k,v])=>k==='atl-provider-code-verifier'&&typeof v==='string'&&v.length<=256));
   return {auth,flow};
  }
- async function verify(auth,result){
+ async function verify(auth,result,expectedEmail=null){
   if(result?.error||typeof result?.data?.session?.access_token!=='string')throw Error('Sign-in unavailable');
   const {data,error}=await auth.getUser(result.data.session.access_token),user=data?.user;
   if(error||!uuid.test(user?.id??'')||user.is_anonymous===true||!user.email_confirmed_at||typeof user.email!=='string')throw Error('Verified email required');
+  if(expectedEmail!==null&&user.email.trim().toLowerCase()!==expectedEmail)throw Error('Verified recovery identity required');
   return {userId:user.id};
  }
  async function password(email,password,register=false){
@@ -39,5 +40,31 @@ export function createSupabaseIdentity({createClient,url,publishableKey,origin}=
   const {auth}=client({'atl-provider-code-verifier':state['atl-provider-code-verifier']});
   return {actor:await verify(auth,await auth.exchangeCodeForSession(code))};
  }
- return Object.freeze({password,google,exchange});
+ // A recovery request has its own PKCE verifier and callback. A regular
+ // OAuth or signup callback never becomes a password-reset capability.
+ async function requestRecovery(email){
+  const {auth,flow}=client();
+  const r=await auth.resetPasswordForEmail(email,{redirectTo:origin+'/account/reset'});
+  if(r?.error)throw Error('Recovery unavailable');
+  const state=flow();
+  if(!state['atl-provider-code-verifier'])throw Error('Recovery unavailable');
+  return state;
+ }
+ async function completeRecovery(code,state,newPassword){
+  const verifier=state?.['atl-provider-code-verifier'];
+  if(state?.purpose!=='recovery'||typeof state.email!=='string'||typeof verifier!=='string'||!verifier||verifier.length>256||
+   typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code)||typeof newPassword!=='string'||newPassword.length<12||newPassword.length>128)throw Error('Recovery unavailable');
+  const {auth}=client({'atl-provider-code-verifier':verifier});
+  const result=await auth.exchangeCodeForSession(code);
+  const actor=await verify(auth,result,state.email);
+  // Supabase returns redirectType for PKCE password-recovery verifiers.
+  // Fail closed if the exchanged code is not explicitly a recovery code.
+  if(result.data.redirectType!=='PASSWORD_RECOVERY')throw Error('Recovery unavailable');
+  const changed=await auth.updateUser({password:newPassword});
+  if(changed?.error||changed?.data?.user?.id!==actor.userId)throw Error('Recovery unavailable');
+  await auth.signOut({scope:'global'});
+  return true;
+ }
+ return Object.freeze({password,google,exchange,requestRecovery,completeRecovery});
 }
+
