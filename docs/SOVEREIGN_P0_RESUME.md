@@ -1,3 +1,30 @@
+## ALPHA · Accelerated commercial execution · [Draft #105](https://github.com/margaryanlabs/Atelvian/pull/105)
+
+SOV-05 / 18 / 19 · G08 / G19 / G21 · feature/sovereign-search-preview · implemented-private. Base be41f7145c0ca1a0a71912c808dfe1f029cf9cd8. Implementation e0a9205d06e3616f7c3bbef57de0aa44c4c5585f. The following documentation commit is the checkpoint. Verify the PR head and active workstreams before branching. No concurrent claim.
+
+Compare proposed branded titles and excerpts with current draft copy and detect conflicts across pages. Refine, discard or explicitly save through the existing versioned editor. Preview leaves approvals intact and excludes information-only releases.
+
+Changed paths · public/ux-refinement.css, scripts/verify-handoff.cjs, src/factory-launch.mjs, src/factory-publishing-view.mjs, src/factory-publishing.mjs, src/factory-website.mjs, src/growth.mjs, src/private-studio.mjs, test/private-studio.test.mjs. See [AURORA](AURORA.md) for operating limits, screenshots and rollback.
+
+Local evidence · Node 24.22.3 · npm run verify:release 835/835. Disposable PostgreSQL 16 with 38 migrations, 29 fixtures and Chromium TLS verify-factory-postgres.cjs --handoff-pilot and --information-pilot passed. Verified 12 sizes, duplicate warnings, revision before save and invalidation on save. Repeated npm run verify:release on Node 22.24.0, 835/835. GitHub Actions failed before job creation (startup_failure). External gates remain open for shared security review, hosted CI, operator and owner acceptance, devices, credentials, approved content and live providers. No merge, force push, external sending, production deployment or SOMI change.
+
+Next · SOV-10 / 16 / 22 · Open the seven-day term count in Founder Command and inspect individual terms in authorized platform settings. Keep extensions subject to separate approval. Use high reasoning for data and authorization review.
+
+### External blockers · hosted CI and live acceptance through #105
+
+GitHub Actions returned `startup_failure` with zero jobs for both pull request and push events on each revision below. No job log establishes a cause. Check repository and organization Actions availability with the administrator and rerun both events before release. Local release checks passed on Node 22.24.0 and 24.22.3 at #105. They do not establish hosted acceptance.
+
+| Draft | Checked revision | Pull request run | Push run |
+| --- | --- | --- | --- |
+| #100 | eef88c1 | 50956010438 | 50956002853 |
+| #101 | ae88cab | 50957511084 | 50957503166 |
+| #102 | 6ed4349 | 50958056698 | 50958050957 |
+| #103 | 2a4c32a | 50958565430 | 50958558380 |
+| #104 | be41f71 | 50959155861 | 50959146443 |
+| #105 implementation | e0a9205 | 50959840289 | 50959814453 |
+
+Independent WebKit, physical Fold, operator timing, access and security review, approved hotel evidence, identity, verified domains and live providers remain open. Keep all candidates private. The PostgreSQL runs and recovery exercise used disposable clusters only.
+
 ## ALPHA · Accelerated commercial execution · [Draft #104](https://github.com/margaryanlabs/Atelvian/pull/104)
 
 SOV-05 / 18 / 19 / 20 · G11 / G19 / G21 · feature/sovereign-discovery-repairs · implemented-private. Base 2a4c32aa78cd05c03b7c5edc2e0ff16a774e2dda. Implementation 6f8ce3b86a978049beaea6031760d618d48c74fe. The following documentation commit is the checkpoint. Verify the PR head and active workstreams before branching. No concurrent claim.
