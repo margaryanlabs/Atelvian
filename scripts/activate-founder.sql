@@ -7,6 +7,9 @@ do $$
 declare founder uuid;
 begin
  perform pg_advisory_xact_lock(hashtext('atelvian-founder-provisioning'));
+ if exists(select 1 from pg_roles where rolname like 'atl_stage\_%' escape '\' and rolcanlogin)
+    or exists(select 1 from pg_stat_activity where usename like 'atl_stage\_%' escape '\')
+ then raise exception 'Staging database access remains active; isolate review first'; end if;
  select id into strict founder from auth.users
   where lower(email)='atelvian@gmail.com' and email_confirmed_at is not null
     and not coalesce(is_anonymous,false)

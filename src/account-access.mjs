@@ -14,7 +14,7 @@ function login(csrf,register=false,collection=null,recovery=false){
 }
 export function createAccountHandler({application,provider,cookies,origin,allowAttempt,factoryPublishing=null,now=Date.now}={}){
  if(application?.mode!=='persistent_candidate'||typeof application.issueVerifiedActor!=='function'||typeof application.revokeSession!=='function'||typeof application.resolveGuest!=='function'||!['password','google','exchange'].every(k=>typeof provider?.[k]==='function')||typeof cookies?.set!=='function'||typeof allowAttempt!=='function')throw Error('Identity dependencies required');
- const recoveryEnabled=['requestRecovery','completeRecovery'].every(k=>typeof provider[k]==='function');
+ const recoveryEnabled=typeof application.revokeVerifiedActor==='function'&&['requestRecovery','completeRecovery'].every(k=>typeof provider[k]==='function');
  const u=new URL(origin);if(u.protocol!=='https:'||u.origin!==origin)throw Error('HTTPS origin required');
  return async function handle(req,res){
   const send=(status,body,extra=[])=>{if(extra.length)res.setHeader('Set-Cookie',extra);res.writeHead(status,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(body)};
@@ -106,7 +106,9 @@ export function createAccountHandler({application,provider,cookies,origin,allowA
     const state=cookies.read(req,'flow');
     if(parsed.search||challenge.purpose!=='recovery'||state?.purpose!=='recovery'||!state.code||keys.length!==3||
       typeof f.password!=='string'||f.password.length<12||f.password.length>128||f.password!==f.confirm)return fail(400);
-    if(await provider.completeRecovery(state.code,state,f.password)!==true)return fail(403,[cookies.clear('form'),cookies.clear('flow')]);
+    const recovered=await provider.completeRecovery(state.code,state,f.password);
+    if(!recovered?.actor?.userId)return fail(403,[cookies.clear('staff'),cookies.clear('form'),cookies.clear('flow')]);
+    await application.revokeVerifiedActor(recovered.actor);
     const old=cookies.resolveStaffSession(req);if(old)await application.revokeSession(old.raw);
     return send(200,shell('Password updated.','<p>Sign in with your new password.</p><a class="ga-button" href="/account/login">Sign in</a>'),[cookies.clear('staff'),cookies.clear('form'),cookies.clear('flow')]);
    }
@@ -138,7 +140,7 @@ export function createAccountHandler({application,provider,cookies,origin,allowA
    const r=await provider.password(email,f.password,path==='/account/register');
    if(r.pending)return send(200,shell('Check your email.','<p>If registration is available, follow the verification link on this device, then sign in. No hotel has been created yet.</p><a class="ga-link" href="'+e(collectionPath('/account/login',collection))+'">Return to sign in ↗</a>',collection),[cookies.set('flow',{...r.flow,collection},now()+600000),cookies.clear('form')]);
    return await establish(r.actor,collection);
-  }catch{return fail(403,[cookies.clear('flow')])}
+  }catch{return fail(403,path==='/account/reset'?[cookies.clear('staff'),cookies.clear('form'),cookies.clear('flow')]:[cookies.clear('flow')])}
  };
 }
 

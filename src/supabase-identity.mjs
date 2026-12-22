@@ -62,8 +62,9 @@ export function createSupabaseIdentity({createClient,url,publishableKey,origin}=
   if(result.data.redirectType!=='PASSWORD_RECOVERY')throw Error('Recovery unavailable');
   const changed=await auth.updateUser({password:newPassword});
   if(changed?.error||changed?.data?.user?.id!==actor.userId)throw Error('Recovery unavailable');
-  await auth.signOut({scope:'global'});
-  return true;
+  // Request revocation of provider sessions. No provider token is persisted in the app.
+  try{await auth.signOut({scope:'global'})}catch{}
+  return {actor};
  }
  return Object.freeze({password,google,exchange,requestRecovery,completeRecovery});
 }

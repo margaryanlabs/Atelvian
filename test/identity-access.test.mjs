@@ -107,19 +107,19 @@ test('recovery uses a separate PKCE flow, verified matching identity and no pass
  confirmed=true;verifiedEmail='different@example.invalid';await assert.rejects(p.completeRecovery('recovery-code',state,'long-test-password'));
  verifiedEmail=email;await assert.rejects(p.completeRecovery('recovery-code',state,'short'));
  assert.equal(updated,0);
- assert.equal(await p.completeRecovery('recovery-code',state,'long-test-password'),true);
+ assert.deepEqual(await p.completeRecovery('recovery-code',state,'long-test-password'),{actor});
  assert.equal(updated,1);assert.equal(signedOut,1);
 });
 
 test('recovery HTTP flow binds CSRF, origin, purpose and PKCE cookie; never establishes a staff session',async()=>{
  const origin='https://studio.example', now=Date.now(),password='long-test-password',code='recovery-code';
  const cookies=createSessionCookies({key:randomBytes(32).toString('base64url'),now:()=>now});
- let requested=0,changed=0,allowed=true,providerError=false,established=0;
+ let requested=0,changed=0,allowed=true,providerError=false,established=0,revoked=0;
  const handler=createAccountHandler({origin,now:()=>now,cookies,
-   application:{mode:'persistent_candidate',async issueVerifiedActor(){established++;throw Error('must not sign in')},revokeSession(){},resolveGuest(){}},
+   application:{mode:'persistent_candidate',async issueVerifiedActor(){established++;throw Error('must not sign in')},revokeSession(){},resolveGuest(){},async revokeVerifiedActor(a){assert.deepEqual(a,actor);revoked++;return 2}},
    provider:{password(){},google(){},exchange(){throw Error('must not sign in')},
      async requestRecovery(email){requested++;assert.equal(email,'founder@example.invalid');if(providerError)throw Error('unavailable');return {'atl-provider-code-verifier':'fixture'}},
-     async completeRecovery(value,state,pass){assert.equal(value,code);assert.equal(state.email,'founder@example.invalid');assert.equal(pass,password);changed++;return true}},
+     async completeRecovery(value,state,pass){assert.equal(value,code);assert.equal(state.email,'founder@example.invalid');assert.equal(pass,password);changed++;return {actor}}},
    allowAttempt:(_,action)=>allowed&&['login','callback'].includes(action)});
  const jar=new Map();
  async function request(method,url,params={},overrides={}){
@@ -151,7 +151,7 @@ test('recovery HTTP flow binds CSRF, origin, purpose and PKCE cookie; never esta
  assert.equal((await request('POST','/account/reset',{csrf:currentCsrf(),password,confirm:password},{origin:'https://other.example'})).status,403);
  assert.equal(changed,0);
  const result=await request('POST','/account/reset',{csrf:currentCsrf(),password,confirm:password});
- assert.equal(result.status,200);assert.match(result.body,/Password updated/);assert.equal(changed,1);assert.equal(established,0);
+ assert.equal(result.status,200);assert.match(result.body,/Password updated/);assert.equal(changed,1);assert.equal(revoked,1);assert.equal(established,0);
  assert.ok(!JSON.stringify(result).includes(password));
  assert.equal((await request('GET','/account/reset')).status,403);
 });

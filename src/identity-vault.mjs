@@ -30,12 +30,13 @@ SELECT jsonb_build_object('history',history,'catalog',catalog,
 
 export function createIdentityVault(pool){
  if(!pool||typeof pool.connect!=='function')throw Error('Identity pool required');
- async function call(sql,args,actor=null){
+ async function call(sql,args,actor=null,lockUser=null){
   const c=await pool.connect();let begun=false,discard=false,committing=false;
   try{
    await c.query('BEGIN');begun=true;
    await c.query('SET LOCAL ROLE atl_identity_executor');
    await c.query("SELECT set_config('atelvian.actor_id', $1, true)",[actor===null?'':id(actor)]);
+   if(lockUser!==null)await c.query("SELECT pg_advisory_xact_lock(hashtextextended('staff:'||$1::uuid::text,0))",[id(lockUser)]);
    const r=await c.query(sql,args);committing=true;await c.query('COMMIT');return r.rows[0]?.result??null
   }catch(e){if(committing||!begun)discard=true;if(begun)try{await c.query('ROLLBACK')}catch{discard=true}throw e}
   finally{c.release(discard)}
@@ -49,6 +50,16 @@ export function createIdentityVault(pool){
  async function resolveStaff(token){
   const u=await call('SELECT atl_private.vault_resolve_staff($1::text) AS result',[digest(token)]);
   return {userId:id(u)}
+ }
+ // Trusted provider-verified identity only; never dispatched as a public action.
+ async function revokeVerifiedActor(actor){
+  const u=id(actor?.userId);
+  const n=await call(`WITH revoked AS (
+   UPDATE atl_private.staff_sessions SET revoked_at=clock_timestamp()
+   WHERE user_id=$1::uuid AND revoked_at IS NULL RETURNING 1
+  ) SELECT count(*)::int AS result FROM revoked`,[u],null,u);
+  if(!Number.isSafeInteger(n)||n<0)deny();
+  return n;
  }
  function revokeStaff(token){return call('SELECT atl_private.vault_revoke_staff($1::text) AS result',[digest(token)])}
  async function issueGuest(actor,p,s){
@@ -137,5 +148,6 @@ export function createIdentityVault(pool){
   }else if(!['catalog','orders','memory_read','memory_revoke'].includes(action))deny();
   return call('SELECT atl_private.aurora_guest($1::text,$2::text,$3::jsonb) AS result',[h,action,JSON.stringify(payload)])
  }
- return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,pairingIssue,redeemPairing,accessStates,issueGuest,resolveGuest,revokeGuest,guestAction,guestFact,guestCommerce})
+ return Object.freeze({issueVerifiedActor,resolveStaff,revokeStaff,revokeVerifiedActor,pairingIssue,redeemPairing,accessStates,issueGuest,resolveGuest,revokeGuest,guestAction,guestFact,guestCommerce})
 }
+
