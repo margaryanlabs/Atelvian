@@ -142,3 +142,11 @@ Open Review to inspect the individual request first. The status cards show each 
 The existing internal founder.inbox.v1 accepts view evidence. Only channel, sequence and the three observation times are projected in each summary. The contact register and grants stay unchanged. Keep the approved register, proof custody and permission checks separate from Studio. To withdraw this workflow disable the inbox or restore the previous read and rendering code. No migration or evidence change is required.
 
 Run the isolated command and inbox pilots. See the synthetic [desktop](sovereign-10/evidence/channel-review-1440.jpg) and [mobile](sovereign-10/evidence/channel-review-390.jpg) examples.
+
+## Work by stage
+
+Use Founder Command to open a queue from its current request count. One request with missing outcomes on both channels counts once. The historical event summary may still include a reported response when an approval is revoked. A response without an owner decision stays in follow-up until a decision exists for the current review.
+
+The 48-hour queue excludes expired and removed links. Removal takes precedence over expiry. All three are subsets of owner decisions. Contact holds, Armenia and retracted checks remain excluded from these queues. A changed review or new event can change the total before the inbox opens. Possible hotel matches remain a separate grouped comparison.
+
+Revert the overview and shared inbox predicates together to remove these totals. No stored data changes. [Desktop](sovereign-10/evidence/queues-1440.jpg) · [Phone](sovereign-10/evidence/queues-390.jpg) · Synthetic Chromium evidence.
