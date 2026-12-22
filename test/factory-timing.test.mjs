@@ -49,3 +49,21 @@ test('staff cannot stop a measurement using a valid review scope',async()=>{
  assert.equal(result,403);
  assert.deepEqual(calls,['owner.access']);
 });
+
+test('the directory resumes only an open measurement at its listed hotel and current version',()=>{
+ const rows=[{id:p,name:'Juniper',preparingVersion:4},{id:randomUUID(),name:'Cedar'}];
+ const list=enabled=>renderProjects(rows,'csrf',randomUUID(),null,true,enabled);
+ assert.doesNotMatch(list(false),/Resume preparation/);
+ assert.match(list(true),new RegExp(p+'/quality[?]version=4&amp;view=evidence#preparation'));
+ assert.equal(list(true).match(/Resume preparation/g).length,1);
+});
+
+test('preparation shows only unmet checks and opens the first unreviewed proof',()=>{
+ const report={...v,reviewed:1,pages:[{checked:true,proof:'old'},{checked:false,proof:'next&proof=3'}],contacts:0};
+ const panel=timingPanel(report,template,{startedAt},'csrf');
+ assert.match(panel,/4 of 6 checks complete/);
+ assert.match(panel,/href="next&amp;proof=3"/);
+ assert.match(panel,/Verify a hotel contact/);
+ assert.doesNotMatch(panel,/old|inventory|permissions|Finish timing/);
+ assert.match(timingPanel({...report,totals:{blocker:2}},template,{startedAt},'csrf'),/filter=blocker#findings/);
+});

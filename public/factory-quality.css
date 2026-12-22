@@ -61,3 +61,10 @@
 .quality .session-time button{min-height:48px;padding:.75em 1.5em;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;cursor:pointer}
 .quality .session-time button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .quality .evidence>:is(details,form,p)+h2{margin-top:var(--gap)}
+
+.quality #preparation{scroll-margin-top:1.5rem}
+.quality .preparation{margin-block:1.5rem var(--gap);padding:clamp(1rem,3vw,2.5rem);color:var(--on);background:var(--primary)}
+.quality .preparation ol{border:0;margin-top:1rem}
+.quality .preparation li{display:block;padding:.25rem 0;border-color:currentColor}
+.quality .preparation .destination{display:flex;justify-content:space-between;min-height:44px}
+.quality .preparation a:focus-visible{outline:2px solid;outline-offset:3px}
