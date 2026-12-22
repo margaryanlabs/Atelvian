@@ -12,3 +12,11 @@ Run the disposable Factory verifier with --handoff-pilot for a multi-page hotel 
 ## Check traveler questions
 
 In the regular Launch review, follow each question to the pages that show its approved profile section in the reviewed language. Rooms, directions, breakfast, checkout, services, phone and email use the actual section placement. A missing link means the review found no corresponding visible section. Verify the wording manually for completeness and accuracy. Free text is not mined for facts. A hidden phone is excluded from the proposed Hotel record. The restricted contacts-only edition keeps its separate single-page review and never shows the seven-question panel.
+
+## Repair traveler answers
+
+On a regular private candidate, Launch review counts questions with a visible approved section. For missing sources, open the suggested page, check the approved content, enter a heading and preview the result. Only Save section creates a draft. A hidden placement takes priority over adding a duplicate. If the page is full, review its order first. Missing hotel facts or translations require profile review. The editor checks access, the linked draft version, section compatibility and current approvals again.
+
+Saving suspends the earlier private release. Revoke it, obtain fresh page, quality and release checks, stage again and follow the question to verify its source. Visibility here means a section is present in a private candidate. Accuracy and external discovery require separate verification. The contacts-only edition remains separate. Roll back the guidance and editor version links together. Use the normal history and approvals to restore prior content.
+
+Synthetic Launch review at [390 px](sovereign-05/discovery-repairs/launch-390.jpg) and [1440 px](sovereign-05/discovery-repairs/launch-1440.jpg). Use the handoff and information pilots for isolated acceptance.
