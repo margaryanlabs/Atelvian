@@ -468,6 +468,25 @@ module.exports=async function verifyStaff({incoming,ownerContext,application,ses
   await front.goto(services);
   assert.equal(await action(front,'create').count(),0);
   await viewport(front,output,'.desk nav').capture('service-desk');
+  assert.equal(await action(front,'price').count(),0);
+  await page.locator('#catalog summary').click();
+  const edit=action(page,'price');
+  await edit.locator('[name=price]').fill('13.75');
+  await edit.locator('[name=confirm]').check();
+  const change=await edit.evaluate(form=>Object.fromEntries(new FormData(form)));
+  const sendPrice=(who,form)=>who.request.post(services,{headers:{Origin:origin},maxRedirects:0,form});
+  const frontCSRF=await front.locator('[name=csrf]').first().inputValue();
+  assert.equal((await sendPrice(front,{...change,csrf:frontCSRF})).status(),409);
+  assert.equal((await sendPrice(page,{...change,confirm:'no'})).status(),409);
+  await submit(page,edit.locator('button'));
+  assert.equal((await sendPrice(page,{...change,price:'14'})).status(),409);
+  assert.equal((await replay({...payload,requestKey:require('node:crypto').randomUUID()})).status(),409);
+  assert.equal((await replay(payload)).status(),303);
+  await guest.reload();
+  assert.match(await guest.innerText('#menu'),/13\.75/);
+  assert.match(await guest.innerText('#orders'),/25\.00/);
+  assert.equal((await guestCall('guest.orders')).length,1);
+  console.log('PASS · price change, unauthorized and stale edits denied, stale cart rejected, original receipt preserved');
   const decide=async status=>{
    const form=front.locator('form').filter({has:front.locator('input[name=status][value='+status+']')});
    await form.locator('[name=confirm]').check();

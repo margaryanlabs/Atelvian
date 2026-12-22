@@ -22,3 +22,11 @@ From the digital guest card open Hotel services. Pick a quantity and read the to
 In Service orders, owners and managers offer or hide items. Reception can decide requests but cannot change the catalogue. The room label comes from an active stay on the same property. No label is shown for departed guests. Reconcile an accepted order by confirming prior fulfillment or cancelling it. There is no implied entry permission, payment, stay extension or automatic provider booking. Existing report limits of 500 rows apply. This menu uses the private access pilot and the configured reception allowlist. It is closed in commercial mode and the restricted edition.
 
 Migration 035 adds scoped decision auditing. Review it with the shared-core owner. Roll back the routes first, retaining orders, price snapshots and audit history. Verify module enforcement, accounting terms and approved menus separately before commercial activation.
+
+## Correcting a service price
+
+In Service orders → Catalogue, an owner or manager opens Change price, enters the new price in the displayed hotel currency, confirms the scope and saves. Use a decimal point and at most two fractional digits. Zero is allowed. Check the current offer before retrying a stale or unchanged price. A hidden item remains hidden. The new version applies to new orders. An older form must be refreshed. Replaying a previously accepted submission with its original request key still returns the original order. Existing orders keep their original price and quantity.
+
+Migration 037 uses the existing catalogue version, management policies and audit table. The event records the property, staff actor, action and time. The event has no price history. Correct the approved site separately through the existing profile review. To roll back, disable the price editor and its action first. Restore a price only by an authorized new decision against the latest version. Never rewrite orders or remove audit records.
+
+Synthetic editor checks at [390 px](sovereign-05/catalogue/price-editor-390.jpg) and [1440 px](sovereign-05/catalogue/price-editor-1440.jpg).

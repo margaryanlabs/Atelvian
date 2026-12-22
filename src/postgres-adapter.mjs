@@ -163,8 +163,13 @@ export function createPostgresAdapter(pool,{selectRole=false,commercialMode=fals
  function facts(a,p){return scalar(a,'SELECT atl_private.synapse_facts($1::uuid) AS result',[requireId(p)])}
  function pulse(a,p){return scalar(a,'SELECT atl_private.synapse_pulse($1::uuid) AS result',[requireId(p)])}
  function addService(a,p,i){if(!['dining','transfer','wellness','late_checkout','other'].includes(i.category))throw Error('Invalid category');return scalar(a,'SELECT atl_private.aurora_service($1::uuid,$2::text,$3::text,$4::bigint) AS result',[requireId(p),label(i.name,100),i.category,bounded(i.unitPrice,0,100000000)],'commerce')}
+ function servicePrice(a,p,i){
+  if(i.confirm!==true||Object.keys(i).some(k=>!['confirm','serviceId','version','unitPrice'].includes(k)))throw Error('Price confirmation required');
+  return scalar(a,'SELECT atl_private.aurora_price($1::uuid,$2::uuid,$3::integer,$4::bigint) AS result',
+   [requireId(p),requireId(i.serviceId),version(i.version),bounded(i.unitPrice,0,100000000)],'commerce');
+ }
  function serviceActive(a,p,i){if(typeof i.active!=='boolean')throw Error('Invalid active flag');return scalar(a,'SELECT atl_private.aurora_active($1::uuid,$2::uuid,$3::integer,$4::boolean) AS result',[requireId(p),requireId(i.serviceId),version(i.version),i.active])}
  function orderTransition(a,p,i){if(!['accepted','declined','fulfilled','cancelled'].includes(i.status))throw Error('Invalid status');return scalar(a,'SELECT atl_private.aurora_transition($1::uuid,$2::uuid,$3::integer,$4::text) AS result',[requireId(p),requireId(i.orderId),version(i.version),i.status])}
  function commerceReport(a,p){return scalar(a,'SELECT atl_private.aurora_report($1::uuid) AS result',[requireId(p)])}
- return Object.freeze({roomBoard,arrive,ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,cancelVisit,handoffTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,serviceActive,orderTransition,commerceReport})
+ return Object.freeze({roomBoard,arrive,ownerAccess,ownerSnapshot,ownerRevenue,confirm,cancel,cash,checkIn,checkOut,addType,addRoom,inspect,setRate,request,list,assignTask,cancelVisit,handoffTask,advanceTask,listTasks,teamWorkspace,factDraft,factDecide,facts,pulse,addService,servicePrice,serviceActive,orderTransition,commerceReport})
 }
