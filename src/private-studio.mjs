@@ -15,7 +15,9 @@ import {activationCSS} from './factory-activation-view.mjs';
 import {historyRequest} from './factory-history.mjs';
 import {historyCSS} from './factory-history-view.mjs';
 import {publishingRequest} from './factory-publishing-http.mjs';
-import {publishingCSS} from './factory-publishing-view.mjs';
+import {hotelSearchPage,previewFindings} from './factory-launch.mjs';
+import {auditSEO} from './growth.mjs';
+import {repairs,publishingCSS} from './factory-publishing-view.mjs';
 import {publishingURL} from './factory-release.mjs';
 import {qualityReport,qualitySelection,qualityURL,structuralRemedies as remedies} from './factory-quality.mjs';
 import {qualityCSS,renderQuality} from './factory-quality-view.mjs';
@@ -136,7 +138,37 @@ function renderProof(hotel,draft,params,profile){
   sectionStream({page,spec:{...spec,collection},profile,dna:hotel.dna,url})+'</div>'+
   '<p><strong>'+e(design.name)+'</strong> · '+e(design.description)+'</p><p>'+(profile?'Private review only. ':'Editorial images are illustrative. ')+'Trying a direction leaves your private draft unchanged.</p>'+copyReviewPanel(hotel,draft,profile)+'</section>');
 }
-export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=null,canPrepare=false,canReview=false,canOpenOwner=false,access=false){
+const searchButton='<button class="ga-button" name="operation" value="search">Preview search text</button>';
+// Reuse the candidate's branded heading and opening copy, without issuing a
+// canonical URL, changing approvals or loading protected profile fields.
+function searchTrial(hotel,current,edit,slug,csrf){
+ const {dna,id}=hotel;
+ const base='/studio/project/'+id;
+ const page=edit.spec.pages.find(p=>p.slug===slug);
+ const render=(spec,title)=>{
+  const pages=spec.pages.map(p=>hotelSearchPage(p,dna,''));
+  const target=pages.find(p=>p.slug===slug);
+  const issues=previewFindings(pages,auditSEO(spec).findings).filter(f=>f.page===slug);
+  return `<article class="snippet"><p class="ga-kicker">${e(title)}</p>
+   <h2>${e(target.title)}</h2><p>${e(target.description||'Description needed')}</p>
+   <p>${[...target.title].length} title characters · ${[...target.description].length} excerpt characters</p>
+   ${issues.length?`<ul>${issues.map(i=>`<li>${e(repairs[i.code]??i.code)}</li>`).join('')}</ul>`:'<p>No flags in this page check.</p>'}</article>`;
+ };
+ return shell('Search preview',`<div class="factory-heading"><div><p class="ga-kicker">AURORA · Private draft V${edit.version}</p>
+  <h1>Search preview</h1><p>${e(dna.name)} · ${e(slug)} · Unsaved changes</p></div>
+  ${link(pageURL(base,slug)+'#page-editor','Discard changes')}</div>
+  <p>This compares proposed search text with the saved page. Search engines choose their own excerpts.</p>
+  <div class="search-pair">${render(current,'Saved')}${render(edit.spec,'Proposed')}</div>
+  <section class="activation-card" id="page-editor"><h2>Refine this page</h2>
+  <p>Saving updates the private draft. Review the new version and renew approvals before staging.</p>
+  <form method="post" class="activation-form" action="${e(base+'/save')}">
+  ${hidden('csrf',csrf)}${hidden('version',edit.version)}${hidden('page',slug)}${hidden('layout',page.layout)}
+  <label>Heading<input name="title" maxlength="160" required value="${e(page.title)}"></label>
+  <label>Page content<textarea name="body" required maxlength="5000" rows="6">${e(page.body)}</textarea></label>
+  ${searchButton}${submit('Save private draft')}</form></section>`);
+}
+
+export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=null,canPrepare=false,canReview=false,canOpenOwner=false,access=false,searchEnabled=true){
  const spec=normalizeSiteSpec(draft),page=spec.pages.find(p=>p.slug===slug)??spec.pages[0];
  const index=spec.pages.indexOf(page),dna=hotel.dna,base='/studio/project/'+hotel.id;
  const available=spec.pages.length>=30?[]:pageCatalog.filter(x=>!spec.pages.some(y=>y.slug===x.slug));
@@ -154,7 +186,7 @@ export function renderProject(hotel,draft,csrf,slug='home',newSlug=null,profile=
   '<label>Heading<input name="title" required maxlength="160" value="'+e(adding?'':page.title)+'"></label>'+
   '<label>Page content<textarea name="body" required maxlength="5000" rows="5">'+e(adding?'':page.body)+'</textarea></label>'+
   '<label>Composition<select name="layout">'+options(adding||originalLayouts.includes(page.layout)?layouts:[[page.layout,layoutNames[page.layout]+' · Design studio']],adding?'editorial':page.layout)+'</select></label>'+
-  submit(adding?'Add to private draft':'Save private draft')+
+  submit(adding?'Add to private draft':'Save private draft')+(!adding&&searchEnabled?searchButton:'')+
   (adding?link(pageURL(base,page.slug),'Cancel'):spec.pages.length>1?'<div class="factory-move">'+move('earlier','Save & move earlier',index===0)+move('later','Save & move later',index===spec.pages.length-1)+'</div>':'')+
   '</form></section>';
  return shell(dna.name,heading+'<nav class="activation-pages" aria-label="Website pages">'+tabs+add+'</nav>'+
@@ -204,6 +236,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    typeof application.resolveStaff!=='function'||['enabled','inspect','decide'].some(k=>typeof factoryPublishing?.[k]!=='function')))
   throw Error('Invalid private publishing configuration');
  const intakeFor=id=>factoryAdoption?.enabled(id)?factoryAdoption.intake:factoryIntake;
+ const searchEnabled=id=>!factoryPublishing?.enabled(id)||factoryPublishing.fullSite?.(id)===true;
  const u=new URL(origin);if(u.protocol!=='https:'||u.origin!==origin)throw Error('HTTPS origin required');
  const validSession=s=>s&&typeof s.raw==='string'&&/^[A-Za-z0-9_-]{43}$/.test(s.raw)&&typeof s.csrf==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(s.csrf);
  return async function studio(req,res){
@@ -460,7 +493,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
      // A missing optional owner projection must not block the existing editor.
      let canOpenOwner=false;
      try{canOpenOwner=await call('owner.access',p)===true}catch{/* fail closed */}
-     return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile,canPrepare,canPrepare&&factoryAdoption?.enabled(p),canOpenOwner,accessEnabled));
+     return send(200,renderProject(hotel,draft,session.csrf,params.get('page'),params.get('new'),profile,canPrepare,canPrepare&&factoryAdoption?.enabled(p),canOpenOwner,accessEnabled,searchEnabled(p)));
     }
     return failure(404,'Page not found.');
    }catch{return failure(403,'Project unavailable.')}
@@ -503,6 +536,14 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
     const hotel=await call('hotel.get',p);
     if(hotel?.id!==p)throw Error('Access denied');
     return send(200,shell('Owner report',ownerDraftReport(hotel,current,session.csrf,rate,growthEvidence?.(p))));
+   }
+   if(f.operation==='search'){
+    if(!searchEnabled(p)||!(await call('hotel.projects')).some(row=>row.id===p))return failure(403,'Search preview unavailable.');
+    if(keys.some(k=>!['version','csrf','operation','title','body','layout','page'].includes(k)))return failure(400,'Check the preview fields.');
+    const hotel=await call('hotel.get',p);
+    if(hotel?.id!==p)return failure(403,'Project unavailable.');
+    const trial=parseEdit({...f,operation:'edit'},current);
+    return send(200,searchTrial(hotel,current,trial,f.page,session.csrf));
    }
    const edit=parseEdit(f,current),saved=await call('site.save',p,edit);
    if(saved?.propertyId!==p||saved.version!==edit.version+1)throw Error('Save not confirmed');

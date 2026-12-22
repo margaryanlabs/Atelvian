@@ -1480,3 +1480,12 @@ body.ux-guest{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100
 .activation-form .first-website label{display:grid;min-width:0;gap:.6rem}
 .activation-form .first-website textarea{width:100%;min-width:0;max-width:100%;resize:vertical;font:1rem/1.5 Arial,sans-serif;color:#101917;background:#fffefa;padding:.85rem;box-sizing:border-box}
 .first-website textarea::placeholder{color:#535f58}
+
+/* Private studio · compare the saved and proposed search text. */
+.activation-workspace .search-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.2rem;margin:2rem 0}
+.search-pair .snippet{padding:clamp(1.2rem,3vw,3rem);background:#fcfaf4;border-block-start:2px solid #bba684;overflow-wrap:anywhere}
+.search-pair .snippet:last-child{background:#173b34;color:#fcfaf4}
+.search-pair .snippet :is(h2,p,li){color:inherit}
+.search-pair .snippet h2{font:400 clamp(1.6rem,2.8vw,2.7rem)/1.12 Georgia,serif;margin:.65em 0}
+.search-pair .snippet ul{padding-inline-start:1.2em}
+.search-pair .snippet li+li{margin-top:.5em}

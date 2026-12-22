@@ -16,7 +16,7 @@ export function auditSEO(spec){
  }
  return {source:'site_spec_structural_audit',pageCount:s.pages.length,findings,liveRanking:null,liveIndexing:null};
 }
-export function searchPage(p,origin){return {slug:p.slug,title:p.title,description:p.body.replace(/\s+/g,' ').slice(0,155),canonical:origin+(p.slug==='home'?'/':'/'+p.slug)}}
+export function searchPage(p,origin){return {slug:p.slug,title:p.title,description:[...p.body.replace(/\s+/g,' ')].slice(0,155).join(''),canonical:origin+(p.slug==='home'?'/':'/'+p.slug)}}
 // Explicit server approval is required; preview remains noindex with empty sitemap.
 // verifiedOrigin is a trusted server input, not proof of DNS ownership.
 export function buildSearchArtifacts(spec,{verifiedOrigin,published=false,approved=false}={}){

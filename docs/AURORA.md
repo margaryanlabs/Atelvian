@@ -22,3 +22,11 @@ Open Publishing → Launch review for a reviewed multi-page version. Check the f
 ## Service desk verification
 
 See [UNITY](UNITY.md#service-orders-in-the-private-access-pilot) for the private order journey. Fixture 009 now runs on disposable PostgreSQL 16 and covers prior fulfillment after checkout, stale cancellation rejection and staff audit counts. Fixture 029 additionally verifies automatic visit cancellation and denial of both scheduling and order history after checkout. The catalogue and order decisions use the original service procedures. Search preview and service order review are independent.
+
+## Compare an edit before saving
+
+For an existing page in the full site editor, change the heading or opening copy and choose **Preview search text**. Compare Saved and Proposed. Both use the same hotel branding, opening text suppression and duplicate checks as Launch review. The excerpt is limited to 155 Unicode code points. Refine and preview again or discard the edit to reopen the saved page. An information-only release does not use this editor action.
+
+The comparison requires editor access, a valid session and the current draft version. It reads the private draft and writes nothing. Save private draft explicitly to apply the proposed page and layout. Review the result, renew approvals and stage again. To undo a saved edit, restore the prior content through a fresh draft and review. No live indexing, domain, search ranking or publication is implied.
+
+Synthetic [desktop comparison](sovereign-05/discovery-repairs/search-preview-1440.jpg) · [mobile comparison](sovereign-05/discovery-repairs/search-preview-390.jpg).
