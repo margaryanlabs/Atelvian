@@ -1,4 +1,4 @@
-import {orderSelection,orderURL,orderNotices,guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
+import {historySelection,orderSelection,orderURL,orderNotices,guestServices,serviceDesk,serviceAction} from './stay-services.mjs';
 import {bootstrap,stayPolicy} from './stay-pwa.mjs';
 import {e,isId,hidden,form,link,page,version,ref} from './unity-html.mjs';
 import {roomView,roomAction,deskPageSize as pageSize} from './reception.mjs';
@@ -85,7 +85,7 @@ export function preferenceAction(f){
  throw Error('Invalid preferences');
 }
 
-export function renderStay(data,csrf,question=null,result=null,{services=false,updates=[],memory=null}={}){
+export function renderStay(data,csrf,question=null,result=null,{services=false,updates={rows:[],total:0},memory=null}={}){
  const prefs=services&&memory?.consented===true?memory.values:{};
  const {room,requests}=data;
  const live=requests.filter(t=>['requested','assigned','accepted','in_progress'].includes(t.status));
@@ -111,7 +111,7 @@ export function renderStay(data,csrf,question=null,result=null,{services=false,u
  const subject=t=>(t.recovery===true?'Follow-up · ':'')+e(known(kinds,t.kind));
  const unread=requests.filter(t=>t.read===false);
  const notices=services?orderNotices(updates,csrf):'';
- const count=unread.length+(services?updates?.length??0:0);
+ const count=unread.length+(services?updates?.total??0:0);
  const inbox=unread.map(t=>`<article class="unity-line"><h3>${subject(t)}</h3>
  <p>${stage(t)}</p>${form('/stay',csrf,'read',{taskId:t.id,version:t.version},'Mark as read')}</article>`).join('');
  const history=requests.map(t=>{
@@ -246,8 +246,8 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    }catch{/* keep the optional menu closed */}
   }
   if(services&&!servicesEnabled)return fail(403,'Hotel services unavailable.');
-  const orders=services&&!guest?orderSelection(params):null;
-  if(services&&(guest?params.size!==1:!orders||req.method==='POST'&&params.has('page')))return fail(400,'Invalid service view.');
+  const orders=services?(guest?historySelection(params):orderSelection(params)):null;
+  if(services&&(!orders||req.method==='POST'&&(guest?params.size!==1:params.has('page'))))return fail(400,'Invalid service view.');
   const question=guest&&!services&&params.size?Object.fromEntries(params):null;
   if(question&&(req.method!=='GET'||params.size!==2||!validQuestion(question)))return fail(400,'Choose a topic and language.');
   if(answers&&params.size)return fail(400,'Invalid request.');
@@ -265,7 +265,7 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
    }
    try{
     if(services){
-     if(guest)return send(200,guestServices(await call('guest.catalog'),await call('guest.orders'),s.csrf));
+     if(guest)return send(200,guestServices(await call('guest.catalog'),await call('guest.order_history',orders),s.csrf,orders));
      return send(200,serviceDesk(p,await call('commerce.desk',orders),s.csrf));
     }
     if(guest){
@@ -274,8 +274,8 @@ export function createUnity({application,factoryPublishing=null,resolveStaffSess
      let updates=[],memory=null;
      if(servicesEnabled){
       try{
-       updates=await call('guest.order_inbox');
-       if(!Array.isArray(updates))updates=null;
+       updates=await call('guest.order_summary');
+       if(!Array.isArray(updates?.rows)||!Number.isSafeInteger(updates.total)||updates.rows.length!==Math.min(updates.total,5))updates=null;
       }catch{updates=null}
       try{memory=await call('guest.memory_read')}catch{/* allow deletion even when read fails */}
      }

@@ -1,7 +1,7 @@
 import {createIdentityVault} from '../src/identity-vault.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {guestServices,serviceAction,serviceDesk,orderSelection,orderURL} from '../src/stay-services.mjs';
+import {guestServices,historySelection,serviceAction,serviceDesk,orderSelection,orderURL} from '../src/stay-services.mjs';
 import {createUnity,renderStay} from '../src/unity-workspace.mjs';
 
 const serviceId='30000000-0000-0000-0000-000000000001',requestKey='40000000-0000-0000-0000-000000000001';
@@ -26,7 +26,8 @@ test('catalogue accepts exact minor units with explicit confirmation and no clie
 
 test('private receipts use the original total, never disclose stay IDs or room labels for a closed stay',()=>{
  const q={id:serviceId,service_name:'<Basket>',currency:'GEL',unit_price:1250,quantity:2,stay_id:'private-stay',status:'accepted',version:2};
- const html=guestServices([],[q],'csrf');
+ q.created_at=q.updated_at='2026-12-21T12:00Z';
+ const html=guestServices([],{rows:[q],counts:{all:1,open:1,updates:0,resolved:0},timezone:'UTC'},'csrf',{bucket:'all',page:1});
  assert.match(html,/GEL 25.00/);
  assert.match(html,/&lt;Basket&gt;/);
  assert.doesNotMatch(html,/private-stay|<Basket>/);
@@ -46,7 +47,7 @@ test('private service routes require an allowed pilot property from the stay ses
  const session=async()=>({raw:'a'.repeat(43),csrf:'b'.repeat(43)});
  const calls=[];
  const application={mode:'persistent_candidate',accessEnabled:false,resolveGuest:async()=>({propertyId:serviceId}),
-  execute:async(raw,{action})=>{calls.push(action);return []}};
+  execute:async(raw,{action})=>{calls.push(action);return action==='guest.order_history'?{rows:[],counts:{all:0,open:0,resolved:0,updates:0},timezone:'UTC'}:[]}};
  const unity=createUnity({application,resolveGuestSession:session,resolveStaffSession:session,
   origin:'https://example.org',factoryPublishing:{reservationDesk:p=>p===serviceId}});
  async function get(url){
@@ -63,14 +64,14 @@ test('private service routes require an allowed pilot property from the stay ses
  assert.equal(await get('/team/'+requestKey+'/services'),403);
  assert.deepEqual(calls,[]);
  assert.equal(await get(menu),200);
- assert.deepEqual(calls,['guest.catalog','guest.orders']);
+ assert.deepEqual(calls,['guest.catalog','guest.order_history']);
  application.resolveGuest=async()=>({propertyId:requestKey});
  assert.equal(await get(menu),403);
 });
 
 
 test('PULSE joins task and order counts while keeping private order details off the guest card',()=>{
- const updates=[{id:requestKey,version:2,status:'accepted',name:'<Tea>',request_key:'secret-key',stay_id:'private-id'}];
+ const updates={total:1,rows:[{id:requestKey,version:2,status:'accepted',name:'<Tea>',request_key:'secret-key',stay_id:'private-id'}]};
  const view={room:{label:'204',version:1},requests:[{id:serviceId,kind:'towels',status:'assigned',version:2,read:false}]};
  const html=renderStay(view,'csrf',null,null,{services:true,updates});
  assert.match(html,/Inbox \(2\)/);
@@ -152,4 +153,36 @@ test('daily management snapshots reject role and timezone overrides before conne
  for(const patch of [{day:'2024-04-31'},{day:null},{queue:['open']},{timezone:'UTC'},{role:'owner'},{day:'today',page:0}]){
   await assert.rejects(adapter.serviceDesk({userId:serviceId},requestKey,{queue:'open',page:1,...patch}),/Invalid/);
  }
+});
+
+test('guest history filters are independent of the staff queue and cannot supply identity or sorting',()=>{
+ const read=extra=>historySelection(new URLSearchParams('view=services'+extra));
+ assert.deepEqual(read(''),{bucket:'all',page:1});
+ assert.deepEqual(read('&orders=updates&page=2'),{bucket:'updates',page:2});
+ for(const extra of ['&page=01','&page=100000000','&orders=__proto__','&orders=open&orders=open','&queue=requested','&sort=old','&stayId=x'])
+  assert.equal(read(extra),null);
+ const vault=createIdentityVault({connect(){assert.fail('unexpected query')}});
+ for(const input of [{bucket:'open'},{bucket:'open',page:0},{bucket:'open',page:1,stayId:serviceId},{bucket:'closed',page:1}]){
+  assert.throws(()=>vault.guestCommerce('x'.repeat(43),'order_history',input),/Access denied/);
+ }
+ assert.throws(()=>vault.guestCommerce('x'.repeat(43),'order_summary',{limit:5}),/Access denied/);
+});
+
+test('unread receipts keep the latest decision, local time and paging without personal identifiers',()=>{
+ const q={id:requestKey,status:'accepted',version:2,service_name:'<Meal>',unit_price:175,quantity:2,currency:'USD',
+  unread:true,created_at:'2026-12-21T12:00Z',updated_at:'2026-12-21T12:15Z',request_key:'secret-key',stay_id:'private-id'};
+ const data={counts:{all:31,updates:25,open:25,resolved:6},rows:[q],timezone:'Asia/Tbilisi'};
+ const render=()=>guestServices([],data,'csrf',{bucket:'updates',page:2});
+ const html=render();
+ assert.match(html,/Updated .*16:15/);
+ assert.match(html,/orders=updates&amp;page=3#orders/);
+ assert.match(html,/Mark order as read/);
+ assert.match(html,/USD 3.50/);
+ assert.doesNotMatch(html,/secret-key|private-id|<Meal>/);
+ q.unread=false;
+ assert.doesNotMatch(render(),/Mark order as read/);
+ const updates={total:25,rows:[{id:q.id,status:q.status,name:q.service_name,version:2}]};
+ const card=renderStay({room:{label:'204',version:1},requests:[]},'csrf',null,null,{services:true,updates});
+ assert.match(card,/Inbox \(25\)/);
+ assert.match(card,/All unread orders · 25/);
 });

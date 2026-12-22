@@ -58,6 +58,10 @@ set local role atl_identity_executor;
 select set_config('atelvian.actor_id','',true);
 do $$ declare h text:=repeat('f',64); i text:=current_setting('atelvian.fixture_order'); receipts jsonb;
 begin
+ receipts:=atl_private.order_pulse(h,'order_history','{"bucket":"updates","page":1}');
+ if receipts->'counts' is distinct from '{"all":2,"open":1,"resolved":1,"updates":2}'::jsonb
+  or exists(select from jsonb_array_elements(receipts->'rows') x where x ?| array['org_id','property_id','service_id','stay_id','request_key'])
+  then raise exception 'guest history scope'; end if;
  receipts:=atl_private.order_pulse(h,'order_inbox','{}');
  if jsonb_array_length(receipts)<>2 or exists(
   select 1 from jsonb_array_elements(receipts) x where x-'{id,name,version,status}'::text[]<>'{}'::jsonb

@@ -88,10 +88,14 @@ export function createIdentityVault(pool){
  }
  function guestCommerce(raw,action,input={}){
   const h=digest(raw);let payload={};
-  if(action==='order_inbox'||action==='order_read'){
+  if(['order_inbox','order_read','order_summary','order_history'].includes(action)){
    if(action==='order_read'){
     if(Object.keys(input).length!==2||!Number.isInteger(input.version)||input.version<2||input.version>2147483647)deny();
     payload={orderId:id(input.orderId),version:input.version};
+   }else if(action==='order_history'){
+    if(Object.keys(input).length!==2||!['all','open','updates','resolved'].includes(input.bucket)||
+     !Number.isInteger(input.page)||input.page<1||input.page>99999999)deny();
+    payload={bucket:input.bucket,page:input.page};
    }else if(Object.keys(input).length)deny();
    return call('SELECT atl_private.order_pulse($1::text,$2::text,$3::jsonb) AS result',[h,action,JSON.stringify(payload)]);
   }
