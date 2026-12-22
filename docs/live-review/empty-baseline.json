@@ -1,0 +1,134 @@
+{
+  "baseline": "8c40b217d97cd063b5e98ef64d28e1a86efa2308",
+  "inspection": [
+    {
+      "pg": "17.12",
+      "users": 0,
+      "objects": 0,
+      "public_tables": 0,
+      "logins": 0,
+      "anon": false,
+      "client": false,
+      "tables": 27,
+      "secured": 27,
+      "rows": "0"
+    }
+  ],
+  "restore": "In a clean isolated project with auth.users replay database/migrations 001–018 at the pinned baseline, then disabled-stage-roles.sql. Verify the catalog and zero-row counts before enabling any runtime. No data rows to restore. History statement fingerprints (MD5 for equality only) follow.",
+  "history": [
+    {
+      "version": "20261215030437",
+      "name": "001_foundation",
+      "n": 1,
+      "fingerprint": "f1232dc4cb37b0409769061c2fe10bd9"
+    },
+    {
+      "version": "20261215030439",
+      "name": "002_operations_and_reservations",
+      "n": 1,
+      "fingerprint": "5e05d1643b4cbde314e19ce34010bb38"
+    },
+    {
+      "version": "20261215030444",
+      "name": "003_runtime_boundary",
+      "n": 1,
+      "fingerprint": "d1387d4d46128ea7d5c2de0cc1dfd0c2"
+    },
+    {
+      "version": "20261215030446",
+      "name": "004_persistent_transactions",
+      "n": 1,
+      "fingerprint": "114bd99dfb52516fab0edddb83b21c8b"
+    },
+    {
+      "version": "20261215030448",
+      "name": "005_checkout_integrity",
+      "n": 1,
+      "fingerprint": "14cde525575aac68ae2ccdbb3742f3cd"
+    },
+    {
+      "version": "20261215030450",
+      "name": "006_identity_vault",
+      "n": 1,
+      "fingerprint": "1a1b50c34f3513d8469dece9612e19d2"
+    },
+    {
+      "version": "20261215030458",
+      "name": "007_foundation_bridge",
+      "n": 1,
+      "fingerprint": "d1b7f8dde6e6de6e0dcae3a448d2e838"
+    },
+    {
+      "version": "20261215030500",
+      "name": "008_continuum",
+      "n": 1,
+      "fingerprint": "3aad2b6f1d66d024d3ed6c63365cda78"
+    },
+    {
+      "version": "20261215030627",
+      "name": "009_flow",
+      "n": 1,
+      "fingerprint": "aee55a6776427db1702240c1b3d036df"
+    },
+    {
+      "version": "20261215030656",
+      "name": "010_synapse",
+      "n": 1,
+      "fingerprint": "e5e3e23272f1c3f057a4315b6a686d88"
+    },
+    {
+      "version": "20261215030658",
+      "name": "011_aurora",
+      "n": 1,
+      "fingerprint": "bee2a98127f64e643ef2c8cf216c800c"
+    },
+    {
+      "version": "20261215030701",
+      "name": "012_meridian",
+      "n": 1,
+      "fingerprint": "9ab144c4a66e236e0533cc8eaaaf46fe"
+    },
+    {
+      "version": "20261215030703",
+      "name": "013_sovereign",
+      "n": 1,
+      "fingerprint": "27317a894720903cf77800f2dbae2865"
+    },
+    {
+      "version": "20261215030712",
+      "name": "014_activation",
+      "n": 1,
+      "fingerprint": "b8248afb958d806a1ef733d182188c23"
+    },
+    {
+      "version": "20261215030719",
+      "name": "015_unity",
+      "n": 1,
+      "fingerprint": "94d35b0cf37d1a54ebc4b6f19bc5e480"
+    },
+    {
+      "version": "20261215030722",
+      "name": "016_staging_guard",
+      "n": 1,
+      "fingerprint": "25ee0b22f2de46921f3eb6fc85456c5c"
+    },
+    {
+      "version": "20261215030724",
+      "name": "017_integrity",
+      "n": 1,
+      "fingerprint": "5a404cfca3692a4a57035120c6581903"
+    },
+    {
+      "version": "20261215030726",
+      "name": "018_guardian",
+      "n": 1,
+      "fingerprint": "2181cc388180b25486ae9dad69c3d3d1"
+    },
+    {
+      "version": "20261215035604",
+      "name": "prepare_disabled_stage_roles",
+      "n": 1,
+      "fingerprint": "72cce8b395e4e1a314a05cfed1d804a9"
+    }
+  ]
+}
