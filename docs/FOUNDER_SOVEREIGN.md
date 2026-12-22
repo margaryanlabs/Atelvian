@@ -120,3 +120,11 @@ From Commercial overview choose Awaiting qualification, Verify properties, Revie
 The founder can also open Platform settings with a property ID obtained separately. See [trial management](MERIDIAN.md#trial-management). No property directory is exposed.
 
 Synthetic [overview](sovereign-10/work/command-1440.jpg) · [mobile](sovereign-10/work/command-390.jpg) · [queue](sovereign-10/work/queue-1440.jpg) · [mobile queue](sovereign-10/work/queue-390.jpg).
+
+## Possible hotel matches
+
+Open Founder Command → Possible hotel matches → Compare requests. Review the goal, size, dates and source of each property check. Open an individual receipt to verify history, correct a check or close that one request after confirmation. Check the owner independently. No merge, delivery, consent transfer or activation follows from a match.
+
+The optional founder.inbox.v1 view matches groups qualified receipts by hotel name, country and city across at least two distinct normalized mailboxes. The latest property check must be current and outside Armenia. Case, Unicode NFC and spacing are normalized in PostgreSQL. Different spellings can be missed and homonyms can coincide. Repeat enquiries remains the separate same-address filter. Both views use 12 rows per page. Suppression and withdrawal are checked again when opening a comparison by request UUID. A stale comparison can disappear. No match keys or contacts are returned. Review query cost before scaling.
+
+Rehearse with the disposable --inbox-pilot. To roll back, revert the matches selection and its navigation together. There is no new stored state. Synthetic [mobile](sovereign-10/matches/comparison-390.jpg) and [desktop](sovereign-10/matches/comparison-1440.jpg).
