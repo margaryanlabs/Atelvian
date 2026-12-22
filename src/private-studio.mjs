@@ -1,5 +1,9 @@
 import {proposalInspector} from './presentation-handoff.mjs';
 import {startPages} from './onboarding.mjs';
+import {foundation,designSheet} from './editorial.mjs';
+// Keep G21 website.css byte-stable. Append the studio controls only to the
+// authenticated workspaces, never to a reviewed property document.
+const studioSkin='\n'+foundation+'\n'+await designSheet('atelier');
 import {settingsRequest,settingsCSS} from './module-settings.mjs';
 import {renderCommand} from './founder-command.mjs';
 import {informationCSS} from './factory-information.mjs';
@@ -330,7 +334,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   if(req.method==='GET'){
    if(path==='/studio/information.css'&&factoryPublishing){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(informationCSS);
+    return res.end(informationCSS+studioSkin);
    }
    if(settingsPath)return settings(null);
    if(settingsEnabled&&path==='/studio/modules.css'){
@@ -364,45 +368,45 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
    }
    if(path==='/studio/architect.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(architectCSS);
+    return res.end(architectCSS+studioSkin);
    }
    if(project?.[2]?.toLowerCase()==='/architect'&&isId(project[1]))return architect(null);
    if(path==='/studio/activation.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(activationCSS);
+    return res.end(activationCSS+studioSkin);
    }
    if(project?.[2]?.toLowerCase()==='/activation'&&isId(project[1]))return activation(null);
    if(path==='/studio/history.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(historyCSS);
+    return res.end(historyCSS+studioSkin);
    }
    if(project?.[2]?.toLowerCase()==='/history'&&isId(project[1]))return history(null);
    if(path==='/studio/publishing.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(publishingCSS);
+    return res.end(publishingCSS+studioSkin);
    }
    if(project?.[2]?.toLowerCase()==='/publishing'&&isId(project[1]))return publishing(null);
    if(path==='/studio/quality.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(qualityCSS);
+    return res.end(qualityCSS+studioSkin);
    }
    if(path==='/studio/proposal.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(proposalCSS);
+    return res.end(proposalCSS+studioSkin);
    }
    if(path==='/studio/revenue.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(revenueCSS);
+    return res.end(revenueCSS+studioSkin);
    }
    if(project?.[2]?.toLowerCase()==='/revenue'&&isId(project[1]))return revenue(null);
    if(project?.[2]?.toLowerCase()==='/guest'&&isId(project[1]))return guide(null);
    if(path==='/studio/growth.css'||path==='/studio/staff.css'||path==='/studio/owner.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(path==='/studio/growth.css'?growthCSS:path==='/studio/staff.css'?staffCSS:ownerCSS);
+    return res.end(path==='/studio/growth.css'?growthCSS+studioSkin:path==='/studio/staff.css'?staffCSS:ownerCSS+studioSkin);
    }
    if(path==='/studio/website.css'||path==='/studio/guest.css'){
     res.writeHead(200,{'Content-Type':'text/css; charset=utf-8'});
-    return res.end(path==='/studio/guest.css'?guestCSS:websiteCSS);
+    return res.end(path==='/studio/guest.css'?guestCSS+studioSkin:websiteCSS);
    }
    if(project?.[2]?.toLowerCase()==='/sections'&&isId(project[1]))return sections(null);
    try{

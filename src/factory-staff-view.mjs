@@ -3,7 +3,8 @@ import {serviceProgress} from './command-reborn.mjs';
 import {websiteThemeCSS} from './studio-theme-css.mjs';
 import {kinds,stages,verbs,staffURL} from './factory-staff.mjs';
 
-export const staffCSS=websiteThemeCSS()+'\n'+await readFile(new URL('../public/factory-staff.css',import.meta.url),'utf8');
+import {foundation} from './editorial.mjs';
+export const staffCSS=foundation+'\n'+websiteThemeCSS()+'\n'+await readFile(new URL('../public/factory-staff.css',import.meta.url),'utf8');
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label)=>`<a href="${e(url)}">${e(label)}</a>`;
 const filter=(href,label,current,count)=>`<a href="${e(href)}"${current?' aria-current="page"':''}>${e(label)}${count===undefined?'':` <span>${count}</span>`}</a>`;

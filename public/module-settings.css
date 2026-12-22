@@ -38,3 +38,12 @@ li{padding:.7rem 0}
 .extension form{margin-bottom:1.5rem}
 .portfolio{display:block;margin-top:1.5rem}
 .portfolio textarea{display:block;width:100%;max-width:46rem;padding:1rem;margin-top:.4rem;font:1rem/1.6 monospace;resize:vertical;background:#fffefa;color:var(--ink);border:1px solid var(--muted)}
+
+:root{--ink:#242124;--muted:#615d61;--rule:#ded8d0;--green:#555f4b;--paper:#f7f4ef;accent-color:var(--green)}
+body{font-family:Manrope,"Segoe UI",system-ui,sans-serif}
+.module{padding:clamp(1rem,2vw,1.5rem);background:white;border:1px solid var(--rule);margin-bottom:.65rem}
+.module:focus-within{border-color:var(--green)}
+.extension[open]{background:white;padding-inline:1rem}
+button{border-radius:.2rem;min-height:48px}
+:focus-visible{outline:3px solid var(--green);box-shadow:0 0 0 3px white}
+@media(max-width:36rem){button{width:100%;justify-content:center}input,textarea,select{max-width:100%;min-width:0;font-size:1rem}}

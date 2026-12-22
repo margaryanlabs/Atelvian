@@ -1,0 +1,70 @@
+/* The reading order follows the actual page directory and selected edition. */
+.royale-header,.royale-hotel,.royale-footer{font-family:var(--atl-body)}
+body.signature :is(.royale-header,.royale-hotel,.royale-footer){--rp:var(--atl-ivory);--ri:var(--atl-ink);--ra:var(--atl-olive);--rg:#b6ae9d}
+body.imperial :is(.royale-header,.royale-hotel,.royale-footer){--rp:#26221f;--ra:#664d38;--rg:#baa282}
+body.avant-garde :is(.royale-header,.royale-hotel,.royale-footer){--rg:#d5cbba;--ra:#474341}
+.royale-header{justify-content:space-between}
+.royale-header .royale-brand{font-family:var(--atl-display);letter-spacing:-.035em;font-size:clamp(1.5rem,2.3vw,2.5rem)}
+.royale-header .royale-nav a,.royale-controls :is(a,summary){display:inline-flex;align-items:center;min-height:44px;font-size:.82rem}
+.royale-hotel .royale-controls{letter-spacing:.11em;padding-block:.55rem}
+.royale-controls .royale-all summary::after{content:'+';margin-left:.75em;font-size:1.3em}
+.royale-controls .royale-all[open] summary::after{content:'−'}
+.royale-all[open] nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));border-top:1px solid var(--rg)}
+.royale-hotel .royale-button{border-radius:.12rem;line-height:1.4;padding-inline:1.4rem}
+.royale-hotel .royale-copy h1{font-family:var(--atl-display);font-weight:400;max-width:16ch;margin-block:.24em .32em}
+.royale-hotel .royale-center .royale-copy h1{margin-inline:auto}
+.royale-hotel .royale-room-grid{gap:var(--atl-gap)}
+.royale-hotel .royale-room-grid article{border:0;border-top:1px solid var(--rg);padding-top:.75rem}
+.royale-hotel .royale-room-grid article>div{padding:1.2rem 0}
+.royale-hotel .royale-room-grid h3{font-size:clamp(1.65rem,2.6vw,2.8rem);letter-spacing:-.025em}
+.royale-hotel .royale-room-grid .royale-photo{aspect-ratio:5/4;height:auto}
+.royale-hotel .royale-reader{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;border-block:1px solid var(--rg);gap:1rem;margin-inline:var(--atl-gutter);padding-block:1.5rem}
+.royale-reader a{display:grid;gap:.5rem;align-content:center;font:400 clamp(1.1rem,2.3vw,2rem)/1.15 var(--atl-display);text-decoration:none;overflow-wrap:anywhere;min-height:48px}
+.royale-reader a:last-child{text-align:right}
+.royale-reader span{font:600 .71rem/1.5 var(--atl-body);letter-spacing:.13em;text-transform:uppercase}
+.royale-reader a:hover,.royale-all a:hover,.royale-nav a:hover{text-decoration:underline}
+.royale-hotel .royale-end{background:var(--rp);color:var(--ri);display:grid;justify-items:start;gap:.6rem}
+.royale-hotel .royale-end p{max-width:60ch}
+:is(.nordic,.metropolitan,.avant-garde,.urban-loft) :is(.royale-hotel .royale-copy h1,.royale-hotel h2,.royale-hotel h3,.royale-header .royale-brand){font-family:var(--atl-body);font-weight:500;letter-spacing:-.052em}
+.urban-loft .royale-hotel .royale-copy .eyebrow,.metropolitan .royale-controls{font-family:ui-monospace,monospace}
+.avant-garde .royale-hotel .royale-copy h1{font-weight:700;line-height:.94}
+:is(.coastal,.wellness) .royale-hotel .royale-copy h1{font-style:italic}
+.heritage .royale-header .royale-brand,.imperial .royale-header .royale-brand{font-variant:small-caps;letter-spacing:.04em}
+@media(min-width:761px){
+ .signature .royale-hotel.variant-editorial .royale-hero{grid-template-columns:46% 54%;padding:var(--atl-pad) var(--atl-gutter) var(--atl-pad) 0}
+ .signature .royale-hotel .royale-room-grid article:nth-child(2),.wellness .royale-room-grid article:nth-child(2){margin-top:5vw}
+ .heritage .royale-hotel.variant-editorial .royale-hero{padding:4vw 6vw;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+ .heritage .royale-hotel.variant-editorial .royale-hero .royale-photo{height:clamp(29rem,47vw,45rem);grid-row:1;grid-column:1;border-radius:50% 50% 0 0}
+ .heritage .royale-hotel.variant-editorial .royale-copy{grid-column:2;padding:3vw}
+ .metropolitan .royale-hotel.variant-editorial .royale-hero{align-items:end;grid-template-columns:53% 1fr;gap:4vw}
+ .metropolitan .royale-hotel.variant-editorial .royale-copy{align-self:end;padding:0 0 1rem;border-top:1px solid var(--rg)}
+ .mediterranean .royale-hotel.variant-editorial .royale-hero .royale-photo{margin:3vw 5vw 3vw 0;height:auto;border-radius:48% 48% 0 0}
+ .imperial .royale-hotel.variant-editorial .royale-hero .royale-copy{margin-block:3rem;border-block:3px double var(--rg);padding:2rem 6vw}
+ .nordic .royale-hotel.variant-editorial .royale-copy{align-self:start}
+ .wellness .royale-hotel.variant-editorial .royale-hero{padding:4vw;grid-template-columns:1fr 1fr}
+ .wellness .royale-hotel.variant-editorial .royale-hero .royale-photo{border-radius:50%;aspect-ratio:1;height:auto;min-height:0;align-self:center}
+ .alpine .royale-hotel.variant-editorial .royale-copy{border-left:2px solid var(--rg);margin-left:var(--atl-gutter)}
+ .desert .royale-hotel.variant-editorial .royale-hero .royale-photo{border-radius:44% 0 0;margin-top:2rem;height:auto}
+ .coastal .royale-hotel.variant-editorial .royale-copy{max-width:none;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:4vw;align-items:center}
+ .coastal .royale-hotel.variant-editorial .royale-copy h1{grid-row:2/4}
+ .coastal .royale-hotel.variant-editorial .royale-lead{grid-row:2}
+ :is(.heritage,.metropolitan,.urban-loft,.alpine) .royale-hotel .royale-rooms:not(.mj-editorial-board) .royale-room-grid{grid-template-columns:1fr}
+ :is(.heritage,.metropolitan,.urban-loft,.alpine) .royale-hotel .royale-rooms:not(.mj-editorial-board) article{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:5vw;align-items:center}
+ .royale-hotel .mj-editorial-board .royale-room-grid{grid-template-columns:1.15fr .85fr}
+ .royale-hotel .mj-editorial-board article:first-child{grid-row:span 2}
+ .royale-hotel .mj-editorial-board article:first-child .royale-photo{aspect-ratio:3/4}
+ .royale-hotel .mj-editorial-board article:not(:first-child) .royale-photo{aspect-ratio:2/1}
+}
+@media(max-width:760px){
+ .royale-hotel .royale-hero>.royale-photo{height:clamp(14rem,70vw,27rem);width:100%;min-height:0}
+ .royale-header .royale-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 .35rem}
+ .royale-header .royale-nav a{line-height:1.2;overflow-wrap:anywhere;justify-content:center;font-size:.79rem}
+ .royale-controls .royale-variants{gap:.72rem}
+ .royale-hotel .royale-controls{gap:0 1rem;letter-spacing:.02em}
+ .royale-hotel .royale-reader{gap:.6rem}
+ .royale-reader span{letter-spacing:.06em}
+ .royale-hotel .royale-copy h1{margin-inline:0}
+ .royale-hotel.variant-immersive>.royale-hero>.royale-photo{position:relative;inset:auto;grid-row:1}
+ .royale-hotel.variant-immersive>.royale-hero>.royale-copy{grid-row:2;grid-column:1}
+}
+.royale-hotel .royale-photo picture{display:block;position:absolute;inset:0}

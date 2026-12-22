@@ -1,0 +1,60 @@
+/* Private studio chrome. Proofs and the property itself keep their saved
+   collection palette, including the colour samples in the comparison tool. */
+@media screen{
+ body:is(.owner,.revenue,.growth,.history,.quality,.activation,.publishing,.proposal,.architect,.information,.guide){font-family:var(--atl-body);font-variant-numeric:tabular-nums}
+ body:is(.owner,.revenue,.growth,.history,.quality,.activation,.publishing){
+   --paper:var(--atl-ivory);--ink:var(--atl-ink);--on:white;--primary:var(--atl-action);
+   --line:var(--atl-stone);--display:var(--atl-display);--accent:var(--atl-olive);
+   --gap:clamp(1.75rem,3vw,3.5rem)
+ }
+ body .review,body.guide .preview{background:var(--atl-ink);color:var(--atl-inverse);letter-spacing:.04em;line-height:1.5}
+ body:is(.owner,.growth,.revenue,.history,.publishing,.activation,.quality,.architect) .mast nav a{font-size:.91rem;min-height:44px;padding-block:.6rem}
+ body:is(.owner,.growth,.revenue,.history,.publishing,.activation,.quality,.architect) .mast nav [aria-current]{font-weight:650;box-shadow:inset 0 -2px currentColor;border-bottom:0}
+ body:is(.owner,.growth,.revenue,.history,.publishing,.activation,.quality,.architect) h1{font-size:clamp(2.3rem,4.8vw,4.8rem);line-height:1.04;letter-spacing:-.043em}
+ body:is(.owner,.revenue,.growth,.history,.quality,.activation,.publishing) h2{font-size:clamp(1.8rem,3vw,3.1rem);letter-spacing:-.035em}
+ body:is(.owner,.revenue,.growth,.history,.quality,.activation,.publishing) :is(button,select,textarea,input:not([type=checkbox],[type=radio])){min-height:46px;border-radius:3px;max-width:100%;font-family:var(--atl-body)}
+ body:is(.owner,.revenue,.growth,.history,.quality,.activation,.publishing) :is(textarea,select,input:not([type=checkbox],[type=radio])){background:white;color:var(--atl-ink);border:1px solid #948e86;padding:.7rem}
+ body:is(.owner,.revenue,.growth,.history,.quality,.activation,.publishing,.proposal,.architect) summary{min-height:44px;align-content:center;text-underline-offset:.32em}
+ body:is(.owner,.revenue,.growth,.history,.quality,.activation,.publishing) details[open]>summary{font-weight:650}
+ body:is(.owner,.revenue,.growth,.history,.publishing) tbody tr:hover{background:color-mix(in srgb,currentColor 5%,transparent)}
+ body.owner .balances,body.revenue .balance,body.revenue .simulator .comparison,body.history .contrast,body.quality :is(.priority,.preparation),body.publishing .strip{background:var(--atl-ink);color:white;--line:#605e5e}
+ body.owner .balances{border-top:4px solid var(--atl-sage);box-shadow:var(--atl-sheet)}
+ body.owner th{font-size:.84rem;letter-spacing:.02em;font-weight:650;background:var(--atl-wash);color:var(--atl-ink)}
+ body.owner td{font-size:.95rem;line-height:1.45}
+ body.owner :is(.schedule,.ledger) tbody{background:white}
+ body.owner .onboarding li a{min-height:52px;padding-inline:.8rem}
+ body.owner .attention{border-inline-start:3px solid var(--atl-sage);padding-inline-start:var(--atl-pad)}
+ body.revenue .channels meter{height:.7rem;color:var(--atl-action)}
+ body.revenue .balance meter{color:#dadfcf}
+ body.revenue .assumptions form,body.growth .plan,body.quality .review-progress,body.activation .opening-plan,body.publishing .review-actions{
+  background:white;color:var(--atl-ink);border:var(--atl-line);padding:var(--atl-pad);box-shadow:var(--atl-sheet)
+ }
+ body.growth .issue,body.publishing .repairs li,body.history .difference{border-inline-start:2px solid var(--atl-sage);padding-inline-start:var(--atl-pad)}
+ body.quality .review-progress progress{display:block;width:100%;height:10px;accent-color:var(--atl-action);margin:1.2rem 0}
+ body.quality .review-progress a{background:var(--atl-action);color:white;padding:.8rem 1.2rem;min-height:46px}
+ body.quality .evidence details[open],body.activation .checks details[open],body.publishing .record[open]{background:#fff;padding:var(--atl-pad);color:var(--atl-ink)}
+ body.history .timeline{border-inline-start:var(--atl-line);padding-inline-start:var(--atl-pad)}
+ body.history .timeline>li{position:relative}
+ body.history .timeline>li::before{content:'';position:absolute;inset:1.5rem auto auto calc(-1 * var(--atl-pad) - 6px);width:11px;height:11px;background:var(--atl-action);border-radius:50%}
+ body.proposal .folio{letter-spacing:.06em}
+ body.proposal :is(.investment,.clauses,.approval){border-top:3px double var(--line)}
+ body.proposal .approval{padding-inline:var(--atl-pad);background:color-mix(in srgb,currentColor 5%,transparent)}
+ body.architect .turn{align-items:center;gap:.75rem}
+ body.architect .step{border-radius:50%;width:48px;height:48px}
+ body.architect .picker{background:var(--atl-paper);color:var(--atl-ink);padding:var(--atl-pad);border:var(--atl-line);box-shadow:var(--atl-sheet)}
+ body.architect .picker label{font-weight:600;gap:.5rem}
+ body.architect .picker select{background:var(--atl-ivory);color:var(--atl-ink);border:1px solid #afa9a2;min-height:46px}
+ body.architect .picker button{background:var(--atl-action);color:white;border:0;min-height:46px}
+ body.architect .proof>article{box-shadow:var(--atl-sheet);outline:1px solid var(--line);outline-offset:4px}
+ body.architect .proof .chips{gap:4px}
+ body.architect .proof .chips i{height:1.65rem;width:1.65rem;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+ body.architect .materials{border-block:1px solid var(--line);padding-block:1rem}
+}
+@media screen and (max-width:40rem){
+ body:is(.architect,.owner,.revenue,.growth,.history,.quality,.activation,.publishing,.proposal,.guide) .mast nav{gap:.25rem 1rem;flex-wrap:wrap;justify-content:flex-start}
+ body:is(.owner,.revenue,.growth,.history,.quality,.activation,.publishing) .destination{gap:.85rem;line-height:1.4;max-width:100%}
+ body.architect .picker{gap:.85rem;padding:1rem;grid-template-columns:minmax(0,1fr)}
+ body.architect .picker :is(select,button){width:100%;min-width:0}
+ body.architect .turn{width:100%;justify-content:space-between}
+ body:is(.owner,.revenue,.growth,.history,.quality,.activation,.publishing,.proposal) footer{padding-bottom:calc(2rem + env(safe-area-inset-bottom))}
+}

@@ -80,3 +80,20 @@
  .guide footer{gap:.45rem}
 }
 @media(max-width:24rem){.guide-nav small{max-width:100%;font-size:.72rem}}
+
+/* A guest may arrive before any photos or service data are on file. */
+.guide .guide-arrival{position:relative;isolation:isolate;overflow:hidden;padding:clamp(1.5rem,5vw,3.7rem) var(--atl-pad);border-radius:1.25rem;background:var(--atl-ink);color:var(--atl-ivory);box-shadow:var(--atl-sheet);margin-bottom:1.6rem}
+.guide .guide-arrival:after{content:'';position:absolute;z-index:-1;width:68%;height:145%;top:10%;right:-20%;border:1px solid #ffffff36;border-radius:50% 50% 0 0;box-shadow:0 0 0 11px #242124,0 0 0 12px #ffffff2b,0 0 0 23px #242124,0 0 0 24px #ffffff24,0 0 0 35px #242124,0 0 0 36px #ffffff1f}
+.guide .guide-arrival h1{font-size:clamp(2.4rem,5.6vw,5rem);line-height:1.04;letter-spacing:-.04em;margin-block:.55em}
+.guide .guide-place{font-size:.95rem;letter-spacing:.08em}
+.guide .guide-nav a[aria-current]{font-weight:650;box-shadow:inset 0 -2px currentColor;border:0}
+.guide .quick,.guide .service-list{margin-block:1.5rem}
+.guide .quick a,.guide .service-list summary{min-height:60px;line-height:1.35}
+.guide .guide-body>.guide-link,.guide .query button,.guide .query input{border-radius:.55rem}
+.guide .ask aside,.guide .service-list details[open]{padding:var(--atl-pad);background:color-mix(in srgb,currentColor 5%,transparent);border:1px solid var(--line)}
+@media(max-width:42rem){
+ .guide .guide-body>.guide-link,.guide .query button{width:100%}
+ .guide .guide-nav a{min-width:0;flex:1 1 20%;overflow-wrap:anywhere;padding-inline:.1rem}
+ .guide .guide-nav{margin-inline:.6rem}
+ .guide .guide-nav small{font-size:.775rem}
+}

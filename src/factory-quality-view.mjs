@@ -57,6 +57,7 @@ function evidence(v,template,timing,publishing){
  const recipient=v.observations.results.recipient?.result;
  const progress=`<div class="review-progress">
  <p class="eyebrow">Website review</p><h3>${passed.length} of ${total} passed</h3>
+ <progress aria-label="Website review" value="${passed.length}" max="${total}">${passed.length} / ${total}</progress>
  <p>${issues.length} to revisit · ${pending.length} pending</p>
  ${onward}
  </div>`;

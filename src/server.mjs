@@ -24,7 +24,7 @@ import {renderComposerDemo} from './site-preview.mjs';
 import {studioThemeCSS} from './studio-theme-css.mjs';
 import {foundation,designSheet} from './editorial.mjs';
 import {editionData} from './private-collection/editions.mjs';
-const editorialCSS=[foundation,await designSheet('flagship'),await designSheet('workspaces'),await designSheet('guest')].join('\n');
+const editorialCSS=[foundation,await designSheet('flagship'),await designSheet('workspaces'),await designSheet('guest'),await designSheet('collections')].join('\n');
 const css=(await readFile(new URL('../public/styles.css',import.meta.url),'utf8'))+'\n'+(await readFile(new URL('../public/ux-refinement.css',import.meta.url),'utf8'))+'\n'+studioThemeCSS()+'\n'+editorialCSS;
 export function createServer({application=null,imperial=null,leadIntake=null,privateStudio=null,unity=null,account=null,runtimeMode='development-preview'}={}) {
  if(!['development-preview','isolated-staging'].includes(runtimeMode))throw Error('Unsupported runtime mode');

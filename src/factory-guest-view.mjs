@@ -58,7 +58,8 @@ function content(g,w,url,csrf){
  if(view==='concierge')return questions(g,w,url,csrf);
  if(view==='home'){
   const quick=['breakfast','checkout','location'].filter(k=>facts[k]);
-  return `<p class="eyebrow">${w.welcome}</p><h1>${e(g.name)}</h1>
+  return `<div class="guide-arrival"><p class="eyebrow">${w.welcome}</p><h1>${e(g.name)}</h1>
+   ${g.city?'<p class="guide-place">'+e(g.city)+'</p>':''}</div>
    ${g.story?copy(g.story):''}
    <div class="quick">${quick.map(k=>link(url('concierge',k)+'#answer',w[k])).join('')}
    ${link(url('services'),w.services)}</div>${link(url('concierge'),w.ask)}`;
