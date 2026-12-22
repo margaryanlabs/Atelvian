@@ -46,3 +46,7 @@ Synthetic reception views at [390 px](sovereign-05/catalogue/accepted-orders-390
 The private menu now uses [paged history](PULSE.md#complete-guest-order-history) with all, open, unread and resolved filters. The 500-row window described above applies to the older guest.orders API. The guest card and My orders use the current stay across all dates.
 
 The service screen supports [a fresh request from a fulfilled receipt](PULSE.md#repeat-a-fulfilled-service). Each request still needs a separate staff decision.
+
+## Guest withdrawals at reception
+
+A [guest withdrawal](PULSE.md#withdraw-a-pending-order) before acceptance moves the order to Resolved. Refresh the queue before dispatch. **Withdrawn by guest** retains the recorded price and quantity for reconciliation. Owner counts and day reports follow the cancellation. A pending request on an older screen may have become unavailable when the guest withdrew it. A successful hotel acceptance instead closes the guest withdrawal path.
