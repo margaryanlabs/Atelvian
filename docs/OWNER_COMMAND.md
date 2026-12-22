@@ -90,3 +90,11 @@ Open **Departures with a balance today** in Owner overview. The list includes co
 The daily amount sums matching stays before paging. The top summary covers all confirmed reservations in the existing window of up to 500 recent entries. A scheduled departure cannot establish occupancy or collection. Staff with manager access cannot open this owner report. Revert the owner filter, view and shortcuts together. No stored changes.
 
 [Mobile](sovereign-05/owner/departure-390.jpg) · [Desktop](sovereign-05/owner/departure-1440.jpg) · Synthetic Chromium examples.
+
+## Review outstanding setup
+
+Open **Owner overview** and scroll to **Before activation**. Each pending item opens the current hotel profile, proposed terms, quality record, plan, inventory, service comparison or operator check. Contact the platform operator for a term or capacity review. An expired term, suspended access, a room shortfall and unavailable modules may need separate decisions. A registered preview alone grants no operating modules.
+
+Use **Owner onboarding** on the activation screen to return. Refresh after corrections. The list reflects the current draft and approvals. If terms are withdrawn, previously displayed totals disappear on refresh. When all records match, private review is complete. Assigning a plan, changing a service or opening the website still requires separate authorization.
+
+Revert the owner checklist, check identifiers, activation anchors and launch projection together. There is no migration. The operator retains the private references. [Phone](sovereign-05/owner/onboarding-390.jpg) · [Desktop](sovereign-05/owner/onboarding-1440.jpg) · Synthetic 18-room property on a 10-room trial.
