@@ -90,3 +90,34 @@ test('proposal recheck precedes the site and plan locks, withdrawal needs no liv
  const withdrawn=await run({},id,{action:'withdraw',sequence:1},null);
  assert.deepEqual(withdrawn.args,[id,'withdraw',1,null,null,null,null]);
 });
+
+import {onboardingDecision,proposalInspector} from '../src/presentation-handoff.mjs';
+
+test('linked onboarding preserves withdrawal and removal, even without a readable release',async()=>{
+ const row={linked:true,current:true,sequence:3,approved:new Date(now).toISOString(),document:state.edition};
+ assert.equal(onboardingDecision({sequence:0,linked:false},null,now),null);
+ assert.equal(onboardingDecision({sequence:3,linked:false},null,now).status,'removed');
+ assert.equal(onboardingDecision({...row,withdrawn:row.approved},null,now).status,'withdrawn');
+ assert.equal(onboardingDecision(row,state,expires).status,'suspended');
+ assert.equal(onboardingDecision({...row,document:null},state,now).status,'suspended');
+ assert.equal(onboardingDecision({...row,current:false},state,now).status,'suspended');
+ const ok=onboardingDecision(row,state,now);
+ assert.equal(ok.status,'approved');
+ assert.notEqual(ok.binding,onboardingDecision({...row,sequence:4},state,now).binding);
+ assert.doesNotMatch(JSON.stringify(ok),/actor|issued|Private|mailbox|USD/);
+ const disabled=proposalInspector({inspect:async(p,scope)=>{assert.equal(scope,null);return row}});
+ assert.equal((await disabled({hotel,draft,profile,billing,offer})).status,'suspended');
+ assert.throws(()=>onboardingDecision({},null,now));
+});
+
+test('the proposal inspector uses the private release and existing matching grant',async()=>{
+ const store={fullSite:p=>p===id,inspect:async(p,read)=>({...v,ctx:await read(p)})};
+ const profiles={releaseEvidence:async()=>({quality:ctx.quality})};
+ const inspect=async(p,s)=>{
+  assert.equal(p,id);
+  assert.equal(s.scope,state.scope);
+  return {sequence:2,linked:true,current:true,approved:null};
+ };
+ const read=proposalInspector({inspect,store,profiles,actor:async()=>ctx.actor});
+ assert.deepEqual(await read({hotel,draft,profile,billing,offer}),{status:'pending'});
+});

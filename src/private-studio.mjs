@@ -1,3 +1,4 @@
+import {proposalInspector} from './presentation-handoff.mjs';
 import {startPages} from './onboarding.mjs';
 import {settingsRequest,settingsCSS} from './module-settings.mjs';
 import {renderCommand} from './founder-command.mjs';
@@ -283,11 +284,13 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
   if(intakeMatch&&isId(intakeMatch[1]))return intakeRequest({req,res,parsed,session,origin,call,factoryProfiles,intake:intakeFor(intakeMatch[1]),actor:factoryAdoption?.enabled(intakeMatch[1])?actor:null,match:intakeMatch,send,failure,shell,redirect});
   const architect=form=>architectRequest({id:project[1],call,profiles:factoryProfiles,params:parsed.searchParams,
    form,csrf:session.csrf,res,send,failure,redirect});
-  const activation=form=>activationRequest({id:project[1],call,profiles:factoryProfiles,params:parsed.searchParams,
+  const inspectDecision=proposalInspector({inspect:application.inspectProposal?.bind(application,session.raw),
+   profiles:factoryProfiles,store:factoryPublishing,actor});
+  const activation=form=>activationRequest({id:project[1],call,inspectDecision,profiles:factoryProfiles,params:parsed.searchParams,
    form,csrf:session.csrf,res,send,failure,redirect});
   const history=form=>historyRequest({id:project[1],call,profiles:factoryProfiles,params:parsed.searchParams,
    form,csrf:session.csrf,res,send,failure,redirect});
-  const publishing=form=>publishingRequest({id:project[1],call,actor,accessEnabled,teamEnabled,
+  const publishing=form=>publishingRequest({id:project[1],call,actor,inspectDecision,accessEnabled,teamEnabled,
    inquiry:inquiries.has(project[1]),handoff:application.ownerHandoff?.bind(application,session.raw),profiles:factoryProfiles,store:factoryPublishing,
    params:parsed.searchParams,form,csrf:session.csrf,res,send,failure,redirect});
   const sections=form=>sectionRequest({id:project[1],call,csrf:session.csrf,params:parsed.searchParams,form,factoryProfiles,opening:pagePreview,send,failure,redirect,shell});
@@ -479,7 +482,7 @@ export function createPrivateStudio({application,resolveSession,origin,newReques
       res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
       if(v.view==='overview'&&v.profileActive){
        try{
-        v.onboarding=await ownerOnboarding(hotel,draft,profile,factoryProfiles,call,v.reconciliation,v.catalogue);
+        v.onboarding=await ownerOnboarding(hotel,draft,profile,factoryProfiles,call,v.reconciliation,v.catalogue,inspectDecision);
        }catch{
         // Stale profile or unavailable billing must never imply approval.
         v.onboarding=null;

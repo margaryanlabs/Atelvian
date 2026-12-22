@@ -239,3 +239,26 @@ test('onboarding routes only unresolved operator evidence to current activation 
  assert.equal(result.complete,false);
  assert.doesNotMatch(JSON.stringify(result),/PRIVATE REF|issued|Stay|stamp|scope/);
 });
+
+test('linked owner approval limits the operator template and invalidates earlier evidence',()=>{
+ const decision={status:'approved',at:now-3,deadline:expires-10,binding:'1'.repeat(64)};
+ const linked=brief({billing:active,decision});
+ const record=structuredClone(linked.template);
+ assert.equal(record.expiresAt,decision.deadline);
+ for(const row of Object.values(record.checks))Object.assign(row,{approved:true,checkedAt:now,evidence:'receipt'});
+ attest(record);
+ assert.equal(activationEvidence(linked,record,now).complete,true);
+ assert.equal(activationEvidence(brief({billing:active}),record,now).complete,false);
+ const replaced=brief({billing:active,decision:{...decision,binding:'2'.repeat(64)}});
+ assert.equal(activationEvidence(replaced,record,now).complete,false);
+ record.checks.authority.checkedAt=now-5;
+ assert.equal(activationEvidence(linked,record,now).complete,false);
+ for(const status of ['pending','withdrawn','removed','suspended']){
+  const paused=brief({billing:active,decision:{status}});
+  assert.equal(paused.template,null);
+  assert.equal(activationEvidence(paused,record,now).complete,false);
+  assert.ok(paused.checks.some(([,ok,key])=>key==='decision'&&!ok));
+ }
+ for(const patch of [{at:now+1},{deadline:now},{binding:''},{status:'paid'}])
+  assert.throws(()=>brief({billing:active,decision:{...decision,...patch}}));
+});

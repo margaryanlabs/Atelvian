@@ -1,4 +1,4 @@
-import {activationURL} from './factory-activation.mjs';
+import {activationURL,decisionURL} from './factory-activation.mjs';
 import {qualityURL} from './factory-quality.mjs';
 import {proposalURL} from './factory-proposal.mjs';
 import {revenueURL} from './factory-revenue.mjs';
@@ -131,6 +131,7 @@ function onboarding(v,url){
  const proposal=proposalURL(v.base,v.version,{lang:o.lang});
  const quality=qualityURL(v.base,v.version,'evidence');
  const targets={
+  decision:decisionURL(v.base,v.version,o.decision),
   profile:v.base+'/profile',proposal,plan:activationURL(v.base,v.version),
   inventory:url('property')+'#inventory',services:url('property')+'#services',
   facts:quality+'#check-facts',rights:quality+'#check-rights'
@@ -147,7 +148,7 @@ function onboarding(v,url){
  ${q?list([['Setup',money(q.setup)],['Monthly',money(q.monthly)],['First 12 months',money(q.total)]])+
  '<p>Expires '+e(new Date(q.expiresAt).toISOString().slice(0,16).replace('T',' '))+' UTC</p>':
  '<p>No current approved proposal. Review terms with your operator.</p>'}
- ${link(proposal,'Review hotel proposal')}</section>
+ ${o.decision==='approved'?link(targets.decision,'Open approved proposal'):link(proposal,'Review hotel proposal')}</section>
  <section><p class="eyebrow">Onboarding · Plan ${e(o.plan)}</p>
  <h2>${o.complete?'Private checks complete':'Before activation'}</h2>
  ${o.pending.length?`<p>${o.pending.length} pending · Open each item to review the current record.</p>

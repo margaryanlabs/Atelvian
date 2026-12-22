@@ -55,7 +55,7 @@ export function handoffBridge(call,id){
   const query=proposal?
    'SELECT atl_private.owner_proposal($1::uuid,$2::text,$3::integer,$4::text,$5::text,$6::timestamptz,$7::jsonb) AS result':
    'SELECT atl_private.presentation_handoff($1::uuid,$2::text,$3::integer,$4::uuid,$5::integer,$6::text,$7::text,$8::timestamptz) AS result';
-  if(!saving)return call(actor,query,args);
+  if(!saving&&!(action==='inspect'&&state))return call(actor,query,args);
   // Use the existing site and entitlement locks before checking database versions.
   const guard=` WHERE
    (SELECT max(version) FROM atl_private.site_versions WHERE property_id=$1)=$${args.length+1}::integer
@@ -65,7 +65,7 @@ export function handoffBridge(call,id){
      AND e.expires_at>clock_timestamp() AND (m->>'version')::integer=$${args.length+3}::integer
      AND (m->'features') ? 'website')`;
   return call(actor,query+guard,
-   [...args,state.version,state.plan,state.policy],{});
+   [...args,state.version,state.plan,state.policy],saving?{}:null);
  };
 }
 
@@ -103,4 +103,37 @@ export function proposalDecision(form,state){
  if(action==='approve'&&state?.scope&&stamp===state.scope&&Object.keys(form).length===5||
     action==='withdraw'&&Object.keys(form).length===4)return {action,sequence:Number(sequence)};
  return null;
+}
+
+// Private readiness only. Do not expose the saved document or its identifiers
+// to the daily operations model. An unlinked history is still a decision.
+export function onboardingDecision(receipt,state,now){
+ if(receipt?.sequence===0&&receipt.linked===false)return null;
+ if(!Number.isInteger(receipt?.sequence)||receipt.sequence<1)throw Error('Decision unavailable');
+ if(!receipt.linked)return {status:'removed'};
+ if(receipt.withdrawn)return {status:'withdrawn'};
+ if(!state||!receipt.current||state.deadline<=now)return {status:'suspended'};
+ if(!receipt.approved)return {status:'pending'};
+ const at=Date.parse(receipt.approved);
+ if(!receipt.document||!Number.isFinite(at)||at>now||at<state.edition.offer.approvedAt)
+  return {status:'suspended'};
+ return {status:'approved',at,deadline:state.deadline,
+  binding:digest(JSON.stringify([state.scope,receipt.sequence,receipt.approved]))};
+}
+
+export function proposalInspector({inspect,profiles,store,actor}){
+ if(!inspect)return undefined;
+ return async({hotel,draft,profile,billing,offer})=>{
+  const id=hotel.id;
+  let state=null;
+  if(store?.fullSite?.(id)&&offer){
+   const v=await store.inspect(id,async p=>{
+    if(p!==id)throw Error('Hotel mismatch');
+    return {hotel,draft,profile,owner:true,actor:await actor(),
+     ...await profiles.releaseEvidence(hotel,draft,profile.revision)};
+   });
+   state=presentationScope(v,billing,offer,Date.now());
+  }
+  return onboardingDecision(await inspect(id,state),state,Date.now());
+ };
 }

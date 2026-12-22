@@ -510,3 +510,15 @@ On explicit confirmation the existing handoff row keeps the server-generated doc
 **Withdraw approval** preserves the document for restricted audit and permanently closes that decision. An owner can still withdraw in Publishing during suspension. Removing the link also closes access. A new decision requires a new independently verified revision and link. Withdrawing approval does not remove the operator's separate G19 display permission. Withdraw that grant separately to withhold the underlying estimate. No signature, outreach permission, entitlement, activation, payment or publication results.
 
 Review the synthetic [desktop proposal](sovereign-05/proposals/decision-1440.jpg) and [mobile decision](sovereign-05/proposals/approved-390.jpg). Roll back by suspending affected links, withdrawing the applicable grants and reverting the application change. Retain migration 040 and restricted records under approved retention controls.
+
+## Linked proposal checks before onboarding
+
+After the first presentation link, Owner overview, Activation checks and Launch review require a current owner decision for commercial readiness. Follow **Review the linked proposal** from Owner overview to the exact edition. Approval opens the independent operator review. The saved decision alone cannot pass the agreement, rights, contact, pricing, capacity or module checks. Registration for free preview and hotels without presentation history keep their original workflow.
+
+Prepare a fresh G23 record after the decision. The existing schema 2 scope now includes a binding to that approval for linked hotels only. Record all independent checks at or after owner approval, within the shortest applicable deadline. Keep the file in the protected property directory. Changing the link or version invalidates earlier evidence even at the same price.
+
+A withdrawal, removed link, disabled presentation capability, suspended access or missing evidence cannot clear the commercial checks. The calculator may remain available under a separate display grant. Use Publishing to resolve access or retire an obsolete link, then obtain a fresh independent review and owner decision. An existing operational plan is unchanged. No public release, signature or payment follows.
+
+For rollback, withhold linked activation evidence and pause commercial onboarding before reverting these surfaces and their server checks together. Retain the decision history. Inspect current source permissions again after any restore.
+
+Review the fictional [operator checks](sovereign-05/proposals/onboarding-1440.jpg) and [withdrawal state](sovereign-05/proposals/paused-390.jpg). Repeat with the disposable handoff and activation pilots.

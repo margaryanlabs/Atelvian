@@ -2,18 +2,19 @@ import {activationBrief,activationEvidence,activationURL} from './factory-activa
 import {prepareQualityReview} from './factory-quality-review.mjs';
 import {renderActivation} from './factory-activation-view.mjs';
 
-export async function readActivation(hotel,draft,profile,profiles,call){
+export async function readActivation(hotel,draft,profile,profiles,call,inspectDecision){
   const id=hotel.id;
   const billing=await call('billing.get',id);
   const lang=hotel.dna.locale==='ru'?'ru':'en';
   const offer=await profiles.ownerOffer(hotel,draft,profile.revision,lang);
   const observations=await profiles.qualityReview(hotel,draft,profile.revision,prepareQualityReview(hotel,draft,profile));
+  const decision=await inspectDecision?.({hotel,draft,profile,billing,offer});
   const {record,now,validUntil}=await profiles.activationReview(hotel,draft,profile.revision);
-  const v=activationBrief({hotel,draft,profile,billing,offer,observations},now);
+  const v=activationBrief({hotel,draft,profile,billing,offer,observations,decision},now);
   return {brief:v,record,now,validUntil};
 }
 
-export async function activationRequest({id,params,profiles,call,form,csrf,res,send,redirect,failure}){
+export async function activationRequest({id,inspectDecision,params,profiles,call,form,csrf,res,send,redirect,failure}){
  const invalid=()=>failure(400,'Check the activation view and confirmation.');
  const stale=()=>failure(409,'Reopen Activation to review the latest hotel and plan.');
  const closed=()=>failure(403,'Activation unavailable.');
@@ -33,7 +34,7 @@ export async function activationRequest({id,params,profiles,call,form,csrf,res,s
   if(profile?.state!=='active'||profile.propertyId!==id)return closed();
  }catch{return closed()}
  try{
-  const {brief:v,record,now,validUntil}=await readActivation(hotel,draft,profile,profiles,call);
+  const {brief:v,record,now,validUntil}=await readActivation(hotel,draft,profile,profiles,call,inspectDecision);
   v.enroll=v.enroll&&validUntil>now;
   if(form){
    if(!v.enroll||v.scope!==form.stamp)return stale();
@@ -53,8 +54,8 @@ export async function activationRequest({id,params,profiles,call,form,csrf,res,s
 
 // Called only after the owner snapshot. Keep evidence, identifiers, offer text
 // and enrollment credentials out of the daily operations model.
-export async function ownerOnboarding(hotel,draft,profile,profiles,call,inventory,catalogue){
- const {brief,record,now,validUntil}=await readActivation(hotel,draft,profile,profiles,call);
+export async function ownerOnboarding(hotel,draft,profile,profiles,call,inventory,catalogue,inspectDecision){
+ const {brief,record,now,validUntil}=await readActivation(hotel,draft,profile,profiles,call,inspectDecision);
  const evidence=activationEvidence(brief,record,now);
  const quote=brief.quote;
  const inventoryOK=inventory.length>0&&inventory.every(row=>!row.issues.length);
@@ -70,6 +71,7 @@ export async function ownerOnboarding(hotel,draft,profile,profiles,call,inventor
  const pending=checks.filter(([,ok])=>!ok).map(([label,,target])=>({label,target}));
  if(brief.template)pending.push(...evidence.rows.filter(([,ok])=>!ok).map(([label,,key])=>({label,target:'operator',key})));
  return {pending,complete:pending.length===0&&evidence.complete,
+  ...(brief.decision?{decision:brief.decision}:{}),
   plan:brief.plan.state,coverage:coverageGaps(brief),lang:brief.lang,
   quote:quote?{currency:quote.currency,setup:quote.setup,monthly:quote.monthly,
    total:quote.total,expiresAt:quote.expiresAt}:null};
