@@ -93,7 +93,7 @@ export async function launchReview(v,profiles,call,servicePilot=false){
    try{operations=operationalReview(hotel,profile,await call('owner.snapshot',hotel.id,{services}),services)}
    catch{operations=null}
   }
-  return {preview,operations,plan:brief.plan.state,checks:[...brief.checks,...evidence.rows],
+  return {preview,operations,plan:brief.plan.state,checks:[...brief.checks,...evidence.rows].map(([label,ok])=>[label,ok]),
    current:validUntil>now&&evidence.complete&&brief.plan.state==='active'};
  }catch{
   // G23 may be unavailable. Keep the release review readable and unconfirmed.

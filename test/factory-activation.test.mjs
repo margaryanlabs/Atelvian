@@ -194,11 +194,48 @@ test('owner service checks follow effective eligible modules and do not require 
  const full={...active,limits:{...active.limits,features:[...active.limits.features,'commerce']}};
  const read=(catalogue,term=full)=>ownerOnboarding(hotel,draft,profile,{
   ownerOffer:async()=>offer,qualityReview:async()=>observations,activationReview:async()=>({now,record:null,validUntil:expires})
- },async()=>term,[{issues:[]}],catalogue).then(v=>v.pending.filter(x=>/service/i.test(x)));
+ },async()=>term,[{issues:[]}],catalogue).then(v=>v.pending.filter(x=>x.target==='services').map(x=>x.label));
  assert.deepEqual(await read(null),['Check service catalogue coverage']);
  assert.deepEqual(await read({limited:true}),['Check service catalogue coverage']);
  assert.deepEqual(await read({untranslated:1,differences:1}),['Approve primary language service names','Compare service names and prices']);
  assert.deepEqual(await read({rows:[],differences:0}),[]);
  assert.deepEqual(await read({differences:1},active),[]);
  assert.deepEqual(await read({differences:1},{...full,state:'suspended',effectiveState:'suspended'}),[]);
+});
+
+test('onboarding explains concurrent coverage gaps and keeps preview registration separate',async()=>{
+ const read=term=>ownerOnboarding(hotel,draft,profile,{
+  ownerOffer:async()=>null,qualityReview:async()=>null,activationReview:async()=>({now,validUntil:expires})
+ },async()=>term,[]);
+ const preview=await read(billing);
+ assert.deepEqual(preview.pending.map(x=>x.target),['proposal','facts','rights','plan','inventory']);
+ assert.equal(preview.coverage.length,1);
+ assert.match(preview.coverage[0],/registration is pending/);
+ assert.match((await read({...billing,enrolled:true})).coverage[0],/Preview registered/);
+ assert.deepEqual((await read(active)).coverage,[]);
+ const restricted={...active,limits:{...active.limits,roomLimit:10},
+  controls:{version:1,features:[],platform:['website'],hotel:['operations']}};
+ for(const state of ['expired','suspended']){
+  const v=await read({...restricted,effectiveState:state,state:state==='expired'?'active':state});
+  assert.equal(v.complete,false);
+  assert.equal(v.coverage.length,3);
+  assert.ok(v.coverage[0].includes(state));
+  assert.match(v.coverage[1],/18 rooms.*10/);
+  assert.match(v.coverage[2],/No operating modules/);
+  assert.doesNotMatch(JSON.stringify(v),/operations|website|PRIVATE REF/);
+ }
+});
+
+test('onboarding routes only unresolved operator evidence to current activation rows',async()=>{
+ const record=structuredClone(brief({billing:active}).template);
+ attest(record);
+ for(const row of Object.values(record.checks))Object.assign(row,{approved:true,checkedAt:now,evidence:'PRIVATE REF'});
+ record.checks.price.monthly++;
+ record.checks.operations.approved=false;
+ const result=await ownerOnboarding(hotel,draft,profile,{
+  ownerOffer:async()=>offer,qualityReview:async()=>observations,activationReview:async()=>({now,record,validUntil:expires})
+ },async()=>active,[{issues:[]}]);
+ assert.deepEqual(result.pending.map(x=>[x.target,x.key]),[['operator','price'],['operator','operations']]);
+ assert.equal(result.complete,false);
+ assert.doesNotMatch(JSON.stringify(result),/PRIVATE REF|issued|Stay|stamp|scope/);
 });

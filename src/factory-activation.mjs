@@ -55,10 +55,10 @@ export function activationBrief({hotel,draft,profile,billing,offer,observations}
  const scope=stamp(['private-enrollment-v1',quality.scope,plan]);
  const enroll=rooms&&contact&&plan.state==='pending';
  const checks=[
-  ['Hotel inventory',rooms],['Approved phone or email',contact],['Current proposal',priced],
-  ['Facts reviewed',observations?.results?.facts?.result==='pass'],
-  ['Media reviewed',observations?.results?.rights?.result==='pass'],
-  ['Plan covers this hotel',plan.eligible]
+  ['Hotel inventory',rooms,'profile'],['Approved phone or email',contact,'profile'],['Current proposal',priced,'proposal'],
+  ['Facts reviewed',observations?.results?.facts?.result==='pass','facts'],
+  ['Media reviewed',observations?.results?.rights?.result==='pass','rights'],
+  ['Plan covers this hotel',plan.eligible,'plan']
  ];
  // A new entitlement version, draft, profile, invitation or offer needs
  // independent evidence. No release or entitlement can be written from it.
@@ -92,7 +92,7 @@ export function activationEvidence(v,record,now){
   if(k==='planFit')matches=!!r&&r.checkedAt>=v.quote.approvedAt&&r.plan===v.plan.plan&&
    Array.isArray(r.modules)&&r.modules.length===v.plan.features.length&&v.plan.features.every(f=>r.modules.includes(f));
   return [labels[k]??modules[k]+' test',matches&&r?.approved===true&&time(r.checkedAt)&&r.checkedAt<=now&&
-   typeof r.evidence==='string'&&r.evidence.trim().length>0&&r.evidence.length<=240&&!/[\x00-\x1f\x7f]/.test(r.evidence)];
+   typeof r.evidence==='string'&&r.evidence.trim().length>0&&r.evidence.length<=240&&!/[\x00-\x1f\x7f]/.test(r.evidence),k];
  });
  return {rows,complete:!!bound&&rows.every(([,ok])=>ok),invalid:record!==undefined&&!bound};
 }

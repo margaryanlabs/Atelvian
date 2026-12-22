@@ -27,7 +27,7 @@ const {randomUUID}=require('node:crypto');
  const overview=renderOwnerBrief({base:'/studio/project/'+request,version:1,name:'Example House',city:'Test',
   view:'overview',zone:'UTC',asOf:at,collection:'signature',profileActive:true,counts:{requested:0},
   rooms:{total:2},service:{},amounts:{confirmedCount:0},rowCount:0,reconciliation,
-  onboarding:{lang:'en',pending:['Base rate'],plan:'pending',complete:false,
+  onboarding:{lang:'en',pending:[{label:'Registered rooms and rates',target:'inventory'}],plan:'pending',complete:false,
    quote:{currency:'GEL',setup:100,monthly:20,total:340,expiresAt:Date.parse(at)}}},{slots:{}});
  const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
  try{
