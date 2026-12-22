@@ -6,9 +6,15 @@ import {inspectHotelArtifacts} from './growth-observatory.mjs';
 import {approvedContacts} from './factory-information.mjs';
 import {compatible,sectionLimit} from './site-sections.mjs';
 import {stayEntries} from './factory-profile-view.mjs';
-import {composeWebsite} from './factory-website.mjs';
+import {composeWebsite,openingCopy} from './factory-website.mjs';
 import {activationEvidence} from './factory-activation.mjs';
 import {readActivation} from './factory-activation-http.mjs';
+
+export function hotelSearchPage(page,dna,origin){
+ const {name,city}=dna;
+ const title=page.title.trim().toLowerCase()===name.trim().toLowerCase()?name+' · '+city:page.title+' · '+name;
+ return searchPage({slug:page.slug,title,body:openingCopy(page,dna)},origin);
+}
 
 export function discoveryPreview(v){
  const {hotel,draft,profile,informationOnly}=v.ctx;
@@ -32,8 +38,7 @@ export function discoveryPreview(v){
    const w=composeWebsite(hotel,draft,profile,new URLSearchParams({version:v.version,page:slug,view:'reviewed'}));
    if(w.status!==200||!w.copyChecked||w.omitted||w.pages.length!==draft.pages.length)throw Error('Unreviewed page');
    views.push(w);
-   const title=w.current.title.trim().toLowerCase()===name.trim().toLowerCase()?name+' · '+city:w.current.title+' · '+name;
-   return searchPage({slug,title,body:w.body},origin);
+   return hotelSearchPage({...w.current,body:w.body},hotel.dna,origin);
   });
   findings=previewFindings(pages,findings);
   answers=travelerEvidence(views,draft,profile,hotel.dna.locale);

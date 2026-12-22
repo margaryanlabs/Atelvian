@@ -120,6 +120,10 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  }else if(process.argv[2]==='--information-pilot'){
   assert.equal((await checkPage.goto(review)).status(),200);
   assert.equal(await checkPage.locator('#services').count(),0);
+  await checkPage.goto(url+'?page=home');
+  assert.equal(await checkPage.locator('[value=search]').count(),0);
+  const form=await checkPage.locator('#page-editor form').evaluate(el=>Object.fromEntries(new FormData(el)));
+  assert.equal((await checkPage.request.post(url+'/save',{headers:{Origin:origin},form:{...form,operation:'search'}})).status(),403);
   assert.equal((await checkPage.request.get(origin+'/team/'+property.id+'/services')).status(),403);
  }
  await checkPage.close();
@@ -244,6 +248,31 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await page.goto(source.href);
  assert.match(await page.innerText('main'),/Morning table/);
  console.log('PASS · HORIZON placement, preview, draft, stale links, reapproval and staged answer');
+ await page.goto(url+'?page=home');
+ const previewButton=page.getByRole('button',{name:'Preview search text'});
+ const roomsCopy=revised.pages.find(p=>p.slug==='rooms');
+ await page.fill('#page-editor [name=title]',roomsCopy.title);
+ await page.fill('#page-editor [name=body]',roomsCopy.body);
+ await previewButton.click();
+ const proposal=page.locator('.snippet').last();
+ assert.match(await proposal.innerText(),/distinct title/);
+ assert.match(await proposal.innerText(),/excerpt matches/);
+ const corrected='Inside the old town courtyard';
+ await page.fill('[name=title]',corrected);
+ await page.fill('[name=body]','Start your morning at Juniper Court. Our team serves breakfast in the garden overlooking the courtyard.');
+ await previewButton.click();
+ assert.match(await proposal.innerText(),/No flags/);
+ assert.equal((await access('site.get')).version,revised.version);
+ assert.equal((await page.request.get(source.href)).status(),200);
+ assert.doesNotMatch(await page.content(),/sourceRef|reviewer|PRIVATE TEST|release=|qa-signature@/);
+ await require('./factory-viewport.cjs')(page,process.env.HANDOFF_QA).capture('search-preview');
+ await page.getByRole('button',{name:'Save private draft'}).click();
+ await page.waitForURL(url+'?page=home');
+ const savedPage=await access('site.get');
+ assert.equal(savedPage.version,revised.version+1);
+ assert.equal(savedPage.pages.find(p=>p.slug==='home').title,corrected);
+ assert.equal((await page.request.get(source.href)).status(),409);
+ console.log('PASS · AURORA duplicate warnings, revision, no writes until save, stale approval and 12 sizes');
  await application.revokeSession(session.token);
  assert.equal((await page.request.get(path)).status(),403);
  console.log('PASS · G19/G21 · private association, identity isolation, replay, approved email, offer withdrawal, consent withdrawal, removal, revoked session and 24 viewport checks');

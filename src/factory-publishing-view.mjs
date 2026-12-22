@@ -97,7 +97,7 @@ function cataloguePanel(v,base){
  '<p>Reopen the owner comparison to check profile coverage and catalogue limits.</p>'}</section>`;
 }
 
-const repairs={
+export const repairs={
  long_title:'Consider shortening the title including the hotel name.',
  duplicate_title:'Give this page a distinct title.',
  duplicate_description:'Open with a different detail. The proposed excerpt matches another page.',

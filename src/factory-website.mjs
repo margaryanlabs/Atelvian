@@ -69,6 +69,10 @@ function composeBlocks(page,profile,pages,locale){
  return {blocks,omitted};
 }
 
+export function openingCopy(page,dna){
+ return page.body===onboardingCopy[page.slug]||page.slug==='home'&&page.body===onboardingHome(dna)?'':page.body;
+}
+
 export function composeWebsite(hotel,draft,approved,params){
  const id=hotel.id;
  if(id!==draft.propertyId||!Number.isSafeInteger(draft.version)||draft.version<1||
@@ -102,7 +106,7 @@ export function composeWebsite(hotel,draft,approved,params){
    lead.inCover=true;
   }
  }
- const body=page.body===onboardingCopy[page.slug]||page.slug==='home'&&page.body===onboardingHome(hotel.dna)?'':page.body;
+ const body=openingCopy(page,hotel.dna);
  const contact=selected.find(row=>row.slug==='contact');
  const inquiry=spec.edition==='journal'&&!!contact&&!!profile?.contacts?.some(c=>['phone','email'].includes(c.key))
   &&!contact.sections?.some(row=>row.kind==='contact'&&row.hidden);

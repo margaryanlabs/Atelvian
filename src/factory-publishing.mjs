@@ -85,5 +85,6 @@ export function createFactoryPublishing({root,propertyIds,informationOnly=[],now
    await replaceFile(join(dir,'publishing-head.json'),encode({propertyId:id,sequence:index,head:checksum}));
   }finally{await rmdir(lock)}
  }
- return Object.freeze({enabled,inspect,decide,reservationDesk:id=>enabled(id)&&!limited.has(id)});
+ const fullSite=id=>enabled(id)&&!limited.has(id);
+ return Object.freeze({enabled,inspect,decide,fullSite,reservationDesk:fullSite});
 }

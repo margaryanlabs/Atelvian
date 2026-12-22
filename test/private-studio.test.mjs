@@ -29,6 +29,19 @@ test('native HTTP private studio delegates writes only to persistent application
  assert.equal((await post(report,{...fields,rate:'-2'})).status,400);
  assert.equal((await post(report,fields)).status,200);
  assert.equal((await fetch(url+report)).headers.get('cache-control'),'no-store');
+ const trial={csrf,page:'home',title:'<b>Candidate</b>',body:'</textarea><script>bad</script>',layout:'gallery',version:'2',operation:'search'};
+ const preview=patch=>post('/studio/project/'+p+'/save',{...trial,...patch});
+ const result=await preview({});
+ assert.equal(result.status,200);
+ assert.equal(result.headers.get('cache-control'),'no-store');
+ const html=await result.text();
+ assert.match(html,/New heading · Test hotel/);
+ assert.match(html,/&lt;b&gt;Candidate&lt;\/b&gt; · Test hotel/);
+ assert.doesNotMatch(html,/<script>|<b>Candidate|release=/);
+ assert.equal((await preview({version:'1'})).status,409);
+ assert.equal((await preview({csrf:'bad'})).status,403);
+ assert.equal((await preview({canonical:'https://other.example'})).status,400);
+ assert.equal((await preview({page:'unknown'})).status,409);
  assert.equal(calls.filter(x=>x==='site.save').length,1);
 });
 test('default server never mounts account access',async t=>{const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>s.close(r)));assert.equal((await fetch('http://127.0.0.1:'+s.address().port+'/studio')).status,503)});
@@ -52,4 +65,26 @@ test('Studio creates translated, editable SiteSpec pages from prepared copy with
  assert.equal(inspectSite(partial.spec).ready,false);
  for(const siteCopy of [{plan:'paid'},{home:'<script>evil</script>'},{home:42},{rooms:'X'.repeat(451)},{sections:[]},[]])
   assert.throws(()=>reviewOnboarding({...plain,siteCopy}));
+});
+
+test('draft and launch share branded headings, suppression of onboarding copy and Unicode excerpts',async()=>{
+ const {hotelSearchPage,previewFindings}=await import('../src/factory-launch.mjs');
+ const {onboardingHome}=await import('../src/acquisition.mjs');
+ const dna={name:'Juniper Court',city:'Tbilisi'};
+ const home={slug:'home',title:dna.name,body:onboardingHome(dna)};
+ const proposed=hotelSearchPage(home,dna,'');
+ assert.equal(proposed.title,'Juniper Court · Tbilisi');
+ assert.equal(proposed.description,'');
+ const opening='ა'.repeat(154)+'🌿';
+ const page={slug:'rooms',title:'Terrace',body:opening+'A final line'};
+ const draft=hotelSearchPage(page,dna,'');
+ const release=hotelSearchPage(page,dna,'https://juniper.example.org');
+ assert.equal(draft.description,opening);
+ assert.equal(draft.description,release.description);
+ assert.equal(draft.title,'Terrace · Juniper Court');
+ assert.equal(release.canonical,'https://juniper.example.org/rooms');
+ const duplicate=hotelSearchPage({...page,slug:'gallery',body:opening+'Another line'},dna,'');
+ const warnings=previewFindings([proposed,draft,duplicate],[]);
+ assert.equal(warnings.filter(f=>f.code==='duplicate_description').length,2);
+ assert.ok(warnings.some(f=>f.page==='home'&&f.code==='missing_description'));
 });
