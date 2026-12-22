@@ -3,6 +3,7 @@
 import {execFileSync} from 'node:child_process';
 import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {hospitalityFixture,hospitalityHold} from './recovery-hospitality.mjs';
 import {commercialFixture,commercialHold} from './recovery-commercial.mjs';
 import {verifyIsolatedDB} from './verify-isolated-db.mjs';
 
@@ -12,6 +13,7 @@ const [a,b,staff,org,otherOrg,hotel,peer,category,room,booking,stay]=Array.from(
 const crm=commercialFixture({blocked:randomUUID(),repeat:randomUUID(),hotel,a,b,request:randomUUID(),proof:randomUUID(),scope:digest(),
  deadline:new Date(Date.now()+3600000).toISOString()});
 const pairing=digest(),session=digest(),guest=digest(),pending=digest();
+const hospitality=hospitalityFixture({a,hotel,category,booking,guest,service:randomUUID(),order:randomUUID(),repeat:randomUUID()});
 function execute(id,args,input){
  assert.match(id,/^[0-9a-f]{64}$/);
  return execFileSync('docker',['--context','default','exec','-i',id,...args],
@@ -33,17 +35,20 @@ insert into memberships(org_id,property_id,user_id,role) values('${org}','${hote
 insert into site_versions(org_id,property_id,version,spec,created_by) values
  ('${org}','${hotel}',1,'{"collection":"signature"}','${a}'),
  ('${otherOrg}','${peer}',1,'{"collection":"alpine"}','${b}');
-insert into room_types(id,org_id,property_id,name,capacity) values('${category}','${org}','${hotel}','Double',2);
+insert into room_types(id,org_id,property_id,name,capacity,base_rate) values('${category}','${org}','${hotel}','Double',2,10000);
 insert into rooms(id,org_id,property_id,room_type_id,label,readiness)
  values('${room}','${org}','${hotel}','${category}','Suite','occupied');
 insert into reservations(id,org_id,property_id,room_type_id,arrival,departure,guests,status,currency,total,quote)
- values('${booking}','${org}','${hotel}','${category}',current_date,current_date+2,2,'confirmed','GEL',20000,'{}');
+ values('${booking}','${org}','${hotel}','${category}',current_date,current_date+2,2,'confirmed','GEL',20000,
+ jsonb_build_object('currency','GEL','total',20000,'nightly',jsonb_build_array(
+  jsonb_build_object('date',current_date,'amount',10000),jsonb_build_object('date',current_date+1,'amount',10000))));
 insert into room_nights(org_id,property_id,room_type_id,room_id,reservation_id,night)
  select '${org}','${hotel}','${category}','${room}','${booking}',current_date+i from generate_series(0,1) i;
 insert into stays(id,org_id,property_id,room_id,reservation_id,ends_at)
  values('${stay}','${org}','${hotel}','${room}','${booking}',now()+interval '2 days');
 insert into stay_access(token_hash,org_id,property_id,stay_id,expires_at)
  values('${guest}','${org}','${hotel}','${stay}',now()+interval '1 hour');
+${hospitality.seed}
 set local role atl_identity_executor;
 set local atelvian.actor_id='${a}';
 do $$ begin perform atl_private.vault_pairing_issue('${hotel}','${stay}','${pairing}',null); end $$;
@@ -90,6 +95,7 @@ do $$ begin
  then raise exception 'allocation mismatch'; end if;
 end $$;
 ${commercialHold}
+${hospitalityHold}
 update atl_private.staff_sessions set revoked_at=clock_timestamp() where revoked_at is null;
 update atl_private.stay_access set revoked_at=clock_timestamp() where revoked_at is null;
 update atl_private.stay_pairings set cancelled_at=clock_timestamp() where redeemed_at is null and cancelled_at is null;
@@ -129,9 +135,11 @@ async function snapshot({id,db}){
  update atl_private.hotel_invitations set cancelled_at=now() where token_hash='${pending}';
  update atl_private.staff_sessions set revoked_at=now() where token_hash='${session}';
  update atl_private.stay_access set revoked_at=now() where token_hash='${guest}';
+ ${hospitality.later}
  ${crm.later}
  commit;`);
  assert.equal(query(id,db,crm.original),'t');
+ assert.equal(query(id,db,hospitality.source),'t');
  const sourceAfter=query(id,db,inventory);
  assert.notEqual(expected,sourceAfter);
  const second=await verifyIsolatedDB({log:()=>{},afterFixtures:async({id:other,db:bootstrap})=>{
@@ -151,6 +159,11 @@ async function snapshot({id,db}){
     err=>err.stderr?.toString().includes('allocation mismatch'));
   assert.ok(query(other,target,inventory)===expected,'failed check changed recovered rows');
   for(const [fault,message] of [
+   ["update atl_private.reservations set quote=jsonb_set(quote,'{nightly,0,amount}','10001')",'quote mismatch'],
+   ["update atl_private.reservations set quote=jsonb_set(quote,'{nightly,1,date}',quote#>'{nightly,0,date}')",'quote mismatch'],
+   ["delete from atl_private.cash_receipts",'cash mismatch'],
+   ["update atl_private.order_reads set revision=revision+1",'order receipt mismatch'],
+   ["update atl_private.reservations set departure=departure-1",'room continuity mismatch'],
    ["delete from atl_private.presentation_events where state='qualified'",'receipt audit mismatch'],
    ['delete from atl_private.presentation_reviews where revision=1','property review gap'],
    ["delete from atl_private.reply_outcomes where kind='sent'",'outcome audit mismatch'],
@@ -160,12 +173,15 @@ async function snapshot({id,db}){
    ['grant connect on database '+target+' to atl_intake_executor','restore must remain isolated']
   ]){
    assert.throws(()=>query(other,target,quarantine.replace('begin;','begin; '+fault+';')),
-    err=>err.stderr?.toString().includes(message));
+    err=>err.stderr?.toString().includes(message),'Expected offline rejection for '+message);
    assert.ok(query(other,target,inventory)===expected,'failed commercial check changed recovered rows');
   }
   query(other,target,quarantine);
   assert.equal(query(other,target,crm.retained),'t');
   assert.equal(query(other,target,crm.probes),'t\nt');
+  assert.equal(query(other,target,hospitality.retained),'t');
+  assert.equal(query(other,target,hospitality.probes),'t');
+  console.log('PASS · offline hospitality hold · allocation, nightly quote, cash, historical service prices, pending repeat, read receipt, guest and operator denial');
   const held=query(other,target,inventory);
   query(other,target,quarantine);
   assert.ok(query(other,target,inventory)===held,'repeat hold changed restored evidence');

@@ -1,3 +1,23 @@
+## ALPHA · Accelerated commercial execution · [Draft #121](https://github.com/margaryanlabs/Atelvian/pull/121)
+
+SOV-24 / 24A / 26 · G15 / G23 · feature/sovereign-hospitality-restore-gate · implemented-private. Base f93b28605043cf873e75c3d77ad8319816855964. Implementation 76c97e401b44ccb7fdb52c57eb2a3e076c3d72af. Use the following documentation commit as the checkpoint. Verify remote heads before continuing.
+
+Rehearse two-cluster recovery of captured nightly rates, cash records, pending repeat orders and historical receipts. Quarantine the restored records, reject five additional inconsistent cases and preserve the source. Integration warning · see the #106 and #107 ref incident in SOVEREIGN_P0_RESUME before any review or integration. The stored SHA comparisons preserve both original diffs.
+
+Changed paths · scripts/recovery-hospitality.mjs, scripts/verify-recovery.mjs. See [Recovery](RECOVERY.md#hospitality-recovery-rehearsal) for review evidence and rollback.
+
+Local evidence · Node 24.22.3 npm run verify:release 865/865. Node 22.24.0 also passed 865/865. Disposable PostgreSQL 16 source and target each passed 39 migrations and 30 fixtures. Recovery, restricted reads and writes, idempotent hold and source comparison passed. TLS Chromium onboarding and activation-pilot passed including three synthetic tenants, 24 denied foreign reads, owner terms and concurrent enrollment. Identity SDK responses local only.
+
+External gates · GitHub Actions startup_failure with zero jobs for PR / push 51003760943 / 51003722109 on the implementation. Independent device and security review, operator timing, owner approval, verified identity, rights, domain and provider access remain open. Preserve outreach exclusions. No merge, force push, production action, delivery, payment or SOMI change.
+
+Next · SOV-05 / 08 / 22 · Continue from the latest verified branch with the owner-reviewed inquiry and proposal journey. Check scope and existing routes first. Keep private hospitality access separate from commercial activation. Confirm a new branch name is unused on the remote. Use high reasoning for rights and tenant access.
+
+## Branch check before integration
+
+The original [#106 change](https://github.com/margaryanlabs/Atelvian/compare/41a48aabb412ece2cf9b04ea788ba810dce6967b...2d8ec8805cea57007efc2e356402ae6f0407e9c9) is preserved at its recorded checkpoint. Its branch was accidentally advanced to the implementation of #120. Verify the live ref before any integration. Do not merge the expanded diff or change the reference without authorization. Continue from the latest verified checkpoint using a fresh branch. Check the exact remote name with git ls-remote before creating the local branch. The #120 and #121 branches are independent of that reference.
+
+GitHub marked [#107](https://github.com/margaryanlabs/Atelvian/pull/107) merged at 2026-12-22 07:42:59 UTC because the fast-forward contained its head. There was no explicit merge command. Its original branch and [exact diff](https://github.com/margaryanlabs/Atelvian/compare/2d8ec8805cea57007efc2e356402ae6f0407e9c9...ef5363a7d1c5690f167a1a3af7969c51b276874b) remain available. Main remained cbadfd140cbc307b317984a7f69850f3df16febd. Restoring a ref may leave the closed PR status unchanged. Check the review chain separately.
+
 ## ALPHA · Accelerated commercial execution · [Draft #120](https://github.com/margaryanlabs/Atelvian/pull/120)
 
 SOV-10 / 16 / 22 · feature/sovereign-inactive-plan-checks · implemented-private. Base 137d967bc8d56f2150eeecdda40363fe1caa6790. Implementation 0ae5d4a7dfa58f674a4d4cb3cdd9cb7d65aa0c08. Use the following documentation commit as the checkpoint. Verify remote heads before continuing.
@@ -143,7 +163,8 @@ Use each draft's base branch. The later drafts depend on earlier work. Compare t
 | #117 | 448f1750a87c9e68f8c62334b992b06552156f1d | [Repeat service](PULSE.md#repeat-a-fulfilled-service) | 861 | 51001042509 / 51001008371 on a9e190a |
 | #118 | 005755abbb3e6c2aae3b58956fb0a4fa9b2112db | [Desk quotes](RESERVATIONS.md#reception-quote-review) | 862 | 51001677475 / 51001652321 on da0f8e8 |
 | #119 | 137d967bc8d56f2150eeecdda40363fe1caa6790 | [Nightly rates](RESERVATIONS.md#nightly-rate-windows) | 864 | 51002411161 / 51002377452 on b0a0d09 |
-| #120 | See this draft's documentation commit | [Inactive terms](MERIDIAN.md#review-inactive-terms) | 865 | 51003070764 / 51002930523 / 51003044073 / 51002922182 on 0ae5d4a |
+| #120 | f93b28605043cf873e75c3d77ad8319816855964 | [Inactive terms](MERIDIAN.md#review-inactive-terms) | 865 | 51003070764 / 51002930523 / 51003044073 / 51002922182 on 0ae5d4a |
+| #121 | See this draft's documentation commit | [Hospitality recovery](RECOVERY.md#hospitality-recovery-rehearsal) | 865 | 51003760943 / 51003722109 on 76c97e4 |
 
 ### External blockers and evidence limits
 
