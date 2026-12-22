@@ -2,6 +2,7 @@ export const queues=Object.freeze({
  matches:'Possible hotel matches',qualify:'Awaiting qualification',verify:'Verify properties',reviewed:'Reviewed requests',
  evidence:'Incomplete contact records',replies:'Responses received',handoffs:'Owner decisions',holds:'Contact holds',
  followup:'Responses awaiting owner decision',due:'Owner deadlines within 48 hours',
+ awaiting:'Proposals awaiting a decision',approved:'Recorded proposal approvals',withdrawals:'Withdrawn proposal approvals',
  expired:'Past owner deadlines',removed:'Removed owner links'
 });
 
@@ -22,8 +23,14 @@ export const channelFacts=`SELECT a.channel,a.sequence,o.sent,o.delivered,o.resp
  ) o WHERE a.decision='approve'`;
 
 export const missingOutcome='f.sent IS NOT NULL AND (f.delivered IS NULL OR f.response IS NULL)';
+// This is evidence from the latest qualifying review. Only the owner can
+// recheck the separate G19 grant and release in the private Studio.
+const unexpired='d.removed_at IS NULL AND d.deadline>statement_timestamp()';
 export const ownerDeadlines=Object.freeze({
- due:"d.removed_at IS NULL AND d.deadline>statement_timestamp() AND d.deadline<=statement_timestamp()+interval '48 hours'",
+ awaiting:unexpired+' AND d.approved_at IS NULL',
+ approved:unexpired+' AND d.approved_at IS NOT NULL AND d.withdrawn_at IS NULL',
+ withdrawals:unexpired+' AND d.withdrawn_at IS NOT NULL',
+ due:unexpired+" AND d.deadline<=statement_timestamp()+interval '48 hours'",
  expired:'d.removed_at IS NULL AND d.deadline<=statement_timestamp()',
  removed:'d.removed_at IS NOT NULL'
 });
@@ -43,16 +50,16 @@ const query=`WITH source AS MATERIALIZED (
 ), cases AS MATERIALIZED (
  SELECT * FROM ranked WHERE position=1
 ), selection AS MATERIALIZED (
- SELECT r.request_id,hotel_name,size,goal,state,version,received_at,copies,active,d.deadline,d.removed_at,g.incomplete
+ SELECT r.request_id,hotel_name,size,goal,state,version,received_at,copies,active,d.deadline,d.removed_at,d.approved_at,d.withdrawn_at,g.incomplete
  FROM ranked r
  LEFT JOIN LATERAL (
   SELECT request_id,method,country,revision FROM atl_private.presentation_reviews
    WHERE request_id=r.request_id ORDER BY revision DESC LIMIT 1
- ) c ON r.state='qualified' AND $2::text IN ('verify','reviewed','evidence','replies','handoffs','followup','due','expired','removed')
+ ) c ON r.state='qualified' AND $2::text IN ('verify','reviewed','evidence','replies','handoffs','followup','due','expired','removed','awaiting','approved','withdrawals')
  LEFT JOIN LATERAL (
-  SELECT expires_at AS deadline,revoked_at AS removed_at FROM atl_private.presentation_handoffs
+  SELECT expires_at AS deadline,revoked_at AS removed_at,approved_at,withdrawn_at FROM atl_private.presentation_handoffs
   WHERE request_id=r.request_id AND revision=c.revision
- ) d ON $2 IN ('followup','due','expired','removed')
+ ) d ON $2 IN ('handoffs','followup','due','expired','removed','awaiting','approved','withdrawals')
  LEFT JOIN LATERAL (
   SELECT jsonb_agg(f ORDER BY f.channel) AS incomplete
   FROM (${channelFacts}) f
@@ -63,13 +70,11 @@ const query=`WITH source AS MATERIALIZED (
  WHEN $2='qualify' THEN r.state='received'
  WHEN $2='verify' THEN r.state='qualified' AND (c.method IS NULL OR c.method='retracted')
  WHEN $2='holds' THEN r.state='qualified' AND atl_private.contact_held(r.request_id)
- WHEN $2 IN ('reviewed','evidence','replies','handoffs','followup','due','expired','removed') THEN
+ WHEN $2 IN ('reviewed','evidence','replies','handoffs','followup','due','expired','removed','awaiting','approved','withdrawals') THEN
   r.state='qualified' AND c.method<>'retracted' AND c.country<>'AM' AND NOT atl_private.contact_held(r.request_id)
   AND CASE $2
   WHEN 'evidence' THEN g.incomplete IS NOT NULL
-  WHEN 'due' THEN ${ownerDeadlines.due}
-  WHEN 'expired' THEN ${ownerDeadlines.expired}
-  WHEN 'removed' THEN ${ownerDeadlines.removed}
+  ${Object.entries(ownerDeadlines).map(([key,condition])=>`WHEN '${key}' THEN ${condition}`).join('\n  ')}
   WHEN 'followup' THEN d.deadline IS NULL AND EXISTS (
    SELECT 1 FROM atl_private.reply_outcomes o WHERE o.request_id=r.request_id AND o.revision=c.revision AND kind='response'
   )
@@ -96,17 +101,18 @@ const query=`WITH source AS MATERIALIZED (
     FROM (SELECT DISTINCT ON (channel) channel,sequence,decision,draft_scope,decided_at
      FROM atl_private.presentation_replies WHERE request_id=c.request_id AND revision=c.revision
      ORDER BY channel,sequence DESC) latest),
-   'decision',(SELECT jsonb_build_object('linked',h.linked_at,'revoked',h.revoked_at,'expires',h.expires_at)
+   'decision',(SELECT jsonb_build_object('linked',h.linked_at,'revoked',h.revoked_at,'expires',h.expires_at,
+     'expired',h.expires_at<=statement_timestamp(),'approved',h.approved_at,'withdrawn',h.withdrawn_at)
     FROM atl_private.presentation_handoffs h WHERE h.request_id=c.request_id AND h.revision=c.revision))
   FROM atl_private.presentation_reviews c WHERE c.request_id=s.request_id ORDER BY revision DESC LIMIT 1
- ) END AS review FROM selection s ORDER BY (request_id=$1) DESC,CASE WHEN $2='due' THEN deadline END ASC,received_at DESC,request_id LIMIT 12 OFFSET $3::integer
+ ) END AS review FROM selection s ORDER BY (request_id=$1) DESC,CASE WHEN $2 IN ('due','awaiting','approved') THEN deadline END ASC,received_at DESC,request_id LIMIT 12 OFFSET $3::integer
 )
 SELECT CASE WHEN atl_private.meridian_is_founder() THEN jsonb_build_object(
  'open',(SELECT count(*) FROM cases WHERE active>0),
  'closed',(SELECT count(*) FROM cases WHERE active=0),
  'repeats',(SELECT count(*) FROM cases WHERE copies>1),
  'total',(SELECT count(*) FROM selection),
- 'rows',coalesce((SELECT jsonb_agg(to_jsonb(slice) ORDER BY (request_id=$1) DESC,CASE WHEN $2='due' THEN deadline END ASC,received_at DESC,request_id) FROM slice),'[]'::jsonb)
+ 'rows',coalesce((SELECT jsonb_agg(to_jsonb(slice) ORDER BY (request_id=$1) DESC,CASE WHEN $2 IN ('due','awaiting','approved') THEN deadline END ASC,received_at DESC,request_id) FROM slice),'[]'::jsonb)
 ) END AS result`;
 
 export function inboxBridge(call,id){

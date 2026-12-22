@@ -162,3 +162,13 @@ Synthetic [phone](sovereign-22/continuity/proposal-390.jpg) and [desktop](sovere
 ## Inactive plan review
 
 Use [MERIDIAN inactive terms](MERIDIAN.md#review-inactive-terms) to check supplied owner records against expired and suspended terms without opening a property directory.
+
+## Proposal decisions in Founder Command
+
+Install 040 and 041 in order. Founder Command and the presentation inbox share predicates on the latest qualifying property check. Open **Proposals awaiting a decision**, **Recorded proposal approvals** or **Withdrawn proposal approvals**. Approval and withdrawal times appear in UTC. Review opens the individual receipt and its next action. Return to the saved queue to read its current membership, even when the last approval has just been withdrawn.
+
+The three queues partition unexpired links that have not been removed. Removed links take precedence over expired links. The separate 48-hour deadline view overlaps all three. Retraction, a superseding check, geographic exclusion, contact hold or withdrawal of contact consent suppresses the corresponding sales work. A proposal withdrawal stops onboarding without fabricating a consent withdrawal. The operator still needs separate authorization for any contact.
+
+These are historical signals. Founder access cannot read the saved proposal, tenant IDs or private release evidence. Have the verified owner reopen Publishing before proceeding. Grant expiry and a suspended release can block access while the earlier approval remains recorded. No decision here changes payment, provisioning or sending.
+
+Synthetic [approval queue](sovereign-22/decisions/pipeline-1440.jpg) and [withdrawal queue](sovereign-22/decisions/withdrawals-390.jpg). To roll back, revert both founder surfaces and queries before revoking the two timestamp column grants in migration 041. Preserve migration 040 and all decisions.

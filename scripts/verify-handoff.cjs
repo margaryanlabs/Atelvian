@@ -209,6 +209,16 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
   assert.equal((await page.request.get(href)).status(),200);
   assert.equal((await founder.page.request.get(href)).status(),403);
  }
+ const queueState=async expected=>{
+  const {work}=await crm('founder.command.v2');
+  for(const view of ['approved','awaiting','withdrawals']){
+   const list=await crm('founder.inbox.v1',null,{view});
+   assert.equal(work[view],view===expected?1:0);
+   assert.equal(list.total,work[view]);
+   assert.doesNotMatch(JSON.stringify(list),/USD|example.org|actor_id|property_id|offer|scope|release/);
+  }
+ };
+ await queueState('awaiting');
  const decision=path+'&view=proposal';
  await panel.getByRole('link',{name:'Review and approve proposal'}).press('Enter');
  await page.waitForURL(decision);
@@ -228,6 +238,16 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.equal(sql("select proposal#>>'{offer,total}' from atl_private.presentation_handoffs"),'1087');
  assert.doesNotMatch(await page.content(),/Synthetic approval|qa-signature@|PRIVATE TEST|receipt_id/);
  await proof.capture('approved');
+ await queueState('approved');
+ const sales=founder.page;
+ await sales.goto(origin+'/studio/command');
+ await sales.getByRole('link',{name:/Recorded proposal approvals/}).press('Enter');
+ await sales.waitForURL('**/inbox?view=approved');
+ await require('./factory-viewport.cjs')(sales,process.env.PROPOSAL_REVIEW_QA,'.queues nav').capture('pipeline');
+ await sales.locator('article a').click();
+ await sales.waitForURL('**/inbox?request='+request+'&from=approved.1');
+ assert.match(await sales.innerText('main'),/Approval recorded/);
+ assert.doesNotMatch(await sales.content(),/USD|A bespoke website|qa-signature@|Review and approve proposal/);
  await page.goto(path);
  await unlink(join(fixture.dir,'studio-offer.json'));
  await page.reload();
@@ -242,6 +262,14 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  await approval.locator('button').press('Enter');
  await page.waitForURL(path);
  assert.match(await panel.innerText(),/Proposal approval withdrawn/);
+ await queueState('withdrawals');
+ await sales.reload();
+ assert.match(await sales.innerText('main'),/Approval withdrawn/);
+ await sales.locator('.back-list').click();
+ assert.equal(await sales.locator('article').count(),0);
+ await sales.goto(origin+'/studio/inbox?view=withdrawals');
+ await require('./factory-viewport.cjs')(sales,process.env.PROPOSAL_REVIEW_QA,'.queues nav').capture('withdrawals');
+ assert.equal(await sales.locator('article').count(),1);
  assert.equal((await page.request.get(decision)).status(),410);
  assert.equal((await submit()).status(),409);
  assert.equal(sql("select proposal#>>'{offer,total}' from atl_private.presentation_handoffs where withdrawn_at is not null"),'1087');
@@ -253,6 +281,7 @@ module.exports=async function verify({pools,owner,other,manager,sql,application,
  assert.match(await panel.innerText(),/Link suspended/);
  assert.equal((await page.request.get(decision)).status(),410);
  assert.equal(await panel.locator('a').count(),0);
+ await queueState(null);
  assert.equal((await record()).held,true);
  assert.equal((await handoffs()).total,0);
  await crm('founder.withdraw.v1',request,{version:2,evidence:randomUUID()});

@@ -23,6 +23,11 @@ export function reviewBridge(call,id){
  };
 }
 
+export function proposalHistory(approved,withdrawn,date){
+ if(!approved)return '<p>Proposal approval pending</p>';
+ return `<p>Approval recorded · ${date(approved)}</p>${withdrawn?`<p class="note">Approval withdrawn · ${date(withdrawn)}</p>`:''}`;
+}
+
 export function reviewPanel(r,csrf,date,action='/studio/inbox'){
  if(r.state!=='qualified')return '';
  const last=r.review,active=last&&last.method!=='retracted';
@@ -33,6 +38,7 @@ export function reviewPanel(r,csrf,date,action='/studio/inbox'){
  ${last.country==='AM'?'<p>Armenia is excluded from initial outreach.</p>':
  `<p>Receipt ID · ${e(r.request_id)}</p>
  ${decision?`<p>Owner linked · ${date(decision.linked)} · ${decision.revoked?'Removed '+date(decision.revoked):'Original deadline '+date(decision.expires)}</p>
+ ${proposalHistory(decision.approved,decision.withdrawn,date)}
  <p>Historical decision only. The owner must reopen Publishing to check access.</p>`:'<p>Awaiting a separate owner decision.</p>'}`}`:
  last?`<p>Check withdrawn · ${date(last.at)}</p>`:''}
  <details><summary>${active?'Correct or withdraw check':'Record a property check'}</summary>
