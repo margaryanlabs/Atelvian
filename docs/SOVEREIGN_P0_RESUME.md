@@ -1,3 +1,38 @@
+## ALPHA · Accelerated commercial execution · [Draft #107](https://github.com/margaryanlabs/Atelvian/pull/107)
+
+SOV-10 / 22 / 24 · G19 / G21 · feature/sovereign-channel-evidence · implemented-private. Base 2d8ec8805cea57007efc2e356402ae6f0407e9c9. Implementation cd5c0a8c95ad8e77d8aa89a76393a437f71f47af. The following documentation commit is the checkpoint. Verify the PR head and active workstreams before branching. No concurrent claim.
+
+Review attested sends with missing delivery or response evidence, separately for each latest email and WhatsApp approval. Open the specific receipt, distinguish current records from prior events, and preserve withdrawal, holds and geography controls. No sending, contact fields or new grants.
+
+Changed paths · public/founder-inbox.css, scripts/verify-founder-command.cjs, src/founder-inbox-view.mjs, src/founder-inbox.mjs, src/founder-reply.mjs, test/founder-inbox.test.mjs, test/founder-reply.test.mjs. See [FOUNDER_SOVEREIGN](FOUNDER_SOVEREIGN.md) for operating limits, screenshots and rollback.
+
+Local evidence · Node 24.22.3 · Founder inbox, command and reply suites 31/31. Disposable PostgreSQL 16 with 38 migrations, 29 fixtures and Chromium TLS verify-factory-postgres.cjs --command-pilot and --inbox-pilot passed. Rechecked the responsive layout at 12 sizes, independent outcomes, revocation, new approvals and new property checks. npm run verify:release 839/839 on both Node 22.24.0 and 24.22.3. External gates remain open for shared security review, hosted CI, operator and owner acceptance, devices, credentials, approved content and live providers. No merge, force push, external sending, production deployment or SOMI change.
+
+Next · SOV-05 · G01 / G03 / G20 · Preserve prepared-session progress when the operator returns to a hotel and guide them directly to outstanding review checks. Reuse factory.timing and the owner-scoped quality report. Human timing and real activation remain separate. Use high reasoning for data and authorization review.
+
+### Continuation from #100 · private integration order
+
+Start with the latest verified documentation commit on #107. Each draft builds on the preceding checkpoint. Check the current GitHub heads before making changes. The original master plans and commercial priority amendment still apply. The records below are private implementation evidence only.
+
+| Draft | Checkpoint | Scenario | Local tests |
+| --- | --- | --- | ---: |
+| #100 | eef88c1db06904ad0c3753d17638aae6d7852feb | Confirmed starting point | 826 |
+| #101 | ae88cab3acd7b832ae2374a275986782e0802892 | [Cross-mailbox property comparison](FOUNDER_SOVEREIGN.md) | 828 |
+| #102 | 6ed43493f948e718469c75f013b8e0dcdf045853 | [Hotel-local service totals](OWNER_COMMAND.md) | 830 |
+| #103 | 2a4c32aa78cd05c03b7c5edc2e0ff16a774e2dda | [Guest history and unread decisions](PULSE.md) | 832 |
+| #104 | be41f7145c0ca1a0a71912c808dfe1f029cf9cd8 | [Traveler answers](HORIZON.md) | 834 |
+| #105 | 41a48aabb412ece2cf9b04ea788ba810dce6967b | [Unsaved search comparison](AURORA.md) | 835 |
+| #106 | 2d8ec8805cea57007efc2e356402ae6f0407e9c9 | [Plan deadlines](MERIDIAN.md#review-upcoming-deadlines) | 837 |
+| #107 | See this draft's documentation commit | [Channel evidence](FOUNDER_SOVEREIGN.md#incomplete-contact-records) | 839 |
+
+Review migration 038 and permissions independently before using the guest client. The 38 migrations, 29 SQL fixtures and two-cluster recovery rehearsal used isolated synthetic data. No production schema changes. The last release checks covered 456 modules, 67 SQL sources and the local QR reference. Rehearse the relevant private pilots at integration time.
+
+### External blockers · follow-up to #105
+
+GitHub Actions again ended in `startup_failure` before creating jobs. Pull request and push run IDs respectively were 50959928937 and 50959918126 on #105 checkpoint, 50960451709 and 50960445546 on #106 checkpoint, 50961062162 and 50960989185 on #107 implementation. The cause remains unverified. Repository administrator review and successful hosted checks are outstanding.
+
+Keep operator and owner signoff, real credentials, independent tenant and recovery review, verified domains, approved media and contacts, live delivery, indexing, WebKit and physical device acceptance open. Keep paid work, publication, production and the separate SOMI site outside these private rehearsals.
+
 ## ALPHA · Accelerated commercial execution · [Draft #106](https://github.com/margaryanlabs/Atelvian/pull/106)
 
 SOV-10 / 16 / 22 · G23 · feature/sovereign-term-review · implemented-private. Base 41a48aabb412ece2cf9b04ea788ba810dce6967b. Implementation 25525d90cce628e8a5748f095b21d52473e9b181. The following documentation commit is the checkpoint. Verify the PR head and active workstreams before branching. No concurrent claim.

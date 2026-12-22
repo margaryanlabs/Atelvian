@@ -132,3 +132,13 @@ Rehearse with the disposable --inbox-pilot. To roll back, revert the matches sel
 ## Upcoming term deadlines
 
 When both the inbox and commercial settings are enabled, use [MERIDIAN deadline review](MERIDIAN.md#review-upcoming-deadlines) for the current 168-hour window and a list of owner-supplied IDs. Founder Command and the calendar expose no property directory. An owner link deadline in the CRM remains a separate decision.
+
+## Incomplete contact records
+
+In Founder Command or Presentation inbox, choose **Incomplete contact records**. This read-only worklist is for reconciling evidence with the independent custodian. Each row is one qualified request. A channel is listed only if its latest decision on the current property check is an approval with an attested send and no recorded delivery or no recorded response. A reply can arrive without delivery evidence. Missing evidence does not imply failure and must never trigger a resend.
+
+Open Review to inspect the individual request first. The status cards show each latest approval separately. The previous 24 events remain a limited history. Current cards are computed from the exact request, property review revision, channel and approval sequence across the entire register. A new decision cannot inherit earlier outcomes. Revoked approvals disappear from the worklist, with earlier events retained under their original approvals. A new property check starts a new view. Excluded, held, retracted, closed and withdrawn cases are ineligible.
+
+The existing internal founder.inbox.v1 accepts view evidence. Only channel, sequence and the three observation times are projected in each summary. The contact register and grants stay unchanged. Keep the approved register, proof custody and permission checks separate from Studio. To withdraw this workflow disable the inbox or restore the previous read and rendering code. No migration or evidence change is required.
+
+Run the isolated command and inbox pilots. See the synthetic [desktop](sovereign-10/evidence/channel-review-1440.jpg) and [mobile](sovereign-10/evidence/channel-review-390.jpg) examples.
