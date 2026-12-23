@@ -3501,7 +3501,7 @@ html:has(.presentation.renaissance){
 #discovery .dx-findings{display:grid;gap:16px}
 #discovery .dx-research :is(button,summary span){display:inline-grid;place-items:center;width:27px;height:27px;background:#e0efec;border:0;border-radius:50%;color:#115654;font-size:13px;flex:none}
 #discovery .dx-research button{position:relative}
-#discovery .dx-research button:before{content:"";position:absolute;inset:-8px 0}
+
 #discovery .dx-research button[aria-expanded=true]{background:#185750;color:white}
 #discovery .dx-notes{display:grid;gap:6px;padding:16px;background:#f2f7f6;border-radius:10px;font-size:14px}
 #discovery .dx-notes details{border-top:1px solid #d4e3de}
@@ -3583,7 +3583,7 @@ html:has(.presentation.renaissance){
  #discovery :is(.dx-room-reply,.dx-gallery figure:not([hidden])){animation:dx-rise .36s ease-out both}
  @keyframes dx-arrive{from{opacity:.58;transform:translateY(5px)}to{opacity:1;transform:none}}
 }
-#discovery .dx-findings [data-dx-cite]{min-height:27px;min-width:27px;padding:0;vertical-align:middle;line-height:1}
+#discovery .dx-findings [data-dx-cite]{min-height:44px;min-width:44px;padding:0;vertical-align:middle;line-height:1}
 #discovery .dx-findings :is(p,button){overflow:visible}
 #discovery .dx-research :is(button,summary span){font-variant-numeric:tabular-nums}
 #discovery .dx-content .dx-findings p{text-wrap:pretty}
@@ -3829,3 +3829,65 @@ html:has(.presentation.renaissance){
 #discovery .dx-gallery-nav button:focus-visible{outline:2px solid white;outline-offset:-4px;border-radius:6px;background:#041d1999}
 #discovery .dx-gallery-nav button[aria-pressed=true]:before{height:4px;box-shadow:0 1px 3px #041d1966}
 #discovery .dx-foot small{color:#46554d;font-size:13px;line-height:1.4}
+
+/* Signature S04 · Demand Intelligence, including the expanded player */
+#discovery .pf-discovery{--film-ink:#22251f;--film-paper:#f7f4ef;--film-leaf:#555f4b;max-width:1480px;margin-inline:auto}
+#discovery .pf-discovery .rn-editorial-head{align-items:end;margin-bottom:clamp(12px,1.5vw,24px)}
+#discovery .pf-discovery .rn-editorial-head h2{font-size:clamp(38px,4.6vw,74px);line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
+#discovery .pf-discovery .rn-editorial-head p{max-width:35ch;line-height:1.5}
+#discovery .dx-journey{border-radius:4px;border:1px solid #cccaba;background:var(--film-paper);color:var(--film-ink);box-shadow:0 18px 55px #23261912}
+#discovery .dx-journey .dx-simulation{grid-column:1/-1;background:var(--film-ink);color:var(--film-paper);padding:9px 18px;margin:0;font-size:12px;line-height:1.4;letter-spacing:.04em;text-align:center}
+#discovery .dx-simulation::before{content:"";display:inline-block;width:6px;height:6px;border:1px solid #d3c397;border-radius:50%;margin-right:9px;vertical-align:1px}
+#discovery .dx-journey .dx-stages button[aria-pressed=true]{color:#303e2a;box-shadow:inset 0 -2px var(--film-leaf)}
+#discovery .dx-journey :is(.dx-stages,.pf-film-controls,.sg-search-tabs) button{min-height:44px}
+#discovery .dx-journey [data-pf-play]{background:var(--film-leaf);border-radius:3px;min-height:44px;min-width:96px}
+#discovery .dx-journey .pf-film-controls button:not([data-pf-play]){min-width:44px}
+#discovery .dx-journey .pf-film-controls [data-pf-frame-number]{font-variant-numeric:tabular-nums}
+#discovery .dx-journey :is(button,a,summary):focus-visible{outline:3px solid #92652e;outline-offset:-3px;box-shadow:inset 0 0 0 5px white}
+#discovery .dx-journey .sg-search-tabs{background:#eeeae1}
+#discovery .dx-journey .sg-search-tabs button[aria-pressed=true]{background:var(--film-ink);color:var(--film-paper);box-shadow:inset 0 -3px #ceb783}
+#discovery .dx-journey .sg-channel-label{font-weight:600}
+#discovery .dx-journey .sg-provider{background:var(--film-paper)}
+#discovery .dx-journey .dx-stack{background:var(--film-paper)}
+#discovery .dx-journey .dx-query{background:transparent;border:0;border-radius:0;border-bottom:1px solid #c8c6b9;padding:0 0 14px;line-height:1.4;color:var(--film-ink)}
+#discovery .dx-journey .dx-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(26px,4.2cqw,42px);line-height:1.06;letter-spacing:-.025em;color:#374731}
+#discovery .dx-journey .dx-web-photo{border-radius:2px;height:clamp(175px,32cqw,310px)}
+#discovery .dx-journey .dx-content p{line-height:1.55;color:#393d35}
+#discovery .dx-journey .dx-foot small{display:none}
+#discovery .dx-journey .dx-foot{justify-content:flex-end}
+#discovery .dx-journey .dx-foot a{min-height:44px}
+#discovery .dx-journey .sg-discovery-source{background-color:var(--film-ink)}
+#discovery .dx-guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,56px);margin:clamp(20px,3vw,40px) 0 0;color:var(--film-ink)}
+#discovery .dx-guide dt{font:400 26px/1.15 "Cormorant Garamond",Georgia,serif}
+#discovery .dx-guide dd{font-size:14px;line-height:1.55;margin:6px 0 0;color:#4f5749}
+@media(min-width:1000px){
+ #discovery .dx-journey .sg-discovery-focus{grid-template-columns:minmax(0,1.88fr) minmax(290px,1fr)}
+ #discovery .dx-journey .sg-provider{min-height:clamp(370px,29vw,460px);padding:clamp(20px,2vw,36px) clamp(22px,2.5vw,40px) 8px}
+ #discovery .dx-journey .sg-discovery-source h3{font-size:clamp(42px,4.1vw,62px);letter-spacing:-.04em}
+}
+@media(max-width:790px){
+ #discovery .pf-discovery .rn-editorial-head{display:block;padding:0 0 12px}
+ #discovery .pf-discovery .rn-editorial-head p{display:none}
+ #discovery .pf-discovery .rn-editorial-head h2{margin:.25em 0 0;font-size:clamp(34px,7.8vw,46px)}
+ #discovery .dx-journey .dx-simulation{font-size:12px;padding:7px 8px}
+ #discovery .dx-journey .dx-content{gap:14px}
+ #discovery .dx-journey .dx-query{padding-bottom:10px}
+ #discovery .dx-journey .dx-foot{padding:0}
+ #discovery .dx-guide{grid-template-columns:1fr;gap:16px}
+ #discovery .dx-guide div{border-top:1px solid #c5c8bd;padding-top:12px}
+}
+@media(max-width:540px){
+ #discovery .dx-journey .pf-film-controls [data-pf-play]{min-width:44px}
+ #discovery .dx-journey .sg-channel-label{font-size:clamp(10px,2.85vw,12px);line-height:1.16}
+ #discovery .dx-journey .sg-search-tabs button{min-height:72px}
+ #discovery .dx-journey .dx-title{font-size:clamp(24px,6.4vw,30px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #discovery .dx-journey .rn-journey-panel:not([hidden]) :is(.rn-journey-site,.rn-journey-stay),
+ #discovery .dx-journey .sg-provider:not([hidden]) .dx-content{animation:av-discovery-in .42s cubic-bezier(.2,.68,.28,1) both}
+ @keyframes av-discovery-in{from{opacity:.28;transform:translateY(12px)}to{opacity:1;transform:none}}
+}
+@container(max-width:540px){
+ #discovery .dx-journey .dx-web-photo{height:62px}
+}
+#discovery .pc-journey-host{scroll-margin-block-start:calc(var(--rn-header) + 10px)}

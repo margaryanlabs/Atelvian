@@ -6,8 +6,9 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | --- | --- | --- |
 | S01 | IMPLEMENTED | [Signature foundation](https://github.com/margaryanlabs/Atelvian/commit/cf3dde52f2ba5e127af1d37eed5acbf390ddba09), browser sample below |
 | S02 | VERIFIED | [F01–F02](https://github.com/margaryanlabs/Atelvian/commit/7ab276f315e1f6f970e3690b20c05b8db0d251b2) in local Chromium, see evidence below |
-| S03 | VERIFIED | F03–F05 and V08 in local Chromium, see scope below |
-| S04, S05 | PLANNED | Flagship |
+| S03 | VERIFIED | [F03–F05 and V08](https://github.com/margaryanlabs/Atelvian/commit/f1d774c8a00ca5ddc6a0bd811b9ed52040c8ce87) in local Chromium, see scope below |
+| S04 | VERIFIED | F06 and V04 locally, see evidence below |
+| S05 | PLANNED | Flagship and return journey |
 | S06, S07 | PLANNED | Ivory House |
 | S08, S09 | PLANNED | Guest Intelligence |
 | S10, S11 | PLANNED | Workspaces |
@@ -23,7 +24,7 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | V01 | S01 | IMPLEMENTED | Corporate mark, existing wordmark, icon system, SVG and PWA PNG artwork. Social crawler and installed PWA untested |
 | V02 | S01, S12 | PARTIAL | CSS primitives and reduced motion, final motion QA pending |
 | V03 | S05–S10 | PLANNED | Membership |
-| V04 | S04 | PLANNED | Preserve the seven-frame Villa Aurelia journey |
+| V04 | S04 | VERIFIED | Original seven frames and the script-free Flagship presentation, local Chromium |
 | V05 | S05 | PLANNED | Proposed figures are unapproved |
 | V06 | S02–S05 | PARTIAL | Flagship navigation, Plans, Contact, separate collection and guided studio. Commercial pages pending |
 | V07 | S06, S10 | PLANNED | Presentation boundaries |
@@ -35,7 +36,8 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | SM01 | S02–S03 | PARTIAL | Opening, four scroll-linked SVG studies and product handoffs verified. Card is a concept until S05 |
 | SM02 | S03, S15 | PARTIAL | Signature study uses one fixed brief. The other 11 treatments of this property remain on hold |
 | SM03 | S05 | HOLD | P1 |
-| SM04, SM05 | S04–S05 | PLANNED | Discovery and invitation |
+| SM04 | S04–S05 | PARTIAL | Discovery to direct request verified. Stay and return remain in S05 |
+| SM05 | S05 | PLANNED | Invitation |
 | SM06 | S06 | PLANNED | Ivory House |
 | SM07, SM09 | S07 | PLANNED | Room and journal |
 | SM08, SM10 | S07 | HOLD | P1 |
@@ -86,3 +88,22 @@ The S03 commit contains this entry and [18 section captures](evidence/S03). The 
 | 1440 | [Awakening](evidence/S03/awakening-1440.jpg) | [Before](evidence/S03/before-1440.jpg) · [After](evidence/S03/after-1440.jpg) | [Hotel](evidence/S03/hotel-1440.jpg) | [Selection](evidence/S03/selection-1440.jpg) | [Architect](evidence/S03/architect-1440.jpg) |
 | 690 | [Awakening](evidence/S03/awakening-690.jpg) | [Before](evidence/S03/before-690.jpg) · [After](evidence/S03/after-690.jpg) | [Hotel](evidence/S03/hotel-690.jpg) | [Selection](evidence/S03/selection-690.jpg) | [Architect](evidence/S03/architect-690.jpg) |
 | 390 | [Awakening](evidence/S03/awakening-390.jpg) | [Before](evidence/S03/before-390.jpg) · [After](evidence/S03/after-390.jpg) | [Hotel](evidence/S03/hotel-390.jpg) | [Selection](evidence/S03/selection-390.jpg) | [Architect](evidence/S03/architect-390.jpg) |
+
+### S04 · Demand Intelligence
+
+F06 and V04 are verified in the local Chromium sample. The [16 section captures](evidence/S04) belong to the commit containing this entry. SM04 remains partial until the stay and return portion in S05.
+
+- **Flagship** · `src/commercial-experience.mjs`, `src/demand-intelligence.mjs` and `public/signature.css` present “Be discovered. Be chosen.” at the existing L15 anchor. The public page has a script-free policy and no route serving the separate collection's photographs. It uses an original inline lake illustration, CSS playback on demand, a manual frame selector and the existing fictional Villa Aurelia fixture. The sample Ivory House audit is a separate disclosure with its original five views and Growth route.
+- **Private Collection** · `src/private-collection/renaissance-discovery.mjs`, `public/private-collection/collection.js` and `public/private-collection/renaissance.css` retain the original photographic simulation, five providers, sources, photo gallery, expanded player and website and request handoffs. The player now retains time left on pause. The transport accepts arrows, Home and End. The simulation notice stays with the player in the expanded view. Fixed the overlapping small-screen thumbnail and increased source buttons to 44 × 44 CSS pixels. `src/discovery-story.mjs` shares the ordered frame names and captions. No ranking, citation, availability or booking is asserted.
+- **Playback** · Watched both sequences advance through all seven frames in real time at 1440 × 900. Exercised pause, resume and replay, including a pause longer than the unread portion of the first frame. With reduced motion, manual selection remains available. The original automatic start stays confined to the collection player.
+- **Layout** · Local Chromium 143 at 1920 × 1080, 1440 × 900, 1280 × 800, 1024 × 768, 834 × 1112, 768 × 1024, 690 × 840, 430 × 932, 390 × 844, 360 × 800, 344 × 882, 320 × 640 and 844 × 390. Verified 182 Flagship states (seven frames, two motion settings) and 182 collection states (seven frames, English and Russian with reduced motion). No horizontal overflow in the sampled controls or documents. At 1440, 690, 390 and 320 checked keyboard selection and opening Growth, plus collection expansion, follow-up, source disclosure, gallery selection, Escape and focus restoration.
+- **Tests** · 139/139 across 46 local test files with `node --test test/*.test.mjs`, including two new checks in `test/signature-discovery.test.mjs`. The existing isolated Private Collection release gate passed 472 HTTP checks. This is a dependency subset. Live providers, physical Fold, other browser engines, production and owner acceptance were outside this verification.
+- **Captures** · Flagship sections use 1440 × 900, 690 × 840 and 390 × 844. Private Collection player crops use 1440 × 900 in English and taller 690 × 930 and 390 × 1024 viewports in Russian to fit the controls and the website frame between the fixed navigation bars.
+
+| CSS width | Flagship | Google Search | Perplexity | Hotel website |
+| --- | --- | --- | --- | --- |
+| 1440 | [F06](evidence/S04/flagship-1440.jpg) | [Search](evidence/S04/google-1440.jpg) | [Sources](evidence/S04/research-1440.jpg) | [Website](evidence/S04/site-1440.jpg) |
+| 690 | [F06](evidence/S04/flagship-690.jpg) | [Search](evidence/S04/google-690.jpg) | [Sources](evidence/S04/research-690.jpg) | [Website](evidence/S04/site-690.jpg) |
+| 390 | [F06](evidence/S04/flagship-390.jpg) | [Search](evidence/S04/google-390.jpg) | [Sources](evidence/S04/research-390.jpg) | [Website](evidence/S04/site-390.jpg) |
+
+Other desktop frames · [AI Overview](evidence/S04/overview-1440.jpg) · [ChatGPT](evidence/S04/chat-1440.jpg) · [Local discovery](evidence/S04/local-1440.jpg) · [Direct request](evidence/S04/request-1440.jpg)

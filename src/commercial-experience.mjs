@@ -1,3 +1,4 @@
+import {renderDemandIntelligence} from './demand-intelligence.mjs';
 import {monogram,signatureMeta} from './signature-brand.mjs';
 import {publicPlans,professionalOffer,offerDisclaimer} from './public-offers.mjs';
 import {renderCommercialGuidance,renderOfferPair} from './commercial-guidance.mjs';
@@ -93,7 +94,7 @@ export function renderCommercialFlagship(query,collections,renderROI,capabilitie
  scene('l12','HOTEL COMMAND','Know what matters today.','<p class="ga-intro">A considered command centre for the entire hotel. Explore a reference workspace.</p>'+renderCommandShowcase(),'r2-command-scene'),
  scene('l13','LIVING OPERATIONS','Every room. Every moment. In harmony.',renderOperationsShowcase(),'ga-dark r2-operations-scene'),
  scene('l14','COMMERCE','Beyond the room.',renderCommerceShowcase(),'r2-commerce-scene'),
- scene('l15','GROWTH INTELLIGENCE','Be discovered. Be chosen. Be booked directly.','<p class="ga-intro">SEO, AI discovery and direct business, with evidence behind every observation.</p>'+renderGrowthShowcase(),'r2-growth-scene'),
+ scene('l15','DEMAND INTELLIGENCE','Be discovered. Be chosen.',renderDemandIntelligence()+'<details class="av-evidence"><summary>Explore Growth Intelligence · Ivory House sample audit</summary>'+renderGrowthShowcase()+'</details>'+link('/growth-demo','Open Growth Intelligence'),'r2-growth-scene av-edit'),
  scene('l16','THE ECONOMICS','Clarity behind every decision.','<p class="ga-intro">Explore the economics of your own property under explicit assumptions. This is a model, not a profit forecast.</p>'+renderROI(query,'l16'),'ga-dark r2-economics-scene'),
  scene('l17','THE INTELLIGENCE CORE','From first search to check-out.','<p class="ga-intro">Choose a module to see what it needs, what it produces and what still requires activation.</p>'+renderIntelligenceCore(),'ga-dark r2-core-scene'),
  scene('l18','HOSPITALITY STORIES','Three hotels. Three different briefs.',renderHotelStories(),'r2-stories-scene'),
