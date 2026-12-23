@@ -1,6 +1,6 @@
 # ATELVIAN SIGNATURE — THE DIGITAL ART OF HOSPITALITY
 ## OWNER DIRECTIVE / DESIGN-ONLY IMPLEMENTATION MASTER PROMPT
-**Версия:** 1.1 · 23 декабря 2026 · утверждённая арт-дирекция + Guest Membership / Return Card
+**Версия:** 1.2 · 23 декабря 2026 · Final Creative Direction + Signature Moments + Lightweight Cinematic System
 **Проект:** margaryanlabs/Atelvian
 **Рабочая ветка:** design/signature-visual-system-20261223
 **Исходный снимок:** 6db5af674e21b7d121c0beb3ba1bea5c32d97444 (Draft #130).
@@ -223,5 +223,45 @@ W07 REVIEW CENTER — лишь локальное визуальное упро�
 
 ## 9. Критерий "готово"
 Фактический согласованный и реализованный дизайн коммерческого сайта, эталонного гостиничного шаблона, Guest Intelligence и внутренних экранов с цельным Signature visual language. Сохранились все предусмотренные работающие сценарии, SEO/GEO анимация и protected behavior. UI выглядит индивидуально и высококлассно на desktop, tablet, mobile, Fold. Превью открываются, реальные проверки документированы, нет визуальных регрессий, и владелец отдельно подтвердил приёмку. До этого статусы только частичные/проверенные по отдельным циклам. **Не объявлять production-ready и не трогать production.**
+
+## 10. V1.2 — FINAL CREATIVE DIRECTION / SIGNATURE MOMENTS (обязательное дополнение)
+Интегрировать в существующие S01–S16, не создавать отдельный проект, аудит или новые циклы. Все ограничения V1.1 сохраняются. При конфликте приоритет у безопасности, работающих сценариев, доступности и производительности. Сначала Flagship и Ivory House; не задерживать их ради необязательных эффектов. Проверять только затронутые UI и переиспользовать существующие компоненты.
+
+### V01–V12: уточнения по циклам
+- V01 / S01: Brand Identity: сохранить существующий wordmark, разработать согласованную монограмму, favicon/PWA/social assets, clear space, light/dark variants, единый набор иконок, фирменные линии, редакционные композиции. Не заменять клиентские логотипы. Signature Olive и утверждённая палитра неизменны.
+- V02 / S01,S12: Lightweight Cinematic System (см. ниже), переходы, короткий неблокирующий reveal логотипа, motion primitives, никаких обязательных заставок.
+- V03 / S05–S10: M01–M06 усилить художественно: приглашение, раскрытие карты из конверта, CSS perspective/rotate, мягкий свет, farewell → privileges → return. Индивидуальный hotel branding. Только авторизованные данные либо явная demo; не добавлять wallet/loyalty/identity backend.
+- V04 / S04: сохранить существующую SEO/GEO Villa Aurelia animation и все каналы; улучшить масштаб, оригинальное обрамление, выбор канала, replay/pause, mobile, переход search → discovery → hotel website. Объяснить SEO/GEO/local discovery, маркировать симуляцию; никаких фиктивных результатов или KPI.
+- V05 / S05: Plans & Partnerships — отдельная коммерческая композиция с реальными действующими условиями: implementation fee, recurring subscription, сравнение возможностей, add-ons, support, hosting/domain/ownership FAQ, индивидуальное предложение, существующий CTA. Не менять billing, не публиковать неподтверждённые цены. Ранее обсуждались Starter $99+$19/mo, Essential $249+$29/mo, Professional $499+$49/mo, Signature $999+$99/mo и альтернативный пакет $500+$49/mo; это НЕ утверждённые тарифы, только контекст для owner review. При отсутствии подтверждённых данных — inquiry/условия по запросу.
+- V06 / S02–S05: коммерческая IA Home, Philosophy, Digital Hotels, Private Collection, ARCHITECT, Demand Intelligence, Guest Intelligence, Membership, Hotel Command, Plans & Partnerships, Showcase, Contact/Presentation. Переиспользовать существующие routes/sections, отдельные detail pages только если безопасно в presentation scope; отсутствующие маршруты/данные — gap, не фиктивные ссылки. Trust/privacy, реальные legal links, коммерческая ценность без обещаний роста.
+- V07 / S06,S10: разделить чистый публичный Hotel Site, защищённую Client Presentation без технического chrome и ARCHITECT Studio. Device/brand/guest/membership/comparison preview только на существующих данных и доступах. Не менять publication/auth.
+- V08 / S03: Before & After — явно demo на одном отеле, одинаковые факты/фото, живой responsive showcase, доступное сравнение; не приписывать реальные недостатки клиенту.
+- V09 / S01,S06–S07: photography art direction (свет, кроп, цвет, архитектура/номера/еда/люди), библиотека разрешённых assets, fallback при недостатке фото/контента, адаптация boutique/resort/aparthotel/villa через существующую конфигурацию, не выдумывать SPA/ресторан/события. Сезонные варианты P1; social previews, локализация, длинные строки, RTL где поддерживается, валюты только из источника.
+- V10 / S12: desktop/tablet/mobile/Fold, landscape, safe areas, PWA, touch, keyboard, reduced motion. Не заявлять физическую проверку при эмуляции.
+- V11 / S05,S08–S09: целостный guest journey discovery → reservation → pre-arrival → welcome → stay → departure → after-stay → membership → return. Реальные существующие действия, pre-arrival/feedback/transfer/preferences только если поддерживаются, иначе честный demo/gap. Коммерческий путь от знакомства до запроса презентации без лишних шагов.
+- V12 / S13–S14: матрица визуальной приёмки по страницам, viewport, state, actions, screenshots before/after, browser Chrome/Safari/Firefox/Edge по доступности, WCAG AA, loading/error/empty/disabled/focus. Цели Core Web Vitals LCP ≤2.5s, CLS ≤0.1, INP ≤200ms (field p75; lab proxy отдельно), не выдавать цели за измерения. Responsive images WebP/AVIF при поддержке, lazy-load ниже fold, не грузить все сцены upfront.
+
+### SIGNATURE MOMENTS — встроенные сцены, не дополнительные длинные секции
+| ID | Сцена | Цикл / приоритет |
+|---|---|---|
+| SM01 | Digital Awakening: архитектурный силуэт → гостиница → сайт → guest → card → ecosystem, SVG/слои | S02–S03 P0 |
+| SM02 | One Hotel Twelve Identities: реальные существующие концепции, одинаковые факты/фото, не recolor; сначала Signature, остальные HOLD до S15 | S03 P0 / S15 HOLD |
+| SM03 | Living Hotel: 2.5D разрез вымышленного отеля с доступными hotspots на реальные модули, без 3D-движка | S05 P1 |
+| SM04 | Invisible Intelligence: discovery → direct request → stay → return, сохранить F06 | S04–S05 P0 |
+| SM05 | Private Invitation: изящное приглашение и существующая короткая форма, без fake success | S05 P0 |
+| SM06 | A Day at Ivory House: редакционная история утра/дня/вечера из доступных услуг | S06 P0 |
+| SM07 | Immersive Room: фото, детали, вид, планировка при наличии, accessible gallery; 360 только при готовых материалах | S07 P0 |
+| SM08 | Day & Night: переключение реальных дневных/вечерних фото одного объекта | S07 P1 |
+| SM09 | Hotel Journal: существующий Journal/Discover, редакционные истории, фактический контент, не новый CMS | S07 P0 |
+| SM10 | Perfect Stay: локальная фильтрация доступных номеров/услуг по цели поездки, без нового AI | S07 P1 |
+| SM11 | Art of Returning: welcome → farewell → card → privileges → return, M01–M06 | S05,S09 P0 |
+
+P0 означает интеграцию в соответствующий цикл в пределах существующего scope; P1 только после основного дизайна и при наличии ресурсов. Не более 1–2 доминирующих эффектов на ключевой странице. Не дублировать F03/F06/F07 и M01–M06 отдельными сценами, объединять визуально. Никаких SOMI в demo.
+
+### LIGHTWEIGHT CINEMATIC SYSTEM — жёсткое ограничение бюджета
+Не внедрять Three.js, WebGL, новые тяжёлые 3D engines, 3D modeling pipeline, новые платные зависимости или отдельные демонстрационные приложения. Не удалять существующие рабочие анимации. Использовать CSS transforms/perspective, SVG, маски, оптимизированные изображения, 2.5D, лёгкий параллакс и существующий motion runtime. Living Hotel — одно разрешённое изображение/иллюстрация с hotspots; Membership — CSS 3D; Digital Awakening — слои/SVG. Не создавать тяжёлые видео/3D assets как prerequisite. Статический poster/fallback, reduced motion, pause, keyboard, без scroll hijacking, скрытия критического текста и блокировки CTA. При отсутствии assets использовать честный лёгкий fallback и отметить gap. Реальный 3D/360 production — отдельное согласование. Не тратить лимиты на повторное планирование, массовую генерацию картинок, реинженерию или все 12 стилей до S14.
+
+### Отчётность V1.2
+Сохранить полный S01–S16 и M01–M06 register; добавить компактный V01–V12/SM01–SM11 status register с привязкой к циклу, кодом/visual verification/gap. Начальные статусы PLANNED, SM03/08/10 P1 HOLD до основного дизайна. Не объявлять реализованным по наличию документа. Продолжать с актуального HEAD, без сброса выполненного. S14 owner acceptance и S16 integration остаются отдельными gates. Production HOLD.
 
 **НАЧИНАЙ РЕАЛИЗАЦИЮ S01 СЕЙЧАС. Не составляй новый мастер-план и не проводи аудит.**
