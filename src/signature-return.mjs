@@ -3,14 +3,14 @@
 import {royalePhoto} from './collections-royale.mjs';
 
 const image=key=>royalePhoto(key,{describe:true,credit:false});
-const arch=`<svg viewBox="0 0 72 76" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+export const ivoryArch=`<svg viewBox="0 0 72 76" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
  <path d="M7 70V34a29 29 0 0 1 58 0v36H7Zm6 0V34a23 23 0 0 1 46 0v36M2 70h68M36 5v65M7 34h58"/>
  <path d="M24 70V35a12 12 0 1 1 24 0v35M15 14l21 20 21-20"/>
 </svg>`;
 
 export function renderPrivilegeCard(){
  return `<div class="av-card">
-  <div class="av-card-head">${arch}<span>Ivory House</span></div>
+  <div class="av-card-head">${ivoryArch}<span>Ivory House</span></div>
   <div class="av-card-base"><span>Guest privileges</span><small>Demo</small></div>
  </div>`;
 }

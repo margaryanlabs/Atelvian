@@ -1,3 +1,4 @@
+import {renderIvoryHome} from './ivory-house.mjs';
 import {renderFlagship} from './experience.mjs';
 import {renderRoyaleHotel} from './collections-royale.mjs';
 import {conceptPages,designProfile} from './design-engine.mjs';
@@ -14,6 +15,8 @@ export function renderHotel(spec,query='') {
   const h=validateSiteSpec(spec);
   const q=new URLSearchParams(query),pages=conceptPages(h),current=pages.find(p=>p.slug===q.get('page'))??pages[0];
   const variant=['editorial','immersive','gallery'].includes(q.get('variant'))?q.get('variant'):'editorial';designProfile(h.style,variant);
+  if(h.id==='demo-ivory'&&h.slug==='ivory-house'&&h.style==='signature'&&current.slug==='home'&&variant==='editorial')
+    return page(h.name+' — '+h.city+' · Fictional hotel',renderIvoryHome(h,pages),h.style);
   return page(h.name+' — Concept preview',renderRoyaleHotel(h,{pages,current,variant}),h.style);
 }
 
