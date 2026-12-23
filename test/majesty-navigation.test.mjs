@@ -5,8 +5,7 @@ import {renderMajestyNavigation,renderMajestyActEntry,majestyChapters} from '../
 import {renderFlagship} from '../src/experience.mjs';
 import {renderCommercialPage} from '../src/commercial-experience.mjs';
 test('MAJESTY four acts cover exactly twenty original scenes in order',()=>{
- const expected=Array.from({length:20},(_,i)=>'l'+String(i+1).padStart(2,'0'));
- expected.splice(4,0,...expected.splice(2,1));
+ const expected=[1,2,4,5,3,10,11,15,8,9,7,6,16,12,13,14,17,18,19,20].map(i=>'l'+String(i).padStart(2,'0'));
  assert.deepEqual(majestyChapters.flatMap(c=>c.scenes.map(s=>s[0])),expected);
  const h=renderMajestyNavigation();
  assert.match(h,/<details class="mj-chapter-index">/);

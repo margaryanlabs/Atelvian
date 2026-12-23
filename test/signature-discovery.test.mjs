@@ -21,7 +21,7 @@ test('S04 keeps the five discovery channels in order before the hotel and direct
 
 test('S04 keeps the Growth evidence workspace separate from the Villa Aurelia film',()=>{
  const page=renderFlagship();
- const section=page.slice(page.indexOf('<section id="l15"'),page.indexOf('<section id="l16"'));
+ const section=page.slice(page.indexOf('<section id="l15"'),page.indexOf('<section id="l08"'));
  assert.match(section,/Be discovered\. Be chosen\./);
  const [story,audit]=section.split('<details class="av-evidence">');
  assert.ok(story.includes(renderDemandIntelligence()));

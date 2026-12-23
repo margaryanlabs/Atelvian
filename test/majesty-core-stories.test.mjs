@@ -17,12 +17,12 @@ test('M11 one explicit input, reference experience and available output per engi
  assert.match(h,/not a live orchestration monitor/);
  assert.doesNotMatch(h,/class="magnum-core-trace"/);
 });
-test('M11 three fictional stories retain individual concept, relevant demo and studio handoffs',()=>{
+test('M11 four fictional stories retain individual concept, relevant demo and studio handoffs',()=>{
  const h=renderHotelStories();
- for(const [id,slug,route] of [['signature','ivory-house','/booking-demo'],['heritage','heritage-court','/brand-demo?collection=heritage'],['coastal','tide-house','/guest-demo']]){
+ for(const [id,slug,route] of [['signature','ivory-house','/booking-demo'],['heritage','heritage-court','/brand-demo?collection=heritage'],['metropolitan','metro-residence','/guest-demo?view=hotel'],['coastal','tide-house','/guest-demo']]){
   const article=h.match(new RegExp('data-story="'+id+'"[\\s\\S]*?<\\/article>'))?.[0];
   assert.ok(article);assert.ok(article.includes('href="/demo/'+slug+'"'));assert.ok(article.includes('href="'+route+'"'));assert.ok(article.includes('href="/composer-demo?collection='+id+'"'));assert.match(article,/Fictional concept/);
  }
- assert.equal((h.match(/class="mj-story-more"/g)||[]).length,3);
+ assert.equal((h.match(/class="mj-story-more"/g)||[]).length,4);
  assert.match(h,/not customer case studies/);
 });

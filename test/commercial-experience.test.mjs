@@ -13,7 +13,7 @@ test('commercial landing keeps all scenes, unique ids and truthful preview state
 });
 test('commercial pages explain provisional pricing and expose working demo destinations',()=>{
  const pricing=renderCommercialPage('/pricing'),demo=renderCommercialPage('/experience');
- assert.match(pricing,/\$49/);assert.match(pricing,/No live subscription checkout/);
+ assert.match(pricing,/Quote on request/);assert.doesNotMatch(pricing,/\$\d/);assert.match(pricing,/No live subscription checkout/);
  for(const route of ['/composer-demo','/booking-demo','/guest-demo','/workspace-demo','/brand-demo','/demo/ivory-house'])assert.ok(demo.includes('href="'+route+'"'));
  assert.equal(renderCommercialPage('/invalid'),null);
 });

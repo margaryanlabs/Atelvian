@@ -5,7 +5,9 @@ export {commercialPlans};
 
 export function publicPlans(c){
  const {t}=c;
- return `<details class="sg-public-plans"><summary>${t('Compare general ATELVIAN pricing','Сравнить общие тарифы ATELVIAN')}</summary><p>${t('General catalogue in USD. Your private proposal above is separate; these prices do not replace its terms or select a paid subscription. Scope is agreed individually.','Общая тарифная сетка в USD. Персональное предложение выше действует отдельно; эти цены не заменяют его условия и не подключают платную подписку. Объём работ согласовывается индивидуально.')}</p><div class="sg-plan-grid">${commercialPlans.map(p=>`<article><h4>${p.name}</h4><strong>\$${p.monthly}<small> / ${t('mo','мес.')}</small></strong><span>\$${p.setup} · ${t('implementation','внедрение')}</span></article>`).join('')}</div></details>`;
+ return `<details class="sg-public-plans"><summary>${t('General ATELVIAN plans','Общие тарифы ATELVIAN')}</summary>
+ <p>${t('Ask for an individual implementation and monthly subscription quote. Your private proposal is separate.','Стоимость внедрения и ежемесячной подписки предоставляется по запросу. Условия персонального предложения согласуются отдельно.')}</p>
+ <div class="sg-plan-grid">${commercialPlans.map(p=>`<article><h4>${p.name}</h4><span>${t('On request','По запросу')}</span></article>`).join('')}</div></details>`;
 }
 export function proposalEdition(c,card){
  const {h,t,photo,url}=c;

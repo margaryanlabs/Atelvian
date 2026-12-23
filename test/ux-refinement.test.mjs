@@ -34,7 +34,7 @@ test('R01 welcome: all 12 hotel collections keep the existing state and design r
   const review=renderWelcome(partial+'&collection='+c.id);
   assert.equal(welcomeState(partial+'&collection='+c.id).collection.id,c.id);
   assert.ok(review.includes('/composer-demo?collection='+c.id));
-  assert.match(review,/Professional · \$499 setup \+ \$49\/month/);
+  assert.match(review,/Professional · pricing on request/);
  }
 });
 test('R01 private access: preview review has exactly one usable primary action, auth-enabled branch retains existing routes',()=>{

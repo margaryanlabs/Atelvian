@@ -56,8 +56,8 @@ export function offerCard(c) {
   const {h:{offer,name},copy,t}=c;
   const money=new Intl.NumberFormat(c.lang,{style:'currency',currency:offer.currency}).format;
   return `<div class="paper proposal-card imperial-proposal"><div class="imperial-proposal-head"><span class="eyebrow">ATELVIAN / PRIVATE PROPOSAL · ${e(offer.currency)}</span><h3>${e(offer.plan)}</h3><small>${t('Prepared for','Подготовлено для')} ${e(name)}</small></div>
-    <div class="pair"><div><small>${t('Implementation','Внедрение')}</small><strong>${money(offer.setup)}</strong><small>${t('One-time','Разово')}</small></div>
-    <div><small>${t('Per month','В месяц')}</small><strong>${money(offer.monthly)}</strong><small>${t('Subscription','Подписка')}</small></div></div>
+    <div class="pair"><div><small>${t('Implementation','Внедрение')}</small><strong>${c.publicDemo?t('On request','По запросу'):money(offer.setup)}</strong><small>${t('One-time','Разово')}</small></div>
+    <div><small>${t('Per month','В месяц')}</small><strong>${c.publicDemo?t('On request','По запросу'):money(offer.monthly)}</strong><small>${t('Subscription','Подписка')}</small></div></div>
     <div class="imperial-proposal-scope"><span class="eyebrow">${t('Proposed scope','Предлагаемый объём работ')}</span><p>${copy(offer.scope)}</p></div>
     <div class="imperial-proposal-terms"><span class="eyebrow">${t('Terms','Условия')}</span><small>${copy(offer.terms)}</small></div>
     <div class="imperial-proposal-foot">${icon('lock')}<small>${t('Private discussion · No paid commitment','Персональное обсуждение · Без финансовых обязательств')}</small></div></div>`;
