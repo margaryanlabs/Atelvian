@@ -7,9 +7,31 @@ export const arrivalPhoto=Object.freeze({
  source:'https://unsplash.com/photos/building-with-infinity-pool-MA82mPIZeGI'
 });
 const e=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// SM01 opens on an architectural study. The photograph, text and anchors
+// are independent of the decorative SVG and of scroll-animation support.
+function philosophy(){
+ return `<section id="philosophy" class="av-philosophy" aria-labelledby="av-vision">
+  <div class="av-grid">
+   <div class="av-doorway">
+    ${royalePhoto('stone',{describe:true})}
+    <svg aria-hidden="true" viewBox="0 0 400 520" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.25">
+     <path pathLength="1" d="M44 500V24H356V500H44L0 520M356 500l44 20M44 24 0 0M356 24l44-24M77 500V218a123 123 0 0 1 246 0v282M92 500V218a108 108 0 0 1 216 0v282M92 467h216M92 435h216M92 403h216"/>
+    </svg>
+   </div>
+   <div class="av-vision-copy">
+    <p class="av-chapter sovereign-hero-eyebrow">Our philosophy</p>
+    <h2 id="av-vision">Exceptional hotels deserve <em>exceptional digital experiences.</em></h2>
+    <p>The light in your courtyard. The view from a favourite room. Your website should give guests a sense of your hotel before they arrive.</p>
+    <p>With ATELVIAN, guests can explore rooms, enquire directly and reach your team during their stay. You keep the conversation going after checkout.</p>
+    <a href="#magnum-product">Explore the digital hotel <span aria-hidden="true">↓</span></a>
+   </div>
+  </div>
+ </section>`;
+}
+
 // RENAISSANCE 2.0 — cinematic editorial arrival, with real routes into reference experiences.
 export function renderArrival({fallback,link}){
- const image='<figure class="ren-image r2-arrival-image">'+fallback+'<picture><source media="(max-width: 760px)" srcset="'+e(arrivalPhoto.mobile)+'"><img src="'+e(arrivalPhoto.url)+'" alt="" width="1920" height="1180" fetchpriority="high" decoding="async" referrerpolicy="no-referrer"></picture><figcaption>Architectural inspiration · <a href="'+e(arrivalPhoto.source)+'" rel="noopener noreferrer">'+e(arrivalPhoto.credit)+'</a></figcaption></figure>';
+ const image='<figure class="ren-image r2-arrival-image">'+fallback+'<picture><source media="(max-width: 760px)" srcset="'+e(arrivalPhoto.mobile)+'"><img src="'+e(arrivalPhoto.url)+'" alt="" width="1920" height="1180" fetchpriority="high" decoding="async" referrerpolicy="no-referrer"></picture><figcaption><span>Architectural inspiration · </span><a href="'+e(arrivalPhoto.source)+'" rel="noopener noreferrer">'+e(arrivalPhoto.credit)+'</a></figcaption></figure>';
  // Real links, editorial device specimens, no embedded remote application or invented metrics.
  const site='<a class="r2-device r2-site sovereign-laptop" href="/demo/ivory-house" aria-label="Explore the fictional Ivory House website"><div class="sovereign-laptop-screen"><div class="sovereign-browser-chrome"><span aria-hidden="true">● ● ●</span><span>ivoryhouse.example</span><span>CONCEPT</span></div><div class="r2-device-bar"><span>IVORY HOUSE</span><span>STAY · DISCOVER · RESERVE</span></div><div class="sovereign-site-hero">'+royalePhoto('lounge',{width:1000,credit:false})+'<div class="r2-site-copy"><small>A CONSIDERED STAY</small><strong>A place to belong.</strong><span>Explore the hotel ↗</span></div></div><div class="sovereign-site-footer"><span>ROOMS & SUITES</span><span>EXPERIENCES</span><span>RESERVE ↗</span></div></div><div class="sovereign-laptop-base" aria-hidden="true"></div></a>';
  const phone='<a class="r2-device r2-phone sovereign-phone" href="/guest-demo" aria-label="Explore the sample guest experience"><div class="sovereign-phone-status"><span>GUEST SPACE</span><span aria-hidden="true">● ● ▰</span></div><div class="r2-phone-head"><span>IVORY HOUSE</span><span>204</span></div>'+royalePhoto('suite',{width:480,credit:false,preload:true})+'<div class="r2-phone-content"><small>YOUR STAY / REFERENCE</small><strong>Welcome home.</strong><div class="mj-arrival-room"><span aria-hidden="true">✓</span> Sample room ready</div><span><i aria-hidden="true">✧</i> Your concierge <b>↗</b></span><span><i aria-hidden="true">◷</i> Housekeeping <b>↗</b></span><span><i aria-hidden="true">≡</i> My requests <b>↗</b></span></div><div class="sovereign-phone-footer"><span>Stay</span><span>Concierge</span><span>Requests</span></div><div class="sovereign-phone-home" aria-hidden="true"></div></a>';
@@ -18,7 +40,27 @@ export function renderArrival({fallback,link}){
  const views=[['website','Website'],['guest','Guest Space'],['architect','Architect']];
  const controls=views.map(([id],i)=>'<input type="radio" name="im-arrival-product" id="im-product-'+id+'"'+(i===0?' checked':'')+'>').join('');
  const selector='<div class="im-product-tabs">'+views.map(([id,label])=>'<label for="im-product-'+id+'">'+label+'</label>').join('')+'</div>';
- return '<section id="l01" class="ga-hero ga-renaissance r2-arrival magnum-arrival sovereign-arrival" data-imperial-rhythm="cinematic"><div class="magnum-arrival-scene">'+image+'<div class="ga-hero-copy ren-copy r2-arrival-copy"><div class="sovereign-hero-eyebrow"><span aria-hidden="true"></span><p class="ga-kicker">THE INTELLIGENCE OF HOSPITALITY</p></div><h1><span>The art of <em>hospitality.</em></span><span>The intelligence behind it.</span></h1><p>Create your hotel’s digital presence, care for guests and grow direct business — with one hospitality platform.</p><div class="ga-actions">'+link('/welcome','Create your hotel','ga-button')+link('/experience','Explore the platform','ga-button ga-secondary')+'</div><p class="ga-note">Free concept preview · No credit card</p><a class="ren-discover" href="#magnum-product">See the digital hotel <span aria-hidden="true">↓</span></a></div></div><div class="magnum-product" id="magnum-product"><div class="magnum-product-intro"><p class="ga-kicker">ONE CONNECTED HOTEL</p><h2>One identity.<br><em>Every experience.</em></h2><p>Explore three sides of one fictional hotel. Each opens its own guided reference experience.</p></div><div class="r2-arrival-stage sovereign-product-stage"><div class="r2-stage-label"><span>THE DIGITAL HOTEL</span><span>ILLUSTRATIVE CONCEPT</span></div><fieldset class="im-product-showcase"><legend>Explore the digital hotel</legend>'+controls+selector+'<div class="r2-stage-devices">'+site+phone+architect+'</div></fieldset><div class="sovereign-stage-caption"><span>01 / WEBSITE</span><span>02 / GUEST EXPERIENCE</span><span>03 / ARCHITECT</span></div><div class="mj-arrival-handoffs" aria-label="Open a full product demonstration"><a href="/demo/ivory-house"><small>Website</small><strong>Visit Ivory House <span aria-hidden="true">↗</span></strong></a><a href="/guest-demo"><small>Guest Space</small><strong>Explore a stay <span aria-hidden="true">↗</span></strong></a><a href="/composer-demo"><small>Architect</small><strong>Open the studio <span aria-hidden="true">↗</span></strong></a></div></div></div></section>';
+ return `<section id="l01" class="ga-hero ga-renaissance r2-arrival magnum-arrival sovereign-arrival" data-imperial-rhythm="cinematic">
+  <div class="magnum-arrival-scene">
+   ${image}
+   <div class="ga-hero-copy ren-copy r2-arrival-copy">
+    <h1><span>The art of <em>hospitality.</em></span><span>The intelligence behind it.</span></h1>
+    <p>A new digital standard for independent hotels.</p>
+    <a class="av-discover" href="#philosophy">Discover ATELVIAN
+     <svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 1v19m-7-7 7 7 7-7"/></svg>
+    </a>
+   </div>
+  </div>
+  ${philosophy()}
+  <div class="magnum-product" id="magnum-product">
+   <div class="magnum-product-intro">
+    <p class="ga-kicker">ONE CONNECTED HOTEL</p>
+    <h2>One identity.<br><em>Every experience.</em></h2>
+    <p>See how one hospitality platform connects the website, guest experience and design studio of a fictional hotel.</p>
+    <div class="ga-actions">${link('/welcome','Create your hotel','ga-button')}${link('/experience','Explore the platform')}</div>
+    <p class="ga-note">Free concept preview · No credit card</p>
+   </div>
+   <div class="r2-arrival-stage sovereign-product-stage"><div class="r2-stage-label"><span>THE DIGITAL HOTEL</span><span>ILLUSTRATIVE CONCEPT</span></div><fieldset class="im-product-showcase"><legend>Explore the digital hotel</legend>${controls}${selector}<div class="r2-stage-devices">${site+phone+architect}</div></fieldset><div class="sovereign-stage-caption"><span>01 / WEBSITE</span><span>02 / GUEST EXPERIENCE</span><span>03 / ARCHITECT</span></div><div class="mj-arrival-handoffs" aria-label="Open a full product demonstration"><a href="/demo/ivory-house"><small>Website</small><strong>Visit Ivory House <span aria-hidden="true">↗</span></strong></a><a href="/guest-demo"><small>Guest Space</small><strong>Explore a stay <span aria-hidden="true">↗</span></strong></a><a href="/composer-demo"><small>Architect</small><strong>Open the studio <span aria-hidden="true">↗</span></strong></a></div></div></div></section>`;
 }
 export function renderTransformationComparison(){
  const modes=[['before','01 / Before'],['after','02 / With ATELVIAN']];

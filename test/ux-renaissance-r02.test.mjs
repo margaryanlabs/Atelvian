@@ -5,10 +5,17 @@ import {renderFlagship} from '../src/experience.mjs';
 import {renderCommercialPage} from '../src/commercial-experience.mjs';
 import {renderMajestyNavigation} from '../src/majesty-navigation.mjs';
 
-test('R02 first screen offers two actions and product jump without duplicate decorative chapter markers',()=>{
+test('Signature opens with one discovery link, then philosophy and both product routes',()=>{
  const h=renderFlagship(),hero=h.slice(h.indexOf('class="magnum-arrival-scene"'),h.indexOf('id="magnum-product"'));
  assert.equal((hero.match(/<h1>/g)||[]).length,1);
- const actions=hero.match(/<div class="ga-actions">([\s\S]*?)<\/div>/)[1];
+ const copy=hero.slice(hero.indexOf('class="ga-hero-copy'),hero.indexOf('id="philosophy"'));
+ assert.deepEqual([...copy.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),['#philosophy']);
+ assert.ok(copy.includes('A new digital standard for independent hotels.'));
+ assert.ok(copy.includes('Discover ATELVIAN'));
+ assert.ok(hero.includes('Exceptional hotels deserve <em>exceptional digital experiences.</em>'));
+ assert.match(hero,/data-media-key="stone"[\s\S]*loading="lazy"/);
+ const product=h.slice(h.indexOf('id="magnum-product"'),h.indexOf('id="l02"'));
+ const actions=product.match(/<div class="ga-actions">([\s\S]*?)<\/div>/)[1];
  assert.deepEqual([...actions.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),['/welcome','/experience']);
  assert.match(hero,/href="#magnum-product"/);
  assert.doesNotMatch(hero,/sovereign-hero-coordinate|magnum-arrival-index/);
