@@ -1,10 +1,11 @@
 // Inject the official supabase-js createClient from the deployment composition.
 // No admin/service key, shared SDK instance, or user_metadata-based authorization.
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function createSupabaseIdentity({createClient,url,publishableKey,origin,restrictedEmail=null}={}){
+export function createSupabaseIdentity({createClient,url,publishableKey,origin,restrictedEmail=null,restrictedUserId=null}={}){
  const u=new URL(url),o=new URL(origin);
  if(typeof createClient!=='function'||u.protocol!=='https:'||u.origin!==url||o.protocol!=='https:'||o.origin!==origin||typeof publishableKey!=='string'||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey))throw Error('Verified provider settings required');
  if(restrictedEmail!==null&&(typeof restrictedEmail!=='string'||restrictedEmail!==restrictedEmail.trim().toLowerCase()||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(restrictedEmail)))throw Error('Invalid restricted identity');
+ if(restrictedUserId!==null&&(!uuid.test(restrictedUserId)||restrictedEmail===null))throw Error('Invalid restricted identity UUID');
  const callback=origin+'/account/callback';
  function client(state={}){
   const map=new Map(Object.entries(state));const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
@@ -17,7 +18,7 @@ export function createSupabaseIdentity({createClient,url,publishableKey,origin,r
   if(result?.error||typeof result?.data?.session?.access_token!=='string')throw Error('Sign-in unavailable');
   const {data,error}=await auth.getUser(result.data.session.access_token),user=data?.user;
   if(error||!uuid.test(user?.id??'')||user.is_anonymous===true||!user.email_confirmed_at||typeof user.email!=='string')throw Error('Verified email required');
-  if((restrictedEmail!==null&&user.email.trim().toLowerCase()!==restrictedEmail)||(expectedEmail!==null&&user.email.trim().toLowerCase()!==expectedEmail))throw Error('Verified recovery identity required');
+  if((restrictedUserId!==null&&user.id!==restrictedUserId)||(restrictedEmail!==null&&user.email.trim().toLowerCase()!==restrictedEmail)||(expectedEmail!==null&&user.email.trim().toLowerCase()!==expectedEmail))throw Error('Verified recovery identity required');
   return {userId:user.id};
  }
  async function password(email,password,register=false){
@@ -72,4 +73,3 @@ export function createSupabaseIdentity({createClient,url,publishableKey,origin,r
  }
  return Object.freeze({password,google,exchange,requestRecovery,completeRecovery});
 }
-

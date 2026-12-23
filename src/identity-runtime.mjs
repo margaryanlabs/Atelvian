@@ -30,8 +30,8 @@ export function composeIdentityRuntime({pools,createClient,supabaseUrl,publishab
  const provider=createSupabaseIdentity({createClient,url:supabaseUrl,publishableKey,origin});
  return composeBrowser({application,provider,cookies,origin,allowAttempt,factoryPublishing,factoryProfiles,factoryIntake,factoryAdoption,growthEvidence,inquiryRehearsals,runtimeMode,leadIntake});
 }
-export function composeBrowser({application,provider,cookies,origin,allowAttempt,factoryPublishing,factoryProfiles,factoryIntake,factoryAdoption=null,growthEvidence=null,inquiryRehearsals=[],runtimeMode,leadIntake}){
- const account=createAccountHandler({application,provider,cookies,origin,allowAttempt,factoryPublishing});
+export function composeBrowser({application,provider,cookies,origin,allowAttempt,factoryPublishing,factoryProfiles,factoryIntake,factoryAdoption=null,growthEvidence=null,inquiryRehearsals=[],runtimeMode,leadIntake,founderOnly=false}){
+ const account=createAccountHandler({application,provider,cookies,origin,allowAttempt,factoryPublishing,founderOnly});
  const privateStudio=createPrivateStudio({application,origin,teamEnabled:true,resolveSession:cookies.resolveStaffSession,newRequestId:randomUUID,growthEvidence,factoryProfiles,factoryIntake,factoryAdoption,factoryPublishing,inquiryRehearsals});
  const unity=createUnity({application,origin,factoryPublishing,resolveStaffSession:cookies.resolveStaffSession,resolveGuestSession:cookies.resolveGuestSession});
  // Do not mount internal bearer API on the public browser host.
