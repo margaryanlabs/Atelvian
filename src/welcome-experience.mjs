@@ -1,3 +1,4 @@
+import {monogram,signatureMeta} from './signature-brand.mjs';
 import {publicPlans,offerLabel} from './public-offers.mjs';
 import {collections} from './collections.mjs';
 import {collectionPath} from './private-world.mjs';
@@ -19,7 +20,7 @@ export function welcomeState(query=''){
 const link=(url,label,cls='ga-button')=>'<a class="'+cls+'" href="'+e(url)+'">'+e(label)+' <span aria-hidden="true">↗</span></a>';
 const url=(state,change={})=>'/welcome?'+new URLSearchParams(Object.fromEntries(Object.entries({...state,...change}).filter(([,v])=>v!=null))).toString();
 const title={intent:'What would you like to create?',kind:'What makes your hotel unique?',size:'How many rooms?',goal:'What matters most to you?',collection:'Choose your creative direction.',review:'Your digital hotel, imagined.'};
-const shell=(heading,body)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+e(heading)+' · ATELVIAN</title><link rel="stylesheet" href="/styles.css"></head><body class="grand-arrival welcome-page"><header class="ga-header"><a class="ga-wordmark" href="/">ATELVIAN<span>HOSPITALITY INTELLIGENCE</span></a><a class="ga-link" href="/experience">Explore the platform ↗</a></header><main><section class="welcome-shell">'+body+'</section></main><footer class="ga-footer">ATELVIAN · A Markarian Technologies company.</footer></body></html>';
+const shell=(heading,body)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+e(heading)+' · ATELVIAN</title><link rel="stylesheet" href="/styles.css">'+signatureMeta+'</head><body class="grand-arrival welcome-page"><header class="ga-header"><a class="ga-wordmark" href="/">'+monogram+'ATELVIAN</a><a class="ga-link" href="/experience">Explore the platform ↗</a></header><main><section class="welcome-shell">'+body+'</section></main><footer class="ga-footer">ATELVIAN · A Markarian Technologies company.</footer></body></html>';
 export function renderWelcome(query='',{accountEnabled=false,presentationEnabled=false}={}){
  const w=welcomeState(query),keys=[...Object.keys(choices),'collection','review'],i=keys.indexOf(w.step),state={...w.state,collection:w.collection?.id};
  const steps=['Direction','Property','Scale','Goals','Design','Preview'];

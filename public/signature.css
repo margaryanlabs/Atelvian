@@ -1,0 +1,218 @@
+/* ATELVIAN Signature V1.2 • S01
+   Only the corporate pages and the four reference surfaces opt in.
+   Breakpoints: compact ≤ 699px, tablet 700–1023px, wide ≥ 1024px. */
+:is(.flagship.sovereign,.welcome-page,.sovereign-stay,.sovereign-owner,
+    .sovereign-team,.sovereign-growth-page,.im-full-studio,body.signature:has(>.royale-header)){
+  --av-ivory:#F7F4EF;
+  --av-carbon:#22251F;
+  --av-olive:#555F4B;
+  --av-stone:#E6E0D4;
+  --av-sage:#A6A98F;
+  --av-display:"Cormorant Garamond",Georgia,"Times New Roman","Noto Serif Georgian","Noto Serif Armenian",serif;
+  --av-ui:Manrope,"Segoe UI",Arial,"Noto Sans Georgian","Noto Sans Armenian",sans-serif;
+  --av-hero:clamp(5rem,6.6vw,6.75rem);
+  --av-title:clamp(3.25rem,4.65vw,4.5rem);
+  --av-subtitle:clamp(1.75rem,2.45vw,2.25rem);
+  --av-body:clamp(1rem,1.22vw,1.125rem);
+  --av-nav:clamp(.8125rem,1vw,.875rem);
+  --av-space-1:.25rem; --av-space-2:.5rem; --av-space-3:.75rem;
+  --av-space-4:1rem; --av-space-6:1.5rem; --av-space-8:2rem;
+  --av-space-12:3rem; --av-space-16:4rem; --av-space-24:6rem;
+  --av-gutter:clamp(3rem,5vw,5rem);
+  --av-section:clamp(6rem,8vw,9rem);
+  --av-width:86rem; --av-cols:12; --av-gap:var(--av-space-6);
+  --av-portrait:4/5; --av-room:4/3; --av-landscape:16/9;
+  --av-line:1px solid var(--av-stone); --av-radius:4px;
+  --av-touch:2.75rem; --av-control:3rem;
+  --av-header-z:30; --av-drawer-z:40;
+  --av-micro:175ms; --av-transition:280ms; --av-reveal:760ms; --av-intro:1150ms;
+  --av-ease:cubic-bezier(.2,.65,.25,1);
+  --im-display:var(--av-display); --im-ui:var(--av-ui); --im-radius:var(--av-radius);
+  --im-control:var(--av-control); --im-gutter:var(--av-gutter);
+  --im-heading:var(--av-title); --im-body:var(--av-body);
+  font-family:var(--av-ui);
+}
+@media(max-width:1023px){
+  :is(.flagship.sovereign,.welcome-page,.sovereign-stay,.sovereign-owner,.sovereign-team,
+      .sovereign-growth-page,.im-full-studio,body.signature:has(>.royale-header)){
+    --av-cols:8; --av-gutter:clamp(1.75rem,4vw,2.5rem); --av-gap:var(--av-space-4);
+    --av-hero:clamp(3.25rem,8vw,5rem); --av-title:clamp(2.5rem,5.5vw,3.25rem);
+    --av-section:clamp(5rem,10vw,6rem);
+  }
+}
+@media(max-width:699px){
+  :is(.flagship.sovereign,.welcome-page,.sovereign-stay,.sovereign-owner,.sovereign-team,
+      .sovereign-growth-page,.im-full-studio,body.signature:has(>.royale-header)){
+    --av-cols:4; --av-gutter:clamp(1.125rem,5vw,1.5rem); --av-gap:var(--av-space-3);
+    --av-hero:clamp(2.625rem,11.8vw,3.25rem); --av-title:clamp(2rem,9.3vw,2.5rem);
+    --av-subtitle:clamp(1.5rem,6.4vw,1.75rem); --av-section:clamp(3.5rem,16vw,5rem);
+  }
+}
+/* Keep status colours and authored hotel canvas palettes independent. */
+body.flagship.sovereign,body.welcome-page{
+  --im-ivory:var(--av-ivory); --im-porcelain:var(--av-ivory);
+  --im-night:var(--av-carbon); --im-ink:var(--av-carbon); --im-forest:var(--av-olive);
+  --im-champagne:var(--av-stone); --im-travertine:var(--av-stone); --im-muted:var(--av-olive);
+  --sv-ink:var(--av-carbon); --sv-gold:var(--av-stone);
+  --ux-ink:var(--av-carbon); --ux-forest:var(--av-olive); --ux-muted:var(--av-olive);
+  --ux-line:var(--av-stone); --ux-paper:var(--av-ivory); --ux-ivory:var(--av-ivory);
+  background:var(--av-ivory); color:var(--av-carbon); font-size:var(--av-body);
+}
+body.flagship .ga-scene[data-imperial-rhythm]>.ga-wrap,.av-grid{
+  max-inline-size:var(--av-width); margin-inline:auto;
+}
+.av-grid,.flagship.sovereign .sovereign-scene-heading{
+  display:grid; grid-template-columns:repeat(var(--av-cols),minmax(0,1fr));
+  column-gap:var(--av-gap);
+}
+.flagship.sovereign main>.ga-scene[data-imperial-rhythm]{padding-block:var(--av-section)}
+.flagship.sovereign .sovereign-scene-heading>*{grid-column:1/-1; min-width:0}
+.flagship.sovereign .sovereign-scene-heading .sovereign-scene-index{
+  color:inherit; border-bottom:1px solid var(--av-sage); padding-bottom:var(--av-space-4);
+}
+.flagship.sovereign .ga-scene:not(.ga-dark) .sovereign-scene-heading .ga-kicker{color:var(--av-olive)}
+.flagship.sovereign .ga-scene .sovereign-scene-heading h2,.welcome-page .ux-wizard>h1{
+  font:400 var(--av-title)/1.06 var(--av-display); letter-spacing:-.035em;
+  text-wrap:balance; overflow-wrap:anywhere;
+}
+.flagship.sovereign .ga-scene.ga-dark .sovereign-scene-heading :is(h2,.ga-kicker){color:var(--av-ivory)}
+.flagship.sovereign .ga-intro{font:400 var(--av-body)/1.65 var(--av-ui);max-width:64ch}
+.flagship.sovereign .ux-experience-group h2{font:400 var(--av-subtitle)/1.1 var(--av-display)}
+@media(min-width:1024px){
+  .flagship.sovereign .sovereign-scene-heading .ga-kicker{grid-column:1/4;padding-top:.7rem}
+  .flagship.sovereign .ga-scene .sovereign-scene-heading h2{grid-column:4/-1;margin:0}
+  .flagship.sovereign .sovereign-scene-heading+.ga-intro{margin-inline-start:calc(25% + var(--av-gap)/4)}
+}
+/* One corporate lockup, negative in the colophon. */
+body.flagship.sovereign .ren-header,body.welcome-page .ga-header{
+  padding:.75rem var(--av-gutter); background:var(--av-ivory);color:var(--av-carbon);
+  border-bottom:var(--av-line);box-shadow:none;z-index:var(--av-header-z);
+}
+body.flagship.sovereign .ren-header .ga-wordmark,body.welcome-page .ga-header .ga-wordmark,
+body.flagship.sovereign .sovereign-footer .ga-wordmark{
+  display:inline-flex;align-items:center;justify-content:flex-start;gap:.5em;
+  font:400 clamp(1.125rem,1.5vw,1.5rem)/1.1 var(--av-display);
+  color:inherit;letter-spacing:.115em;min-height:var(--av-touch);width:fit-content;
+  padding:0;text-decoration:none;white-space:nowrap;
+}
+.ga-wordmark .av-mark{width:1.62em;height:1.62em;flex:none}
+body.flagship.sovereign .ren-header :is(.ren-navigation a,.ga-link,.im-mobile-menu),
+body.welcome-page .ga-header .ga-link{
+  color:var(--av-carbon);font:500 var(--av-nav)/1.35 var(--av-ui);letter-spacing:.015em;
+}
+body.flagship.sovereign .ren-header .im-mobile-menu>summary{min-width:var(--av-touch)}
+body.flagship.sovereign .ren-header .im-mobile-menu[open]>summary,
+body.flagship.sovereign .ren-header .im-mobile-menu>nav a{
+  color:var(--av-carbon);background:var(--av-stone);border:0;
+}
+body.flagship.sovereign .ren-header .im-mobile-menu>nav{border-color:var(--av-stone)}
+body.flagship.sovereign .sovereign-footer{background:var(--av-carbon);color:var(--av-ivory)}
+@media(max-width:699px){
+  body.flagship.sovereign .ren-header{padding:.5rem var(--av-gutter);gap:.25rem}
+  body.flagship.sovereign .ren-header .ga-wordmark{font-size:clamp(.88rem,4vw,1.125rem);gap:.32em;letter-spacing:.08em}
+  body.flagship.sovereign .ren-header .im-mobile-menu>summary span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+@media(max-width:359px){
+  body.flagship.sovereign .ren-header .ga-wordmark .av-mark{display:none}
+}
+/* Shared controls remain native links, inputs, buttons and disclosure summaries. */
+body.flagship.sovereign .ren-header .ga-nav-cta,
+body:is(.flagship.sovereign,.welcome-page) .ga-button:not(.ga-secondary){
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:var(--av-touch);padding:.7rem 1rem;gap:.6rem;white-space:normal;
+  font:500 var(--av-nav)/1.35 var(--av-ui);text-decoration:none;letter-spacing:.015em;
+  background:var(--av-olive);border:1px solid var(--av-olive);color:var(--av-ivory);
+  border-radius:var(--av-radius);box-shadow:none;transition:background-color var(--av-micro),color var(--av-micro);
+}
+body.flagship.sovereign .ga-dark .ga-button:not(.ga-secondary),
+body.flagship.sovereign .sovereign-arrival .r2-arrival-copy .ga-button:not(.ga-secondary){
+  background:var(--av-ivory);color:var(--av-carbon);border-color:var(--av-ivory);
+}
+body.flagship.sovereign .sovereign-arrival .r2-arrival-copy .ga-secondary{
+  background:transparent;color:var(--av-ivory);border:1px solid currentColor;
+}
+body:is(.flagship.sovereign,.welcome-page) .ga-link{
+  display:inline-flex;align-items:center;min-height:var(--av-touch);text-underline-offset:.3em;
+}
+body.welcome-page .welcome-form :is(input:not([type=checkbox],[type=hidden]),select,textarea),
+body.flagship.sovereign input[type=number]{
+  background:var(--av-ivory);color:var(--av-carbon);border:1px solid var(--av-olive);
+  border-radius:var(--av-radius);min-height:var(--av-control);font:1rem/1.5 var(--av-ui);max-width:100%;
+}
+body:is(.flagship.sovereign,.welcome-page,.sovereign-owner,.sovereign-team,.sovereign-growth-page,
+  .sovereign-stay,.im-full-studio,.signature:has(>.royale-header)) :focus-visible{
+  outline:3px solid var(--av-carbon);outline-offset:3px;box-shadow:0 0 0 4px var(--av-ivory);
+}
+@media(hover:hover){
+  body.flagship.sovereign .ren-header .ga-nav-cta:hover,
+  body:is(.flagship.sovereign,.welcome-page) .ga-button:not(.ga-secondary):not(:disabled):hover{
+    background:var(--av-carbon);border-color:var(--av-stone);color:var(--av-ivory);
+  }
+  .flagship.sovereign :is(.ren-navigation a,.ga-link):hover{text-decoration:underline;text-underline-offset:.35em}
+}
+/* Reference hotel, stay and staff surfaces. Keep marketing type out of tables. */
+body.signature:has(>.royale-header){background:var(--av-ivory);color:var(--av-carbon)}
+body.signature .royale-hotel .royale-copy h1{font-family:var(--av-display);text-wrap:balance}
+body.signature .royale-room-grid .royale-photo{aspect-ratio:var(--av-room)}
+body.signature .royale-header a,body.signature .royale-hotel .royale-text-link{
+  display:inline-flex;align-items:center;min-height:var(--av-touch);
+}
+body.sovereign-stay{--av-control:3.25rem;background:var(--av-ivory)}
+body.sovereign-stay .stay-nav a{min-height:var(--av-touch)}
+body:is(.sovereign-owner,.sovereign-team,.sovereign-growth-page,.im-full-studio){
+  --av-body:.9375rem;--av-gap:var(--av-space-4);--av-radius:3px;
+}
+body:is(.sovereign-owner,.sovereign-team,.sovereign-growth-page,.sovereign-stay)
+  :is(.team-nav,.owner-sidebar,.growth-nav,.stay-nav) a[aria-current=page]{
+  color:var(--av-ivory);background:var(--av-olive);box-shadow:inset 0 -3px var(--av-stone);
+}
+/* Photography: a crop belongs to a role, never to the hotel name. */
+.av-image{overflow:hidden;aspect-ratio:var(--av-landscape);background:var(--av-stone)}
+.av-image>img,.av-image>picture>img{width:100%;height:100%;object-fit:cover;object-position:var(--av-focal,50% 50%)}
+.av-image[data-crop=portrait]{aspect-ratio:var(--av-portrait)}
+.av-image[data-crop=room]{aspect-ratio:var(--av-room)}
+.flagship.sovereign .sovereign-arrival .r2-arrival-copy h1{font:400 var(--av-hero)/1.01 var(--av-display)}
+.flagship.sovereign .sovereign-arrival .r2-arrival-copy h1 em{color:var(--av-ivory)}
+.flagship.sovereign .sovereign-arrival .magnum-arrival-scene{background:var(--av-carbon)}
+.flagship.sovereign .sovereign-arrival .magnum-arrival-scene .r2-arrival-image:after{
+  background:linear-gradient(90deg,rgba(21,23,19,.86),rgba(21,23,19,.64) 42%,transparent 82%);
+}
+@media(max-width:699px){
+  .flagship.sovereign .sovereign-arrival .magnum-arrival-scene .r2-arrival-image:after{
+    background:linear-gradient(0deg,#171913ed 3%,#171913bb 60%,#17191394 85%,#17191322);
+  }
+  .flagship.sovereign .r2-arrival-image img{object-position:63% center}
+  body.flagship.sovereign .ren-header .ga-nav-cta{padding:.6rem .7rem}
+}
+/* No script, no preloader. The default state is always readable. */
+@keyframes av-rise{from{opacity:.45;transform:translateY(16px)}}
+@keyframes av-sign{from{opacity:.4;transform:translateY(4px)}}
+@media(prefers-reduced-motion:no-preference) and (not (prefers-reduced-data:reduce)){
+  .av-image img{transition:transform var(--av-reveal) var(--av-ease)}
+  @media(hover:hover){.av-image:hover img{transform:scale(1.025)}}
+}
+@media(prefers-reduced-motion:no-preference){
+  .flagship .ren-header .av-mark,.welcome-page .ga-header .av-mark{animation:av-sign var(--av-reveal) var(--av-ease)}
+  .av-reveal{animation:av-rise var(--av-reveal) var(--av-ease)}
+}
+@media(prefers-reduced-motion:reduce){
+  body:is(.flagship.sovereign,.welcome-page,.sovereign-owner,.sovereign-team,.sovereign-growth-page,
+    .sovereign-stay,.im-full-studio,.signature:has(>.royale-header)) :is(.av-mark,.av-image img,.av-reveal,.ga-button,.ga-nav-cta){
+    animation:none;transition:none;
+  }
+}
+/* Chromium puts the open disclosure's children in a grid item of their own. */
+@media(max-width:960px){
+  body.flagship.sovereign .ren-header .im-mobile-menu[open]::details-content{display:contents}
+  body.flagship.sovereign .ren-header .im-mobile-menu[open]>nav{inline-size:100%}
+  body.flagship.sovereign .ren-header .im-mobile-menu>summary:focus-visible{
+    outline:3px solid var(--av-carbon);outline-offset:2px;
+  }
+}
+.flagship.sovereign .sovereign-arrival .sovereign-hero-eyebrow .ga-kicker{color:var(--av-ivory)}
+.flagship.sovereign .sovereign-arrival .sovereign-hero-eyebrow>span{background:var(--av-stone)}
+.flagship.sovereign .sovereign-arrival .r2-arrival-copy .ren-discover{border-color:var(--av-sage)}
+body.flagship.sovereign .ren-header :is(a,button):focus-visible,
+body.flagship.sovereign .sovereign-arrival .r2-arrival-copy a:focus-visible{
+  outline:3px solid var(--av-carbon);outline-offset:3px;box-shadow:0 0 0 4px var(--av-ivory);
+}
