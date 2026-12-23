@@ -4,27 +4,33 @@ import {reserveCatalog,renderReserveForm} from './reserve-experience.mjs';
 import {sampleServices} from './sample-services.mjs';
 import {ivoryArch,renderPrivilegeCard} from './signature-return.mjs';
 
-const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const photo=(key,options={})=>royalePhoto(key,{describe:true,...options});
-const link=(url,label,style='ih-link')=>`<a class="${style}" href="${esc(url)}">${esc(label)}<span aria-hidden="true">→</span></a>`;
+export const link=(url,label,style='ih-link')=>`<a class="${style}" href="${esc(url)}">${esc(label)}<span aria-hidden="true">→</span></a>`;
 const service=key=>sampleServices.find(s=>s.key===key);
-const itemHref=item=>'/guest-demo?view=dining&item='+encodeURIComponent(item.key);
+export const itemHref=item=>'/guest-demo?view=dining&item='+encodeURIComponent(item.key);
 const breakfast=service('breakfast');
 const heading=(index,label)=>`<p class="ih-line"><span>${index}</span> ${label}</p>`;
 const rateFormat=new Intl.NumberFormat('en-US',{currency:'USD',style:'currency',currencyDisplay:'code',minimumFractionDigits:0});
 
-function arrival(h){
- const sections=[['hotel','The Hotel'],...(h.rooms.length?[['stay','Stay']]:[]),...(breakfast?[['dining','Dining']]:[]),['day','Experiences'],['gallery','Gallery']];
- const links=sections.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('');
- return `<a class="ih-skip" href="#hotel">Skip to the hotel</a>
- <header class="ih-head">
-  <a href="#arrival" class="ih-name">${ivoryArch}${esc(h.name)}</a>
+export const hotelPage=slug=>'/demo/ivory-house'+(slug?'?page='+slug:'');
+export function ivoryHeader(h,active=''){
+ const root=active?hotelPage():'#arrival';
+ const dates=active&&active!=='reservations'?hotelPage('reservations'):'#your-stay';
+ const sections=[['hotel','about','The Hotel'],...(h.rooms.length?[['stay','rooms','Stay']]:[]),...(breakfast?[['dining','restaurant','Dining']]:[]),['day','experiences','Experiences'],['gallery','gallery','Gallery']];
+ const links=sections.map(([anchor,slug,title])=>`<a href="${active?hotelPage(slug):'#'+anchor}"${active===slug?' aria-current="page"':''}>${title}</a>`).join('');
+ return `<a class="ih-skip" href="${active?'#ivory-content':'#hotel'}">Skip to the hotel</a>
+ <header class="ih-head${active?' ih-inner-head':''}" id="ih-top">
+  <a href="${root}" class="ih-name">${ivoryArch}${esc(h.name)}</a>
   <nav aria-label="Hotel chapters">${links}</nav>
-  <a class="ih-reserve" href="#your-stay">Request stay</a>
+  <a class="ih-reserve" href="${dates}">Request stay</a>
   <a class="ih-menu" href="#ih-nav" aria-label="Open hotel menu"><span></span><span></span></a>
-  <nav id="ih-nav" tabindex="-1" aria-label="Hotel menu"><a href="#arrival" class="ih-close">Close ×</a>${links}<a href="#your-stay">Request stay</a></nav>
- </header>
- <main class="ih-main magnum-hotel-signature">
+  <nav id="ih-nav" tabindex="-1" aria-label="Hotel menu"><a href="${active?'#ih-top':'#arrival'}" class="ih-close">Close ×</a>${links}<a href="${dates}">Request stay</a></nav>
+ </header>`;
+}
+
+function arrival(h){
+ return ivoryHeader(h)+` <main class="ih-main magnum-hotel-signature">
  <section id="arrival" aria-labelledby="ih-title">
   ${photo('quietCourt',{eager:true,width:1600,wide:true})}
   <div class="ih-intro">
@@ -40,6 +46,7 @@ function hotel(h){
   <div class="ih-story">${heading('02','The hotel')}
    <h2>Through the courtyard, <em>into the quiet.</em></h2>
    <p>Imagine a house in ${esc(h.city)} built around a pause. Stone holds the warmth of the day. A doorway frames a patch of sky. Inside, soft fabrics take the edge off the city.</p>
+   ${link(hotelPage('about'),'Step inside')}
   </div>
   ${photo('stone')}${photo('classicRoom')}
  </section>`;
@@ -47,16 +54,20 @@ function hotel(h){
 
 // Join only exact public category matches. The reserve preview has its own room list.
 export function ivoryRooms(rooms){
- return rooms.map(room=>({...room,preview:reserveCatalog().find(r=>r.name===room.name)}));
+ return rooms.map(room=>{
+  const preview=reserveCatalog().find(r=>r.name===room.name);
+  return {...room,preview,nightly:preview?rateFormat.format(preview.rate/100)+' per night':null};
+ });
 }
-function facts({preview}){
+export function facts({preview,nightly}){
  return preview?`<p class="ih-facts">${esc(preview.area)} · Up to ${preview.capacity} guests</p>
-   <p>Sample rate · ${esc(rateFormat.format(preview.rate/100))} per night</p>`:'';
+   <p>Sample rate · ${esc(nightly)}</p>`:'';
 }
 function stay(rooms){
  if(!rooms.length)return '';
  return `<section id="stay" class="ih-wrap">
   ${heading('03','Stay')}<h2>Rooms &amp; Suites</h2>
+  ${link(hotelPage('rooms'),'Explore the rooms')}
   <div class="ih-rooms">${rooms.map((room,i)=>`<article>
    ${photo(i?'suite':'creteBedroom')}<h3>${esc(room.name)}</h3>
    <p>${esc(room.description)}</p>
@@ -101,6 +112,7 @@ function day(h){
  ];
  return `<section id="day" class="ih-wrap">
   ${heading('06','Experiences')}<h2>A day at <em>${esc(h.name)}.</em></h2>
+  ${link(hotelPage('experiences'),'Find your stay')}
   <div class="ih-hours">${moments.map(([time,key,title,copy,url,action])=>`<article>
    ${photo(key)}<p class="ih-line">${time}</p><h3>${title}</h3><p>${copy}</p>${link(url,action)}
   </article>`).join('')}</div>
@@ -115,10 +127,15 @@ export function ivoryGallery(){
  return `<section class="ih-wrap" id="gallery">
   ${heading('07','Gallery')}<h2>Light, texture, <em>stillness.</em></h2>
   <p>Independent editorial photographs for a fictional hotel.</p>
-  <div class="ih-plates">${plates.map(([key,label],i)=>{
+  ${ivoryPlates(plates)}
+ </section>`;
+}
+
+export function ivoryPlates(plates,{eager=false}={}){
+ return `<div class="ih-plates">${plates.map(([key,label],i)=>{
    const frames=plates.slice(i).concat(plates.slice(0,i));
-   return `<div class="ih-plate">${photo(key,{credit:false})}
-    <button class="ih-open" commandfor="plate-${i}" command="show-modal" aria-label="Enlarge ${label}"><span aria-hidden="true">＋</span></button>
+   return `<div class="ih-plate">${photo(key,{credit:false,eager:eager&&i===0,wide:eager&&i===0})}
+    <button class="ih-open" commandfor="plate-${i}" command="show-modal" aria-label="Enlarge ${esc(label)}"><span aria-hidden="true">＋</span></button>
     <dialog id="plate-${i}" aria-label="Ivory House photo gallery" class="ih-lightbox">
      <div class="ih-tools"><label><input type="checkbox"> Zoom</label>
       <button commandfor="plate-${i}" command="close">Close ×</button>
@@ -128,15 +145,14 @@ export function ivoryGallery(){
        <div class="ih-pan">${photo(image,{wide:true,width:1600})}</div>
        <div class="ih-caption">
         <a href="#frame-${i}-${(j+frames.length-1)%frames.length}" aria-label="Previous photograph">←</a>
-        <span>${title} · ${(i+j)%frames.length+1} / ${frames.length}</span>
+        <span>${esc(title)} · ${(i+j)%frames.length+1} / ${frames.length}</span>
         <a href="#frame-${i}-${(j+1)%frames.length}" aria-label="Next photograph">→</a>
        </div>
       </div>`).join('')}
      </div>
     </dialog>
    </div>`;
-  }).join('')}</div>
- </section>`;
+  }).join('')}</div>`;
 }
 
 export function ivoryReturn(){
@@ -162,8 +178,7 @@ function yourStay(){
   ${ivoryReturn()}
  </section>`;
 }
-function photography(h){
- const keys=['quietCourt','stone','classicRoom',...(h.rooms.length?['creteBedroom']:[]),'suite','warmDining','lounge','diningHall','mediterraneanCourt','transferArrival'];
+function photography(h,keys=['quietCourt','stone','classicRoom',...(h.rooms.length?['creteBedroom']:[]),'suite','warmDining','lounge','diningHall','mediterraneanCourt','transferArrival']){
  return `<details class="ih-credits"><summary>Photography</summary>
   <p>Editorial inspiration from Unsplash. These are separate references for an imagined hotel.</p>
   <ul>${keys.map(key=>{
@@ -173,13 +188,16 @@ function photography(h){
 }
 
 export function renderIvoryHome(h,pages){
- return arrival(h)+hotel(h)+stay(ivoryRooms(h.rooms))+dining()+services()+day(h)+ivoryGallery()+yourStay()+`</main>
- <footer class="ih-foot">
-  <a href="#arrival" class="ih-name">${ivoryArch}${esc(h.name)}</a>
-  <details><summary>Hotel pages</summary><nav aria-label="All concept pages">
+ return arrival(h)+hotel(h)+stay(ivoryRooms(h.rooms))+dining()+services()+day(h)+ivoryGallery()+yourStay()+'</main>'+ivoryFooter(h,pages);
+}
+
+export function ivoryFooter(h,pages,keys){
+ return `<footer class="ih-foot">
+  <a href="${keys?hotelPage():'#arrival'}" class="ih-name">${ivoryArch}${esc(h.name)}</a>
+  <details><summary>${keys?'All '+pages.length+' pages':'Hotel pages'}</summary><nav aria-label="All concept pages">
    ${pages.map(p=>`<a href="/demo/ivory-house?page=${esc(p.slug)}">${esc(p.title)}</a>`).join('')}
   </nav></details>
-  ${photography(h)}
+  ${keys?.length===0?'':photography(h,keys)}
   <a href="/#l05">All collections</a><a href="/welcome?collection=signature">Concept by ATELVIAN</a>
  </footer>`;
 }

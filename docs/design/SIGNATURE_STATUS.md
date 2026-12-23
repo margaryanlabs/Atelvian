@@ -9,8 +9,8 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | S03 | VERIFIED | [F03–F05 and V08](https://github.com/margaryanlabs/Atelvian/commit/f1d774c8a00ca5ddc6a0bd811b9ed52040c8ce87) in local Chromium, see scope below |
 | S04 | VERIFIED | [F06 and V04](https://github.com/margaryanlabs/Atelvian/commit/53b5f24a814c5f2447cf2aa617a8f2dc7ca700c9) locally, see evidence below |
 | S05 | VERIFIED | [F07–F12](https://github.com/margaryanlabs/Atelvian/commit/d0b75204c84f7440fedad9252bee46874fffffc5) and quotation views in local Chromium. [Screens](evidence/S05) |
-| S06 | VERIFIED | [Ivory House home](evidence/S06) H01–H08 and SM06 in local Chromium |
-| S07 | PLANNED | H09–H21 and further hotel placements |
+| S06 | VERIFIED | [Ivory House home](https://github.com/margaryanlabs/Atelvian/commit/4f623e03b6b5b6f09a118ccf358ca5539e9e18a3) H01–H08 and SM06 in local Chromium |
+| S07 | VERIFIED | [H09–H21](evidence/S07) within the supplied demo content. Local Chromium only |
 | S08, S09 | PLANNED | Guest Intelligence |
 | S10, S11 | PLANNED | Workspaces |
 | S12, S13 | PLANNED | Motion and acceptance matrix |
@@ -21,16 +21,16 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | ID | Cycles | Status | Verification or gap |
 | --- | --- | --- | --- |
 | M01, M02, M03, M04 | S05–S09 | PARTIAL | Ivory House card, no active privileges, farewell and return, single-hotel collection. Guest UI pending |
-| M05, M06 | S05–S10, S13 | PARTIAL | Flagship and Ivory House home checked. Offers, Reservations, Guest, Studio and cross-surface gate pending |
+| M05, M06 | S05–S10, S13 | PARTIAL | Flagship, Ivory House home, Offers and Reservations checked. Guest, Studio and S13 pending |
 | V01 | S01 | IMPLEMENTED | Corporate mark, existing wordmark, icon system, SVG and PWA PNG artwork. Social crawler and installed PWA untested |
 | V02 | S01, S12 | PARTIAL | CSS primitives and reduced motion, final motion QA pending |
-| V03 | S05–S10 | PARTIAL | Flagship reveal and static public card in H08. Other surfaces pending |
+| V03 | S05–S10 | PARTIAL | Flagship reveal, public demo card on H08, H18 and H19. Guest and Studio pending |
 | V04 | S04 | VERIFIED | Original seven frames and the script-free Flagship presentation, local Chromium |
 | V05 | S05 | VERIFIED | Quotation-only plans, comparison, fees, terms and invitation tested locally. No approved public amounts |
 | V06 | S02–S05 | VERIFIED | Flagship chapters and detail links, existing collection, studio, pricing, contact and privacy routes. Local sample only |
-| V07 | S06, S10 | PARTIAL | Clean public demo home. Existing separate client and studio paths untouched, S10 pending |
+| V07 | S06, S10 | PARTIAL | Clean public home and editorial pages. Client and studio paths untouched, S10 pending |
 | V08 | S03 | VERIFIED | Same hotel, facts, photos and link in both demo views. Keyboard and pointer tested |
-| V09 | S01, S06–S07 | PARTIAL | Ivory House home uses credited editorial references, portrait and landscape crops and offline fallback. Inner pages pending |
+| V09 | S01, S06–S07 | PARTIAL | Credited references, gallery and crops checked on the home and inner views. No verified paired seasonal or day/night assets |
 | V10 | S12 | PLANNED | Device checks |
 | V11 | S05, S08–S09 | PARTIAL | Independent preview handoffs. No persistent stay state or live pre-arrival and feedback added |
 | V12 | S13–S14 | PLANNED | Acceptance evidence |
@@ -40,8 +40,9 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | SM04 | S04–S05 | VERIFIED | Discovery, direct request, sample stay and return in adjacent Flagship scenes. No identity or booking carried across demos |
 | SM05 | S05 | VERIFIED | Closed state and enabled form fixture. No external submission |
 | SM06 | S06 | VERIFIED | A day at Ivory House, three illustrated moments linked to existing guest demos |
-| SM07, SM09 | S07 | PLANNED | Room and journal |
-| SM08, SM10 | S07 | HOLD | P1 |
+| SM07, SM09 | S07 | VERIFIED | Two room studies with modal gallery and two architectural articles in the existing location view. No 360° imagery or verified local routes |
+| SM08 | S07 | HOLD | No verified day and night pair of the same property |
+| SM10 | S07 | VERIFIED | Local interest selector in Experiences uses the public room list and sample service links |
 | SM11 | S05, S09 | PARTIAL | Flagship rehearsal verified. Full Guest interface pending |
 
 ### S01 · scoped design system
@@ -154,3 +155,34 @@ The [25 captures](evidence/S06) belong to the commit introducing this entry. The
 | H06 / SM06 | [A day at Ivory House](evidence/S06/day-1440.jpg) · [Fold](evidence/S06/day-690.jpg) | [Day](evidence/S06/day-390.jpg) |
 | H07 | [Gallery](evidence/S06/gallery-1440.jpg) · [Modal](evidence/S06/lightbox-1440.jpg) · [Zoom](evidence/S06/zoom-1440.jpg) | [Gallery](evidence/S06/gallery-390.jpg) · [Modal](evidence/S06/lightbox-390.jpg) |
 | H08 | [Your Stay](evidence/S06/your-stay-1440.jpg) | [Your Stay](evidence/S06/your-stay-390.jpg) · [Return](evidence/S06/card-390.jpg) |
+
+
+### S07 · Ivory House inner pages
+
+The [32 captures](evidence/S07) show the default editorial demo under `/demo/ivory-house`. The original 14 catalog entries and the other 11 hotel identities remain. Room details and comparison are views within Rooms. Alternate immersive and gallery compositions retain their original rendering.
+
+- **H09–H12 / SM07** · `src/render.mjs`, `src/ivory-house.mjs` and `src/ivory-pages.mjs` reuse the hotel navigation, photos, disclosures and public category match. The architecture essay opens the room list. Both rooms have independent, labeled editorial photo studies. Only Courtyard Room links to a matching preferred category. Signature Suite has no inferred capacity, price or availability. No floor plan or 360° asset is supplied.
+- **H13–H17 / SM09–SM10** · Dining uses the sample breakfast hours. Services shows actual demo choices in place of an unsupported spa. The local Experiences filter connects morning, quiet and arrival interests to service and room views. Two short journal entries use the existing location page. No external guide, local itinerary or CMS was added. Four credited gallery images use the same native viewer as the home page. `public/signature.css` includes responsive layouts and selection states without new runtime code.
+- **H18–H21 / M05** · Offers and Reservations show the unissued demo card. There are no active offers, member discounts or saved guest details. The existing GET preview handles dates, party size, availability simulation and review. Contact uses the supplied city, guest guide and transfer preview. The sample has no real phone, address, map, reviews or cancellation policy. FAQ and the existing information pages describe those limits.
+- **Node 24** · `node --test test/*.test.mjs` passed 174/174 in the local 57-file subset. Added five checks in `test/ivory-pages.test.mjs`. Updated `test/majesty-media-boards.test.mjs` to verify the visible board separately from modal copies, including the four original keys and four openers.
+- **Chromium 143** · 280 layout checks across 16 inner views, the home and three longer-name fixtures at 1920×1080, 1440×900, 1280×800, 1024×768, 834×1112, 768×1024, 690×840, 430×932, 390×844, 360×800, 344×882, 320×640, 844×390 and 568×320. No measured horizontal overflow. Checked menu or desktop navigation, room comparison, modal controls and focus return, interest filters, FAQ, return paths, date errors and the booking review at 1440, 690, 390 and 320. Nine touch swipes passed across both rooms and Gallery at 690, 390 and 320. All 31 sampled local link targets returned success, including the stylesheet.
+- **Limits** · Local emulation with cached editorial references. Native command support is needed for modal activation. No hosted preview, cross-engine, physical device, full CI or owner acceptance claim. No booking or request was submitted. No changes to access, business logic, backend, infrastructure or production.
+
+| Chapter | Desktop | Mobile |
+| --- | --- | --- |
+| H09 | [The hotel](evidence/S07/about-1440.jpg) | [The hotel](evidence/S07/about-390.jpg) |
+| H10 | [Rooms](evidence/S07/rooms-1440.jpg) | [Rooms](evidence/S07/rooms-390.jpg) |
+| H11 | [Courtyard Room](evidence/S07/courtyard-1440.jpg) | [Courtyard Room](evidence/S07/courtyard-390.jpg) |
+| H11 | [Signature Suite](evidence/S07/suite-1440.jpg) | [Signature Suite](evidence/S07/suite-390.jpg) |
+| H12 | [Comparison](evidence/S07/compare-1440.jpg) | [Comparison](evidence/S07/compare-390.jpg) |
+| H13 | [Dining](evidence/S07/dining-1440.jpg) | [Dining](evidence/S07/dining-390.jpg) |
+| H14 | [Guest services](evidence/S07/care-1440.jpg) | [Guest services](evidence/S07/care-390.jpg) |
+| H15 | [Experiences](evidence/S07/experiences-1440.jpg) | [Experiences](evidence/S07/experiences-390.jpg) |
+| H16 | [Journal](evidence/S07/journal-1440.jpg) | [Journal](evidence/S07/journal-390.jpg) |
+| H17 | [Gallery](evidence/S07/gallery-1440.jpg) | [Gallery](evidence/S07/gallery-390.jpg) |
+| H18 | [Offers](evidence/S07/offers-1440.jpg) | [Offers](evidence/S07/offers-390.jpg) |
+| H19 | [Reservations](evidence/S07/dates-1440.jpg) | [Reservations](evidence/S07/dates-390.jpg) |
+| H20 | [Arrival](evidence/S07/contact-1440.jpg) | [Arrival](evidence/S07/contact-390.jpg) |
+| H21 | [FAQ](evidence/S07/faq-1440.jpg) | [FAQ](evidence/S07/faq-390.jpg) |
+
+[Room gallery](evidence/S07/room-open-390.jpg) · [Quiet time](evidence/S07/quiet-390.jpg) · [Fold room](evidence/S07/courtyard-690.jpg) · [Fold dates](evidence/S07/dates-690.jpg)
