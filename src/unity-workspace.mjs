@@ -142,7 +142,7 @@ export function renderStay(data,csrf,question=null,result=null,{services=false,u
  ${(inbox+notices)||'<p>No unread updates.</p>'}<p>Latest status per request for this stay. <a href="#live">View all requests</a></p></section>
  <section id="concierge" class="unity-panel"><p class="ga-kicker">Concierge</p><h2>Ask your hotel</h2>
  <form method="get" action="/stay">${questions(question?.topic??'breakfast',question?.locale??prefs.language??'en')}<button class="ga-button">Find answer →</button></form>${answer}</section>
- <section id="live" class="unity-panel"><p class="ga-kicker">Live</p><h2>Your requests</h2>${link('/stay','Refresh status')}${history||'<p>No service requests yet.</p>'}</section></div>`,true);
+ <section id="live" class="unity-panel"><p class="ga-kicker">Live</p><h2>Your requests</h2>${link('/stay','Refresh status')}${services?link(historyURL('all'),'View hotel orders'):''}${history||'<p>No room care requests yet.</p>'}</section></div>`,true);
 }
 export function teamAction(f){
  if(!isId(f.taskId))throw Error('Invalid task');

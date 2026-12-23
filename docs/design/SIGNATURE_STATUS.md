@@ -11,8 +11,8 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | S05 | VERIFIED | [F07–F12](https://github.com/margaryanlabs/Atelvian/commit/d0b75204c84f7440fedad9252bee46874fffffc5) and quotation views in local Chromium. [Screens](evidence/S05) |
 | S06 | VERIFIED | [Ivory House home](https://github.com/margaryanlabs/Atelvian/commit/4f623e03b6b5b6f09a118ccf358ca5539e9e18a3) H01–H08 and SM06 in local Chromium |
 | S07 | VERIFIED | [H09–H21](https://github.com/margaryanlabs/Atelvian/commit/01624df539eeae960257526dfa32cef3ef15272a) within the supplied demo content. Local Chromium only |
-| S08 | VERIFIED | [G01–G02](evidence/S08) in local Chromium. Private view tested with synthetic fixtures only |
-| S09 | PLANNED | G03–G08 and guest membership presentation |
+| S08 | VERIFIED | [G01–G02](https://github.com/margaryanlabs/Atelvian/commit/a13afb19b13d59d440b2c796514b03d2036d3bed) in local Chromium. Private view tested with synthetic fixtures only |
+| S09 | VERIFIED | [G03–G08 and SM11](evidence/S09) in local Chromium. Membership is a public demo only |
 | S10, S11 | PLANNED | Workspaces |
 | S12, S13 | PLANNED | Motion and acceptance matrix |
 | S14 | PLANNED | Owner only |
@@ -21,11 +21,15 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 
 | ID | Cycles | Status | Verification or gap |
 | --- | --- | --- | --- |
-| M01, M02, M03, M04 | S05–S09 | PARTIAL | Ivory House card, no active privileges, farewell and return, single-hotel collection. Guest UI pending |
-| M05, M06 | S05–S10, S13 | PARTIAL | Flagship, Ivory House home, Offers and Reservations checked. Guest, Studio and S13 pending |
+| M01 | S05–S09 | VERIFIED | Ivory House demo card, textured 1.586 ratio. No identity, credential or issuance |
+| M02 | S09 | VERIFIED | Empty privileges for each fictional hotel. No authorized offer source or active benefits |
+| M03 | S05–S09 | VERIFIED | Manual farewell, card, privileges and existing sample date search. No change to real checkout or session lifetime |
+| M04 | S09 | VERIFIED | Two distinct demo designs with hotel-specific navigation. No saved account or stay statistics |
+| M05 | S05–S10 | PARTIAL | Flagship, Master and Guest placements verified locally. Studio and applicable owner review pending |
+| M06 | S09, S13 | PARTIAL | Desktop, mobile and Fold captures for all five guest scenes below. Cross-product acceptance pending |
 | V01 | S01 | IMPLEMENTED | Corporate mark, existing wordmark, icon system, SVG and PWA PNG artwork. Social crawler and installed PWA untested |
 | V02 | S01, S12 | PARTIAL | CSS primitives and reduced motion, final motion QA pending |
-| V03 | S05–S10 | PARTIAL | Flagship reveal, public demo card on H08, H18 and H19. Guest and Studio pending |
+| V03 | S05–S10 | PARTIAL | Flagship reveal, public demo card on H08, H18 and H19. Guest demo checked. Studio pending |
 | V04 | S04 | VERIFIED | Original seven frames and the script-free Flagship presentation, local Chromium |
 | V05 | S05 | VERIFIED | Quotation-only plans, comparison, fees, terms and invitation tested locally. No approved public amounts |
 | V06 | S02–S05 | VERIFIED | Flagship chapters and detail links, existing collection, studio, pricing, contact and privacy routes. Local sample only |
@@ -33,7 +37,7 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | V08 | S03 | VERIFIED | Same hotel, facts, photos and link in both demo views. Keyboard and pointer tested |
 | V09 | S01, S06–S07 | PARTIAL | Credited references, gallery and crops checked on the home and inner views. No verified paired seasonal or day/night assets |
 | V10 | S12 | PLANNED | Device checks |
-| V11 | S05, S08–S09 | PARTIAL | Guest welcome, care and request tracking checked separately from the public hotel demo. No cross-session handoff. S09 pending |
+| V11 | S05, S08–S09 | PARTIAL | Welcome through care, sample feedback, manual farewell and return checked. No persistent identity, live pre-arrival or post-stay access |
 | V12 | S13–S14 | PLANNED | Acceptance evidence |
 | SM01 | S02–S03 | PARTIAL | Opening, four scroll-linked SVG studies and product handoffs verified. Opening remains illustrative. See F07 for the interactive card |
 | SM02 | S03, S15 | PARTIAL | Signature study uses one fixed brief. The other 11 treatments of this property remain on hold |
@@ -44,7 +48,7 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | SM07, SM09 | S07 | VERIFIED | Two room studies with modal gallery and two architectural articles in the existing location view. No 360° imagery or verified local routes |
 | SM08 | S07 | HOLD | No verified day and night pair of the same property |
 | SM10 | S07 | VERIFIED | Local interest selector in Experiences uses the public room list and sample service links |
-| SM11 | S05, S09 | PARTIAL | Flagship rehearsal verified. Full Guest interface pending |
+| SM11 | S05, S09 | VERIFIED | Flagship rehearsal and Guest demo through return, calendar and separate collection |
 
 ### S01 · scoped design system
 
@@ -206,3 +210,29 @@ The [32 captures](evidence/S07) show the default editorial demo under `/demo/ivo
 | Status | [In progress](evidence/S08/track-390.jpg) · [Completed](evidence/S08/ready-390.jpg) · [Towels](evidence/S08/other-390.jpg) · [Privacy](evidence/S08/privacy-390.jpg) |
 | Private fixtures | [Desktop](evidence/S08/private-1440.jpg) · [Compact](evidence/S08/private-320.jpg) · [Fold](evidence/S08/private-690.jpg) · [Empty](evidence/S08/empty-390.jpg) |
 | Visit and connection | [Schedule](evidence/S08/schedule-390.jpg) · [Pending](evidence/S08/long-320.jpg) · [Privacy and active requests](evidence/S08/live-390.jpg) · [History](evidence/S08/history-390.jpg) · [Offline](evidence/S08/offline-390.jpg) |
+
+### S09 · Guest services, requests and the art of returning
+
+[31 local captures](evidence/S09) for the revision carrying this entry, based on [S08](https://github.com/margaryanlabs/Atelvian/commit/a13afb19b13d59d440b2c796514b03d2036d3bed). VERIFIED refers to the local UI scope. No hosted preview, owner acceptance or live benefit is implied.
+
+- **G03–G04, G06** · `src/guest-experience.mjs` and `src/commerce-presentation.mjs` use the existing catalogue, sample prices, approved breakfast information and service actions. The guide opens breakfast review when available. Guests can review one selection, update quantity, go back and resume the room request. No invented local recommendations, reception contact, chat, extension or Wi-Fi details.
+- **G05, G07** · Room requests distinguish empty, pending, active, paused and completed states. Feedback stays separate from privileges. Room history and hotel order history retain their own access boundaries. The `renderStay` view in `src/unity-workspace.mjs` links to existing order history only when services are enabled. `src/stay-services.mjs` adds a wrapper class and escaped receipt status attribute in guest markup. Quantities, approvals, prices, withdrawal rules, paging and forms remain unchanged. No live payment, changes to checkout, credentials, storage, backend or infrastructure.
+- **M01–M04, SM11** · `src/signature-guest.mjs` and `public/signature.css` reuse the Ivory House card, SVG and existing booking date form. The public `/guest-demo?view=home` opens `view=farewell` or `view=card`. The manual journey continues through `view=privileges`, `view=return` and `view=collection`. Cedar Vale is a second fictional design with its own empty privileges. No actual guest data, active room controls, status, eligibility, wallet, saving, discounts or room access in the return views. The restart link opens a fresh sample. There is no authenticated post-stay source.
+- **G08** · Local Chromium, 17 views at 1920×1080, 1440×900, 1280×800, 1024×768, 834×1112, 768×1024, 690×840, 430×932, 390×844, 360×800, 344×882, 320×640, 844×390 and 568×320. After adjusting card placement in landscape and the two-column Fold collection, 28 further checks at seven sizes. No measured overflow in monitored containers, broken fragment links, undersized monitored controls, missing loaded images or card ratio failures. Layout checks used reduced motion and cached editorial images. Keyboard entry and normal motion tested separately. No physical device, installed PWA or live account tested.
+- **Verification** · `node --test test/*.test.mjs` passed all 226 tests in 65 locally available files including five in `test/signature-guest.test.mjs`. Exercised both cards, dates for three nights and three guests, calendar, invalid range, breakfast and transfer totals, resuming a towel request and sample rating. On synthetic orders, five forms and the PWA script matched S08 after normalizing generated request keys. Only the pending order exposed withdrawal and required confirmation. No private form was submitted.
+
+| Scene | Desktop | Mobile | Fold |
+| --- | --- | --- | --- |
+| M03 · Farewell | [1440 px](evidence/S09/farewell-1440.jpg) | [390 px](evidence/S09/farewell-390.jpg) | [690 px](evidence/S09/farewell-690.jpg) |
+| M01 · Guest card | [1440 px](evidence/S09/card-1440.jpg) | [390 px](evidence/S09/card-390.jpg) | [690 px](evidence/S09/card-690.jpg) |
+| M02 · Member privileges | [1440 px](evidence/S09/privileges-1440.jpg) | [390 px](evidence/S09/privileges-390.jpg) | [690 px](evidence/S09/privileges-690.jpg) |
+| M03 · Welcome back | [1440 px](evidence/S09/return-1440.jpg) | [390 px](evidence/S09/return-390.jpg) | [690 px](evidence/S09/return-690.jpg) |
+| M04 · My hotel collection | [1440 px](evidence/S09/collection-1440.jpg) | [390 px](evidence/S09/collection-390.jpg) | [690 px](evidence/S09/collection-690.jpg) |
+
+[Compact card](evidence/S09/card-320.jpg) · [Landscape](evidence/S09/card-568.jpg) · [Cedar Vale](evidence/S09/cedar-390.jpg)
+
+| Surface | Additional evidence |
+| --- | --- |
+| G03–G04 | [Catalogue](evidence/S09/catalog-1440.jpg) · [Mobile](evidence/S09/catalog-390.jpg) · [Service review](evidence/S09/detail-1440.jpg) · [Concierge](evidence/S09/concierge-390.jpg) |
+| G05 | [Empty](evidence/S09/empty-390.jpg) · [Paused](evidence/S09/paused-390.jpg) · [Complete](evidence/S09/done-390.jpg) · [Feedback](evidence/S09/rating-390.jpg) |
+| G06–G07 | [Hotel guide](evidence/S09/guide-390.jpg) · [Quote](evidence/S09/quote-390.jpg) · [Private menu fixture](evidence/S09/orders-1440.jpg) · [Withdrawal](evidence/S09/history-390.jpg) · [Decisions](evidence/S09/declined-390.jpg) |
