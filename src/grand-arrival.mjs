@@ -1,4 +1,5 @@
-import {royalePhoto} from './collections-royale.mjs';
+import {findPublicHotel} from './hotels.mjs';
+import {royaleDirection,royalePhoto} from './collections-royale.mjs';
 // Renaissance 050. Fixed editorial asset, not a customer hotel.
 export const arrivalPhoto=Object.freeze({
  url:'https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=1920&q=82',
@@ -30,10 +31,21 @@ function philosophy(){
 }
 
 // RENAISSANCE 2.0 — cinematic editorial arrival, with real routes into reference experiences.
+// SM01 continues the opening architectural line. All labels remain in
+// document order when the view timeline is unavailable.
+function awakening(){
+ const drawings=[
+  ['Website','M5 51V11h62v40z M5 20h62 M13 15h2m3 0h2 M15 43V27h18v16z M40 29h18m-18 6h14m-14 6h8'],
+  ['Guest','M22 55V5h28v50z M32 50h8 M28 40V26a8 8 0 0 1 16 0v14z M36 40V18 M28 28h16'],
+  ['Card concept','M6 12h60v36H6z M10 16h52v28H10z M17 36V25a5 5 0 0 1 10 0v11z M22 20v16 M38 26h17m-17 5h11'],
+  ['Ecosystem','M36 20a10 10 0 1 1 0 20a10 10 0 1 1 0-20 M26 30H13m33 0h13M36 20V10m0 30v10 M5 30a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M59 30a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M32 6a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M32 54a4 4 0 1 0 8 0a4 4 0 1 0-8 0']
+ ];
+ return '<ol class="av-awakening">'+drawings.map(([label,path])=>`<li><svg viewBox="0 0 72 60" fill="none" stroke="currentColor" aria-hidden="true"><path pathLength="1" d="${path}"/></svg>${label}</li>`).join('')+'</ol>';
+}
 export function renderArrival({fallback,link}){
  const image='<figure class="ren-image r2-arrival-image">'+fallback+'<picture><source media="(max-width: 760px)" srcset="'+e(arrivalPhoto.mobile)+'"><img src="'+e(arrivalPhoto.url)+'" alt="" width="1920" height="1180" fetchpriority="high" decoding="async" referrerpolicy="no-referrer"></picture><figcaption><span>Architectural inspiration · </span><a href="'+e(arrivalPhoto.source)+'" rel="noopener noreferrer">'+e(arrivalPhoto.credit)+'</a></figcaption></figure>';
  // Real links, editorial device specimens, no embedded remote application or invented metrics.
- const site='<a class="r2-device r2-site sovereign-laptop" href="/demo/ivory-house" aria-label="Explore the fictional Ivory House website"><div class="sovereign-laptop-screen"><div class="sovereign-browser-chrome"><span aria-hidden="true">● ● ●</span><span>ivoryhouse.example</span><span>CONCEPT</span></div><div class="r2-device-bar"><span>IVORY HOUSE</span><span>STAY · DISCOVER · RESERVE</span></div><div class="sovereign-site-hero">'+royalePhoto('lounge',{width:1000,credit:false})+'<div class="r2-site-copy"><small>A CONSIDERED STAY</small><strong>A place to belong.</strong><span>Explore the hotel ↗</span></div></div><div class="sovereign-site-footer"><span>ROOMS & SUITES</span><span>EXPERIENCES</span><span>RESERVE ↗</span></div></div><div class="sovereign-laptop-base" aria-hidden="true"></div></a>';
+ const site='<a class="r2-device r2-site sovereign-laptop" href="/demo/ivory-house" aria-label="Explore the fictional Ivory House website"><div class="sovereign-laptop-screen"><div class="sovereign-browser-chrome"><span aria-hidden="true">● ● ●</span><span>ivoryhouse.example</span><span>CONCEPT</span></div><div class="r2-device-bar"><span>IVORY HOUSE</span><span>STAY · DISCOVER · RESERVE</span></div><div class="sovereign-site-hero">'+royalePhoto('lounge',{width:1000,credit:false})+'<div class="r2-site-copy"><small>A CONSIDERED STAY</small><strong>A place to belong.</strong><span>Explore the hotel ↗︎</span></div></div><div class="sovereign-site-footer"><span>ROOMS & SUITES</span><span>EXPERIENCES</span><span>RESERVE ↗</span></div></div><div class="sovereign-laptop-base" aria-hidden="true"></div></a>';
  const phone='<a class="r2-device r2-phone sovereign-phone" href="/guest-demo" aria-label="Explore the sample guest experience"><div class="sovereign-phone-status"><span>GUEST SPACE</span><span aria-hidden="true">● ● ▰</span></div><div class="r2-phone-head"><span>IVORY HOUSE</span><span>204</span></div>'+royalePhoto('suite',{width:480,credit:false,preload:true})+'<div class="r2-phone-content"><small>YOUR STAY / REFERENCE</small><strong>Welcome home.</strong><div class="mj-arrival-room"><span aria-hidden="true">✓</span> Sample room ready</div><span><i aria-hidden="true">✧</i> Your concierge <b>↗</b></span><span><i aria-hidden="true">◷</i> Housekeeping <b>↗</b></span><span><i aria-hidden="true">≡</i> My requests <b>↗</b></span></div><div class="sovereign-phone-footer"><span>Stay</span><span>Concierge</span><span>Requests</span></div><div class="sovereign-phone-home" aria-hidden="true"></div></a>';
  const architect='<a class="r2-device r2-architect sovereign-architect" href="/composer-demo" aria-label="Open the guided Architect Studio"><div class="sovereign-architect-top"><small>✧ &nbsp; ARCHITECT STUDIO</small><span>GUIDED CONCEPT</span></div><p>Imagine a different arrival.</p><div class="sovereign-architect-brief">A quieter identity. A personal stay.</div><div class="sovereign-architect-palette" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span>Explore your design ↗</span></a>';
  // Native radio view switcher on narrow screens; all three product links remain in the DOM.
@@ -60,10 +72,12 @@ export function renderArrival({fallback,link}){
     <div class="ga-actions">${link('/welcome','Create your hotel','ga-button')}${link('/experience','Explore the platform')}</div>
     <p class="ga-note">Free concept preview · No credit card</p>
    </div>
-   <div class="r2-arrival-stage sovereign-product-stage"><div class="r2-stage-label"><span>THE DIGITAL HOTEL</span><span>ILLUSTRATIVE CONCEPT</span></div><fieldset class="im-product-showcase"><legend>Explore the digital hotel</legend>${controls}${selector}<div class="r2-stage-devices">${site+phone+architect}</div></fieldset><div class="sovereign-stage-caption"><span>01 / WEBSITE</span><span>02 / GUEST EXPERIENCE</span><span>03 / ARCHITECT</span></div><div class="mj-arrival-handoffs" aria-label="Open a full product demonstration"><a href="/demo/ivory-house"><small>Website</small><strong>Visit Ivory House <span aria-hidden="true">↗</span></strong></a><a href="/guest-demo"><small>Guest Space</small><strong>Explore a stay <span aria-hidden="true">↗</span></strong></a><a href="/composer-demo"><small>Architect</small><strong>Open the studio <span aria-hidden="true">↗</span></strong></a></div></div></div></section>`;
+   ${awakening()}
+   <details class="av-more"><summary>Explore the connected hotel demo</summary>
+   <div class="r2-arrival-stage sovereign-product-stage"><div class="r2-stage-label"><span>THE DIGITAL HOTEL</span><span>ILLUSTRATIVE CONCEPT</span></div><fieldset class="im-product-showcase"><legend>Explore the digital hotel</legend>${controls}${selector}<div class="r2-stage-devices">${site+phone+architect}</div></fieldset><div class="sovereign-stage-caption"><span>01 / WEBSITE</span><span>02 / GUEST EXPERIENCE</span><span>03 / ARCHITECT</span></div><div class="mj-arrival-handoffs" aria-label="Open a full product demonstration"><a href="/demo/ivory-house"><small>Website</small><strong>Visit Ivory House <span aria-hidden="true">↗</span></strong></a><a href="/guest-demo"><small>Guest Space</small><strong>Explore a stay <span aria-hidden="true">↗</span></strong></a><a href="/composer-demo"><small>Architect</small><strong>Open the studio <span aria-hidden="true">↗</span></strong></a></div></div></details></div></section>`;
 }
 export function renderTransformationComparison(){
- const modes=[['before','01 / Before'],['after','02 / With ATELVIAN']];
+ const modes=[['before','01 / Before'],['after','02 / After · Signature']];
  const controls=modes.map(([key],i)=>'<input class="magnum-compare-input" type="radio" name="magnum-transformation" id="magnum-compare-'+key+'"'+(i===0?' checked':'')+'>').join('');
  const tabs=modes.map(([key,label])=>'<label for="magnum-compare-'+key+'">'+label+'</label>').join('');
  const workflows=[
@@ -72,9 +86,23 @@ export function renderTransformationComparison(){
  ['03','Operations','Room status','Separate notes','Manual follow-up','Command','Room inspection','Service workboard','/workspace-demo']
  ];
  const flow=connected=>'<div class="im-transform-flow '+(connected?'im-flow-connected':'im-flow-fragmented')+'"><p class="im-flow-heading">'+(connected?'CONNECTED REFERENCE JOURNEYS':'ILLUSTRATIVE DISCONNECTED JOURNEYS')+'</p>'+workflows.map(([n,label,b1,b2,b3,a1,a2,a3,url])=>'<article class="im-flow-row"><div><small>'+n+'</small><strong>'+e(label)+'</strong></div><ol>'+ (connected?[a1,a2,a3]:[b1,b2,b3]).map(v=>'<li>'+e(v)+'</li>').join('')+'</ol>'+(connected?'<a href="'+e(url)+'">Explore ↗</a>':'<small>Separate handoffs</small>')+'</article>').join('')+'</div>';
- const before='<article class="magnum-compare-panel magnum-before"><div class="magnum-compare-visual"><div class="r2-legacy-window"><div>HOTEL WEBSITE <span>HOME · CONTACT</span></div><div class="r2-legacy-picture">'+royalePhoto('lounge',{width:1000,credit:false})+'</div><h3>Welcome to our hotel.</h3><p>For reservations, please contact reception.</p><span class="r2-legacy-action">Contact us</span></div><div class="sovereign-fragments" aria-label="Illustrative disconnected systems"><span>01 · Website</span><span>02 · Messages</span><span>03 · Reception</span></div>'+flow(false)+'</div><div class="magnum-compare-copy"><p class="ga-kicker">01 / FRAGMENTED</p><h3>A website.<br>Not a connected hotel.</h3><p>Separate guest communication, booking requests and daily operations.</p><ul><li>Manual reservation inquiries</li><li>Separate service channels</li><li>No shared digital identity</li></ul></div></article>';
- const after='<article class="magnum-compare-panel magnum-after"><div class="magnum-compare-visual"><a href="/demo/ivory-house" class="r2-transformed-site">'+royalePhoto('lounge',{width:1000,credit:false})+'<div><small>IVORY HOUSE</small><h3>The art of quiet arrivals.</h3><span>Explore the concept ↗</span></div></a><div class="sovereign-connected-trace" aria-label="Illustrative connected hotel experience"><span>Website</span><span>Reserve</span><span>Guest</span><span>Command</span></div>'+flow(true)+'</div><div class="magnum-compare-copy"><p class="ga-kicker">02 / CONNECTED</p><h3>One hotel.<br><em>Every experience.</em></h3><p>Explore one fictional identity across the website, direct booking and guest operations.</p><div class="magnum-compare-links"><a href="/booking-demo">Direct reservations <span>↗</span></a><a href="/guest-demo">Guest experience <span>↗</span></a><a href="/workspace-demo">Hotel Command <span>↗</span></a></div></div></article>';
- return '<fieldset class="magnum-comparison sovereign-transformation"><legend>Explore the transformation</legend>'+controls+'<div class="magnum-compare-tabs">'+tabs+'</div><div class="magnum-compare-stage">'+before+after+'</div><div class="sovereign-transform-caption"><strong>One brief. A complete digital hotel.</strong><a class="ga-link" href="#l03">Explore the design journey ↗</a></div><p class="ga-note">Illustrative comparison of a fictional hotel. Not a customer redesign or a measured business outcome. Connections describe guided reference journeys, not live inter-system traffic.</p></fieldset>';
+ const hotel=findPublicHotel('ivory-house'),direction=royaleDirection(hotel.style);
+ const study=connected=>`<article class="magnum-compare-panel magnum-${connected?'after':'before'}">
+  <div class="av-proof">
+   <div class="av-main-photo">${royalePhoto(direction.hero,{describe:true,credit:false,wide:true})}</div>
+   <div class="av-hotel-title"><small>${e(hotel.city)} · DEMO</small>
+    <h3>${e(hotel.name)}</h3><p>${e(hotel.tagline)}</p>
+    <a href="/demo/${e(hotel.slug)}">Explore the hotel ↗︎</a>
+   </div>
+   <div class="av-room-photo">${royalePhoto(direction.interior,{describe:true,credit:false})}</div>
+  </div>
+  <details class="av-more"><summary>See the ${connected?'connected':'original'} demo workflow</summary>
+   <div class="${connected?'sovereign-connected-trace':'sovereign-fragments'}">${connected?'<a href="/booking-demo">Reserve</a><a href="/guest-demo">Guest</a><a href="/workspace-demo">Command</a>':'<span>Website</span><span>Messages</span><span>Reception</span>'}</div>
+   ${flow(connected)}
+  </details>
+ </article>`;
+ const before=study(false),after=study(true);
+ return '<fieldset class="magnum-comparison sovereign-transformation"><legend>Explore the transformation</legend>'+controls+'<div class="magnum-compare-tabs">'+tabs+'</div><div class="magnum-compare-stage">'+before+after+'</div><div class="sovereign-transform-caption"><strong>Ivory House · Same photographs and hotel details.</strong><a class="ga-link" href="#l03">Explore the design journey ↗︎</a></div><p class="ga-note">Illustrative comparison of a fictional hotel. Not a customer redesign or a measured business outcome. Connections describe guided reference journeys, not live inter-system traffic.</p></fieldset>';
 }
 export function renderTransformation(){
  const paths=[

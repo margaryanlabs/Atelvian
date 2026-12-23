@@ -5,8 +5,9 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | Cycle | Status | Evidence or gate |
 | --- | --- | --- |
 | S01 | IMPLEMENTED | [Signature foundation](https://github.com/margaryanlabs/Atelvian/commit/cf3dde52f2ba5e127af1d37eed5acbf390ddba09), browser sample below |
-| S02 | VERIFIED | F01–F02 in local Chromium, see evidence below |
-| S03, S04, S05 | PLANNED | Flagship |
+| S02 | VERIFIED | [F01–F02](https://github.com/margaryanlabs/Atelvian/commit/7ab276f315e1f6f970e3690b20c05b8db0d251b2) in local Chromium, see evidence below |
+| S03 | VERIFIED | F03–F05 and V08 in local Chromium, see scope below |
+| S04, S05 | PLANNED | Flagship |
 | S06, S07 | PLANNED | Ivory House |
 | S08, S09 | PLANNED | Guest Intelligence |
 | S10, S11 | PLANNED | Workspaces |
@@ -24,15 +25,15 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | V03 | S05–S10 | PLANNED | Membership |
 | V04 | S04 | PLANNED | Preserve the seven-frame Villa Aurelia journey |
 | V05 | S05 | PLANNED | Proposed figures are unapproved |
-| V06 | S02–S05 | PARTIAL | Flagship navigation, Plans and Contact links verified. Further sections pending |
+| V06 | S02–S05 | PARTIAL | Flagship navigation, Plans, Contact, separate collection and guided studio. Commercial pages pending |
 | V07 | S06, S10 | PLANNED | Presentation boundaries |
-| V08 | S03 | PLANNED | Comparison |
+| V08 | S03 | VERIFIED | Same hotel, facts, photos and link in both demo views. Keyboard and pointer tested |
 | V09 | S01, S06–S07 | PARTIAL | Responsive crop and image ratios. Hotel photography pending |
 | V10 | S12 | PLANNED | Device checks |
 | V11 | S05, S08–S09 | PLANNED | Guest journey |
 | V12 | S13–S14 | PLANNED | Acceptance evidence |
-| SM01 | S02–S03 | PARTIAL | Architectural lines and photo transition verified. Connection to interactive product in S03 |
-| SM02 | S03, S15 | PLANNED | Signature first, 11 identities on hold |
+| SM01 | S02–S03 | PARTIAL | Opening, four scroll-linked SVG studies and product handoffs verified. Card is a concept until S05 |
+| SM02 | S03, S15 | PARTIAL | Signature study uses one fixed brief. The other 11 treatments of this property remain on hold |
 | SM03 | S05 | HOLD | P1 |
 | SM04, SM05 | S04–S05 | PLANNED | Discovery and invitation |
 | SM06 | S06 | PLANNED | Ivory House |
@@ -65,3 +66,23 @@ Source is the S02 commit introducing [these screenshots](evidence/S02), on top o
 | 1440 | [Hero](evidence/S02/hero-1440.jpg) | [Transition](evidence/S02/trace-1440.jpg) | [Philosophy](evidence/S02/philosophy-1440.jpg) |
 | 690 | [Hero](evidence/S02/hero-690.jpg) | [Transition](evidence/S02/trace-690.jpg) | [Philosophy](evidence/S02/philosophy-690.jpg) |
 | 390 | [Hero](evidence/S02/hero-390.jpg) | [Transition](evidence/S02/trace-390.jpg) | [Philosophy](evidence/S02/philosophy-390.jpg) |
+
+
+### S03 · Digital Hotel, Private Design Collection and ARCHITECT
+
+The S03 commit contains this entry and [18 section captures](evidence/S03). The sample verifies the local, public presentation. Owner acceptance, physical devices, hosted preview and production remain open.
+
+- **F03** · `src/renaissance-worlds.mjs`, `src/collections-royale.mjs` and `public/signature.css` retain native controls, real page handoffs and the expanded preview on the existing experience route. The opening photograph now fills the preview. Wide images use the existing 1600px source candidate. Each selected frame renders a single page.
+- **V08 and SM02** · `src/grand-arrival.mjs` builds Before and After from the same Ivory House record, Signature lobby and suite. The layout changes from a plain listing to a composed editorial spread. Both lead to the same demo. The workflow diagrams are optional. The existing other hotels in the catalog are separate examples, not eleven new treatments of Ivory House.
+- **SM01** · A single, progressive SVG line treatment connects website, guest, card concept and ecosystem. Checked intermediate and completed stroke offsets at 1440, 690 and 390 with normal motion. Reduced motion holds all four at zero offset. The guided demo remains available via a native disclosure. No new runtime or external dependency.
+- **F04** · `src/commercial-experience.mjs` and `src/renaissance-worlds.mjs` show four 4:5 covers. All twelve existing concepts are available at `/experience?studio=collection#l05`. Legacy world links show their selected concept and lead to the full picker.
+- **F05** · `src/landing-intelligence.mjs` pairs the four-step Ivory House brief with the photographic study and links to the existing composer. Guided controls moved to `/experience?studio=architect#l03`. `src/majesty-navigation.mjs` follows the new reading order while preserving all 20 anchor IDs. Routing, forms and access logic are unchanged outside the commercial view.
+- **Tests** · Updated presentation assertions and added three regression tests in `test/signature-design.test.mjs`. Local dependency subset, 126/126 in 41 files via `node --test test/*.test.mjs`. The existing `scripts/verify-flagship-cover.cjs` passed 180 pointer selections at 344×882.
+- **Local Chromium 143** · Checked 3 properties × 6 pages × 6 frame modes at 1920×1080, 1440×900, 1280×800, 1024×768, 834×1112, 768×1024, 690×840, 430×932, 390×844, 360×800, 344×882, 320×640 and 844×390. All 1,404 combinations had one matching page and no observed horizontal overflow after styles loaded. At 1440, 690, 390 and 320 also checked keyboard comparison, workflow disclosure, expanded preview and return with Heritage / Rooms / Tablet preserved, collection selection, guided directions and composer handoff.
+- **Limits** · The structural matrix blocked external images. Section captures use cached original editorial JPEGs, reduced motion and local rendering. Fold is emulated. Some early captures preceded image paint and were retaken after rendering. No live availability, customer data, publishing, credential, payment or provider checks. No full repository test claim.
+
+| Width | SM01 | V08 | F03 | F04 | F05 |
+| --- | --- | --- | --- | --- | --- |
+| 1440 | [Awakening](evidence/S03/awakening-1440.jpg) | [Before](evidence/S03/before-1440.jpg) · [After](evidence/S03/after-1440.jpg) | [Hotel](evidence/S03/hotel-1440.jpg) | [Selection](evidence/S03/selection-1440.jpg) | [Architect](evidence/S03/architect-1440.jpg) |
+| 690 | [Awakening](evidence/S03/awakening-690.jpg) | [Before](evidence/S03/before-690.jpg) · [After](evidence/S03/after-690.jpg) | [Hotel](evidence/S03/hotel-690.jpg) | [Selection](evidence/S03/selection-690.jpg) | [Architect](evidence/S03/architect-690.jpg) |
+| 390 | [Awakening](evidence/S03/awakening-390.jpg) | [Before](evidence/S03/before-390.jpg) · [After](evidence/S03/after-390.jpg) | [Hotel](evidence/S03/hotel-390.jpg) | [Selection](evidence/S03/selection-390.jpg) | [Architect](evidence/S03/architect-390.jpg) |

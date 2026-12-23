@@ -6,6 +6,7 @@ import {renderFlagship} from '../src/experience.mjs';
 import {renderCommercialPage} from '../src/commercial-experience.mjs';
 test('MAJESTY four acts cover exactly twenty original scenes in order',()=>{
  const expected=Array.from({length:20},(_,i)=>'l'+String(i+1).padStart(2,'0'));
+ expected.splice(4,0,...expected.splice(2,1));
  assert.deepEqual(majestyChapters.flatMap(c=>c.scenes.map(s=>s[0])),expected);
  const h=renderMajestyNavigation();
  assert.match(h,/<details class="mj-chapter-index">/);

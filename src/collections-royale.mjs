@@ -179,10 +179,10 @@ export function editorialPagePhoto(id,page){
  return board[page==='rooms'||page==='reservations'?1:page==='restaurant'?2:page==='experiences'||page==='gallery'?3:0].key;
 }
 export function reserveRoomPhoto(key){return key==='terrace'?'sea':key==='residence'?'urbanRoom':'suite'}
-export function royalePhoto(key,{width=1000,eager=false,preload=false,credit=true,describe=false}={}){
+export function royalePhoto(key,{width=1000,eager=false,preload=false,credit=true,describe=false,wide=false}={}){
  if(!Object.hasOwn(sources,key))throw Error('Unknown editorial asset');
  const [id,author,slug]=sources[key],url=w=>'https://images.unsplash.com/photo-'+id+'?auto=format&fit=crop&w='+w+'&q=80';
- return '<figure class="royale-photo" data-media-key="'+e(key)+'"><span class="ux-media-placeholder" aria-hidden="true"><span>Editorial reference</span><span>Image preview</span></span><img src="'+e(url(width))+'" srcset="'+e(url(480))+' 480w, '+e(url(1000))+' 1000w, '+e(url(1600))+' 1600w" sizes="'+(eager?'(max-width: 760px) 100vw, 65vw':'(max-width: 760px) 100vw, 40vw')+'" width="1000" height="750" alt="'+(describe?e('Editorial reference — '+subject(key)):'')+'" '+(eager?'fetchpriority="high"':preload?'loading="eager" fetchpriority="low"':'loading="lazy"')+' decoding="async" referrerpolicy="no-referrer">'+(credit?'<figcaption>Editorial inspiration · <a href="https://unsplash.com/photos/'+e(slug)+'" rel="noopener noreferrer">'+e(author)+' / Unsplash</a></figcaption>':'<figcaption>Editorial inspiration · '+e(author)+' / Unsplash</figcaption>')+'</figure>';
+ return '<figure class="royale-photo" data-media-key="'+e(key)+'"><span class="ux-media-placeholder" aria-hidden="true"><span>Editorial reference</span><span>Image preview</span></span><img src="'+e(url(width))+'" srcset="'+e(url(480))+' 480w, '+e(url(1000))+' 1000w, '+e(url(1600))+' 1600w" sizes="'+(wide?'(max-width: 1200px) 100vw, 1120px':eager?'(max-width: 760px) 100vw, 65vw':'(max-width: 760px) 100vw, 40vw')+'" width="1000" height="750" alt="'+(describe?e('Editorial reference — '+subject(key)):'')+'" '+(eager?'fetchpriority="high"':preload?'loading="eager" fetchpriority="low"':'loading="lazy"')+' decoding="async" referrerpolicy="no-referrer">'+(credit?'<figcaption>Editorial inspiration · <a href="https://unsplash.com/photos/'+e(slug)+'" rel="noopener noreferrer">'+e(author)+' / Unsplash</a></figcaption>':'<figcaption>Editorial inspiration · '+e(author)+' / Unsplash</figcaption>')+'</figure>';
 }
 export function royaleCollectionCard(c,i){
  const d=royaleDirection(c.id);

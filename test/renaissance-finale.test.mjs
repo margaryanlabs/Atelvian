@@ -19,5 +19,5 @@ test('finale and complete landing preserve destinations and stable scene identif
  const h=renderFinale();assert.match(h,/href="\/welcome"/);assert.match(h,/href="\/request-demo"/);assert.match(h,/payment services are not enabled/);
  const landing=renderFlagship();for(let i=1;i<=20;i++)assert.equal(landing.split('id="l'+String(i).padStart(2,'0')+'"').length,2);
  for(const k of ['r2-core-stage','r2-stories-grid','r2-membership','r2-finale'])assert.ok(landing.includes(k));
- assert.equal((landing.match(/id="world-/g)||[]).length,12);
+ assert.equal((landing.match(/id="world-/g)||[]).length,4);
 });

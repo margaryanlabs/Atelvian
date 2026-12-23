@@ -7,6 +7,31 @@ const link=(url,label,cls='li-link')=>'<a class="'+cls+'" href="'+e(url)+'">'+e(
 const header=(name,caption)=>'<div class="li-window-head"><strong>'+e(name)+'</strong><span>'+e(caption)+'</span></div>';
 const disclosure=(group,label,body,open=false)=>'<details name="li-'+group+'" class="li-disclosure"'+(open?' open':'')+'><summary>'+e(label)+'<span aria-hidden="true">+</span></summary><div class="li-reveal">'+body+'</div></details>';
 const note=text=>'<p class="li-note">'+e(text)+'</p>';
+export function renderArchitectStory(){
+ const d=royaleDirection('signature');
+ const state=studioState('collection=signature&direction=editorial');
+ const params=new URLSearchParams({collection:state.collection,direction:state.layout,page:'home',title:d.headline});
+ return `<div class="av-atelier">
+  <div class="av-brief">
+   <p class="ga-kicker">IVORY HOUSE &nbsp; / &nbsp; CONCEPT STUDY</p>
+   <ol>
+    <li><strong>Choose a direction</strong><p>Signature pairs warm stone with quiet, editorial type.</p></li>
+    <li><strong>Find the light</strong><p>The lobby sets the tone. A glimpse of a suite brings the guest closer.</p></li>
+    <li><strong>Shape the identity</strong><p>Ivory, oak and deep olive carry through from the rooms to the page.</p></li>
+    <li><strong>See it on the page</strong><p>${link('/demo/ivory-house','Explore Ivory House')}</p></li>
+   </ol>
+   ${link('/composer-demo?'+params,'Open ARCHITECT','ga-button')}
+   ${link('/experience?studio=architect#l03','Compare guided directions','ga-link')}
+  </div>
+  <div class="av-board">
+   <div class="av-print">${royalePhoto(d.hero,{credit:false,describe:true})}
+    <div><small>IVORY HOUSE</small><em>${e(d.headline)}</em></div>
+   </div>
+   <div class="av-sample">${royalePhoto(d.interior,{credit:false,describe:true})}</div>
+   <div class="av-swatches" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+ </div>`;
+}
 export function renderLivingArchitect(){
  const choices=[
  {collection:'signature',direction:'editorial',label:'Signature',headline:'Warm stone. Quiet confidence.',reason:'An editorial hotel identity with calm typography, generous photography and an understated reservation journey.',palette:['#F6F3ED','#DDD1BF','#142C25','#C5AA7D'],composition:'Editorial split',materials:['Travertine','Natural oak','Brushed champagne'],interior:'suite',section:'A place to slow down.',type:'Serif / airy'},

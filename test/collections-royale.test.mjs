@@ -17,7 +17,7 @@ test('twelve concepts preserve fourteen pages and all three compositions',()=>{
 test('photo references restricted to known assets and safe paths',()=>{
  assert.throws(()=>royalePhoto('../secret'));assert.throws(()=>royaleDirection('__proto__'));
  assert.match(royalePhoto('suite'),/referrerpolicy="no-referrer"/);
- assert.equal((renderLanding().match(/id="world-/g)||[]).length,12);
+ assert.equal((renderLanding().match(/id="world-/g)||[]).length,4);
 });
 test('booking visuals preserve sample price and no transaction',()=>{
  const query='arrival=2027-01-01&departure=2027-01-04&guests=2&room=courtyard';

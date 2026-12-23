@@ -27,7 +27,7 @@ test('R02 chapter actions lead forwards to design, operations, growth and discov
  const h=renderMajestyNavigation(),acts=h.match(/<nav class="mj-chapter-acts"[^>]*>([\s\S]*?)<\/nav>/)[1];
  assert.deepEqual([...acts.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),['#l03','#l08','#l15','#l17']);
  const index=h.match(/<nav aria-label="All twenty sections"[^>]*>([\s\S]*?)<\/nav>/)[1];
- assert.deepEqual([...index.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),Array.from({length:20},(_,i)=>'#l'+String(i+1).padStart(2,'0')));
+ assert.deepEqual([...index.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),[...renderFlagship().matchAll(/<section id="(l\d{2})"/g)].map(m=>'#'+m[1]));
  assert.match(h,/href="\/experience"/);
 });
 test('R02 experience hub exposes all eight direct route cards before the guided hotel tour',()=>{
