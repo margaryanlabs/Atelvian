@@ -1,5 +1,6 @@
+import {ivoryArch} from './signature-return.mjs';
 import {commerceMedia,commercePresentation,sampleQuantity,serviceQueueHref,serviceDetailsFor,renderServiceQuote,commerceJourney} from './commerce-presentation.mjs';
-import {guestTabs as tabs,guestNavContent,guestIcon,guestStayContext,careStages,careProgress,renderRoomCareStatus,careReplayHandoff,careJourneyMessage} from './guest-presentation.mjs';
+import {guestTabs as tabs,guestNavContent,guestIcon,careStages,careProgress,roomCareState,careReplayHandoff,careJourneyMessage} from './guest-presentation.mjs';
 import {royalePhoto} from './collections-royale.mjs';
 // Hotel-branded public experience. Every URL selects a bounded, fictional scenario.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -37,13 +38,35 @@ export function renderGuestExperience(s,data){
  const update=(title,copy)=>'<div class="sv-stay-update"><span aria-hidden="true">✧</span><div><small>PREVIEW UPDATE</small><strong>'+e(title)+'</strong><p>'+e(copy)+'</p></div></div>';
  let body='';
  if(s.view==='home'){
-  const care=renderRoomCareStatus({request:s.service==='cleaning'&&t?{kind:'cleaning',status:t.status}:null,dnd:data.room.dnd,blocked:data.blocked});
-  const start=activeRequest?link(href(s,{view:'requests'}),data.blocked?'Review request':'Track request'):link(href(s,{view:'concierge'}),'Meet your concierge');
-  const context=t?'YOUR CURRENT SAMPLE REQUEST':data.blocked?'SAMPLE REQUEST PAUSED':'YOUR PRIVATE RETREAT';
-  const detail=activeRequest?'<p class="ux-stay-detail">'+e(serviceNames[s.service])+' · '+(data.blocked?'Privacy mode':e(state))+'</p>':'';
-  body='<div class="stay-hero"><div><p class="ga-index">'+context+'</p><h1>'+heading+'</h1>'+detail+start+'</div>'+royalePhoto('suite',{width:1000,eager:true})+'</div>'+
-   '<div class="ux-stay-summary">'+guestStayContext(data.room.label,{dnd:data.room.dnd})+care+'</div>'+
-   '<h2 class="stay-section-title">A little more comfort.</h2>'+services+'<div class="im-stay-shortcuts">'+link(href(s,{view:'dining'}),'Dining & experiences','stay-button stay-outline')+link(href(s,{view:'hotel'}),'Hotel guide','stay-button stay-outline')+'</div>'+dnd;
+  const care=roomCareState({request:s.service==='cleaning'&&t?{kind:'cleaning',status:t.status}:null,dnd:data.room.dnd,blocked:data.blocked});
+  const choice=key=>href(s,{view:'concierge',choice:key})+'#selection';
+  const start=activeRequest?link(href(s,{view:'requests'}),data.blocked?'Review request':'Track request'):
+   data.room.dnd?link('#privacy','Review privacy settings'):link(choice('cleaning'),'Request housekeeping');
+  const context=t?'YOUR CURRENT SAMPLE REQUEST':data.blocked?'SAMPLE REQUEST PAUSED':'ROOM CARE';
+  const other=t&&s.service!=='cleaning';
+  const title=other?serviceNames[s.service]:care.kind==='unknown'?'How can we help?':care.title;
+  const detail=other?state+(data.room.dnd?' · Privacy mode active':''):
+   data.blocked?serviceNames[s.service]+' is paused. Review privacy settings to restart the sample.':
+   care.kind==='unknown'?'No active housekeeping request. Choose a service to try it in this sample stay.':
+   care.kind==='progress'?'Housekeeping · Step '+(stage+1)+' of '+careStages.length:care.copy;
+  const shortcut=(url,key,label)=>`<a href="${e(url)}">${guestIcon(key)}${e(label)}</a>`;
+  body=`<div class="av-stay-lead">
+   <div class="av-room-view">${royalePhoto('suite',{width:1000,eager:true})}
+    <div><p class="av-overline">Welcome to Ivory House</p><h1>${heading}</h1></div>
+   </div>
+   <section class="av-care" data-care-state="${care.kind}" aria-label="Room care example">
+    <p class="av-overline">${context}</p>
+    <h2>${e(title)}</h2>
+    <p role="status">${e(detail)}</p>
+    ${t?careProgress(stage):''}${start}
+   </section>
+  </div>
+  <div class="av-stay-actions">
+   ${shortcut(choice('towels'),'towels','Fresh towels')}
+   ${shortcut(choice('maintenance'),'maintenance','Maintenance')}
+   ${shortcut(href(s,{view:'dining'}),'dining','Dining & experiences')}
+   ${shortcut(href(s,{view:'hotel'}),'hotel','Hotel guide')}
+  </div>${dnd}`;
  }
  if(s.view==='concierge'){
   const chosen=s.choice??s.service;
@@ -69,7 +92,7 @@ export function renderGuestExperience(s,data){
  const title=tabs.find(([key])=>key===s.view)[1];
  const intro=s.view==='home'?'':'<div class="sv-stay-title"><span>'+e(title)+'</span><h1>'+e(heading)+'</h1></div>';
  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>'+e(title)+' · Ivory House · Guest experience</title><link rel="stylesheet" href="/styles.css"></head>'+
-  '<body class="grand-arrival stay-experience magnum-stay sovereign-stay im-guest-space ux-guest"><header class="stay-header"><a href="'+e(href(s,{view:'home'}))+'" class="ga-wordmark">IVORY HOUSE<span>FICTIONAL HOTEL · PREVIEW</span></a><a class="ux-room" href="'+e(href(s,{view:'home'}))+'#privacy">Room '+e(data.room.label)+'<small>'+(data.room.dnd?'Do not disturb':'Privacy settings')+'</small></a></header>'+
+  '<body class="grand-arrival stay-experience magnum-stay sovereign-stay im-guest-space ux-guest"><header class="stay-header"><a href="'+e(href(s,{view:'home'}))+'" class="ga-wordmark">'+ivoryArch+'IVORY HOUSE<span>FICTIONAL HOTEL · PREVIEW</span></a><div class="im-guest-context"><a class="ux-room" href="'+e(href(s,{view:'home'}))+'#privacy">Room '+e(data.room.label)+'<small>'+(data.room.dnd?'Do not disturb':'Privacy settings')+'</small></a></div></header>'+
   '<main tabindex="0" aria-label="'+e(title)+'"><section class="stay-shell">'+intro+body+'</section><footer>Ivory House · Powered by <a href="/experience">ATELVIAN</a> · No live hotel or guest data.</footer></main>'+nav+'</body></html>';
 }
 export function renderGuestUnavailable(){return '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Guest experience</title><link rel="stylesheet" href="/styles.css"></head><body class="grand-arrival stay-experience"><main><section class="stay-shell"><h1>This experience is temporarily unavailable.</h1>'+link('/experience','Explore ATELVIAN')+'</section></main></body></html>'}

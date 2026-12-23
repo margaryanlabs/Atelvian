@@ -1,4 +1,4 @@
-# ATELVIAN Signature V1.2 · 23 December 2026 · Draft #131
+# ATELVIAN Signature V1.2 · 24 December 2026 · Draft #131
 
 Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975eea030de04c2f6ef8882fd`. Evidence is tied to the commit introducing each entry. No owner acceptance, merge, integration or production deployment. No business, access, billing, data or server policy changes.
 
@@ -10,8 +10,9 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | S04 | VERIFIED | [F06 and V04](https://github.com/margaryanlabs/Atelvian/commit/53b5f24a814c5f2447cf2aa617a8f2dc7ca700c9) locally, see evidence below |
 | S05 | VERIFIED | [F07–F12](https://github.com/margaryanlabs/Atelvian/commit/d0b75204c84f7440fedad9252bee46874fffffc5) and quotation views in local Chromium. [Screens](evidence/S05) |
 | S06 | VERIFIED | [Ivory House home](https://github.com/margaryanlabs/Atelvian/commit/4f623e03b6b5b6f09a118ccf358ca5539e9e18a3) H01–H08 and SM06 in local Chromium |
-| S07 | VERIFIED | [H09–H21](evidence/S07) within the supplied demo content. Local Chromium only |
-| S08, S09 | PLANNED | Guest Intelligence |
+| S07 | VERIFIED | [H09–H21](https://github.com/margaryanlabs/Atelvian/commit/01624df539eeae960257526dfa32cef3ef15272a) within the supplied demo content. Local Chromium only |
+| S08 | VERIFIED | [G01–G02](evidence/S08) in local Chromium. Private view tested with synthetic fixtures only |
+| S09 | PLANNED | G03–G08 and guest membership presentation |
 | S10, S11 | PLANNED | Workspaces |
 | S12, S13 | PLANNED | Motion and acceptance matrix |
 | S14 | PLANNED | Owner only |
@@ -32,7 +33,7 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | V08 | S03 | VERIFIED | Same hotel, facts, photos and link in both demo views. Keyboard and pointer tested |
 | V09 | S01, S06–S07 | PARTIAL | Credited references, gallery and crops checked on the home and inner views. No verified paired seasonal or day/night assets |
 | V10 | S12 | PLANNED | Device checks |
-| V11 | S05, S08–S09 | PARTIAL | Independent preview handoffs. No persistent stay state or live pre-arrival and feedback added |
+| V11 | S05, S08–S09 | PARTIAL | Guest welcome, care and request tracking checked separately from the public hotel demo. No cross-session handoff. S09 pending |
 | V12 | S13–S14 | PLANNED | Acceptance evidence |
 | SM01 | S02–S03 | PARTIAL | Opening, four scroll-linked SVG studies and product handoffs verified. Opening remains illustrative. See F07 for the interactive card |
 | SM02 | S03, S15 | PARTIAL | Signature study uses one fixed brief. The other 11 treatments of this property remain on hold |
@@ -186,3 +187,22 @@ The [32 captures](evidence/S07) show the default editorial demo under `/demo/ivo
 | H21 | [FAQ](evidence/S07/faq-1440.jpg) | [FAQ](evidence/S07/faq-390.jpg) |
 
 [Room gallery](evidence/S07/room-open-390.jpg) · [Quiet time](evidence/S07/quiet-390.jpg) · [Fold room](evidence/S07/courtyard-690.jpg) · [Fold dates](evidence/S07/dates-690.jpg)
+
+### S08 · My Stay and Room Care
+
+[20 local captures](evidence/S08) from the revision carrying this entry, based on [S07](https://github.com/margaryanlabs/Atelvian/commit/01624df539eeae960257526dfa32cef3ef15272a). No hosted preview or owner acceptance claimed.
+
+- **G01** · `src/guest-experience.mjs` and `public/signature.css` reuse the Ivory House arch, the credited suite photograph and native guest navigation at `/guest-demo?view=home`. The first action opens the housekeeping draft or the current replay. Privacy settings remain separate. The five destinations retain Concierge, Dining and the Hotel guide.
+- **G02** · The sample timeline follows the replay. A blocked request has no completed stage. Fresh towels and maintenance never certify the room. The sample can be restarted, with no delivery to a hotel.
+- **Private presentation** · A single import and the `renderStay` template in `src/unity-workspace.mjs` use `src/signature-care.mjs`. The view prioritizes active housekeeping, then another active request. The existing stage formatter supplies the confirmation state and any scheduled window. No inferred readiness, estimated arrival or rescheduling action. Care and privacy precede updates. Inbox, history, cancellation, preferences, concierge and enabled hotel services remain reachable. The private view supplies no verified hotel brand or photo, so it uses an inline courtyard illustration with the authorized room label. No new fetch, script or dependency.
+- **Checks** · `node --test test/*.test.mjs` passed 221 tests across the 64 locally available files, including four additions in `test/signature-care.test.mjs`. A local comparison against S07 matched 57 form and script fragments byte for byte across seven synthetic private views, ignoring their presentation order. Keyboard entry, sample confirmation, all five steps with home and tracking round trips, privacy, fresh towels, required cancellation checkbox, slot selection, offline submission prevention and reconnect notice checked in Chromium. No live account, hotel request, installed PWA, physical device or remote delivery tested. Cached copies of the existing editorial image supplied the browser. A separate check blocked the photograph.
+- **Viewports** · 15 states at 1920×1080, 1440×900, 1280×800, 1024×768, 834×1112, 768×1024, 690×840, 430×932, 390×844, 360×800, 344×882, 320×640, 844×390 and 568×320. No measured horizontal overflow in the monitored containers, missing fragment destinations or undersized visible primary actions and bottom navigation targets. Reduced motion for layout checks and normal motion for interaction checks.
+- **Gates** · S09 covers the remaining guest surfaces and the membership study. M01–M06 remain partial. The private guest room card grants no membership. No handlers, business rules, permissions, storage, deployment or production settings changed.
+
+| Surface | Evidence |
+| --- | --- |
+| My Stay | [Desktop](evidence/S08/home-1440.jpg) · [Mobile](evidence/S08/home-390.jpg) · [Photo unavailable](evidence/S08/fallback-390.jpg) |
+| Request | [Selection](evidence/S08/select-390.jpg) · [Mobile](evidence/S08/progress-390.jpg) · [Fold](evidence/S08/progress-690.jpg) · [Landscape](evidence/S08/progress-568.jpg) |
+| Status | [In progress](evidence/S08/track-390.jpg) · [Completed](evidence/S08/ready-390.jpg) · [Towels](evidence/S08/other-390.jpg) · [Privacy](evidence/S08/privacy-390.jpg) |
+| Private fixtures | [Desktop](evidence/S08/private-1440.jpg) · [Compact](evidence/S08/private-320.jpg) · [Fold](evidence/S08/private-690.jpg) · [Empty](evidence/S08/empty-390.jpg) |
+| Visit and connection | [Schedule](evidence/S08/schedule-390.jpg) · [Pending](evidence/S08/long-320.jpg) · [Privacy and active requests](evidence/S08/live-390.jpg) · [History](evidence/S08/history-390.jpg) · [Offline](evidence/S08/offline-390.jpg) |
