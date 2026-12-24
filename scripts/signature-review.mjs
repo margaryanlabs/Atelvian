@@ -4,6 +4,7 @@ import {renderGuestEntry} from '../src/physical-entry.mjs';
 import {renderComposerDemo} from '../src/site-preview.mjs';
 import {pageCatalog} from '../src/design-engine.mjs';
 import {renderLanding,renderHotel} from '../src/render.mjs';
+import {publicPlans} from '../src/public-offers.mjs';
 import {renderCommercialPage} from '../src/commercial-experience.mjs';
 import {collections} from '../src/collections.mjs';
 import {findPublicHotel} from '../src/hotels.mjs';
@@ -30,6 +31,11 @@ for(const [k,v] of Object.entries(assets)){
 }
 css['/styles.css']=read('public/styles.css')+'\n'+read('public/ux-refinement.css')+'\n'+studioThemeCSS();
 pages['/']=renderLanding();
+pages['/pricing']=renderCommercialPage('/pricing');
+for(const a of publicPlans)for(const b of publicPlans){
+ const q='from='+a.id+'&to='+b.id;
+ pages['/pricing?'+q]=renderCommercialPage('/pricing',q);
+}
 pages['/guest-entry']=renderGuestEntry();
 pages['/request-privacy']=renderRequestPrivacy();
 pages['/experience?studio=website']=renderCommercialPage('/experience','studio=website');
@@ -58,7 +64,15 @@ for(const path in pages){
  .replace(/<source [^>]*>/g,'').replace(/ srcset="[^"]+"/g,'')
  .replace(/<img [^>]*src="https:\/\/images.unsplash.com\/photo-([^?"]+)[^>]*>/g,(s,id)=>assets[id]?s.replace(/src="[^"]+"/,'src="asset:'+id+'"'):'');
 }
-const bytes=z.gzipSync(JSON.stringify({css,pages,assets:Object.keys(assets),roomPhotos}),{level:7});
+// Use the same external stylesheets as the application. Only hash targeting
+// needs a review alias, since navigation is confined to a read-only frame.
+const sheets={};
+for(const [index,[path,source]] of Object.entries(css).entries()){
+ const file='styles-'+index+'.css';
+ fs.writeFileSync(join(dir,file),source.replaceAll(':target',':is(:target,.s13-target)'));
+ sheets[path]=file;
+}
+const bytes=z.gzipSync(JSON.stringify({css:sheets,pages,assets:Object.keys(assets),roomPhotos}),{level:7});
 const html=read('scripts/signature-review.html').replace('__PAYLOAD__',()=>bytes.toString('base64')).replace('__SHA__',revision).replace('__RESERVE__',()=>render).replace('__MOTION__',()=>read('public/signature/runtime.js').replace('export function','function'));
 fs.writeFileSync(dir+'/index.html',html);
 console.log('screens',Object.keys(pages).length,html.length,'bytes')

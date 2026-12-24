@@ -60,7 +60,7 @@ export function renderDemandIntelligence(){
   [villa.name,brand.headline.en,brand.story.en],
   ['Direct request',rooms[0].name,rooms[0].description.en+' The guest can request dates directly. No live availability or payment.']
  ];
- const names=frames.slice(0,4).map(([name])=>name).concat(['Local','Website','Request']);
+ const names=frames.slice(0,4).map(([name])=>name).concat(['Maps','Website','Request']);
  const choices=frames.map(([name],i)=>`<label><input type="radio" name="av-film" id="av-frame-${i}" aria-label="${escape(name)}"${i===0?' checked':''}><span><small>0${i+1}</small>${names[i]}</span></label>`).join('');
  // Seven line engravings follow the original simulation clock.
  const marks=[
@@ -72,7 +72,21 @@ export function renderDemandIntelligence(){
   'M23 4h78v32H23zM23 12h78M32 8h5M46 36V25a8 8 0 0 1 16 0V36M72 22h18m-18 6h13',
   'M5 29L95 5 74 36 52 25 95 5 37 21 5 29M52 25l-3 11 12-8'
  ];
+ const interactions=[
+  ['Google Search','Show hotel details',d.description.en,'View the hotel website',5],
+  ['AI Overview','Check the source',d.source.en,'Inspect the source page',5],
+  ['ChatGPT','Which room should I ask about?',rooms[0].description.en,'Ask about dates',6],
+  ['Perplexity','Read source 01',d.source.en,'Explore local context',4],
+  ['Maps','Explore this location',villa.location.en,'Open the property',5],
+  [villa.name,'Compare this room',rooms[0].description.en,'Request a stay',6],
+  ['Direct enquiry','What happens next?','The hotel would review the dates and reply. No enquiry has been sent.','Repeat the search',0]
+ ];
+ const detail=([label,summary,text,next,index],i)=>`<header>${escape(label)}<span>Simulation</span></header>
+  ${i===4?'<svg class="fp-map" aria-label="Illustrative shoreline" role="img" viewBox="0 0 300 80"><path fill="#afced5" d="M0 32Q78 98 154 42T300 46V80H0Z"/><path fill="none" stroke="#fff" stroke-width="5" d="M0 16Q80 84 150 28T300 31M64 0L90 46M179 0l30 43"/><path fill="#a43729" d="M110 53q-24-32 0-32t0 32"/><circle cx="110" cy="33" r="4" fill="white"/></svg>':''}
+  <details><summary>${summary}</summary><p>${escape(text)}</p></details>
+  <button type="button" data-channel="${index}">${next}</button>`;
  const scenes=frames.map(([name],i)=>`<article class="av-shot">
+   <div class="fp-interface">${detail(interactions[i],i)}</div>
    <svg class="av-signature-stroke" viewBox="0 0 124 40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="${marks[i]}" pathLength="1"/></svg>
    <small>0${i+1} / 07 &nbsp; · &nbsp; ${escape(name)}</small>
    <p>${escape(copy[i][0])}</p><h3>${escape(copy[i][1])}</h3><p>${escape(copy[i][2])}</p>
@@ -80,7 +94,8 @@ export function renderDemandIntelligence(){
  // Two equivalent animation names let Replay restart immediately, even
  // while paused. Native radios keep the manual and timed modes exclusive.
  const control=(id,label)=>`<label class="av-${id}"><input type="radio" name="av-film" id="av-${id}" aria-label="${label}"><span>${label}</span></label>`;
- return `<div class="sc-search"><small>AURORA / SEO &nbsp; + &nbsp; HORIZON / GEO</small>
+ return `<div class="fp-light" data-film="horizon"><h3>Don’t just exist.<br>Be discovered.</h3></div>
+ <div class="sc-search"><small>AURORA / SEO &nbsp; + &nbsp; HORIZON / GEO</small>
   <p>People no longer just search.</p><em>Search.</em> <em>Ask.</em> <em>Discover.</em></div>
  <fieldset class="av-film">
   <legend>Villa Aurelia · Discovery simulation</legend>

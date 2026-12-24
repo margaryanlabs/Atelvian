@@ -17,7 +17,7 @@ body.clear header{display:none}body.clear{grid-template-rows:1fr}#restore{displa
 @media(max-width:770px){b{display:none}header{gap:4px;padding-inline:5px}header div{gap:3px}select{min-width:0;font-size:14px;padding:0 5px}#choose{flex:1}#page{width:100%}#size{width:87px}#toggle{padding:0 5px}button{padding:0}#right{flex:none}}
 @media(max-width:445px){#reload{display:none}#size{width:68px}#help{font-size:16px}}
 </style></head>
-<body><header>
+<body class="clear"><header>
 <div><b>ATELVIAN</b><small>SIGNATURE · PRIVATE</small></div>
 <div id="choose"><button id="back" aria-label="Назад" title="Назад">←</button>
 <select id="page" aria-label="Продукт или сцена"></select><button id="reload" title="Повторить" aria-label="Повторить">↻</button></div>
@@ -27,7 +27,7 @@ body.clear header{display:none}body.clear{grid-template-rows:1fr}#restore{displa
 <main><div id="framebox"><iframe id="frame" title="ATELVIAN · Интерактивный просмотр" allowfullscreen sandbox="allow-same-origin allow-forms"></iframe></div></main>
 <button id="restore" aria-label="Показать панель">☰</button>
 <div role="status" id="message">Откройте файл в браузере с поддержкой JavaScript. Встроенный просмотрщик файлов может не запускать анимацию.</div>
-<dialog id="guide"><h2>Signature / Ivory House</h2><p>Выберите продукт или сцену в верхнем меню. «Авто» использует ширину окна. Для проверки в масштабе выберите устройство. Кнопка ⛶ скрывает панель.</p>
+<dialog id="guide"><h2>ATELVIAN Flagship</h2><p>Выберите продукт или сцену в верхнем меню. «Авто» использует ширину окна. Для проверки в масштабе выберите устройство. Кнопка ⛶ скрывает панель.</p>
 <p>В Digital Awakening выберите одну из пяти глав. В Discovery нажмите Play или выберите кадр вручную. При системном ограничении движения переключайте кадры вручную.</p>
 <p>Это закрытая копия демо. В рабочих кабинетах показаны вымышленные данные. Вход, отправка, сохранение, реальные бронирования и переходы за пределы копии отключены. Не вводите личные данные. В части концепций используются общие референсные фотографии.</p>
 <p>Сборка <code>__SHA__</code> · V1.4</p><button autofocus>Продолжить</button></dialog>
@@ -121,14 +121,16 @@ function show(raw,push=true,scroll=0){
  let html=pages[path].replaceAll(' autofocus','').replace(/<link\b[^>]*>/gi,s=>{
    const k=s.match(/href="([^"]+)"/)?.[1];
    if(!css[k])return '';
-   return '<style>'+css[k].replaceAll(':target',':is(:target,.s13-target)')+'</style>'
+   return '<link rel="stylesheet" href="'+css[k]+'">'
  }).replace(/src="asset:([\w-]+)"/g,(_,id)=>'src="'+images[id]+'"');
- const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\' data: blob:; media-src \'self\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">';
+ const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\' data: blob:; media-src \'self\'; style-src \'self\'; form-action \'none\'; base-uri \'none\'">';
  html=html.replace(/<head>/i,k=>k+csp);if(!html.includes(csp))html=html.replace(/<html[^>]*>/i,k=>k+csp);
+ if(path==='/')html=html.replace('</head>','<link rel="stylesheet" href="signature/flagship.css"></head>');
  unmount?.();frame.onload=()=>{
   const doc=frame.contentDocument;
   if(!doc?.body||current!==url)return;
   unmount=mountSignature(doc,'signature/');
+  if(path==='/')doc.documentElement.dataset.flagship='true';
   if(direction){const choice=doc.getElementById('im-world-'+direction);if(choice)choice.checked=true}
   for(const name of ['im-web-theme','r2-web-page','r2-web-device']){
    const el=[...doc.getElementsByName(name)].find(r=>r.value===u.searchParams.get(name));
@@ -137,9 +139,10 @@ function show(raw,push=true,scroll=0){
   doc.addEventListener('toggle',e=>{if(e.target.matches('dialog[open]'))e.target.querySelector('.ih-reel')?.focus({preventScroll:true})},true);
   doc.addEventListener('click',event=>{
     const a=event.target.closest('a[href]');if(!a)return;
+    if(a.closest('.sc-track')){event.preventDefault();return}
     event.preventDefault();
     const ref=a.dataset.destination||a.getAttribute('href');
-    if(ref.startsWith('#')){target(doc,ref);return}
+    if(ref.startsWith('#')){if(ref.startsWith('#av-view-'))doc.getElementById('av-step-'+ref.slice(9))?.click();target(doc,ref);return}
     show(ref);
   },true);
   doc.addEventListener('submit',event=>{

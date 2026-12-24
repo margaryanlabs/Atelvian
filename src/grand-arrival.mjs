@@ -1,3 +1,4 @@
+import {philosophyStay} from './flagship-presentations.mjs';
 import {comparisonPages,comparisonMenu} from './signature-scenes.mjs';
 import {renderPrivilegeCard} from './signature-return.mjs';
 import {findPublicHotel} from './hotels.mjs';
@@ -28,6 +29,7 @@ function philosophy(){
     <p>With ATELVIAN, guests can explore rooms, enquire directly and reach your team during their stay. You keep the conversation going after checkout.</p>
     <a href="#magnum-product">Explore the digital hotel <span aria-hidden="true">↓</span></a>
    </div>
+   ${philosophyStay()}
   </div>
  </section>`;
 }
@@ -58,7 +60,10 @@ function awakening(site,phone){
      ${[[127,138],[82,330],[320,379],[558,330],[513,138]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><circle r="38" fill="#293529"/><path d="${chapters[i][5]}" transform="translate(-22 -18) scale(.6)" stroke-width="2"/></g>`).join('')}</g>
     </svg>
     <div class="av-aperture" data-film="threshold">${royalePhoto('quietCourt',{credit:false,describe:true})}<span>Ivory House</span></div>
-    <div class="sc-digital">${site+phone}</div><div class="av-keepsake">${renderPrivilegeCard()}</div>
+    <div class="sc-digital">${site+phone}</div>
+    <div class="fp-household"><strong>Ivory House</strong><small>One sample stay · Room 204</small>
+     <a href="#fp-care">Guest <span>Request care</span></a><a href="#l13">Staff <span>Check privacy</span></a>
+     <a href="#l12">Owner <span>Review operations</span></a></div><div class="av-keepsake">${renderPrivilegeCard()}</div>
    </div>
    <div class="av-script">${chapters.map(([,title,body,url,cta],i)=>`<article><small>${i===3?'Card concept':'IVORY HOUSE'} &nbsp; / &nbsp; 0${i+1}</small><h3>${title}</h3><p>${body}</p><a href="${url}">${cta} →</a></article>`).join('')}</div>
   </div>

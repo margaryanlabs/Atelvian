@@ -10,7 +10,7 @@ import {findPublicHotel} from '../src/hotels.mjs';
 test('V1.4 · all five films have a separate fast-start H264 asset and a poster, outside the approved hero',()=>{
  const html=renderFlagship();
  assert.doesNotMatch(html.split('id="philosophy"')[0],/data-film|<video/);
- assert.deepEqual([...html.matchAll(/data-film="(\w+)"/g)].map(x=>x[1]),['linen','threshold','loggia','stay','horizon']);
+ assert.deepEqual([...html.matchAll(/data-film="(\w+)"/g)].map(x=>x[1]),['linen','threshold','loggia','horizon','stay','horizon']);
  for(const name of ['linen','threshold','loggia','stay','horizon']){
   const data=ext=>readFileSync(new URL('../public/signature/'+name+ext,import.meta.url));
   const movie=data('.mp4');

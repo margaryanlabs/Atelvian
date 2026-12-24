@@ -6,7 +6,7 @@ const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8')
 const i03=css.slice(css.indexOf('/* IMPERIAL I03'),css.indexOf('/* IMPERIAL I04'));
 test('I03 width-aware reference interfaces preserve existing native controls and use paired layouts',()=>{
  const h=renderFlagship();
- for(const className of ['r2-studio-grid','sovereign-guest-stage','sv-synapse-pair','r2-command-shell','r2-ops-pair','sv-search-layout','sv-discovery-layout','r2-core-choice'])assert.ok(h.includes(className));
+ for(const className of ['ux-web-form','r2-web-controls','sovereign-guest-stage','sv-synapse-pair','r2-command-shell','r2-ops-pair','sv-search-layout','sv-discovery-layout','r2-core-choice'])assert.ok(h.includes(className));
  assert.match(i03,/@media\(min-width:700px\) and \(max-width:1100px\)/);
  for(const selector of ['.sovereign-studio .r2-studio-grid','.sovereign-guest-stage','.sv-synapse-pair','.sovereign-command .r2-command-shell','.sovereign-operations .r2-ops-pair','.sv-search-layout','.sovereign-core .r2-core-choice'])assert.ok(i03.includes(selector));
  assert.doesNotMatch(i03,/\.r2-choice-panel\s*\{/);

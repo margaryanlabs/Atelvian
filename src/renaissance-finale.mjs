@@ -68,7 +68,7 @@ export function renderHotelStories(){
     <small>COMMERCIAL SCENARIO / CONCEPT</small><h4>${e(goal)}</h4><p>${e(review)}</p>
     ${a(route,cta)} ${a('/welcome?collection='+id,'Explore this direction')} ${a('/composer-demo?collection='+id,'Open design studio')}
    </details></article>`;
- }).join('')}</div><p class="ga-note">Fictional design studies, not customer case studies. Images are editorial references.</p>`;
+ }).join('')}</div><p class="ga-note">Fictional design studies, not customer case studies. Images are editorial references.</p>${a('/request-demo','Discuss your property')}`;
 }
 
 export function renderMembershipShowcase(plans){
@@ -81,7 +81,7 @@ export function renderMembershipShowcase(plans){
  ];
  return `<div class="r2-membership av-proposal">
   <ol>${steps.map(([number,name,copy])=>`<li><small>${number}</small><h3>${name}</h3><p>${copy}</p></li>`).join('')}</ol>
-  <div class="sc-scope"><h3>The complete ecosystem</h3><p>Choose the scope of your website, domain setup, search readiness, Guest Intelligence and Hotel Command. Review membership, access, implementation and support in the proposal.</p></div>
+  <div class="sc-scope"><h3>The complete ecosystem</h3><p>Your adaptive website, brand identity, domain setup, SEO and GEO, Guest Intelligence, Hotel Command and Private Membership depend on your selected plan. Confirm access, privacy, implementation, support and optional services in the proposal.</p></div>
   <div class="r2-member-card">
    <small>ATELVIAN / PRIVATE INVITATION</small>
    <h3>A proposal for your hotel.</h3>
@@ -97,7 +97,8 @@ export function renderMembershipShowcase(plans){
 const finaleQuestions=[
  ['Can we keep our website and domain?','Review the current site, registrar access, brand rights and any migration with us. Agree ownership and handover terms in writing.'],
  ['Who can see our information?','Access depends on role and property. Confirm retention, export, deletion and access revocation before connecting hotel data.','/request-privacy','Presentation request privacy'],
- ['What about commissions?','Check booking fees in your offer. Distribution, payment and other provider charges depend on your own agreements.'],
+ ['What about commissions?','ATELVIAN charges 0% commission on direct hotel bookings. Setup and subscription are separate. Distribution, payment and other provider charges depend on your own agreements.'],
+ ['How do support and data handover work?','Confirm service coverage, escalation contacts, retention periods, export format and deletion terms in writing. Guest access is separate from staff and owner access.'],
  ['How long will it take?','Agree milestones after reviewing the content, domain and integrations.'],
  ['What happens if we leave?','Review support hours, notice periods, data export and domain transfer in your agreement before signing.'],
  ['What happens after the free concept?','Agree the content, design, domain, ownership, support and scope before separate activation.'],
@@ -119,7 +120,7 @@ export function renderFinale(){
  <p>Performance &nbsp; / &nbsp; Adaptability &nbsp; / &nbsp; Accessibility &nbsp; / &nbsp; Discoverability</p></section>
  <div class="r2-finale sovereign-finale av-ending" id="invitation" data-film="horizon">
   ${royalePhoto('quietCourt',{width:1600,wide:true,describe:true})}
-  <div><h3>Your hotel. <em>An extraordinary future.</em></h3>
+  <div><p>The future of your hotel begins here.</p><h3>Your hotel. <em>An extraordinary future.</em></h3>
    ${a('/request-demo','Request a private presentation','ga-button')}</div>
  </div>`;
 }
