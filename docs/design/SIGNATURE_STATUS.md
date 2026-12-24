@@ -13,8 +13,8 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | S07 | VERIFIED | [H09–H21](https://github.com/margaryanlabs/Atelvian/commit/01624df539eeae960257526dfa32cef3ef15272a) within the supplied demo content. Local Chromium only |
 | S08 | VERIFIED | [G01–G02](https://github.com/margaryanlabs/Atelvian/commit/a13afb19b13d59d440b2c796514b03d2036d3bed) in local Chromium. Private view tested with synthetic fixtures only |
 | S09 | VERIFIED | [G03–G08 and SM11](https://github.com/margaryanlabs/Atelvian/commit/46f3b94ab8fe98a32b3af7ff77c06b055e6da521) in local Chromium. Membership is a public demo only |
-| S10 | VERIFIED | [W01–W03](evidence/S10) in local Chromium, with synthetic private views. Studio device widths fit the available canvas |
-| S11 | PLANNED | W04–W07 Growth, Reception, staff and Review |
+| S10 | VERIFIED | [W01–W03](https://github.com/margaryanlabs/Atelvian/commit/9c92421a4a64c28beff341d50b1ebb2673b31064) in local Chromium, with synthetic private views. Studio device widths fit the available canvas |
+| S11 | VERIFIED | [W04–W07](evidence/S11) in local Chromium. Synthetic private views only |
 | S12, S13 | PLANNED | Motion and acceptance matrix |
 | S14 | PLANNED | Owner only |
 | S15 | HOLD | Requires Signature acceptance |
@@ -259,3 +259,24 @@ The [32 captures](evidence/S07) show the default editorial demo under `/demo/ivo
 | Canvas | [Compare](evidence/S10/compare-1440.jpg) · [Expanded tablet](evidence/S10/tablet-1440.jpg) · [Fold width](evidence/S10/fold-1440.jpg) · [Missing photo fallback](evidence/S10/imperial-1440.jpg) |
 | Guest card | [Desktop](evidence/S10/card-1440.jpg) · [Mobile](evidence/S10/card-390.jpg) · [Fold](evidence/S10/card-690.jpg) · [Compact](evidence/S10/letter-320.jpg) · [Heritage Court](evidence/S10/other-390.jpg) |
 | Private ARCHITECT fixture | [Picker](evidence/S10/editor-1440.jpg) · [Mobile](evidence/S10/editor-390.jpg) · [Settings](evidence/S10/settings-390.jpg) · [Card](evidence/S10/brand-1440.jpg) · [Mobile card](evidence/S10/brand-390.jpg) |
+
+## S11 · Growth, hotel desk, staff and Review Center
+
+Local Chromium, based on [S10](https://github.com/margaryanlabs/Atelvian/commit/9c92421a4a64c28beff341d50b1ebb2673b31064). The [26 captures](evidence/S11) belong to the commit introducing this entry. Private HTML used fictional inputs to the existing renderers and the corresponding stylesheets. No real property data, session, role switch, pairing code or form submission in the visual runs.
+
+- **W04** · `src/growth-experience.mjs` and `src/magnum-growth-evidence.mjs` distinguish structural checks, a search illustration, AI simulation, the sample booking ledger and owner actions. The priority list now precedes the report. The shared mobile Preview / Insights labels retain the original inputs and IDs. `src/factory-growth-view.mjs` and `public/factory-growth.css` show existing scoped sample freshness on the private overview and AI view. An unverified import never counts as consumer visibility.
+- **W05–06** · `src/staff-experience.mjs` separates arrival and departure dates and presents the current step once. `public/ux-refinement.css` scopes the public layout and desk styles to the existing screens. `public/factory-staff.css` aligns status counts, rooms, progress and permitted actions. Today, turnover, assignment, inspection, checkout and service restrictions use the existing state. No calendar or new work states added.
+- **W07** · `src/review-center.mjs` and `public/review.css` group the session, authorized routes and optional demos. Guest illustrations are labeled as demos. The separate staging instructions, warnings, role gates and existing forms remain intact.
+- **Tests** · 338 passed, 0 failed, 0 skipped across 82 locally available test files, including four new cases in `test/signature-operations.test.mjs`. A shared-render assertion caught different mobile labels on the two evidence surfaces. The component now supplies identical labels. No existing test modified.
+- **Browser** · 25 states at 1920×1080, 1440×900, 1280×800, 1024×768, 834×1112, 768×1024, 690×840, 430×932, 390×844, 360×800, 344×882, 320×640, 844×390 and 568×320. The 350 reduced-motion checks covered document and panel overflow, monitored controls below 44×44 CSS px, image failures and browser errors. All clear after fixes.
+- **Interaction** · At 1440, 690, 390 and 320 px with normal motion and at 690 and 390 with reduced motion, exercised the GEO research form (ChatGPT, direct booking, Georgian), keyboard and pointer evidence modes where visible, priority disclosure, two sample task lifecycles, privacy blocking, new request disclosure, unselected assignment and decision fields, and demo disclosure. No live provider request, physical device, authenticated staging session or public preview verified.
+
+| Surface | Captures |
+| --- | --- |
+| Growth | [Overview](evidence/S11/overview-1440.jpg) · [Fold](evidence/S11/overview-690.jpg) · [Direct](evidence/S11/direct-390.jpg) · [Priorities](evidence/S11/report-1440.jpg) |
+| SEO | [Side by side](evidence/S11/seo-1440.jpg) · [Insights](evidence/S11/aurora-insights-390.jpg) |
+| GEO | [Desktop](evidence/S11/geo-1440.jpg) · [Mobile](evidence/S11/geo-390.jpg) · [Fold](evidence/S11/horizon-insights-690.jpg) |
+| Private evidence fixtures | [Absent](evidence/S11/phorizon-390.jpg) · [Recent](evidence/S11/imported-390.jpg) · [Historical](evidence/S11/stale-390.jpg) |
+| Reception | [Sample dates](evidence/S11/reception-390.jpg) · [Rooms](evidence/S11/rooms-690.jpg) · [Arrival](evidence/S11/arrival-390.jpg) · [Departure](evidence/S11/departure-390.jpg) · [New request](evidence/S11/request-390.jpg) · [Decision](evidence/S11/decision-390.jpg) |
+| Service | [Dispatch](evidence/S11/dispatch-1440.jpg) · [Worker](evidence/S11/worker-390.jpg) · [Privacy](evidence/S11/blocked-390.jpg) · [Completed](evidence/S11/maintenance-done-390.jpg) · [Dining](evidence/S11/dining-390.jpg) |
+| Review Center | [Entry](evidence/S11/login-320.jpg) · [Housekeeping](evidence/S11/review-1440.jpg) · [Demos](evidence/S11/demos-390.jpg) |

@@ -642,3 +642,7 @@ Synthetic submissions only. Run `ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node
 | Inbox | [1440](sovereign-22/inbox/overview-1440.jpg) | [390](sovereign-22/inbox/overview-390.jpg) | [344](sovereign-22/inbox/overview-344.jpg) |
 | History | [1440](sovereign-22/inbox/requests-1440.jpg) | [390](sovereign-22/inbox/requests-390.jpg) | [344](sovereign-22/inbox/requests-344.jpg) |
 | Reply draft | [1440](sovereign-22/inbox/draft-1440.jpg) | [390](sovereign-22/inbox/draft-390.jpg) | [344](sovereign-22/inbox/draft-344.jpg) |
+
+## S11 · Growth and service workspaces · Draft #131
+
+[Scope, test results and screenshots](design/SIGNATURE_STATUS.md#s11--growth-hotel-desk-staff-and-review-center). Repeated the same 390×844 and 1440×900 fixtures after aligning Growth modes, bringing the owner priority within the reading width, resizing desk filters and enlarging Review disclosures. The compact reservation label avoids a split final letter at 320 px. Keyboard checks included inspection tabs, disclosures and task transitions. This is local visual verification using synthetic private fixtures. Authenticated staging, physical devices and owner acceptance remain open.
