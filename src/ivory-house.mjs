@@ -31,7 +31,7 @@ export function ivoryHeader(h,active=''){
 
 function arrival(h){
  return ivoryHeader(h)+` <main class="ih-main magnum-hotel-signature">
- <section id="arrival" aria-labelledby="ih-title">
+ <section id="arrival" aria-labelledby="ih-title" data-still="loggia">
   ${photo('quietCourt',{eager:true,width:1600,wide:true})}
   <div class="ih-intro">
    <p class="ih-line">${esc(h.city)} · Fictional concept</p>

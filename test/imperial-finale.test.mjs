@@ -31,8 +31,8 @@ test('M12 full scope comparison belongs to pricing, not entitlements',()=>{
 });
 test('I14 finale preserves routes and transparent next steps',async()=>{
  const h=renderFinale();
- assert.match(h,/Let your hotel become/);
- for(const step of ['Discover','Design','Launch','Evolve'])assert.ok(renderFlagship().includes('<h3>'+step+'</h3>'));
+ assert.match(h,/Your hotel\. <em>An extraordinary future\./);
+ for(const step of ['The Introduction','The Vision','The Creation','The Arrival','The Partnership'])assert.ok(renderFlagship().includes('<h3>'+step+'</h3>'));
  for(const route of ['/welcome','/pricing#compare-plans','/request-demo']) assert.ok(h.includes('href="'+route+'"'));
  assert.match(h,/No live transactions/);
  const css=await readFile(new URL('../public/styles.css',import.meta.url),'utf8');

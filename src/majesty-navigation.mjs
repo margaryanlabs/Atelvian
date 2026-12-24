@@ -1,9 +1,9 @@
 // MAJESTY M03: stable fragment navigation, no script or external dependencies.
 const chapter=(key,number,label,description,scenes)=>Object.freeze({key,number,label,description,scenes:Object.freeze(scenes.map(s=>Object.freeze(s)))});
 export const majestyChapters=Object.freeze([
- chapter('create','I','Create','Discover the hotel, its design and physical identity.',[['l01','Grand Arrival'],['l02','Transformation'],['l04','Digital Hotel'],['l05','Private Design Collection'],['l03','Architect'],['l10','Physical Collection'],['l11','Brand Studio']]),
- chapter('grow','II','Discovery','Explore the journey from search to the hotel website.',[['l15','Demand Intelligence']]),
- chapter('operate','III','Hospitality','Explore guest care, reservations and hotel operations.',[['l08','Guest Intelligence'],['l09','Concierge'],['l07','Direct Business'],['l06','Reserve'],['l16','Economics'],['l12','Hotel Command'],['l13','Living Operations'],['l14','Commerce']]),
+ chapter('create','I','Create','Discover the hotel, its design and physical identity.',[['l01','Grand Arrival'],['l07','Direct Business'],['l16','Economics'],['l02','Transformation'],['l05','Private Design Collection'],['l04','Digital Hotel'],['l03','Architect'],['l10','Physical Collection'],['l11','Brand Studio']]),
+ chapter('grow','II','Discovery','Explore the journey from search to the hotel website.',[['l15','Demand Intelligence'],['l06','Reserve']]),
+ chapter('operate','III','Hospitality','Explore guest care, reservations and hotel operations.',[['l08','Guest Intelligence'],['l09','Concierge'],['l12','Hotel Command'],['l13','Living Operations'],['l14','Commerce']]),
  chapter('discover','IV','Partnerships','Explore hotel concepts and request an individual proposal.',[['l17','Intelligence Core'],['l18','Showcase'],['l19','Plans & Partnerships'],['l20','Grand Finale']])
 ]);
 const e=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

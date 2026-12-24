@@ -80,7 +80,9 @@ export function renderDemandIntelligence(){
  // Two equivalent animation names let Replay restart immediately, even
  // while paused. Native radios keep the manual and timed modes exclusive.
  const control=(id,label)=>`<label class="av-${id}"><input type="radio" name="av-film" id="av-${id}" aria-label="${label}"><span>${label}</span></label>`;
- return `<fieldset class="av-film">
+ return `<div class="sc-search"><small>AURORA / SEO &nbsp; + &nbsp; HORIZON / GEO</small>
+  <p>People no longer just search.</p><em>Search.</em> <em>Ask.</em> <em>Discover.</em></div>
+ <fieldset class="av-film">
   <legend>Villa Aurelia · Discovery simulation</legend>
   <div class="av-channels">${choices}</div>
   <div class="av-transport">

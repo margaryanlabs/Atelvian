@@ -1,3 +1,4 @@
+import {monogram} from './signature-brand.mjs';
 import {offerDisclaimer} from './public-offers.mjs';
 // RENAISSANCE 2.0 L17–L20. Honest public concept experiences; no live transactions.
 import {royalePhoto,royaleDirection} from './collections-royale.mjs';
@@ -72,13 +73,15 @@ export function renderHotelStories(){
 
 export function renderMembershipShowcase(plans){
  const steps=[
-  ['Discover','Tell us how your guests arrive and what brings them back.'],
-  ['Design','Choose a direction and review your photography, words and rooms.'],
-  ['Launch','Agree the scope, access and publication checks before going live.'],
-  ['Evolve','Review guest feedback, service needs and discovery over time.']
+  ['I','The Introduction','We listen to your team and learn how guests find, book and experience your hotel.'],
+  ['II','The Vision','Review a personal concept before deciding whether to proceed.'],
+  ['III','The Creation','Agree the design, content, services and commercial terms together.'],
+  ['IV','The Arrival','Review the domain, team access and selected modules before activation.'],
+  ['V','The Partnership','Set a support routine and revisit priorities as the hotel evolves.']
  ];
  return `<div class="r2-membership av-proposal">
-  <ol>${steps.map(([name,copy],i)=>`<li><small>0${i+1}</small><h3>${name}</h3><p>${copy}</p></li>`).join('')}</ol>
+  <ol>${steps.map(([number,name,copy])=>`<li><small>${number}</small><h3>${name}</h3><p>${copy}</p></li>`).join('')}</ol>
+  <div class="sc-scope"><h3>The complete ecosystem</h3><p>Choose the scope of your website, domain setup, search readiness, Guest Intelligence and Hotel Command. Review membership, access, implementation and support in the proposal.</p></div>
   <div class="r2-member-card">
    <small>ATELVIAN / PRIVATE INVITATION</small>
    <h3>A proposal for your hotel.</h3>
@@ -92,18 +95,31 @@ export function renderMembershipShowcase(plans){
  </div>`;
 }
 const finaleQuestions=[
+ ['Can we keep our website and domain?','Review the current site, registrar access, brand rights and any migration with us. Agree ownership and handover terms in writing.'],
+ ['Who can see our information?','Access depends on role and property. Confirm retention, export, deletion and access revocation before connecting hotel data.','/request-privacy','Presentation request privacy'],
+ ['What about commissions?','Check booking fees in your offer. Distribution, payment and other provider charges depend on your own agreements.'],
+ ['How long will it take?','Agree milestones after reviewing the content, domain and integrations.'],
+ ['What happens if we leave?','Review support hours, notice periods, data export and domain transfer in your agreement before signing.'],
  ['What happens after the free concept?','Agree the content, design, domain, ownership, support and scope before separate activation.'],
  ['How much does ATELVIAN cost?','Implementation and recurring subscription fees are quoted individually. Confirm provider costs and any optional services in your proposal.','/pricing#compare-plans','Compare plans'],
  ['Can I connect my existing PMS?','Live integrations need compatibility checks and permission from the hotel and provider.'],
  ['Can I publish or take payments today?','Not through this preview. Account activation, publication and payment services are not enabled.','/request-demo','Explore a private presentation']
 ];
 export function renderFinale(){
- return `<div class="av-questions"><h3>Before we begin.</h3><div>${finaleQuestions.map(([q,answer,route,label])=>
+ return `<section class="sc-trust">
+  ${monogram}<h3>Trust is fundamental.<br><em>Your independence deserves protection.</em></h3>
+  <div><p><b>Identity &amp; Ownership</b>Agree who controls your brand, content and domain.</p>
+  <p><b>Privacy &amp; Control</b>Separate staff duties and confirm how guest information is handled.</p>
+  <p><b>Transparency &amp; Partnership</b>Agree costs, integrations and support before activation.</p></div>
+ </section>
+ <div class="av-questions"><div><h3>Before we begin.</h3>${a('/welcome','Explore the free concept →')}<p>No card · No live transactions</p></div>
+ <div>${finaleQuestions.map(([q,answer,route,label])=>
   `<details><summary>${e(q)}</summary><p>${e(answer)}</p>${route?a(route,label):''}</details>`).join('')}</div></div>
- <div class="r2-finale sovereign-finale av-ending">
+ <section class="sc-standard"><p class="sc-label">The ATELVIAN Standard</p><h3>Excellence is in the details.</h3>
+ <p>Performance &nbsp; / &nbsp; Adaptability &nbsp; / &nbsp; Accessibility &nbsp; / &nbsp; Discoverability</p></section>
+ <div class="r2-finale sovereign-finale av-ending" id="invitation" data-film="horizon">
   ${royalePhoto('quietCourt',{width:1600,wide:true,describe:true})}
-  <div><h3>Let your hotel become <em>extraordinary.</em></h3>
-   ${a('/welcome','Create your digital hotel →','ga-button')}
-   <p>Free concept preview · No card · No live transactions</p></div>
+  <div><h3>Your hotel. <em>An extraordinary future.</em></h3>
+   ${a('/request-demo','Request a private presentation','ga-button')}</div>
  </div>`;
 }

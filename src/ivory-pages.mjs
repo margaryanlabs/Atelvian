@@ -44,6 +44,7 @@ function roomsPage({rooms,image}){
    <h2>${esc(r.name)}</h2><p>${esc(r.description)}</p>
    ${facts(r)||'<p class="ih-facts">Design concept only</p>'}
    ${link(roomPath(i),'Room details')}
+   ${r.preview?action(stayDates(r),'Check sample dates'):''}
   </article>`).join('')}</div>${roomNote}`;
 }
 
@@ -51,7 +52,7 @@ function roomPage({rooms,plates},room){
  const court=room.name==='Courtyard Room';
  const pictures=court?[[roomImage(room),'Room study'],['quietCourt','Courtyard'],['stone','Stonework']]:
   [[roomImage(room),'Interior study'],['classicRoom','Doorway'],['lounge','Timber and light']];
- return `<div class="ih-room-study">
+ return `<div class="ih-room-study" data-room="${court?'court':'suite'}">
   <div class="ih-lens">
    ${plates(pictures)}
    <fieldset><legend>Explore the first photograph</legend>

@@ -13,7 +13,7 @@ test('Signature opens with one discovery link, then philosophy and both product 
  assert.ok(copy.includes('A new digital standard for independent hotels.'));
  assert.ok(copy.includes('Discover ATELVIAN'));
  assert.ok(hero.includes('Exceptional hotels deserve <em>exceptional digital experiences.</em>'));
- assert.match(hero,/data-media-key="stone"[\s\S]*loading="lazy"/);
+ assert.match(hero,/data-media-key="sea"[\s\S]*loading="lazy"/);
  const product=h.slice(h.indexOf('id="magnum-product"'),h.indexOf('id="l02"'));
  const actions=product.match(/<div class="ga-actions">([\s\S]*?)<\/div>/)[1];
  assert.deepEqual([...actions.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),['/welcome','/experience']);

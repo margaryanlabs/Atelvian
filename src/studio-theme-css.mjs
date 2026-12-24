@@ -6,9 +6,10 @@ export {paletteContrast,primaryForeground} from './theme-manifest.mjs';
 
 const roles=['paper','ink','primary','accent'];
 const tokens=(prefix,p)=>roles.map(k=>'--mj-'+prefix+'-'+k+':'+p[k]).join(';')+';--mj-'+prefix+'-on-primary:'+primaryForeground(p);
+const cinematicCSS=readFileSync(new URL('../public/signature-scenes.css',import.meta.url),'utf8');
 const signatureCSS=readFileSync(new URL('../public/signature.css',import.meta.url),'utf8');
 export function studioThemeCSS(){
- return signatureCSS+'\n'+themeManifest.collections.map(({id,palette:p,composition:w})=>{
+ return signatureCSS+'\n'+cinematicCSS+'\n'+themeManifest.collections.map(({id,palette:p,composition:w})=>{
   return [
    '.activation-workspace .activation-preview.'+id+'{'+tokens('canvas',p)+'}',
    '.activation-workspace .sb-stream.'+id+'{'+tokens('canvas',p)+'}',

@@ -10,7 +10,9 @@ test('MAGNUM M02 comparison exposes two native choices and retained demo destina
   assert.ok(html.includes('id="magnum-compare-'+key+'"'));
   assert.ok(html.includes('for="magnum-compare-'+key+'"'));
  }
- assert.equal((html.match(/ checked/g)??[]).length,1);
+ assert.equal((html.match(/name="magnum-transformation"[^>]* checked/g)??[]).length,1);
+ assert.equal((html.match(/name="sc-page"[^>]* checked/g)??[]).length,1);
+ assert.equal((html.match(/name="sc-page"/g)??[]).length,6);
  for(const route of ['/demo/ivory-house','/booking-demo','/guest-demo','/workspace-demo'])assert.ok(html.includes('href="'+route+'"'));
  assert.match(html,/fictional hotel/);
 });
