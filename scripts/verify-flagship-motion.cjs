@@ -59,6 +59,23 @@ const assert=require('node:assert/strict');
   await p.locator('.fp-guest-view [data-visit=card]').click();
   await p.locator('#fp-guest-card summary').click();
   assert.ok(await p.locator('#fp-guest-card details[open]').isVisible());
+  // Use real pointer clicks. A DOM click would miss an obscured film control.
+  for(const [width,height] of [[344,882],[1440,900],[844,390]]){
+   await p.setViewportSize({width,height});
+   await p.goto(origin);
+   await p.locator('.fp-picker').waitFor();
+   const controls=p.locator('.sc-projector button');
+   assert.equal(await controls.count(),6);
+   for(const button of await controls.all()){
+    await button.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
+    await button.click({timeout:5000});
+    const clip=button.locator('..').locator('video');
+    await p.waitForFunction(v=>v.currentTime>0,await clip.elementHandle(),{timeout:7000});
+    await button.click({timeout:5000});
+    assert.ok(await clip.evaluate(v=>v.paused&&v.muted&&v.playsInline));
+   }
+   console.log(width+' × '+height+' · six films played and paused');
+  }
   assert.deepEqual(errors,[]);
   console.log('Reduced motion, invitation, console and media passed');
  }finally{await browser.close();server.close()}

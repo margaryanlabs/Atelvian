@@ -235,3 +235,10 @@
 /* Keep the clipped phone's hit testing local, even deep in a tall document. */
 #l08 #fp-experience .r2-guest-device{transform:translateZ(0)}
 #fp-experience .fp-guest-view button,#fp-experience .fp-guest-view summary{scroll-margin-block:5rem}
+
+/* Keep controls above the poster and below the interactive foreground. */
+#philosophy .av-doorway{z-index:0}
+#philosophy :is(.av-vision-copy,.fp-handset){position:relative;z-index:3}
+#l20 #invitation .sc-projector{z-index:1}
+#l20 #invitation>div{position:relative;z-index:2;pointer-events:none}
+#l20 #invitation>div a{pointer-events:auto}
