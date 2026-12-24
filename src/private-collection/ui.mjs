@@ -1,3 +1,4 @@
+import {monogram} from '../signature-brand.mjs';
 import {readFileSync} from 'node:fs';
 import {webpSize} from './signature-media.mjs';
 import {createHash} from 'node:crypto';
@@ -50,9 +51,7 @@ const glyphs={
   spark:'M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z'
 };
 export const icon = name=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+glyphs[name]+'"/></svg>';
-export const mark=`<svg class="mark" viewBox="0 0 48 46" aria-hidden="true" fill="currentColor">
-  <path d="M2 42h8L25 6l-1-3L6 40zm10 0h7l-3-2 9-21-2-4zm11-37 15 35-4 2h13l-4-2L26 2zm-8 25 1-2h17l1 2z"/>
-  <path d="m25 30 1.6 4.4L31 36l-4.4 1.6L25 42l-1.6-4.4L19 36l4.4-1.6z"/></svg>`;
+export const mark=monogram.replace('class="av-mark"','class="mark"');
 export const brand=`${mark}<span>ATELVIAN<small>The Private Collection</small></span>`;
 export const pad=n=>String(n).padStart(2,'0');
 export const hidden=(name,value)=>'<input type="hidden" name="'+name+'" value="'+e(value)+'">';
@@ -104,7 +103,7 @@ export function context({h,slug,page,q,session,now}) {
 export function documentPage({lang='en',title,body,cls='',css='',preload=false,renaissance=false}) {
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#101917">
+    <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#22251F">
     <title>${e(title)} · ATELVIAN — The Private Collection</title>
     <link rel="icon" href="${assets}/mark.svg" type="image/svg+xml">
     <link rel="preload" href="${assets}/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>

@@ -686,6 +686,9 @@ for(const journey of all('[data-rn-journey]')){
   const enhanced=frames.length===7&&providers.length===5&&play&&prev&&next&&reset&&number&&caption;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0,channel=0,timer=null,playing=false,autoTimer=null,autoConsumed=false;
+  // Preserve the unread part of a frame when pausing, including in the dialog.
+  const durations=[5600,5800,7600,6200,6100,5900];
+  let deadline=0,remaining=null;
   const progress=film?.querySelector('[data-pf-film-progress]');
   function clearAuto(){if(autoTimer!==null)clearTimeout(autoTimer);autoTimer=null}
   function cancelAuto(){autoConsumed=true;clearAuto()}
@@ -716,13 +719,17 @@ for(const journey of all('[data-rn-journey]')){
     film.dataset.playing=String(playing);
   }
   function stop(){
-    if(timer!==null)clearTimeout(timer);
+    if(timer!==null){
+      remaining=Math.max(0,deadline-performance.now());
+      clearTimeout(timer);
+    }
     timer=null;playing=false;sync();
     journey.dispatchEvent(new Event('journeychange'));
   }
   function select(i,focus=false){
     if(!enhanced||!Number.isInteger(i)||i<0||i>=frames.length)return;
     journey.dispatchEvent(new Event('journeychange'));
+    remaining=null;
     frame=i;
     if(i<5)channel=i;
     move(i<5?0:i-4);
@@ -737,13 +744,16 @@ for(const journey of all('[data-rn-journey]')){
   }
   function schedule(){
     if(!playing)return;
+    const delay=remaining??durations[frame];
+    deadline=performance.now()+delay;
+    remaining=null;
     timer=setTimeout(()=>{
       timer=null;
       if(document.hidden||reduced.matches||document.querySelector('dialog[open]:not([data-sg-search-dialog])')){stop();return}
       if(frame>=frames.length-1){stop();return}
       select(frame+1);
       if(frame===frames.length-1)stop();else schedule();
-    },[5600,5800,7600,6200,6100,5900][frame]);
+    },delay);
   }
   for(const button of steps){
     button.addEventListener('click',()=>manualStage(Number(button.dataset.rnStep)));
@@ -764,7 +774,7 @@ for(const journey of all('[data-rn-journey]')){
       event.preventDefault();event.stopPropagation();stop();select(n,true);
     });
   }
-  prev.addEventListener('click',()=>{stop();select(frame-1)});
+  prev.addEventListener('click',()=>{stop();select(frame-1);if(prev.disabled)next.focus({preventScroll:true})});
   next.addEventListener('click',()=>{stop();select(frame+1);if(next.disabled)reset.focus({preventScroll:true})});
   reset.addEventListener('click',()=>{stop();journey.dispatchEvent(new Event('journeyreset'));select(0);next.focus({preventScroll:true})});
   function startPlay(){
@@ -775,6 +785,14 @@ for(const journey of all('[data-rn-journey]')){
     schedule();
   }
   play.addEventListener('click',()=>{if(playing)stop();else startPlay()});
+  journey.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||
+       !event.target.closest('.pf-film-controls'))return;
+    const target={ArrowRight:frame+1,ArrowLeft:frame-1,Home:0,End:frames.length-1};
+    if(!Object.hasOwn(target,event.key))return;
+    event.preventDefault();event.stopPropagation();cancelAuto();stop();select(target[event.key]);
+    if(event.target.disabled)(frame===0?next:reset).focus({preventScroll:true});
+  });
   journey.addEventListener('click',cancelAuto,true);
   journey.addEventListener('focusin',event=>{
     if(event.target.matches(':focus-visible')&&!event.target.closest('[data-pf-play]')){cancelAuto();if(playing)stop()}

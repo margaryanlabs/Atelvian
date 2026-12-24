@@ -18,10 +18,16 @@ test('M04.2 each collection has four distinct existing references with explicit 
 test('M04.2 gallery renders four distinct credited references and room page avoids duplicate first interior',()=>{
  for(const hotel of hotels){
   const html=renderHotel(hotel,'page=gallery&variant=editorial');
-  const keys=[...html.matchAll(/data-media-key="([^"]+)"/g)].map(x=>x[1]);
+  // Count the visible photographs separately from full-screen copies.
+  const board=html.replace(/<dialog\b[\s\S]*?<\/dialog>/g,'');
+  const keys=[...board.matchAll(/data-media-key="([^"]+)"/g)].map(x=>x[1]);
   assert.equal(keys.length,4,hotel.style);
   assert.equal(new Set(keys).size,4,hotel.style);
   assert.match(html,/EDITORIAL MOODBOARD/);
+  if(hotel.slug==='ivory-house'){
+   assert.deepEqual(keys,editorialCollectionBoard(hotel.style).map(asset=>asset.key));
+   assert.equal((html.match(/command="show-modal"/g)||[]).length,4);
+  }
   const rooms=renderHotel(hotel,'page=rooms&variant=editorial');
   assert.match(rooms,/mj-room-reference-note/);
   const roomKeys=[...rooms.matchAll(/data-media-key="([^"]+)"/g)].map(x=>x[1]);

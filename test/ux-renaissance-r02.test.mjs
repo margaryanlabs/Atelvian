@@ -5,10 +5,17 @@ import {renderFlagship} from '../src/experience.mjs';
 import {renderCommercialPage} from '../src/commercial-experience.mjs';
 import {renderMajestyNavigation} from '../src/majesty-navigation.mjs';
 
-test('R02 first screen offers two actions and product jump without duplicate decorative chapter markers',()=>{
+test('Signature opens with one discovery link, then philosophy and both product routes',()=>{
  const h=renderFlagship(),hero=h.slice(h.indexOf('class="magnum-arrival-scene"'),h.indexOf('id="magnum-product"'));
  assert.equal((hero.match(/<h1>/g)||[]).length,1);
- const actions=hero.match(/<div class="ga-actions">([\s\S]*?)<\/div>/)[1];
+ const copy=hero.slice(hero.indexOf('class="ga-hero-copy'),hero.indexOf('id="philosophy"'));
+ assert.deepEqual([...copy.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),['#philosophy']);
+ assert.ok(copy.includes('A new digital standard for independent hotels.'));
+ assert.ok(copy.includes('Discover ATELVIAN'));
+ assert.ok(hero.includes('Exceptional hotels deserve <em>exceptional digital experiences.</em>'));
+ assert.match(hero,/data-media-key="sea"[\s\S]*loading="lazy"/);
+ const product=h.slice(h.indexOf('id="magnum-product"'),h.indexOf('id="l02"'));
+ const actions=product.match(/<div class="ga-actions">([\s\S]*?)<\/div>/)[1];
  assert.deepEqual([...actions.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),['/welcome','/experience']);
  assert.match(hero,/href="#magnum-product"/);
  assert.doesNotMatch(hero,/sovereign-hero-coordinate|magnum-arrival-index/);
@@ -18,9 +25,9 @@ test('R02 first screen offers two actions and product jump without duplicate dec
 });
 test('R02 chapter actions lead forwards to design, operations, growth and discovery, while index retains all 20',()=>{
  const h=renderMajestyNavigation(),acts=h.match(/<nav class="mj-chapter-acts"[^>]*>([\s\S]*?)<\/nav>/)[1];
- assert.deepEqual([...acts.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),['#l03','#l08','#l15','#l17']);
+ assert.deepEqual([...acts.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),['#l03','#l15','#l08','#l17']);
  const index=h.match(/<nav aria-label="All twenty sections"[^>]*>([\s\S]*?)<\/nav>/)[1];
- assert.deepEqual([...index.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),Array.from({length:20},(_,i)=>'#l'+String(i+1).padStart(2,'0')));
+ assert.deepEqual([...index.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),[...renderFlagship().matchAll(/<section id="(l\d{2})"/g)].map(m=>'#'+m[1]));
  assert.match(h,/href="\/experience"/);
 });
 test('R02 experience hub exposes all eight direct route cards before the guided hotel tour',()=>{

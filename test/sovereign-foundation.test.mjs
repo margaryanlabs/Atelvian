@@ -10,9 +10,9 @@ test('Sovereign S01 preserves the 20 scenes and establishes an editorial hierarc
  assert.equal((html.match(/class="sovereign-scene-heading"/g)||[]).length,19);
  for(let i=1;i<=20;i++)assert.equal(html.split('id="l'+String(i).padStart(2,'0')+'"').length,2);
  assert.match(html,/Create<\/span><span>02 \/ 20/);
- assert.match(html,/Operate<\/span><span>08 \/ 20/);
- assert.match(html,/Grow<\/span><span>15 \/ 20/);
- assert.match(html,/Discover<\/span><span>20 \/ 20/);
+ assert.match(html,/Discovery<\/span><span>10 \/ 20/);
+ assert.match(html,/Hospitality<\/span><span>12 \/ 20/);
+ assert.match(html,/Partnerships<\/span><span>20 \/ 20/);
  assert.match(html,/noindex,nofollow/);
  assert.doesNotMatch(html,/<script\b|method="post"/i);
  assert.doesNotMatch(renderCommercialPage('/pricing'),/class="sovereign-scene-heading"/);

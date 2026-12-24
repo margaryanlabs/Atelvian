@@ -1,3 +1,4 @@
+import {flagshipDocument,serveFlagshipAsset} from './flagship-assets.mjs';
 import {stayWorker} from './stay-pwa.mjs';
 import {renderBookingDemo} from './experience.mjs';
 import {activationClosed} from './private-studio.mjs';
@@ -42,6 +43,7 @@ export function createServer({application=null,imperial=null,leadIntake=null,pri
   if(/^\/studio(?:\/|\?|$)/.test(req.url??''))return privateStudio?await privateStudio(req,res).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',activationClosed());else res.destroy()}):send(503,'text/html; charset=utf-8',activationClosed());
   if((req.url??'/')==='/internal/action')return await handleInternalAPI(req,res,application);
   if(req.url==='/request-demo'&&req.method==='POST')return await handleLeadRequest(req,res,leadIntake).catch(()=>{if(!res.headersSent)send(503,'text/html; charset=utf-8',renderRequestPage());else res.end()});
+  if(req.url?.startsWith('/signature/')&&await serveFlagshipAsset(req,res))return;
   if(req.method!=='GET') return send(405,'text/plain; charset=utf-8','Method not allowed');
   const path=(req.url??'/').split('?')[0];
   if(unity&&req.url==='/stay-worker.js'){
@@ -76,7 +78,7 @@ export function createServer({application=null,imperial=null,leadIntake=null,pri
   if(path==='/guest-demo')return await guestExperiencePage(query).then(result=>send(result.status,'text/html; charset=utf-8',result.html));
   if(path==='/booking-demo')return send(200,'text/html; charset=utf-8',renderBookingDemo(query));
   if(path==='/pricing'||path==='/experience')return send(200,'text/html; charset=utf-8',renderCommercialPage(path,query,{accountEnabled:!!account}));
-  if(path==='/')return send(200,'text/html; charset=utf-8',renderLanding(query,{accountEnabled:!!account}));
+  if(path==='/')return send(200,'text/html; charset=utf-8',flagshipDocument(res,renderLanding(query,{accountEnabled:!!account})));
   const match=/^\/demo\/([a-z0-9-]+)$/.exec(path);
   if(match){const hotel=findPublicHotel(match[1]);if(hotel)return send(200,'text/html; charset=utf-8',renderHotel(hotel,query));}
   return send(404,'text/plain; charset=utf-8','Not found');

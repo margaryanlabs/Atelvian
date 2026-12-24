@@ -27,9 +27,9 @@ test('I08 room and review summary values reconcile, no real payment or guest det
  assert.match(review,/No payment is collected/);assert.doesNotMatch(review,/method="post"|name="card"|name="email"/);
  const rooms=renderReserveExperience(q+'&step=rooms');assert.match(rooms,/SAMPLE STAY FROM/);assert.match(rooms,/\$556\.00/);
 });
-test('I08 flagship has one financial calculator and direct-independence links to it',()=>{
- const h=renderFlagship();const l07=h.slice(h.indexOf('id="l07"'),h.indexOf('id="l08"'));
- assert.match(l07,/class="im-independence"/);assert.match(l07,/href="#l16"/);assert.doesNotMatch(l07,/class="roi-form"/);
+test('I08 flagship has one compact scenario and one detailed cost model',()=>{
+ const h=renderFlagship();const l07=h.slice(h.indexOf('id="l07"'),h.indexOf('id="l16"'));
+ assert.match(l07,/id="fp-calc"/);assert.match(l07,/href="#l16"/);assert.doesNotMatch(l07,/class="roi-form"/);
  assert.equal((h.match(/class="roi-form"/g)||[]).length,1);
- assert.match(l07,/Target ATELVIAN commission/);assert.match(l07,/No guaranteed savings/);
+ assert.match(l07,/0%<\/strong><h3>ATELVIAN booking commission/);assert.match(l07,/not a forecast/);
 });

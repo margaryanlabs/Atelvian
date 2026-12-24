@@ -3,7 +3,7 @@ import {ownerURL} from './factory-owner.mjs';
 import {growthURL} from './factory-growth-view.mjs';
 import {revenueURL} from './factory-revenue.mjs';
 import {staffURL} from './factory-staff.mjs';
-const link=([title,url])=>'<a href="'+e(url)+'">'+e(title)+' <span>↗</span></a>';
+const link=([title,url])=>'<a href="'+e(url)+'">'+e(title)+' <span aria-hidden="true">→</span></a>';
 const group=(title,links)=>'<section><h2>'+e(title)+'</h2><nav>'+links.map(link).join('')+'</nav></section>';
 function project(p,csrf){
  const base='/studio/project/'+p.id,v=p.version;
@@ -29,8 +29,8 @@ export function reviewCenter({role,roles,csrf,projects,team}){
  <title>ATELVIAN · Review Center</title><link rel="stylesheet" href="/review/style.css">
  <header>ATELVIAN <small>PRIVATE REVIEW</small></header><main>
  <h1>ATELVIAN · Приёмка</h1>
- <p>Закрытая приёмка. Используйте вымышленные данные и адреса @example.org. Реальная отправка и оплата отключены.</p>
- <article>${role?'<strong>'+e(role)+'</strong> · '+link(['Выйти','/account/logout']):login}
+ <p class="review-warning">Закрытая приёмка. Используйте вымышленные данные и адреса @example.org. Реальная отправка и оплата отключены.</p>
+ <article class="review-session"><h2>${role?'Текущая роль':'Вход по роли'}</h2>${role?'<strong>'+e(role)+'</strong> · '+link(['Выйти','/account/logout']):login}
  <p>${role?'Сессия до 15 минут. Открывайте кабинеты разных ролей в отдельных профилях браузера.':'Для создания сайтов и работы с CRM выберите «Основатель». Для операций гостиницы выберите «Владелец гостиницы». Используйте пароль выбранной роли.'}</p></article>
  ${role?group('Рабочая платформа',[
  ...(['founder','owner','second','manager'].includes(role)?[['GENESIS — создать гостиницу и сайт','/studio']]:[]),
@@ -39,9 +39,10 @@ export function reviewCenter({role,roles,csrf,projects,team}){
  ${projects.filter(p=>p.version).map(p=>project(p,csrf)).join('')}
  ${projects.some(p=>p.owner)?'<p>Сохраните правки в GENESIS и обновите эту страницу. Кнопка создаёт снимок текста и дизайна без частных медиа. Скопируйте адрес открывшейся страницы. Он доступен только за входным паролем до перезапуска или истечения срока. Не передавайте пароль гостиницам.</p>':''}
  ${team.map(p=>operations(p,role)).join('')}
+ <h2 class="review-guide">Демонстрации и инструкции</h2>
  <details class="review-demo"><summary>Визуальные демонстрации (не рабочие кабинеты)</summary>
  ${group('Презентации · демо',[['ATELVIAN Flagship','/'],['Hotel Master Template · Final Signature','/private-collection/preview'],['ARCHITECT · концепт','/composer-demo'],['Ivory House','/demo/ivory-house'],['Metro Residence','/demo/metro-residence'],['Heritage Court','/demo/heritage-court'],['Owner Command','/workspace-demo'],['Staff Workspace','/staff-demo'],['Growth Intelligence','/growth-demo']])}
- ${group('Guest Intelligence · демо',[['Карта гостя · LIVE','/guest-demo'],['CARE · Housekeeping','/guest-demo?view=requests&service=cleaning&step=1'],['Concierge','/guest-demo?view=concierge'],['Commerce','/guest-demo?view=dining']])}
+ ${group('Guest Intelligence · демо',[['Карта гостя · демо','/guest-demo'],['Привилегии · демо','/guest-demo?view=card'],['CARE · Housekeeping','/guest-demo?view=requests&service=cleaning&step=1'],['Concierge','/guest-demo?view=concierge'],['Commerce','/guest-demo?view=dining']])}
  </details>
  <details class="review-demo"><summary>Гостевой QR и инструкция по тестированию</summary>
  <article><img width="135" height="135" src="/review/qr.svg" alt="QR для доступа к проживанию">

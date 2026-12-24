@@ -79,15 +79,15 @@ test('R04 calendar preserves edited party across December and checks capacity on
  assert.doesNotMatch(render('pick=arrival&calendar=2028-02'),/role="alert"/);
 });
 
-test('R04 direct commission and four proposed terms remain explicit',()=>{
+test('R04 direct commission and four proposed plans retain quote-only pricing',()=>{
  const landing=renderFlagship(),pricing=renderCommercialPage('/pricing');
  const independence=landing.slice(landing.indexOf('id="l07"'),landing.indexOf('id="l08"'));
- assert.match(independence,/Target ATELVIAN commission on direct reservations/);
- assert.match(independence,/External payment, distribution and marketing costs may still apply/);
+ assert.match(independence,/0%<\/strong><h3>ATELVIAN booking commission/);
+ assert.match(independence,/Payment processors and distribution partners may charge their own fees/);
  assert.deepEqual(publicPlans.map(p=>[p.setup,p.monthly]),[[99,19],[249,29],[499,49],[999,99]]);
  for(const p of publicPlans){
   const plan=pricing.split('id="offer-'+p.id+'"')[1].split('</article>')[0];
-  for(const value of [p.monthly,p.setup,p.setup+12*p.monthly])assert.ok(plan.includes('$'+value+'<')||plan.includes('$'+value+' one-time'));
+  assert.match(pricing,/Quote on request/);assert.doesNotMatch(plan,/\$[0-9]/);assert.ok(plan.includes(p.name));
   for(const feature of p.features)assert.ok(plan.includes(feature));
  }
 });

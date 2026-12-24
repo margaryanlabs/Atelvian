@@ -24,5 +24,5 @@ test('direct economics reuse existing calculations and anchor to correct section
  assert.equal(r.saving,450);assert.equal(r.net,401);
  assert.match(renderROI('','l07'),/action="\/#l07"/);assert.match(renderROI(),/action="\/#l16"/);
  const h=renderFlagship();for(let i=1;i<=20;i++)assert.equal(h.split('id="l'+String(i).padStart(2,'0')+'"').length,2);
- assert.match(h,/r2-web-showcase/);assert.match(h,/magnum-world-gallery/);assert.match(h,/r2-reserve-stage/);assert.match(h,/r2-independence-scene/);
+ assert.match(h,/r2-web-showcase/);assert.match(h,/av-selection/);assert.match(renderWorlds(collections),/magnum-world-gallery/);assert.match(h,/r2-reserve-stage/);assert.match(h,/r2-independence-scene/);
 });

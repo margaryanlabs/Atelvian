@@ -1,3 +1,4 @@
+import {signatureArtwork} from './signature-brand.mjs';
 import {collections} from './collections.mjs';
 import {royaleDirection,royalePhoto} from './collections-royale.mjs';
 import {designProfile} from './design-engine.mjs';
@@ -74,6 +75,7 @@ export function physicalContext(collection,kind){
  return '<div class="im-object-context im-object-'+kind+'"><div class="im-object-prop" aria-hidden="true"></div><div class="im-object-sheet">'+brandAsset(collection,kind).svg+'</div><span class="im-object-caption">'+e(scene[0])+' · DIGITAL MOCKUP</span></div>';
 }
 export function brandAsset(collection,kind='welcome'){
+ if(collection==='atelvian')return signatureArtwork(kind);
  const c=collections.find(x=>x.id===collection);if(!c||!kinds.includes(kind))throw Error('Unknown brand asset');
  const b=brandIdentity(collection),p=b.palette,mark=b.mark,fg=onPrimary(p);
  const title={welcome:'Welcome','room-sign':'204',reception:'Reception','dining-card':'At the table','guest-guide':'Your stay'}[kind];

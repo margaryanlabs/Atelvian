@@ -55,3 +55,19 @@
 .growth .growth-questions h3::first-letter{text-transform:uppercase}
 .growth .series{margin-top:1rem}
 .growth .series summary{margin-top:0}
+
+/* W04 · Keep the owner decision within the report's reading width. */
+.growth .heading{padding-block:clamp(1.6rem,3vw,3.5rem)}
+.growth h1{font-size:clamp(2.35rem,5.1vw,5.5rem)}
+.growth .lead{margin-inline:0;padding:clamp(1.25rem,3.5vw,3.5rem)}
+.growth .lead>*{min-width:0;max-width:100%}
+.growth .sample-scope{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem 1rem;border-top:1px solid var(--line);padding:1rem 0;max-width:none;font-size:.95rem}
+.growth .plan li:first-child{border-top:3px solid var(--primary)}
+.growth .plan li{padding-block:1.5rem}
+.growth .mast nav a,.growth summary{min-height:48px}
+.growth .mast nav a[aria-current]{font-weight:700}
+@media(max-width:42rem){
+ .growth .mast nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 .5rem}
+ .growth .mast nav a{justify-content:center;justify-self:stretch}
+ .growth .plan li{padding-block:1rem}
+}

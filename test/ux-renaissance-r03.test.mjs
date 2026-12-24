@@ -94,7 +94,9 @@ test('R03 authored palette works under CSP and all 12 primary surfaces meet 4.5:
    const r=await fetch(base+path),h=await r.text();
    assert.equal(r.status,200,path);assert.match(r.headers.get('content-security-policy'),/style-src 'self'/);
    assert.doesNotMatch(h,/style="[^"]*--mj-(?:canvas|world|web)/);
-   assert.doesNotMatch(h,/<script|method="post"/);
+   const pinned=/<script type="module" src="\/signature\/runtime\.js" integrity="sha384-[a-zA-Z0-9+/]{64}"><\/script>/;
+   assert.equal(pinned.test(h),path.startsWith('/?'));
+   assert.doesNotMatch(h.replace(pinned,''),/<script|method="post"/);
   }
  }finally{await new Promise(r=>server.close(r))}
 });

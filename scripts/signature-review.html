@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ATELVIAN · Signature / V1.4</title>
+<style>
+*{box-sizing:border-box}body{background:#20251e;color:#f5f2e9;font:14px/1.4 system-ui;margin:0;display:grid;height:100vh;height:100dvh;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));min-width:0;box-shadow:0 1px #ffffff24;z-index:2}
+header div{display:flex;align-items:center;gap:6px;min-width:0}
+b{font:18px Georgia;letter-spacing:.18em}small{color:#d8c9a4;letter-spacing:.08em}button,select{min-height:44px;min-width:44px;font:inherit;cursor:pointer;color:inherit;background:#333b2e;border:1px solid #707666;border-radius:3px;padding:0 10px}button{font-size:19px}button:disabled{opacity:.48}button:hover,select:hover{background:#46533e}select{width:min(29vw,325px);text-overflow:ellipsis}#size{width:158px}#toggle{font-size:15px}button:focus-visible,select:focus-visible{outline:2px solid #e9c981}
+main{position:relative;min-width:0;display:grid;place-items:center;background:#d1cdbf;overflow:hidden}
+iframe{background:#f7f4ef;display:block;border:0;box-shadow:0 10px 48px #111a1252;transform-origin:top left;position:absolute;top:0;left:0}
+#framebox{position:relative}#message{max-width:min(95%,590px);margin:0 auto;position:fixed;bottom:16px;left:0;right:0;background:#22291f;color:#fffdf2;padding:16px 20px;border:1px solid #cbbd99;z-index:5;box-shadow:0 6px 20px #1114}
+dialog{color:#20251e;max-width:min(480px,92vw);padding:24px;border:0;background:#faf8f0;font-size:16px}dialog h2{font:32px Georgia;margin:0 0 12px}dialog::backdrop{background:#151814b3}dialog button{font-size:16px;color:white}dialog code{font-size:12px}
+body.clear header{display:none}body.clear{grid-template-rows:1fr}#restore{display:none}body.clear #restore{display:block;position:fixed;bottom:max(env(safe-area-inset-bottom),8px);right:8px;color:white;opacity:.74;z-index:3}
+@media(max-width:990px){small{display:none}b{font-size:14px}}
+@media(max-width:770px){b{display:none}header{gap:4px;padding-inline:5px}header div{gap:3px}select{min-width:0;font-size:14px;padding:0 5px}#choose{flex:1}#page{width:100%}#size{width:87px}#toggle{padding:0 5px}button{padding:0}#right{flex:none}}
+@media(max-width:445px){#reload{display:none}#size{width:68px}#help{font-size:16px}}
+</style></head>
+<body class="clear"><header>
+<div><b>ATELVIAN</b><small>SIGNATURE · PRIVATE</small></div>
+<div id="choose"><button id="back" aria-label="Назад" title="Назад">←</button>
+<select id="page" aria-label="Продукт или сцена"></select><button id="reload" title="Повторить" aria-label="Повторить">↻</button></div>
+<div id="right"><select id="size" aria-label="Размер экрана">
+<option value="">Авто</option><option value="390x844">Mobile 390 × 844</option><option value="344x882">Fold 344 × 882</option><option value="690x840">Fold 690 × 840</option><option value="834x1112">Tablet 834 × 1112</option><option value="1440x900">Desktop 1440 × 900</option><option value="1920x1080">Wide 1920 × 1080</option><option value="844x390">Landscape 844 × 390</option></select>
+<button id="help" title="О просмотре" aria-label="О просмотре">?</button><button id="toggle" title="Скрыть панель" aria-label="Скрыть панель">⛶</button></div></header>
+<main><div id="framebox"><iframe id="frame" title="ATELVIAN · Интерактивный просмотр" allowfullscreen sandbox="allow-same-origin allow-forms"></iframe></div></main>
+<button id="restore" aria-label="Показать панель">☰</button>
+<div role="status" id="message">Откройте файл в браузере с поддержкой JavaScript. Встроенный просмотрщик файлов может не запускать анимацию.</div>
+<dialog id="guide"><h2>ATELVIAN Flagship</h2><p>Выберите продукт или сцену в верхнем меню. «Авто» использует ширину окна. Для проверки в масштабе выберите устройство. Кнопка ⛶ скрывает панель.</p>
+<p>В Digital Awakening выберите одну из пяти глав. В Discovery нажмите Play или выберите кадр вручную. При системном ограничении движения переключайте кадры вручную.</p>
+<p>Это закрытая копия демо. В рабочих кабинетах показаны вымышленные данные. Вход, отправка, сохранение, реальные бронирования и переходы за пределы копии отключены. Не вводите личные данные. В части концепций используются общие референсные фотографии.</p>
+<p>Сборка <code>__SHA__</code> · V1.4</p><button autofocus>Продолжить</button></dialog>
+<script id="source" type="application/octet-stream">__PAYLOAD__</script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id), frame=$('frame'),select=$('page'),screenSize=$('size'),msg=$('message'),box=$('framebox');
+const binary=Uint8Array.from(atob($('source').textContent),x=>x.charCodeAt(0));
+const {assets,pages,css,roomPhotos}=await new Response(new Blob([binary]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+$('source').remove();
+const images=Object.fromEntries(assets.map(id=>[id,'images/'+id+'.jpg']));
+let unmount;
+__MOTION__
+const menu={
+'ATELVIAN':[['Flagship','/'],['Philosophy','/#philosophy'],['Direct business','/#l07'],['Экономика','/#l16'],['Operations','/#l13'],['Growth','/#growth'],['Before & After','/#l02'],['Collection','/#l05'],['Adaptive Studio','/#l04'],['ARCHITECT · Flagship','/#l03'],['Guest · Film','/#l08'],['Hotel Command','/#l12'],['Connected Journey','/#relationship'],['Intelligence Core','/#intelligence'],['Hospitality','/#l18'],['Partnership','/#l19'],['Trust','/#l20'],['Final Invitation','/#invitation'],['Digital Awakening','/#magnum-product'],['Living Hotel','/experience#living-hotel'],['Discovery · SEO / GEO','/#l15'],['Return · шесть сцен','/#membership-card'],['Тарифы','/pricing'],['Сравнение тарифов','/pricing#compare-plans'],['Private Invitation','/request-demo'],['Приглашение · форма','/fixture/invite']],
+'Ivory House':[['Ivory House','/demo/ivory-house'],['Выбор номера','/demo/ivory-house?page=rooms'],['Immersive Room','/demo/ivory-house?page=rooms&room=1'],['Второй номер','/demo/ivory-house?page=rooms&room=2'],['Галерея','/demo/ivory-house?page=gallery'],['Предложения','/demo/ivory-house?page=offers'],['Бронирование','/demo/ivory-house?page=reservations'],['Premium Reserve','/booking-demo']],
+'Guest Intelligence':[['Guest Intelligence','/guest-demo'],['Concierge','/guest-demo?view=concierge'],['Dining','/guest-demo?view=dining'],['Запросы','/guest-demo?view=requests'],['Прощание','/guest-demo?view=farewell'],['Membership Card','/guest-demo?view=card'],['Привилегии','/guest-demo?view=privileges'],['Возвращение','/guest-demo?view=return'],['Коллекция','/guest-demo?view=collection']],
+'Studio & Growth':[['ARCHITECT','/composer-demo'],['Карта в Studio','/composer-demo?view=card'],['Growth Intelligence','/growth-demo'],['AURORA · SEO','/growth-demo?view=seo'],['HORIZON · GEO','/growth-demo?view=discovery'],['План действий','/growth-demo?view=report']],
+'Демо рабочих ролей':[['Owner Command','/workspace-demo'],['Staff','/staff-demo'],['Housekeeping','/staff-demo?role=housekeeping'],['Maintenance','/staff-demo?role=maintenance'],['Dining team','/staff-demo?role=restaurant']],
+'Вымышленные данные':[['Founder · пример','/fixture/founder'],['Портфель · пример','/fixture/portfolio'],['Owner · пример','/fixture/private'],['Редактор · пример','/fixture/editor'],['Growth · пример','/fixture/poverview'],['Импорт · пример','/fixture/stale'],['Reception · пример','/fixture/rooms'],['Заявки · пример','/fixture/desk'],['Очередь · пример','/fixture/queue'],['Задания · пример','/fixture/worker'],['Review · пример','/fixture/review']]};
+for(const [label,items] of Object.entries(menu)){const g=document.createElement('optgroup');g.label=label;for(const [name,path] of items)g.append(new Option(name,path));select.append(g)}
+
+let current='',trail=[],timer;
+const tell=txt=>{clearTimeout(timer);msg.hidden=false;msg.textContent=txt;timer=setTimeout(()=>msg.hidden=true,3800)};
+function fit(){
+ const w=box.parentElement.clientWidth,h=box.parentElement.clientHeight;
+ const [x,y]=screenSize.value?screenSize.value.split('x').map(Number):[w,h];
+ const ratio=Math.min(w/x,h/y,1);
+ box.style.width=(x*ratio)+'px';box.style.height=(y*ratio)+'px';
+ frame.style.width=x+'px';frame.style.height=y+'px';frame.style.transform='scale('+ratio+')';
+}
+new ResizeObserver(fit).observe(box.parentElement);screenSize.onchange=fit;fit();
+$('toggle').onclick=$('restore').onclick=()=>{document.body.classList.toggle('clear');fit()};
+$('help').onclick=()=>$('guide').showModal();$('guide').querySelector('button').onclick=()=>$('guide').close();
+__RESERVE__
+const origin='https://preview.invalid';
+const canonical=u=>{u.searchParams.sort();return u.pathname+u.search};
+function target(doc,hash){
+ doc.querySelectorAll('.s13-target').forEach(n=>n.classList.remove('s13-target'));
+ const el=doc.getElementById(decodeURIComponent(hash.slice(1)));
+ if(!el)return;
+ el.closest('details')?.setAttribute('open','');el.classList.add('s13-target');
+ const panel=doc.querySelector(({'#magnum-product':'.av-dawn','#l15':'.av-film','#membership-card':'.av-return'})[hash]||'#s13-empty');
+ if(panel){doc.documentElement.scrollTop=panel.getBoundingClientRect().top+doc.documentElement.scrollTop-Math.max(80,(frame.clientHeight-panel.offsetHeight)/2);return}
+ el.scrollIntoView({behavior:'instant',block:el.matches('.ih-frame')?'nearest':'start',inline:'nearest'});
+ if(el.matches('[tabindex]'))el.focus({preventScroll:true});
+}
+function resolve(u){
+ const q=u.searchParams,p=u.pathname;
+ if(p==='/composer-demo'&&!pages[canonical(u)]&&q.get('collection')==='signature'&&q.has('direction')){q.set('layout',q.get('direction'));q.delete('direction')}
+ if(p==='/composer-demo'&&!pages[canonical(u)]&&q.get('collection')==='signature'&&q.get('page')==='home'&&q.get('layout')==='immersive'&&!q.get('direction')&&['','A quieter way to arrive.'].includes(q.get('title')||'')){
+  if(q.get('view')==='card')return '/composer-demo?view=card';
+  
+ }
+ if(p==='/staff-demo'&&q.get('item')==='breakfast'&&q.get('quantity')==='1'){q.delete('item');q.delete('quantity')}
+ if(p==='/guest-demo'&&!pages[canonical(u)]&&q.get('quantity')==='1')q.delete('quantity');
+ if(p==='/studio/command')return '/fixture/founder';
+ if(p==='/studio/portfolio')return '/fixture/portfolio';
+ if(p.endsWith('/growth')&&p.startsWith('/studio/project/'))return '/fixture/p'+(q.get('view')||'overview');
+ if(/^\/team\/[\da-f-]+\/rooms$/.test(p))return '/fixture/rooms'+(q.get('view')==='all'?'':u.search);
+ if(/^\/team\/[\da-f-]+\/reservations$/.test(p))return '/fixture/desk'+(q.get('status')==='requested'?'':u.search);
+ if(/^\/team\/[\da-f-]+$/.test(p)){q.sort();return (current.startsWith('/fixture/worker')?'/fixture/worker':'/fixture/queue')+u.search}
+ return canonical(u)
+}
+function show(raw,push=true,scroll=0){
+ const u=new URL(raw,origin+(current||'/'));
+ let path=resolve(u);
+ let direction=null;
+ if(u.pathname==='/experience'&&u.searchParams.get('studio')==='collection'){
+  path='/experience?studio=collection';direction=u.searchParams.get('world')
+ }
+ const expanded=u.searchParams.get('studio')==='website';
+ if(expanded)path='/experience?studio=website';
+ if(u.pathname==='/'&&u.searchParams.has('r2-web-page'))path='/';
+ if(u.pathname.startsWith('/demo/')&&u.pathname!='/demo/ivory-house'&&u.searchParams.get('page')==='home')path=u.pathname;
+ if(u.origin===origin&&u.pathname==='/booking-demo')pages[path]=renderBooking(u.search);
+ if(u.origin!==origin||!Object.hasOwn(pages,path)){tell('Этот переход недоступен в автономной копии. Другие сцены открываются из верхнего меню.');return}
+ const url=path+u.hash;
+ const d=frame.contentDocument;
+ if(push&&current&&current!==url)trail.push([current,d.documentElement?.scrollTop||0]);
+ const same=current.split('#')[0]===path&&current!==url;current=url;
+ $('back').disabled=!trail.length;
+ $('dynamic')?.remove();
+ if(![...select.options].some(o=>o.value===url)){
+   const opt=new Option((pages[path].match(/<title>([^<]+)<\/title>/i)?.[1]||'Демо').replaceAll('&amp;','&'),url);opt.id='dynamic';select.append(opt)
+ }
+ select.value=url;
+ if(same&&!u.search&&d.body?.children.length&&d.documentElement?.dataset.ready){
+  target(d,u.hash);if(!u.hash)d.documentElement.scrollTop=scroll;return
+ }
+ let html=pages[path].replaceAll(' autofocus','').replace(/<link\b[^>]*>/gi,s=>{
+   const k=s.match(/href="([^"]+)"/)?.[1];
+   if(!css[k])return '';
+   return '<link rel="stylesheet" href="'+css[k]+'">'
+ }).replace(/src="asset:([\w-]+)"/g,(_,id)=>'src="'+images[id]+'"');
+ const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\' data: blob:; media-src \'self\'; style-src \'self\'; form-action \'none\'; base-uri \'none\'">';
+ html=html.replace(/<head>/i,k=>k+csp);if(!html.includes(csp))html=html.replace(/<html[^>]*>/i,k=>k+csp);
+ if(path==='/')html=html.replace('</head>','<link rel="stylesheet" href="signature/flagship.css"></head>');
+ unmount?.();frame.onload=()=>{
+  const doc=frame.contentDocument;
+  if(!doc?.body||current!==url)return;
+  unmount=mountSignature(doc,'signature/');
+  if(path==='/')doc.documentElement.dataset.flagship='true';
+  if(direction){const choice=doc.getElementById('im-world-'+direction);if(choice)choice.checked=true}
+  for(const name of ['im-web-theme','r2-web-page','r2-web-device']){
+   const el=[...doc.getElementsByName(name)].find(r=>r.value===u.searchParams.get(name));
+   if(el)el.checked=true;
+  }
+  doc.addEventListener('toggle',e=>{if(e.target.matches('dialog[open]'))e.target.querySelector('.ih-reel')?.focus({preventScroll:true})},true);
+  doc.addEventListener('click',event=>{
+    const a=event.target.closest('a[href]');if(!a)return;
+    if(a.closest('.sc-track')){event.preventDefault();return}
+    event.preventDefault();
+    const ref=a.dataset.destination||a.getAttribute('href');
+    if(ref.startsWith('#')){if(ref.startsWith('#av-view-'))doc.getElementById('av-step-'+ref.slice(9))?.click();target(doc,ref);return}
+    show(ref);
+  },true);
+  doc.addEventListener('submit',event=>{
+    event.preventDefault();
+    const f=event.target;
+    if(f.matches('.roi-form')){
+     if(!f.reportValidity())return;
+     const v=Object.fromEntries(new FormData(f));
+     const rev=v.rooms*30*v.occupancy/100*v.adr,ota=rev*v.otaShare/100,amount=ota*v.shift/100,fee=amount*v.commission/100;
+     const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+     const t=f.nextElementSibling,vals=t.querySelectorAll('p');
+     t.querySelector('strong').textContent=fmt(fee);
+     vals[1].textContent='Per month · '+fmt(12*fee)+' over twelve identical months';
+     vals[2].textContent='Commission before '+fmt(ota*v.commission/100)+' · After '+fmt((ota-amount)*v.commission/100);
+     vals[3].textContent='Variable direct costs '+fmt(amount*v.directCostRate/100)+' · Other monthly costs '+fmt(+v.extraMonthlyCost);
+     t.querySelectorAll('meter').forEach((m,i)=>{m.value=100-v.otaShare+(i?v.otaShare*v.shift/100:0);m.previousElementSibling.querySelector('strong').textContent=Number(m.value.toFixed(1))+'%'});
+     doc.querySelectorAll('#l16 .r2-economics-summary strong').forEach((n,i)=>n.textContent=fmt([rev,v.adr*v.occupancy/100,amount][i]||0));
+     t.scrollIntoView({block:'center'});return
+    }
+    if(f.method==='get'&&!path.startsWith('/fixture/')){
+     const u=new URL(event.submitter?.getAttribute('formaction')||f.getAttribute('action')||path,origin+path);
+     u.search=new URLSearchParams(new FormData(f,event.submitter||undefined));show(u.href);
+    }else tell('Это демонстрация. Данные не отправлены.')
+  },true);
+  for(const f of doc.forms)if(f.method!=='get'||path.startsWith('/fixture/')){
+   f.querySelectorAll('button[type=submit],button:not([type]),input[type=submit]').forEach(n=>{n.disabled=true;n.style.opacity='.55';n.title='Отправка отключена в демо'});
+  }
+  for(const a of doc.querySelectorAll('a[href]')){const ref=a.getAttribute('href');a.removeAttribute('target');if(!ref.startsWith('#'))a.dataset.destination=ref}
+  doc.addEventListener('auxclick',e=>e.preventDefault(),true);
+  doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('clear')&&!doc.querySelector('dialog[open]'))$('restore').click()});
+  requestAnimationFrame(()=>{if(!doc.documentElement||doc!==frame.contentDocument||current!==url)return;if(u.hash)target(doc,u.hash);else doc.documentElement.scrollTop=scroll;doc.documentElement.dataset.ready=path});
+ };
+ frame.srcdoc=html;
+}
+$('back').onclick=()=>{if(trail.length){const [url,pos]=trail.pop();show(url,false,pos)}};
+$('reload').onclick=()=>show(current,false);
+select.onchange=()=>show(select.value);
+msg.hidden=true;show('/');
+})().catch(e=>{document.getElementById('message').textContent='Откройте сохранённый HTML в актуальном Chrome или Edge. '+e.message});
+</script></body></html>

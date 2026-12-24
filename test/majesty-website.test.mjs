@@ -20,7 +20,7 @@ test('M06 selected fictional property has matching palette, room references and 
   assert.ok(part.includes('href="/demo/'+c.slug+'">Visit '+c.hotel));
  }
  assert.equal((h.match(/class="mj-web-reserve-steps"/g)||[]).length,3);
- assert.match(h,/href="#l05">Explore all twelve worlds/);
+ assert.match(h,/href="\/experience\?studio=collection#l05">Explore all twelve worlds/);
  assert.match(h,/Ivory House sample booking, not this hotel/);
  assert.doesNotMatch(h,/<script|method="post"/);
 });

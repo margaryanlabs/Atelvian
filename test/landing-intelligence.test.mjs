@@ -24,7 +24,7 @@ test('growth uses calculated fixture values; no connected visibility',()=>{
 test('flagship retains all original scenes, collection routes and unique IDs',()=>{
  const h=renderFlagship();
  for(let i=1;i<=20;i++)assert.equal(h.split('id="l'+String(i).padStart(2,'0')+'"').length,2);
- assert.equal((h.match(/id="world-/g)||[]).length,12);
+ assert.equal((h.match(/id="world-/g)||[]).length,4);
  const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);
  for(const f of [renderLivingWebsite,renderLivingCommand])assert.match(f(),/concept|Fictional/);
  assert.match(h,/noindex,nofollow/);assert.match(h,/Fictional hotels/);

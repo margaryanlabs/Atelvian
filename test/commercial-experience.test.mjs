@@ -8,12 +8,12 @@ test('commercial landing keeps all scenes, unique ids and truthful preview state
  for(let i=1;i<=20;i++)assert.equal(html.split('id="l'+String(i).padStart(2,'0')+'"').length,2);
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(ids.length,new Set(ids).size);
- assert.equal((html.match(/id="world-/g)||[]).length,12);
+ assert.equal((html.match(/id="world-/g)||[]).length,4);
  assert.match(html,/Fictional hotels/);assert.match(html,/External evidence source not connected/);assert.match(html,/noindex,nofollow/);
 });
 test('commercial pages explain provisional pricing and expose working demo destinations',()=>{
  const pricing=renderCommercialPage('/pricing'),demo=renderCommercialPage('/experience');
- assert.match(pricing,/\$49/);assert.match(pricing,/No live subscription checkout/);
+ assert.match(pricing,/Quote on request/);assert.doesNotMatch(pricing,/\$\d/);assert.match(pricing,/No live subscription checkout/);
  for(const route of ['/composer-demo','/booking-demo','/guest-demo','/workspace-demo','/brand-demo','/demo/ivory-house'])assert.ok(demo.includes('href="'+route+'"'));
  assert.equal(renderCommercialPage('/invalid'),null);
 });

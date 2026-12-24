@@ -115,7 +115,7 @@ function orderHistory({rows,counts,timezone},csrf,{bucket,page:n},offer,withdraw
   ${n>pages?'This page is no longer available.':'Page '+n+' of '+pages}
   ${n<pages?link(historyURL(bucket,n+1),'Next'):''}</nav>`;
  const returnPage=bucket==='updates'&&rows.length===1&&n>1?n-1:n;
- const cards=rows.map(q=>`<article class="unity-line">${receipt(q)}
+ const cards=rows.map(q=>`<article class="unity-line" data-order-status="${e(q.status)}">${receipt(q)}
   <p>Placed ${e(time.format(new Date(q.created_at)))}</p>
   ${q.status==='requested'?'':`<p>Updated ${e(time.format(new Date(q.updated_at)))}</p>`}
   ${q.unread?markRead(q,csrf,{orders:bucket,page:returnPage}):''}
@@ -135,7 +135,7 @@ export function guestServices(catalog,orders,csrf,selection,repeatable={},withdr
  const menu=catalog.map(x=>`<article class="unity-panel"><p class="ga-kicker">${e(categories[x.category])}</p><h2>${e(x.name)}</h2>
    <p>${ownerMoney(x.unitPrice,x.currency)} each</p>
    ${requestForm(x,csrf)}</article>`).join('');
- return page('Hotel services',`<div class="stay-layout desk"><header class="stay-card"><p class="ga-kicker">Your stay</p><h1>Hotel services</h1>
+ return page('Hotel services',`<div class="stay-layout desk av-guest-orders"><header class="stay-card"><p class="ga-kicker">Your stay</p><h1>Hotel services</h1>
  <p role="status" tabindex="-1" hidden id="stay-connection"></p><script type="module">${bootstrap}</script>
  <nav aria-label="Your stay"><a href="/stay">Guest card</a><a aria-current="page" href="#menu">Services</a><a href="#orders">My orders</a></nav></header>
  <p>Reception confirms each request. No payment is taken here. Contact the desk for changes. Checkout and room privacy stay unchanged.</p>

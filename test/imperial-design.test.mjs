@@ -9,7 +9,7 @@ test('I02 all twenty scenes have distinct editorial rhythm roles and retain orig
  const h=renderFlagship();
  const actual=[...h.matchAll(/<section id="(l\d{2})" class="[^"]*" data-imperial-rhythm="([^"]+)"/g)].map(x=>[x[1],x[2]]);
  const expected=['cinematic','statement','product','product','editorial','product','statement','product','product','editorial','editorial','product','product','editorial','product','statement','product','editorial','editorial','cinematic'].map((r,i)=>['l'+String(i+1).padStart(2,'0'),r]);
- assert.deepEqual(actual,expected);
+ assert.deepEqual(actual,[1,7,16,2,5,4,3,10,11,15,6,8,9,12,13,14,17,18,19,20].map(i=>expected[i-1]));
  assert.equal((h.match(/class="sovereign-scene-heading"/g)||[]).length,19);
  assert.match(renderCommercialPage('/pricing'),/data-imperial-rhythm="editorial"/);
  assert.match(renderCommercialPage('/experience'),/data-imperial-rhythm="product"/);

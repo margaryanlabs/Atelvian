@@ -21,7 +21,10 @@ test('MAGNUM public landing links, forms and concept routes stay within preview 
   for(const id of targets)assert.ok(ids.includes(id),tag+' target '+id);
  }
  for(const [,id] of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(id),'anchor '+id);
- assert.doesNotMatch(html,/<script\b|method="post"/i);
+ const signature=/<script type="module" src="\/signature\/runtime\.js" integrity="(sha384-[a-zA-Z0-9+/]{64})"><\/script>/;
+ const pin=html.match(signature)?.[1];
+ assert.ok(pin&&landing.headers.get('content-security-policy').includes("script-src '"+pin+"'"));
+ assert.doesNotMatch(html.replace(signature,''),/<script\b|method="post"/i);
  const links=new Set([...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&')).filter(h=>h.startsWith('/')&&!h.startsWith('//')).map(h=>h.split('#')[0]));
  for(const path of links){
   const response=await get(path);

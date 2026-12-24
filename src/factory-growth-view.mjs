@@ -34,7 +34,7 @@ function overview({audit,actions,url,evidence}){
  <p>${audit.pageCount} saved pages · ${blockers} blocking findings. Search traffic and indexing remain unknown.</p>
  ${link(url('aurora'),'Review website')}</section>
  <section><p class="eyebrow">HORIZON · GEO</p><h2>AI discovery</h2>
- <p>${evidence?.api?e('Unverified API sample · '+date(evidence.api.completedAt)+'. '+sample(evidence.api)):'No API samples supplied. Review the questions guests might ask when comparing hotels.'}</p>
+ <p>${evidence?.api?e('Unverified API sample · '+date(evidence.api.completedAt)+(evidence.api.stale?' · Historical only. ':'. ')+sample(evidence.api)):'No API samples supplied. Review the questions guests might ask when comparing hotels.'}</p>
  ${link(url('horizon'),'Explore discovery')}</section></div>
  <section><h2>Booking acquisition</h2>
  <dl>${paidPanel(evidence?.paid)}</dl></section>`;
@@ -127,5 +127,6 @@ export function renderGrowth({hotel,draft,profile,view,history,evidence,now}){
  <nav aria-label="Growth Observatory">${Object.entries(views).map(([k,v])=>`<a href="${e(url(k))}"${k===view?' aria-current="page"':''}>${v}</a>`).join('')}</nav></header>
  <main id="growth"><div class="heading${image?' illustrated':''}"><div><p class="eyebrow">Growth Observatory${view==='overview'?'':' · '+e(views[view])}</p>
  <h1>${e(heading)}</h1><p>${view==='overview'?'':e(dna.name)+' · '}${e(dna.city)} · ${e(dna.country)} · ${e(dna.roomCount)} rooms</p></div>${image}</div>
+ ${view==='horizon'||view==='overview'?`<p class="sample-scope"><strong>AI visibility</strong> ${scoped?.api?scoped.api.stale?'Historical only · Unverified API sample':'Unverified API sample':'Not measured'} · Consumer results unknown</p>`:''}
  ${body}</main><footer><span>${e(dna.name)}</span>${link(base+'/report','Owner report')}</footer></body></html>`;
 }

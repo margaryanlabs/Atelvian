@@ -24,7 +24,7 @@ test('M08 stories link to concepts, not verified customers',()=>{
  }
  assert.match(html,/not customer case studies/);
  assert.match(html,/href="\/request-demo"/);
- assert.equal((html.match(/class="magnum-story-brief"/g)??[]).length,3);
+ assert.equal((html.match(/class="mj-story-more"/g)??[]).length,4);
  assert.doesNotMatch(html,/<a class="r2-story-image"/);
 });
 test('M08 Command selection and keyboard focus remain available',async()=>{

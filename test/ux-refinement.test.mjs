@@ -34,7 +34,7 @@ test('R01 welcome: all 12 hotel collections keep the existing state and design r
   const review=renderWelcome(partial+'&collection='+c.id);
   assert.equal(welcomeState(partial+'&collection='+c.id).collection.id,c.id);
   assert.ok(review.includes('/composer-demo?collection='+c.id));
-  assert.match(review,/Professional · \$499 setup \+ \$49\/month/);
+  assert.match(review,/Professional · pricing on request/);
  }
 });
 test('R01 private access: preview review has exactly one usable primary action, auth-enabled branch retains existing routes',()=>{
@@ -52,12 +52,21 @@ test('R01 private access: preview review has exactly one usable primary action, 
  assert.match(enabled,/Request a personal presentation/);
  assert.doesNotMatch(enabled,/Account creation is not available/);
 });
-test('R01 header: all four acts plus pricing; disabled account not advertised on public routes',()=>{
- for(const html of [renderFlagship(),renderCommercialPage('/pricing'),renderCommercialPage('/experience')]){
+test('Signature header connects to Vision, Solutions, Collection, Technology, Contact and Plans with gated sign-in',()=>{
+ const home=renderFlagship();
+ for(const html of [home,renderCommercialPage('/pricing'),renderCommercialPage('/experience')]){
   const header=html.match(/<header class="ga-header ren-header">([\s\S]*?)<\/header>/)[1];
-  for(const id of ['l04','l08','l15','l17'])assert.ok(header.includes('href="/#'+id+'"'));
+  for(const id of ['philosophy','magnum-product','l05','l15']){
+   assert.ok(header.includes('href="/#'+id+'"'));
+   assert.ok(home.includes('id="'+id+'"'));
+  }
+  assert.ok(header.includes('href="/request-demo"'));
   assert.ok(header.includes('href="/pricing"'));
   assert.doesNotMatch(header,/href="\/account\/login"/);
+ }
+ for(const id of ['l04','l08','l15','l17']){
+  assert.ok(home.includes('href="#'+id+'"'));
+  assert.ok(home.includes('id="'+id+'"'));
  }
  const enabled=renderFlagship('',{accountEnabled:true});
  assert.match(enabled,/href="\/account\/login"/);
