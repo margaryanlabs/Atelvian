@@ -31,7 +31,7 @@ test('manifest covers the twelve authored themes, including the distinct Avant-G
  assert.match(themeManifest.revision,/^[0-9a-f]{64}$/);
  // G21 fingerprints the stylesheet. Updating these requires an explicit design review.
  const hash=s=>createHash('sha256').update(s).digest('hex');
- assert.equal(hash(studioThemeCSS()),'daeb5a4fe2e3bd081ab06c2e08de80b0ac38b380a82a5097a834b74b52773021');
+ assert.equal(hash(studioThemeCSS()),'e92e36cd138583c6c114771299805ecbe0a3f4b38e94f155c4d73256acc94626');
  assert.equal(hash(websiteThemeCSS()),'4c3764aaaf73c191dee03c97f230a69a827d244fb6e183faa35642dfc8ad4a25');
 });
 test('all 36 compositions project both private surfaces, keep hidden sections and suppress prior copy approvals',()=>{

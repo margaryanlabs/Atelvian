@@ -1,3 +1,4 @@
+import {workspaceToggle} from './signature-workspace.mjs';
 import {activationURL,decisionURL} from './factory-activation.mjs';
 import {qualityURL} from './factory-quality.mjs';
 import {proposalURL} from './factory-proposal.mjs';
@@ -29,7 +30,12 @@ function moneyBand(v){
 }
 function overview(v,url,publishing,team,deskEnabled){
  const r=v.rooms,s=v.service,n=v.counts.requested;
- return `<section class="shift"><p class="eyebrow">Today · ${e(v.today)} · ${e(v.zone)}</p>
+ return ` <div class="columns"><section><h2>Room readiness</h2>
+ <p>${r.total} registered · ${e(v.declared)} declared in the hotel profile</p>
+ ${r.total?list([['Ready',r.ready],['Occupied',r.occupied],['Awaiting inspection',r.inspection],['Needs cleaning',r.dirty]]):'<p>No registered rooms. Readiness is unavailable.</p>'}</section>
+ <section><h2>Service pulse</h2><p>Property-wide tasks · Overdue tasks are included in open tasks.</p>
+ ${list([['Open',s.open],['Overdue',s.overdue],['Completed',s.completed],['Cancelled',s.cancelled]])}</section></div>
+ <section class="shift"><p class="eyebrow">Today · ${e(v.today)} · ${e(v.zone)}</p>
  <h2>At the front desk</h2>
  <nav aria-label="Daily reservation shortcuts">${[...dailyFilters,'balance'].map(k=>link(url('reservations',k),label[k]+' · '+v.counts[k])).join('')}</nav>
  <p>Confirmed reservations${v.rowCount===500?' among the latest 500 entries':''}. Unpaid balances cover all dates. Scheduled dates do not confirm physical check-in or departure.</p>
@@ -42,11 +48,6 @@ function overview(v,url,publishing,team,deskEnabled){
  ${v.rowCount?`<section class="attention"><div><h2>${n?n+' booking request'+(n===1?'':'s'):'Reservation review'}</h2>
  <p>${n?'Awaiting a decision in the reservation system.':'No pending requests in the current ledger window.'}</p></div>
  ${link(url('reservations',n?'requested':'all'),n?'Review requests':'Open ledger')}</section>`:''}
- <div class="columns"><section><h2>Room readiness</h2>
- <p>${r.total} registered · ${e(v.declared)} declared in the hotel profile</p>
- ${r.total?list([['Ready',r.ready],['Occupied',r.occupied],['Awaiting inspection',r.inspection],['Needs cleaning',r.dirty]]):'<p>No registered rooms. Readiness is unavailable.</p>'}</section>
- <section><h2>Service pulse</h2><p>Property-wide tasks · Overdue tasks are included in open tasks.</p>
- ${list([['Open',s.open],['Overdue',s.overdue],['Completed',s.completed],['Cancelled',s.cancelled]])}</section></div>
  ${v.catalogue!==undefined?`<section class="attention"><div><h2>Service catalogue</h2><p>${serviceSummary(v.catalogue)}</p></div>
  ${link(url('property')+'#services','Compare services and prices')}</section>`:''}
  ${onboarding(v,url)}
@@ -103,7 +104,7 @@ export function renderOwnerBrief(v,profile,publishing=null,team=null,deskEnabled
  <body class="owner ${v.collection}"><a class="skip" href="#brief">Skip to content</a>
  <div class="review"><a href="${e(v.base)}">← Studio</a><span>Private · Owner access · V${v.version}</span></div>
  <header class="mast"><a class="identity" href="${e(url('overview'))}">ATELVIAN</a>
- <nav aria-label="Owner workspace">${nav}</nav></header>
+ ${workspaceToggle}<nav id="av-sections" aria-label="Owner workspace">${nav}</nav></header>
  <main id="brief"><div class="headline${image?' illustrated':''}"><div>
  <p class="eyebrow">${v.view==='overview'?'Owner overview':e(v.name)} · ${e(v.city)}</p>
  <h1>${e(heading)}</h1><p class="clock">As of ${e(v.asOf)} · ${e(v.zone)}</p></div>${image}</div>

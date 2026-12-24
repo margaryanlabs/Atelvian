@@ -12,8 +12,9 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | S06 | VERIFIED | [Ivory House home](https://github.com/margaryanlabs/Atelvian/commit/4f623e03b6b5b6f09a118ccf358ca5539e9e18a3) H01–H08 and SM06 in local Chromium |
 | S07 | VERIFIED | [H09–H21](https://github.com/margaryanlabs/Atelvian/commit/01624df539eeae960257526dfa32cef3ef15272a) within the supplied demo content. Local Chromium only |
 | S08 | VERIFIED | [G01–G02](https://github.com/margaryanlabs/Atelvian/commit/a13afb19b13d59d440b2c796514b03d2036d3bed) in local Chromium. Private view tested with synthetic fixtures only |
-| S09 | VERIFIED | [G03–G08 and SM11](evidence/S09) in local Chromium. Membership is a public demo only |
-| S10, S11 | PLANNED | Workspaces |
+| S09 | VERIFIED | [G03–G08 and SM11](https://github.com/margaryanlabs/Atelvian/commit/46f3b94ab8fe98a32b3af7ff77c06b055e6da521) in local Chromium. Membership is a public demo only |
+| S10 | VERIFIED | [W01–W03](evidence/S10) in local Chromium, with synthetic private views. Studio device widths fit the available canvas |
+| S11 | PLANNED | W04–W07 Growth, Reception, staff and Review |
 | S12, S13 | PLANNED | Motion and acceptance matrix |
 | S14 | PLANNED | Owner only |
 | S15 | HOLD | Requires Signature acceptance |
@@ -25,15 +26,15 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | M02 | S09 | VERIFIED | Empty privileges for each fictional hotel. No authorized offer source or active benefits |
 | M03 | S05–S09 | VERIFIED | Manual farewell, card, privileges and existing sample date search. No change to real checkout or session lifetime |
 | M04 | S09 | VERIFIED | Two distinct demo designs with hotel-specific navigation. No saved account or stay statistics |
-| M05 | S05–S10 | PARTIAL | Flagship, Master and Guest placements verified locally. Studio and applicable owner review pending |
+| M05 | S05–S10 | PARTIAL | Flagship, Master, Guest and Studio verified locally. No authorized return metrics in the supplied Owner view. No member controls added |
 | M06 | S09, S13 | PARTIAL | Desktop, mobile and Fold captures for all five guest scenes below. Cross-product acceptance pending |
 | V01 | S01 | IMPLEMENTED | Corporate mark, existing wordmark, icon system, SVG and PWA PNG artwork. Social crawler and installed PWA untested |
 | V02 | S01, S12 | PARTIAL | CSS primitives and reduced motion, final motion QA pending |
-| V03 | S05–S10 | PARTIAL | Flagship reveal, public demo card on H08, H18 and H19. Guest demo checked. Studio pending |
+| V03 | S05–S10 | PARTIAL | Flagship reveal, public demo card on H08, H18 and H19. Guest and Studio previews checked. Live membership unavailable |
 | V04 | S04 | VERIFIED | Original seven frames and the script-free Flagship presentation, local Chromium |
 | V05 | S05 | VERIFIED | Quotation-only plans, comparison, fees, terms and invitation tested locally. No approved public amounts |
 | V06 | S02–S05 | VERIFIED | Flagship chapters and detail links, existing collection, studio, pricing, contact and privacy routes. Local sample only |
-| V07 | S06, S10 | PARTIAL | Clean public home and editorial pages. Client and studio paths untouched, S10 pending |
+| V07 | S06, S10 | PARTIAL | Public home and editorial pages, isolated Studio preview and private editor fixture verified. Protected client presentation untested |
 | V08 | S03 | VERIFIED | Same hotel, facts, photos and link in both demo views. Keyboard and pointer tested |
 | V09 | S01, S06–S07 | PARTIAL | Credited references, gallery and crops checked on the home and inner views. No verified paired seasonal or day/night assets |
 | V10 | S12 | PLANNED | Device checks |
@@ -236,3 +237,25 @@ The [32 captures](evidence/S07) show the default editorial demo under `/demo/ivo
 | G03–G04 | [Catalogue](evidence/S09/catalog-1440.jpg) · [Mobile](evidence/S09/catalog-390.jpg) · [Service review](evidence/S09/detail-1440.jpg) · [Concierge](evidence/S09/concierge-390.jpg) |
 | G05 | [Empty](evidence/S09/empty-390.jpg) · [Paused](evidence/S09/paused-390.jpg) · [Complete](evidence/S09/done-390.jpg) · [Feedback](evidence/S09/rating-390.jpg) |
 | G06–G07 | [Hotel guide](evidence/S09/guide-390.jpg) · [Quote](evidence/S09/quote-390.jpg) · [Private menu fixture](evidence/S09/orders-1440.jpg) · [Withdrawal](evidence/S09/history-390.jpg) · [Decisions](evidence/S09/declined-390.jpg) |
+
+### S10 · Hotel Command and ARCHITECT
+
+[29 local captures](evidence/S10) recorded for this revision on the [S09 base](https://github.com/margaryanlabs/Atelvian/commit/46f3b94ab8fe98a32b3af7ff77c06b055e6da521). Local verification covers the public reference views and synthetic, isolated private renderers. No hosted preview, account access, owner acceptance, merge or release.
+
+- **W01** · `src/signature-workspace.mjs` supplies the keyboard-operated menu switch. `src/owner-command.mjs` and `src/factory-owner-view.mjs` retain separate scoped destinations. The owner sample uses a single nine-section navigation tree, collapsible on desktop and tucked behind Menu on smaller screens.
+- **W02** · Today presents registered rooms, active stays, open work and privacy before review suggestions and amounts. The private owner view moves its existing room and service sections ahead of desk actions. Missing growth observations show “Not reported”. The public Owner sample uses quotation wording for Professional, aligned with S05. No plan or entitlement configuration changed. `public/factory-owner.css` styles the private view. The additions in `public/founder-inbox.css` target command and portfolio layouts only. No CRM forms, policies or handlers changed.
+- **W03** · `src/architect-studio.mjs` and `public/signature.css` retain the existing brief, headings, 14 pages, comparisons and expanded canvas. Desktop, tablet, mobile and Fold are layout previews within the available space. Expand uses the page canvas without browser fullscreen permissions. `src/architect-view.mjs` and `public/architect.css` arrange the private picker, website, guide and review. Mobile settings open separately. The preview controls are outside the existing forms. No changes to saving, publishing, authentication or the public hotel renderer.
+- **M05 / V03 / V07** · The Ivory House study reuses the S09 card and links to the public farewell. Other sample cards use the selected fictional identity. The private preview escapes the supplied project name and has no link into the public replay. No issued card, offer, discount, persistence or return KPI. Cross-product review remains with S13.
+- **Checks** · 265 tests passed across 72 locally available files, including four new workspace tests. The S09 baseline failed the G21 Studio stylesheet fingerprint because the bundle includes Signature styles. After visual review of all twelve existing studio themes, only the Studio fingerprint in `test/architect-preview.test.mjs` was updated. The hotel website fingerprint stayed unchanged. A selector collision with Imperial was corrected and retested. No additional template rollout.
+- **Chromium** · 19 states across 1920×1080, 1440×900, 1280×800, 1024×768, 834×1112, 768×1024, 690×840, 430×932, 390×844, 360×800, 344×882, 320×640, 844×390 and 568×320. No measured overflow or undersized monitored controls across these 266 checks. Tested navigation, service detail, draft heading, Fold comparison, expand and exit, settings, card and farewell at 1440, 690, 390 and 320 px. Separate theme checks used cached editorial references. Several non-Signature photos were unavailable locally, so those images were checked in their fallback state only. No live client property, physical device or production data used.
+
+| View | Evidence |
+| --- | --- |
+| Today | [Desktop](evidence/S10/today-1440.jpg) · [Mobile](evidence/S10/today-390.jpg) · [Fold](evidence/S10/today-690.jpg) · [Menu](evidence/S10/todaymenu-390.jpg) |
+| Operations and reservations | [Service work](evidence/S10/operations-390.jpg) · [Empty ledger](evidence/S10/reservations-390.jpg) |
+| Private Owner fixture | [Desktop](evidence/S10/private-1440.jpg) · [Mobile](evidence/S10/private-390.jpg) |
+| Founder fixtures | [Command](evidence/S10/founder-1440.jpg) · [Mobile](evidence/S10/founder-390.jpg) · [Portfolio](evidence/S10/portfolio-390.jpg) |
+| Studio | [Desktop](evidence/S10/studio-1440.jpg) · [Mobile](evidence/S10/studio-390.jpg) · [Fold](evidence/S10/studio-690.jpg) · [Brief](evidence/S10/brief-390.jpg) |
+| Canvas | [Compare](evidence/S10/compare-1440.jpg) · [Expanded tablet](evidence/S10/tablet-1440.jpg) · [Fold width](evidence/S10/fold-1440.jpg) · [Missing photo fallback](evidence/S10/imperial-1440.jpg) |
+| Guest card | [Desktop](evidence/S10/card-1440.jpg) · [Mobile](evidence/S10/card-390.jpg) · [Fold](evidence/S10/card-690.jpg) · [Compact](evidence/S10/letter-320.jpg) · [Heritage Court](evidence/S10/other-390.jpg) |
+| Private ARCHITECT fixture | [Picker](evidence/S10/editor-1440.jpg) · [Mobile](evidence/S10/editor-390.jpg) · [Settings](evidence/S10/settings-390.jpg) · [Card](evidence/S10/brand-1440.jpg) · [Mobile card](evidence/S10/brand-390.jpg) |

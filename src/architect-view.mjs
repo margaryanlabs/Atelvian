@@ -1,3 +1,4 @@
+import {previewSizes,brandStudy} from './signature-workspace.mjs';
 import {navigationNames,editions,openingName} from './design-library.mjs';
 import {libraryStyle,options,navigationOptions} from './design-library-view.mjs';
 import {readFile} from 'node:fs/promises';
@@ -96,7 +97,12 @@ function review(v,profile,{stamp,csrf,message,target}){
 export function renderArchitect(v,profile,decision){
  const comparing=v.surface==='review';
  const tab=(isReview,label)=>`<a href="${e(architectURL(v,isReview?{surface:'review'}:{}))}"${isReview===comparing?' aria-current="page"':''}>${label}</a>`;
- const pair=`${picker(v)}<div class="pair">${web(v,profile)}${guide(v,profile)}</div>${summary(v)}
+ const pair=`<div class="av-editor">
+ <label class="av-configure"><input type="checkbox" aria-controls="av-tools"><span>Design settings</span><span>Back to preview</span></label>
+ <div class="av-tools" id="av-tools">${picker(v)}</div>
+ <div class="av-proof">${previewSizes()}<div class="pair">${web(v,profile)}${guide(v,profile)}</div>
+ <details class="av-brand-panel"><summary>Guest card · Design preview</summary>${brandStudy(v.site.name)}</details>
+ ${summary(v)}</div></div>
  <div class="closing"><p>${v.changed?'Temporary preview · Saved design is '+e(v.saved.name):'Saved design'} · V${v.selection.version}</p>
  ${v.changed?link(saved(v),'Reset preview')+link(architectURL(v,{surface:'review'}),'Review changes'):''}</div>`;
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

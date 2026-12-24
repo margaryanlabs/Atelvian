@@ -100,3 +100,19 @@ textarea{margin-top:.5rem;display:block;background:var(--paper);padding:1rem;wid
 .sales-step a{font-weight:bold;color:var(--green)}
 .records :target{scroll-margin-top:1rem;outline:2px solid var(--green);outline-offset:.3rem}
 
+
+/* S10 · Only the commercial overview and portfolio. */
+main.command{max-width:94rem;padding:clamp(1.3rem,3vw,3.5rem) var(--edge);margin:auto;font-variant-numeric:tabular-nums}
+main.command h1{font:400 clamp(2.6rem,5.7vw,5.8rem)/1 Georgia,serif;letter-spacing:-.045em;margin:.25em 0 .45em}
+main.command nav{gap:.5rem 1.2rem}
+main.command nav a{display:inline-flex;align-items:center;min-height:46px;min-width:44px}
+.command .next-actions{padding:clamp(1.1rem,2.2vw,2.4rem);background:#fffefa;margin-top:1.5rem}
+.command .next-actions h2{font:400 clamp(1.8rem,3vw,2.8rem)/1.1 Georgia,serif;margin:0}
+.command .next-actions>div{gap:0 1.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.command .next-actions a{min-height:56px;align-items:center;gap:.3rem .75rem;border-color:#d3cebf}
+.command .next-actions strong{color:#48533d}
+.command .next-actions a:hover{background:#eeeee5}
+.command .overview>article{padding:1.4rem;background:#fffefa;border:0;border-top:3px solid #59644f}
+.command a:focus-visible{outline:2px solid #7e592e;outline-offset:2px}
+@media(max-width:600px){main.command{padding-inline:1rem}.command .next-actions a{font-size:.94rem}}
+
