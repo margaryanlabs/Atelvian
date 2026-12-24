@@ -52,7 +52,12 @@ function roomPage({rooms,plates},room){
  const pictures=court?[[roomImage(room),'Room study'],['quietCourt','Courtyard'],['stone','Stonework']]:
   [[roomImage(room),'Interior study'],['classicRoom','Doorway'],['lounge','Timber and light']];
  return `<div class="ih-room-study">
-  ${plates(pictures)}
+  <div class="ih-lens">
+   ${plates(pictures)}
+   <fieldset><legend>Explore the first photograph</legend>
+    ${['Full frame','Left detail','Right detail'].map((label,i)=>`<label><input type="radio" name="ih-crop" value="${i}"${i?'':' checked'}><span>${label}</span></label>`).join('')}
+   </fieldset>
+  </div>
   <div class="ih-room-brief">
    <h1>${esc(room.name)}</h1><p>${esc(room.description)}</p>
    ${room.preview?`<div class="ih-spec">${facts(room)}<p>${esc(room.preview.description)}</p></div>

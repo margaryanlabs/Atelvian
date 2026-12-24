@@ -15,12 +15,12 @@ const pine=`<svg viewBox="0 0 80 60" aria-hidden="true" fill="none" stroke="curr
  <path d="M2 53 30 14l9 13L55 5l23 48H2Zm13 0 15-21 14 21m-14 0 24-33 13 33m-25 0 12-17 8 17"/>
  <circle cx="17" cy="12" r="6"/>
 </svg>`;
-function card(cedar=false){
+function card(cedar=false,letter=false){
  const art=cedar?`<div class="av-card av-cedar">
   <div class="av-card-head">${pine}<span>Cedar Vale</span></div>
   <div class="av-card-base"><span>Guest privileges</span><small>Demo</small></div>
  </div>`:renderPrivilegeCard();
- return `<div class="av-guest-card">${art}</div>`;
+ return `<div class="av-guest-card">${letter?'<span class="av-envelope" aria-hidden="true"></span>':''}${art}</div>`;
 }
 
 export function guestInvitation(){
@@ -59,7 +59,7 @@ function content(view){
     'Thank you for spending a little time with us. We hope you take the quiet of the courtyard home with you.',
     go('card','View my privileges'));
   case 'card':
-   return scene(card(),'Ivory House · Card preview','A personal invitation.',
+   return scene(card(false,true),'Ivory House · Card preview','A personal invitation.',
     'A keepsake from Ivory House. This is a sample design. No card has been issued or saved.',
     go('privileges','Explore privileges')+go('collection','My hotel collection',true));
   case 'return':

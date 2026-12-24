@@ -14,10 +14,11 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | S08 | VERIFIED | [G01–G02](https://github.com/margaryanlabs/Atelvian/commit/a13afb19b13d59d440b2c796514b03d2036d3bed) in local Chromium. Private view tested with synthetic fixtures only |
 | S09 | VERIFIED | [G03–G08 and SM11](https://github.com/margaryanlabs/Atelvian/commit/46f3b94ab8fe98a32b3af7ff77c06b055e6da521) in local Chromium. Membership is a public demo only |
 | S10 | VERIFIED | [W01–W03](https://github.com/margaryanlabs/Atelvian/commit/9c92421a4a64c28beff341d50b1ebb2673b31064) in local Chromium, with synthetic private views. Studio device widths fit the available canvas |
-| S11 | VERIFIED | [W04–W07](evidence/S11) in local Chromium. Synthetic private views only |
-| S12, S13 | PLANNED | Motion and acceptance matrix |
+| S11 | VERIFIED | [W04–W07](https://github.com/margaryanlabs/Atelvian/commit/d2539a189141435369a7739d3435f06fc158f2d9) in local Chromium. Synthetic private views only |
+| S12 | VERIFIED | [Signature motion](evidence/S12) in local Chromium |
+| S13 | PLANNED | Interactive local acceptance package |
 | S14 | PLANNED | Owner only |
-| S15 | HOLD | Requires Signature acceptance |
+| S15 | CANCELLED | Owner decision, 24 December. No further development of the 11 other concepts. Existing concepts retained |
 | S16 | HOLD | Separate integration decision |
 
 | ID | Cycles | Status | Verification or gap |
@@ -29,19 +30,19 @@ Branch `design/signature-visual-system-20261223` · baseline `c1dcbc5d0bfb289975
 | M05 | S05–S10 | PARTIAL | Flagship, Master, Guest and Studio verified locally. No authorized return metrics in the supplied Owner view. No member controls added |
 | M06 | S09, S13 | PARTIAL | Desktop, mobile and Fold captures for all five guest scenes below. Cross-product acceptance pending |
 | V01 | S01 | IMPLEMENTED | Corporate mark, existing wordmark, icon system, SVG and PWA PNG artwork. Social crawler and installed PWA untested |
-| V02 | S01, S12 | PARTIAL | CSS primitives and reduced motion, final motion QA pending |
-| V03 | S05–S10 | PARTIAL | Flagship reveal, public demo card on H08, H18 and H19. Guest and Studio previews checked. Live membership unavailable |
+| V02 | S01, S12 | VERIFIED | Scoped CSS and SVG, manual scene controls, motion and reduced motion |
+| V03 | S05–S12 | VERIFIED | Visual demo scope. Shared card art, letter, foil and perspective. No live membership |
 | V04 | S04 | VERIFIED | Original seven frames and the script-free Flagship presentation, local Chromium |
 | V05 | S05 | VERIFIED | Quotation-only plans, comparison, fees, terms and invitation tested locally. No approved public amounts |
 | V06 | S02–S05 | VERIFIED | Flagship chapters and detail links, existing collection, studio, pricing, contact and privacy routes. Local sample only |
 | V07 | S06, S10 | PARTIAL | Public home and editorial pages, isolated Studio preview and private editor fixture verified. Protected client presentation untested |
 | V08 | S03 | VERIFIED | Same hotel, facts, photos and link in both demo views. Keyboard and pointer tested |
 | V09 | S01, S06–S07 | PARTIAL | Credited references, gallery and crops checked on the home and inner views. No verified paired seasonal or day/night assets |
-| V10 | S12 | PLANNED | Device checks |
+| V10 | S12 | PARTIAL | Mobile, tablet, desktop and Fold dimensions checked in Chromium. No physical device or installed PWA |
 | V11 | S05, S08–S09 | PARTIAL | Welcome through care, sample feedback, manual farewell and return checked. No persistent identity, live pre-arrival or post-stay access |
 | V12 | S13–S14 | PLANNED | Acceptance evidence |
-| SM01 | S02–S03 | PARTIAL | Opening, four scroll-linked SVG studies and product handoffs verified. Opening remains illustrative. See F07 for the interactive card |
-| SM02 | S03, S15 | PARTIAL | Signature study uses one fixed brief. The other 11 treatments of this property remain on hold |
+| SM01 | S02–S03, S12 | VERIFIED | Five linked scenes from the courtyard drawing to the guest, card and hotel ecosystem |
+| SM02 | S03, S12 | VERIFIED | One hotel and one Signature transformation. Expanded scope cancelled by owner |
 | SM03 | S05 | VERIFIED | P1 SVG hotel and six keyboard-accessible demo links in /experience |
 | SM04 | S04–S05 | VERIFIED | Discovery, direct request, sample stay and return in adjacent Flagship scenes. No identity or booking carried across demos |
 | SM05 | S05 | VERIFIED | Closed state and enabled form fixture. No external submission |
@@ -280,3 +281,13 @@ Local Chromium, based on [S10](https://github.com/margaryanlabs/Atelvian/commit/
 | Reception | [Sample dates](evidence/S11/reception-390.jpg) · [Rooms](evidence/S11/rooms-690.jpg) · [Arrival](evidence/S11/arrival-390.jpg) · [Departure](evidence/S11/departure-390.jpg) · [New request](evidence/S11/request-390.jpg) · [Decision](evidence/S11/decision-390.jpg) |
 | Service | [Dispatch](evidence/S11/dispatch-1440.jpg) · [Worker](evidence/S11/worker-390.jpg) · [Privacy](evidence/S11/blocked-390.jpg) · [Completed](evidence/S11/maintenance-done-390.jpg) · [Dining](evidence/S11/dining-390.jpg) |
 | Review Center | [Entry](evidence/S11/login-320.jpg) · [Housekeeping](evidence/S11/review-1440.jpg) · [Demos](evidence/S11/demos-390.jpg) |
+
+## S12 · Single Signature direction and motion
+
+The 24 December owner amendment supersedes the earlier S15 hold. Signature / Ivory House is the only active template. Other concepts remain accessible. See the [updated directive](ATELVIAN_SIGNATURE_DESIGN_MASTER_PROMPT.md) and the [15 captures](evidence/S12).
+
+- **SM01 / SM02** · Five native choices in `src/grand-arrival.mjs` follow the arch from drawing to courtyard, website, guest space, card and connected hotel. Each shot has a working destination. The original product stage and comparison remain. [House](evidence/S12/dawn0-1440.jpg) · [Website](evidence/S12/dawn1-690.jpg) · [Guest](evidence/S12/dawn2-390.jpg) · [Card](evidence/S12/dawn3-1440.jpg) · [Ecosystem](evidence/S12/dawn4-390.jpg)
+- **SM03 / SM04** · Cabinet lighting responds to focus and selection in `src/living-hotel.mjs`. Seven stroke drawings in `src/demand-intelligence.mjs` share the original playback clock. The lake gets a position marker in local discovery. [Hotel](evidence/S12/living-690.jpg) · [Local](evidence/S12/geo-1440.jpg) · [Search](evidence/S12/search-390.jpg)
+- **SM05 / SM07** · A recessed seal and double border frame the request in `src/welcome-experience.mjs`. The room composition in `src/ivory-pages.mjs` uses three crops of the same image. The original gallery remains. [Invitation](evidence/S12/invite-390.jpg) · [Room](evidence/S12/room-1440.jpg) · [Detail](evidence/S12/detail-390.jpg)
+- **SM11 / M01–M04** · `src/signature-guest.mjs` and `public/ux-refinement.css` coordinate the falling envelope, lifted card and moving reflection with the existing journey. [Farewell](evidence/S12/farewell-390.jpg) · [Letter](evidence/S12/letter-390.jpg) · [Card](evidence/S12/card-690.jpg) · [Return](evidence/S12/return-390.jpg)
+- **Checks** · 340 local tests including two in `test/signature-motion.test.mjs`. 17 states across the 14 S11 sizes with reduced motion and three normal-motion sizes (1440×900, 690×840, 390×844). No overflow or small monitored targets in 289 samples. The same room gallery opened and closed at all widths. Timed playback, pause, resume, replay and seven distinct frames verified. Neither a real stay nor commercial measurement was involved. Day and night source pair, owner decision and integration remain outside these checks.

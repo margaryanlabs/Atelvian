@@ -1,5 +1,6 @@
+import {renderPrivilegeCard} from './signature-return.mjs';
 import {findPublicHotel} from './hotels.mjs';
-import {royaleDirection,royalePhoto} from './collections-royale.mjs';
+import {royaleDirection,royalePhoto,editorialMediaCatalog} from './collections-royale.mjs';
 // Renaissance 050. Fixed editorial asset, not a customer hotel.
 export const arrivalPhoto=Object.freeze({
  url:'https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=1920&q=82',
@@ -31,16 +32,38 @@ function philosophy(){
 }
 
 // RENAISSANCE 2.0 — cinematic editorial arrival, with real routes into reference experiences.
-// SM01 continues the opening architectural line. All labels remain in
-// document order when the view timeline is unavailable.
+// SM01. Five manually directed shots. The opening blueprint resolves into
+// the same courtyard used in Ivory House, then into the guest's keepsake.
 function awakening(){
- const drawings=[
-  ['Website','M5 51V11h62v40z M5 20h62 M13 15h2m3 0h2 M15 43V27h18v16z M40 29h18m-18 6h14m-14 6h8'],
-  ['Guest','M22 55V5h28v50z M32 50h8 M28 40V26a8 8 0 0 1 16 0v14z M36 40V18 M28 28h16'],
-  ['Card concept','M6 12h60v36H6z M10 16h52v28H10z M17 36V25a5 5 0 0 1 10 0v11z M22 20v16 M38 26h17m-17 5h11'],
-  ['Ecosystem','M36 20a10 10 0 1 1 0 20a10 10 0 1 1 0-20 M26 30H13m33 0h13M36 20V10m0 30v10 M5 30a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M59 30a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M32 6a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M32 54a4 4 0 1 0 8 0a4 4 0 1 0-8 0']
+ const credit=editorialMediaCatalog().find(x=>x.key==='quietCourt');
+ const chapters=[
+  ['House','The first light.','A line becomes an arch. Beyond it, the quiet courtyard of Ivory House.','/demo/ivory-house','Enter Ivory House','M10 51V27a26 26 0 0 1 52 0v24H10M18 51V27a18 18 0 0 1 36 0v24M36 9v42M18 27h36'],
+  ['Website','Before the journey.','A glimpse of the rooms gives a traveller a reason to stay.','/demo/ivory-house?page=rooms','Explore the rooms','M5 51V11h62v40z M5 20h62 M13 15h2m3 0h2 M15 43V27h18v16z M40 29h18m-18 6h14m-14 6h8'],
+  ['Guest','A familiar door.','On arrival, the house opens a direct line to the people who care for it.','/guest-demo','Begin a sample stay','M22 55V5h28v50z M32 50h8 M28 40V26a8 8 0 0 1 16 0v14z M36 40V18 M28 28h16'],
+  ['Card','Something to keep.','At farewell, the arch returns in gold on a guest card. A design study for a future visit.','#membership-card','See the invitation','M6 12h60v36H6z M10 16h52v28H10z M17 36V25a5 5 0 0 1 10 0v11z M22 20v16 M38 26h17m-17 5h11'],
+  ['Ecosystem','Behind each stay.','The same house, seen from reception, a guest room and the owner’s desk.','/experience#living-hotel','Explore the living hotel','M36 20a10 10 0 1 1 0 20a10 10 0 1 1 0-20 M26 30H13m33 0h13M36 20V10m0 30v10 M5 30a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M59 30a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M32 6a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M32 54a4 4 0 1 0 8 0a4 4 0 1 0-8 0']
  ];
- return '<ol class="av-awakening">'+drawings.map(([label,path])=>`<li><svg viewBox="0 0 72 60" fill="none" stroke="currentColor" aria-hidden="true"><path pathLength="1" d="${path}"/></svg>${label}</li>`).join('')+'</ol>';
+ const path='M186 425V204a134 134 0 0 1 268 0v221M205 425V204a115 115 0 0 1 230 0v221M186 204H454M320 70V425M186 425H454';
+ return `<fieldset class="av-dawn"><legend>Digital Awakening · Ivory House</legend>
+  <div class="av-dawn-stage">
+   <div class="av-negative" aria-hidden="true">
+    <svg class="av-plan" viewBox="0 0 640 480" fill="none" stroke="#dcca9b">
+     <defs><pattern id="folio-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" opacity=".17"/></pattern></defs>
+     <path fill="url(#folio-grid)" stroke="none" d="M0 0h640v480H0z"/>
+     <path opacity=".4" d="M0 204H640M0 70H640M320 0V480M186 0V480M454 0V480M40 425H600M160 405H480M135 445H505"/>
+     <path class="av-etch" pathLength="1" d="${path}M16 425V258a72 72 0 0 1 144 0v167m320 0V258a72 72 0 0 1 144 0v167M0 155H186L320 38 454 155H640"/>
+     <circle cx="320" cy="204" r="134" opacity=".32"/>
+     <g class="av-constellation" stroke="#f0d393"><path pathLength="1" d="M320 238 127 138 82 330 320 379 558 330 513 138 320 238V379"/>
+     ${[[127,138],[82,330],[320,379],[558,330],[513,138]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><circle r="38" fill="#293529"/><path d="${chapters[i][5]}" transform="translate(-22 -18) scale(.6)" stroke-width="2"/></g>`).join('')}</g>
+    </svg>
+    <div class="av-aperture">${royalePhoto('quietCourt',{credit:false,describe:true})}<span>Ivory House</span></div>
+    <div class="av-keepsake">${renderPrivilegeCard()}</div>
+   </div>
+   <div class="av-script">${chapters.map(([,title,body,url,cta],i)=>`<article><small>${i===3?'Card concept':'IVORY HOUSE'} &nbsp; / &nbsp; 0${i+1}</small><h3>${title}</h3><p>${body}</p><a href="${url}">${cta} →</a></article>`).join('')}</div>
+  </div>
+  <a class="av-dawn-credit" href="${e(credit.source)}" rel="noopener noreferrer">Courtyard · ${e(credit.author)} / Unsplash</a>
+  <ol class="av-awakening">${chapters.map(([label,,,,,d],i)=>`<li><label><input type="radio" name="awakening"${i===0?' checked':''}><svg viewBox="0 0 72 60" fill="none" stroke="currentColor" aria-hidden="true"><path pathLength="1" d="${d}"/></svg>${label}</label></li>`).join('')}</ol>
+ </fieldset>`;
 }
 export function renderArrival({fallback,link}){
  const image='<figure class="ren-image r2-arrival-image">'+fallback+'<picture><source media="(max-width: 760px)" srcset="'+e(arrivalPhoto.mobile)+'"><img src="'+e(arrivalPhoto.url)+'" alt="" width="1920" height="1180" fetchpriority="high" decoding="async" referrerpolicy="no-referrer"></picture><figcaption><span>Architectural inspiration · </span><a href="'+e(arrivalPhoto.source)+'" rel="noopener noreferrer">'+e(arrivalPhoto.credit)+'</a></figcaption></figure>';

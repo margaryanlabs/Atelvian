@@ -33,6 +33,12 @@ function lakeside(){
   <path fill="#505e51" d="M0 267L67 271 177 312 339 266 458 257 554 204 620 145V365H0Z"/>
   <path fill="url(#av-water)" d="M0 362H620V640H0Z"/>
   <use href="#av-villa"/>
+  <g class="av-bearing" fill="none" stroke="#fff5cc">
+   <path d="M-30 334Q65 61 300 258T660 108" stroke-width="2.5" pathLength="1"/>
+   <circle cx="300" cy="258" r="58" stroke-dasharray="2 6" stroke-width="3"/>
+   <circle cx="300" cy="258" r="43" stroke-width="1.6"/>
+   <path d="M300 187v41m0 61v40m-72-71h41m62 0h41" stroke-width="2"/>
+  </g>
   <g fill="#293f33">${trees.map(([x,y,s])=>`<use href="#av-cypress" transform="translate(${x} ${y}) scale(${s})"/>`).join('')}</g>
   <path fill="#293f33" d="M77 361q22-34 95-17t110-3v19h36v-15q50 9 93-2t80-13l129-35v86Z"/>
   <path fill="#ae9674" d="M100 361h520v16z"/>
@@ -56,7 +62,18 @@ export function renderDemandIntelligence(){
  ];
  const names=frames.slice(0,4).map(([name])=>name).concat(['Local','Website','Request']);
  const choices=frames.map(([name],i)=>`<label><input type="radio" name="av-film" id="av-frame-${i}" aria-label="${escape(name)}"${i===0?' checked':''}><span><small>0${i+1}</small>${names[i]}</span></label>`).join('');
+ // Seven line engravings follow the original simulation clock.
+ const marks=[
+  'M11 17a10 10 0 1 0 20 0a10 10 0 1 0-20 0M28 24l8 8M48 13h69m-69 10h44',
+  'M9 21Q23 19 24 4Q26 19 39 21Q26 22 24 36Q23 22 9 21M46 5v12m-6-6h12M62 13h56m-56 11h40',
+  'M8 7h66v20H29l-12 8v-8H8zM17 16h41M84 17h33v17H93l-7 4v-4h-2z',
+  'M15 3h28v32H15zM21 12h16m-16 7h12M51 31h24m-6-6 6 6-6 6M83 3h28v32H83zM89 12h15m-15 7h11',
+  'M10 30Q32 3 59 23T115 8M75 18a10 10 0 1 0-20 0q0 6 10 16q10-10 10-16M62 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  'M23 4h78v32H23zM23 12h78M32 8h5M46 36V25a8 8 0 0 1 16 0V36M72 22h18m-18 6h13',
+  'M5 29L95 5 74 36 52 25 95 5 37 21 5 29M52 25l-3 11 12-8'
+ ];
  const scenes=frames.map(([name],i)=>`<article class="av-shot">
+   <svg class="av-signature-stroke" viewBox="0 0 124 40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="${marks[i]}" pathLength="1"/></svg>
    <small>0${i+1} / 07 &nbsp; · &nbsp; ${escape(name)}</small>
    <p>${escape(copy[i][0])}</p><h3>${escape(copy[i][1])}</h3><p>${escape(copy[i][2])}</p>
   </article>`).join('');

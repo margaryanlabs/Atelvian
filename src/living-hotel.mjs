@@ -25,17 +25,26 @@ const furnishings=[
 function cutaway(active){
  const suites=spaces.map((space,i)=>{
   const selected=space===active;
-  return `<g transform="translate(${84+i%3*196} ${88+Math.floor(i/3)*181})">
+  return `<g class="av-suite" transform="translate(${84+i%3*196} ${88+Math.floor(i/3)*181})">
    <path fill="${selected?'#f0daab':'#bca98f'}" d="M0 0h180v124H0z"/>
    <path fill="#877359" d="M0 0v124l-46 26V26z"/>
    <path fill="${selected?'#e4c696':'#cfbda1'}" d="M0 124h180l-46 26H-46z"/>
    <path d="M-46 150h180v9H-46z" fill="#fcf4dc"/>
    <path d="M-46 159h180v9H-46z" fill="#8a765d"/>
-   ${furnishings[i]}
+   <path fill="url(#av-side)" d="M0 0h180v124H0z"/>
+   <path fill="#3b2a1b" opacity=".24" d="M-46 150 0 124h180l-46 26z"/>
+   <path class="av-beam" fill="url(#av-pendant)" d="M160 40 75 145h106L168 40Z"/>
+   <g class="av-furniture">${furnishings[i]}</g>
+   <circle class="av-bloom" cx="164" cy="41" r="37" fill="url(#av-glow)"/>
    <path d="M164 0v33" stroke="#5f5644"/><circle cx="164" cy="41" r="9" fill="#fff6ce"/>
   </g>`;
  }).join('');
  return `<svg viewBox="0 0 720 480" role="img" aria-label="Illustrated hotel cross-section with two floors and six spaces" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="av-side" x2=".25" y2="1"><stop stop-color="#291c12" stop-opacity=".68"/><stop offset="1" stop-color="#402917" stop-opacity=".04"/></linearGradient>
+  <linearGradient id="av-pendant" x2="0" y2="1"><stop stop-color="#fff0bb"/><stop offset="1" stop-color="#ffd282" stop-opacity=".09"/></linearGradient>
+  <radialGradient id="av-glow"><stop stop-color="#fff2af"/><stop offset="1" stop-color="#fbd38f" stop-opacity="0"/></radialGradient>
+ </defs>
  <path d="M20 104 78 70h594l-58 34z" fill="#f5eedf"/>
  <path d="M614 104l58-34v342l-58 34z" fill="#ac977a"/>
  <path d="M20 104h594v342H20z" fill="#514b3c"/>
