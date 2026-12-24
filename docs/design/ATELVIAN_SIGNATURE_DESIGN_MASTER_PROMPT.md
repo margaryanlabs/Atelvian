@@ -198,21 +198,23 @@ W07 REVIEW CENTER — лишь локальное визуальное упро�
 - Скриншоты или визуальная проверка реального рендера после каждого значимого цикла на desktop + mobile + Fold viewport, не декларации. Использовать существующий локальный/защищённый preview; clear source SHA. Проверить отсутствие горизонтального overflow (кроме намеренного accessible carousel), clipping, пересечения, двойных навигаций, невидимых элементов, непонятных кнопок и сломанной формы. Без регрессий в существующих action handlers. Запустить применимые existing frontend/build/tests, сообщить фактические результаты и причины ограничений (CI startup failure не считать pass). Не проводить отдельный backend аудит.
 
 ## 8. IMPLEMENTATION ORDER — не останавливаться на планировании
-| Cycle | Deliverable | Priority | Initial status |
+Текущие статусы на 24 декабря 2026. VERIFIED означает локальную проверку в указанном объёме. Подробности и ограничения в [регистре выполнения](SIGNATURE_STATUS.md).
+
+| Cycle | Deliverable | Priority | Status |
 |---|---|---|---|
-| S01 | Реальная Signature design-system: tokens, font/spacing/grid, scoped surfaces, core buttons/links/fields, motion primitives | P0 | PLANNED |
-| S02 | F01–F02 Hero и Philosophy: полноценное первое впечатление | P0 | PLANNED |
-| S03 | F03–F05 digital hotel, collection, Architect presentation | P0 | PLANNED |
-| S04 | F06 SEO/GEO animation сохранена и улучшена | P0 | PLANNED |
-| S05 | F07 guest + Membership/Return showcase, F08–F12, цельный flagship | P0 | PLANNED |
-| S06 | Ivory House H01–H08 целиком, публичная композиция | P0 | PLANNED |
-| S07 | H09–H21 все внутренние hotel pages, gallery, Private Guest Privileges/Return | P0 | PLANNED |
-| S08 | Guest G01–G02 My Stay / Care | P0 | PLANNED |
-| S09 | Guest G03–G08 services, concierge, requests, discover, commerce, M01–M06 Membership / Return / Collection и responsive | P0 | PLANNED |
-| S10 | W01–W03 shell, Owner, Architect + membership card preview | P0 | PLANNED |
-| S11 | W04–W07 Growth, Reception, staff, Review polish | P0 | PLANNED |
-| S12 | Visual motion polish, no regressions, Mobile/Fold/Tablet/Desktop | P0 | PLANNED |
-| S13 | Фактический visual QA + защищённые превью Flagship, Master, Guest и рабочей среды, M01–M06 | P0 | PLANNED |
+| S01 | Реальная Signature design-system: tokens, font/spacing/grid, scoped surfaces, core buttons/links/fields, motion primitives | P0 | IMPLEMENTED |
+| S02 | F01–F02 Hero и Philosophy: полноценное первое впечатление | P0 | VERIFIED |
+| S03 | F03–F05 digital hotel, collection, Architect presentation | P0 | VERIFIED |
+| S04 | F06 SEO/GEO animation сохранена и улучшена | P0 | VERIFIED |
+| S05 | F07 guest + Membership/Return showcase, F08–F12, цельный flagship | P0 | VERIFIED |
+| S06 | Ivory House H01–H08 целиком, публичная композиция | P0 | VERIFIED |
+| S07 | H09–H21 все внутренние hotel pages, gallery, Private Guest Privileges/Return | P0 | VERIFIED |
+| S08 | Guest G01–G02 My Stay / Care | P0 | VERIFIED |
+| S09 | Guest G03–G08 services, concierge, requests, discover, commerce, M01–M06 Membership / Return / Collection и responsive | P0 | VERIFIED |
+| S10 | W01–W03 shell, Owner, Architect + membership card preview | P0 | VERIFIED |
+| S11 | W04–W07 Growth, Reception, staff, Review polish | P0 | VERIFIED |
+| S12 | Visual motion polish, no regressions, Mobile/Fold/Tablet/Desktop | P0 | VERIFIED |
+| S13 | Фактический visual QA + локальные интерактивные превью Flagship, Master, Guest и рабочей среды, M01–M06 | P0 | VERIFIED |
 | S14 | Личная приёмка владельцем (не объявлять за него) | GATE | PLANNED |
 | S15 | Отменён владельцем 24 декабря. Сохранить существующие концепции | — | CANCELLED |
 | S16 | Отдельно согласованная integration of approved design; без production здесь | GATE | HOLD |

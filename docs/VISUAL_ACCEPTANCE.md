@@ -646,3 +646,7 @@ Synthetic submissions only. Run `ATELVIAN_CONFIRM_DISPOSABLE=YES_DISPOSABLE node
 ## S11 · Growth and service workspaces · Draft #131
 
 [Scope, test results and screenshots](design/SIGNATURE_STATUS.md#s11--growth-hotel-desk-staff-and-review-center). Repeated the same 390×844 and 1440×900 fixtures after aligning Growth modes, bringing the owner priority within the reading width, resizing desk filters and enlarging Review disclosures. The compact reservation label avoids a split final letter at 320 px. Keyboard checks included inspection tabs, disclosures and task transitions. This is local visual verification using synthetic private fixtures. Authenticated staging, physical devices and owner acceptance remain open.
+
+## S12–S13 · Owner review copy · Draft #131
+
+The [S13 result](design/SIGNATURE_STATUS.md#s13--interactive-acceptance-copy) uses the same Signature brief and the S12 source revision. Desktop, mobile and Fold checks covered all six Flagship return choices, four hotel and Studio card placements, all five Guest scenes, the disabled presentation submission and keyboard disclosure on Pricing. Chromium logged a sandbox warning about blocked script execution during this run. Navigation and native controls passed, with no uncaught page errors or network requests. The sample is ready for personal review. No owner decision recorded.
